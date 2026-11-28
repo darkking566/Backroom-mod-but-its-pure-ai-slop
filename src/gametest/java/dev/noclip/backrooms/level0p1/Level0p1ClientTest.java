@@ -134,6 +134,35 @@ public final class Level0p1ClientTest implements FabricClientGameTest {
 			// The ring's walkway is behind its inner wall: look along it from a corner.
 			if (s == ZenithLayout.Shape.RING_ROOM) shoot(context, game, at[0] * 16 + 5.5, at[2] * 8 + 1, at[1] * 16 + 5.5, -90, 5, "level0p1_variant_ring_room_walkway");
 		}
+		// Down each reshaped corridor from the crossing at its near end.
+		for (ZenithLayout.Passage passage : ZenithLayout.Passage.values()) {
+			int[] at = passage == ZenithLayout.Passage.PLAIN ? null : findPassage(from, passage);
+			if (at == null) continue;
+			boolean north = at[3] == 1;
+			shoot(context, game, at[0] * 16 + (north ? 2.5 : 2.0), at[2] * 8 + 1, at[1] * 16 + (north ? 2.0 : 2.5), north ? 270 : 0, 8,
+					"level0p1_passage_" + passage.name().toLowerCase(Locale.ROOT));
+		}
+	}
+
+	/** The nearest corridor stretch of this kind around the arrival deck: {mx, mz, k, 1 if along a north edge}. */
+	private int[] findPassage(BlockPos from, ZenithLayout.Passage passage) {
+		int mx0 = Math.floorDiv(from.getX(), 16), mz0 = Math.floorDiv(from.getZ(), 16);
+		int deck = Math.floorDiv(from.getY(), 8);
+		for (int ring = 0; ring < 20; ring++) {
+			for (int dk : new int[] {0, -1, 1, -2, 2}) {
+				for (int i = -ring; i <= ring; i++) {
+					for (int j = -ring; j <= ring; j++) {
+						if (Math.max(Math.abs(i), Math.abs(j)) != ring) continue;
+						for (int north = 0; north <= 1; north++) {
+							if (ZenithLayout.passage(seed, mx0 + i, mz0 + j, deck + dk, north == 1) == passage) {
+								return new int[] {mx0 + i, mz0 + j, deck + dk, north};
+							}
+						}
+					}
+				}
+			}
+		}
+		return null;
 	}
 
 	private int[] findVariant(BlockPos from, ZenithLayout.Shape shape, boolean requireMerged) {
@@ -424,7 +453,24 @@ public final class Level0p1ClientTest implements FabricClientGameTest {
 	}
 
 	/** Doors open on their own when you come near and shut when you leave. */
+	/** A pressure gate across a corridor opens for whoever walks up to it. */
+	private void gate(ClientGameTestContext context, TestSingleplayerContext game, BlockPos from) {
+		var server = game.getServer();
+		int[] at = findPassage(from, ZenithLayout.Passage.PRESSURE_GATES);
+		check(at != null, "no pressure gates near arrival");
+		boolean north = at[3] == 1;
+		int x = at[0] * 16 + (north ? 6 : 1), y = at[2] * 8 + 1, z = at[1] * 16 + (north ? 1 : 6);
+		BlockPos door = new BlockPos(x, y, z);
+		server.runCommand("gamemode survival @a");
+		server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_0.1 run tp @s %.1f %d %.1f", x - (north ? 1.5 : -0.5), y, z - (north ? -0.5 : 1.5)));
+		game.getConnection().waitForChunksDownload();
+		context.waitTicks(20);
+		server.runOnServer(s -> check(station(s).getBlockState(door).getValue(DoorBlock.OPEN), "the pressure gate did not open"));
+		server.runCommand("gamemode spectator @a");
+	}
+
 	private void doors(ClientGameTestContext context, TestSingleplayerContext game, BlockPos from) {
+		gate(context, game, from);
 		var server = game.getServer();
 		int mx0 = Math.floorDiv(from.getX(), 16), mz0 = Math.floorDiv(from.getZ(), 16);
 		int deck = Math.floorDiv(from.getY(), 8);

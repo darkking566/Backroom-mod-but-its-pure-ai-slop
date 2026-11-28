@@ -359,6 +359,74 @@ class ZenithLayoutTest {
 		assertTrue(hung > 100 && pockets > 0, "too few rooms looked at: " + hung + " hung pieces, " + pockets + " narrow halls");
 	}
 
+	/** Every reshaped corridor stretch can be walked end to end and to the room doors on both sides. */
+	@Test
+	void reshapedCorridorsStayWalkable() {
+		for (ZenithLayout.Passage passage : ZenithLayout.Passage.values()) {
+			if (passage == ZenithLayout.Passage.PLAIN) continue;
+			int plain = 0, damaged = 0;
+			for (long seed : SEEDS) {
+				for (int mx = -18; mx <= 18; mx++) {
+					for (int mz = -18; mz <= 18; mz++) {
+						for (int k = 0; k <= 12; k++) {
+							for (boolean north : new boolean[] {true, false}) {
+								if (ZenithLayout.passage(seed, mx, mz, k, north) != passage) continue;
+								int zone = ZenithLayout.zone(seed, mx, mz, k);
+								if ((zone == 0 ? plain : damaged) >= 40) continue;
+								if (zone == 0) plain++;
+								else damaged++;
+								checkPassage(seed, passage, mx, mz, k, north, zone);
+							}
+						}
+					}
+				}
+			}
+			assertTrue(damaged > 0 && (plain > 0) == (passage != ZenithLayout.Passage.CHICANE), passage + " stretches: " + plain + ", " + damaged);
+		}
+	}
+
+	private static void checkPassage(long seed, ZenithLayout.Passage passage, int mx, int mz, int k, boolean north, int zone) {
+		int x0 = mx * 16, z0 = mz * 16, y = k * 8 + 1;
+		String where = passage + " seed " + seed + " at " + mx + "," + k + "," + mz + (north ? " north" : " west");
+		// at(along, across) in world x and z
+		java.util.function.BiFunction<Integer, Integer, int[]> at = (along, across) -> new int[] {x0 + (north ? along : across), y, z0 + (north ? across : along)};
+		int[] a = at.apply(4, 0), b = at.apply(15, 3);
+		int[] box = {a[0], b[0], a[2], b[2], y, y + 5};
+		int[] start = at.apply(4, 1);
+		for (int[] to : new int[][] {at.apply(15, 1), at.apply(9, 0), at.apply(9, 3), at.apply(10, 0), at.apply(10, 3)}) {
+			assertTrue(standable(seed, to[0], to[1], to[2]), "blocked: " + where);
+			assertTrue(reaches(seed, start, box, p -> p[0] == to[0] && p[1] == to[1] && p[2] == to[2]), "cut off: " + where);
+		}
+		for (int along = 4; along <= 15; along++) {
+			boolean wide = false, open = false;
+			for (int across = 0; across < 4; across++) {
+				int[] p = at.apply(along, across);
+				boolean clear = passable(seed, p[0], y, p[2]) && passable(seed, p[0], y + 1, p[2]);
+				wide |= clear && open;
+				open = clear;
+				if (passage == ZenithLayout.Passage.LOW_DUCT) {
+					assertTrue(!passable(seed, p[0], y + 2, p[2]), "duct too high: " + where);
+					assertTrue(ZenithLayout.kind(ZenithLayout.cell(seed, p[0], y + 6, p[2])) != Kind.LIGHT, "lamp buried above the duct: " + where);
+					if ((p[north ? 0 : 2] & 7) == 4 && across == 1) {
+						Kind lamp = ZenithLayout.kind(ZenithLayout.cell(seed, p[0], y + 2, p[2]));
+						assertTrue(lamp == Kind.LIGHT || lamp == Kind.DEAD_LIGHT, "no lamp under the duct: " + where);
+					}
+				}
+			}
+			assertTrue(wide, "less than two wide at " + along + ": " + where);
+		}
+		if (passage == ZenithLayout.Passage.PRESSURE_GATES) {
+			int leaves = 0;
+			for (int along : new int[] {6, 13}) {
+				for (int across = 1; across <= 2; across++) {
+					int[] p = at.apply(along, across);
+					if (ZenithLayout.kind(ZenithLayout.cell(seed, p[0], y, p[2])) == Kind.DOOR) leaves++;
+				}
+			}
+			assertTrue(leaves == (zone == 3 ? 3 : 4), "gate leaves " + leaves + ": " + where);
+		}
+	}
+
 	/** Every door of a reshaped room reaches every other without leaving the room, and its high places can be climbed. */
 	@Test
 	void reshapedRoomsJoinAllTheirDoors() {
