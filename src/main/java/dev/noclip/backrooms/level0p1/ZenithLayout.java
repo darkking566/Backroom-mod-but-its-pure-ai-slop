@@ -56,7 +56,10 @@ final class ZenithLayout {
 		DESK, WARDROBE, BUNK_BED, FRAME, ITEMS, SINK, FRIDGE, POTS, DISHES, BENCH_PRESS, BAG, MIRROR, DISPENSER, MATS, RACK, GROW_LIGHT, TANK, VINES,
 		SPEAKER(false), ICICLES(true), DRIFT(true), SLAG(true), VENT(true),
 		SCREEN, COIL, NOTES(true), COAT,
-		SEA_WALL, SEA_CARPET, SEA_LIGHT;
+		SEA_WALL, SEA_CARPET, SEA_LIGHT,
+		// Other packages' blocks, used by the points of interest (ZenithPoi).
+		REMAINS, COMPUTER, COMPUTER_DAMAGED, PHONE, OFFICE_CHAIR, WOOD_CHAIR, CRT, MICROWAVE, FIRST_AID_KIT, FUSE_BOX, FAN,
+		PLASTIC_PLANT, RED_CLUSTER, CRYSTAL_NODE, SUPPLY_LOOT, ARMORY_LOOT, VAULT_LOOT;
 
 		/** Whether a player can walk through it (a closed door counts: it opens). */
 		final boolean passable;
@@ -914,6 +917,8 @@ final class ZenithLayout {
 			return of(Kind.STATIC_TEAR);
 		}
 
+		if (info.poi != null) return info.poi.cell(rx, rz, t, info.variant & 3);
+
 		// Recessed door vestibule on one standard room wall.
 		int vest = vestibuleSide(info);
 		if (vest >= 0) {
@@ -1093,7 +1098,8 @@ final class ZenithLayout {
 	}
 
 	static boolean hangsOnWall(Kind kind) {
-		return kind == Kind.FRAME || kind == Kind.MIRROR || kind == Kind.POTS || kind == Kind.SCREEN || kind == Kind.COAT;
+		return kind == Kind.FRAME || kind == Kind.MIRROR || kind == Kind.POTS || kind == Kind.SCREEN || kind == Kind.COAT
+				|| kind == Kind.FIRST_AID_KIT || kind == Kind.FUSE_BOX;
 	}
 
 	/** Inside a sunken pit floor furniture rests one block lower; what hangs from the ceiling stays at the ceiling. */
@@ -1536,6 +1542,7 @@ final class ZenithLayout {
 		boolean swallowW, swallowN;
 		boolean atrium;
 		Passage passWest, passNorth;
+		ZenithPoi poi;
 	}
 
 	private static final ThreadLocal<Info[]> CACHE = ThreadLocal.withInitial(() -> new Info[2048]);
@@ -1573,10 +1580,34 @@ final class ZenithLayout {
 			// The broken floor above a breach is over the same corner as the wreckage below.
 			info.variant = hash(seed, info.minMx, info.minMz, (info.shape == Shape.BREACH_UPPER ? k - 1 : k) * 37 + 13);
 		}
+		info.poi = computePoi(seed, info);
 		info.passWest = computePassage(seed, info, false);
 		info.passNorth = computePassage(seed, info, true);
 		info.valid = true;
 		return info;
+	}
+
+	// Points of interest
+
+	/** The point of interest filling this module's room, or null. */
+	static ZenithPoi poi(long seed, int mx, int mz, int k) {
+		return info(seed, mx, mz, k).poi;
+	}
+
+	/** Which corner of the room its scene starts in: bit 0 east, bit 1 south. */
+	static int poiCorner(long seed, int mx, int mz, int k) {
+		return info(seed, mx, mz, k).variant & 3;
+	}
+
+	/** Two in five of the plain single rooms well inside the shell; never an airlock, the lab, or a room with a porch. */
+	private static ZenithPoi computePoi(long seed, Info info) {
+		if (info.atrium || info.shape != Shape.STANDARD || info.minMx != info.maxMx || info.minMz != info.maxMz) return null;
+		if (info.room == Room.AIRLOCK || info.room == Room.LAB || vestibuleSide(info) >= 0) return null;
+		double x = info.mx * MODULE + 10, y = info.k * PITCH + 4, z = info.mz * MODULE + 10;
+		double distance = Math.sqrt(x * x + y * y + z * z);
+		if (distance < RI + SKIN + PROMENADE + 16 || distance > RO - HULL - 16) return null;
+		int h = hash(seed, info.mx, info.mz, info.k * 53 + 61);
+		return h % 5 < 2 ? ZenithPoi.pick(h / 5 % 1000) : null;
 	}
 
 	// Walking about: landing places

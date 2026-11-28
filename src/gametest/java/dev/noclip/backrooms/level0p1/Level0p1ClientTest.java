@@ -58,6 +58,7 @@ public final class Level0p1ClientTest implements FabricClientGameTest {
 			shoot(context, game, mx + 10.5, arrival.getY(), mz + 6.5, 0, 5, "level0p1_airlock_doorway");
 			if (only("rooms")) rooms(context, game, arrival);
 			if (only("variants")) variants(context, game, arrival);
+			if (only("poi")) pointsOfInterest(context, game, arrival);
 			if (only("zones")) zones(context, game, arrival);
 			if (only("details")) details(context, game, arrival);
 			if (only("stairs")) stairs(context, game);
@@ -209,6 +210,47 @@ public final class Level0p1ClientTest implements FabricClientGameTest {
 			}
 		}
 		game.getServer().runCommand("effect clear @a minecraft:night_vision");
+	}
+
+	/** The nearest room of every point of interest: it is what the plan says, its props show, and a picture. */
+	private void pointsOfInterest(ClientGameTestContext context, TestSingleplayerContext game, BlockPos from) {
+		game.getServer().runCommand("effect give @a minecraft:night_vision 600 0 true");
+		for (ZenithPoi poi : ZenithPoi.values()) {
+			int[] room = findPoi(from, poi);
+			check(room != null, "no room found for " + poi);
+			int x0 = room[0] * 16 + 4, z0 = room[1] * 16 + 4, y = room[2] * 8 + 1;
+			int corner = ZenithLayout.poiCorner(seed, room[0], room[1], room[2]);
+			int dx = (corner & 1) == 0 ? -1 : 1, dz = (corner & 2) == 0 ? -1 : 1;
+			float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+			shoot(context, game, x0 + 6 - dx * 3.5, y + 0.6, z0 + 6 - dz * 3.5, yaw, 22, "level0p1_poi_" + poi.name().toLowerCase(Locale.ROOT));
+			System.out.println("[Level0.1 POI] " + poi + " at " + (x0 + 6) + " " + y + " " + (z0 + 6));
+			game.getServer().runOnServer(s -> {
+				ServerLevel level = station(s);
+				for (BlockPos pos : BlockPos.betweenClosed(x0 + 1, y, z0 + 1, x0 + 10, y + 5, z0 + 10)) {
+					BlockState state = level.getBlockState(pos);
+					BlockState expected = ZenithChunkGenerator.blockAt(seed, pos.getX(), pos.getY(), pos.getZ());
+					check(state.is(expected.getBlock()), poi + ": " + state + " instead of " + expected + " at " + pos);
+					if (state.hasBlockEntity()) check(level.getBlockEntity(pos) != null, poi + ": invisible prop at " + pos);
+				}
+			});
+		}
+		game.getServer().runCommand("effect clear @a minecraft:night_vision");
+	}
+
+	/** The nearest room round the arrival module with this point of interest: {mx, mz, k}. */
+	private int[] findPoi(BlockPos from, ZenithPoi poi) {
+		int mx0 = Math.floorDiv(from.getX(), 16), mz0 = Math.floorDiv(from.getZ(), 16);
+		for (int ring = 0; ring < 28; ring++) {
+			for (int i = -ring; i <= ring; i++) {
+				for (int j = -ring; j <= ring; j++) {
+					if (Math.max(Math.abs(i), Math.abs(j)) != ring) continue;
+					for (int k = -20; k <= 20; k++) {
+						if (ZenithLayout.poi(seed, mx0 + i, mz0 + j, k) == poi) return new int[] {mx0 + i, mz0 + j, k};
+					}
+				}
+			}
+		}
+		return null;
 	}
 
 	/** A shot from this far out from the station's centre, at the angle round its axis. */

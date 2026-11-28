@@ -51,6 +51,7 @@
 
 - Level 1 遊戲測試整層連跑會失敗、單跑該段會過（2026-11-28 合併後）：`exits`「hurt on the stairs」、`placeFacing`「office_desk was not placed looking south」；原因未查
 - Level 0.1 的 15 種結構變化：只有自動測試與截圖，還沒親手走過
+- Level 0.1 的 20 種興趣點：只有自動測試與截圖，還沒親手走過、沒親手開過箱；密度（普通房的 40%）與戰利品強度待試玩調整
 - `-Plevels=field` 不穩定（拍照功能前的版本跑 3 次也失敗 2 次）：應急燈、指引線、絆線、測繪信標偶爾失敗，原因還沒查
 
 - 死亡保留測繪信標、`/meg relics` 查遺物方向（`core/trip/Relics`）：只有自動測試，還沒親手玩；掉在地上的東西是否撿得回來（原版 5 分鐘消失）沒查

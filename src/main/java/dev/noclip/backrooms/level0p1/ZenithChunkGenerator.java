@@ -2,6 +2,8 @@ package dev.noclip.backrooms.level0p1;
 
 import com.mojang.serialization.MapCodec;
 import dev.noclip.backrooms.level0p1.ZenithLayout.Kind;
+import dev.noclip.backrooms.level1.Level1Blocks;
+import dev.noclip.backrooms.props.BackroomsProps;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,6 +19,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -157,6 +160,23 @@ final class ZenithChunkGenerator extends ChunkGenerator {
 			case SEA_CARPET -> SEA_CARPET;
 			case SEA_LIGHT -> SEA_LIGHT;
 			case VINES -> ZenithBlocks.HANGING_VINES.defaultBlockState();
+			case REMAINS -> turned(BackroomsProps.WANDERER_REMAINS, dir);
+			case COMPUTER -> turned(BackroomsProps.PROP_DESKTOP_COMPUTER, dir);
+			case COMPUTER_DAMAGED -> turned(BackroomsProps.PROP_DESKTOP_COMPUTER_DAMAGED, dir);
+			case PHONE -> turned(BackroomsProps.PROP_PHONE, dir);
+			case OFFICE_CHAIR -> turned(BackroomsProps.PROP_OFFICE_CHAIR, dir);
+			case WOOD_CHAIR -> turned(BackroomsProps.PROP_WOOD_CHAIR, dir);
+			case CRT -> turned(BackroomsProps.PROP_CRT_TV, dir);
+			case MICROWAVE -> turned(BackroomsProps.PROP_MICROWAVE, dir);
+			case FIRST_AID_KIT -> turned(BackroomsProps.PROP_WALL_FIRST_AID_KIT, dir);
+			case FUSE_BOX -> turned(BackroomsProps.INDUSTRIAL_FUSE_BOX, dir);
+			case FAN -> turned(BackroomsProps.PROP_ELECTRIC_FAN, dir);
+			case PLASTIC_PLANT -> turned(BackroomsProps.PROP_POTTED_PLANT_PLASTIC, dir);
+			case RED_CLUSTER -> turned(BackroomsProps.RED_ANOMALY_CLUSTER, dir);
+			case CRYSTAL_NODE -> turned(BackroomsProps.CRYSTAL_VEIN_NODE, dir);
+			case ARMORY_LOOT -> turned(BackroomsProps.LOCKED_ARMORY_CRATE, dir);
+			case VAULT_LOOT -> turned(BackroomsProps.ANOMALY_VAULT_CHEST, dir);
+			case SUPPLY_LOOT -> Level1Blocks.SUPPLY_CRATE.defaultBlockState();
 			case BENCH -> facing(ZenithBlocks.STATION_BENCH, dir);
 			case PORTAL -> ZenithBlocks.YELLOW_DOORWAY.defaultBlockState().setValue(ZenithPortalBlock.PART, extra);
 			case PORTAL_FRAME -> ZenithBlocks.DOORWAY_FRAME.defaultBlockState();
@@ -188,6 +208,11 @@ final class ZenithChunkGenerator extends ChunkGenerator {
 
 	private static BlockState facing(Block block, int dir) {
 		return block.defaultBlockState().setValue(ZenithFacingBlock.FACING, direction(dir));
+	}
+
+	/** A block from outside the station, with the vanilla horizontal facing. */
+	private static BlockState turned(Block block, int dir) {
+		return block.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, direction(dir));
 	}
 
 	private static BlockState door(int dir, int extra) {
