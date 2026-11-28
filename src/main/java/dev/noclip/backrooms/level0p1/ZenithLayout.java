@@ -367,7 +367,14 @@ final class ZenithLayout {
 	}
 
 	private static int ceiling(long seed, int x, int z, int u, int v, boolean corridor, int zone, int mx, int mz, int k, Info info) {
+		boolean lamp;
+		if (corridor) lamp = v < 4 ? (x & 7) == 4 && v == 1 : (z & 7) == 4 && u == 1;
+		else lamp = u == 9 && v == 9 || u == 10 && v == 10;
+		boolean damaged = zone != 0;
+		// A few lamps still work in the dark stretches.
+		boolean alive = !damaged || hash(seed, x, z, k) % 12 == 0;
 		// If the deck directly above has a sunken pit, this ceiling layer becomes that pit's floor while staying solid below.
+		// The lamps stay, set into that floor, or the room underneath would be left dark.
 		Info above = info(seed, mx, mz, k + 1);
 		if (!above.atrium && above.shape == Shape.SUNKEN_PIT && isInRoomFootprint(above, u, v)) {
 			int Wa = (above.maxMx - above.minMx) * MODULE + 12;
@@ -375,7 +382,7 @@ final class ZenithLayout {
 			int rxa = x - (above.minMx * MODULE + 4);
 			int rza = z - (above.minMz * MODULE + 4);
 			if (rxa >= 3 && rxa <= Wa - 4 && rza >= 3 && rza <= Ha - 4) {
-				return floor(seed, x, z, u, v, false, above.zone, above.room, false);
+				return lamp ? of(alive ? Kind.LIGHT : Kind.DEAD_LIGHT) : floor(seed, x, z, u, v, false, above.zone, above.room, false);
 			}
 		}
 		if (!corridor && info.shape == Shape.DOUBLE_LOWER) {
@@ -387,10 +394,6 @@ final class ZenithLayout {
 			if (rx == 2 && rz == 1) return of(Kind.STAIR, 1);
 			return of(Kind.AIR);
 		}
-		boolean damaged = zone != 0;
-		boolean lamp;
-		if (corridor) lamp = v < 4 ? (x & 7) == 4 && v == 1 : (z & 7) == 4 && u == 1;
-		else lamp = u == 9 && v == 9 || u == 10 && v == 10;
 		// The announcement speakers: one every 16 blocks along a working corridor.
 		if (corridor && zone == 0 && !lamp && (v < 4 ? (x & 15) == 0 && v == 2 : (z & 15) == 0 && u == 2)) return of(Kind.SPEAKER);
 		if (!lamp) {
@@ -399,8 +402,6 @@ final class ZenithLayout {
 			if (zone == 2 && hash(seed, x, z, k + 5) % 4 != 0) return of(Kind.CEILING_SCORCH);
 			return of(Kind.CEILING);
 		}
-		// A few lamps still work in the dark stretches.
-		boolean alive = !damaged || hash(seed, x, z, k) % 12 == 0;
 		return of(alive ? Kind.LIGHT : Kind.DEAD_LIGHT);
 	}
 

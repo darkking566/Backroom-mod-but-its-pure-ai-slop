@@ -255,6 +255,34 @@ class ZenithLayoutTest {
 				"cannot walk up onto raised dais");
 	}
 
+	/** A sunken pit's floor is the ceiling of the room below, which keeps its lamps. */
+	@Test
+	void roomsUnderSunkenPitsKeepTheirLamps() {
+		int plain = 0, merged = 0, damaged = 0;
+		for (long seed : SEEDS) {
+			for (int mx = -18; mx <= 18; mx++) {
+				for (int mz = -18; mz <= 18; mz++) {
+					for (int k = 2; k <= 12; k++) {
+						double d = Math.hypot(Math.hypot(mx * 16 + 8, mz * 16 + 8), k * 8 + 4);
+						if (d < ZenithLayout.RI + 40 || d > ZenithLayout.RO - 40) continue;
+						if (ZenithLayout.atrium(seed, Math.floorDiv(mx, 3), Math.floorDiv(mz, 3), Math.floorDiv(k, 6))) continue;
+						if (ZenithLayout.atrium(seed, Math.floorDiv(mx, 3), Math.floorDiv(mz, 3), Math.floorDiv(k - 1, 6))) continue;
+						if (ZenithLayout.shape(seed, mx, mz, k) != ZenithLayout.Shape.SUNKEN_PIT) continue;
+						for (int at : new int[] {9, 10}) {
+							Kind lamp = ZenithLayout.kind(ZenithLayout.cell(seed, mx * 16 + at, k * 8 - 1, mz * 16 + at));
+							assertTrue(lamp == Kind.LIGHT || lamp == Kind.DEAD_LIGHT,
+									"no lamp under pit, seed " + seed + " at " + mx + "," + k + "," + mz + ": " + lamp);
+						}
+						if (ZenithLayout.isMerged(seed, mx, mz, k)) merged++;
+						else if (ZenithLayout.zone(seed, mx, mz, k) != 0) damaged++;
+						else plain++;
+					}
+				}
+			}
+		}
+		assertTrue(plain > 0 && damaged > 0, "pits looked at: " + plain + ", " + merged + ", " + damaged);
+	}
+
 	@Test
 	void mergedAndSubdividedRoomsStayTraversable() {
 		long seed = SEEDS[0];
