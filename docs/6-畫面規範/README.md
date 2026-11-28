@@ -45,6 +45,6 @@
 
 這是試做。使用者看過、確定方向後，再決定：要不要全部樓層都換、資源包預設開或關、濾鏡預設開或關、Level 0 是朋友負責的（要先跟他說）。
 
-## 寫實物品（2026-11-25 起）
+## 寫實物品（2026-11-28 已移除）
 
-物品、武器、裝備、家具改成跟樓層一樣舊舊髒髒的風格，放在內建資源包「後室：寫實物品」（`resourcepacks/realistic_items/`，預設開啟；關掉就回到 Gemini 原本的模型）。規範與做法見 [`寫實物品.md`](寫實物品.md)；工具 `tools/make_realistic_items.py`；比較圖在 `docs/6-畫面規範/圖片/物品比較圖/`；實機測試 `gradlew runClientGameTest -Plevels=itemlook`。
+原本的內建資源包「後室：寫實物品」（`resourcepacks/realistic_items/`）、`ItemLook`、`tools/make_realistic_items.py`、`tools/item_look/` 與 `-Plevels=itemlook` 已於 2026-11-28 移除，武器與家具改回直接使用 Blender 模型。舊版設計與比較圖保留在 [`寫實物品.md`](寫實物品.md) 與 `docs/6-畫面規範/圖片/物品比較圖/` 作為歷史參考。
