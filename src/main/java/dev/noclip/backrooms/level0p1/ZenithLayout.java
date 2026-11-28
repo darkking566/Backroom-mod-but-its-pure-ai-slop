@@ -70,7 +70,11 @@ final class ZenithLayout {
 
 	enum Room { BEDROOM, KITCHEN, GYM, GREENHOUSE, CONSOLES, MACHINES, STORAGE, EMPTY, WRECK, AIRLOCK, LAB }
 
-	enum Shape { STANDARD, NARROW_HALL, L_CORNER, CUBICLES, SUNKEN_PIT, RAISED_DAIS, ALCOVE_BAYS, DOUBLE_LOWER, DOUBLE_UPPER }
+	enum Shape { STANDARD, NARROW_HALL, L_CORNER, CUBICLES, SUNKEN_PIT, RAISED_DAIS, ALCOVE_BAYS, DOUBLE_LOWER, DOUBLE_UPPER,
+		OCTAGON, RING_ROOM, LOFT, VAULT, CAVE_IN, TIERED }
+
+	/** What a 12-long stretch of corridor is like; the crossings between stretches are always plain. */
+	enum Passage { PLAIN, CHICANE, PRESSURE_GATES, LOW_DUCT }
 
 	// Directions: 0 north (-z), 1 east (+x), 2 south (+z), 3 west (-x)
 	private static final int[][] RING = {{0, 0}, {1, 0}, {2, 0}, {3, 0}, {3, 1}, {3, 2}, {3, 3}, {2, 3}, {1, 3}, {0, 3}, {0, 2}, {0, 1}};
@@ -336,6 +340,11 @@ final class ZenithLayout {
 		if (t == 7) return ceiling(seed, x, z, u, v, corridor, zone, mx, mz, k, info);
 		if (corridor) {
 			if (t == 0) return floor(seed, x, z, u, v, true, zone, null, false);
+			if (u >= 4 || v >= 4) {
+				boolean north = u >= 4;
+				int shaped = passageCell(seed, x, z, k, t, u, v, north, zone, north ? info.passNorth : info.passWest);
+				if (shaped >= 0) return shaped;
+			}
 			// Cables hang from the ceiling in the dark stretches.
 			if (damaged && t >= 5 && hash(seed, x, z, k) % 9 == 0) return of(Kind.CABLES);
 			// Rime hangs from the cold stretches' ceilings and drifts on their floors; the hot ones have slag and venting floor grates.
@@ -365,8 +374,83 @@ final class ZenithLayout {
 		return roomInterior(seed, x, z, mx, mz, k, rx, rz, W, H, t, info);
 	}
 
+	/** The three reshaped corridor stretches, between floor and ceiling; -1 where the corridor is as usual. */
+	private static int passageCell(long seed, int x, int z, int k, int t, int u, int v, boolean north, int zone, Passage passage) {
+		if (passage == Passage.PLAIN) return -1;
+		// Along runs 4..15 (room doors open at 9 and 10), across 0..3.
+		int along = north ? u : v, across = north ? v : u;
+		int segment = hash(seed, x >> 4, z >> 4, k * 41 + (north ? 1 : 2));
+		switch (passage) {
+			case CHICANE -> {
+				// Two heaps of wreckage, one against each side, two high so nobody hops them.
+				boolean first = along == 6 || along == 7, second = along == 12 || along == 13;
+				if (!first && !second || t > 3 || (across < 2) != (first == ((segment & 1) == 0))) return -1;
+				int h = hash(seed, x, z, k + t);
+				if (t == 3) return of(h % 2 == 0 ? Kind.WALL_DAMAGED : Kind.AIR);
+				return of(t == 1 && h % 3 == 0 ? Kind.CRATE : Kind.WALL_DAMAGED);
+			}
+			case PRESSURE_GATES -> {
+				if (along != 6 && along != 13) return -1;
+				if (t > 2 || across == 0 || across == 3) return of(Kind.BULKHEAD);
+				// In a dark stretch one leaf of one gate is gone.
+				if (zone == 3 && across == 2 && along == ((segment & 1) == 0 ? 6 : 13)) return of(Kind.AIR);
+				return of(Kind.DOOR, north ? 1 : 0, ((across & 1) == 1 ? 0 : 1) | (t == 1 ? 0 : 2));
+			}
+			case LOW_DUCT -> {
+				if (t == 2 && zone == 1 && hash(seed, x, z, k + 9) % 7 == 0) return of(Kind.ICICLES);
+				if (t < 3) return -1;
+				// The lamps move down to the duct's underside, so the stretch is no darker than any other.
+				if (t == 3 && corridorLamp(x, z, u, v)) return of(lampAlive(seed, x, z, k, zone) ? Kind.LIGHT : Kind.DEAD_LIGHT);
+				return of(t == 3 && hash(seed, x, z, k + 31) % 3 == 0 ? Kind.TRUSS : Kind.BULKHEAD);
+			}
+			default -> {
+				return -1;
+			}
+		}
+	}
+
+	private static boolean corridorLamp(int x, int z, int u, int v) {
+		return v < 4 ? (x & 7) == 4 && v == 1 : (z & 7) == 4 && u == 1;
+	}
+
+	/** A few lamps still work in the dark stretches. */
+	private static boolean lampAlive(long seed, int x, int z, int k, int zone) {
+		return zone == 0 || hash(seed, x, z, k) % 12 == 0;
+	}
+
+	/** Which passage the stretch along a module's north edge (or its west edge) is. */
+	static Passage passage(long seed, int mx, int mz, int k, boolean north) {
+		Info info = info(seed, mx, mz, k);
+		return north ? info.passNorth : info.passWest;
+	}
+
+	private static Passage computePassage(long seed, Info info, boolean north) {
+		int mx = info.mx, mz = info.mz, k = info.k;
+		// Swallowed by a merged room, a spoke, or beside an atrium's open edge: leave it alone.
+		if (north ? info.swallowN : info.swallowW) return Passage.PLAIN;
+		if (k == 0 && (north ? mz : mx) == 0) return Passage.PLAIN;
+		if (info.atrium || atrium(seed, Math.floorDiv(north ? mx : mx - 1, GROUP), Math.floorDiv(north ? mz - 1 : mz, GROUP), Math.floorDiv(k, GROUP_DECKS))) {
+			return Passage.PLAIN;
+		}
+		// Only well inside the shell, where neither the bulkhead nor the hull cuts a gate or a duct short.
+		double x = mx * MODULE + 8, y = k * PITCH + 4, z = mz * MODULE + 8;
+		double distance = Math.sqrt(x * x + y * y + z * z);
+		if (distance < RI + SKIN + PROMENADE + 16 || distance > RO - HULL - 16) return Passage.PLAIN;
+		int roll = hash(seed, mx, mz, k * 37 + (north ? 101 : 102)) % 100;
+		if (info.zone == 0) return roll < 8 ? Passage.PRESSURE_GATES : roll < 14 ? Passage.LOW_DUCT : Passage.PLAIN;
+		if (roll < 15) return Passage.CHICANE;
+		if (roll < 25) return Passage.LOW_DUCT;
+		return info.zone == 3 && roll < 33 ? Passage.PRESSURE_GATES : Passage.PLAIN;
+	}
+
 	private static int ceiling(long seed, int x, int z, int u, int v, boolean corridor, int zone, int mx, int mz, int k, Info info) {
+		boolean lamp;
+		// Over a low duct they stay, buried: in an older save that stretch is still open and its lamp must come back after a blackout.
+		if (corridor) lamp = corridorLamp(x, z, u, v);
+		else lamp = u == 9 && v == 9 || u == 10 && v == 10;
+		boolean alive = lampAlive(seed, x, z, k, zone);
 		// If the deck directly above has a sunken pit, this ceiling layer becomes that pit's floor while staying solid below.
+		// The lamps stay, set into that floor, or the room underneath would be left dark.
 		Info above = info(seed, mx, mz, k + 1);
 		if (!above.atrium && above.shape == Shape.SUNKEN_PIT && isInRoomFootprint(above, u, v)) {
 			int Wa = (above.maxMx - above.minMx) * MODULE + 12;
@@ -374,7 +458,7 @@ final class ZenithLayout {
 			int rxa = x - (above.minMx * MODULE + 4);
 			int rza = z - (above.minMz * MODULE + 4);
 			if (rxa >= 3 && rxa <= Wa - 4 && rza >= 3 && rza <= Ha - 4) {
-				return floor(seed, x, z, u, v, false, above.zone, above.room, false);
+				return lamp ? of(alive ? Kind.LIGHT : Kind.DEAD_LIGHT) : floor(seed, x, z, u, v, false, above.zone, above.room, false);
 			}
 		}
 		if (!corridor && info.shape == Shape.DOUBLE_LOWER) {
@@ -386,10 +470,6 @@ final class ZenithLayout {
 			if (rx == 2 && rz == 1) return of(Kind.STAIR, 1);
 			return of(Kind.AIR);
 		}
-		boolean damaged = zone != 0;
-		boolean lamp;
-		if (corridor) lamp = v < 4 ? (x & 7) == 4 && v == 1 : (z & 7) == 4 && u == 1;
-		else lamp = u == 9 && v == 9 || u == 10 && v == 10;
 		// The announcement speakers: one every 16 blocks along a working corridor.
 		if (corridor && zone == 0 && !lamp && (v < 4 ? (x & 15) == 0 && v == 2 : (z & 15) == 0 && u == 2)) return of(Kind.SPEAKER);
 		if (!lamp) {
@@ -398,8 +478,6 @@ final class ZenithLayout {
 			if (zone == 2 && hash(seed, x, z, k + 5) % 4 != 0) return of(Kind.CEILING_SCORCH);
 			return of(Kind.CEILING);
 		}
-		// A few lamps still work in the dark stretches.
-		boolean alive = !damaged || hash(seed, x, z, k) % 12 == 0;
 		return of(alive ? Kind.LIGHT : Kind.DEAD_LIGHT);
 	}
 
@@ -622,6 +700,11 @@ final class ZenithLayout {
 			if (rx <= 4 && rz <= 4 && (rx == 4 || rz == 4)) return of(Kind.AIR);
 		}
 
+		if (shape.compareTo(Shape.OCTAGON) >= 0) {
+			int shaped = shapedCell(seed, x, z, mx, mz, k, rx, rz, W, H, t, info);
+			if (shaped >= 0) return shaped;
+		}
+
 		if (shape == Shape.L_CORNER) {
 			int corner = info.variant & 3;
 			int limX = W > 12 ? 11 : 4, limZ = H > 12 ? 11 : 4;
@@ -705,6 +788,67 @@ final class ZenithLayout {
 		// A two-storey room has no ceiling of its own: what would hang from it is left out.
 		if (shape == Shape.DOUBLE_LOWER && hangsFromCeiling(kind(cell))) return of(Kind.AIR);
 		return cell;
+	}
+
+	/** The six shapes that reshape a room from its walls inwards; -1 where the room is as usual. */
+	private static int shapedCell(long seed, int x, int z, int mx, int mz, int k, int rx, int rz, int W, int H, int t, Info info) {
+		// How far in from the nearest west/east and north/south wall (0 is against it); 4 is the first cross lane.
+		int a = Math.min(rx - 1, W - 2 - rx), b = Math.min(rz - 1, H - 2 - rz);
+		boolean corner = a <= 3 && b <= 3, damaged = info.zone != 0, west = rx < W / 2, north = rz < H / 2;
+		Room room = info.room;
+		int wall = of(wallKind(room, info.zone, seed, rx, rz, k));
+		switch (info.shape) {
+			case OCTAGON -> {
+				if (a + b <= 2) return wall;
+			}
+			case RING_ROOM -> {
+				// A one-wide walkway all round, then an inner wall open at the cross lanes.
+				if (a == 0 || b == 0) return of(Kind.AIR);
+				if (a == 1 || b == 1) {
+					boolean gap = isCrossSlot(rx, W) || isCrossSlot(rz, H) || damaged && hash(seed, x, z, k + 21) % 5 == 0;
+					return gap ? of(Kind.AIR) : wall;
+				}
+				// Nothing inside has a wall to hang on.
+				if (hangsOnWall(kind(furnishCoords(seed, room, mx, mz, k, rx, rz, W, H, t)))) return of(Kind.AIR);
+			}
+			case LOFT -> {
+				// Platforms in two opposite corners, three steps up from beside the lane.
+				if (!corner || west != north) return -1;
+				if (b == 3 && a >= 1) return t == 4 - a ? of(Kind.STAIR, west ? 3 : 1) : of(Kind.AIR);
+				if (t == 3) return damaged && a <= 1 && b <= 1 && hash(seed, x, z, k + 22) % 2 == 0 ? of(Kind.AIR) : of(Kind.CATWALK);
+				return t == 4 && a == 3 ? of(Kind.RAIL) : of(Kind.AIR);
+			}
+			case VAULT -> {
+				// A stepped barrel vault along the room's longer side, all of it above head height.
+				boolean alongX = W > H || W == H && (info.variant & 1) == 0;
+				int d = alongX ? b : a;
+				if (t >= 4 && d < t - 3) return wall;
+				if (damaged && t >= 4 && d == t - 3 && hash(seed, x, z, k + 23) % 7 == 0) return of(Kind.CABLES);
+			}
+			case CAVE_IN -> {
+				// One corner's ceiling has come down into a heap; a bigger one in a damaged stretch.
+				if (!corner || (west ? 0 : 1) + (north ? 0 : 2) != (info.variant & 3)) return -1;
+				if (t <= (damaged ? 4 : 3) - Math.max(a, b)) return of(hash(seed, x, z, k + t) % 3 == 0 ? Kind.WALL_DAMAGED : Kind.FLOOR_WORN);
+				return t == 6 && hash(seed, x, z, k + 24) % 4 == 0 ? of(Kind.CABLES) : of(Kind.AIR);
+			}
+			case TIERED -> {
+				// Each corner steps up: one block, then two right in the angle.
+				if (!corner) return -1;
+				int up = Math.max(a, b) <= 1 ? 2 : 1;
+				if (a == 3 && b == 2 && t == 1 || a == 1 && b == 1 && t == 2) return of(Kind.STAIR, west ? 3 : 1);
+				if (t <= up) return floor(seed, x, z, rx + 4, rz + 4, false, info.zone, room, false);
+				// Keep the way up clear of furniture.
+				if (a == 3 && b == 2 || (a == 1 || a == 2) && (b == 1 || b == 2)) return of(Kind.AIR);
+				// Furniture stands on the tier; what hangs from the ceiling stays there.
+				int here = furnishCoords(seed, room, mx, mz, k, rx, rz, W, H, t);
+				if (hangsFromCeiling(kind(here))) return here;
+				int raised = furnishCoords(seed, room, mx, mz, k, rx, rz, W, H, t - up);
+				return hangsFromCeiling(kind(raised)) ? of(Kind.AIR) : raised;
+			}
+			default -> {
+			}
+		}
+		return -1;
 	}
 
 	private static boolean cubicleCol(int c, int size) {
@@ -969,7 +1113,9 @@ final class ZenithLayout {
 			}
 		}
 		int s = hash(seed, minMx, minMz, k * 29 + 17) % 100;
-		if (s < 42) return Shape.STANDARD;
+		if (s < 18) return Shape.STANDARD;
+		// 4% each, carved out of what used to be STANDARD, so the older shapes keep the rooms they had.
+		if (s < 42) return Shape.values()[Shape.OCTAGON.ordinal() + (s - 18) / 4];
 		if (s < 53) return Shape.NARROW_HALL;
 		if (s < 63) return Shape.L_CORNER;
 		if (s < 73) return Shape.CUBICLES;
@@ -1096,6 +1242,7 @@ final class ZenithLayout {
 		int minMx, minMz, maxMx, maxMz;
 		boolean swallowW, swallowN;
 		boolean atrium;
+		Passage passWest, passNorth;
 	}
 
 	private static final ThreadLocal<Info[]> CACHE = ThreadLocal.withInitial(() -> new Info[2048]);
@@ -1131,6 +1278,8 @@ final class ZenithLayout {
 			info.doors = computeDoors(seed, info.minMx, info.minMz, k);
 			info.variant = hash(seed, info.minMx, info.minMz, k * 37 + 13);
 		}
+		info.passWest = computePassage(seed, info, false);
+		info.passNorth = computePassage(seed, info, true);
 		info.valid = true;
 		return info;
 	}
