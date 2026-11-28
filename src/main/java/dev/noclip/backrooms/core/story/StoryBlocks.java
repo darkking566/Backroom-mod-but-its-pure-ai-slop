@@ -38,7 +38,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * What the first trip leaves in Level 0 for a newcomer (docs/企劃書/1-遊戲玩法/README.md, "第一趟：跟著纜線走"): the
+ * What the first trip leaves in Level 0 for a newcomer (docs/1-遊戲玩法/README.md, "第一趟：跟著纜線走"): the
  * researchers' cable along the floor and the glowing door at its end. Nothing breaks them,
  * like Level 0's exits. Textures and models come from tools/make_story.py.
  */

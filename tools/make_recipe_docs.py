@@ -1,8 +1,8 @@
 """Writes the crafting part of the plan straight from the game's data, so it never drifts from what is in the game:
 
-  docs/企劃書/3-合成/配方與物品索引.md       every recipe, grouped by where it is made, and an index of every item
+  docs/3-合成/配方與物品索引.md       every recipe, grouped by where it is made, and an index of every item
                                            (what makes it, what it goes into, which monsters drop it)
-  docs/企劃書/3-合成/合成網狀圖.svg the whole network (vector: zoom in a browser): monsters and furniture on the left, materials, parts,
+  docs/3-合成/合成網狀圖.svg the whole network (vector: zoom in a browser): monsters and furniture on the left, materials, parts,
                                            and finished gear further right; lines coloured by workstation
 
 Reads data/noclip_backrooms/backrooms_recipes/station_recipes.json (the workstations), data/noclip_backrooms/recipe/
@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "src/main/resources/data/noclip_backrooms"
 LANG = ROOT / "src/main/resources/assets/noclip_backrooms/lang/zh_tw.json"
-OUT = ROOT / "docs/企劃書/3-合成"
+OUT = ROOT / "docs/3-合成"
 
 STATIONS = {
     "crafting_table": ("原版工作台 3×3", "#7f7f7f"),

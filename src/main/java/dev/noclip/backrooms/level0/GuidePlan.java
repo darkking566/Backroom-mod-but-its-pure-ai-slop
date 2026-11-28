@@ -8,7 +8,7 @@ import java.util.PriorityQueue;
 import java.util.Set;
 
 /**
- * The route of the first trip's cable (docs/企劃書/1-遊戲玩法/README.md, "第一趟：跟著纜線走"): from where a newcomer lands
+ * The route of the first trip's cable (docs/1-遊戲玩法/README.md, "第一趟：跟著纜線走"): from where a newcomer lands
  * to a wall 120 to 150 blocks away, along the corridors, keeping to their middle. Where the glowing door goes, where
  * the writing on the walls goes, and where the researchers' things lie are worked out here too.
  *

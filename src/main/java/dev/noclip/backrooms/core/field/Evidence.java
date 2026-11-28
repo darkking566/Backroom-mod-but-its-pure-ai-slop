@@ -57,7 +57,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Field evidence for M.E.G.'s quota (docs/企劃書/1-遊戲玩法/README.md, "高風險現場取證"):
+ * Field evidence for M.E.G.'s quota (docs/1-遊戲玩法/README.md, "高風險現場取證"):
  * <ul>
  * <li>the camera: held up with the use key (client: the viewfinder, with zoom and exposure) and fired with attack; a photo
  * of whatever is in the frame within sixteen blocks, worth more the closer and the worse the

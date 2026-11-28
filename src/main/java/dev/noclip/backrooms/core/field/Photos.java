@@ -35,7 +35,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The pictures on the camera's photos (docs/企劃書/1-遊戲玩法/README.md, "高風險現場取證"): the photographer's own
+ * The pictures on the camera's photos (docs/1-遊戲玩法/README.md, "高風險現場取證"): the photographer's own
  * screen, kept in the world save under the photo's id, looked at by using the photo, and carried in the album. A photo
  * sold is gone, picture and all. What a photo is worth stays decided by the server (core.field.Evidence).
  */

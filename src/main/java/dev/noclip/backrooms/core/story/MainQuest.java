@@ -30,7 +30,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
 /**
- * The M.E.G. main quest (docs/企劃書/1-遊戲玩法/README.md, "M.E.G. 任務主線"): one assignment a level, in order, for the
+ * The M.E.G. main quest (docs/1-遊戲玩法/README.md, "M.E.G. 任務主線"): one assignment a level, in order, for the
  * whole team. The commander gives a reason for each, and the reasons fit less and less; reporting back alive with the
  * job done pays into the quota (the assignment and the quota are one job, not two), lets M.E.G. send the team to the
  * next level, and puts something new behind the glass of the containment cells in B1. The optional jobs are the

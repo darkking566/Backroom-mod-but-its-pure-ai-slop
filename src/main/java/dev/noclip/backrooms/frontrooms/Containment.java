@@ -17,7 +17,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
 
 /**
- * B1's containment cells (docs/企劃書/1-遊戲玩法/README.md, "M.E.G. 的秘密"): empty at first; each M.E.G. assignment
+ * B1's containment cells (docs/1-遊戲玩法/README.md, "M.E.G. 的秘密"): empty at first; each M.E.G. assignment
  * that brought something back (core.story.MainQuest) puts one of it in a cell, beside the cell's specimen tank, behind
  * the observation glass. They stand still and take no harm: specimens, not monsters on the loose.
  */
