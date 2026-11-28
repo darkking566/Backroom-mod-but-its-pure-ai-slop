@@ -24,11 +24,12 @@
 - Java 25：`D:\Workspace` 這台是 `C:/Program Files/Eclipse Adoptium/jdk-25.0.5.10002-hotspot`（`JAVA_HOME` 已設）；`Desktop\Backroom` 那台最後記的是 `C:/Program Files/Microsoft/jdk-25.0.5.102-hotspot`
 - Blender 5.3：`Desktop\Backroom` 那台在 `E:/SteamLibrary/steamapps/common/Blender/blender.exe`（`D:\Workspace` 這台沒找到）；使用者開著的那個連著 MCP，自己用背景模式另開，不動它
 - 使用者本機 `run/` 開著 Iris＋Complementary Unbound（後室版）；推薦設定在 `docs/6-畫面規範/光影設定/`，光影包授權不允許修改或散佈
+- `-Pshaders` 要 `run/mods` 有 Iris、Sodium，且光影包在 `run/shaderpacks/` 是**解壓後的資料夾**、名字跟 `docs/6-畫面規範/光影設定/` 的 `.txt` 一樣（`ComplementaryUnbound_r5.10_Backrooms`），放 zip 會「Pack is not valid」退回無光影；`D:\Workspace` 這台 2026-11-28 已從 Modrinth 補齊
 - 照片材質一律 ambientCG CC0，快取在 `tools/.cache/`（不進 git）
 
 ## 測試開關
 
-- `gradlew build`：單元測試；`runClientGameTest -Plevels=0,1,0.1,2,3,4,look,horror,floors,field,frontrooms,film,itemlook,props,story`（依套件挑測試類別）
+- `gradlew build`：單元測試；`runClientGameTest -Plevels=0,1,0.1,2,3,4,look,horror,floors,field,frontrooms,film,itemlook,props,story,atlas`（依套件挑測試類別）
 - `-Psections=a,b`：只跑某層的指定段落（Level 0.1、1、3 有分段）；`-Pshaders`：測試時複製 `run/` 的 Iris、Sodium、光影包並套推薦設定
 - 舊的環境變數 `NOCLIP_TEST`、`NOCLIP_ONLY` 仍可用
 - 已知偶發：Level 0 隨機事件檢查（黑影時有怪物、卡住的落點）、Level 1 `hounds`／`secrets` 段、Level 1 開頭閃爍牆；重跑通常會過
