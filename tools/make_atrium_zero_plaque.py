@@ -2,7 +2,7 @@
 
     py tools/make_atrium_zero_plaque.py
 
-Follows docs/畫面規範/風格規範.md:
+Follows docs/6-畫面規範/風格規範.md:
 - 64x64 prop textures with labPBR _n / _s maps
 - Writes both standard and realistic resourcepack textures
 """

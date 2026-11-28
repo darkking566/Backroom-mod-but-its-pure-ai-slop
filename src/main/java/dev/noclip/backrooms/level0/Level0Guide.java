@@ -27,7 +27,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Lays the first trip's cable in Level 0 (docs/企劃書/1-遊戲玩法/README.md, "第一趟：跟著纜線走"): along the route
+ * Lays the first trip's cable in Level 0 (docs/1-遊戲玩法/README.md, "第一趟：跟著纜線走"): along the route
  * GuidePlan finds from where a newcomer landed, with writing on the walls beside it, reels of cable now and then, what
  * three of the four researchers left behind, and the glowing door at the end. Laid in the world as it is, after
  * generation: Level 0's generator does not change, and Level0Mirror copies every block of it into the Stage's copies.

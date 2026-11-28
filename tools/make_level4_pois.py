@@ -2,7 +2,7 @@
 
     py tools/make_level4_pois.py
 
-Follows docs/畫面規範/風格規範.md:
+Follows docs/6-畫面規範/風格規範.md:
 - 128x128 surface/cutout textures with labPBR _n / _s maps
 - Transparent margins retain foreground RGB so realistic resizing produces crisp edges
 """

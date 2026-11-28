@@ -24,7 +24,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 
 /**
- * A newcomer's first trip (docs/企劃書/1-遊戲玩法/README.md, "第一趟：跟著纜線走"). Falling into Level 0 for the first
+ * A newcomer's first trip (docs/1-遊戲玩法/README.md, "第一趟：跟著纜線走"). Falling into Level 0 for the first
  * time, there is a cable on the floor from where they land to a glowing door; it is the only way out that opens for
  * them: every other exit says there is nothing on the other side, and the cable goes on. Through the door is the M.E.G.
  * institute's receiving room. Once they have been there, Level 0 is as it is for everyone.

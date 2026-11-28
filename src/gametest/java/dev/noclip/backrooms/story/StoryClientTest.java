@@ -32,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * The story (docs/企劃書/1-遊戲玩法/README.md, "M.E.G. 任務主線"). First trip: a newcomer falls into Level 0, finds a
+ * The story (docs/1-遊戲玩法/README.md, "M.E.G. 任務主線"). First trip: a newcomer falls into Level 0, finds a
  * cable from where they landed to a glowing door 120 to 150 blocks away, writing on the walls beside it and what the
  * researchers left; every other way out says there is nothing there; the door takes them to the institute; after that,
  * Level 0's exits open as they do for everyone, and falling in again lays no cable. Run alone with

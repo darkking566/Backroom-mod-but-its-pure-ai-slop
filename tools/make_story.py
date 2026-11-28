@@ -1,4 +1,4 @@
-"""The story's assets (docs/企劃書/1-遊戲玩法/README.md, "M.E.G. 任務主線" and "第一趟：跟著纜線走"):
+"""The story's assets (docs/1-遊戲玩法/README.md, "M.E.G. 任務主線" and "第一趟：跟著纜線走"):
 the first trip's cable and glowing door (textures: 64 px for the cable, a prop; 128 px for the door, with labPBR
 _n/_s; models, blockstates, item models), and the language lines (the writing on the walls, the researchers' notes,
 the main quest's assignments, the extra contracts, the messages).
@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "src/main/resources/assets/noclip_backrooms"
 TEX = ASSETS / "textures/block/story"
-DOCS = ROOT / "docs/企劃書/1-遊戲玩法/README.md"
+DOCS = ROOT / "docs/1-遊戲玩法/README.md"
 CATEGORY = {"指路": "guide", "有東西": "thing", "迷失": "lost", "研究員": "team", "伏筆": "hint"}
 
 
