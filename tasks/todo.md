@@ -48,6 +48,7 @@
 
 ## 尚未驗證
 
+- Level 1 遊戲測試整層連跑會失敗、單跑該段會過（2026-11-28 合併後）：`exits`「hurt on the stairs」、`placeFacing`「office_desk was not placed looking south」；原因未查
 - Level 0.1 六種新房型與三種走廊段：只有自動測試與截圖，還沒親手走過
 - `-Plevels=field` 不穩定（拍照功能前的版本跑 3 次也失敗 2 次）：應急燈、指引線、絆線、測繪信標偶爾失敗，原因還沒查
 
