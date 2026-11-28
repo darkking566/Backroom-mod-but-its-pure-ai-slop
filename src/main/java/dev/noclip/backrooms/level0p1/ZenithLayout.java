@@ -37,6 +37,8 @@ final class ZenithLayout {
 	private static final long HULL2 = (long) (RO - HULL) * (RO - HULL);
 	private static final long OUTER2 = (long) (RO - 1) * (RO - 1);
 	private static final long RI2 = (long) RI * RI;
+	/** Nothing built out from the skin reaches further into the middle than this. */
+	private static final long RIM2 = (long) (RI - 12) * (RI - 12);
 	private static final long SKIN2 = (long) (RI + SKIN) * (RI + SKIN);
 	private static final long BULK_IN2 = (long) (RI + SKIN + PROMENADE) * (RI + SKIN + PROMENADE);
 	private static final long BULK_OUT2 = (long) (RI + SKIN + PROMENADE + 1) * (RI + SKIN + PROMENADE + 1);
@@ -127,6 +129,10 @@ final class ZenithLayout {
 		long d2 = (long) x * x + (long) y * y + (long) z * z;
 		if (d2 > RO2) return d2 > RGAP2 && d2 <= ROUT2 ? sea(seed, x, y, z) : of(Kind.AIR);
 		if (d2 >= HULL2) return hull(seed, x, y, z, d2);
+		if (d2 < SKIN2 && d2 >= RIM2) {
+			int rim = rimCell(seed, x, y, z);
+			if (rim >= 0) return rim;
+		}
 		if (d2 < RI2) return cavity(seed, x, y, z, d2);
 		if (d2 < SKIN2) return skin(seed, x, y, z);
 		int k = Math.floorDiv(y, PITCH), t = Math.floorMod(y, PITCH);
@@ -184,7 +190,12 @@ final class ZenithLayout {
 		int t = Math.floorMod(y, PITCH);
 		// The doorways at the ends of the four spokes, on the equator deck only.
 		if (spokeBand(x, y, z)) return y == 0 ? of(Kind.CATWALK) : y <= 5 ? of(Kind.AIR) : of(Kind.SKIN_PLATE);
-		if (t == 0 || t == 7) return of(Kind.SKIN_PLATE);
+		if (t == 0 || t == 7) {
+			// Between the two decks of a tall stretch the wall is one window, not a band of plate.
+			int upper = Math.floorDiv(y + 1, PITCH);
+			boolean between = (upper & 1) != 0 && tallAt(seed, x, z, upper);
+			if (!between) return of(Kind.SKIN_PLATE);
+		}
 		double sector = Math.atan2(z, x) / (Math.PI * 2) * 96;
 		double within = sector - Math.floor(sector);
 		if (within < 0.07) return of(Kind.SKIN_PLATE);
@@ -201,9 +212,137 @@ final class ZenithLayout {
 	// The promenade: a wide street curving round the inside of the skin
 
 	private static int promenade(long seed, int x, int y, int z, int k, int t) {
+		if ((k & 1) != 0 && t <= 1) {
+			if (overDrop(seed, x, k * PITCH, z)) return of(Kind.AIR);
+			if (t == 1) {
+				// A rail on every piece of floor that touches the drop, corners too, so the rails join up round the curve.
+				for (int dx = -1; dx <= 1; dx++) {
+					for (int dz = -1; dz <= 1; dz++) {
+						if (overDrop(seed, x + dx, k * PITCH, z + dz)) return of(Kind.RAIL);
+					}
+				}
+			}
+		}
+		if (t == 7 && (k & 1) == 0 && overDrop(seed, x, (k + 1) * PITCH, z)) return of(Kind.AIR);
 		if (t == 0) return of(Kind.FLOOR_CORRIDOR);
 		if (t == 7) return (x & 7) == 4 && (z & 7) == 4 ? of(zone(seed, x, y, z) != 0 ? Kind.DEAD_LIGHT : Kind.LIGHT) : of(Kind.CEILING);
-		if (t == 1 && hash(seed, x >> 3, z >> 3, k) % 29 == 0 && (x & 7) < 3 && (z & 7) < 2) return of(Kind.BENCH);
+		if (t == 1 && hash(seed, x >> 3, z >> 3, k) % 29 == 0 && (x & 7) < 3 && (z & 7) < 2 && !((k & 1) != 0 && tallAt(seed, x, z, k))) return of(Kind.BENCH);
+		return of(Kind.AIR);
+	}
+
+	/** The promenade's walkway in a tall stretch's upper deck starts this far out; between it and the skin is open. */
+	private static final int WALKWAY = RI + SKIN + PROMENADE - 4;
+
+	/** Whether the floor of the upper deck k is cut away at this column (floorY is that floor's height). */
+	private static boolean overDrop(long seed, int x, int floorY, int z) {
+		long d2 = (long) x * x + (long) floorY * floorY + (long) z * z;
+		return d2 >= SKIN2 && d2 < (long) WALKWAY * WALKWAY && tallAt(seed, x, z, Math.floorDiv(floorY, PITCH));
+	}
+
+	private static boolean tallAt(long seed, int x, int z, int k) {
+		return tallStretch(seed, sector(x, z, 24), Math.floorDiv(k, 2));
+	}
+
+	/** Which of n equal wedges round the axis a column is in. */
+	static int sector(int x, int z, int n) {
+		return Math.floorMod((int) Math.floor(Math.atan2(z, x) / (Math.PI * 2) * n), n);
+	}
+
+	/** Where the promenade is two decks high: one pair of decks (2p and 2p+1) over a 24th of the way round. */
+	static boolean tallStretch(long seed, int sector24, int pair) {
+		// Not the equator's pair (the spokes come in there), and not up where the shell curves over.
+		return pair != 0 && pair >= -6 && pair < 6 && hash(seed, sector24, pair, 61) % 100 < 15;
+	}
+
+	/** What is built at the inner skin on this deck in this 48th of the way round. */
+	enum Rim { NONE, POD, TEAR }
+
+	static Rim rim(long seed, int slot, int k) {
+		if (k == 0 || k < -8 || k > 7) return Rim.NONE;
+		// The slot's middle, at the skin, on this deck.
+		double angle = (slot + 0.5) / 48 * Math.PI * 2, y = k * PITCH + 1;
+		double out = Math.sqrt((double) RI * RI - y * y);
+		int x = (int) Math.round(Math.cos(angle) * out), z = (int) Math.round(Math.sin(angle) * out);
+		if (tallAt(seed, x, z, k)) return Rim.NONE;
+		if (hash(seed, slot, k, 67) % 100 < 5) return Rim.POD;
+		return zoneAt(seed, x, k * PITCH + 1, z) != 0 && hash(seed, slot, k, 71) % 100 < 10 ? Rim.TEAR : Rim.NONE;
+	}
+
+	/**
+	 * The observation pods and the torn stretches of skin; -1 where there is neither. Both are drawn column by column
+	 * (how far out a column is, measured at head height), so they stand upright although the skin curves.
+	 */
+	private static int rimCell(long seed, int x, int y, int z) {
+		int k = Math.floorDiv(y, PITCH), t = Math.floorMod(y, PITCH);
+		if (t > 6) return -1;
+		int slot = sector(x, z, 48);
+		return switch (rim(seed, slot, k)) {
+			case NONE -> -1;
+			case POD -> podCell(seed, x, z, k, t, slot);
+			case TEAR -> tearCell(seed, x, z, k, t, slot);
+		};
+	}
+
+	/** {how far in from the skin's inner face (negative inside the skin), how far along from the slot's middle}. */
+	private static double[] rimAt(int x, int z, int k, int slot) {
+		double y = k * PITCH + 1, flat = Math.sqrt((double) x * x + (double) z * z);
+		double turn = Math.atan2(z, x) - (slot + 0.5) / 48 * Math.PI * 2;
+		turn = Math.IEEEremainder(turn, Math.PI * 2);
+		return new double[] {RI - Math.sqrt(flat * flat + y * y), turn * flat};
+	}
+
+	/** The pod's air: a narrow way through the skin and a wider room hung out past it. */
+	private static boolean podInside(int x, int z, int k, int slot) {
+		double[] at = rimAt(x, z, k, slot);
+		return at[0] > -SKIN - 0.5 && at[0] <= 6 && Math.abs(at[1]) <= (at[0] > 1 ? 2.6 : 1.4);
+	}
+
+	private static int podCell(long seed, int x, int z, int k, int t, int slot) {
+		if (t > 4) return -1;
+		boolean inside = podInside(x, z, k, slot), shell = false;
+		for (int dx = -1; dx <= 1 && !inside; dx++) {
+			for (int dz = -1; dz <= 1; dz++) shell |= podInside(x + dx, z + dz, k, slot);
+		}
+		double depth = rimAt(x, z, k, slot)[0];
+		// Only past the skin's outer half is there anything to add: further out is the promenade itself.
+		if (!inside && !(shell && depth > -SKIN)) return -1;
+		boolean damaged = zone(seed, Math.floorDiv(x, MODULE), Math.floorDiv(z, MODULE), k) != 0;
+		boolean broken = damaged && hash(seed, x, z, k + 47) % 4 == 0;
+		if (t == 0) return of(depth > 0 ? Kind.CATWALK : Kind.SKIN_PLATE);
+		if (t == 4) {
+			double[] at = rimAt(x, z, k, slot);
+			if (Math.abs(at[0] - 3.5) <= 0.8 && Math.abs(at[1]) <= 0.8) return of(damaged ? Kind.DEAD_LIGHT : Kind.LIGHT);
+			return of(broken || depth <= 0 ? Kind.SKIN_PLATE : Kind.WINDOW);
+		}
+		if (inside) return of(Kind.AIR);
+		return of(broken || depth <= 0 ? Kind.SKIN_PLATE : Kind.WINDOW);
+	}
+
+	/** Floor in a torn stretch: the skin's own floor, and the stump of a bridge reaching into the middle. */
+	private static boolean tearFloor(long seed, int x, int z, int k, int slot) {
+		double[] at = rimAt(x, z, k, slot);
+		if (at[0] <= 0) return true;
+		int length = 5 + hash(seed, slot, k, 73) % 4;
+		// The end is ragged.
+		return Math.abs(at[1]) <= 2.5 && at[0] <= length - (hash(seed, x, z, k + 48) % 2);
+	}
+
+	private static int tearCell(long seed, int x, int z, int k, int t, int slot) {
+		double[] at = rimAt(x, z, k, slot);
+		double depth = at[0], along = Math.abs(at[1]);
+		// Wider in some places than others, and as high as the tear happens to go.
+		boolean opening = depth > -SKIN && depth <= 0 && along <= 3.5 + hash(seed, slot, k, (int) along) % 2;
+		boolean bridge = depth > 0 && depth <= 9 && tearFloor(seed, x, z, k, slot);
+		// The skin's own floor stops short of the middle here and there, where the shell tilts: make it up.
+		if (t == 0) return (bridge || opening) && (long) x * x + (long) (k * PITCH) * (k * PITCH) + (long) z * z < RI2 ? of(Kind.CATWALK) : -1;
+		if (t > 4 + hash(seed, x, z, k + 49) % 3 || !opening && !bridge) return -1;
+		if (t == 1) {
+			for (int dx = -1; dx <= 1; dx++) {
+				for (int dz = -1; dz <= 1; dz++) {
+					if (!tearFloor(seed, x + dx, z + dz, k, slot)) return of(Kind.RAIL);
+				}
+			}
+		}
 		return of(Kind.AIR);
 	}
 

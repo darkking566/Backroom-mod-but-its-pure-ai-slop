@@ -168,6 +168,7 @@ public final class Level0p1ClientTest implements FabricClientGameTest {
 			}
 		}
 		game.getServer().runCommand("effect clear @a minecraft:night_vision");
+		outerShapes(context, game);
 		// Down each reshaped corridor from the crossing at its near end.
 		for (ZenithLayout.Passage passage : ZenithLayout.Passage.values()) {
 			int[] at = passage == ZenithLayout.Passage.PLAIN ? null : findPassage(from, passage);
@@ -176,6 +177,44 @@ public final class Level0p1ClientTest implements FabricClientGameTest {
 			shoot(context, game, at[0] * 16 + (north ? 2.5 : 2.0), at[2] * 8 + 1, at[1] * 16 + (north ? 2.0 : 2.5), north ? 270 : 0, 8,
 					"level0p1_passage_" + passage.name().toLowerCase(Locale.ROOT));
 		}
+	}
+
+	/** The three shapes at the promenade and the inner skin, on a deck near the equator. */
+	private void outerShapes(ClientGameTestContext context, TestSingleplayerContext game) {
+		game.getServer().runCommand("effect give @a minecraft:night_vision infinite 0 true");
+		tall:
+		for (int pair : new int[] {1, -1, 2, -2, 3, -3}) {
+			for (int s = 0; s < 24; s++) {
+				if (!ZenithLayout.tallStretch(seed, s, pair)) continue;
+				double angle = (s + 0.2) / 24 * Math.PI * 2;
+				// Looking along the street and towards the windows, from below and from the walkway above.
+				float yaw = (float) Math.toDegrees(angle) + 30;
+				shootAt(context, game, ZenithLayout.RI + 9, angle, 2 * pair * 8 + 1, yaw, -20, "level0p1_variant_tall_below");
+				shootAt(context, game, ZenithLayout.RI + 10, angle, (2 * pair + 1) * 8 + 1, yaw, 30, "level0p1_variant_tall_above");
+				break tall;
+			}
+		}
+		for (ZenithLayout.Rim rim : new ZenithLayout.Rim[] {ZenithLayout.Rim.POD, ZenithLayout.Rim.TEAR}) {
+			found:
+			for (int k : new int[] {1, -1, 2, -2, 3, -3, 4, -4, 5, -5}) {
+				for (int slot = 0; slot < 48; slot++) {
+					if (ZenithLayout.rim(seed, slot, k) != rim) continue;
+					double angle = (slot + 0.5) / 48 * Math.PI * 2;
+					float inwards = (float) Math.toDegrees(angle) + 90;
+					String name = "level0p1_variant_" + rim.name().toLowerCase(Locale.ROOT);
+					shootAt(context, game, ZenithLayout.RI + 6, angle, k * 8 + 1, inwards, 8, name + "_in");
+					shootAt(context, game, ZenithLayout.RI - 2.5, angle, k * 8 + 1, inwards, 30, name + "_out");
+					break found;
+				}
+			}
+		}
+		game.getServer().runCommand("effect clear @a minecraft:night_vision");
+	}
+
+	/** A shot from this far out from the station's centre, at the angle round its axis. */
+	private static void shootAt(ClientGameTestContext context, TestSingleplayerContext game, double radius, double angle, int y, float yaw, float pitch, String name) {
+		double flat = Math.sqrt(radius * radius - (double) y * y);
+		shoot(context, game, Math.cos(angle) * flat, y, Math.sin(angle) * flat, yaw, pitch, name);
 	}
 
 	/** Like findVariant, but over every deck: the rarer shapes may be nowhere near the arrival deck. */

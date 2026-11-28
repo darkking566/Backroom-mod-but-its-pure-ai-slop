@@ -291,6 +291,111 @@ class ZenithLayoutTest {
 		assertTrue(grand > 5 && breach > 5, "rooms looked at: " + grand + " grand stairs, " + breach + " breaches");
 	}
 
+	/** Walks the level floor at height y from a point, and fails if any of it has nothing underneath. */
+	private static Set<Long> levelFloor(long seed, int[] from, java.util.function.BiPredicate<Integer, Integer> within, String where) {
+		Set<Long> seen = new HashSet<>();
+		ArrayDeque<int[]> queue = new ArrayDeque<>();
+		queue.add(from);
+		seen.add(key(from[0], from[1], from[2]));
+		while (!queue.isEmpty()) {
+			int[] at = queue.poll();
+			for (int[] step : STEPS) {
+				int x = at[0] + step[0], y = at[1], z = at[2] + step[1];
+				// Out past the promenade (the bulkhead and the rooms) is not this test's business.
+				if (Math.sqrt((double) x * x + (double) y * y + (double) z * z) > ZenithLayout.RI + 11) continue;
+				if (!within.test(x, z) || !passable(seed, x, y, z) || !passable(seed, x, y + 1, z) || !seen.add(key(x, y, z))) continue;
+				assertTrue(!passable(seed, x, y - 1, z), "nothing to stand on at " + x + "," + y + "," + z + ": " + where);
+				queue.add(new int[] {x, y, z});
+			}
+		}
+		return seen;
+	}
+
+	/** The point this far from the centre at the angle, at height y. */
+	private static int[] out(double radius, double angle, int y) {
+		double flat = Math.sqrt(radius * radius - (double) y * y);
+		return new int[] {(int) Math.round(Math.cos(angle) * flat), y, (int) Math.round(Math.sin(angle) * flat)};
+	}
+
+	@Test
+	void tallPromenadeHasRailedWalkwaysOnBothDecks() {
+		int seen = 0;
+		for (long seed : SEEDS) {
+			for (int pair = -4; pair <= 3 && seen < 12; pair++) {
+				for (int s = 0; s < 24 && seen < 12; s++) {
+					if (!ZenithLayout.tallStretch(seed, s, pair)) continue;
+					int y = (2 * pair + 1) * 8 + 1;
+					double middle = (s + 0.5) / 24 * Math.PI * 2;
+					String where = "tall stretch, seed " + seed + " sector " + s + " pair " + pair;
+					int[] from = out(ZenithLayout.RI + 10, middle, y);
+					int[] drop = out(ZenithLayout.RI + 4, middle, y);
+					assertTrue(passable(seed, drop[0], y - 1, drop[2]) && passable(seed, drop[0], y - 2, drop[2]), "no drop: " + where);
+					Set<Long> floor = levelFloor(seed, from, (x, z) -> {
+						double turn = Math.IEEEremainder(Math.atan2(z, x) - middle, Math.PI * 2);
+						return Math.abs(turn) < Math.PI / 24 + 0.15;
+					}, where);
+					// the walkway carries on out of both ends of the stretch
+					for (double end : new double[] {-1, 1}) {
+						int[] beyond = out(ZenithLayout.RI + 10, middle + end * (Math.PI / 24 + 0.1), y);
+						assertTrue(floor.contains(key(beyond[0], beyond[1], beyond[2])), "walkway cut: " + where);
+					}
+					seen++;
+				}
+			}
+		}
+		assertTrue(seen > 3, "tall stretches looked at: " + seen);
+	}
+
+	@Test
+	void podsAreSealedAndTornSkinIsRailed() {
+		int pods = 0, tears = 0;
+		for (long seed : SEEDS) {
+			for (int k = -8; k <= 7; k++) {
+				for (int slot = 0; slot < 48; slot++) {
+					ZenithLayout.Rim rim = ZenithLayout.rim(seed, slot, k);
+					if (rim == ZenithLayout.Rim.NONE) continue;
+					if (rim == ZenithLayout.Rim.POD ? pods >= 15 : tears >= 15) continue;
+					int y = k * 8 + 1;
+					double angle = (slot + 0.5) / 48 * Math.PI * 2;
+					String where = rim + " seed " + seed + " deck " + k + " slot " + slot;
+					int[] promenade = out(ZenithLayout.RI + 5, angle, y);
+					int[] far = out(ZenithLayout.RI - (rim == ZenithLayout.Rim.POD ? 3.5 : 2.5), angle, y);
+					java.util.function.BiPredicate<Integer, Integer> near = (x, z) -> Math.hypot(x - promenade[0], z - promenade[2]) < 20;
+					Set<Long> floor = levelFloor(seed, promenade, near, where);
+					assertTrue(floor.contains(key(far[0], far[1], far[2])), "cannot walk out: " + where);
+					if (rim == ZenithLayout.Rim.POD) {
+						assertTrue(sealed(seed, far), "the pod leaks: " + where);
+						pods++;
+					} else {
+						tears++;
+					}
+				}
+			}
+		}
+		assertTrue(pods > 3 && tears > 3, "looked at " + pods + " pods, " + tears + " tears");
+	}
+
+	/** Whether air from here can never get far out into the middle. */
+	private static boolean sealed(long seed, int[] from) {
+		Set<Long> seen = new HashSet<>();
+		ArrayDeque<int[]> queue = new ArrayDeque<>();
+		queue.add(from);
+		seen.add(key(from[0], from[1], from[2]));
+		int[][] around = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+		while (!queue.isEmpty()) {
+			int[] at = queue.poll();
+			for (int[] step : around) {
+				int x = at[0] + step[0], y = at[1] + step[1], z = at[2] + step[2];
+				double radius = Math.sqrt((double) x * x + (double) y * y + (double) z * z);
+				// Inwards of the pod is the open middle; outwards of the skin is the station, no concern of the pod's.
+				if (radius >= ZenithLayout.RI + ZenithLayout.SKIN || !passable(seed, x, y, z) || !seen.add(key(x, y, z))) continue;
+				if (radius < ZenithLayout.RI - 8) return false;
+				queue.add(new int[] {x, y, z});
+			}
+		}
+		return true;
+	}
+
 	@Test
 	void doubleHeightStairsReachMezzanine() {
 		for (long seed : SEEDS) {
