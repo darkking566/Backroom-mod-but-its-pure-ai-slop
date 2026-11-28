@@ -28,7 +28,7 @@
 ## 待辦
 
 - Level 0 電影物件還沒做：擺進地圖（展示間區、單件散落）、穿模、倒放、地毯吞沒、藍色膠帶門框
-- 做到 200 層：換層只載入當層方塊貼圖已做好並預設打開（`core/look/LevelAtlas`、`LevelAtlasClient`，換層黑畫面 1～2 秒，`/levelatlas off` 可關；借用清單 `level_atlas.json` 由 `-Plevels=atlas` 重算檢查，新樓層或新借方塊後跑 `-PwriteAtlas`）；各層方塊改掉材料也做完（標籤 `level_blocks` 402 種，`tools/make_level_block_drops.py` 產生掉落表，`core/LevelBlocks` 藏創造分頁／JEI、登入換材料，`LevelBlocksTest` 檢查；新增各層方塊後重跑那支工具）。還沒做：樓層分包下載、維度用到才建立（約 180 處要三邊先講好）、死亡改狐霖式
+- 做到 200 層：換層只載入當層方塊貼圖已做好並預設打開（`core/look/LevelAtlas`、`LevelAtlasClient`，換層黑畫面 1～2 秒，`/levelatlas off` 可關；借用清單 `level_atlas.json` 由 `-Plevels=atlas` 重算檢查，新樓層或新借方塊後跑 `-PwriteAtlas`）；各層方塊改掉材料也做完（標籤 `level_blocks` 402 種，`tools/make_level_block_drops.py` 產生掉落表，`core/LevelBlocks` 藏創造分頁／JEI、登入換材料，`LevelBlocksTest` 檢查；新增各層方塊後重跑那支工具）。還沒做：樓層分包下載、維度用到才建立（約 180 處要三邊先講好）、死亡改狐霖式（含已定的「單人死掉噴裝」，見 `docs/1-遊戲玩法/README.md`「死亡」）
 - 故事線待討論後補：Boss 與反抗 M.E.G. 的結局反轉；前室小女孩（Gemini 負責）
 - Gemini 留的：「首次合成新物品給經驗」還沒接進合成台
 - 朋友改版後的缺口（2026-11-28 查到）：右鍵指揮官只開任務板，`Contracts.talk`（主線、配額、保險箱、中繼投遞、選做委託清單）已經沒有地方呼叫；要不要在任務板加入口，跟朋友講好再改
@@ -37,6 +37,7 @@
 ## 等使用者決定
 
 - Level 0.1 結構變化（`docs/5-樓層/002-Level0.1-天頂站（結構變化）.md`）：15 種四批都做好了；要親手走過再調比例
+- 電腦、販賣機、冰箱這類電器現在算各層方塊（敲掉拆材料、不能帶走）；要不要改成家具能帶走（加進 `tools/make_level_block_drops.py` 的 `KEEP`）
 - 相機要不要加「閃光燈開關」：關閃光就不引怪，要配代價（例如暗處照片減值）才不會變成白拿
 - 拍照刷分：同一隻怪或同一次停電可重複拍、每張都全價；提議同一趟第二張半價、第三張起 5 點
 - 相簿放進保險箱等於一格保護最多 24 張照片，要不要限制

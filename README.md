@@ -52,6 +52,7 @@ tools/make_level1.py        畫 Level 1 的貼圖，並寫出 Level 1 的模型�
 tools/make_level2.py        畫 Level 2 的貼圖，並寫出 Level 2 的模型、blockstates、物品模型、掉落物表
 tools/make_level3.py        Level 3 的同上
 tools/make_hound.py         獵犬的發光眼睛貼圖與生怪蛋
+tools/make_level_block_drops.py  各層方塊的 level_blocks 標籤與敲掉掉材料的掉落表（新增各層方塊後跑，可重跑）
 
 art/monsters/hound/         怪物的原始檔（Blender .blend、.glb、預覽圖、交接說明），不會打包進模組
 
