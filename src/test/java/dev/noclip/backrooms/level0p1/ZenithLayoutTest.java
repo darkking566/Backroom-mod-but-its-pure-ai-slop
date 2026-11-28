@@ -331,6 +331,62 @@ class ZenithLayoutTest {
 		assertTrue(hung > 100 && pockets > 0, "too few rooms looked at: " + hung + " hung pieces, " + pockets + " narrow halls");
 	}
 
+	/** Every door of a reshaped room reaches every other without leaving the room, and its high places can be climbed. */
+	@Test
+	void reshapedRoomsJoinAllTheirDoors() {
+		for (ZenithLayout.Shape shape : ZenithLayout.Shape.values()) {
+			if (shape.compareTo(ZenithLayout.Shape.OCTAGON) < 0) continue;
+			int plain = 0, merged = 0, damaged = 0;
+			for (long seed : SEEDS) {
+				for (int mx = -18; mx <= 18; mx++) {
+					for (int mz = -18; mz <= 18; mz++) {
+						for (int k = 2; k <= 12; k++) {
+							double d = Math.hypot(Math.hypot(mx * 16 + 8, mz * 16 + 8), k * 8 + 4);
+							if (d < ZenithLayout.RI + 40 || d > ZenithLayout.RO - 40) continue;
+							if (ZenithLayout.atrium(seed, Math.floorDiv(mx, 3), Math.floorDiv(mz, 3), Math.floorDiv(k, 6))) continue;
+							if (ZenithLayout.shape(seed, mx, mz, k) != shape) continue;
+							int[] b = ZenithLayout.roomBounds(seed, mx, mz, k);
+							if (b[0] != mx || b[1] != mz) continue;
+							boolean big = ZenithLayout.isMerged(seed, mx, mz, k), hurt = ZenithLayout.zone(seed, mx, mz, k) != 0;
+							if ((big ? merged : hurt ? damaged : plain) >= 8) continue;
+							if (big) merged++;
+							else if (hurt) damaged++;
+							else plain++;
+							checkRoom(seed, shape, b, k);
+						}
+					}
+				}
+			}
+			assertTrue(plain > 0 && merged > 0 && damaged > 0, shape + " rooms looked at: " + plain + ", " + merged + ", " + damaged);
+		}
+	}
+
+	private static void checkRoom(long seed, ZenithLayout.Shape shape, int[] b, int k) {
+		int x0 = b[0] * 16 + 4, z0 = b[1] * 16 + 4, x1 = b[2] * 16 + 15, z1 = b[3] * 16 + 15, y0 = k * 8;
+		int[] box = {x0, x1, z0, z1, y0, y0 + 6};
+		String where = shape + " seed " + seed + " at " + x0 + "," + y0 + "," + z0;
+		java.util.List<int[]> inside = new java.util.ArrayList<>();
+		for (int x = x0; x <= x1; x++) {
+			for (int z = z0; z <= z1; z++) {
+				if (x != x0 && x != x1 && z != z0 && z != z1) continue;
+				if (ZenithLayout.kind(ZenithLayout.cell(seed, x, y0 + 1, z)) != Kind.DOOR) continue;
+				inside.add(new int[] {x == x0 ? x + 1 : x == x1 ? x - 1 : x, y0 + 1, z == z0 ? z + 1 : z == z1 ? z - 1 : z});
+			}
+		}
+		assertTrue(!inside.isEmpty(), "no door: " + where);
+		// The first cross is where every door's lane meets.
+		inside.add(new int[] {x0 + 5, y0 + 1, z0 + 5});
+		for (int[] to : inside) {
+			assertTrue(standable(seed, to[0], to[1], to[2]), "blocked doorway: " + where);
+			assertTrue(reaches(seed, inside.get(0), box, at -> at[0] == to[0] && at[1] == to[1] && at[2] == to[2]), "cut off: " + where);
+		}
+		int top = shape == ZenithLayout.Shape.LOFT ? y0 + 4 : shape == ZenithLayout.Shape.TIERED ? y0 + 3 : 0;
+		if (top != 0) {
+			// The north-west corner always has a loft or a tier.
+			assertTrue(reaches(seed, inside.get(0), box, at -> at[1] == top && at[0] <= x0 + 4 && at[2] <= z0 + 4), "cannot climb: " + where);
+		}
+	}
+
 	private static int[] findShape(long seed, ZenithLayout.Shape target, boolean requireMerged) {
 		for (int mx = -18; mx <= 18; mx++) {
 			for (int mz = -18; mz <= 18; mz++) {

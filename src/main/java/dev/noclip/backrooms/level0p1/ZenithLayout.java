@@ -70,7 +70,8 @@ final class ZenithLayout {
 
 	enum Room { BEDROOM, KITCHEN, GYM, GREENHOUSE, CONSOLES, MACHINES, STORAGE, EMPTY, WRECK, AIRLOCK, LAB }
 
-	enum Shape { STANDARD, NARROW_HALL, L_CORNER, CUBICLES, SUNKEN_PIT, RAISED_DAIS, ALCOVE_BAYS, DOUBLE_LOWER, DOUBLE_UPPER }
+	enum Shape { STANDARD, NARROW_HALL, L_CORNER, CUBICLES, SUNKEN_PIT, RAISED_DAIS, ALCOVE_BAYS, DOUBLE_LOWER, DOUBLE_UPPER,
+		OCTAGON, RING_ROOM, LOFT, VAULT, CAVE_IN, TIERED }
 
 	// Directions: 0 north (-z), 1 east (+x), 2 south (+z), 3 west (-x)
 	private static final int[][] RING = {{0, 0}, {1, 0}, {2, 0}, {3, 0}, {3, 1}, {3, 2}, {3, 3}, {2, 3}, {1, 3}, {0, 3}, {0, 2}, {0, 1}};
@@ -622,6 +623,11 @@ final class ZenithLayout {
 			if (rx <= 4 && rz <= 4 && (rx == 4 || rz == 4)) return of(Kind.AIR);
 		}
 
+		if (shape.compareTo(Shape.OCTAGON) >= 0) {
+			int shaped = shapedCell(seed, x, z, mx, mz, k, rx, rz, W, H, t, info);
+			if (shaped >= 0) return shaped;
+		}
+
 		if (shape == Shape.L_CORNER) {
 			int corner = info.variant & 3;
 			int limX = W > 12 ? 11 : 4, limZ = H > 12 ? 11 : 4;
@@ -705,6 +711,67 @@ final class ZenithLayout {
 		// A two-storey room has no ceiling of its own: what would hang from it is left out.
 		if (shape == Shape.DOUBLE_LOWER && hangsFromCeiling(kind(cell))) return of(Kind.AIR);
 		return cell;
+	}
+
+	/** The six shapes that reshape a room from its walls inwards; -1 where the room is as usual. */
+	private static int shapedCell(long seed, int x, int z, int mx, int mz, int k, int rx, int rz, int W, int H, int t, Info info) {
+		// How far in from the nearest west/east and north/south wall (0 is against it); 4 is the first cross lane.
+		int a = Math.min(rx - 1, W - 2 - rx), b = Math.min(rz - 1, H - 2 - rz);
+		boolean corner = a <= 3 && b <= 3, damaged = info.zone != 0, west = rx < W / 2, north = rz < H / 2;
+		Room room = info.room;
+		int wall = of(wallKind(room, info.zone, seed, rx, rz, k));
+		switch (info.shape) {
+			case OCTAGON -> {
+				if (a + b <= 2) return wall;
+			}
+			case RING_ROOM -> {
+				// A one-wide walkway all round, then an inner wall open at the cross lanes.
+				if (a == 0 || b == 0) return of(Kind.AIR);
+				if (a == 1 || b == 1) {
+					boolean gap = isCrossSlot(rx, W) || isCrossSlot(rz, H) || damaged && hash(seed, x, z, k + 21) % 5 == 0;
+					return gap ? of(Kind.AIR) : wall;
+				}
+				// Nothing inside has a wall to hang on.
+				if (hangsOnWall(kind(furnishCoords(seed, room, mx, mz, k, rx, rz, W, H, t)))) return of(Kind.AIR);
+			}
+			case LOFT -> {
+				// Platforms in two opposite corners, three steps up from beside the lane.
+				if (!corner || west != north) return -1;
+				if (b == 3 && a >= 1) return t == 4 - a ? of(Kind.STAIR, west ? 3 : 1) : of(Kind.AIR);
+				if (t == 3) return damaged && a <= 1 && b <= 1 && hash(seed, x, z, k + 22) % 2 == 0 ? of(Kind.AIR) : of(Kind.CATWALK);
+				return t == 4 && a == 3 ? of(Kind.RAIL) : of(Kind.AIR);
+			}
+			case VAULT -> {
+				// A stepped barrel vault along the room's longer side, all of it above head height.
+				boolean alongX = W > H || W == H && (info.variant & 1) == 0;
+				int d = alongX ? b : a;
+				if (t >= 4 && d < t - 3) return wall;
+				if (damaged && t >= 4 && d == t - 3 && hash(seed, x, z, k + 23) % 7 == 0) return of(Kind.CABLES);
+			}
+			case CAVE_IN -> {
+				// One corner's ceiling has come down into a heap; a bigger one in a damaged stretch.
+				if (!corner || (west ? 0 : 1) + (north ? 0 : 2) != (info.variant & 3)) return -1;
+				if (t <= (damaged ? 4 : 3) - Math.max(a, b)) return of(hash(seed, x, z, k + t) % 3 == 0 ? Kind.WALL_DAMAGED : Kind.FLOOR_WORN);
+				return t == 6 && hash(seed, x, z, k + 24) % 4 == 0 ? of(Kind.CABLES) : of(Kind.AIR);
+			}
+			case TIERED -> {
+				// Each corner steps up: one block, then two right in the angle.
+				if (!corner) return -1;
+				int up = Math.max(a, b) <= 1 ? 2 : 1;
+				if (a == 3 && b == 2 && t == 1 || a == 1 && b == 1 && t == 2) return of(Kind.STAIR, west ? 3 : 1);
+				if (t <= up) return floor(seed, x, z, rx + 4, rz + 4, false, info.zone, room, false);
+				// Keep the way up clear of furniture.
+				if (a == 3 && b == 2 || (a == 1 || a == 2) && (b == 1 || b == 2)) return of(Kind.AIR);
+				// Furniture stands on the tier; what hangs from the ceiling stays there.
+				int here = furnishCoords(seed, room, mx, mz, k, rx, rz, W, H, t);
+				if (hangsFromCeiling(kind(here))) return here;
+				int raised = furnishCoords(seed, room, mx, mz, k, rx, rz, W, H, t - up);
+				return hangsFromCeiling(kind(raised)) ? of(Kind.AIR) : raised;
+			}
+			default -> {
+			}
+		}
+		return -1;
 	}
 
 	private static boolean cubicleCol(int c, int size) {
@@ -969,7 +1036,9 @@ final class ZenithLayout {
 			}
 		}
 		int s = hash(seed, minMx, minMz, k * 29 + 17) % 100;
-		if (s < 42) return Shape.STANDARD;
+		if (s < 18) return Shape.STANDARD;
+		// 4% each, carved out of what used to be STANDARD, so the older shapes keep the rooms they had.
+		if (s < 42) return Shape.values()[Shape.OCTAGON.ordinal() + (s - 18) / 4];
 		if (s < 53) return Shape.NARROW_HALL;
 		if (s < 63) return Shape.L_CORNER;
 		if (s < 73) return Shape.CUBICLES;

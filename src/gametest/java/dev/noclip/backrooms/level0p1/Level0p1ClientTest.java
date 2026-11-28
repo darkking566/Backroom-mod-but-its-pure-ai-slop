@@ -122,6 +122,16 @@ public final class Level0p1ClientTest implements FabricClientGameTest {
 			shoot(context, game, at[0] * 16 + 10.5, at[2] * 8 + 1.5, at[1] * 16 + 10.5, 135, 14,
 					"level0p1_variant_" + s.name().toLowerCase(Locale.ROOT));
 		}
+		// The reshaped rooms: two opposite views from the middle of the cross, since what makes them is in the corners.
+		for (ZenithLayout.Shape s : ZenithLayout.Shape.values()) {
+			if (s.compareTo(ZenithLayout.Shape.OCTAGON) < 0) continue;
+			int[] at = findVariant(from, s, false);
+			if (at == null) continue;
+			for (int yaw : new int[] {135, -45}) {
+				shoot(context, game, at[0] * 16 + 10.0, at[2] * 8 + 1.5, at[1] * 16 + 10.0, yaw, s == ZenithLayout.Shape.VAULT ? -25 : 8,
+						"level0p1_variant_" + s.name().toLowerCase(Locale.ROOT) + (yaw > 0 ? "_nw" : "_se"));
+			}
+		}
 	}
 
 	private int[] findVariant(BlockPos from, ZenithLayout.Shape shape, boolean requireMerged) {
