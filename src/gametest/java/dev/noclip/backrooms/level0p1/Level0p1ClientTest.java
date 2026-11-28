@@ -124,7 +124,7 @@ public final class Level0p1ClientTest implements FabricClientGameTest {
 		}
 		// The reshaped rooms: two opposite views from the middle of the cross, since what makes them is in the corners.
 		for (ZenithLayout.Shape s : ZenithLayout.Shape.values()) {
-			if (s.compareTo(ZenithLayout.Shape.OCTAGON) < 0) continue;
+			if (s.compareTo(ZenithLayout.Shape.OCTAGON) < 0 || s.compareTo(ZenithLayout.Shape.TIERED) > 0) continue;
 			int[] at = findVariant(from, s, false);
 			if (at == null) continue;
 			for (int yaw : new int[] {135, -45}) {
@@ -134,6 +134,41 @@ public final class Level0p1ClientTest implements FabricClientGameTest {
 			// The ring's walkway is behind its inner wall: look along it from a corner.
 			if (s == ZenithLayout.Shape.RING_ROOM) shoot(context, game, at[0] * 16 + 5.5, at[2] * 8 + 1, at[1] * 16 + 5.5, -90, 5, "level0p1_variant_ring_room_walkway");
 		}
+		// The shapes through two decks and more. Wreckage and shafts are often unlit, so these are shot with night vision.
+		game.getServer().runCommand("effect give @a minecraft:night_vision infinite 0 true");
+		int[] shaft = findFar(from, ZenithLayout.Shape.SHAFT);
+		if (shaft != null) {
+			// findFar meets the bottom deck first: stand on the third, with the drop below and the bridges above.
+			double x = shaft[0] * 16 + 10.0, z = shaft[1] * 16 + 10.0;
+			shoot(context, game, x, (shaft[2] + 2) * 8 + 1, z, 135, 40, "level0p1_variant_shaft_down");
+			shoot(context, game, x, (shaft[2] + 2) * 8 + 1, z, 135, -55, "level0p1_variant_shaft_up");
+			shoot(context, game, shaft[0] * 16 + 10.0, shaft[2] * 8 + 1, shaft[1] * 16 + 6.5, 125, 15, "level0p1_variant_shaft_bottom");
+		}
+		int[] grand = findFar(from, ZenithLayout.Shape.GRAND_STAIR);
+		if (grand != null) {
+			int[] bounds = ZenithLayout.roomBounds(seed, grand[0], grand[1], grand[2]);
+			boolean alongX = bounds[2] > bounds[0];
+			double x = bounds[0] * 16 + 4, z = bounds[1] * 16 + 4;
+			shoot(context, game, x + (alongX ? 5.5 : 6.5), grand[2] * 8 + 1, z + (alongX ? 6.5 : 5.5), alongX ? -125 : 35, 0, "level0p1_variant_grand_stair");
+			shoot(context, game, x + (alongX ? 5.0 : 5.5), grand[2] * 8 + 9, z + (alongX ? 5.5 : 5.0), alongX ? -125 : 35, 35, "level0p1_variant_grand_upper");
+		}
+		int[] breach = findFar(from, ZenithLayout.Shape.BREACH);
+		if (breach != null) {
+			int x0 = breach[0] * 16 + 4, z0 = breach[1] * 16 + 4;
+			// The fallen corner is the one where the fourth step stands: against the west or east wall, four in.
+			for (int corner = 0; corner < 4; corner++) {
+				int dx = (corner & 1) == 0 ? -1 : 1, dz = (corner & 2) == 0 ? -1 : 1;
+				ZenithLayout.Kind step = ZenithLayout.kind(ZenithLayout.cell(seed, x0 + (dx < 0 ? 1 : 10), breach[2] * 8 + 4, z0 + (dz < 0 ? 4 : 7)));
+				if (step != ZenithLayout.Kind.FLOOR_WORN && step != ZenithLayout.Kind.WALL_DAMAGED) continue;
+				float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+				shoot(context, game, x0 + 6.0 - dx * 3.0, breach[2] * 8 + 1, z0 + 6.0 - dz * 3.0, yaw, -10, "level0p1_variant_breach_below");
+				// From the floor kept at the edge, looking along the corner into the hole.
+				shoot(context, game, x0 + (dx < 0 ? 4.5 : 7.5), breach[2] * 8 + 9, z0 + (dz < 0 ? 2.5 : 9.5), dx < 0 ? 90 : -90, 50, "level0p1_variant_breach_above");
+				break;
+			}
+		}
+		game.getServer().runCommand("effect clear @a minecraft:night_vision");
+		outerShapes(context, game);
 		// Down each reshaped corridor from the crossing at its near end.
 		for (ZenithLayout.Passage passage : ZenithLayout.Passage.values()) {
 			int[] at = passage == ZenithLayout.Passage.PLAIN ? null : findPassage(from, passage);
@@ -142,6 +177,63 @@ public final class Level0p1ClientTest implements FabricClientGameTest {
 			shoot(context, game, at[0] * 16 + (north ? 2.5 : 2.0), at[2] * 8 + 1, at[1] * 16 + (north ? 2.0 : 2.5), north ? 270 : 0, 8,
 					"level0p1_passage_" + passage.name().toLowerCase(Locale.ROOT));
 		}
+	}
+
+	/** The three shapes at the promenade and the inner skin, on a deck near the equator. */
+	private void outerShapes(ClientGameTestContext context, TestSingleplayerContext game) {
+		game.getServer().runCommand("effect give @a minecraft:night_vision infinite 0 true");
+		tall:
+		for (int pair : new int[] {1, -1, 2, -2, 3, -3}) {
+			for (int s = 0; s < 24; s++) {
+				if (!ZenithLayout.tallStretch(seed, s, pair)) continue;
+				double angle = (s + 0.2) / 24 * Math.PI * 2;
+				// Looking along the street and towards the windows, from below and from the walkway above.
+				float yaw = (float) Math.toDegrees(angle) + 30;
+				shootAt(context, game, ZenithLayout.RI + 9, angle, 2 * pair * 8 + 1, yaw, -20, "level0p1_variant_tall_below");
+				shootAt(context, game, ZenithLayout.RI + 10, angle, (2 * pair + 1) * 8 + 1, yaw, 30, "level0p1_variant_tall_above");
+				break tall;
+			}
+		}
+		for (ZenithLayout.Rim rim : new ZenithLayout.Rim[] {ZenithLayout.Rim.POD, ZenithLayout.Rim.TEAR}) {
+			found:
+			for (int k : new int[] {1, -1, 2, -2, 3, -3, 4, -4, 5, -5}) {
+				for (int slot = 0; slot < 48; slot++) {
+					if (ZenithLayout.rim(seed, slot, k) != rim) continue;
+					double angle = (slot + 0.5) / 48 * Math.PI * 2;
+					float inwards = (float) Math.toDegrees(angle) + 90;
+					String name = "level0p1_variant_" + rim.name().toLowerCase(Locale.ROOT);
+					shootAt(context, game, ZenithLayout.RI + 6, angle, k * 8 + 1, inwards, 8, name + "_in");
+					shootAt(context, game, ZenithLayout.RI - 2.5, angle, k * 8 + 1, inwards, 30, name + "_out");
+					break found;
+				}
+			}
+		}
+		game.getServer().runCommand("effect clear @a minecraft:night_vision");
+	}
+
+	/** A shot from this far out from the station's centre, at the angle round its axis. */
+	private static void shootAt(ClientGameTestContext context, TestSingleplayerContext game, double radius, double angle, int y, float yaw, float pitch, String name) {
+		double flat = Math.sqrt(radius * radius - (double) y * y);
+		shoot(context, game, Math.cos(angle) * flat, y, Math.sin(angle) * flat, yaw, pitch, name);
+	}
+
+	/** Like findVariant, but over every deck: the rarer shapes may be nowhere near the arrival deck. */
+	private int[] findFar(BlockPos from, ZenithLayout.Shape shape) {
+		int mx0 = Math.floorDiv(from.getX(), 16), mz0 = Math.floorDiv(from.getZ(), 16);
+		for (int ring = 0; ring < 20; ring++) {
+			for (int i = -ring; i <= ring; i++) {
+				for (int j = -ring; j <= ring; j++) {
+					if (Math.max(Math.abs(i), Math.abs(j)) != ring) continue;
+					for (int k = -18; k <= 18; k++) {
+						int mx = mx0 + i, mz = mz0 + j;
+						double distance = Math.hypot(Math.hypot(mx * 16 + 10, k * 8 + 4), mz * 16 + 10);
+						if (distance < ZenithLayout.RI + 40 || distance > ZenithLayout.RO - 36) continue;
+						if (ZenithLayout.shape(seed, mx, mz, k) == shape) return new int[] {mx, mz, k};
+					}
+				}
+			}
+		}
+		return null;
 	}
 
 	/** The nearest corridor stretch of this kind around the arrival deck: {mx, mz, k, 1 if along a north edge}. */
