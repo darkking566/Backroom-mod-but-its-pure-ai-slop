@@ -71,7 +71,8 @@ final class ZenithLayout {
 	enum Room { BEDROOM, KITCHEN, GYM, GREENHOUSE, CONSOLES, MACHINES, STORAGE, EMPTY, WRECK, AIRLOCK, LAB }
 
 	enum Shape { STANDARD, NARROW_HALL, L_CORNER, CUBICLES, SUNKEN_PIT, RAISED_DAIS, ALCOVE_BAYS, DOUBLE_LOWER, DOUBLE_UPPER,
-		OCTAGON, RING_ROOM, LOFT, VAULT, CAVE_IN, TIERED }
+		OCTAGON, RING_ROOM, LOFT, VAULT, CAVE_IN, TIERED,
+		SHAFT, GRAND_STAIR, GRAND_UPPER, BREACH, BREACH_UPPER }
 
 	/** What a 12-long stretch of corridor is like; the crossings between stretches are always plain. */
 	enum Passage { PLAIN, CHICANE, PRESSURE_GATES, LOW_DUCT }
@@ -362,6 +363,10 @@ final class ZenithLayout {
 		int rx = x - (info.minMx * MODULE + 4);
 		int rz = z - (info.minMz * MODULE + 4);
 		if (info.shape == Shape.DOUBLE_UPPER) return doubleUpperCell(seed, x, z, rx, rz, W, H, t, info);
+		if (info.shape.compareTo(Shape.SHAFT) >= 0 && rx > 0 && rx < W - 1 && rz > 0 && rz < H - 1) {
+			int across = acrossDecks(seed, x, z, rx, rz, W, H, t, info);
+			if (across >= 0) return across;
+		}
 		if (t == 0) {
 			int f = roomFloor(seed, x, z, rx, rz, W, H, info);
 			// The pit's bottom is the deck below's ceiling: furniture stands right on it, one block down.
@@ -449,6 +454,22 @@ final class ZenithLayout {
 		if (corridor) lamp = corridorLamp(x, z, u, v);
 		else lamp = u == 9 && v == 9 || u == 10 && v == 10;
 		boolean alive = lampAlive(seed, x, z, k, zone);
+		if (!corridor && info.shape.compareTo(Shape.SHAFT) >= 0) {
+			int W = (info.maxMx - info.minMx) * MODULE + 12;
+			int H = (info.maxMz - info.minMz) * MODULE + 12;
+			int rx = x - (info.minMx * MODULE + 4);
+			int rz = z - (info.minMz * MODULE + 4);
+			if (rx > 0 && rx < W - 1 && rz > 0 && rz < H - 1) {
+				// A shaft's lamps are all out in a dark stretch; between its decks only the lamps are left, hung under the bridge above.
+				if (info.shape == Shape.SHAFT) {
+					alive = zone == 0;
+					if (Math.floorMod(k, GROUP_DECKS) < GROUP_DECKS - 1) return of(!lamp ? Kind.AIR : alive ? Kind.LIGHT : Kind.DEAD_LIGHT);
+				} else {
+					int across = acrossDecks(seed, x, z, rx, rz, W, H, 7, info);
+					if (across >= 0) return across;
+				}
+			}
+		}
 		// If the deck directly above has a sunken pit, this ceiling layer becomes that pit's floor while staying solid below.
 		// The lamps stay, set into that floor, or the room underneath would be left dark.
 		Info above = info(seed, mx, mz, k + 1);
@@ -589,6 +610,79 @@ final class ZenithLayout {
 	}
 
 	/** Upper deck (t = 0..6 of k+1) of a two-story chamber: mezzanine balcony, railings, stair top, and hanging orbs. */
+	/**
+	 * The inside of the three shapes that run through more than one deck, at height t of this deck (7 its ceiling layer);
+	 * -1 where the room is as usual.
+	 */
+	private static int acrossDecks(long seed, int x, int z, int rx, int rz, int W, int H, int t, Info info) {
+		return switch (info.shape) {
+			case SHAFT -> t < 7 ? shaftCell(seed, x, z, rx, rz, t, info) : -1;
+			// Heights count from the lower deck's floor, so the upper room carries on at 8.
+			case GRAND_STAIR -> t == 0 ? -1 : grandCell(seed, x, z, rx, rz, W, H, t, info);
+			case GRAND_UPPER -> grandCell(seed, x, z, rx, rz, W, H, t + PITCH, info);
+			case BREACH -> t == 0 ? -1 : breachCell(seed, x, z, rx, rz, W, H, t, info);
+			case BREACH_UPPER -> breachCell(seed, x, z, rx, rz, W, H, t + PITCH, info);
+			default -> -1;
+		};
+	}
+
+	/** Bridges four wide along the cross lanes, railed, with the four corners cut away through every deck of the block. */
+	private static int shaftCell(long seed, int x, int z, int rx, int rz, int t, Info info) {
+		int kd = Math.floorMod(info.k, GROUP_DECKS);
+		boolean bridge = rx >= 4 && rx <= 7 || rz >= 4 && rz <= 7;
+		if (t == 0) return of(bridge ? Kind.CATWALK : kd == 0 ? Kind.WATER : Kind.AIR);
+		if (t == 1 && ((rx == 4 || rx == 7) && rz != 5 && rz != 6 || (rz == 4 || rz == 7) && rx != 5 && rx != 6)) {
+			// The bottom deck's rails have a gap on each side, to climb back out of the water.
+			return of(kd == 0 && (rx == 4 || rx == 7) && (rz == 2 || rz == 9) ? Kind.AIR : Kind.RAIL);
+		}
+		// Cables trail down the corners from the top of a dark shaft.
+		if (info.zone != 0 && kd == GROUP_DECKS - 1 && !bridge && t >= 2 && hash(seed, x, z, info.k + 41) % 4 == 0) return of(Kind.CABLES);
+		return of(Kind.AIR);
+	}
+
+	/**
+	 * A switchback stair in the bay between the first two cross lanes of a long hall: two wide, four up, a landing two
+	 * deep, and four back up to the floor above. y counts from the lower floor (8 is the upper floor).
+	 */
+	private static int grandCell(long seed, int x, int z, int rx, int rz, int W, int H, int y, Info info) {
+		boolean alongX = W > H, damaged = info.zone != 0;
+		int l = alongX ? rx : rz, s = alongX ? rz : rx;
+		if (l < 7 || l > 12 || s < 1 || s > 4 || y > 14) return -1;
+		// Rails round the upper floor's opening, broken here and there in a damaged stretch.
+		if (y == 9 && (s == 2 && l <= 10 || l == 11 && s >= 2)) {
+			return of(damaged && hash(seed, x, z, info.k + 42) % 3 == 0 ? Kind.AIR : Kind.RAIL);
+		}
+		if (l >= 11) {
+			if (y == 4) return of(damaged && l == 12 && s == 1 ? Kind.AIR : Kind.FLOOR);
+			return y == 8 ? -1 : of(Kind.AIR);
+		}
+		if (s <= 2) {
+			if (y == l - 6) return of(damaged && s == 1 && l == 9 ? Kind.AIR : Kind.STAIR, alongX ? 1 : 2);
+			return y == 8 ? -1 : of(Kind.AIR);
+		}
+		return y == 15 - l ? of(Kind.STAIR, alongX ? 3 : 0) : of(Kind.AIR);
+	}
+
+	/**
+	 * One corner of the floor above has fallen in, and the wreckage is a way up: eight steps of one block round the
+	 * corner's edge. y counts from the lower floor (8 is the upper floor).
+	 */
+	private static int breachCell(long seed, int x, int z, int rx, int rz, int W, int H, int y, Info info) {
+		boolean west = (info.variant & 1) == 0, north = (info.variant & 2) == 0;
+		int a = west ? rx - 1 : W - 2 - rx, b = north ? rz - 1 : H - 2 - rz;
+		if (a < 0 || b < 0 || a > 3 || b > 3 || y > 14) return -1;
+		int step = b == 3 && a >= 0 ? 4 - a : a == 0 && b < 3 ? 7 - b : a == 1 && b == 0 ? 8 : 0;
+		boolean hole = a <= 1 && b <= 2 || a == 2 && (b == 1 || b == 2);
+		// Under the middle of the hole a lower heap breaks a fall.
+		int top = step > 0 ? step : hole ? 3 : 0;
+		if (y <= top) return of(hash(seed, x, z, info.k + y) % 3 == 0 ? Kind.WALL_DAMAGED : Kind.FLOOR_WORN);
+		if (y == 8 && !hole) return -1;
+		if (y == 7 && !hole && step == 0) return -1;
+		// Cables hang out of the torn edge.
+		if (y == 6 && a == 3 && b == 1 && hash(seed, x, z, info.k + 43) % 2 == 0) return of(Kind.CABLES);
+		return of(Kind.AIR);
+	}
+
 	private static int doubleUpperCell(long seed, int x, int z, int rx, int rz, int W, int H, int t, Info info) {
 		boolean wallW = rx == 0, wallE = rx == W - 1, wallN = rz == 0, wallS = rz == H - 1;
 		boolean onOuter = wallW || wallE || wallN || wallS;
@@ -1055,7 +1149,9 @@ final class ZenithLayout {
 	/** Group-local merge rect {minMx, minMz, maxMx, maxMz}. Never crosses 48x48 group boundaries or swallows airlocks. */
 	private static int[] mergeRect(long seed, int mx, int mz, int k) {
 		int ax = Math.floorDiv(mx, GROUP), az = Math.floorDiv(mz, GROUP);
-		if (atrium(seed, ax, az, Math.floorDiv(k, GROUP_DECKS))) return new int[] {mx, mz, mx, mz};
+		if (atrium(seed, ax, az, Math.floorDiv(k, GROUP_DECKS)) || shaftBlock(seed, ax, az, Math.floorDiv(k, GROUP_DECKS))) {
+			return new int[] {mx, mz, mx, mz};
+		}
 		int gx = Math.floorMod(mx, GROUP), gz = Math.floorMod(mz, GROUP);
 		int p = hash(seed, ax, az, k * 19 + 5) % 100;
 		int gx0 = gx, gz0 = gz, gx1 = gx, gz1 = gz;
@@ -1083,7 +1179,7 @@ final class ZenithLayout {
 	private static boolean isDoubleLowerRect(long seed, int minMx, int minMz, int maxMx, int maxMz, int k) {
 		if ((k & 1) != 0 || Math.floorMod(k, GROUP_DECKS) >= GROUP_DECKS - 1) return false;
 		int ax = Math.floorDiv(minMx, GROUP), az = Math.floorDiv(minMz, GROUP);
-		if (atrium(seed, ax, az, Math.floorDiv(k, GROUP_DECKS))) return false;
+		if (atrium(seed, ax, az, Math.floorDiv(k, GROUP_DECKS)) || shaftBlock(seed, ax, az, Math.floorDiv(k, GROUP_DECKS))) return false;
 		int[] upper = mergeRect(seed, minMx, minMz, k + 1);
 		if (upper[0] != minMx || upper[1] != minMz || upper[2] != maxMx || upper[3] != maxMz) return false;
 		for (int cx = minMx; cx <= maxMx; cx++) {
@@ -1102,7 +1198,52 @@ final class ZenithLayout {
 		return isDoubleLowerRect(seed, lower[0], lower[1], lower[2], lower[3], k - 1);
 	}
 
+	/** Roughly one 48x48x48 block in twenty-five has a shaft down its middle module, if all of it is well inside the shell. */
+	private static boolean shaftBlock(long seed, int ax, int az, int kg) {
+		if (hash(seed, ax, az, kg * 43 + 19) % 100 >= 4 || atrium(seed, ax, az, kg)) return false;
+		int mx = ax * GROUP + 1, mz = az * GROUP + 1;
+		double x = mx * MODULE + 8, z = mz * MODULE + 8;
+		for (int k = kg * GROUP_DECKS; k < (kg + 1) * GROUP_DECKS; k++) {
+			double y = k * PITCH + 4, distance = Math.sqrt(x * x + y * y + z * z);
+			if (distance < RI + SKIN + PROMENADE + 16 || distance > RO - HULL - 16 || isAirlockCandidate(seed, mx, mz, k)) return false;
+		}
+		return true;
+	}
+
+	private static boolean isShaft(long seed, int mx, int mz, int k) {
+		return Math.floorMod(mx, GROUP) == 1 && Math.floorMod(mz, GROUP) == 1
+				&& shaftBlock(seed, Math.floorDiv(mx, GROUP), Math.floorDiv(mz, GROUP), Math.floorDiv(k, GROUP_DECKS));
+	}
+
+	/** One long hall in ten, on the same pairs of decks as the two-storey rooms. */
+	private static boolean isGrandLower(long seed, int minMx, int minMz, int maxMx, int maxMz, int k) {
+		if ((maxMx - minMx) + (maxMz - minMz) != 1 || (k & 1) != 0 || Math.floorMod(k, GROUP_DECKS) >= GROUP_DECKS - 1) return false;
+		if (hash(seed, minMx, minMz, k * 31 + 37) % 100 >= 10 || isDoubleLowerRect(seed, minMx, minMz, maxMx, maxMz, k)) return false;
+		int[] upper = mergeRect(seed, minMx, minMz, k + 1);
+		if (upper[0] != minMx || upper[1] != minMz || upper[2] != maxMx || upper[3] != maxMz) return false;
+		return !isAirlockCandidate(seed, minMx, minMz, k + 1) && !isAirlockCandidate(seed, maxMx, maxMz, k + 1);
+	}
+
+	private static boolean breachRoll(long seed, int mx, int mz, int k) {
+		return hash(seed, mx, mz, k * 47 + 23) % 100 < 8;
+	}
+
+	/** A module whose ceiling has fallen in: damaged, and both it and the module above are plain single rooms. */
+	private static boolean isBreach(long seed, int mx, int mz, int k) {
+		if (!breachRoll(seed, mx, mz, k) || breachRoll(seed, mx, mz, k - 1) || breachRoll(seed, mx, mz, k + 1)) return false;
+		return computeZone(seed, mx, mz, k) != 0 && isPlainSingle(seed, mx, mz, k) && isPlainSingle(seed, mx, mz, k + 1);
+	}
+
+	/** A room of its own that no other shape reaching over two decks has a claim on. */
+	private static boolean isPlainSingle(long seed, int mx, int mz, int k) {
+		int[] rect = mergeRect(seed, mx, mz, k);
+		if (rect[0] != rect[2] || rect[1] != rect[3] || isAirlockCandidate(seed, mx, mz, k)) return false;
+		if (atrium(seed, Math.floorDiv(mx, GROUP), Math.floorDiv(mz, GROUP), Math.floorDiv(k, GROUP_DECKS)) || isShaft(seed, mx, mz, k)) return false;
+		return !isDoubleLowerRect(seed, mx, mz, mx, mz, k) && !isDoubleUpperModule(seed, mx, mz, k);
+	}
+
 	private static Shape computeShape(long seed, int minMx, int minMz, int maxMx, int maxMz, int k, Room room) {
+		if (isShaft(seed, minMx, minMz, k)) return Shape.SHAFT;
 		if (room == Room.AIRLOCK) return Shape.STANDARD;
 		if (isDoubleLowerRect(seed, minMx, minMz, maxMx, maxMz, k)) return Shape.DOUBLE_LOWER;
 		if ((k & 1) != 0) {
@@ -1112,6 +1253,18 @@ final class ZenithLayout {
 				return Shape.DOUBLE_UPPER;
 			}
 		}
+		if (isGrandLower(seed, minMx, minMz, maxMx, maxMz, k)) return Shape.GRAND_STAIR;
+		if ((k & 1) != 0) {
+			int[] lower = mergeRect(seed, minMx, minMz, k - 1);
+			if (lower[0] == minMx && lower[1] == minMz && lower[2] == maxMx && lower[3] == maxMz
+					&& isGrandLower(seed, minMx, minMz, maxMx, maxMz, k - 1)) {
+				return Shape.GRAND_UPPER;
+			}
+		}
+		if (minMx == maxMx && minMz == maxMz) {
+			if (isBreach(seed, minMx, minMz, k - 1)) return Shape.BREACH_UPPER;
+			if (isBreach(seed, minMx, minMz, k)) return Shape.BREACH;
+		}
 		int s = hash(seed, minMx, minMz, k * 29 + 17) % 100;
 		if (s < 18) return Shape.STANDARD;
 		// 4% each, carved out of what used to be STANDARD, so the older shapes keep the rooms they had.
@@ -1120,7 +1273,8 @@ final class ZenithLayout {
 		if (s < 63) return Shape.L_CORNER;
 		if (s < 73) return Shape.CUBICLES;
 		if (s < 82) {
-			boolean canSink = !atrium(seed, Math.floorDiv(minMx, GROUP), Math.floorDiv(minMz, GROUP), Math.floorDiv(k - 1, GROUP_DECKS));
+			boolean canSink = !atrium(seed, Math.floorDiv(minMx, GROUP), Math.floorDiv(minMz, GROUP), Math.floorDiv(k - 1, GROUP_DECKS))
+					&& !shaftBlock(seed, Math.floorDiv(minMx, GROUP), Math.floorDiv(minMz, GROUP), Math.floorDiv(k, GROUP_DECKS));
 			for (int cx = minMx; cx <= maxMx && canSink; cx++) {
 				for (int cz = minMz; cz <= maxMz && canSink; cz++) {
 					if (isDoubleUpperModule(seed, cx, cz, k - 1)) canSink = false;
@@ -1275,8 +1429,10 @@ final class ZenithLayout {
 			info.variant = hash(seed, info.minMx, info.minMz, (k - 1) * 37 + 13);
 		} else {
 			info.room = baseRoom;
-			info.doors = computeDoors(seed, info.minMx, info.minMz, k);
-			info.variant = hash(seed, info.minMx, info.minMz, k * 37 + 13);
+			// A shaft's bridges lead to a door on every side.
+			info.doors = info.shape == Shape.SHAFT ? 15 : computeDoors(seed, info.minMx, info.minMz, k);
+			// The broken floor above a breach is over the same corner as the wreckage below.
+			info.variant = hash(seed, info.minMx, info.minMz, (info.shape == Shape.BREACH_UPPER ? k - 1 : k) * 37 + 13);
 		}
 		info.passWest = computePassage(seed, info, false);
 		info.passNorth = computePassage(seed, info, true);

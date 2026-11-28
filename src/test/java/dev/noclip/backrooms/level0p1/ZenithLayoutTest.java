@@ -209,6 +209,88 @@ class ZenithLayoutTest {
 		assertTrue(sawQuad, "no quad 2x2 merged hall");
 	}
 
+	/** Rooms of a shape for the multi-deck checks, up to 20 per seed: {x0, z0, x1, z1, floor y}. */
+	private static java.util.List<int[]> rooms(long seed, ZenithLayout.Shape shape) {
+		java.util.List<int[]> found = new java.util.ArrayList<>();
+		for (int mx = -24; mx <= 24 && found.size() < 20; mx++) {
+			for (int mz = -24; mz <= 24 && found.size() < 20; mz++) {
+				for (int k = -18; k <= 18 && found.size() < 20; k++) {
+					double d = Math.hypot(Math.hypot(mx * 16 + 8, mz * 16 + 8), k * 8 + 4);
+					if (d < ZenithLayout.RI + 40 || d > ZenithLayout.RO - 40 || ZenithLayout.shape(seed, mx, mz, k) != shape) continue;
+					int[] b = ZenithLayout.roomBounds(seed, mx, mz, k);
+					if (b[0] != mx || b[1] != mz) continue;
+					found.add(new int[] {mx * 16 + 4, mz * 16 + 4, b[2] * 16 + 15, b[3] * 16 + 15, k * 8});
+				}
+			}
+		}
+		return found;
+	}
+
+	private static boolean walks(long seed, int[] box, int[] from, int[] to) {
+		return standable(seed, from[0], from[1], from[2]) && standable(seed, to[0], to[1], to[2])
+				&& reaches(seed, from, box, at -> at[0] == to[0] && at[1] == to[1] && at[2] == to[2]);
+	}
+
+	/** Shafts: the four doors of every deck join over the bridges, the water at the bottom can be climbed out of. */
+	@Test
+	void shaftsAreBridgedAndCanBeClimbedOutOf() {
+		int shafts = 0, bottoms = 0;
+		for (long seed : SEEDS) {
+			for (int[] r : rooms(seed, ZenithLayout.Shape.SHAFT)) {
+				int x0 = r[0], z0 = r[1], y = r[4] + 1;
+				int[] box = {x0, x0 + 11, z0, z0 + 11, y - 1, y + 5};
+				int[] west = {x0 + 1, y, z0 + 5};
+				for (int[] door : new int[][] {{x0 + 10, y, z0 + 5}, {x0 + 5, y, z0 + 1}, {x0 + 5, y, z0 + 10}}) {
+					assertTrue(walks(seed, box, west, door), "bridge cut, seed " + seed + " at " + x0 + "," + y + "," + z0);
+				}
+				for (int[] side : new int[][] {{0, 5}, {11, 5}, {5, 0}, {5, 11}}) {
+					assertTrue(ZenithLayout.kind(ZenithLayout.cell(seed, x0 + side[0], y, z0 + side[1])) == Kind.DOOR, "no door on a side at " + x0 + "," + y + "," + z0);
+				}
+				shafts++;
+				if (Math.floorMod(Math.floorDiv(r[4], 8), 6) != 0) continue;
+				for (int[] corner : new int[][] {{2, 2}, {9, 2}, {2, 9}, {9, 9}}) {
+					int[] wet = {x0 + corner[0], y - 1, z0 + corner[1]};
+					assertTrue(ZenithLayout.kind(ZenithLayout.cell(seed, wet[0], wet[1], wet[2])) == Kind.WATER, "no water at the bottom");
+					assertTrue(walks(seed, box, wet, west), "stuck in the water, seed " + seed + " at " + wet[0] + "," + wet[1] + "," + wet[2]);
+				}
+				bottoms++;
+			}
+		}
+		assertTrue(shafts > 0 && bottoms > 0, "shaft decks looked at: " + shafts + ", bottoms " + bottoms);
+	}
+
+	@Test
+	void grandStairsAndBreachesLeadUpAndDown() {
+		int grand = 0, breach = 0;
+		for (long seed : SEEDS) {
+			for (int[] r : rooms(seed, ZenithLayout.Shape.GRAND_STAIR)) {
+				int x0 = r[0], z0 = r[1], x1 = r[2], z1 = r[3], y = r[4] + 1;
+				boolean alongX = x1 - x0 > z1 - z0;
+				int[] box = {x0, x1, z0, z1, y - 1, y + 13};
+				// (along, across) = (5, 5) is on the first cross lane of both floors
+				int[] below = {x0 + 5, y, z0 + 5}, above = {x0 + 5, y + 8, z0 + 5};
+				String where = "grand stair, seed " + seed + " at " + x0 + "," + y + "," + z0;
+				assertTrue(walks(seed, box, below, above), "cannot go up: " + where);
+				assertTrue(walks(seed, box, above, below), "cannot go down: " + where);
+				int[] far = alongX ? new int[] {x1 - 1, y + 8, z0 + 5} : new int[] {x0 + 5, y + 8, z1 - 1};
+				assertTrue(walks(seed, box, above, far), "upper lane blocked: " + where);
+				grand++;
+			}
+			for (int[] r : rooms(seed, ZenithLayout.Shape.BREACH)) {
+				int x0 = r[0], z0 = r[1], y = r[4] + 1;
+				int[] box = {x0, x0 + 11, z0, z0 + 11, y - 1, y + 13};
+				int[] below = {x0 + 5, y, z0 + 5}, above = {x0 + 5, y + 8, z0 + 5};
+				String where = "breach, seed " + seed + " at " + x0 + "," + y + "," + z0;
+				assertTrue(walks(seed, box, below, above), "cannot climb: " + where);
+				assertTrue(walks(seed, box, above, below), "cannot get down: " + where);
+				assertTrue(ZenithLayout.shape(seed, Math.floorDiv(x0, 16), Math.floorDiv(z0, 16), Math.floorDiv(y, 8) + 1) == ZenithLayout.Shape.BREACH_UPPER,
+						"no broken floor above: " + where);
+				breach++;
+			}
+		}
+		assertTrue(grand > 5 && breach > 5, "rooms looked at: " + grand + " grand stairs, " + breach + " breaches");
+	}
+
 	@Test
 	void doubleHeightStairsReachMezzanine() {
 		for (long seed : SEEDS) {
@@ -430,7 +512,7 @@ class ZenithLayoutTest {
 	@Test
 	void reshapedRoomsJoinAllTheirDoors() {
 		for (ZenithLayout.Shape shape : ZenithLayout.Shape.values()) {
-			if (shape.compareTo(ZenithLayout.Shape.OCTAGON) < 0) continue;
+			if (shape.compareTo(ZenithLayout.Shape.OCTAGON) < 0 || shape.compareTo(ZenithLayout.Shape.TIERED) > 0) continue;
 			int plain = 0, merged = 0, damaged = 0;
 			for (long seed : SEEDS) {
 				for (int mx = -18; mx <= 18; mx++) {
