@@ -445,8 +445,8 @@ final class ZenithLayout {
 
 	private static int ceiling(long seed, int x, int z, int u, int v, boolean corridor, int zone, int mx, int mz, int k, Info info) {
 		boolean lamp;
-		// A low duct's lamps hang on its underside instead (see passageCell).
-		if (corridor) lamp = corridorLamp(x, z, u, v) && !(u >= 4 && info.passNorth == Passage.LOW_DUCT || v >= 4 && info.passWest == Passage.LOW_DUCT);
+		// Over a low duct they stay, buried: in an older save that stretch is still open and its lamp must come back after a blackout.
+		if (corridor) lamp = corridorLamp(x, z, u, v);
 		else lamp = u == 9 && v == 9 || u == 10 && v == 10;
 		boolean alive = lampAlive(seed, x, z, k, zone);
 		// If the deck directly above has a sunken pit, this ceiling layer becomes that pit's floor while staying solid below.

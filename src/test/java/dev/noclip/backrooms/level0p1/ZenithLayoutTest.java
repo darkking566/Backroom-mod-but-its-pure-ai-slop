@@ -406,7 +406,6 @@ class ZenithLayoutTest {
 				open = clear;
 				if (passage == ZenithLayout.Passage.LOW_DUCT) {
 					assertTrue(!passable(seed, p[0], y + 2, p[2]), "duct too high: " + where);
-					assertTrue(ZenithLayout.kind(ZenithLayout.cell(seed, p[0], y + 6, p[2])) != Kind.LIGHT, "lamp buried above the duct: " + where);
 					if ((p[north ? 0 : 2] & 7) == 4 && across == 1) {
 						Kind lamp = ZenithLayout.kind(ZenithLayout.cell(seed, p[0], y + 2, p[2]));
 						assertTrue(lamp == Kind.LIGHT || lamp == Kind.DEAD_LIGHT, "no lamp under the duct: " + where);
