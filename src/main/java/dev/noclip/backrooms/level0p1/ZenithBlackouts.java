@@ -149,8 +149,9 @@ public final class ZenithBlackouts {
 						pos.set(x, y, z);
 						if (!level.isLoaded(pos)) break;
 						Block block = level.getBlockState(pos).getBlock();
+						// Everything but what the layout has broken comes back, so lamps an older save has where a newer shape is do too.
 						if (lightsOn && block == ZenithBlocks.DEAD_CEILING_LIGHT
-								&& ZenithLayout.kind(ZenithLayout.cell(seed, x, y, z)) == ZenithLayout.Kind.LIGHT) {
+								&& ZenithLayout.kind(ZenithLayout.cell(seed, x, y, z)) != ZenithLayout.Kind.DEAD_LIGHT) {
 							level.setBlock(pos, ZenithBlocks.CEILING_LIGHT.defaultBlockState(), Block.UPDATE_CLIENTS);
 						} else if (!lightsOn && block == ZenithBlocks.CEILING_LIGHT) {
 							level.setBlock(pos, ZenithBlocks.DEAD_CEILING_LIGHT.defaultBlockState(), Block.UPDATE_CLIENTS);
