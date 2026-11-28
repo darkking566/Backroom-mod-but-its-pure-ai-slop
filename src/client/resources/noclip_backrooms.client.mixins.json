@@ -15,6 +15,7 @@
 		"MinecraftFirearmInput",
 		"MouseHandlerViewfinder",
 		"SpecialModelRenderersAccess",
+		"SpriteSourceListLevelAtlas",
 		"WalkAnimationStateAccess"
 	],
 	"injectors": {
