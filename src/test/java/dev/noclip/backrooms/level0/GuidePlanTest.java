@@ -65,6 +65,8 @@ class GuidePlanTest {
 				assertTrue(ground.wall(face.x(), face.z()), "writing on thin air");
 				int[] out = GuidePlan.side(face.side());
 				assertTrue(ground.walkable(face.x() + out[0], face.z() + out[1]), "writing faces into a wall");
+				assertTrue(GuidePlan.flatWallForWriting(ground, face.x(), face.z(), face.side()),
+						"writing placed on wall narrower than 3 blocks at " + face.x() + "," + face.z());
 			}
 			for (int[] reel : plan.reels()) {
 				assertTrue(ground.walkable(reel[0], reel[1]));
@@ -104,5 +106,28 @@ class GuidePlanTest {
 				assertTrue(almost > 0 && (team < 0 || team < almost), "'almost there' before the researchers' lines");
 			}
 		}
+	}
+
+	@Test
+	void writingNeverLandsOnSingleBlockPillarOrThinWallEnd() {
+		GuidePlan.Ground pillarRoom = new GuidePlan.Ground() {
+			@Override
+			public boolean walkable(int x, int z) {
+				return !wall(x, z);
+			}
+
+			@Override
+			public boolean wall(int x, int z) {
+				// Single isolated 1x1 pillar at (5, 5), plus a 3-wide wall at z = 0 for x in 10..12.
+				if (x == 5 && z == 5) return true;
+				return z == 0 && x >= 10 && x <= 12;
+			}
+		};
+		for (int side = 0; side < 4; side++) {
+			assertTrue(!GuidePlan.flatWallForWriting(pillarRoom, 5, 5, side), "1x1 pillar must reject writing on side " + side);
+		}
+		assertTrue(!GuidePlan.flatWallForWriting(pillarRoom, 10, 0, 2), "left edge of 3-wide wall must reject writing");
+		assertTrue(!GuidePlan.flatWallForWriting(pillarRoom, 12, 0, 2), "right edge of 3-wide wall must reject writing");
+		assertTrue(GuidePlan.flatWallForWriting(pillarRoom, 11, 0, 2), "center of 3-wide wall must accept writing");
 	}
 }

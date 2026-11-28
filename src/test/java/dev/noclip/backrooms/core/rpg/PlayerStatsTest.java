@@ -12,16 +12,16 @@ final class PlayerStatsTest {
 		assertEquals(1, stats.level());
 		assertEquals(0, stats.xp());
 		assertEquals(PlayerStats.INITIAL_STAT_POINTS, stats.statPoints());
-		assertEquals(50.0F, stats.maxSanity(), 1.0E-4F);
-		assertEquals(50.0F, stats.sanity(), 1.0E-4F);
+		assertEquals(100.0F, stats.maxSanity(), 1.0E-4F);
+		assertEquals(100.0F, stats.sanity(), 1.0E-4F);
 		assertEquals(0.0, stats.maxHealthBonus(), 1.0E-4);
 		assertFalse(stats.isHallucinating());
 	}
 
 	@Test
 	void hallucinationTriggersStrictlyBelowThirtyPercent() {
-		PlayerStats atThirty = PlayerStats.initial().withSanity(15.0F);
-		PlayerStats belowThirty = PlayerStats.initial().withSanity(14.9F);
+		PlayerStats atThirty = PlayerStats.initial().withSanity(30.0F);
+		PlayerStats belowThirty = PlayerStats.initial().withSanity(29.9F);
 		assertFalse(atThirty.isHallucinating());
 		assertTrue(belowThirty.isHallucinating());
 	}
@@ -39,17 +39,17 @@ final class PlayerStatsTest {
 		PlayerStats four = PlayerStats.initial().addXp(509); // 510 XP reaches level 5
 		assertEquals(4, four.level());
 		assertEquals(0.0, four.maxHealthBonus(), 1.0E-4);
-		assertEquals(50.0F, four.maxSanity(), 1.0E-4F);
+		assertEquals(100.0F, four.maxSanity(), 1.0E-4F);
 
 		PlayerStats five = four.addXp(1);
 		assertEquals(5, five.level());
 		assertEquals(2.0, five.maxHealthBonus(), 1.0E-4);
-		assertEquals(60.0F, five.maxSanity(), 1.0E-4F);
+		assertEquals(110.0F, five.maxSanity(), 1.0E-4F);
 
 		PlayerStats ten = PlayerStats.initial().addXp(2160);
 		assertEquals(10, ten.level());
 		assertEquals(4.0, ten.maxHealthBonus(), 1.0E-4);
-		assertEquals(70.0F, ten.maxSanity(), 1.0E-4F);
+		assertEquals(120.0F, ten.maxSanity(), 1.0E-4F);
 	}
 
 	@Test
@@ -62,7 +62,7 @@ final class PlayerStatsTest {
 		assertEquals(1, stats.strength());
 		assertEquals(1, stats.vitality());
 		assertEquals(1, stats.sanityStat());
-		assertEquals(50.0F, stats.maxSanity(), 1.0E-4F);
+		assertEquals(100.0F, stats.maxSanity(), 1.0E-4F);
 		assertEquals(0.0, stats.maxHealthBonus(), 1.0E-4);
 		assertEquals(0.2, stats.attackDamageBonus(), 1.0E-4);
 		assertEquals(0.02F, stats.healthRegenPerSec(), 1.0E-4F);

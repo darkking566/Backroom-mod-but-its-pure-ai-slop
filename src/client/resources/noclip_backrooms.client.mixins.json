@@ -6,15 +6,16 @@
 	"client": [
 		"AbstractClientPlayerAimFov",
 		"AbstractContainerScreenAccess",
+		"CameraNoclipFall",
 		"EntityRenderDispatcherHallucination",
 		"FogRendererDarkness",
 		"GameRendererAccess",
 		"ItemInHandLayerBlenderWeapons",
 		"ItemInHandRendererWeaponAnimation",
+		"KeyboardInputNoclipFall",
 		"LightmapFalloff",
 		"MinecraftFirearmInput",
 		"MouseHandlerViewfinder",
-		"SpecialModelRenderersAccess",
 		"SpriteSourceListLevelAtlas",
 		"WalkAnimationStateAccess"
 	],

@@ -29,11 +29,13 @@ public abstract class MouseHandlerViewfinder {
 
 	@ModifyArg(method = "turnPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"), index = 0)
 	private double noclip_backrooms$zoomedYaw(double yaw) {
+		if (dev.noclip.backrooms.level0.NoclipFallClient.isLocked()) return 0.0;
 		return yaw / Viewfinder.fovZoom(minecraft);
 	}
 
 	@ModifyArg(method = "turnPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"), index = 1)
 	private double noclip_backrooms$zoomedPitch(double pitch) {
+		if (dev.noclip.backrooms.level0.NoclipFallClient.isLocked()) return 0.0;
 		return pitch / Viewfinder.fovZoom(minecraft);
 	}
 }

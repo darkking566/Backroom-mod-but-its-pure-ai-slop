@@ -22,6 +22,10 @@ All custom audio files in `src/main/resources/assets/noclip_backrooms/sounds/lev
   - URL: https://freesound.org/people/Jadis0x/sounds/832628/
   - License: CC0 1.0 (Public Domain)
 
+- `intercom_chime.ogg`, `intercom_static.ogg`, `intercom_eerie.ogg`, `noclip_fall_thud.ogg`
+  - Source: Original procedurally synthesized audio created for this mod (NumPy + FFmpeg Ogg Vorbis).
+  - License: Original / Public Domain (CC0 1.0)
+
 ### Low-sanity psychological audio (`sounds/sanity/`)
 
 All files in `src/main/resources/assets/noclip_backrooms/sounds/sanity/` are derived from **CC0 1.0 Universal (Public Domain)** recordings on Freesound.org, trimmed and converted to mono Ogg Vorbis:

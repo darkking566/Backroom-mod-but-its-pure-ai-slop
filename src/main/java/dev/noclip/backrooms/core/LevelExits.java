@@ -117,7 +117,16 @@ public final class LevelExits {
 			} finally {
 				ANCHORS.remove(player.getUUID());
 			}
-			if (arrived && level.equals("0")) dev.noclip.backrooms.core.story.FirstTrip.fellIn(player);
+			if (arrived && !Home.inBackrooms(from)) {
+				if (level.equals("0")) {
+					dev.noclip.backrooms.level0.Noclip.onFellFromOutside(player);
+					dev.noclip.backrooms.core.story.FirstTrip.fellIn(player);
+				} else {
+					dev.noclip.backrooms.core.rpg.PlayerRpg.applyFallSanityShock(player, dev.noclip.backrooms.level0.Noclip.FALL_SANITY_SHOCK);
+				}
+			} else if (arrived && level.equals("0")) {
+				dev.noclip.backrooms.core.story.FirstTrip.fellIn(player);
+			}
 		}));
 		return true;
 	}

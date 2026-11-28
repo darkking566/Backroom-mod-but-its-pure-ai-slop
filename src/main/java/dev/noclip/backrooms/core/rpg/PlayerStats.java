@@ -31,7 +31,7 @@ public record PlayerStats(
 	 * max sanity grow every five levels on their own; points only speed up recovery (with diminishing returns), and
 	 * strength adds little. In the Backrooms the player's health is cut in half (PlayerRpg).
 	 */
-	public static final float BASE_MAX_SANITY = 50.0F;
+	public static final float BASE_MAX_SANITY = 100.0F;
 	public static final int LEVELS_PER_STEP = 5;
 	public static final float SANITY_PER_STEP = 10.0F;
 	public static final double HEALTH_PER_STEP = 2.0;

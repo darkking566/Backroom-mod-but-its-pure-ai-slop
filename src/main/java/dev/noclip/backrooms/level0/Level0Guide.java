@@ -171,12 +171,12 @@ public final class Level0Guide {
 		double x = Level0Space.template(wall.x()) + 0.5 + out[0] * 0.52, z = Level0Space.template(wall.z()) + 0.5 + out[1] * 0.52;
 		double y = STAND_Y + 1.15 + (random.nextDouble() - 0.5) * 0.5 * (1 - along);
 		float tilt = (float) Math.toRadians((random.nextDouble() * 2 - 1) * 14 * (1 - along));
-		float scale = (float) (1.15 + 0.35 * (1 - along) * random.nextDouble());
+		float scale = (float) (0.95 + 0.25 * (1 - along) * random.nextDouble());
 		Display.TextDisplay text = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, level);
 		int colour = along < 0.5 ? 0x6B1C14 : 0x1E1E1E;
 		text.setText(Component.translatable("graffiti.noclip_backrooms." + line).withColor(colour));
 		text.setBackgroundColor(0);
-		text.setLineWidth(80);
+		text.setLineWidth(72);
 		text.setBillboardConstraints(Display.BillboardConstraints.FIXED);
 		text.setTransformation(new Transformation(new Vector3f(), new Quaternionf().rotateZ(tilt), new Vector3f(scale, scale, scale), new Quaternionf()));
 		text.snapTo(x, y, z, facing.toYRot(), 0);

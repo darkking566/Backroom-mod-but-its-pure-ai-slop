@@ -148,12 +148,14 @@ public final class GuidePlan {
 		// The last words are on the wall the door stands against, a little to one side of it (open floor in front).
 		int[] wallSide = SIDES[back];
 		int ax = wallSide[1], az = wallSide[0];
+		int outSide = (back + 2) % 4;
 		last:
 		for (int along = CLEAR_OF_DOOR; along <= CLEAR_OF_DOOR + 1; along++) {
 			for (int sign : new int[] {1, -1}) {
 				int wx = doorX + wallSide[0] + sign * along * ax, wz = doorZ + wallSide[1] + sign * along * az;
-				if (ground.wall(wx, wz) && ground.walkable(wx - wallSide[0], wz - wallSide[1]) && used.add(key(wx, wz))) {
-					writing.add(new Face(wx, wz, (back + 2) % 4));
+				if (flatWallForWriting(ground, wx, wz, outSide) && !usedAlongWall(used, wx, wz, ax, az)) {
+					used.add(key(wx, wz));
+					writing.add(new Face(wx, wz, outSide));
 					break last;
 				}
 			}
@@ -161,19 +163,25 @@ public final class GuidePlan {
 		return new Plan(List.copyOf(path), doorX, doorZ, back, List.copyOf(writing), List.copyOf(reels));
 	}
 
-	/** How far to either side of the cable writing may be (the cable keeps to the middle of corridors 3 to 5 wide). */
-	static final int WRITING_REACH = 4;
+	/** How far to either side of the cable writing may be (CELL=10 rooms put the middle 5 blocks from flat walls). */
+	static final int WRITING_REACH = 6;
 
-	/** The nearest wall straight out from a step of the cable, facing it across open floor, that has no writing yet. */
+	/**
+	 * The nearest wide wall straight out from a step of the cable, facing it across open floor, that has no writing yet.
+	 * Requires at least 3 contiguous solid wall blocks horizontally (with open space in front of all 3) so wide text
+	 * displays never overhang or float off 1-block pillars or thin wall ends.
+	 */
 	private static Face wallBeside(Ground ground, int[] p, Set<Long> used) {
 		Face best = null;
 		int bestDistance = Integer.MAX_VALUE;
 		for (int s = 0; s < SIDES.length; s++) {
+			int outSide = (s + 2) % 4;
+			int ax = SIDES[outSide][1], az = SIDES[outSide][0];
 			for (int d = 1; d <= WRITING_REACH; d++) {
 				int wx = p[0] + SIDES[s][0] * d, wz = p[1] + SIDES[s][1] * d;
 				if (ground.wall(wx, wz)) {
-					if (d < bestDistance && !used.contains(key(wx, wz))) {
-						best = new Face(wx, wz, (s + 2) % 4);
+					if (d < bestDistance && flatWallForWriting(ground, wx, wz, outSide) && !usedAlongWall(used, wx, wz, ax, az)) {
+						best = new Face(wx, wz, outSide);
 						bestDistance = d;
 					}
 					break;
@@ -182,6 +190,25 @@ public final class GuidePlan {
 			}
 		}
 		return best;
+	}
+
+	/**
+	 * True when (wx, wz) sits in the middle of at least a 3-block-wide solid wall facing {@code outSide},
+	 * with walkable space in front so wall text never overhangs or floats off 1-block pillars or thin wall ends.
+	 */
+	static boolean flatWallForWriting(Ground ground, int wx, int wz, int outSide) {
+		int[] out = SIDES[outSide];
+		int ax = out[1], az = out[0];
+		return ground.wall(wx, wz)
+				&& ground.wall(wx + ax, wz + az)
+				&& ground.wall(wx - ax, wz - az)
+				&& ground.walkable(wx + out[0], wz + out[1]);
+	}
+
+	private static boolean usedAlongWall(Set<Long> used, int wx, int wz, int ax, int az) {
+		return used.contains(key(wx, wz))
+				|| used.contains(key(wx + ax, wz + az))
+				|| used.contains(key(wx - ax, wz - az));
 	}
 
 	/** Open floor next to a step of the cable, off it, for a reel. */

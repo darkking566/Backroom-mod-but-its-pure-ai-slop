@@ -39,6 +39,42 @@
       }
     ]
   },
+  "ambient.intercom_chime": {
+    "subtitle": "subtitles.noclip_backrooms.ambient.intercom_chime",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level0/intercom_chime",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ambient.intercom_static": {
+    "subtitle": "subtitles.noclip_backrooms.ambient.intercom_static",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level0/intercom_static",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ambient.intercom_eerie": {
+    "subtitle": "subtitles.noclip_backrooms.ambient.intercom_eerie",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level0/intercom_eerie",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ambient.noclip_fall_thud": {
+    "subtitle": "subtitles.noclip_backrooms.ambient.noclip_fall_thud",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level0/noclip_fall_thud",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "level1.lamp_hum": {
     "subtitle": "subtitles.noclip_backrooms.level1.lamp_hum",
     "sounds": [

@@ -206,6 +206,16 @@ public final class PlayerRpg {
 		}
 	}
 
+	/** Fixed sanity shock on falling into the Backrooms (5 points = half an icon, recovers slowly when calm). */
+	public static void applyFallSanityShock(ServerPlayer player, float amount) {
+		if (amount <= 0.0F || player.isCreative() || player.isSpectator() || !player.isAlive()) return;
+		PlayerStats before = get(player);
+		PlayerStats after = before.addSanity(-amount);
+		if (Math.abs(after.sanity() - before.sanity()) > 0.01F) {
+			player.setAttached(STATS, after);
+		}
+	}
+
 	/**
 	 * Applies a Forbidden Scroll (Option 1): first read unlocks the hidden stat at 1;
 	 * repeat scrolls of an already-unlocked stat grant +1 free point directly.
@@ -381,22 +391,23 @@ public final class PlayerRpg {
 			} else {
 				BlockPos eyePos = BlockPos.containing(player.getX(), player.getEyeY(), player.getZ());
 				int blockLight = level.getBrightness(LightLayer.BLOCK, eyePos);
+				List<Monster> nearby = level.getEntitiesOfClass(Monster.class, new AABB(eyePos).inflate(12.0));
+				boolean eventActive = isBackroomsEventActive(player, level);
 				float envDelta;
-				// Half the old rates, with half the old maximum: about as long to break as before (the user, 2026-11-25).
 				if (blockLight <= 4) {
 					envDelta = -0.26F * STEP_SECONDS;
 				} else if (blockLight <= 8) {
 					envDelta = -0.07F * STEP_SECONDS;
-				} else if (blockLight >= 11) {
-					envDelta = 0.24F;
+				} else if (nearby.isEmpty() && !eventActive) {
+					// Calm recovery in lit Backrooms corridors when no monsters or horror events are active.
+					envDelta = (blockLight >= 11 ? 0.28F : 0.14F) * STEP_SECONDS;
 				} else {
 					envDelta = 0.0F;
 				}
 
-				List<Monster> nearby = level.getEntitiesOfClass(Monster.class, new AABB(eyePos).inflate(12.0));
 				float monsterDrain = Math.min(0.5F, nearby.size() * 0.15F) * STEP_SECONDS;
-				// SAN passive composure helps stabilize sanity whenever not in pitch darkness next to monsters.
-				float passiveCalm = (blockLight > 4 && nearby.isEmpty()) ? stats.passiveSanityRegenPerSec() * 0.5F : 0.0F;
+				// SAN passive composure helps stabilize sanity whenever not in pitch darkness next to monsters or events.
+				float passiveCalm = (blockLight > 4 && nearby.isEmpty() && !eventActive) ? stats.passiveSanityRegenPerSec() * 0.5F : 0.0F;
 				float scholarBonus = 0.0F;
 				float scholarPerSec = Badges.passiveAnomalySanityPerSec(player);
 				if (scholarPerSec > 0.0F && nearby.stream().noneMatch(m -> m.getTarget() == player)) {
@@ -414,6 +425,13 @@ public final class PlayerRpg {
 				player.setAttached(STATS, updated);
 			}
 		}
+	}
+
+	private static boolean isBackroomsEventActive(ServerPlayer player, ServerLevel level) {
+		if (level.dimension() == dev.noclip.backrooms.level0.Level0.LEVEL_0) {
+			return dev.noclip.backrooms.level0.Level0MicroEvents.isEventActive(player);
+		}
+		return false;
 	}
 
 	private static void registerCommands() {

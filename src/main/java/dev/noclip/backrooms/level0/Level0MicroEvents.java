@@ -93,6 +93,15 @@ public final class Level0MicroEvents {
 		return ACTIVE_DOMINO.containsKey(player.getUUID());
 	}
 
+	/** Whether any Level 0 horror event is actively affecting this player (pauses calm sanity recovery). */
+	public static boolean isEventActive(ServerPlayer player) {
+		UUID id = player.getUUID();
+		return ACTIVE_DOMINO.containsKey(id)
+				|| ACTIVE_LURES.containsKey(id)
+				|| RINGING_PHONES.containsKey(id)
+				|| Level0Broadcast.isActive(player);
+	}
+
 	static void register() {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> clearAll());
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {

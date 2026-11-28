@@ -76,25 +76,6 @@ public final class BlenderPropRenderer implements BlockEntityRenderer<PropBlockE
 				return;
 			}
 		}
-		if (dev.noclip.backrooms.core.look.ItemLook.replaces(state.propId)) {
-			var mesh = dev.noclip.backrooms.core.look.ItemLook.propMesh(state.propId);
-			if (!mesh.isEmpty()) {
-				state.trialMesh = mesh;
-				state.trialTexture = dev.noclip.backrooms.core.look.ItemLook.propTexture(state.propId);
-				return;
-			}
-		}
-		if (dev.noclip.backrooms.core.look.ItemLook.replaces(state.propId)
-				&& entity.getLevel() instanceof net.minecraft.client.multiplayer.ClientLevel level) {
-			var trial = new net.minecraft.client.renderer.block.MovingBlockRenderState();
-			trial.randomSeedPos = entity.getBlockPos();
-			trial.blockPos = entity.getBlockPos();
-			trial.blockState = bs;
-			trial.biome = level.getBiome(entity.getBlockPos());
-			trial.cardinalLighting = level.cardinalLighting();
-			trial.lightEngine = level.getLightEngine();
-			state.trial = trial;
-		}
 	}
 
 	@Override

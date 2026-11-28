@@ -106,7 +106,7 @@ public final class HorrorClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> PlayerRpg.grantXp(player(s), 510));
 			check(server.computeOnServer(s -> PlayerRpg.get(player(s)).level()) == 5, "510 XP is not level 5");
 			check(maxHealth(server) == 12.0F, "level 5 is not 12 max health: " + maxHealth(server));
-			check(server.computeOnServer(s -> PlayerRpg.get(player(s)).maxSanity()) == 60.0F, "level 5 is not 60 max sanity");
+			check(server.computeOnServer(s -> PlayerRpg.get(player(s)).maxSanity()) == 110.0F, "level 5 is not 110 max sanity");
 
 			// 3. A hound, hurt to a quarter of its health by the player, stops hunting and backs away.
 			server.runCommand("execute as @a in noclip_backrooms:level_0 run tp @s 55.5 " + STAND_Y + " 55.5"); // inside Stage (0,0), away from its seams (Level0Space)

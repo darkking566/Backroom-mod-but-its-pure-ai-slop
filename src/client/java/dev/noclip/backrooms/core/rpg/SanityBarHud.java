@@ -72,7 +72,7 @@ public final class SanityBarHud {
 			baseY = sh - 39 - occupiedRightRows * 10;
 		}
 
-		// One icon per 10 sanity: 5 icons at the starting 50, one more every five levels (no empty slots for sanity you lack).
+		// One icon per 10 sanity: 10 icons at the starting 100 (matching the hunger bar), one more every five levels.
 		int totalIcons = Math.max(1, Mth.ceil(stats.maxSanity() / 10.0F));
 		int totalRows = Mth.ceil(totalIcons / (float) ICONS_PER_ROW);
 		// Compress multi-row vertical spacing upward just like vanilla Minecraft's multi-row hearts.
