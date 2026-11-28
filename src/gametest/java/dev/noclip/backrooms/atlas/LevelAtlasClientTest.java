@@ -1,97 +1,311 @@
 package dev.noclip.backrooms.atlas;
 
+import com.google.gson.GsonBuilder;
 import dev.noclip.backrooms.core.look.LevelAtlas;
-import dev.noclip.backrooms.level0.Level0;
-import dev.noclip.backrooms.level1.Level1;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.concurrent.CompletableFuture;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.Direction;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
-import org.jspecify.annotations.Nullable;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 
 /**
- * The "load only this level's block textures" experiment (core.look.LevelAtlas): how long a block-atlas-only restitch
- * takes next to a whole F3+T reload, how big the atlas gets, and screenshots of Level 0 and Level 1 drawn from an
- * atlas holding only their own textures. Run alone with gradlew runClientGameTest -Plevels=atlas (add -Pshaders for Iris).
+ * Builds and checks assets/noclip_backrooms/level_atlas.json for core.look.LevelAtlas: what each level borrows from the
+ * other levels' texture folders. A level's blocks are the ones seen in its loaded chunks at a few spots plus the blocks
+ * its own package's code names (rare structures the spots may miss); code outside the level packages counts for every
+ * level ("shared"). Then each level's atlas is stitched alone: every block seen there must keep real textures (no
+ * purple-black), and the atlas must stay within half the common 16384 limit. A missing entry fails the test;
+ * gradlew runClientGameTest -Plevels=atlas -PwriteAtlas writes the merged list into src/ instead (add -Pshaders for Iris).
  */
 public final class LevelAtlasClientTest implements FabricClientGameTest {
-	private static final Identifier LEVEL0_SPRITE = Identifier.fromNamespaceAndPath("noclip_backrooms", "block/level0/carpet");
-	private static final Identifier LEVEL1_SPRITE = Identifier.fromNamespaceAndPath("noclip_backrooms", "block/level1/attic_hatch");
+	private static final int MAX_SIDE = 8192;
 	private static final int TIMEOUT_TICKS = 20 * 120;
+	private static final String JSON_PATH = "src/main/resources/assets/noclip_backrooms/level_atlas.json";
+	/** Dimension, its code package, where to stand (y) and the spots (x, z) whose loaded chunks are sampled. */
+	private record Level(String dimension, String pkg, int y, int[][] spots) {
+	}
+
+	private static final int[][] SPOTS = {{0, 0}, {1500, 700}, {-2600, 3100}, {4100, -1900}};
+	private static final List<Level> LEVELS = List.of(
+			new Level("level_0", "level0", 33, SPOTS),
+			new Level("level_0.1", "level0p1", 40, SPOTS),
+			new Level("level_1", "level1", 33, SPOTS),
+			new Level("level_2", "level2", 33, SPOTS),
+			new Level("level_3", "level3", 33, SPOTS),
+			new Level("level_4", "level4", 33, SPOTS),
+			new Level("frontrooms", "frontrooms", 80, new int[][]{{0, 0}, {0, 160}, {-70, 80}}));
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		Path root = projectRoot();
+		Map<String, Set<Block>> named = blocksNamedInCode(root);
+		boolean write = "1".equals(System.getenv("NOCLIP_ATLAS_WRITE"));
+
 		try (TestSingleplayerContext game = context.worldBuilder().create()) {
 			var server = game.getServer();
 			server.runCommand("gamerule send_command_feedback false");
 			server.runCommand("gamerule noclip_backrooms:edge_shift false");
 			server.runCommand("gamemode spectator @a");
-			server.runCommand("execute as @a in noclip_backrooms:level_0 run tp @s 3.5 33 3.5 0 5");
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 200);
-			game.getConnection().waitForChunksRender();
-			context.waitTicks(10);
-			report(context, "all levels (start)", -1);
-			context.takeScreenshot("atlas_level0_all");
+			check(context.computeOnClient(client -> LevelAtlas.current() == null), "the game should start with every level's textures");
 
-			long full = time(context, () -> context.computeOnClient(Minecraft::reloadResourcePacks));
-			game.getConnection().waitForChunksRender();
-			report(context, "all levels (whole F3+T reload)", full);
+			// While the atlas still holds everything, every block's sprites have their real names.
+			Map<String, Set<BlockState>> seen = new HashMap<>();
+			Set<String> brokenAnyway = new HashSet<>();
+			Map<String, Set<String>> computed = new TreeMap<>();
+			for (Level level : LEVELS) {
+				Set<BlockState> states = new HashSet<>();
+				for (int[] spot : level.spots()) {
+					server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:%s run tp @s %d.5 %d %d.5 0 10",
+							level.dimension(), spot[0], level.y(), spot[1]));
+					// Level 0 wraps around, so go by where the server actually put the player.
+					context.waitTicks(2);
+					net.minecraft.world.phys.Vec3 at = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().position());
+					context.waitFor(client -> client.level != null && client.level.dimension().identifier().getPath().equals(level.dimension())
+							&& client.player != null && client.player.position().distanceTo(at) < 2, 400);
+					game.getConnection().waitForChunksRender();
+					context.waitTicks(5);
+					states.addAll(context.computeOnClient(LevelAtlasClientTest::loadedStates));
+				}
+				seen.put(level.dimension(), states);
+				brokenAnyway.addAll(context.computeOnClient(client -> purple(client, states)));
+				Set<Block> blocks = new HashSet<>(named.getOrDefault(level.pkg(), Set.of()));
+				states.forEach(state -> blocks.add(state.getBlock()));
+				computed.put(level.dimension(), context.computeOnClient(client -> borrowed(client, blocks, LevelAtlas.FOLDERS.get(level.dimension()))));
+				System.out.printf("[LevelAtlas] %s: %d block states seen, %d blocks, borrows %d textures%n", level.dimension(), states.size(),
+						blocks.size(), computed.get(level.dimension()).size());
+			}
+			if (!brokenAnyway.isEmpty()) {
+				System.out.printf("[LevelAtlas] already purple-black with every texture loaded (not this test's business): %s%n", brokenAnyway);
+			}
+			computed.put("shared", context.computeOnClient(client -> borrowed(client, named.getOrDefault("shared", Set.of()), null)));
 
-			restitch(context, game, "level0", "atlas_level0_only");
-			check(present(context, LEVEL0_SPRITE) && !present(context, LEVEL1_SPRITE), "the Level 0 atlas should hold Level 0's textures and not Level 1's");
+			Map<String, Set<String>> listed = context.computeOnClient(client -> LevelAtlas.readLists(client.getResourceManager()));
+			Map<String, Set<String>> merged = merge(listed, computed);
+			List<String> missing = new ArrayList<>();
+			computed.forEach((key, paths) -> paths.stream().filter(p -> !listed.getOrDefault(key, Set.of()).contains(p))
+					.forEach(p -> missing.add(key + ": " + p)));
+			if (write) {
+				writeJson(root.resolve(JSON_PATH), merged);
+				System.out.printf("[LevelAtlas] wrote %s (%d new entries)%n", JSON_PATH, missing.size());
+			} else {
+				check(missing.isEmpty(), "level_atlas.json is missing " + missing.size() + " textures (run with -PwriteAtlas): " + missing);
+			}
 
-			server.runCommand("execute as @a in noclip_backrooms:level_1 run tp @s 32.5 33 41.5 0 10");
-			server.waitFor(s -> player(s).level().dimension() == Level1.LEVEL_1, 200);
-			restitch(context, game, "level1", "atlas_level1_only");
-			check(present(context, LEVEL1_SPRITE) && !present(context, LEVEL0_SPRITE), "the Level 1 atlas should hold Level 1's textures and not Level 0's");
+			for (Level level : LEVELS) {
+				Set<String> borrowed = new HashSet<>(merged.getOrDefault(level.dimension(), Set.of()));
+				borrowed.addAll(merged.getOrDefault("shared", Set.of()));
+				int[] spot = level.spots()[0];
+				server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:%s run tp @s %d.5 %d %d.5 0 10",
+						level.dimension(), spot[0], level.y(), spot[1]));
+				context.waitFor(client -> client.level != null && client.level.dimension().identifier().getPath().equals(level.dimension()), 400);
+				context.runOnClient(client -> LevelAtlas.resetCounts());
+				CompletableFuture<Long> done = context.computeOnClient(client -> LevelAtlas.restitch(client, level.dimension(), borrowed));
+				context.waitFor(client -> done.isDone(), TIMEOUT_TICKS);
+				game.getConnection().waitForChunksRender();
+				context.waitTicks(10);
+				int[] size = context.computeOnClient(LevelAtlasClientTest::atlasSize);
+				System.out.printf("[LevelAtlas] %s alone: %d ms, block atlas %dx%d, sprites kept %d dropped %d%n", level.dimension(), done.join(),
+						size[0], size[1], LevelAtlas.kept(), LevelAtlas.dropped());
+				context.takeScreenshot("atlas_" + level.dimension().replace('.', 'p'));
+				check(size[0] <= MAX_SIDE && size[1] <= MAX_SIDE, level.dimension() + "'s block atlas is " + size[0] + "x" + size[1]
+						+ ", over half the common 16384 limit");
+				List<String> purple = context.computeOnClient(client -> purple(client, seen.get(level.dimension())));
+				purple.removeAll(brokenAnyway);
+				check(purple.isEmpty(), level.dimension() + " has blocks drawn purple-black with its own atlas: " + purple);
+			}
 
-			restitch(context, game, null, "atlas_level1_all");
-			check(present(context, LEVEL0_SPRITE) && present(context, LEVEL1_SPRITE), "putting every level back lost a texture");
+			CompletableFuture<Long> all = context.computeOnClient(client -> LevelAtlas.restitch(client, null));
+			context.waitFor(client -> all.isDone(), TIMEOUT_TICKS);
+			System.out.printf("[LevelAtlas] every level again: %d ms, block atlas %dx%d%n", all.join(),
+					context.computeOnClient(LevelAtlasClientTest::atlasSize)[0], context.computeOnClient(LevelAtlasClientTest::atlasSize)[1]);
 		}
 	}
 
-	private static void restitch(ClientGameTestContext context, TestSingleplayerContext game, @Nullable String level, String shot) {
-		context.runOnClient(client -> LevelAtlas.resetCounts());
-		CompletableFuture<Long> done = context.computeOnClient(client -> LevelAtlas.restitch(client, level));
-		context.waitFor(client -> done.isDone(), TIMEOUT_TICKS);
-		long ms = done.join();
-		game.getConnection().waitForChunksRender();
-		context.waitTicks(10);
-		report(context, level == null ? "all levels" : level + " only", ms);
-		context.takeScreenshot(shot);
+	/** Every block state in the palettes of the client's loaded chunks around the player. */
+	private static Set<BlockState> loadedStates(Minecraft client) {
+		Set<BlockState> states = new HashSet<>();
+		int radius = client.options.getEffectiveRenderDistance();
+		ChunkPos center = client.player.chunkPosition();
+		for (int dx = -radius; dx <= radius; dx++) {
+			for (int dz = -radius; dz <= radius; dz++) {
+				LevelChunk chunk = client.level.getChunkSource().getChunk(center.x() + dx, center.z() + dz, ChunkStatus.FULL, false);
+				if (chunk == null) {
+					continue;
+				}
+				for (LevelChunkSection section : chunk.getSections()) {
+					if (!section.hasOnlyAir()) {
+						section.getStates().forEachInPalette(states::add);
+					}
+				}
+			}
+		}
+		return states;
 	}
 
-	private static long time(ClientGameTestContext context, java.util.function.Supplier<CompletableFuture<?>> start) {
-		long t0 = System.nanoTime();
-		CompletableFuture<?> done = start.get();
-		context.waitFor(client -> done.isDone() && client.gui.overlay() == null, TIMEOUT_TICKS);
-		return (System.nanoTime() - t0) / 1_000_000L;
+	/** Sprite paths of this mod the blocks' models use that sit in another level's folder than {@code own}. */
+	private static Set<String> borrowed(Minecraft client, Set<Block> blocks, String own) {
+		Set<String> out = new TreeSet<>();
+		for (Block block : blocks) {
+			for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+				for (Identifier sprite : sprites(client, state)) {
+					if (!"noclip_backrooms".equals(sprite.getNamespace())) {
+						continue;
+					}
+					String folder = LevelAtlas.folderOf(sprite.getPath());
+					if (folder != null && !folder.equals(own)) {
+						out.add(sprite.getPath());
+					}
+				}
+			}
+		}
+		return out;
 	}
 
-	private static void report(ClientGameTestContext context, String what, long ms) {
-		String size = context.computeOnClient(client -> {
-			TextureAtlas atlas = client.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS);
-			return atlas.getTexture().getWidth(0) + "x" + atlas.getTexture().getHeight(0) + " (GPU max " + atlas.maxSupportedTextureSize() + ")";
-		});
-		System.out.printf("[LevelAtlas] %s: %s ms, block atlas %s, sprites kept %d dropped %d%n", what, ms < 0 ? "-" : ms, size,
-				LevelAtlas.kept(), LevelAtlas.dropped());
+	private static Set<Identifier> sprites(Minecraft client, BlockState state) {
+		Set<Identifier> out = new HashSet<>();
+		BlockStateModel model = client.getModelManager().getBlockStateModelSet().get(state);
+		out.add(model.particleMaterial().sprite().contents().name());
+		List<BlockStateModelPart> parts = new ArrayList<>();
+		for (long seed = 0; seed < 8; seed++) {
+			parts.clear();
+			model.collectParts(RandomSource.create(seed), parts);
+			for (BlockStateModelPart part : parts) {
+				out.add(part.particleMaterial().sprite().contents().name());
+				for (Direction side : Direction.values()) {
+					part.getQuads(side).forEach(quad -> out.add(quad.materialInfo().sprite().contents().name()));
+				}
+				part.getQuads(null).forEach(quad -> out.add(quad.materialInfo().sprite().contents().name()));
+			}
+		}
+		return out;
 	}
 
-	private static boolean present(ClientGameTestContext context, Identifier sprite) {
-		return context.computeOnClient(client -> {
-			TextureAtlas atlas = client.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS);
-			return atlas.getSprite(sprite) != atlas.missingSprite();
-		});
+	/** Block states whose model draws a missing texture although the full atlas had one for it. */
+	private static List<String> purple(Minecraft client, Set<BlockState> states) {
+		Identifier missing = MissingTextureAtlasSprite.getLocation();
+		List<String> out = new ArrayList<>();
+		for (BlockState state : states) {
+			if (sprites(client, state).contains(missing)) {
+				out.add(state.toString());
+			}
+		}
+		return out;
 	}
 
-	private static ServerPlayer player(MinecraftServer server) {
-		return server.getPlayerList().getPlayers().getFirst();
+	private static int[] atlasSize(Minecraft client) {
+		TextureAtlas atlas = client.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS);
+		return new int[]{atlas.getTexture().getWidth(0), atlas.getTexture().getHeight(0)};
+	}
+
+	/**
+	 * Blocks named in code as SomethingBlocks.FIELD, by the level package the code is in (level0, level0p1, ...), or
+	 * "shared" for code outside the level packages.
+	 */
+	private static Map<String, Set<Block>> blocksNamedInCode(Path root) {
+		Set<String> levelPackages = new HashSet<>(LevelAtlas.FOLDERS.values());
+		levelPackages.add("frontrooms");
+		Map<String, String> holders = new HashMap<>();
+		List<Path> sources = new ArrayList<>();
+		for (String set : List.of("src/main/java", "src/client/java")) {
+			try (Stream<Path> files = Files.walk(root.resolve(set))) {
+				files.filter(p -> p.toString().endsWith(".java")).forEach(p -> {
+					sources.add(p);
+					String name = p.getFileName().toString().replace(".java", "");
+					if (name.endsWith("Blocks")) {
+						holders.put(name, root.resolve(set).relativize(p).toString().replace('\\', '.').replace('/', '.').replace(".java", ""));
+					}
+				});
+			} catch (IOException e) {
+				throw new UncheckedIOException(e);
+			}
+		}
+		Pattern use = Pattern.compile("\\b(\\w+Blocks)\\.([A-Z][A-Z0-9_]*)\\b");
+		Map<String, Set<Block>> out = new HashMap<>();
+		for (Path source : sources) {
+			String path = source.toString().replace('\\', '/');
+			String pkg = path.substring(path.indexOf("/backrooms/") + "/backrooms/".length()).split("/")[0];
+			String key = levelPackages.contains(pkg) ? pkg : "shared";
+			try {
+				Matcher m = use.matcher(Files.readString(source, StandardCharsets.UTF_8));
+				while (m.find()) {
+					Block block = field(holders.get(m.group(1)), m.group(2));
+					if (block != null) {
+						out.computeIfAbsent(key, k -> new HashSet<>()).add(block);
+					}
+				}
+			} catch (IOException e) {
+				throw new UncheckedIOException(e);
+			}
+		}
+		return out;
+	}
+
+	private static Block field(String holder, String name) {
+		if (holder == null) {
+			return null;
+		}
+		try {
+			return Class.forName(holder).getField(name).get(null) instanceof Block block ? block : null;
+		} catch (ReflectiveOperationException | LinkageError e) {
+			return null;
+		}
+	}
+
+	private static Map<String, Set<String>> merge(Map<String, Set<String>> a, Map<String, Set<String>> b) {
+		Map<String, Set<String>> out = new TreeMap<>();
+		a.forEach((k, v) -> out.computeIfAbsent(k, x -> new TreeSet<>()).addAll(v));
+		b.forEach((k, v) -> out.computeIfAbsent(k, x -> new TreeSet<>()).addAll(v));
+		return out;
+	}
+
+	private static void writeJson(Path file, Map<String, Set<String>> lists) {
+		try {
+			Files.writeString(file, new GsonBuilder().setPrettyPrinting().create().toJson(lists) + "\n", StandardCharsets.UTF_8);
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
+
+	private static Path projectRoot() {
+		Path dir = Path.of("").toAbsolutePath();
+		while (dir != null && !Files.exists(dir.resolve("settings.gradle"))) {
+			dir = dir.getParent();
+		}
+		if (dir == null) {
+			throw new IllegalStateException("cannot find the project folder above " + Path.of("").toAbsolutePath());
+		}
+		return dir;
 	}
 
 	private static void check(boolean ok, String message) {

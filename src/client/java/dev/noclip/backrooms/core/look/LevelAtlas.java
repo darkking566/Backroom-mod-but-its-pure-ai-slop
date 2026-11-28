@@ -1,27 +1,51 @@
 package dev.noclip.backrooms.core.look;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.Reader;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleReloadInstance;
 import net.minecraft.util.Unit;
 import net.minecraft.util.Util;
+import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
- * Experiment for "做到 200 層以上" (docs/5-樓層/README.md): on a level change, re-stitch only the block atlas with
- * that level's textures and re-bake the models, instead of a whole F3+T reload. Which textures a level keeps is
- * still decided by folder here (textures/block/levelN/); the real list has to come from the blocks each level
- * actually places, because levels borrow each other's blocks. The level part is driven by the atlas client test only;
- * leaving labPBR maps out of the atlas is always on.
+ * "做到 200 層以上" (docs/5-樓層/README.md): the block atlas holds only the level you are on. A level keeps vanilla's
+ * textures, every texture outside the level folders (textures/block/levelN/: the shared part), its own folder, and the
+ * textures it borrows from other levels' folders, listed in assets/noclip_backrooms/level_atlas.json (per dimension, plus
+ * "shared" for what code outside the level packages places anywhere). The list is worked out and checked by
+ * atlas.LevelAtlasClientTest; a texture missing from it shows as a purple-black block in that level.
+ * Leaving labPBR maps out of the atlas is always on.
  */
 public final class LevelAtlas {
+	private static final Logger LOGGER = LoggerFactory.getLogger("noclip_backrooms/LevelAtlas");
 	private static final String MOD = "noclip_backrooms";
-	private static final List<String> LEVEL_FOLDERS = List.of("level0", "level0p1", "level1", "level2", "level3", "level4");
-	/** The level folder whose block textures stay in the atlas; null keeps every level's. */
-	private static volatile @Nullable String only;
+	public static final Identifier LISTS = Identifier.fromNamespaceAndPath(MOD, "level_atlas.json");
+	/** Texture folder holding each level's own blocks, by dimension path. */
+	public static final Map<String, String> FOLDERS = Map.of("level_0", "level0", "level_0.1", "level0p1", "level_1", "level1",
+			"level_2", "level2", "level_3", "level3", "level_4", "level4");
+	private static final List<String> LEVEL_FOLDERS = List.copyOf(FOLDERS.values());
+
+	/** What one stitch keeps: the level's own folder (null for none) and the borrowed sprite paths. */
+	private record Plan(String level, @Nullable String folder, Set<String> borrowed) {
+	}
+
+	/** null keeps every level's textures (how the game starts). */
+	private static volatile @Nullable Plan plan;
 	private static final AtomicInteger KEPT = new AtomicInteger();
 	private static final AtomicInteger DROPPED = new AtomicInteger();
 
@@ -35,7 +59,7 @@ public final class LevelAtlas {
 		return kept;
 	}
 
-	/** Sprites kept and dropped by the last stitches since {@link #resetCounts()} (all of them, not only this mod's). */
+	/** Sprites kept and dropped by the stitches since {@link #resetCounts()} (all of them, not only this mod's). */
 	public static int kept() {
 		return KEPT.get();
 	}
@@ -49,6 +73,22 @@ public final class LevelAtlas {
 		DROPPED.set(0);
 	}
 
+	/** The level folder a sprite of this mod lives in, or null when it is shared. */
+	public static @Nullable String folderOf(String spritePath) {
+		for (String folder : LEVEL_FOLDERS) {
+			if (spritePath.startsWith("block/" + folder + "/")) {
+				return folder;
+			}
+		}
+		return null;
+	}
+
+	/** The dimension path the atlas is stitched for, or null when it holds every level. */
+	public static @Nullable String current() {
+		Plan p = plan;
+		return p == null ? null : p.level();
+	}
+
 	private static boolean decide(Identifier sprite) {
 		if (!MOD.equals(sprite.getNamespace())) {
 			return true;
@@ -59,21 +99,26 @@ public final class LevelAtlas {
 		if (path.endsWith("_n") || path.endsWith("_s")) {
 			return false;
 		}
-		String level = only;
-		if (level == null) {
-			return true;
-		}
-		for (String folder : LEVEL_FOLDERS) {
-			if (path.startsWith("block/" + folder + "/")) {
-				return folder.equals(level);
-			}
-		}
-		return true;
+		Plan p = plan;
+		String folder = folderOf(path);
+		return p == null || folder == null || folder.equals(p.folder()) || p.borrowed().contains(path);
 	}
 
-	/** Re-stitches for one level folder (null = all levels); completes on the main thread with the milliseconds it took. */
-	public static CompletableFuture<Long> restitch(Minecraft client, @Nullable String level) {
-		only = level;
+	/**
+	 * Re-stitches the block atlas for one level (null = every level) and re-bakes the models, without the rest of an
+	 * F3+T reload; completes on the main thread with the milliseconds it took.
+	 */
+	public static CompletableFuture<Long> restitch(Minecraft client, @Nullable ResourceKey<Level> level) {
+		return run(client, level == null ? null : planFor(client.getResourceManager(), level.identifier().getPath()));
+	}
+
+	/** Like {@link #restitch(Minecraft, ResourceKey)} with a borrowed list given here instead of level_atlas.json (for the test that builds that file). */
+	public static CompletableFuture<Long> restitch(Minecraft client, String level, Set<String> borrowed) {
+		return run(client, new Plan(level, FOLDERS.get(level), Set.copyOf(borrowed)));
+	}
+
+	private static CompletableFuture<Long> run(Minecraft client, @Nullable Plan next) {
+		plan = next;
 		long start = System.nanoTime();
 		return SimpleReloadInstance.create(client.getResourceManager(),
 						List.of(client.getAtlasManager(), client.getModelManager(), client.getEntityRenderDispatcher(), client.getBlockEntityRenderDispatcher()),
@@ -83,5 +128,34 @@ public final class LevelAtlas {
 					client.levelExtractor.allChanged();
 					return (System.nanoTime() - start) / 1_000_000L;
 				}, client);
+	}
+
+	private static Plan planFor(ResourceManager resources, String level) {
+		Map<String, Set<String>> lists = readLists(resources);
+		Set<String> borrowed = new HashSet<>(lists.getOrDefault(level, Set.of()));
+		borrowed.addAll(lists.getOrDefault("shared", Set.of()));
+		return new Plan(level, FOLDERS.get(level), Set.copyOf(borrowed));
+	}
+
+	/** level_atlas.json: dimension path (or "shared") to the sprite paths borrowed from other levels' folders. */
+	public static Map<String, Set<String>> readLists(ResourceManager resources) {
+		Resource file = resources.getResource(LISTS).orElse(null);
+		if (file == null) {
+			LOGGER.warn("{} is missing; levels keep only their own folder", LISTS);
+			return Map.of();
+		}
+		try (Reader reader = file.openAsReader()) {
+			JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
+			Map<String, Set<String>> lists = new java.util.HashMap<>();
+			for (Map.Entry<String, JsonElement> entry : json.entrySet()) {
+				Set<String> paths = new HashSet<>();
+				entry.getValue().getAsJsonArray().forEach(e -> paths.add(e.getAsString()));
+				lists.put(entry.getKey(), Set.copyOf(paths));
+			}
+			return Map.copyOf(lists);
+		} catch (Exception e) {
+			LOGGER.error("Could not read {}; levels keep only their own folder", LISTS, e);
+			return Map.of();
+		}
 	}
 }
