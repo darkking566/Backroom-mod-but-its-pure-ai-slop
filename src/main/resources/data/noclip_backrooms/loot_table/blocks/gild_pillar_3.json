@@ -2,18 +2,36 @@
   "type": "minecraft:block",
   "pools": [
     {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "noclip_backrooms:gilded_steel_scrap"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.5
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "noclip_backrooms:plaster_dust"
+        }
+      ],
       "conditions": [
         {
           "condition": "minecraft:survives_explosion"
         }
-      ],
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "noclip_backrooms:gild_pillar_3"
-        }
-      ],
-      "rolls": 1.0
+      ]
     }
   ],
   "random_sequence": "noclip_backrooms:blocks/gild_pillar_3"

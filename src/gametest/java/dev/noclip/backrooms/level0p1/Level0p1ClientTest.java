@@ -703,7 +703,7 @@ public final class Level0p1ClientTest implements FabricClientGameTest {
 					check(drops.stream().noneMatch(d -> d.is(block.asItem())), block + " drops itself instead of materials"); // a cable may yield nothing
 					continue;
 				}
-				check(drops.size() == 1 && drops.getFirst().is(block.asItem()), block + " does not drop itself");
+				check(dev.noclip.backrooms.core.LevelBlocks.dropsRight(block, drops), block + " drops itself although a level block, or not although furniture (core.LevelBlocks)");
 			}
 		});
 	}

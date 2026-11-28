@@ -1,6 +1,11 @@
 package dev.noclip.backrooms.atlas;
 
 import com.google.gson.GsonBuilder;
+import dev.noclip.backrooms.core.LevelBlocks;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import dev.noclip.backrooms.core.look.LevelAtlas;
 import dev.noclip.backrooms.core.look.LevelAtlasClient;
 import java.io.IOException;
@@ -109,7 +114,10 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 			if (!brokenAnyway.isEmpty()) {
 				System.out.printf("[LevelAtlas] already purple-black with every texture loaded (not this test's business): %s%n", brokenAnyway);
 			}
-			computed.put("shared", context.computeOnClient(client -> borrowed(client, named.getOrDefault("shared", Set.of()), null)));
+			// Also every block a player can still carry (beds, crates, furniture: not in the level_blocks tag), on any level.
+			Set<Block> shared = new HashSet<>(named.getOrDefault("shared", Set.of()));
+			shared.addAll(carriable());
+			computed.put("shared", context.computeOnClient(client -> borrowed(client, shared, null)));
 
 			Map<String, Set<String>> listed = context.computeOnClient(client -> LevelAtlas.readLists(client.getResourceManager()));
 			Map<String, Set<String>> merged = merge(listed, computed);
@@ -163,6 +171,19 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 			context.runOnClient(client -> LevelAtlasClient.setEnabled(client, false));
 			context.waitFor(client -> LevelAtlas.current() == null && !LevelAtlasClient.busy(), TIMEOUT_TICKS);
 		}
+	}
+
+	/** This mod's blocks with an item outside the level_blocks tag: a player may hold them anywhere. */
+	private static Set<Block> carriable() {
+		Set<Block> out = new HashSet<>();
+		for (Block block : BuiltInRegistries.BLOCK) {
+			Item item = block.asItem();
+			if ("noclip_backrooms".equals(BuiltInRegistries.BLOCK.getKey(block).getNamespace()) && item != Items.AIR
+					&& !new ItemStack(item).is(LevelBlocks.TAG)) {
+				out.add(block);
+			}
+		}
+		return out;
 	}
 
 	/** Every block state in the palettes of the client's loaded chunks around the player. */

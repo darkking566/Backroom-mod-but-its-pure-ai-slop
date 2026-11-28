@@ -28,7 +28,7 @@
 ## 待辦
 
 - Level 0 電影物件還沒做：擺進地圖（展示間區、單件散落）、穿模、倒放、地毯吞沒、藍色膠帶門框
-- 做到 200 層：換層只重拼方塊大圖的機制與清單已做好，也接進遊戲但預設關閉（`/levelatlas on|off` 本次開關，換層時黑畫面約 1～2 秒；`core/look/LevelAtlasClient`、`core/look/LevelAtlas`、`SpriteSourceListLevelAtlas`；清單 `assets/noclip_backrooms/level_atlas.json` 記各層向別層借的貼圖，`-Plevels=atlas` 會重算並檢查各層單獨大圖不變紫黑、邊長 ≤ 8192，漏了就失敗，加 `-PwriteAtlas` 寫回；重拼 1～2 秒、Sodium／Iris 正常；`_n`／`_s` 已移出原版大圖）。還沒做：預設打開（開了之後 JEI 與背包裡別層方塊的圖示會變紫黑，要等各層方塊改掉材料、從 JEI／創造分頁藏起來）、各層方塊敲掉改掉材料（350 種）
+- 做到 200 層：換層只載入當層方塊貼圖已做好並預設打開（`core/look/LevelAtlas`、`LevelAtlasClient`，換層黑畫面 1～2 秒，`/levelatlas off` 可關；借用清單 `level_atlas.json` 由 `-Plevels=atlas` 重算檢查，新樓層或新借方塊後跑 `-PwriteAtlas`）；各層方塊改掉材料也做完（標籤 `level_blocks` 402 種，`tools/make_level_block_drops.py` 產生掉落表，`core/LevelBlocks` 藏創造分頁／JEI、登入換材料，`LevelBlocksTest` 檢查；新增各層方塊後重跑那支工具）。還沒做：樓層分包下載、維度用到才建立（約 180 處要三邊先講好）、死亡改狐霖式
 - 故事線待討論後補：Boss 與反抗 M.E.G. 的結局反轉；前室小女孩（Gemini 負責）
 - Gemini 留的：「首次合成新物品給經驗」還沒接進合成台
 - 朋友改版後的缺口（2026-11-28 查到）：右鍵指揮官只開任務板，`Contracts.talk`（主線、配額、保險箱、中繼投遞、選做委託清單）已經沒有地方呼叫；要不要在任務板加入口，跟朋友講好再改

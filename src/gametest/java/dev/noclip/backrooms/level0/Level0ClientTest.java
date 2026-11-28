@@ -452,7 +452,7 @@ public final class Level0ClientTest implements FabricClientGameTest {
 			for (Block block : ModBlocks.ALL) {
 				if (block.getLootTable().isEmpty()) continue;
 				var drops = Block.getDrops(block.defaultBlockState(), level, new BlockPos(3, 3, 3), null);
-				check(drops.size() == 1 && drops.getFirst().is(block.asItem()), "wrong drop for " + block);
+				check(dev.noclip.backrooms.core.LevelBlocks.dropsRight(block, drops), block + " drops itself although a level block, or not although furniture (core.LevelBlocks)");
 			}
 		});
 		context.runOnClient(client -> {

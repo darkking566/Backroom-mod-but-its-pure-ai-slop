@@ -4,6 +4,7 @@ import java.util.Objects;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLevelEvents;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Overlay;
@@ -13,13 +14,13 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Hooks LevelAtlas into the game: on a level change the block atlas is re-stitched for the new level behind a black
- * screen. Off by default until the level blocks drop materials and are hidden from JEI and the creative tabs (their item
- * icons are drawn from the block atlas and turn purple-black on other levels); /levelatlas on|off switches it for this
- * session.
+ * screen. On by default now that level blocks cannot be carried (core.LevelBlocks), so no item icon needs another
+ * level's textures; /levelatlas on|off switches it for this session. Off while the client game tests run (the black
+ * screen swallows their key presses right after a teleport); atlas.LevelAtlasClientTest switches it on itself.
  */
 public final class LevelAtlasClient {
 	private static final Logger LOGGER = LoggerFactory.getLogger("noclip_backrooms/LevelAtlas");
-	private static boolean enabled;
+	private static boolean enabled = !FabricLoader.getInstance().isModLoaded("noclip_backrooms_test");
 	private static boolean busy;
 	/** The atlas holds one level because of this hook (so switching off puts every level back, and nothing else is touched). */
 	private static boolean managed;

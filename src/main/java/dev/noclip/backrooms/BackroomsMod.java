@@ -47,6 +47,7 @@ public final class BackroomsMod implements ModInitializer {
 		// The film's Level 0 objects (after the props, whose block entity they share).
 		dev.noclip.backrooms.level0.film.FilmProps.register();
 		BackroomsItems.register();
+		dev.noclip.backrooms.core.LevelBlocks.register();
 		BackroomsCrafting.register();
 		BackroomsWeaponNetworking.register();
 		Monsters.register();

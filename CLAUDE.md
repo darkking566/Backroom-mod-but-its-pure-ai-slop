@@ -42,6 +42,7 @@
 - **方塊 ID 全站共用**：新方塊先查有沒有撞名（`corridor_floor`、`supply_crate`、`emergency_light`、`abandoned_car` 都撞過）
 - 產生工具不要整支重跑：`make_level1.py` 已跟手放的素材脫節、`make_level0p1.py` 會重畫全部貼圖、`make_manila.py` 有路徑問題、`make_level0_realistic.py` 會覆寫 `pack.mcmeta`；只跑新函式或專用的小工具（如 `make_level1_texture_fixes.py`）
 - 寫實貼圖規格：整格的面 128、道具 64（含 `_n`／`_s`）；朋友新加的 512 要用 `tools/resize_realistic.py` 縮
+- **新增各層方塊後跑 `py -I tools/make_level_block_drops.py`**（可重跑）：它把新方塊加進 `level_blocks` 標籤並寫材料掉落；床、櫃、桌椅、箱子這類要讓玩家帶走的先加進工具裡的 `KEEP`。沒跑的話 `gradlew build` 的 `LevelBlocksTest` 會失敗；借了別層方塊再跑 `-Plevels=atlas -PwriteAtlas`
 - 世界生成只放方塊狀態不建方塊實體：靠方塊實體畫的家具會隱形 → `BackroomsProps.register` 在區塊載入時補建
 - 重生事件裡新身體的附加資料可能還沒複製：判斷「進過後室」要看舊身體
 - Minecraft 26.2：彩色方塊 `Blocks.BED.yellow()`、創造分頁 `CreativeModeTabEvents`、開畫面 `client.gui.setScreen`；後製濾鏡讀不到深度（畫手前被清、且深度是反的），遠處變暗改用霧

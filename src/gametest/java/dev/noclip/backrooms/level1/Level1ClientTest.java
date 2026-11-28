@@ -1816,7 +1816,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 				if (block.getLootTable().isEmpty() || block == Level1Blocks.SUPPLY_CRATE || block == Level1Blocks.DEBRIS_PILE || block == Level1Blocks.EYED_CRATE
 						|| block == Level1Blocks.SUPPLY_LOCKER || block == Level1Blocks.TRADE_COUNTER || block == Level1Blocks.TOM_COUNTER) continue; // these hand out their contents instead
 				var drops = Block.getDrops(block.defaultBlockState(), level, new BlockPos(3, 3, 3), null);
-				check(drops.size() == 1 && drops.getFirst().is(block.asItem()), "wrong drop for " + block);
+				check(dev.noclip.backrooms.core.LevelBlocks.dropsRight(block, drops), block + " drops itself although a level block, or not although furniture (core.LevelBlocks)");
 			}
 			check(Level1Blocks.METAL_EXIT_DOOR.defaultBlockState().getDestroySpeed(level, BlockPos.ZERO) < 0, "exit can be broken");
 		});

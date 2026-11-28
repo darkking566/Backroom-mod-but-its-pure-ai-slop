@@ -1,0 +1,197 @@
+"""Level blocks drop materials, not themselves (docs/5-樓層/README.md, "1-2"; docs/3-合成/README.md, 重做方向).
+
+Writes
+  data/noclip_backrooms/tags/item/level_blocks.json  every block registered in a level package (ModBlocks, ZenithBlocks,
+      Level1Blocks ...) except the placeable furniture in KEEP: hidden from JEI and the creative tabs, swapped for
+      materials in old inventories, and never sold or given (checked by LevelBlocksTest);
+  data/noclip_backrooms/loot_table/blocks/<id>.json  for each of those that still dropped itself: the materials from
+      RULES (first match on the id wins). Tables that already dropped something else (Gemini's) are left alone.
+
+Run from the repository root:  py -I tools/make_level_block_drops.py [--dry-run]
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+JAVA = ROOT / "src/main/java/dev/noclip/backrooms"
+DATA = ROOT / "src/main/resources/data/noclip_backrooms"
+ITEMS = ROOT / "src/main/resources/assets/noclip_backrooms/items"
+BLOCKSTATES = ROOT / "src/main/resources/assets/noclip_backrooms/blockstates"
+HOLDERS = ["level0/ModBlocks.java", "level0/Level0EventBlocks.java", "level0p1/ZenithBlocks.java", "level1/Level1Blocks.java",
+           "level2/Level2Blocks.java", "level3/Level3Blocks.java", "level3/Level3HazardBlocks.java", "level4/Level4Blocks.java"]
+
+# Beds, chests, workbenches and furniture a player may carry home: they keep dropping themselves, and their textures
+# stay in every level's block atlas (LevelAtlasClientTest counts them as shared).
+KEEP = {
+    "manila_cabinet", "manila_chair", "manila_table",
+    "bunk_bed", "crew_bed", "crew_desk", "crew_locker", "crew_table", "open_wardrobe", "station_bench", "station_crate",
+    "bedroll", "book_shelf", "booth_drawer", "clinic_bed", "cot", "hospital_bed", "metal_shelf", "office_desk",
+    "toolbox", "wooden_crate",
+    "meg_cot", "meg_table", "meg_supply_crate", "parts_crate",
+    "camp_sleeping_bag", "industrial_toolbox", "omega_cot", "omega_locker", "office_steel_safe", "office_supply_crate",
+    "tbd_curio_shelf", "tbd_hoard_crate",
+}
+
+
+def d(item, lo=1, hi=1, chance=1.0):
+    return (item, lo, hi, chance)
+
+
+# Valuable parts (copper wire, circuit boards) come with a chance, so pulling down a corridor of lights is not a mint.
+GLASS_LIGHT = [d("glass_tube_shard", 1, 2), d("copper_wire", 1, 1, 0.3)]
+RULES = [
+    (r"abandoned_(car|van)", [d("scrap_metal", 2, 4), d("tire", 1, 1, 0.5), d("auto_safety_glass", 1, 1, 0.5)]),
+    (r"wallpaper_baseboard", [d("damp_paper_scrap", 1, 2), d("rotten_wood_strip", 1, 1, 0.5)]),
+    (r"wallpaper", [d("damp_paper_scrap", 1, 2)]),
+    (r"carpet|gym_mat|mat_stack|tarp", [d("damp_carpet_fiber", 1, 2), d("rags", 1, 1, 0.3)]),
+    (r"ceiling_tile|acoustic_ceiling", [d("mineral_wool", 1, 2)]),
+    (r"neon_|glitch_", [d("neon_tube", 1, 1, 0.3), d("glass_tube_shard", 1, 1)]),
+    (r"fluorescent|troffer|bulb|lamp|light|glow_orb|daylight_panel|floodlight", GLASS_LIGHT),
+    (r"sign|screen|blink", [d("plastic_casing", 1, 1), d("thin_wire", 1, 1, 0.3)]),
+    (r"cable|wire|tether|conduit|tray|duct", [d("thin_wire", 1, 2), d("copper_wire", 1, 1, 0.3)]),
+    (r"breaker|switchgear|electrical|outlet|generator|machine|computer|phone|photocopier|vending|speaker|camera|"
+     r"apparatus|terminal|press|conveyor|uec|water_dispenser|water_cooler|fridge|stove|treadmill|heat_vent|"
+     r"radiator|signup_booth|curio",
+     [d("scrap_metal", 1, 2), d("plastic_casing", 1, 1, 0.5), d("old_circuit_board", 1, 1, 0.2), d("copper_wire", 1, 1, 0.2)]),
+    (r"valve|gauge", [d("iron_pipe", 1, 1), d("pipe_valve", 1, 1, 0.3)]),
+    (r"copper_pillar", [d("copper_pipe", 1, 1), d("scrap_metal", 1, 1)]),
+    (r"pipe|vent|drain", [d("iron_pipe", 1, 1), d("rusty_screws", 1, 1, 0.3)]),
+    (r"glass", [d("office_glass", 1, 1)]),
+    (r"brick|gothic", [d("cracked_brick", 1, 2)]),
+    (r"tile|wainscot|sink|counter", [d("ceramic_shard", 1, 2)]),
+    (r"gild", [d("gilded_steel_scrap", 1, 1, 0.5), d("plaster_dust", 1, 1)]),
+    (r"drywall|plaster|padded|gallery_wall|painted|foj_white|office_pillar|wall_panel|quarters_wall|kitchen_wall|"
+     r"gym_wall|damaged_wall|mural",
+     [d("plaster_dust", 1, 2)]),
+    (r"fern|flower|grass|moss|vine|plant|planter|hydroponic|hanging_pots|garden_floor",
+     [d("dry_soil_herbs", 1, 1, 0.5)]),
+    (r"lumber|pallet|crate|shelf|book|desk|wood|manila_door", [d("rotten_wood_strip", 1, 2), d("rusty_nail", 1, 1, 0.3)]),
+    (r"drum|barrel|bucket|scrap_heap|slag|debris", [d("scrap_metal", 1, 2)]),
+    (r"cone|barrier|barricade|caution|wastebasket|dish|personal_items",
+     [d("plastic_casing", 1, 1), d("scrap_metal", 1, 1, 0.3)]),
+    (r"lab_coat", [d("worn_suit_cloth", 1, 1), d("rags", 1, 1)]),
+    (r"research_notes", [d("damp_paper_scrap", 2, 3)]),
+    (r"mirror", [d("broken_mirror_shard", 1, 2)]),
+    (r"cubicle_panel", [d("synthetic_fabric", 1, 1), d("scrap_metal", 1, 1, 0.5)]),
+    (r"booth_roof", [d("rotten_wood_strip", 1, 2)]),
+    (r"punching_bag", [d("synthetic_fabric", 1, 1), d("foam_padding", 1, 1)]),
+    (r"chair", [d("foam_padding", 1, 1), d("scrap_metal", 1, 1, 0.5)]),
+    (r"steel|metal|deck|frost_|bulkhead|station_|girder|truss|catwalk|grating|rail|hoist|stair_core|safety|"
+     r"door|scaffold|scorched|frame|bench_press|weight_rack|water_tank|razor|titanium|cage|pedestal|boiler|"
+     r"meg_wall|sanctum|locker|cabinet|hazard_floor|worn_floor|coil",
+     [d("scrap_metal", 1, 2), d("rusty_screws", 1, 1, 0.3)]),
+    (r"concrete|garage|cinder|corridor_floor|stairs|pillar|floor|ceiling|wall|base|legend|column|jersey|"
+     r"utility|sludge|puddle|dusty",
+     [d("concrete_rubble", 1, 2)]),
+    (r"ice_drift|icicles|justice|tom_sign|trader|first_light|clinic_sign|emergency|exit|meg_|first", []),
+]
+
+
+# What Gemini's salvage bench used to give for these blocks (backrooms_recipes, removed with the blocks): breaking one now
+# gives the same, so nothing that only came from salvaging is lost and the totals stay as they were.
+SALVAGE = {
+    "wallpaper": [d("damp_paper_scrap", 2, 2), d("plaster_dust", 1, 1), d("rotten_wood_strip", 1, 1)],
+    "pale_wallpaper": [d("damp_paper_scrap", 2, 2), d("plaster_dust", 1, 1)],
+    "wallpaper_baseboard": [d("rotten_wood_strip", 2, 2), d("rusty_nail", 2, 2)],
+    "rough_wallpaper": [d("concrete_rubble", 2, 2), d("plaster_dust", 1, 1), d("rusty_nail", 1, 1)],
+    "red_wallpaper": [d("red_room_shard", 2, 2), d("cursed_fiber", 1, 1)],
+    "carpet": [d("damp_carpet_fiber", 3, 3)],
+    "thick_carpet": [d("damp_carpet_fiber", 3, 3), d("murky_water_vial", 1, 1)],
+    "ceiling_tile": [d("plaster_dust", 2, 2), d("mineral_wool", 1, 1), d("thin_wire", 1, 1)],
+    "fluorescent_light": [d("glass_tube_shard", 2, 2), d("copper_wire", 2, 2), d("phosphor_powder", 1, 1), d("ballast_coil", 1, 1)],
+    "red_fluorescent_light": [d("red_room_shard", 1, 1), d("ballast_coil", 1, 1), d("glass_tube_shard", 2, 2)],
+    "garage_floor": [d("concrete_rubble", 3, 3), d("rebar_fragment", 1, 1)],
+    "garage_pillar": [d("rebar_fragment", 3, 3), d("concrete_rubble", 2, 2), d("alloy", 1, 1)],
+    "old_brick": [d("cracked_brick", 3, 3), d("plaster_dust", 1, 1)],
+    "padded_wall": [d("foam_padding", 3, 3), d("synthetic_fabric", 2, 2)],
+    "garage_light": [d("glass_tube_shard", 2, 2), d("copper_wire", 2, 2), d("scrap_metal", 1, 1), d("phosphor_powder", 1, 1)],
+    "ceiling_pipe": [d("iron_pipe", 2, 2), d("pipe_valve", 1, 1), d("rusty_screws", 2, 2)],
+    "old_computer": [d("old_circuit_board", 1, 1), d("capacitor", 2, 2), d("plastic_casing", 2, 2), d("microchip", 1, 1)],
+    "booth_wall": [d("sheet_metal", 2, 2), d("alloy", 1, 1), d("plastic_casing", 1, 1)],
+    "generator": [d("electric_motor", 1, 1), d("high_voltage_coil", 2, 2), d("steel_gear", 2, 2), d("alloy", 2, 2)],
+    "fuel_drum": [d("sheet_metal", 2, 2), d("crude_fuel_can", 2, 2)],
+    "floodlight": [d("optical_lens", 1, 1), d("copper_wire", 2, 2), d("ballast_coil", 1, 1), d("alloy", 1, 1)],
+    "abandoned_car": [d("tire", 2, 2), d("auto_safety_glass", 1, 1), d("battery_cell", 1, 1), d("sheet_metal", 3, 3)],
+    "abandoned_van": [d("tire", 2, 2), d("auto_safety_glass", 2, 2), d("battery_cell", 1, 1), d("heavy_steel_plate", 2, 2)],
+    "rusted_car": [d("tire", 2, 2), d("auto_safety_glass", 1, 1), d("scrap_metal", 4, 4)],
+}
+
+def registered(holder):
+    text = (JAVA / holder).read_text(encoding="utf-8")
+    return re.findall(r'register\w*\(\s*"([a-z0-9_]+)"', text)
+
+
+def drops_self(name):
+    table = DATA / "loot_table/blocks" / f"{name}.json"
+    return table.exists() and re.search(rf'"name"\s*:\s*"noclip_backrooms:{name}"', table.read_text(encoding="utf-8")) is not None
+
+
+def rule_for(name):
+    for pattern, drops in RULES:
+        if re.search(pattern, name):
+            return pattern, drops
+    return None, None
+
+
+def old_conditions(name):
+    """The conditions of the table's first pool (survives_explosion; doors drop from their lower half only), kept."""
+    table = json.loads((DATA / "loot_table/blocks" / f"{name}.json").read_text(encoding="utf-8"))
+    return [c for c in table.get("pools", [{}])[0].get("conditions", []) if c.get("condition") != "minecraft:random_chance"]
+
+
+def loot_table(name, drops):
+    keep = old_conditions(name)
+    pools = []
+    for item, lo, hi, chance in drops:
+        entry = {"type": "minecraft:item", "name": f"noclip_backrooms:{item}"}
+        if hi > 1 or lo != 1:
+            entry["functions"] = [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}}]
+        pool = {"rolls": 1, "entries": [entry]}
+        conditions = list(keep)
+        if chance < 1.0:
+            conditions.append({"condition": "minecraft:random_chance", "chance": chance})
+        if conditions:
+            pool["conditions"] = conditions
+        pools.append(pool)
+    return {"type": "minecraft:block", "pools": pools, "random_sequence": f"noclip_backrooms:blocks/{name}"}
+
+
+def main():
+    dry = "--dry-run" in sys.argv
+    names = sorted({n for h in HOLDERS for n in registered(h)})
+    # a block (it has a blockstate; the holders also register a few plain items such as Level 3's rubbings) with an item
+    level = [n for n in names if n not in KEEP and (ITEMS / f"{n}.json").exists() and (BLOCKSTATES / f"{n}.json").exists()]
+    rewrite, missing = [], []
+    for name in level:
+        if name in SALVAGE and (DATA / "loot_table/blocks" / f"{name}.json").exists():  # rusted_car cannot be broken
+            rewrite.append((name, "salvage", SALVAGE[name]))
+            continue
+        if not drops_self(name):
+            continue
+        pattern, drops = rule_for(name)
+        if pattern is None:
+            missing.append(name)
+        else:
+            rewrite.append((name, pattern, drops))
+    if missing:
+        print("no rule for:", " ".join(missing))
+        sys.exit(1)
+    unknown_keep = sorted(KEEP - set(names))
+    if unknown_keep:
+        print("KEEP names not registered in a level package:", unknown_keep)
+        sys.exit(1)
+    print(f"{len(names)} level blocks registered, {len(level)} with an item go in the tag, {len(rewrite)} loot tables rewritten")
+    for name, pattern, drops in rewrite:
+        print(f"  {name:36s} <- {pattern[:30]:30s} {[x[0] for x in drops]}")
+    if dry:
+        return
+    tag = {"replace": False, "values": [f"noclip_backrooms:{n}" for n in level]}
+    (DATA / "tags/item/level_blocks.json").write_text(json.dumps(tag, indent=2) + "\n", encoding="utf-8")
+    for name, _, drops in rewrite:
+        (DATA / "loot_table/blocks" / f"{name}.json").write_text(json.dumps(loot_table(name, drops), indent=2) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
