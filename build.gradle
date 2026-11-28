@@ -89,6 +89,8 @@ def shaderSettings = file("docs/6-畫面規範/光影設定")
 
 tasks.named("runClientGameTest") {
 	if (!testSections.isBlank()) environment "NOCLIP_ONLY", testSections
+	// -PwriteAtlas lets atlas.LevelAtlasClientTest write what it found into assets/noclip_backrooms/level_atlas.json
+	if (providers.gradleProperty("writeAtlas").isPresent()) environment "NOCLIP_ATLAS_WRITE", "1"
 	if (testShaders) {
 		doFirst {
 			def copyTree = { java.nio.file.Path from, java.nio.file.Path to ->

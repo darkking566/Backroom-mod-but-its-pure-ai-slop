@@ -2618,5 +2618,8 @@
   "ui.noclip_backrooms.mission.locked_req": "Clear %s",
   "ui.noclip_backrooms.mission.level_locked": "Level %s locked (clear earlier floor first)",
   "ui.noclip_backrooms.mission.reward": "+%s cr",
-  "block.noclip_backrooms.vehicle_part": "Abandoned Vehicle"
+  "block.noclip_backrooms.vehicle_part": "Abandoned Vehicle",
+  "atlas.noclip_backrooms.loading": "Loading the level...",
+  "atlas.noclip_backrooms.on": "Block textures now load per level (only this level's textures).",
+  "atlas.noclip_backrooms.off": "Block textures for every level loaded again."
 }
