@@ -131,6 +131,8 @@ public final class Level0p1ClientTest implements FabricClientGameTest {
 				shoot(context, game, at[0] * 16 + 10.0, at[2] * 8 + 1.5, at[1] * 16 + 10.0, yaw, s == ZenithLayout.Shape.VAULT ? -25 : 8,
 						"level0p1_variant_" + s.name().toLowerCase(Locale.ROOT) + (yaw > 0 ? "_nw" : "_se"));
 			}
+			// The ring's walkway is behind its inner wall: look along it from a corner.
+			if (s == ZenithLayout.Shape.RING_ROOM) shoot(context, game, at[0] * 16 + 5.5, at[2] * 8 + 1, at[1] * 16 + 5.5, -90, 5, "level0p1_variant_ring_room_walkway");
 		}
 	}
 
