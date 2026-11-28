@@ -42,7 +42,7 @@
 - **方塊 ID 全站共用**：新方塊先查有沒有撞名（`corridor_floor`、`supply_crate`、`emergency_light`、`abandoned_car` 都撞過）
 - 產生工具不要整支重跑：`make_level1.py` 已跟手放的素材脫節、`make_level0p1.py` 會重畫全部貼圖、`make_manila.py` 有路徑問題、`make_level0_realistic.py` 會覆寫 `pack.mcmeta`；只跑新函式或專用的小工具（如 `make_level1_texture_fixes.py`）
 - 寫實貼圖規格：整格的面 128、道具 64（含 `_n`／`_s`）；朋友新加的 512 要用 `tools/resize_realistic.py` 縮
-- **新增各層方塊後跑 `py -I tools/make_level_block_drops.py`**（可重跑）：它把新方塊加進 `level_blocks` 標籤並寫材料掉落；床、櫃、桌椅、箱子這類要讓玩家帶走的先加進工具裡的 `KEEP`。沒跑的話 `gradlew build` 的 `LevelBlocksTest` 會失敗；借了別層方塊再跑 `-Plevels=atlas -PwriteAtlas`
+- **新增各層方塊後跑 `py -I tools/make_level_block_drops.py`**（可重跑）：它把新方塊加進 `level_blocks` 標籤並寫材料掉落；床、櫃、桌椅、箱子、電器這類要讓玩家帶走的先加進工具裡的 `KEEP`。沒跑的話 `gradlew build` 的 `LevelBlocksTest` 會失敗；借了別層方塊再跑 `-Plevels=atlas -PwriteAtlas`
 - 世界生成只放方塊狀態不建方塊實體：靠方塊實體畫的家具會隱形 → `BackroomsProps.register` 在區塊載入時補建
 - 重生事件裡新身體的附加資料可能還沒複製：判斷「進過後室」要看舊身體
 - Minecraft 26.2：彩色方塊 `Blocks.BED.yellow()`、創造分頁 `CreativeModeTabEvents`、開畫面 `client.gui.setScreen`；後製濾鏡讀不到深度（畫手前被清、且深度是反的），遠處變暗改用霧
@@ -63,4 +63,4 @@
 - Gamma 狙擊手一槍 14 傷（大於 10 血），使用者決定維持
 - 被慢慢拉進後室的機制先不加；地表不要變地毯
 - 難度以原版亮度為準（光影版整體暗 30–40% 是光影包的曝光）
-- 做到 200 層以上（2026-11-28，細節見 `docs/5-樓層/README.md` 的「做到 200 層以上的技術規劃」）：方塊貼圖維持 128／64，換層時只載入當層用到的方塊貼圖，各層方塊敲掉掉材料不掉方塊本身（床、工作台、箱子、家具除外），樓層分包下載；樓層維度用到才建立、整隊離開就刪除；死亡學狐霖（不噴裝、死掉觀戰、隊友到下一層復活放煙火、整隊全滅才噴裝；單人死掉直接傳回 M.E.G.，不觀戰，東西會掉（等於全滅）），安頓只用來回 M.E.G.；「樓層工具包」是備用企劃，等使用者問過朋友才定
+- 做到 200 層以上（2026-11-28，細節見 `docs/5-樓層/README.md` 的「做到 200 層以上的技術規劃」）：方塊貼圖維持 128／64，換層時只載入當層用到的方塊貼圖，各層方塊敲掉掉材料不掉方塊本身（床、工作台、箱子、家具、電器除外），樓層分包下載；樓層維度用到才建立、整隊離開就刪除；死亡學狐霖（不噴裝、死掉觀戰、隊友到下一層復活放煙火、整隊全滅才噴裝；單人死掉直接傳回 M.E.G.，不觀戰，東西會掉（等於全滅）），安頓只用來回 M.E.G.；「樓層工具包」是備用企劃，等使用者問過朋友才定

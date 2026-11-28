@@ -53,6 +53,66 @@
       ]
     },
     {
+      "id": "noclip_backrooms:salvage_old_computer",
+      "station": "salvage_bench",
+      "category": "parts",
+      "xp": 10,
+      "inputs": [
+        {
+          "item": "noclip_backrooms:old_computer",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "item": "noclip_backrooms:old_circuit_board",
+          "count": 1
+        },
+        {
+          "item": "noclip_backrooms:capacitor",
+          "count": 2
+        },
+        {
+          "item": "noclip_backrooms:plastic_casing",
+          "count": 2
+        },
+        {
+          "item": "noclip_backrooms:microchip",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "noclip_backrooms:salvage_generator",
+      "station": "salvage_bench",
+      "category": "parts",
+      "xp": 14,
+      "inputs": [
+        {
+          "item": "noclip_backrooms:generator",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "item": "noclip_backrooms:electric_motor",
+          "count": 1
+        },
+        {
+          "item": "noclip_backrooms:high_voltage_coil",
+          "count": 2
+        },
+        {
+          "item": "noclip_backrooms:steel_gear",
+          "count": 2
+        },
+        {
+          "item": "noclip_backrooms:alloy",
+          "count": 2
+        }
+      ]
+    },
+    {
       "id": "noclip_backrooms:salvage_cot",
       "station": "salvage_bench",
       "category": "parts",

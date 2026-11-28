@@ -32,6 +32,9 @@ KEEP = {
     "meg_cot", "meg_table", "meg_supply_crate", "parts_crate",
     "camp_sleeping_bag", "industrial_toolbox", "omega_cot", "omega_locker", "office_steel_safe", "office_supply_crate",
     "tbd_curio_shelf", "tbd_hoard_crate",
+    # electrical appliances (user, 2026-11-28): carried home like furniture
+    "fridge", "stove", "old_computer", "office_photocopier", "office_vending", "vending_machine",
+    "office_water_cooler", "water_dispenser", "office_desk_phone", "executive_red_phone", "treadmill", "generator",
 }
 
 
