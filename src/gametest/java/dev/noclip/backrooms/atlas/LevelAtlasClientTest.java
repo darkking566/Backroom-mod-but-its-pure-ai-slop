@@ -2,6 +2,7 @@ package dev.noclip.backrooms.atlas;
 
 import com.google.gson.GsonBuilder;
 import dev.noclip.backrooms.core.look.LevelAtlas;
+import dev.noclip.backrooms.core.look.LevelAtlasClient;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -149,6 +150,18 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 			context.waitFor(client -> all.isDone(), TIMEOUT_TICKS);
 			System.out.printf("[LevelAtlas] every level again: %d ms, block atlas %dx%d%n", all.join(),
 					context.computeOnClient(LevelAtlasClientTest::atlasSize)[0], context.computeOnClient(LevelAtlasClientTest::atlasSize)[1]);
+
+			// In the game (switched on with /levelatlas on): the atlas follows the player from level to level behind a black screen.
+			context.runOnClient(client -> LevelAtlasClient.setEnabled(client, true));
+			for (String dimension : List.of("level_2", "level_0")) {
+				server.runCommand("execute as @a in noclip_backrooms:" + dimension + " run tp @s 0.5 33 0.5");
+				context.waitFor(client -> dimension.equals(LevelAtlas.current()) && !LevelAtlasClient.busy() && client.gui.overlay() == null, TIMEOUT_TICKS);
+				game.getConnection().waitForChunksRender();
+				context.waitTicks(10);
+				context.takeScreenshot("atlas_ingame_" + dimension);
+			}
+			context.runOnClient(client -> LevelAtlasClient.setEnabled(client, false));
+			context.waitFor(client -> LevelAtlas.current() == null && !LevelAtlasClient.busy(), TIMEOUT_TICKS);
 		}
 	}
 

@@ -76,6 +76,7 @@ public final class BackroomsClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		Look.register();
+		dev.noclip.backrooms.core.look.LevelAtlasClient.register();
 		ItemLook.register();
 		ItemTooltips.register();
 		dev.noclip.backrooms.level0.film.FilmLook.register();
