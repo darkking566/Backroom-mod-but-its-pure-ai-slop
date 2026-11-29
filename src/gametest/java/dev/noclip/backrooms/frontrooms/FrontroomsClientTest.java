@@ -302,6 +302,28 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 			shoot(context, server, game, "frontrooms_b1_west", -20.5, InstituteLayout.B1_FLOOR + 3, -32.5, -35, 18);
 			shoot(context, server, game, "frontrooms_b1_south", 19.5, InstituteLayout.B1_FLOOR + 3, 3.5, 125, 16);
 			shoot(context, server, game, "frontrooms_workers", -12.5, InstituteLayout.FLOOR + 2, -26.5, 130, 18);
+			// A person's name shows through glass, not through a wall. Tried high above the building, where nothing is in the way.
+			server.runCommand("gamemode spectator @a");
+			server.runCommand("execute as @a in noclip_backrooms:frontrooms run tp @s 0.5 150 4.5 180 0");
+			int named = server.computeOnServer(s -> {
+				var mob = dev.noclip.backrooms.core.people.People.type("colonist").create(level(s), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				mob.snapTo(0.5, 150, 0.5, 0, 0);
+				mob.setNoAi(true);
+				mob.setCustomName(net.minecraft.network.chat.Component.literal("name check"));
+				mob.setCustomNameVisible(true);
+				level(s).addFreshEntity(mob);
+				return mob.getId();
+			});
+			for (String between : new String[] {"air", "stone", "glass"}) {
+				server.runCommand("execute in noclip_backrooms:frontrooms run fill -1 149 2 1 153 2 " + between);
+				context.waitTicks(20);
+				boolean shown = context.computeOnClient(client -> client.getEntityRenderDispatcher()
+						.extractEntity(client.level.getEntity(named), 1.0F).nameTag != null);
+				check(shown != between.equals("stone"), "name tag shown with " + between + " in the way: " + shown);
+			}
+			server.runCommand("execute in noclip_backrooms:frontrooms run fill -1 149 2 1 153 2 air");
+			server.runOnServer(s -> level(s).getEntity(named).discard());
+			server.runCommand("gamemode survival @a");
 			shoot(context, server, game, "frontrooms_pad", -5.5, InstituteLayout.FLOOR + 3, 16.5, 40, 35);
 			check(server.computeOnServer(s -> level(s).getEntitiesOfClass(Person.class,
 					new net.minecraft.world.phys.AABB(-48, 54, -36, 48, 76, 36), p -> p.entityTags().stream().anyMatch(t -> t.startsWith(Institute.TAG + "_worker_")))
