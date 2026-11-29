@@ -150,6 +150,8 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 			shoot(context, server, game, "frontrooms_towers", -40.5, 90, -20.5, 120, 10);
 			// Inside: the atrium with the specimen chamber, the balconies, the receiving room, the containment cells.
 			shoot(context, server, game, "frontrooms_atrium", 0.5, InstituteLayout.FLOOR + 1, 21.5, 180, -28);
+			shoot(context, server, game, "frontrooms_hall", -0.5, InstituteLayout.FLOOR + 1, 32.5, 180, -12);
+			shoot(context, server, game, "frontrooms_hall_side", 10.5, InstituteLayout.FLOOR + 1, 21.5, 115, -15);
 			shoot(context, server, game, "frontrooms_balcony", -19.5, InstituteLayout.F2_FLOOR + 1, 19.5, 225, 8);
 			shoot(context, server, game, "frontrooms_atrium_top", 9.5, InstituteLayout.F3_FLOOR + 1, 9.5, 135, 35);
 			shoot(context, server, game, "frontrooms_receiving", -28.5, InstituteLayout.FLOOR + 1, 31.5, 135, 5);

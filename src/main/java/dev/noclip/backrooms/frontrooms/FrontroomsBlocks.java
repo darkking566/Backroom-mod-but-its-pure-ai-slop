@@ -81,6 +81,11 @@ public final class FrontroomsBlocks {
 	public static final Block TOWN_WINDOW = register("town_window", glass(MapColor.COLOR_GRAY), TransparentBlock::new);
 	public static final Block TOWN_GARAGE_DOOR = register("town_garage_door", building(MapColor.SNOW).sound(SoundType.METAL));
 	public static final Block TOWN_GARAGE_DOOR_TOP = register("town_garage_door_top", building(MapColor.SNOW).sound(SoundType.METAL));
+	// The front's raised lettering and the forecourt's flags (2026-11-29)
+	public static final Block FACADE_LETTER = register("facade_letter", building(MapColor.SNOW).sound(SoundType.METAL).noCollision().noOcclusion(),
+			InstituteBlocks.Letter::new);
+	public static final Block MEG_FLAG = register("meg_flag", building(MapColor.COLOR_BLUE).sound(SoundType.WOOL).noCollision().noOcclusion(),
+			InstituteBlocks.Flag::new);
 	public static final Block STEEL_POLE = register("steel_pole", building(MapColor.COLOR_GRAY).sound(SoundType.METAL).noOcclusion(),
 			InstituteBlocks.Pole::new);
 

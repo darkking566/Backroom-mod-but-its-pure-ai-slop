@@ -76,6 +76,9 @@ final class FrontroomsChunkGenerator extends ChunkGenerator {
 		FrontroomsTown.Piece piece = FrontroomsTown.piece(x, y, z);
 		if (piece != null) return town(piece);
 		FrontroomsCampus.Part part = FrontroomsCampus.part(x, y, z);
+		if (part == FrontroomsCampus.Part.LETTER) {
+			return FrontroomsBlocks.FACADE_LETTER.defaultBlockState().setValue(InstituteBlocks.Letter.BITS, FrontroomsCampus.letterBits(x, y));
+		}
 		if (part != FrontroomsCampus.Part.NONE) return campus(part);
 		if (FrontroomsTerrain.wall(x, z)) return wall(x, y, z);
 		Cell cell = InstituteLayout.cell(x, y, z);
@@ -143,7 +146,17 @@ final class FrontroomsChunkGenerator extends ChunkGenerator {
 			case RED_LIGHT -> FrontroomsBlocks.EMERGENCY_LIGHT.defaultBlockState();
 			case BARS -> Blocks.IRON_BARS.defaultBlockState();
 			case POLE -> FrontroomsBlocks.STEEL_POLE.defaultBlockState();
+			case FLAG -> flag(false, false);
+			case FLAG_HOIST -> flag(false, true);
+			case FLAG_STRIPE -> flag(true, false);
+			case FLAG_STRIPE_HOIST -> flag(true, true);
+			// Its quarters depend on where it is: the caller sets them.
+			case LETTER -> FrontroomsBlocks.FACADE_LETTER.defaultBlockState();
 		};
+	}
+
+	private static BlockState flag(boolean stripe, boolean hoist) {
+		return FrontroomsBlocks.MEG_FLAG.defaultBlockState().setValue(InstituteBlocks.Flag.STRIPE, stripe).setValue(InstituteBlocks.Flag.HOIST, hoist);
 	}
 
 	/** What the town's pieces are made of. */

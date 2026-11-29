@@ -121,6 +121,49 @@ final class InstituteBlocks {
 		}
 	}
 
+	/** The raised lettering on the front: thin quarters of a block against the wall north of it. */
+	static final class Letter extends Block {
+		static final net.minecraft.world.level.block.state.properties.IntegerProperty BITS =
+				net.minecraft.world.level.block.state.properties.IntegerProperty.create("bits", 1, 15);
+		private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 16, 4);
+
+		Letter(Properties properties) {
+			super(properties);
+			registerDefaultState(stateDefinition.any().setValue(BITS, 15));
+		}
+
+		@Override
+		protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+			builder.add(BITS);
+		}
+
+		@Override
+		protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+			return SHAPE;
+		}
+	}
+
+	/** A flag flown from the pole west of it: a thin sheet; the column by the pole reaches across to it. */
+	static final class Flag extends Block {
+		static final BooleanProperty STRIPE = BooleanProperty.create("stripe"), HOIST = BooleanProperty.create("hoist");
+		private static final VoxelShape SHAPE = Block.box(0, 0, 7, 16, 16, 9);
+
+		Flag(Properties properties) {
+			super(properties);
+			registerDefaultState(stateDefinition.any().setValue(STRIPE, false).setValue(HOIST, false));
+		}
+
+		@Override
+		protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+			builder.add(STRIPE, HOIST);
+		}
+
+		@Override
+		protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+			return SHAPE;
+		}
+	}
+
 	/** A street lamp's head on top of its pole: a flat housing, the orange lens underneath. */
 	static final class LampHead extends Block {
 		private static final VoxelShape SHAPE = Block.box(1, 9, 1, 15, 14, 15);

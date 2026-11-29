@@ -64,6 +64,10 @@ def ground():
     rect(p, -4, -4, 3, 3, "c")
     for x, z in ((-18, -18), (17, -18), (-18, 17), (17, 17)):
         put(p, x, z, "P")
+    # Pillars framing the two-storey hall south of the atrium (InstituteLayout.hall).
+    for x in (-13, 12):
+        for z in (13, 21):
+            put(p, x, z, "P")
     # Reception: the commander behind a long desk, facing the way in.
     rect(p, -4, 15, 3, 15, "C")
     put(p, 0, 14, "k")
@@ -209,6 +213,12 @@ def upper(level):
     for x, z in ((-18, -18), (17, -18), (-18, 17), (17, 17)):
         put(p, x, z, "P")
     if level == 2:
+        # No floor over the hall south of the atrium: railed on three sides, open to the atrium.
+        outline(p, -13, 13, 12, 22, "v")
+        rect(p, -12, 12, 11, 21, " ")
+        for x in (-13, 12):
+            for z in (13, 21):
+                put(p, x, z, "P")
         # The first flight arrives here at z 5; its opening is fenced on the open sides.
         for x0 in (-24, 21):
             rect(p, x0, 6, x0 + 2, 10, "s")

@@ -305,7 +305,34 @@ def shaped_models():
         write_json(ASSETS / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": NS + name}})
 
 
+def signage_models():
+    """The front's raised lettering (15 ways of filling a block's quarters) and the flags: thin boxes, no new textures."""
+    def item(name, model):
+        write_json(ASSETS / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": NS + model}})
+
+    def thin(texture, boxes):
+        faces = {side: {"texture": "#t", "uv": [0, 0, 16, 16]} for side in ("north", "south", "east", "west", "up", "down")}
+        return {"parent": "minecraft:block/block", "textures": {"particle": NS + texture, "t": NS + texture},
+                "elements": [{"from": a, "to": b, "faces": faces} for a, b in boxes]}
+
+    # Quarters as seen from the south: 1 top left (west), 2 top right, 4 bottom left, 8 bottom right.
+    quarters = [([0, 8, 0], [8, 16, 4]), ([8, 8, 0], [16, 16, 4]), ([0, 0, 0], [8, 8, 4]), ([8, 0, 0], [16, 8, 4])]
+    for bits in range(1, 16):
+        write_json(MODELS / f"facade_letter_{bits}.json", thin("institute_wall", [q for i, q in enumerate(quarters) if bits >> i & 1]))
+    write_json(ASSETS / "blockstates/facade_letter.json", {"variants": {f"bits={b}": variant(f"facade_letter_{b}") for b in range(1, 16)}})
+    item("facade_letter", "facade_letter_15")
+    states = {}
+    for stripe, texture in ((False, "facade_sign"), (True, "institute_wall")):
+        for hoist in (False, True):
+            name = "meg_flag" + ("_stripe" if stripe else "") + ("_hoist" if hoist else "")
+            write_json(MODELS / f"{name}.json", thin(texture, [([-7 if hoist else 0, 0, 7.5], [16, 16, 8.5])]))
+            states[f"hoist={str(hoist).lower()},stripe={str(stripe).lower()}"] = variant(name)
+    write_json(ASSETS / "blockstates/meg_flag.json", {"variants": states})
+    item("meg_flag", "meg_flag")
+
+
 def main():
+    signage_models()
     TEXTURES.mkdir(parents=True, exist_ok=True)
     mt.OUT = TEXTURES
     for name, make in TEXTURES_SET.items():
