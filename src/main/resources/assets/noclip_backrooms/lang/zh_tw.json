@@ -2646,7 +2646,7 @@
   "ui.noclip_backrooms.mission.bounty_none": "目前沒有進行中的討伐懸賞",
   "ui.noclip_backrooms.mission.turnin_btn": "回報領賞",
   "ui.noclip_backrooms.mission.abandon_btn": "放棄",
-  "ui.noclip_backrooms.mission.deploy_btn": "立即派遣",
+  "ui.noclip_backrooms.mission.deploy_btn": "準備出發",
   "ui.noclip_backrooms.mission.camera_btn": "領拍立得",
   "ui.noclip_backrooms.mission.accept_btn": "接受勘查任務",
   "ui.noclip_backrooms.mission.reroll_btn": "重新抽取目標",
@@ -2766,5 +2766,10 @@
   "briefing.noclip_backrooms.exchanger.3": "後室裡的人不收信用點。流浪的、住在裡面的，他們用一種通用貨幣交易，你在箱子裡、在他們手上都會看到。",
   "briefing.noclip_backrooms.exchanger.4": "通用貨幣拿來給我，一枚換 10 信用點。信用點在研究所買裝備、買藥。",
   "briefing.noclip_backrooms.exchanger.5": "還有，M.E.G. 在收集那種貨幣。從今天起，每 5 天交一筆給我。交不出來的後果，指揮官會跟你說。",
-  "mission.noclip_backrooms.obj.read_note_l0": "讀一張前人留下的筆記（馬尼拉房間或流浪者營地）"
+  "mission.noclip_backrooms.obj.read_note_l0": "讀一張前人留下的筆記（馬尼拉房間或流浪者營地）",
+  "mission.noclip_backrooms.ready_on": "%s 準備好出發了（%s／%s）",
+  "mission.noclip_backrooms.ready_off": "%s 取消了準備（%s／%s）",
+  "mission.noclip_backrooms.deploy_cancelled": "出發取消了：還有人沒準備好。",
+  "mission.noclip_backrooms.deploy_soon": "全員準備完畢，M.E.G. 送你們進去",
+  "mission.noclip_backrooms.wait_team": "任務目標都完成了，等所有隊友回到研究所再向指揮官回報。"
 }

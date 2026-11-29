@@ -322,6 +322,13 @@ public final class StoryClientTest implements FabricClientGameTest {
 			check(!server.computeOnServer(s -> FirstTrip.done(player(s))), "could not put the player back on a first trip");
 			server.runOnServer(s -> FirstTrip.rescue(player(s)));
 			server.waitFor(s -> player(s).level().dimension() == Home.FRONTROOMS && FirstTrip.done(player(s)), 200);
+
+			// Setting out (2026-11-29): "Ready" on the board; once everyone at home is ready, a countdown, then all go in.
+			context.waitTicks(40);
+			context.runOnClient(client -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+					new dev.noclip.backrooms.core.story.MissionActionPayload("deploy", "")));
+			check(server.computeOnServer(s -> player(s).level().dimension() == Home.FRONTROOMS), "went in before the countdown");
+			server.waitFor(s -> Home.inBackrooms(player(s).level().dimension()), 300);
 		}
 	}
 

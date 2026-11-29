@@ -492,6 +492,76 @@ public final class Missions {
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) openBoard(p, d, false);
 	}
 
+	// ---- Setting out together (the user, 2026-11-29): everyone at the institute says they are ready, then all go. ----
+
+	private static final java.util.Set<UUID> READY = new java.util.HashSet<>();
+	/** Server tick the team goes in at, or -1 while not counting down. */
+	private static int deployAt = -1;
+	private static final int DEPLOY_COUNTDOWN = 60;
+
+	/** The team members who have to be ready: everyone at home (institute or outside) who has been to the Backrooms. */
+	private static List<ServerPlayer> atHome(MinecraftServer server) {
+		List<ServerPlayer> list = new ArrayList<>();
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			if (Home.isHome(p.level().dimension()) && Home.entered(p) && !p.isSpectator() && p.isAlive()) list.add(p);
+		}
+		return list;
+	}
+
+	private static void toggleReady(ServerPlayer player) {
+		MinecraftServer server = player.level().getServer();
+		MissionData d = data(server);
+		if (d.exploration == null || !Home.isHome(player.level().dimension())) return;
+		boolean now = !READY.remove(player.getUUID());
+		if (now) READY.add(player.getUUID());
+		List<ServerPlayer> team = atHome(server);
+		long ready = team.stream().filter(p -> READY.contains(p.getUUID())).count();
+		broadcastTeam(server, Component.translatable(now ? "mission.noclip_backrooms.ready_on" : "mission.noclip_backrooms.ready_off",
+				player.getDisplayName(), ready, team.size()).withStyle(now ? ChatFormatting.GREEN : ChatFormatting.GRAY));
+		if (!now && deployAt >= 0) {
+			deployAt = -1;
+			broadcastTeam(server, Component.translatable("mission.noclip_backrooms.deploy_cancelled").withStyle(ChatFormatting.GRAY));
+		}
+		if (now && ready == team.size() && deployAt < 0) deployAt = server.getTickCount() + DEPLOY_COUNTDOWN;
+	}
+
+	private static void tickDeploy(MinecraftServer server, MissionData d, int now) {
+		if (deployAt < 0) {
+			// Someone who left home (or the game) is no longer ready.
+			READY.removeIf(id -> {
+				ServerPlayer p = server.getPlayerList().getPlayer(id);
+				return p == null || !Home.isHome(p.level().dimension());
+			});
+			return;
+		}
+		List<ServerPlayer> team = atHome(server);
+		if (d.exploration == null || team.isEmpty() || !team.stream().allMatch(p -> READY.contains(p.getUUID()))) {
+			deployAt = -1;
+			broadcastTeam(server, Component.translatable("mission.noclip_backrooms.deploy_cancelled").withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		int left = deployAt - now;
+		if (left > 0) {
+			if (left % 20 == 0) {
+				for (ServerPlayer p : team) {
+					p.connection.send(new ClientboundSetTitlesAnimationPacket(0, 22, 4));
+					p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(String.valueOf(left / 20)).withStyle(ChatFormatting.YELLOW)));
+					p.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("mission.noclip_backrooms.deploy_soon")));
+				}
+			}
+			return;
+		}
+		deployAt = -1;
+		// To the assignment's level once the team has been there; until then Level 0. Sent in like falling in from outside,
+		// into the team's stretch of the level (core.trip.Expedition), so everyone lands together.
+		String lvl = d.unlockedLevels.contains(d.exploration.level) ? d.exploration.level : "0";
+		for (ServerPlayer p : team) {
+			READY.remove(p.getUUID());
+			p.closeContainer();
+			LevelExits.fallInto(p, lvl);
+		}
+	}
+
 	/** The team got home with every objective done: pay everyone, let the commander talk, then the next assignment. */
 	private static void turnInStep(MinecraftServer server, MissionData d) {
 		MissionChain.Step step = MissionChain.step(d.step);
@@ -666,14 +736,24 @@ public final class Missions {
 		}
 
 		if (now % 20 == 0) {
+			// Turned in once the whole team is out of the Backrooms and someone is at the institute (the user, 2026-11-29):
+			// teammates still inside would miss the commander's words.
 			if (d.chainActive && d.exploration != null && d.exploration.ready() && !debriefing) {
+				boolean anyHome = false, anyInside = false;
 				for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
-					if (sp.level().dimension() == Home.FRONTROOMS) {
-						turnInStep(server, d);
-						break;
+					if (sp.level().dimension() == Home.FRONTROOMS) anyHome = true;
+					if (Home.inBackrooms(sp.level().dimension())) anyInside = true;
+				}
+				if (anyHome && !anyInside) turnInStep(server, d);
+				else if (anyHome && now % 400 == 0) {
+					for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
+						if (sp.level().dimension() == Home.FRONTROOMS) {
+							sp.sendOverlayMessage(Component.translatable("mission.noclip_backrooms.wait_team").withStyle(ChatFormatting.GRAY));
+						}
 					}
 				}
 			}
+			tickDeploy(server, d, now);
 			boolean progChanged = checkCollections(server, d);
 			if (d.exploration != null && d.exploration.ready() && !d.hasReturnDoor) {
 				for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
@@ -925,14 +1005,8 @@ public final class Missions {
 			}
 			case "claim_camera" -> giveCamerasToAll(server, true);
 			case "deploy" -> {
-				// To the assignment's level once the team has been there; until then, from Level 0 on foot.
-				String lvl = d.exploration != null && d.unlockedLevels.contains(d.exploration.level) ? d.exploration.level : "0";
-				{
-					player.closeContainer();
-					// Sent in by M.E.G. like falling in from outside: the team's stretch of the level (core.trip.Expedition),
-					// so everyone who deploys lands together, wherever each of them stood at the institute (2026-11-29).
-					LevelExits.fallInto(player, lvl);
-				}
+				player.closeContainer();
+				toggleReady(player);
 			}
 			default -> {
 			}
