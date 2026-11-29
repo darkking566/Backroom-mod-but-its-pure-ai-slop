@@ -154,8 +154,11 @@ public final class StoryClientTest implements FabricClientGameTest {
 				int[] a = dev.noclip.backrooms.level0.Level0MissionHelper.findNearestFeature(level0(s), px, pz, "manila_room");
 				int[] b = dev.noclip.backrooms.level0.Level0MissionHelper.findNearestFeature(level0(s), px + period, pz, "manila_room");
 				int[] c = dev.noclip.backrooms.level0.Level0MissionHelper.findNearestFeature(level0(s), px - period + 7, pz + period, "manila_room");
-				return a != null && b != null && c != null && b[0] - a[0] == period && b[1] == a[1]
-						&& Math.hypot(a[0] - px, a[1] - pz) <= period * 0.75;
+				// The same room (its copies are a whole Stage apart), and never further than the shortest way round.
+				return a != null && b != null && c != null
+						&& Math.floorMod(b[0] - a[0], period) == 0 && Math.floorMod(b[1] - a[1], period) == 0
+						&& Math.floorMod(c[0] - a[0], period) == 0 && Math.floorMod(c[1] - a[1], period) == 0
+						&& Math.hypot(a[0] - px, a[1] - pz) <= period * 0.75 && Math.hypot(b[0] - px - period, b[1] - pz) <= period * 0.75;
 			}), "the hint to the manila room changes across Level 0's edge");
 			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:frontrooms run tp @s %.1f %d %.1f 180 5",
 					dev.noclip.backrooms.frontrooms.Briefing.stand().x, (int) dev.noclip.backrooms.frontrooms.Briefing.stand().y, dev.noclip.backrooms.frontrooms.Briefing.stand().z));
@@ -335,13 +338,34 @@ public final class StoryClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> FirstTrip.rescue(player(s)));
 			server.waitFor(s -> player(s).level().dimension() == Home.FRONTROOMS && FirstTrip.done(player(s)), 200);
 
-			// Setting out (2026-11-29): "Ready" on the board; once everyone at home is ready, a countdown, then all go in.
+			// Setting out (2026-11-29): a new stretch of one's own, listed as open with who is in it; others can join it.
 			context.waitTicks(40);
-			context.runOnClient(client -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
-					new dev.noclip.backrooms.core.story.MissionActionPayload("deploy", "")));
-			check(server.computeOnServer(s -> player(s).level().dimension() == Home.FRONTROOMS), "went in before the countdown");
+			deploy(context, "deploy_new", "");
 			server.waitFor(s -> Home.inBackrooms(player(s).level().dimension()), 300);
+			String first = server.computeOnServer(s -> player(s).level().dimension().identifier().getPath());
+			String key = server.computeOnServer(s -> dev.noclip.backrooms.core.BackroomsDimensions.key(player(s).level()));
+			check(server.computeOnServer(s -> dev.noclip.backrooms.core.BackroomsDimensions.instances(s, key).stream()
+					.anyMatch(i -> i.path().equals(first) && i.players().contains(player(s).getGameProfile().name()))),
+					"the new stretch is not listed as open with the player in it");
+			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:frontrooms run tp @s %.1f %d %.1f",
+					dev.noclip.backrooms.frontrooms.Briefing.stand().x, (int) dev.noclip.backrooms.frontrooms.Briefing.stand().y, dev.noclip.backrooms.frontrooms.Briefing.stand().z));
+			server.waitFor(s -> player(s).level().dimension() == Home.FRONTROOMS, 200);
+			deploy(context, "deploy_join", first);
+			server.waitFor(s -> Home.inBackrooms(player(s).level().dimension()), 300);
+			check(server.computeOnServer(s -> player(s).level().dimension().identifier().getPath()).equals(first), "joining did not go into that stretch");
+			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:frontrooms run tp @s %.1f %d %.1f",
+					dev.noclip.backrooms.frontrooms.Briefing.stand().x, (int) dev.noclip.backrooms.frontrooms.Briefing.stand().y, dev.noclip.backrooms.frontrooms.Briefing.stand().z));
+			server.waitFor(s -> player(s).level().dimension() == Home.FRONTROOMS, 200);
+			deploy(context, "deploy_new", "");
+			server.waitFor(s -> Home.inBackrooms(player(s).level().dimension()), 300);
+			check(!server.computeOnServer(s -> player(s).level().dimension().identifier().getPath()).equals(first), "a new stretch was not new");
 		}
+	}
+
+	/** Presses a setting-out choice on M.E.G.'s board (as the set-out screen does). */
+	private static void deploy(ClientGameTestContext context, String action, String arg) {
+		context.runOnClient(client -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+				new dev.noclip.backrooms.core.story.MissionActionPayload(action, arg)));
 	}
 
 	/** The yaw that looks from {@code from} toward {@code to}. */

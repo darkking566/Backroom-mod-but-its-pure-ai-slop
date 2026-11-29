@@ -18,7 +18,14 @@ public record MissionBoardPayload(
 		List<BountyEntry> bountyOffers,
 		/** The names (language keys) of the assignments already done, in order, and how many there are in all. */
 		List<String> history,
-		int total) implements CustomPacketPayload {
+		int total,
+		/** Where setting out goes now, and the stretches of it already open (someone is in each). */
+		String deployLevel,
+		List<OpenStretch> open) implements CustomPacketPayload {
+
+	/** An open stretch (dynamic dimension) of a level: its path, its number and who is in it. */
+	public record OpenStretch(String path, long number, List<String> players) {
+	}
 
 	public static final Type<MissionBoardPayload> TYPE = new Type<>(BackroomsMod.id("mission_board"));
 
@@ -82,6 +89,14 @@ public record MissionBoardPayload(
 				buf.writeVarInt(p.history.size());
 				for (String h : p.history) buf.writeUtf(h);
 				buf.writeVarInt(p.total);
+				buf.writeUtf(p.deployLevel);
+				buf.writeVarInt(p.open.size());
+				for (OpenStretch o : p.open) {
+					buf.writeUtf(o.path());
+					buf.writeVarLong(o.number());
+					buf.writeVarInt(o.players().size());
+					for (String name : o.players()) buf.writeUtf(name);
+				}
 			},
 			buf -> {
 				boolean first = buf.readBoolean();
@@ -100,7 +115,18 @@ public record MissionBoardPayload(
 				List<String> history = new ArrayList<>(nHist);
 				for (int i = 0; i < nHist; i++) history.add(buf.readUtf());
 				int total = buf.readVarInt();
-				return new MissionBoardPayload(first, completed, levels, sync, exps, bnts, history, total);
+				String deployLevel = buf.readUtf();
+				int nOpen = Math.clamp(buf.readVarInt(), 0, 32);
+				List<OpenStretch> open = new ArrayList<>(nOpen);
+				for (int i = 0; i < nOpen; i++) {
+					String path = buf.readUtf();
+					long number = buf.readVarLong();
+					int nNames = Math.clamp(buf.readVarInt(), 0, 64);
+					List<String> names = new ArrayList<>(nNames);
+					for (int j = 0; j < nNames; j++) names.add(buf.readUtf());
+					open.add(new OpenStretch(path, number, names));
+				}
+				return new MissionBoardPayload(first, completed, levels, sync, exps, bnts, history, total, deployLevel, open);
 			});
 
 	@Override

@@ -102,6 +102,14 @@ public final class LevelExits {
 	 * the Backrooms pulling someone back in (core.trip.Pull), waking up lost after dying, and M.E.G. contracts.
 	 */
 	public static boolean fallInto(ServerPlayer player, String level) {
+		return fallInto(player, level, null);
+	}
+
+	/**
+	 * Like {@link #fallInto(ServerPlayer, String)}, into a chosen stretch of the level (M.E.G.'s board, 2026-11-29):
+	 * {@link BackroomsDimensions#FRESH} for a new one, the path of an open one to join it, or null for whichever is open.
+	 */
+	public static boolean fallInto(ServerPlayer player, String level, @org.jspecify.annotations.Nullable String instance) {
 		Arrival arrival = OPEN.get(level);
 		if (arrival == null) return false;
 		MinecraftServer server = player.level().getServer();
@@ -112,10 +120,12 @@ public final class LevelExits {
 			// The team's stretch of that level (core.trip.Expedition): whoever falls in after the first lands near them.
 			ANCHORS.put(player.getUUID(), dev.noclip.backrooms.core.trip.Expedition.zone(server, level));
 			boolean arrived;
+			BackroomsDimensions.pinNext(instance);
 			try {
 				arrived = arrival.arrive(player);
 			} finally {
 				ANCHORS.remove(player.getUUID());
+				BackroomsDimensions.pinNext(null);
 			}
 			if (arrived && !Home.inBackrooms(from)) {
 				if (level.equals("0")) {

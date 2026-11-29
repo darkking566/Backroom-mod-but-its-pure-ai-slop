@@ -147,7 +147,11 @@ public final class MissionBoardScreen extends Screen {
 		int x = left + 10 + LIST_W + 6, y = top + 24, h = H - 34;
 		if (sync.hasExploration() && !sync.expReady()) {
 			if (inside(mx, my, x + 8, y + h - 28, 86, 20)) {
-				send("deploy", sync.expLevel());
+				// Setting out: a new stretch, or into one a teammate opened.
+				if (minecraft != null) {
+					minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+					minecraft.gui.setScreen(new DeployScreen(data, this));
+				}
 				return true;
 			}
 			if (inside(mx, my, x + 100, y + h - 28, 86, 20)) {

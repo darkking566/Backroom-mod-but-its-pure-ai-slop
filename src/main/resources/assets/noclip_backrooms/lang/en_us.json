@@ -2646,7 +2646,7 @@
   "ui.noclip_backrooms.mission.bounty_none": "No active combat bounty",
   "ui.noclip_backrooms.mission.turnin_btn": "Claim",
   "ui.noclip_backrooms.mission.abandon_btn": "Drop",
-  "ui.noclip_backrooms.mission.deploy_btn": "Ready",
+  "ui.noclip_backrooms.mission.deploy_btn": "Set out",
   "ui.noclip_backrooms.mission.camera_btn": "Camera",
   "ui.noclip_backrooms.mission.accept_btn": "Accept Survey",
   "ui.noclip_backrooms.mission.reroll_btn": "Reroll Objectives",
@@ -2767,9 +2767,11 @@
   "briefing.noclip_backrooms.exchanger.4": "Bring that currency to me: ten credits a coin. Credits buy you gear and medicine here at the institute.",
   "briefing.noclip_backrooms.exchanger.5": "And M.E.G. is collecting that currency. From today you hand me a share every five days. What happens if you can't, the commander will tell you.",
   "mission.noclip_backrooms.obj.read_note_l0": "Read a note left behind (a manila room or a wanderer's camp)",
-  "mission.noclip_backrooms.ready_on": "%s is ready to go (%s/%s)",
-  "mission.noclip_backrooms.ready_off": "%s is no longer ready (%s/%s)",
-  "mission.noclip_backrooms.deploy_cancelled": "Setting out cancelled: not everyone is ready.",
-  "mission.noclip_backrooms.deploy_soon": "Everyone is ready. M.E.G. is sending you in",
-  "mission.noclip_backrooms.wait_team": "Every objective is done; report to the commander once the whole team is back."
+  "mission.noclip_backrooms.wait_team": "Every objective is done; report to the commander once the whole team is back.",
+  "ui.noclip_backrooms.mission.deploy_title": "Set out for Level %s %s",
+  "ui.noclip_backrooms.mission.deploy_hint": "A new stretch is fresh ground; joining lands you near your teammates.",
+  "ui.noclip_backrooms.mission.deploy_new": "Open a new stretch (go in first)",
+  "ui.noclip_backrooms.mission.deploy_open": "Already open:",
+  "ui.noclip_backrooms.mission.deploy_none": "Nobody is in this level right now.",
+  "ui.noclip_backrooms.mission.deploy_join": "Join stretch %s (%s)"
 }

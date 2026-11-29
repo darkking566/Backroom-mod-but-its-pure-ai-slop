@@ -18,7 +18,9 @@ final class ManilaRoomPlan {
 	static final int DOOR_A = 9;
 	static final int DOOR_B = 10;
 	private static final int MANILA_SALT = 87;
-	private static final int RARITY_MOD = 2; // ~50% of Stages contain a Manila Room
+	// Every Stage has one (2026-11-29; was ~50%). Level 0 is now one Stage repeated without edges (Level0Space), so a
+	// Stage without one meant a Level 0 without a safe room, and M.E.G.'s first assignment (photograph it) could not be done.
+	private static final int RARITY_MOD = 1;
 
 	record Room(int cx0, int cz0) {
 		int baseX() {
