@@ -469,11 +469,13 @@ public final class Missions {
 		}
 		boolean needsCam = false, needsCharcoal = false;
 		List<ActiveObjective> list = new ArrayList<>();
+		int team = teamSize(server);
 		for (ObjectiveSpec s : step.objectives()) {
 			if (s.needsCamera()) needsCam = true;
 			if (s.needsCharcoal()) needsCharcoal = true;
-			list.add(new ActiveObjective(s.kind(), s.target(), s.type(), 0, s.goal()));
+			list.add(new ActiveObjective(s.kind(), s.target(), s.type(), 0, scaledGoal(s.type(), s.goal(), team)));
 		}
+		d.photographed.clear();
 		d.exploration = new ActiveExploration(step.level(), step.xp(), list);
 		d.chainActive = true;
 		d.briefed = true;
@@ -506,6 +508,28 @@ public final class Missions {
 		player.closeContainer();
 		// Like falling in from outside: the team's stretch of the level (core.trip.Expedition), near whoever is in it.
 		LevelExits.fallInto(player, deployLevel(d), instance);
+	}
+
+	/** How many are on the team: everyone online who has been in the Backrooms (at least one). */
+	static int teamSize(MinecraftServer server) {
+		int n = 0;
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) if (Home.entered(p)) n++;
+		return Math.max(1, n);
+	}
+
+	/**
+	 * More hands, more work (the user, 2026-11-29, option B): kills +2 a teammate, a photo from every member (the same
+	 * thing will do), one more machine a teammate, things to bring back times the team; getting somewhere stays one.
+	 */
+	public static int scaledGoal(ObjType type, int goal, int team) {
+		int extra = Math.max(0, team - 1);
+		return switch (type) {
+			case KILL -> goal + 2 * extra;
+			case PHOTO -> goal * Math.max(1, team);
+			case INTERACT -> goal + extra;
+			case COLLECT -> goal * Math.max(1, team);
+			case REACH -> goal;
+		};
 	}
 
 	/** The team got home with every objective done: pay everyone, let the commander talk, then the next assignment. */
@@ -639,7 +663,7 @@ public final class Missions {
 					&& !"flickering_light".equals(subjectId) && !"eyed_crate".equals(subjectId) && !"hot_zone".equals(subjectId)
 					&& !"trap_window".equals(subjectId) && !"anomaly_vault".equals(subjectId) && !"electrical_hazard".equals(subjectId))
 					: obj.target.equals(subjectId);
-			if (match) {
+			if (match && (!d.chainActive || d.photographed.add(obj.kind + "|" + player.getUUID()))) {
 				obj.progress = Math.min(obj.goal, obj.progress + 1);
 				changed = true;
 			}
@@ -1318,6 +1342,8 @@ public final class Missions {
 		ActiveExploration exploration;
 		ActiveBounty bounty;
 		final Set<Long> usedBlocks = new HashSet<>();
+		/** Who has photographed what for the current assignment ("kind|uuid"): each member's photo counts once. */
+		final Set<String> photographed = new HashSet<>();
 		boolean hasReturnDoor;
 		String returnDoorDim = "";
 		BlockPos returnDoorPos = BlockPos.ZERO;
@@ -1371,7 +1397,8 @@ public final class Missions {
 				BountySaved bounty,
 				DoorSaved door,
 				int step,
-				boolean chainActive) {
+				boolean chainActive,
+				List<String> photographed) {
 		}
 
 		private static final Codec<Saved> SAVED_CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -1383,7 +1410,8 @@ public final class Missions {
 				BountySaved.CODEC.optionalFieldOf("bounty", new BountySaved(false, "", "1", "", 0, 1, 0L)).forGetter(Saved::bounty),
 				DoorSaved.CODEC.optionalFieldOf("door", new DoorSaved(false, "", 0L)).forGetter(Saved::door),
 				Codec.INT.optionalFieldOf("chain_step", 0).forGetter(Saved::step),
-				Codec.BOOL.optionalFieldOf("chain_active", false).forGetter(Saved::chainActive)
+				Codec.BOOL.optionalFieldOf("chain_active", false).forGetter(Saved::chainActive),
+				Codec.STRING.listOf().optionalFieldOf("photographed", List.of()).forGetter(Saved::photographed)
 		).apply(i, Saved::new));
 
 		static final SavedDataType<MissionData> TYPE = new SavedDataType<>(
@@ -1427,6 +1455,7 @@ public final class Missions {
 			d.returnDoorPos = BlockPos.of(s.door.pos);
 			d.step = s.step;
 			d.chainActive = s.chainActive;
+			d.photographed.addAll(s.photographed);
 			return d;
 		}
 
@@ -1444,7 +1473,7 @@ public final class Missions {
 					new BountySaved(bounty != null, bounty != null ? bounty.id : "", bounty != null ? bounty.level : "1",
 							bounty != null ? bounty.target : "", bounty != null ? bounty.progress : 0,
 							bounty != null ? bounty.goal : 1, bounty != null ? bounty.reward : 0L),
-					new DoorSaved(hasReturnDoor, returnDoorDim, returnDoorPos.asLong()), step, chainActive);
+					new DoorSaved(hasReturnDoor, returnDoorDim, returnDoorPos.asLong()), step, chainActive, new ArrayList<>(photographed));
 		}
 	}
 }

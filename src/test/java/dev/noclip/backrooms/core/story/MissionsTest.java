@@ -47,4 +47,15 @@ final class MissionsTest {
 		assertFalse(Missions.isBountyUnlocked("bounty_deep_boss", 1, List.of("0", "1")));
 		assertTrue(Missions.isBountyUnlocked("bounty_deep_boss", 3, List.of("0", "1", "2")));
 	}
+
+	@Test
+	void goalsGrowWithTheTeam() {
+		// Option B (2026-11-29): kills +2 a teammate, a photo from each member, a machine more a teammate, pickups times the team.
+		assertEquals(3, Missions.scaledGoal(Missions.ObjType.KILL, 3, 1));
+		assertEquals(7, Missions.scaledGoal(Missions.ObjType.KILL, 3, 3));
+		assertEquals(2, Missions.scaledGoal(Missions.ObjType.PHOTO, 1, 2));
+		assertEquals(4, Missions.scaledGoal(Missions.ObjType.INTERACT, 3, 2));
+		assertEquals(6, Missions.scaledGoal(Missions.ObjType.COLLECT, 2, 3));
+		assertEquals(1, Missions.scaledGoal(Missions.ObjType.REACH, 1, 4));
+	}
 }

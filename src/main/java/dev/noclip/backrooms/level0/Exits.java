@@ -11,10 +11,11 @@ import java.util.SplittableRandom;
  * and new chunks still line up with ones generated before exits existed.
  */
 final class Exits {
-	static final int REGION_CELLS = Maze.SECTOR * 10;
+	/** One Stage (2026-11-29; was 10x10 sectors): Level 0 is one Stage repeated, and every Stage has every structure. */
+	static final int REGION_CELLS = Maze.SECTOR * Maze.STAGE_SECTORS;
 	static final int REGION = REGION_CELLS * Maze.CELL;
-	/** About one region in this many has an exit door. */
-	static final int RARITY = 8;
+	/** One region in this many has an exit door: every Stage has one now (still hard to find in 300 x 300 blocks). */
+	static final int RARITY = 1;
 	/** How many cells away the lamps start to turn green. */
 	static final int HINT_CELLS = 3;
 

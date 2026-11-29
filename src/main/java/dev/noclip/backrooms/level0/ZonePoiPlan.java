@@ -81,11 +81,21 @@ final class ZonePoiPlan {
 		return MYSTERY_CACHE.get().getOrCompute(seed, rx, rz);
 	}
 
+	/**
+	 * The region's second mystery door, of the other kind (2026-11-29): every Stage has both a Hub door and a party
+	 * door now, since Level 0 is one Stage repeated and a Stage with only one of them left the other out of that Level 0.
+	 */
+	static MysteryExit secondMysteryExitInRegion(long seed, int rx, int rz) {
+		return MYSTERY2_CACHE.get().getOrCompute(seed, rx, rz);
+	}
+
 	static MysteryExit mysteryExitAtCell(long seed, int cx, int cz) {
 		int rx = Math.floorDiv(Math.floorDiv(cx, Maze.SECTOR), MYSTERY_REGION_SECTORS);
 		int rz = Math.floorDiv(Math.floorDiv(cz, Maze.SECTOR), MYSTERY_REGION_SECTORS);
 		MysteryExit exit = mysteryExitInRegion(seed, rx, rz);
-		return exit != null && exit.cx() == cx && exit.cz() == cz ? exit : null;
+		if (exit != null && exit.cx() == cx && exit.cz() == cz) return exit;
+		MysteryExit second = secondMysteryExitInRegion(seed, rx, rz);
+		return second != null && second.cx() == cx && second.cz() == cz ? second : null;
 	}
 
 	static boolean isFunDoorCell(long seed, int x, int z) {
@@ -649,16 +659,30 @@ final class ZonePoiPlan {
 	}
 
 	private static MysteryExit computeMysteryExit(long seed, int rx, int rz) {
+		MysteryKind kind = (hash(seed, rx, rz, MYSTERY_SALT + 1) & 1L) == 0 ? MysteryKind.HUB : MysteryKind.FUN;
+		return computeMysteryExit(seed, rx, rz, kind, Math.floorMod(hash(seed, rx, rz, MYSTERY_SALT), MYSTERY_REGION_SECTORS * MYSTERY_REGION_SECTORS), -1, -1);
+	}
+
+	/** The other kind, in another sector of the same region (searching from the far side of the first). */
+	private static MysteryExit computeSecondMysteryExit(long seed, int rx, int rz) {
+		MysteryExit first = mysteryExitInRegion(seed, rx, rz);
+		if (first == null) return null;
+		MysteryKind kind = first.kind() == MysteryKind.HUB ? MysteryKind.FUN : MysteryKind.HUB;
+		int total = MYSTERY_REGION_SECTORS * MYSTERY_REGION_SECTORS;
+		int start = Math.floorMod(hash(seed, rx, rz, MYSTERY_SALT) + total / 2, total);
+		return computeMysteryExit(seed, rx, rz, kind, start, Math.floorDiv(first.cx(), Maze.SECTOR), Math.floorDiv(first.cz(), Maze.SECTOR));
+	}
+
+	private static MysteryExit computeMysteryExit(long seed, int rx, int rz, MysteryKind kind, int start, int skipSx, int skipSz) {
 		if (rx == 0 && rz == 0) return null;
 		int total = MYSTERY_REGION_SECTORS * MYSTERY_REGION_SECTORS;
-		int start = Math.floorMod(hash(seed, rx, rz, MYSTERY_SALT), total);
-		MysteryKind kind = (hash(seed, rx, rz, MYSTERY_SALT + 1) & 1L) == 0 ? MysteryKind.HUB : MysteryKind.FUN;
 
 		for (int i = 0; i < total; i++) {
 			int pick = (start + i) % total;
 			int sx = rx * MYSTERY_REGION_SECTORS + (pick % MYSTERY_REGION_SECTORS);
 			int sz = rz * MYSTERY_REGION_SECTORS + (pick / MYSTERY_REGION_SECTORS);
 			if (sx == 0 && sz == 0) continue;
+			if (sx == skipSx && sz == skipSz) continue;
 
 			Maze.Zone zone = Maze.baseZoneForSector(seed, sx, sz);
 			if (zone != Maze.Zone.CLASSIC && zone != Maze.Zone.CORRIDORS
@@ -699,6 +723,8 @@ final class ZonePoiPlan {
 			ThreadLocal.withInitial(() -> new MacroCache<>(ZonePoiPlan::computeVignette));
 	private static final ThreadLocal<MacroCache<MysteryExit>> MYSTERY_CACHE =
 			ThreadLocal.withInitial(() -> new MacroCache<>(ZonePoiPlan::computeMysteryExit));
+	private static final ThreadLocal<MacroCache<MysteryExit>> MYSTERY2_CACHE =
+			ThreadLocal.withInitial(() -> new MacroCache<>(ZonePoiPlan::computeSecondMysteryExit));
 
 	@FunctionalInterface
 	private interface MacroComputer<T> {
