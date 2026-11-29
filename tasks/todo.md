@@ -50,7 +50,7 @@
 
 ## 尚未驗證
 
-- Level 0.1 凹凸方塊（`tools/make_level0p1_relief.py`）：第一批（十字溝、廚房磁磚）使用者看過、深度可以；第二批 `hull_seam`、`deck_ceiling`、`deck_floor` 使用者看過、可以；大面積幀數沒量；溝延伸到方塊邊，緊鄰別種實心方塊時溝端是小缺口
+- Level 0.1 凹凸方塊（`tools/make_level0p1_relief.py`）：第一批（十字溝、廚房磁磚）使用者看過、深度可以；第二批 `hull_seam`、`deck_ceiling`、`deck_floor` 使用者看過、可以；第三批 `gym_wall`、`kitchen_wall`、`damaged_wall`（三種破洞往內三階）只做過靜態檢查；大面積幀數沒量；溝延伸到方塊邊，緊鄰別種實心方塊時溝端是小缺口
 - 第一次到 M.E.G. 的過場（`frontrooms/Briefing`）、掉進後室的貼牆爬起動畫修正（等載入完才播、不再被朝向取消）、立體纜線、Level 0 借用貼圖的隨機花紋、家具碎屑：只有自動測試與截圖（2026-11-29），還沒親手玩
 - 狐霖式死亡多人實機（2 位玩家以上觀戰、`/meg spectate` 切換隊友鏡頭、隊友到下一層放煙火復活）與 `build/packs/` 分包 jar 放進正式啟動器還沒親手實測
 - NPC 工作點與家具互動動作（只開在 Level 1 貿易商據點，`/backrooms l1keep`，要允許指令）：只有遊戲測試與截圖，動作與聲音待試玩；置物櫃沒有開門畫面、櫃台上不會留下東西；`art/people/people.blend` 沒跟著重做；人物的敲打動作以前其實沒播出來（已修），Level 1 影子工人現在也看得到了
