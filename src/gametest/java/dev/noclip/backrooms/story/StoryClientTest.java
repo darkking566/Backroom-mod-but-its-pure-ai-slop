@@ -136,6 +136,25 @@ public final class StoryClientTest implements FabricClientGameTest {
 			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
 			context.waitFor(client -> client.gui.screen() == null, 60);
 
+			// The first assignment can be done in Level 0: reading a note left behind there ticks its objective.
+			server.runCommand("execute as @a in noclip_backrooms:level_0 run tp @s 3.5 " + STAND_Y + " 3.5");
+			server.waitFor(s -> Level0.is(player(s).level()), 200);
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				BlockPos at = p.blockPosition().north(2);
+				level0(s).setBlockAndUpdate(at, net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(dev.noclip.backrooms.BackroomsMod.id("field_note")).defaultBlockState());
+				net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(p, level0(s), net.minecraft.world.InteractionHand.MAIN_HAND,
+						new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(at), net.minecraft.core.Direction.SOUTH, at, false));
+			});
+			context.waitFor(client -> MissionClient.state().expObjectives().stream().anyMatch(o -> o.labelKey().endsWith("read_note_l0") && o.done()), 100);
+			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:frontrooms run tp @s %.1f %d %.1f 180 5",
+					dev.noclip.backrooms.frontrooms.Briefing.stand().x, (int) dev.noclip.backrooms.frontrooms.Briefing.stand().y, dev.noclip.backrooms.frontrooms.Briefing.stand().z));
+			server.waitFor(s -> player(s).level().dimension() == Home.FRONTROOMS, 200);
+			// That was a trip: its report comes up; close it before the next talk (talks wait while a screen is open).
+			context.waitFor(client -> client.gui.screen() instanceof dev.noclip.backrooms.core.trip.MissionReportScreen, 200);
+			context.runOnClient(client -> client.gui.screen().onClose());
+			context.waitFor(client -> client.gui.screen() == null, 60);
+
 			// Bringing an assignment home (MissionChain): everyone is paid, the commander's words show over his head and
 			// in the chat, then the next assignment is given and the board opens for everyone.
 			long paidBefore = server.computeOnServer(s -> dev.noclip.backrooms.core.economy.Wallet.of(player(s)));

@@ -39,11 +39,13 @@ public final class MissionChain {
 			new Step("seek_truth", "0", 40, 3, List.of(
 					photo("photo_flicker", "flickering_light"),
 					photo("photo_manila", "manila_room"),
-					new ObjectiveSpec("collect_tape_l0", "tape_l0", ObjType.COLLECT, 1, 0, false, false))),
+					// The notes are Level 0's own blocks (they cannot be carried out); reading one counts.
+					new ObjectiveSpec("read_note_l0", "note_l0", ObjType.INTERACT, 1, 0, false, false))),
 			new Step("echoes", "0", 50, 3, List.of(
 					new ObjectiveSpec("repair_fuse_l0", "fuse_box", ObjType.INTERACT, 1, 0, false, false),
 					photo("photo_red_room", "red_room_altar"),
-					photo("photo_entity_l0", "entity_any"))),
+					// Level 0 has next to no monsters, so not "any creature": the chasm, which every Stage has.
+					photo("photo_chasm", "chasm_rift"))),
 			new Step("white_hatch", "0.1", 60, 3, List.of(
 					reach("0.1"),
 					new ObjectiveSpec("read_notes_l0p1", "notes_l0p1", ObjType.INTERACT, 1, 0, false, false))),

@@ -2701,9 +2701,9 @@
   "mission.noclip_backrooms.chain.someone_at_the_window": "窗外有人",
   "mission.noclip_backrooms.chain.seek_truth.debrief.1": "第一支進去的小隊叫 Alpha。第三天開始，有人說燈的嗡嗡聲裡有人在講話。我們沒當一回事。",
   "mission.noclip_backrooms.chain.seek_truth.debrief.2": "那間馬尼拉房間，你在裡面覺得安心，對吧？每個回來的人都這麼說。沒有人知道為什麼。",
-  "mission.noclip_backrooms.chain.seek_truth.debrief.3": "錄影帶我們會處理。下一件事，你得再走得深一點。",
+  "mission.noclip_backrooms.chain.seek_truth.debrief.3": "那張筆記上寫的東西，我們會比對。下一件事，你得再走得深一點。",
   "mission.noclip_backrooms.chain.echoes.debrief.1": "紅房我們標過三次，每次位置都不一樣。",
-  "mission.noclip_backrooms.chain.echoes.debrief.2": "第 0 層裡有東西。你拍到了，所以你知道我不是在嚇你。",
+  "mission.noclip_backrooms.chain.echoes.debrief.2": "那道裂隙……我們垂下去的繩子，到現在還沒碰到底。",
   "mission.noclip_backrooms.chain.echoes.debrief.3": "有探員回報，某些地方有一扇白色的艙門，門後是一座站。我們想知道那裡還有沒有人。",
   "mission.noclip_backrooms.chain.white_hatch.debrief.1": "天頂站。M.E.G. 很久以前在那裡有一組研究員，負責人叫 Rhea。",
   "mission.noclip_backrooms.chain.white_hatch.debrief.2": "她的筆記你讀到了。後面那幾頁，不要跟其他人提。",
@@ -2765,5 +2765,6 @@
   "briefing.noclip_backrooms.exchanger.2": "我是研究所的兌換員。我們研究從後室帶出來的每一樣東西，所以都收；越是加工過、做出來的東西，我給的越多。",
   "briefing.noclip_backrooms.exchanger.3": "後室裡的人不收信用點。流浪的、住在裡面的，他們用一種通用貨幣交易，你在箱子裡、在他們手上都會看到。",
   "briefing.noclip_backrooms.exchanger.4": "通用貨幣拿來給我，一枚換 10 信用點。信用點在研究所買裝備、買藥。",
-  "briefing.noclip_backrooms.exchanger.5": "還有，M.E.G. 在收集那種貨幣。從今天起，每 5 天交一筆給我。交不出來的後果，指揮官會跟你說。"
+  "briefing.noclip_backrooms.exchanger.5": "還有，M.E.G. 在收集那種貨幣。從今天起，每 5 天交一筆給我。交不出來的後果，指揮官會跟你說。",
+  "mission.noclip_backrooms.obj.read_note_l0": "讀一張前人留下的筆記（馬尼拉房間或流浪者營地）"
 }

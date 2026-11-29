@@ -929,7 +929,9 @@ public final class Missions {
 				String lvl = d.exploration != null && d.unlockedLevels.contains(d.exploration.level) ? d.exploration.level : "0";
 				{
 					player.closeContainer();
-					LevelExits.use(player, lvl);
+					// Sent in by M.E.G. like falling in from outside: the team's stretch of the level (core.trip.Expedition),
+					// so everyone who deploys lands together, wherever each of them stood at the institute (2026-11-29).
+					LevelExits.fallInto(player, lvl);
 				}
 			}
 			default -> {

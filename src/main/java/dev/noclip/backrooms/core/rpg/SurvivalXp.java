@@ -81,6 +81,10 @@ public final class SurvivalXp {
 				} else if ("field_note".equals(path)) {
 					recordNoteRead(sp, "note:field_note:" + state.getValues());
 				}
+				// "Read a note left behind" (core.story.MissionChain, the first assignment).
+				if (("manila_note".equals(path) || "field_note".equals(path)) && dev.noclip.backrooms.level0.Level0.is(level)) {
+					dev.noclip.backrooms.core.story.Missions.onBlockInteract(sp, "note_l0", hit.getBlockPos(), "0");
+				}
 			}
 			return InteractionResult.PASS;
 		});

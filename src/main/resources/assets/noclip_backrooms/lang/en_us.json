@@ -2701,9 +2701,9 @@
   "mission.noclip_backrooms.chain.someone_at_the_window": "Someone at the Window",
   "mission.noclip_backrooms.chain.seek_truth.debrief.1": "The first team in was called Alpha. From the third day, someone said there was a voice in the hum of the lights. We didn't take it seriously.",
   "mission.noclip_backrooms.chain.seek_truth.debrief.2": "That manila room. You felt safe in there, didn't you? Everyone who comes back says so. No one knows why.",
-  "mission.noclip_backrooms.chain.seek_truth.debrief.3": "We'll deal with the tape. The next job takes you deeper.",
+  "mission.noclip_backrooms.chain.seek_truth.debrief.3": "We'll check what that note says against our files. The next job takes you deeper.",
   "mission.noclip_backrooms.chain.echoes.debrief.1": "We have marked the red room three times. It was somewhere else every time.",
-  "mission.noclip_backrooms.chain.echoes.debrief.2": "There are things in Level 0. You photographed one, so you know I'm not trying to scare you.",
+  "mission.noclip_backrooms.chain.echoes.debrief.2": "That chasm... the rope we lowered into it still hasn't touched bottom.",
   "mission.noclip_backrooms.chain.echoes.debrief.3": "Agents have reported a white hatch in some places, with a station behind it. We want to know if anyone is still there.",
   "mission.noclip_backrooms.chain.white_hatch.debrief.1": "Zenith Station. M.E.G. had researchers there a long time ago. The one in charge was called Rhea.",
   "mission.noclip_backrooms.chain.white_hatch.debrief.2": "You read her notes. The last few pages, don't mention them to anyone.",
@@ -2765,5 +2765,6 @@
   "briefing.noclip_backrooms.exchanger.2": "I'm the institute's exchanger. We study everything that comes out of the Backrooms, so I'll take all of it; the more work has gone into a thing, the more I pay.",
   "briefing.noclip_backrooms.exchanger.3": "The people down there don't take credits. The wanderers, the ones who live there, they trade in a common currency. You'll find it in crates and in their hands.",
   "briefing.noclip_backrooms.exchanger.4": "Bring that currency to me: ten credits a coin. Credits buy you gear and medicine here at the institute.",
-  "briefing.noclip_backrooms.exchanger.5": "And M.E.G. is collecting that currency. From today you hand me a share every five days. What happens if you can't, the commander will tell you."
+  "briefing.noclip_backrooms.exchanger.5": "And M.E.G. is collecting that currency. From today you hand me a share every five days. What happens if you can't, the commander will tell you.",
+  "mission.noclip_backrooms.obj.read_note_l0": "Read a note left behind (a manila room or a wanderer's camp)"
 }

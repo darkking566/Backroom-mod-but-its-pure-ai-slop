@@ -69,8 +69,14 @@ public final class Briefing {
 
 	/** Where the player stands to be briefed: in front of the commander's counter, looking at him. */
 	public static Vec3 stand() {
+		return stand(0);
+	}
+
+	/** The places in front of the counter, side by side, so a team being briefed together does not stand in one spot. */
+	public static Vec3 stand(int slot) {
 		InstituteLayout.Spot k = InstituteLayout.spot('k');
-		return new Vec3(k.x() + 0.5, InstituteLayout.FLOOR + 1, k.z() + 2.6);
+		int side = (slot + 1) / 2 * (slot % 2 == 1 ? -1 : 1);
+		return new Vec3(k.x() + 0.5 + side * 1.3, InstituteLayout.FLOOR + 1, k.z() + 2.6 + (slot == 0 ? 0 : 0.4));
 	}
 
 	/** The commander's face. */
@@ -117,11 +123,12 @@ public final class Briefing {
 		boolean door = THROUGH_DOOR.remove(player.getUUID());
 		if (player.level().dimension() != Home.FRONTROOMS || !(rescued || door)) return false;
 		MinecraftServer server = player.level().getServer();
+		int slot = Math.min(PENDING.size(), 6);
 		PENDING.put(player.getUUID(), new Pending(server.getTickCount() + TIMEOUT_TICKS, () -> Missions.forceFirstMission(player)));
 		// A tick later: the arrival's own teleport has settled.
 		Later.in(server, 1, () -> {
 			if (player.isRemoved() || player.hasDisconnected() || !(player.level() instanceof ServerLevel level) || level.dimension() != Home.FRONTROOMS) return;
-			Vec3 at = stand();
+			Vec3 at = stand(slot);
 			Vec3 face = face();
 			level.getChunk(net.minecraft.core.BlockPos.containing(at));
 			player.stopRiding();
