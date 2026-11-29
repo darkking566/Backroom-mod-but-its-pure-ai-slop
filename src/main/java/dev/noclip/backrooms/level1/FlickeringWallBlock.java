@@ -20,7 +20,7 @@ final class FlickeringWallBlock extends Block {
 
 	@Override
 	protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean intersects) {
-		if (entity instanceof ServerPlayer player && level.dimension() == Level0.LEVEL_0) FlickeringWalls.throughWall(player, pos);
+		if (entity instanceof ServerPlayer player && Level0.is(level)) FlickeringWalls.throughWall(player, pos);
 	}
 
 	@Override

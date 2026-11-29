@@ -53,7 +53,7 @@ public final class StoryClientTest implements FabricClientGameTest {
 
 			// Falling in for the first time: a cable from the landing.
 			server.runOnServer(s -> LevelExits.fallInto(player(s), "0"));
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0 && player(s).hasAttached(FirstTrip.DOOR), 600);
+			server.waitFor(s -> Level0.is(player(s).level()) && player(s).hasAttached(FirstTrip.DOOR), 600);
 			Vec3 landing = server.computeOnServer(s -> player(s).position());
 			BlockPos door = server.computeOnServer(s -> player(s).getAttached(FirstTrip.DOOR));
 			double away = Math.hypot(Level0Space.nearest(door.getX() - landing.x), Level0Space.nearest(door.getZ() - landing.z));
@@ -73,7 +73,7 @@ public final class StoryClientTest implements FabricClientGameTest {
 			// Every other way out: nothing on the other side.
 			server.runOnServer(s -> LevelExits.use(player(s), "1"));
 			context.waitTicks(40);
-			check(server.computeOnServer(s -> player(s).level().dimension() == Level0.LEVEL_0), "an exit opened on the first trip");
+			check(server.computeOnServer(s -> Level0.is(player(s).level())), "an exit opened on the first trip");
 
 			// The writing nearest the landing, read from in front of it.
 			Vec3[] words = server.computeOnServer(s -> nearestWriting(level0(s), landing));
@@ -104,36 +104,34 @@ public final class StoryClientTest implements FabricClientGameTest {
 			server.waitFor(s -> player(s).level().dimension() == Home.FRONTROOMS, 400);
 			check(server.computeOnServer(s -> FirstTrip.done(player(s)) && !player(s).hasAttached(FirstTrip.DOOR)),
 					"through the door, the player still counts as on their first trip");
-			context.waitTicks(40);
-			context.takeScreenshot("story_first_trip_institute");
-			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
-
-			// Mission Board & Arrival guidance: no sudden top-left mission before talking to Commander; Commander glows.
-			check(server.computeOnServer(s -> !Missions.isBriefed(s)), "mission was already briefed before talking to Commander");
-			var cmdSpot = InstituteLayout.spot('k');
-			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:frontrooms run tp @s %.1f %d %.1f 180 5",
-					cmdSpot.x() + 0.5, InstituteLayout.FLOOR + 1, cmdSpot.z() + 2.5));
-			game.getConnection().waitForChunksRender();
-			context.waitTicks(20);
-			check(server.computeOnServer(s -> !s.getLevel(Home.FRONTROOMS).getEntitiesOfClass(
+			// The briefing (frontrooms.Briefing, 2026-11-29): the door's light, then the player wakes standing in front of
+			// the commander, who talks while the camera stays on him; when he is done, the first job is given, not chosen.
+			check(server.computeOnServer(s -> !Missions.isBriefed(s)), "mission was already briefed before the commander spoke");
+			server.waitFor(s -> player(s).level().dimension() == Home.FRONTROOMS
+					&& player(s).position().distanceTo(dev.noclip.backrooms.frontrooms.Briefing.stand()) < 1.5, 200);
+			context.waitFor(client -> dev.noclip.backrooms.frontrooms.BriefingClient.talking(), 600);
+			// The commander glows while the team is unbriefed (Missions.tickHomeGuidance runs now and then, and the people
+			// are put back at their posts as the institute loads).
+			server.waitFor(s -> !s.getLevel(Home.FRONTROOMS).getEntitiesOfClass(
 					dev.noclip.backrooms.core.people.Person.class, player(s).getBoundingBox().inflate(24),
 					p -> p.entityTags().contains(dev.noclip.backrooms.core.trade.ShopRole.MASTER.tag())
-							&& p.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING)).isEmpty()),
-					"Commander should glow while unbriefed");
-			context.takeScreenshot("story_institute_glowing_guide");
-
-			server.runOnServer(s -> Missions.interactCommander(player(s)));
+							&& p.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING)).isEmpty(), 200);
+			context.waitTicks(40);
+			context.takeScreenshot("story_briefing");
+			check(context.computeOnClient(client -> dev.noclip.backrooms.frontrooms.BriefingClient.isLocked()), "the player can move during the briefing");
+			// Hurry through his lines (space finishes a line, then goes on).
+			for (int i = 0; i < dev.noclip.backrooms.frontrooms.Briefing.LINES * 2 + 6
+					&& context.computeOnClient(client -> dev.noclip.backrooms.frontrooms.BriefingClient.talking()); i++) {
+				context.getInput().pressKey(GLFW.GLFW_KEY_SPACE);
+				context.waitTicks(6);
+			}
+			context.waitFor(client -> MissionClient.state().hasExploration(), 200);
+			check(server.computeOnServer(s -> Missions.isBriefed(s)), "after the briefing the team is not briefed");
+			check(server.computeOnServer(s -> player(s).getInventory().contains(new net.minecraft.world.item.ItemStack(dev.noclip.backrooms.core.field.FieldKit.CAMERA))),
+					"the first job (a Level 0 survey) did not issue a Polaroid camera");
 			context.waitFor(client -> client.gui.screen() instanceof MissionBoardScreen, 100);
 			context.waitTicks(8);
 			context.takeScreenshot("story_mission_board");
-			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
-			context.waitFor(client -> client.gui.screen() == null, 60);
-			check(server.computeOnServer(s -> Missions.isBriefed(s)), "talking to Commander did not mark briefed");
-
-			server.runOnServer(s -> Missions.acceptExploration(player(s), "0"));
-			context.waitFor(client -> MissionClient.state().hasExploration(), 100);
-			check(server.computeOnServer(s -> player(s).getInventory().contains(new net.minecraft.world.item.ItemStack(dev.noclip.backrooms.core.field.FieldKit.CAMERA))),
-					"accepting a Level 0 survey did not issue a Polaroid camera");
 			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
 			context.waitFor(client -> client.gui.screen() == null, 60);
 			context.runOnClient(client -> dev.noclip.backrooms.core.rpg.InventoryStatsPanel.selectTab(2));
@@ -221,7 +219,7 @@ public final class StoryClientTest implements FabricClientGameTest {
 			// The second trip: no cable, existing guide door still works, and exits open.
 			server.runCommand("gamemode survival @a");
 			server.runOnServer(s -> LevelExits.fallInto(player(s), "0"));
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 400);
+			server.waitFor(s -> Level0.is(player(s).level()), 400);
 			game.getConnection().waitForChunksRender();
 			context.waitTicks(10);
 			check(!server.computeOnServer(s -> player(s).hasAttached(FirstTrip.DOOR)), "a cable on the second trip");
@@ -260,9 +258,9 @@ public final class StoryClientTest implements FabricClientGameTest {
 			context.waitFor(client -> client.gui.screen() instanceof dev.noclip.backrooms.core.trip.MissionReportScreen, 100);
 			context.runOnClient(client -> client.gui.screen().onClose());
 			server.runOnServer(s -> LevelExits.fallInto(player(s), "0"));
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 400);
+			server.waitFor(s -> Level0.is(player(s).level()), 400);
 			server.runOnServer(s -> LevelExits.use(player(s), "1"));
-			server.waitFor(s -> player(s).level().dimension() == Level1.LEVEL_1, 400);
+			server.waitFor(s -> Level1.is(player(s).level()), 400);
 		}
 	}
 
@@ -357,7 +355,7 @@ public final class StoryClientTest implements FabricClientGameTest {
 	}
 
 	private static ServerLevel level0(MinecraftServer server) {
-		return server.getLevel(Level0.LEVEL_0);
+		return Level0.open(server);
 	}
 
 	private static ServerPlayer player(MinecraftServer server) {

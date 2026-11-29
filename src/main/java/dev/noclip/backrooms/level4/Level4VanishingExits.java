@@ -52,7 +52,7 @@ final class Level4VanishingExits {
 	private static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
 		if (now % CHECK_INTERVAL != 0 || now < heldOffUntil) return;
-		ServerLevel level = server.getLevel(Level4.LEVEL_4);
+		ServerLevel level = Level4.active(server);
 		if (level == null || level.players().isEmpty()) return;
 		long seed = Level4ChunkGenerator.planSeed(level.getChunkSource().randomState());
 

@@ -35,6 +35,10 @@ fabricApi {
 repositories {
 	mavenCentral()
 	maven {
+		name = "Nucleoid"
+		url = "https://maven.nucleoid.xyz/"
+	}
+	maven {
 		name = "BlameJared"
 		url = "https://maven.blamejared.com/"
 	}
@@ -47,6 +51,10 @@ dependencies {
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Fantasy: runtime dynamic Backrooms level dimensions (create on entry, delete when empty)
+	implementation "xyz.nucleoid:fantasy:${project.fantasy_version}"
+	include "xyz.nucleoid:fantasy:${project.fantasy_version}"
 
 	// Just Enough Items (JEI) — optional compile API + bundled into runClient/play.bat for in-game recipe browsing
 	compileOnly "mezz.jei:jei-${project.minecraft_version}-fabric-api:${project.jei_version}"
@@ -154,3 +162,5 @@ java {
 	sourceCompatibility = JavaVersion.VERSION_25
 	targetCompatibility = JavaVersion.VERSION_25
 }
+
+apply from: "gradle/split_packs.gradle"

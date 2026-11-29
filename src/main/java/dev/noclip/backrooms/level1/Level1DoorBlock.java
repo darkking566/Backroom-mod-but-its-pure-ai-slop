@@ -26,7 +26,7 @@ final class Level1DoorBlock extends AxisPlacedBlock {
 
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-		if (level.dimension() != Level1.LEVEL_1) return InteractionResult.PASS;
+		if (!Level1.is(level)) return InteractionResult.PASS;
 
 		if (player instanceof ServerPlayer serverPlayer) {
 			MinecraftServer server = serverPlayer.level().getServer();
@@ -39,7 +39,7 @@ final class Level1DoorBlock extends AxisPlacedBlock {
 	private static void leave(ServerPlayer player) {
 		if (player.isRemoved() || player.hasDisconnected() || !player.isAlive()) return;
 		// A double click queues this twice.
-		if (player.level().dimension() != Level1.LEVEL_1) return;
+		if (!Level1.is(player.level())) return;
 
 		// A pickup point, like every way out M.E.G. knows of (core.trip.Extraction): hold out here, then the institute.
 		dev.noclip.backrooms.core.trip.Extraction.start(player, player.position(), 6.0);

@@ -24,12 +24,12 @@ final class Level4Travel {
 
 	static boolean enter(ServerPlayer player) {
 		if (player.isRemoved() || player.hasDisconnected() || !player.isAlive()) return false;
-		ServerLevel level4 = player.level().getServer().getLevel(Level4.LEVEL_4);
+		ServerLevel level4 = Level4.open(player.level().getServer());
 		if (level4 == null) return false;
 
-		ServerPlayer.RespawnConfig respawn = player.getRespawnConfig();
-		if (respawn != null && respawn.respawnData().dimension() == Level4.LEVEL_4) {
-			BlockPos base = respawn.respawnData().pos();
+		var settled = dev.noclip.backrooms.core.trip.Trips.settledSpot(player);
+		if (settled != null && settled.dimension().equals(level4.dimension())) {
+			BlockPos base = settled.pos();
 			for (int r = 0; r <= 2; r++) {
 				for (int dx = -r; dx <= r; dx++) {
 					for (int dz = -r; dz <= r; dz++) {

@@ -80,7 +80,7 @@ final class StageLoop {
 	}
 
 	private static void tick(MinecraftServer server) {
-		ServerLevel level = server.getLevel(Level0.LEVEL_0);
+		ServerLevel level = Level0.active(server);
 		if (level == null || stageLoopRule == null || !level.getGameRules().get(stageLoopRule)) {
 			LAST_PRELOAD.clear();
 			return;

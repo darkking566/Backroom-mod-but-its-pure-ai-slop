@@ -53,7 +53,7 @@ final class Level4AtriumZeroEvents {
 			if (world.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp)) {
 				return InteractionResult.PASS;
 			}
-			if (!(world instanceof ServerLevel sl) || sl.dimension() != Level4.LEVEL_4) {
+			if (!(world instanceof ServerLevel sl) || !Level4.is(sl)) {
 				return InteractionResult.PASS;
 			}
 			BlockPos pos = hit.getBlockPos();
@@ -161,7 +161,7 @@ final class Level4AtriumZeroEvents {
 	}
 
 	private static void tick(MinecraftServer server) {
-		ServerLevel level = server.getLevel(Level4.LEVEL_4);
+		ServerLevel level = Level4.active(server);
 		if (level == null || level.players().isEmpty()) return;
 		int now = server.getTickCount();
 		long seed = Level4ChunkGenerator.planSeed(level.getChunkSource().randomState());

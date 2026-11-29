@@ -87,6 +87,9 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 
 			// While the atlas still holds everything, every block's sprites have their real names.
 			Map<String, Set<BlockState>> seen = new HashMap<>();
+			// Every block that can turn up on a level (seen there, named by its code, or carried in), each state:
+			// a break or a hit shows the block's particle texture, which must be in that level's atlas too.
+			Map<String, Set<BlockState>> possible = new HashMap<>();
 			Set<String> brokenAnyway = new HashSet<>();
 			Map<String, Set<String>> computed = new TreeMap<>();
 			for (Level level : LEVELS) {
@@ -97,7 +100,8 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 					// Level 0 wraps around, so go by where the server actually put the player.
 					context.waitTicks(2);
 					net.minecraft.world.phys.Vec3 at = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().position());
-					context.waitFor(client -> client.level != null && client.level.dimension().identifier().getPath().equals(level.dimension())
+					context.waitFor(client -> client.level != null
+							&& dev.noclip.backrooms.core.BackroomsDimensions.basePath(client.level.dimension()).equals(level.dimension())
 							&& client.player != null && client.player.position().distanceTo(at) < 2, 400);
 					game.getConnection().waitForChunksRender();
 					context.waitTicks(5);
@@ -108,6 +112,9 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 				Set<Block> blocks = new HashSet<>(named.getOrDefault(level.pkg(), Set.of()));
 				states.forEach(state -> blocks.add(state.getBlock()));
 				computed.put(level.dimension(), context.computeOnClient(client -> borrowed(client, blocks, LevelAtlas.FOLDERS.get(level.dimension()))));
+				Set<BlockState> all = new HashSet<>();
+				blocks.forEach(block -> all.addAll(block.getStateDefinition().getPossibleStates()));
+				possible.put(level.dimension(), all);
 				System.out.printf("[LevelAtlas] %s: %d block states seen, %d blocks, borrows %d textures%n", level.dimension(), states.size(),
 						blocks.size(), computed.get(level.dimension()).size());
 			}
@@ -118,6 +125,10 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 			Set<Block> shared = new HashSet<>(named.getOrDefault("shared", Set.of()));
 			shared.addAll(carriable());
 			computed.put("shared", context.computeOnClient(client -> borrowed(client, shared, null)));
+			for (Set<BlockState> states : possible.values()) shared.forEach(block -> states.addAll(block.getStateDefinition().getPossibleStates()));
+			Set<BlockState> everything = new HashSet<>();
+			possible.values().forEach(everything::addAll);
+			brokenAnyway.addAll(context.computeOnClient(client -> purple(client, everything)));
 
 			Map<String, Set<String>> listed = context.computeOnClient(client -> LevelAtlas.readLists(client.getResourceManager()));
 			Map<String, Set<String>> merged = merge(listed, computed);
@@ -137,7 +148,8 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 				int[] spot = level.spots()[0];
 				server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:%s run tp @s %d.5 %d %d.5 0 10",
 						level.dimension(), spot[0], level.y(), spot[1]));
-				context.waitFor(client -> client.level != null && client.level.dimension().identifier().getPath().equals(level.dimension()), 400);
+				context.waitFor(client -> client.level != null
+						&& dev.noclip.backrooms.core.BackroomsDimensions.basePath(client.level.dimension()).equals(level.dimension()), 400);
 				context.runOnClient(client -> LevelAtlas.resetCounts());
 				CompletableFuture<Long> done = context.computeOnClient(client -> LevelAtlas.restitch(client, level.dimension(), borrowed));
 				context.waitFor(client -> done.isDone(), TIMEOUT_TICKS);
@@ -149,7 +161,7 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 				context.takeScreenshot("atlas_" + level.dimension().replace('.', 'p'));
 				check(size[0] <= MAX_SIDE && size[1] <= MAX_SIDE, level.dimension() + "'s block atlas is " + size[0] + "x" + size[1]
 						+ ", over half the common 16384 limit");
-				List<String> purple = context.computeOnClient(client -> purple(client, seen.get(level.dimension())));
+				List<String> purple = context.computeOnClient(client -> purple(client, possible.get(level.dimension())));
 				purple.removeAll(brokenAnyway);
 				check(purple.isEmpty(), level.dimension() + " has blocks drawn purple-black with its own atlas: " + purple);
 			}
@@ -231,7 +243,8 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 		BlockStateModel model = client.getModelManager().getBlockStateModelSet().get(state);
 		out.add(model.particleMaterial().sprite().contents().name());
 		List<BlockStateModelPart> parts = new ArrayList<>();
-		for (long seed = 0; seed < 8; seed++) {
+		// Blocks pick among weighted variants at random; 8 samples missed rare ones (garage_floor_2, _5 on Level 0).
+		for (long seed = 0; seed < 256; seed++) {
 			parts.clear();
 			model.collectParts(RandomSource.create(seed), parts);
 			for (BlockStateModelPart part : parts) {
@@ -248,13 +261,13 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 	/** Block states whose model draws a missing texture although the full atlas had one for it. */
 	private static List<String> purple(Minecraft client, Set<BlockState> states) {
 		Identifier missing = MissingTextureAtlasSprite.getLocation();
-		List<String> out = new ArrayList<>();
+		Set<String> out = new TreeSet<>();
 		for (BlockState state : states) {
 			if (sprites(client, state).contains(missing)) {
-				out.add(state.toString());
+				out.add(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
 			}
 		}
-		return out;
+		return new ArrayList<>(out);
 	}
 
 	private static int[] atlasSize(Minecraft client) {

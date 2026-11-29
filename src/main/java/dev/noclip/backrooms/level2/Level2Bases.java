@@ -40,7 +40,7 @@ final class Level2Bases {
 
 	private static void tick(MinecraftServer server) {
 		if (server.getTickCount() % INTERVAL != 0) return;
-		ServerLevel level = server.getLevel(Level2.LEVEL_2);
+		ServerLevel level = Level2.active(server);
 		if (level == null) return;
 		long seed = Level2ChunkGenerator.planSeed(level.getChunkSource().randomState());
 		for (ServerPlayer player : level.players()) {

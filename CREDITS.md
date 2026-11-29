@@ -69,3 +69,10 @@ The Manila Room follows the Backrooms wiki concept (https://backrooms-wiki-cn.wi
 ## Level 1 design
 
 Level 1 follows the "Level 1" page of the Backrooms Wikidot wiki (https://backrooms-wiki.wikidot.com/level-1, CC BY-SA 3.0, authors listed on that page) for general ideas only: a concrete parking structure, tight corridors, blackouts, supply crates, and a flickering wall out of Level 0. No text was copied. Level 1 sounds reuse vanilla Minecraft sound events and the fluorescent hum above; all Level 1 textures are drawn by `tools/make_level1.py`.
+
+## Libraries
+
+- **Fantasy** (`xyz.nucleoid:fantasy`, bundled via Jar-in-Jar)
+  - Source: NucleoidMC (https://github.com/NucleoidMC/fantasy)
+  - License: GNU Lesser General Public License v3.0 (LGPL-3.0)
+  - Purpose: Runtime creation and deletion of dynamic Backrooms level dimensions.

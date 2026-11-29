@@ -566,9 +566,9 @@ public final class Survivors {
 		}
 		rescuer.sendSystemMessage(Component.translatable("message.noclip_backrooms.survivor.reward",
 				survivor.getName(), xp, credits, coins).withStyle(ChatFormatting.GOLD));
-		String clueSuffix = switch (rescuer.level().dimension().identifier().getPath()) {
-			case "level_0", "level_1", "level_2", "level_3", "level_4", "frontrooms" ->
-					rescuer.level().dimension().identifier().getPath();
+		String dimPath = dev.noclip.backrooms.core.BackroomsDimensions.basePath(rescuer.level().dimension());
+		String clueSuffix = switch (dimPath) {
+			case "level_0", "level_1", "level_2", "level_3", "level_4", "frontrooms" -> dimPath;
 			default -> "default";
 		};
 		rescuer.sendSystemMessage(Component.translatable("message.noclip_backrooms.survivor.clue." + clueSuffix)

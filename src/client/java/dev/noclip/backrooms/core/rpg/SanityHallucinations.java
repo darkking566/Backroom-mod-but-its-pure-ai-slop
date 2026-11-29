@@ -96,11 +96,11 @@ public final class SanityHallucinations {
 
 	/** Dimension-specific low-sanity monster pool so hallucinations always match the current floor. */
 	public static List<EntityType<? extends Mob>> poolFor(ResourceKey<Level> dim, boolean rejectionHallucination) {
-		if (dim.equals(Level0.LEVEL_0)) return LEVEL_0_POOL;
-		if (dim.equals(Level0p1.LEVEL_0_1)) return List.of();
-		if (dim.equals(Level1.LEVEL_1)) return LEVEL_1_POOL;
-		if (dim.equals(Level2.LEVEL_2)) return LEVEL_2_POOL;
-		if (dim.equals(Level3.LEVEL_3)) return LEVEL_3_POOL;
+		if (Level0.is(dim)) return LEVEL_0_POOL;
+		if (Level0p1.is(dim)) return List.of();
+		if (Level1.is(dim)) return LEVEL_1_POOL;
+		if (Level2.is(dim)) return LEVEL_2_POOL;
+		if (Level3.is(dim)) return LEVEL_3_POOL;
 		if (dim.equals(Home.FRONTROOMS)) return List.of();
 		if (Home.inBackrooms(dim)) return DEFAULT_BACKROOMS_POOL;
 		return rejectionHallucination ? REJECTION_POOL : List.of();
@@ -121,7 +121,7 @@ public final class SanityHallucinations {
 		if (lastDimension != level.dimension()) {
 			clearAll(level);
 			lastDimension = level.dimension();
-			spawnCooldownTicks = level.dimension().equals(Level0.LEVEL_0) ? 240 : 120;
+			spawnCooldownTicks = Level0.is(level) ? 240 : 120;
 		}
 
 		PlayerStats stats = PlayerRpg.get(player);
@@ -129,7 +129,7 @@ public final class SanityHallucinations {
 		boolean rejectionHallucination = overworldRejectionStage >= 3 && !level.isBrightOutside();
 		if (!stats.isHallucinating() && !rejectionHallucination) {
 			clearAll(level);
-			spawnCooldownTicks = level.dimension().equals(Level0.LEVEL_0) ? 240 : 120;
+			spawnCooldownTicks = Level0.is(level) ? 240 : 120;
 			whisperCooldownTicks = 300;
 			return;
 		}
@@ -264,7 +264,7 @@ public final class SanityHallucinations {
 
 		if (pool.isEmpty()) return;
 
-		boolean isLevel0 = level.dimension().equals(Level0.LEVEL_0);
+		boolean isLevel0 = Level0.is(level);
 		// Spawn new client-only phantom stalkers as sanity drops below 30%.
 		if (--spawnCooldownTicks <= 0) {
 			if (isLevel0) {

@@ -70,7 +70,7 @@ final class Level3Events {
 	}
 
 	private static void tick(MinecraftServer server) {
-		ServerLevel level = server.getLevel(Level3.LEVEL_3);
+		ServerLevel level = Level3.active(server);
 		if (level == null) return;
 		int now = server.getTickCount();
 		long seed = Level3ChunkGenerator.planSeed(level.getChunkSource().randomState());

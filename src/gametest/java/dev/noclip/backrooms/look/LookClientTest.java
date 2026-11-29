@@ -36,7 +36,7 @@ public final class LookClientTest implements FabricClientGameTest {
 			server.runCommand("gamemode spectator @a");
 			int standY = STAND_Y;
 			server.runCommand("execute as @a in noclip_backrooms:level_0 run tp @s 3.5 " + standY + " 3.5");
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 200);
+			server.waitFor(s -> Level0.is(player(s).level()), 200);
 			game.getConnection().waitForChunksRender();
 
 			check(context.computeOnClient(client -> client.getResourcePackRepository().getSelectedIds().contains(packId(client))),
@@ -51,7 +51,7 @@ public final class LookClientTest implements FabricClientGameTest {
 
 			// Out of the Backrooms the filter goes off.
 			server.runCommand("execute as @a in minecraft:overworld run tp @s 0 120 0");
-			server.waitFor(s -> player(s).level().dimension() != Level0.LEVEL_0, 200);
+			server.waitFor(s -> !Level0.is(player(s).level()), 200);
 			context.waitTicks(5);
 			check(context.computeOnClient(client -> client.gameRenderer.currentPostEffect() == null), "the camcorder filter stayed on outside the Backrooms");
 		}

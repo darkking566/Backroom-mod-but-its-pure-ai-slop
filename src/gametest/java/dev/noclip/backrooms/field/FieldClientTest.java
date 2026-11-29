@@ -84,7 +84,7 @@ public final class FieldClientTest implements FabricClientGameTest {
 
 			// Falling in the way the team does opens a new stretch, and draws its anomaly.
 			server.runOnServer(s -> LevelExits.fallInto(player(s), "0"));
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 400);
+			server.waitFor(s -> Level0.is(player(s).level()), 400);
 			check(server.computeOnServer(s -> Anomalies.current(s)) != null, "falling in drew no anomaly");
 			context.waitFor(client -> !AnomalyClient.affix().isEmpty(), 100);
 			game.getConnection().waitForChunksRender();
@@ -498,7 +498,7 @@ public final class FieldClientTest implements FabricClientGameTest {
 								new ItemStack(BackroomsItems.SCIENCE_PACK_PURPLE, 1))));
 				LevelExits.use(p, "1");
 			});
-			server.waitFor(s -> player(s).level().dimension() != Level0.LEVEL_0, 400);
+			server.waitFor(s -> !Level0.is(player(s).level()), 400);
 			// Wait past the camera's 40-tick cooldown from the red room altar shot, then snap a Level 1 Blackout Moment photo
 			context.waitTicks(45);
 			server.runCommand("kill @e[type=!player]");

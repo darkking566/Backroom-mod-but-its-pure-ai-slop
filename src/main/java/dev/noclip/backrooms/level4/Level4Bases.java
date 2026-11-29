@@ -103,7 +103,7 @@ final class Level4Bases {
 			if (world.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp)) {
 				return InteractionResult.PASS;
 			}
-			if (world.dimension() != Level4.LEVEL_4) return InteractionResult.PASS;
+			if (!Level4.is(world)) return InteractionResult.PASS;
 			ServerLevel sl = (ServerLevel) world;
 			BlockPos pos = hit.getBlockPos();
 			BlockState state = world.getBlockState(pos);
@@ -184,7 +184,7 @@ final class Level4Bases {
 			if (world.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp)) {
 				return InteractionResult.PASS;
 			}
-			if (!(entity instanceof Person person) || world.dimension() != Level4.LEVEL_4) return InteractionResult.PASS;
+			if (!(entity instanceof Person person) || !Level4.is(world)) return InteractionResult.PASS;
 			int now = sp.level().getServer().getTickCount();
 
 			if (person.entityTags().contains(MEDIC_TAG)) {
@@ -271,7 +271,7 @@ final class Level4Bases {
 	}
 
 	private static void tick(MinecraftServer server) {
-		ServerLevel level = server.getLevel(Level4.LEVEL_4);
+		ServerLevel level = Level4.active(server);
 		if (level == null) return;
 		int now = server.getTickCount();
 		long seed = Level4ChunkGenerator.planSeed(level.getChunkSource().randomState());

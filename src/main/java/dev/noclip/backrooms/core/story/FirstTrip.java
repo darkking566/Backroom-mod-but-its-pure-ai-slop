@@ -66,7 +66,7 @@ public final class FirstTrip {
 
 	/** Whether the player is on their first trip, with a cable to follow, in Level 0. */
 	public static boolean following(ServerPlayer player) {
-		return player.level().dimension() == Level0.LEVEL_0 && (player.hasAttached(DOOR) || LAYING.contains(player.getUUID())) && !done(player);
+		return Level0.is(player.level()) && (player.hasAttached(DOOR) || LAYING.contains(player.getUUID())) && !done(player);
 	}
 
 	/**
@@ -93,7 +93,7 @@ public final class FirstTrip {
 		// After the arrival has settled (the Stage loop has put them in the middle Stage).
 		server.schedule(new TickTask(server.getTickCount() + 1, () -> {
 			if (player.isRemoved() || player.hasDisconnected() || done(player)) return;
-			if (!(player.level() instanceof ServerLevel level0) || level0.dimension() != Level0.LEVEL_0) return;
+			if (!(player.level() instanceof ServerLevel level0) || !Level0.is(level0)) return;
 			BlockPos door = nearbyDoor(level0, player, player.getAttached(DOOR));
 			for (ServerPlayer other : server.getPlayerList().getPlayers()) {
 				if (door != null) break;
@@ -126,6 +126,9 @@ public final class FirstTrip {
 		if (player.isRemoved() || player.hasDisconnected() || !player.isAlive()) return;
 		if (!Home.inBackrooms(player.level().dimension())) return;
 		player.level().playSound(null, player.blockPosition(), SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 0.9F, 0.9F);
-		Home.send(player);
+		// The door's light fills the screen first (frontrooms.Briefing), then M.E.G. takes them in.
+		dev.noclip.backrooms.frontrooms.Briefing.throughDoor(player, () -> {
+			if (Home.inBackrooms(player.level().dimension())) Home.send(player);
+		});
 	}
 }

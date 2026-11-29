@@ -39,6 +39,11 @@ public final class Sublevels {
 
 	/** The sublevel whose dimension this is, or null (a main level). */
 	public static Sublevel of(ResourceKey<Level> dimension) {
+		String key = BackroomsDimensions.key(dimension);
+		if (key != null) {
+			Sublevel byKey = ALL.get(key);
+			if (byKey != null) return byKey;
+		}
 		for (Sublevel sublevel : ALL.values()) {
 			if (sublevel.dimension().equals(dimension)) return sublevel;
 		}

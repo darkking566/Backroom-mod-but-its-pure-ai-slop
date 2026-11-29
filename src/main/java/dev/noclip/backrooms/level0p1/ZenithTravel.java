@@ -16,7 +16,7 @@ final class ZenithTravel {
 	}
 
 	static boolean enter(ServerPlayer player) {
-		ServerLevel station = player.level().getServer().getLevel(Level0p1.LEVEL_0_1);
+		ServerLevel station = Level0p1.open(player.level().getServer());
 		if (station == null) return false;
 		long seed = ZenithChunkGenerator.planSeed(station.getChunkSource().randomState());
 		int[] spot = ZenithLayout.landing(seed, player.getBlockX(), player.getBlockZ());

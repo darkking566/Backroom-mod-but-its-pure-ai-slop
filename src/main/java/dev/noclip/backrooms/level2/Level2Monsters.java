@@ -62,7 +62,7 @@ final class Level2Monsters {
 	private static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
 		if (now % INTERVAL != 0 || now < heldOffUntil) return;
-		ServerLevel level = server.getLevel(Level2.LEVEL_2);
+		ServerLevel level = Level2.active(server);
 		if (level == null) return;
 		boolean peaceful = level.getDifficulty() == Difficulty.PEACEFUL;
 		RandomSource random = level.getRandom();

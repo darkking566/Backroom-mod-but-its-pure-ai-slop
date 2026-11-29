@@ -1,5 +1,5 @@
 {
   "textures": {
-    "particle": "noclip_backrooms:item/institute/inst_decon_shower"
+    "particle": "noclip_backrooms:block/prop_particle/inst_decon_shower"
   }
 }

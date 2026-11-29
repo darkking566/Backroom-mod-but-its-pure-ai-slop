@@ -1,5 +1,5 @@
 {
   "textures": {
-    "particle": "noclip_backrooms:item/institute/inst_file_cabinet"
+    "particle": "noclip_backrooms:block/prop_particle/inst_file_cabinet"
   }
 }

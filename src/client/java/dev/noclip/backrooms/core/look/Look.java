@@ -81,7 +81,7 @@ public final class Look {
 		static final Mood NIGHT_398 = new Mood(4, 34, 0.14F);
 
 		static Mood of(Identifier dimension) {
-			return switch (dimension.getPath()) {
+			return switch (dev.noclip.backrooms.core.BackroomsDimensions.basePath(dimension)) {
 				case "level_0" -> LEVEL_0;
 				case "level_0.1" -> ZENITH;
 				case "level_3" -> LEVEL_3;
@@ -105,6 +105,17 @@ public final class Look {
 	public static void register() {
 		ResourceLoader.registerBuiltinPack(PACK, FabricLoader.getInstance().getModContainer(BackroomsMod.MOD_ID).orElseThrow(),
 				Component.translatable("pack.noclip_backrooms.realistic"), PackActivationType.DEFAULT_ENABLED);
+		// Also enable built-in realistic labPBR packs carried by separately downloaded level-pack addon jars.
+		for (var mod : FabricLoader.getInstance().getAllMods()) {
+			var custom = mod.getMetadata().getCustomValue(dev.noclip.backrooms.core.pack.LevelPacks.CUSTOM_KEY);
+			if (custom == null || custom.getType() != net.fabricmc.loader.api.metadata.CustomValue.CvType.OBJECT) continue;
+			var obj = custom.getAsObject();
+			if (obj.containsKey("realistic") && obj.get("realistic").getAsBoolean()) {
+				Identifier packId = Identifier.fromNamespaceAndPath(mod.getMetadata().getId(), "realistic");
+				ResourceLoader.registerBuiltinPack(packId, mod, Component.literal(mod.getMetadata().getName() + " (Realistic)"),
+						PackActivationType.DEFAULT_ENABLED);
+			}
+		}
 		KeyMapping.Category category = KeyMapping.Category.register(BackroomsMod.id("backrooms"));
 		toggle = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.noclip_backrooms.camcorder", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F7, category));
 		ClientLifecycleEvents.CLIENT_STARTED.register(Look::clock);
@@ -246,7 +257,7 @@ public final class Look {
 
 		boolean inBackrooms = inBackroomsView(client);
 		boolean shaders = shadersActive();
-		inGamma = inBackrooms && client.level.dimension() == dev.noclip.backrooms.level3.Level3.LEVEL_3
+		inGamma = inBackrooms && dev.noclip.backrooms.level3.Level3.is(client.level)
 				&& dev.noclip.backrooms.level3.Level3.insideGamma(client.level, client.player.getBlockX(), client.player.getBlockZ());
 		recording = (enabled && inBackrooms) ? recording + 1 : 0;
 

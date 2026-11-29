@@ -53,13 +53,13 @@ final class RedRoomLoop {
 	}
 
 	static boolean isTrapped(ServerPlayer player) {
-		if (player.level().dimension() != Level0.LEVEL_0) return false;
+		if (!Level0.is(player.level())) return false;
 		TrapState state = player.level().getDataStorage().computeIfAbsent(TrapState.TYPE);
 		return state.hasTrap(player.getUUID());
 	}
 
 	static boolean canBreakBlock(Level level, Player player, BlockPos pos, BlockState state) {
-		if (player.isCreative() || level.dimension() != Level0.LEVEL_0) return true;
+		if (player.isCreative() || !Level0.is(level)) return true;
 		if (!(level instanceof ServerLevel serverLevel)) return true;
 
 		long seed = Level0ChunkGenerator.mazeSeed(serverLevel.getChunkSource().randomState());
@@ -88,7 +88,7 @@ final class RedRoomLoop {
 	}
 
 	private static void tick(MinecraftServer server) {
-		ServerLevel level = server.getLevel(Level0.LEVEL_0);
+		ServerLevel level = Level0.active(server);
 		if (level == null) return;
 
 		TrapState state = level.getDataStorage().computeIfAbsent(TrapState.TYPE);
@@ -97,7 +97,7 @@ final class RedRoomLoop {
 
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			UUID id = player.getUUID();
-			if (player.level().dimension() != Level0.LEVEL_0
+			if (!Level0.is(player.level())
 					|| player.isCreative()
 					|| player.isSpectator()
 					|| !player.isAlive()) {

@@ -103,7 +103,7 @@ final class Level4PoiEvents {
 			if (world.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp)) {
 				return InteractionResult.PASS;
 			}
-			if (!(world instanceof ServerLevel sl) || sl.dimension() != Level4.LEVEL_4) {
+			if (!(world instanceof ServerLevel sl) || !Level4.is(sl)) {
 				return InteractionResult.PASS;
 			}
 			BlockPos pos = hit.getBlockPos();
@@ -525,7 +525,7 @@ final class Level4PoiEvents {
 		});
 
 		PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
-			if (!(world instanceof ServerLevel sl) || sl.dimension() != Level4.LEVEL_4) return;
+			if (!(world instanceof ServerLevel sl) || !Level4.is(sl)) return;
 			if (!(player instanceof ServerPlayer sp) || sp.isCreative()) return;
 			if (!state.is(Level4Blocks.AMOR_PLANTER)) return;
 			long seed = Level4ChunkGenerator.planSeed(sl.getChunkSource().randomState());
@@ -541,7 +541,7 @@ final class Level4PoiEvents {
 	private static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
 		if (now % 5 != 0) return;
-		ServerLevel level = server.getLevel(Level4.LEVEL_4);
+		ServerLevel level = Level4.active(server);
 		if (level == null || level.players().isEmpty()) return;
 		long seed = Level4ChunkGenerator.planSeed(level.getChunkSource().randomState());
 

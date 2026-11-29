@@ -41,7 +41,7 @@ final class Level1Arms {
 	}
 
 	private static void tick(MinecraftServer server) {
-		ServerLevel level = server.getLevel(Level1.LEVEL_1);
+		ServerLevel level = Level1.active(server);
 		if (level == null || level.getDifficulty() == Difficulty.PEACEFUL) return;
 		boolean dark = Blackouts.phase() == Blackouts.Phase.DARK;
 		if (!dark) {

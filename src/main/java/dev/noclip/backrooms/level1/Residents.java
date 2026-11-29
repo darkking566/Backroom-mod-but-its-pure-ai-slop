@@ -66,7 +66,7 @@ final class Residents {
 	/** Takes the player to the north way into the Trader's Keep nearest Level 1's origin. */
 	private static int toKeep(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
 		ServerPlayer player = source.getPlayerOrException();
-		ServerLevel level = source.getServer().getLevel(Level1.LEVEL_1);
+		ServerLevel level = Level1.open(source.getServer());
 		long seed = Level1ChunkGenerator.planSeed(level.getChunkSource().randomState());
 		for (int ring = 0; ring < 16; ring++) {
 			for (int dx = -ring; dx <= ring; dx++) {
@@ -85,7 +85,7 @@ final class Residents {
 	private static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
 		if (now % 100 != 0 || now < heldOffUntil) return;
-		ServerLevel level = server.getLevel(Level1.LEVEL_1);
+		ServerLevel level = Level1.active(server);
 		if (level == null) return;
 		long seed = Level1ChunkGenerator.planSeed(level.getChunkSource().randomState());
 		for (ServerPlayer player : level.players()) {
@@ -111,7 +111,7 @@ final class Residents {
 
 	/** Strolls the people about their settlement: a few blocks at a time, a pause between, and a turn to face anyone close. */
 	private static void walk(MinecraftServer server) {
-		ServerLevel level = server.getLevel(Level1.LEVEL_1);
+		ServerLevel level = Level1.active(server);
 		if (level == null || level.players().isEmpty()) return;
 		int now = server.getTickCount();
 		Set<UUID> seen = new HashSet<>();

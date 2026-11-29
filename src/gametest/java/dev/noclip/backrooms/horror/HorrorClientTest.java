@@ -133,31 +133,33 @@ public final class HorrorClientTest implements FabricClientGameTest {
 			context.takeScreenshot("horror_hound_backs_away");
 			server.runCommand("kill @e[type=noclip_backrooms:hound]");
 
-			// 4. Dying in the Backrooms without a base: lost in Level 0 again, on a new trip.
+			// 4. Solo death in the Backrooms (Foxlin rules): counts as a wipe — drops items, does not spectate, returns to M.E.G. institute.
 			server.runCommand("item replace entity @a hotbar.0 with minecraft:torch 3");
 			die(context, server);
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 200);
-			check(server.computeOnServer(s -> Floors.of(player(s)).floor()) == 1, "waking up lost is not a new trip at floor 1");
-			check(server.computeOnServer(s -> player(s).blockPosition().closerThan(new BlockPos(3, STAND_Y, 3), 3)),
-					"waking up lost is not where this trip came in: " + server.computeOnServer(s -> player(s).blockPosition()));
-			check(server.computeOnServer(s -> player(s).getInventory().getItem(0).isEmpty()), "the player kept their things after dying");
-			check(server.computeOnServer(s -> !Quota.data(s).active()), "waking up in the Overworld after dying counted as getting out");
+			server.waitFor(s -> player(s).isAlive() && player(s).level().dimension() == Home.FRONTROOMS, 200);
+			check(server.computeOnServer(s -> !player(s).isSpectator() && !dev.noclip.backrooms.core.trip.BackroomsDeath.isDowned(player(s))),
+					"solo death entered spectator mode");
+			check(server.computeOnServer(s -> Floors.of(player(s)).floor()) == 0, "solo wipe did not end the trip");
+			check(server.computeOnServer(s -> player(s).getInventory().getItem(0).isEmpty()), "the player kept their things after solo wipe");
+			check(server.computeOnServer(s -> !Quota.data(s).active()), "returning after a wipe counted as getting out");
+			// Empty dynamic Level 0 dimension can now be deleted cleanly.
+			check(server.computeOnServer(dev.noclip.backrooms.core.BackroomsDimensions::closeEmptyNow) >= 1,
+					"empty Level 0 dimension after solo wipe was not deleted");
 			server.runCommand("effect give @a resistance infinite 4 true");
 
-			// 5. Settled: wake at the base; M.E.G. takes them home from there.
+			// 5. Settled: settling at a base unlocks extraction without changing respawn; M.E.G. takes them home from there.
+			toLevel0(server);
 			BlockPos base = server.computeOnServer(s -> player(s).blockPosition());
-			server.runOnServer(s -> Trips.settle(player(s), LevelData.RespawnData.of(Level0.LEVEL_0, base, 0, 0)));
+			server.runOnServer(s -> Trips.settle(player(s), LevelData.RespawnData.of(player(s).level().dimension(), base, 0, 0)));
 			check(server.computeOnServer(s -> Trips.settled(player(s))), "settling did not take");
+			check(server.computeOnServer(s -> player(s).getRespawnConfig() == null || !Home.inBackrooms(player(s).getRespawnConfig().respawnData().dimension())),
+					"settling should no longer set a vanilla respawn point inside a dynamic Backrooms dimension");
 			// Going from cot to cot on the same level earns nothing more.
 			long settledXp = server.computeOnServer(s -> (long) PlayerRpg.get(player(s)).level() * 100000 + PlayerRpg.get(player(s)).xp());
-			server.runOnServer(s -> Trips.settle(player(s), LevelData.RespawnData.of(Level0.LEVEL_0, base.east(30), 0, 0)));
-			server.runOnServer(s -> Trips.settle(player(s), LevelData.RespawnData.of(Level0.LEVEL_0, base, 0, 0)));
+			server.runOnServer(s -> Trips.settle(player(s), LevelData.RespawnData.of(player(s).level().dimension(), base.east(30), 0, 0)));
+			server.runOnServer(s -> Trips.settle(player(s), LevelData.RespawnData.of(player(s).level().dimension(), base, 0, 0)));
 			check(server.computeOnServer(s -> (long) PlayerRpg.get(player(s)).level() * 100000 + PlayerRpg.get(player(s)).xp()) == settledXp,
 					"moving between cots on one level gave experience again");
-			server.runCommand("execute as @a in noclip_backrooms:level_0 run tp @s " + (base.getX() + 40) + " " + STAND_Y + " " + base.getZ());
-			die(context, server);
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0 && player(s).blockPosition().closerThan(base, 3), 200);
-			server.runCommand("effect give @a resistance infinite 4 true");
 			int levelBefore = server.computeOnServer(s -> PlayerRpg.get(player(s)).level());
 			int xpBefore = server.computeOnServer(s -> PlayerRpg.get(player(s)).xp());
 			check(server.computeOnServer(s -> Trips.extract(player(s))), "no pickup for a settled player at their base");
@@ -192,7 +194,7 @@ public final class HorrorClientTest implements FabricClientGameTest {
 			server.runCommand("effect give @a resistance infinite 4 true");
 			server.runCommand("item replace entity @a hotbar.1 with minecraft:compass 1");
 			die(context, server);
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 200);
+			server.waitFor(s -> Level0.is(player(s).level()), 200);
 			check(server.computeOnServer(s -> dev.noclip.backrooms.core.locker.Lockers.count(player(s), Items.COMPASS)) == 1,
 					"what the player carried is not in their locker");
 			check(server.computeOnServer(s -> dev.noclip.backrooms.core.trip.Expedition.open(s, "0")), "no team stretch of Level 0 opened");
@@ -301,9 +303,9 @@ public final class HorrorClientTest implements FabricClientGameTest {
 			long room = server.computeOnServer(s -> Quota.data(s).required() - Quota.data(s).delivered());
 			long deliveredBefore = server.computeOnServer(s -> Quota.data(s).delivered());
 			server.runOnServer(s -> Contracts.start(player(s), Contracts.Contract.SURVEY));
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 200);
+			server.waitFor(s -> Level0.is(player(s).level()), 200);
 			server.runOnServer(s -> LevelExits.use(player(s), "1"));
-			server.waitFor(s -> player(s).level().dimension() == Level1.LEVEL_1, 400);
+			server.waitFor(s -> Level1.is(player(s).level()), 400);
 			check(server.computeOnServer(s -> player(s).getAttached(Contracts.ACTIVE).reached()), "reaching Level 1 did not count");
 			server.runCommand("execute as @a in minecraft:overworld run tp @s 0 120 0");
 			server.waitFor(s -> player(s).level().dimension() == Level.OVERWORLD, 200);
@@ -377,34 +379,30 @@ public final class HorrorClientTest implements FabricClientGameTest {
 
 			// 10b. Anti-farm ping-pong: 0 -> 1 -> 0 reaches floor 3 with 0 penalty; bouncing back to 1 freezes floor & adds penalty.
 			server.runOnServer(s -> LevelExits.use(player(s), "1"));
-			server.waitFor(s -> player(s).level().dimension() == Level1.LEVEL_1, 400);
+			server.waitFor(s -> Level1.is(player(s).level()), 400);
 			check(server.computeOnServer(s -> Floors.of(player(s)).floor()) == 2 && server.computeOnServer(s -> FloorDifficulty.farmPenalty(player(s))) == 0,
 					"0 -> 1 did not advance cleanly to floor 2");
 			server.runOnServer(s -> LevelExits.use(player(s), "0"));
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 400);
+			server.waitFor(s -> Level0.is(player(s).level()), 400);
 			check(server.computeOnServer(s -> Floors.of(player(s)).floor()) == 3 && server.computeOnServer(s -> FloorDifficulty.farmPenalty(player(s))) == 0,
 					"single backtrack 0 -> 1 -> 0 should still reach floor 3 cleanly");
 			server.runOnServer(s -> LevelExits.use(player(s), "1"));
-			server.waitFor(s -> player(s).level().dimension() == Level1.LEVEL_1, 400);
+			server.waitFor(s -> Level1.is(player(s).level()), 400);
 			check(server.computeOnServer(s -> Floors.of(player(s)).floor()) == 3 && server.computeOnServer(s -> FloorDifficulty.farmPenalty(player(s))) >= 1,
 					"rapid A->B->A->B bounce did not freeze floor or apply anti-farm penalty");
 
-			// 10c. Portable safebox: keeps protected items on death in Backrooms, expands at home for credits.
+			// 10c. Portable safebox: keeps protected items on solo wipe in Backrooms, expands at home for credits.
 			game.getConnection().waitForChunksRender();
 			context.waitTicks(10);
 			check(server.computeOnServer(s -> Safebox.capacity(player(s))) == 2, "initial safebox capacity was not 2");
 			server.runOnServer(s -> Safebox.put(player(s), 0, new ItemStack(Items.DIAMOND, 1)));
 			server.runCommand("item replace entity @a hotbar.0 with minecraft:dirt 1");
 			die(context, server);
-			server.waitFor(s -> player(s).isAlive() && player(s).level().dimension() == Level0.LEVEL_0, 200);
+			server.waitFor(s -> player(s).isAlive() && player(s).level().dimension() == Home.FRONTROOMS, 200);
 			check(server.computeOnServer(s -> player(s).getInventory().countItem(Items.DIRT)) == 0, "unprotected dirt survived Backrooms death");
 			check(server.computeOnServer(s -> Safebox.count(player(s), Items.DIAMOND)) == 1, "safebox item was lost on Backrooms death");
 
 			server.runCommand("effect give @a resistance infinite 4 true");
-			server.runOnServer(s -> Institute.receive(player(s)));
-			server.waitFor(s -> player(s).level().dimension() == Home.FRONTROOMS, 200);
-			context.waitFor(client -> client.gui.screen() instanceof MissionReportScreen, 200);
-			context.runOnClient(client -> client.gui.screen().onClose());
 			context.waitTicks(5);
 			server.runOnServer(s -> Wallet.set(player(s), 500));
 			check(server.computeOnServer(s -> Safebox.upgrade(player(s), false)), "safebox upgrade failed");
@@ -417,7 +415,7 @@ public final class HorrorClientTest implements FabricClientGameTest {
 			context.runOnClient(client -> client.gui.screen().onClose());
 			context.waitTicks(5);
 
-			// 10d. Relay drop-off box + single-trip gear insurance: ship mid-run and recover inventory on death.
+			// 10d. Relay drop-off box + single-trip gear insurance: ship mid-run and recover inventory on solo wipe.
 			toLevel0(server);
 			game.getConnection().waitForChunksRender();
 			context.waitTicks(10);
@@ -432,7 +430,7 @@ public final class HorrorClientTest implements FabricClientGameTest {
 					"insurance state or fee mismatch");
 			server.runCommand("item replace entity @a hotbar.0 with minecraft:emerald 1");
 			die(context, server);
-			server.waitFor(s -> player(s).isAlive() && player(s).level().dimension() == Level0.LEVEL_0, 200);
+			server.waitFor(s -> player(s).isAlive() && player(s).level().dimension() == Home.FRONTROOMS, 200);
 			check(server.computeOnServer(s -> !RelayService.isInsured(player(s))), "gear insurance remained active after payout");
 			check(server.computeOnServer(s -> Lockers.count(player(s), Items.EMERALD)) == 1, "insured inventory was not rescued to locker");
 			check(server.computeOnServer(s -> Safebox.count(player(s), Items.DIAMOND)) == 1, "safebox item lost during insured death");
@@ -442,15 +440,13 @@ public final class HorrorClientTest implements FabricClientGameTest {
 			server.runCommand("clear @a");
 			server.runCommand("execute as @a in minecraft:overworld run tp @s 0 120 0");
 			server.waitFor(s -> player(s).level().dimension() == Level.OVERWORLD, 200);
-			context.waitFor(client -> client.gui.screen() instanceof MissionReportScreen, 200);
-			context.runOnClient(client -> client.gui.screen().onClose());
 			context.waitTicks(5);
 
 			// Hunt 2 hounds contract
 			check(Contracts.available().contains(Contracts.Contract.HUNT_HOUNDS), "HUNT_HOUNDS missing from available contracts");
 			long creditsBeforeHunt = server.computeOnServer(s -> Wallet.of(player(s)));
 			server.runOnServer(s -> Contracts.start(player(s), Contracts.Contract.HUNT_HOUNDS));
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 200);
+			server.waitFor(s -> Level0.is(player(s).level()), 200);
 			for (int k = 0; k < 2; k++) {
 				server.runOnServer(s -> {
 					ServerPlayer p = player(s);
@@ -473,13 +469,13 @@ public final class HorrorClientTest implements FabricClientGameTest {
 
 			// Multi-level courier 0 -> 1 -> 2 contract
 			server.runOnServer(s -> Contracts.start(player(s), Contracts.Contract.COURIER_012));
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 200);
+			server.waitFor(s -> Level0.is(player(s).level()), 200);
 			check(server.computeOnServer(s -> player(s).getAttached(Contracts.ACTIVE).progress()) == 1, "courier leg 1 (Level 0) failed");
 			server.runOnServer(s -> LevelExits.use(player(s), "1"));
-			server.waitFor(s -> player(s).level().dimension() == Level1.LEVEL_1, 400);
+			server.waitFor(s -> Level1.is(player(s).level()), 400);
 			check(server.computeOnServer(s -> player(s).getAttached(Contracts.ACTIVE).progress()) == 2, "courier leg 2 (Level 1) failed");
 			server.runOnServer(s -> LevelExits.use(player(s), "2"));
-			server.waitFor(s -> player(s).level().dimension() == Level2.LEVEL_2, 400);
+			server.waitFor(s -> Level2.is(player(s).level()), 400);
 			check(server.computeOnServer(s -> player(s).getAttached(Contracts.ACTIVE).reached()), "courier leg 3 (Level 2) did not complete");
 			server.runCommand("execute as @a in minecraft:overworld run tp @s 0 120 0");
 			server.waitFor(s -> player(s).level().dimension() == Level.OVERWORLD, 200);
@@ -490,7 +486,7 @@ public final class HorrorClientTest implements FabricClientGameTest {
 			// Collect delivery contract (4 almond water -> keeps remaining 1, pays out)
 			long creditsBeforeCollect = server.computeOnServer(s -> Wallet.of(player(s)));
 			server.runOnServer(s -> Contracts.start(player(s), Contracts.Contract.COLLECT_ALMOND));
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 200);
+			server.waitFor(s -> Level0.is(player(s).level()), 200);
 			server.runOnServer(s -> player(s).getInventory().add(new ItemStack(Level1Items.ALMOND_WATER, 5)));
 			server.runOnServer(s -> Institute.receive(player(s)));
 			server.waitFor(s -> player(s).level().dimension() == Home.FRONTROOMS, 200);
@@ -679,7 +675,7 @@ public final class HorrorClientTest implements FabricClientGameTest {
 						"black market should unlock top offers by Floor 5");
 				LevelExits.fallInto(player(s), "1");
 			});
-			server.waitFor(s -> player(s).level().dimension() == Level1.LEVEL_1, 300);
+			server.waitFor(s -> Level1.is(player(s).level()), 300);
 			game.getConnection().waitForChunksRender();
 			context.waitTicks(10);
 			server.runOnServer(s -> {
@@ -695,7 +691,7 @@ public final class HorrorClientTest implements FabricClientGameTest {
 				check(RelayService.shortcutTargets(p).contains("0"), "visited Level 0 missing from shortcut targets");
 				check(RelayService.shortcut(p, "0", true), "paid guide shortcut from Level 1 to Level 0 failed");
 			});
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 300);
+			server.waitFor(s -> Level0.is(player(s).level()), 300);
 			game.getConnection().waitForChunksRender();
 			context.waitTicks(10);
 
@@ -774,7 +770,7 @@ public final class HorrorClientTest implements FabricClientGameTest {
 
 	private static void toLevel0(TestServerContext server) {
 		server.runCommand("execute as @a in noclip_backrooms:level_0 run tp @s 3.5 " + STAND_Y + " 3.5");
-		server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 200);
+		server.waitFor(s -> Level0.is(player(s).level()), 200);
 	}
 
 	private static void die(ClientGameTestContext context, TestServerContext server) {

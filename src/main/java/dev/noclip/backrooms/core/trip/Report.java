@@ -53,6 +53,13 @@ public final class Report {
 		ServerTickEvents.END_SERVER_TICK.register(Report::tick);
 	}
 
+	/** Players who should not get the report screen right now (frontrooms.Briefing sets it). */
+	private static java.util.function.Predicate<ServerPlayer> quiet = player -> false;
+
+	public static void setQuiet(java.util.function.Predicate<ServerPlayer> test) {
+		quiet = test;
+	}
+
 	/** Something else that has news for the report (work finished while the player was away, and so on). */
 	public static void onReport(Notes notes) {
 		NOTES.add(notes);
@@ -75,6 +82,9 @@ public final class Report {
 			if (player == null) continue;
 			MissionReportPayload report = build(player, entry.getValue().run());
 			LAST.put(player.getUUID(), report);
+			// Not over the commander's briefing on the first arrival (frontrooms.Briefing): that first trip has nothing
+			// to report anyway, and the screen would cover him.
+			if (quiet.test(player)) continue;
 			ServerPlayNetworking.send(player, report);
 		}
 	}

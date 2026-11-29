@@ -19,7 +19,7 @@ final class Level2Travel {
 	/** Returns whether the player was moved. */
 	static boolean enter(ServerPlayer player) {
 		if (player.isRemoved() || player.hasDisconnected() || !player.isAlive()) return false;
-		ServerLevel level2 = player.level().getServer().getLevel(Level2.LEVEL_2);
+		ServerLevel level2 = Level2.open(player.level().getServer());
 		if (level2 == null) return false;
 		long seed = Level2ChunkGenerator.planSeed(level2.getChunkSource().randomState());
 		int[] at = dev.noclip.backrooms.core.LevelExits.anchor(player);

@@ -1,5 +1,5 @@
 {
   "textures": {
-    "particle": "noclip_backrooms:item/town/town_store_sign"
+    "particle": "noclip_backrooms:block/prop_particle/town_store_sign"
   }
 }

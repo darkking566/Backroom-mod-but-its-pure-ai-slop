@@ -289,7 +289,7 @@ public final class FloorDifficulty {
 
 	private static int[] effectiveCoords(ServerPlayer player) {
 		int bx = player.getBlockX(), bz = player.getBlockZ();
-		if (player.level().dimension() == Level0.LEVEL_0) {
+		if (Level0.is(player.level())) {
 			return new int[] {Level0Space.walkedX(player, bx), Level0Space.walkedZ(player, bz)};
 		}
 		return new int[] {bx, bz};

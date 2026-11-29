@@ -20,7 +20,7 @@ final class ExitClientChecks {
 	static void run(ClientGameTestContext context, TestSingleplayerContext game, int returnX, int returnZ) {
 		var server = game.getServer();
 		long seed = server.computeOnServer(s -> Level0ChunkGenerator.mazeSeed(
-				s.getLevel(Level0.LEVEL_0).getChunkSource().randomState()));
+				Level0.open(s).getChunkSource().randomState()));
 
 		int expectedZones = Maze.Zone.values().length - 1; // Exits never spawn inside RED_ROOM.
 		Map<Maze.Zone, Exits.Door> doors = new EnumMap<>(Maze.Zone.class);

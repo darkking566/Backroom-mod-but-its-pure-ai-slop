@@ -42,7 +42,7 @@ final class Level2Hounds {
 	private static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
 		if (now % INTERVAL != 0 || now < heldOffUntil) return;
-		ServerLevel level = server.getLevel(Level2.LEVEL_2);
+		ServerLevel level = Level2.active(server);
 		if (level == null || level.getDifficulty() == Difficulty.PEACEFUL) return;
 		RandomSource random = level.getRandom();
 		for (ServerPlayer player : level.players()) {

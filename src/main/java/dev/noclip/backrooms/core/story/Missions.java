@@ -202,7 +202,7 @@ public final class Missions {
 			BlockState state = level.getBlockState(pos);
 			int now = level.getServer().getTickCount();
 
-			if (level.dimension() == Level2.LEVEL_2) {
+			if (Level2.is(level)) {
 				if (state.is(Level2Blocks.VALVE_PIPES) || state.is(Level2Blocks.STEAM_PIPES)) {
 					if (notCoolingDown(pos, now)) {
 						PIPE_COOLDOWN.put(pos.immutable(), now + 20 * 30);
@@ -220,7 +220,7 @@ public final class Missions {
 						return InteractionResult.SUCCESS;
 					}
 				}
-			} else if (level.dimension() == Level3.LEVEL_3) {
+			} else if (Level3.is(level)) {
 				if (state.is(Level3Blocks.GENERATOR)) {
 					if (notCoolingDown(pos, now)) {
 						PIPE_COOLDOWN.put(pos.immutable(), now + 20 * 30);
@@ -389,10 +389,37 @@ public final class Missions {
 		}
 	}
 
+	/** The institute's briefing on the first arrival (frontrooms.Briefing); returns whether it started. */
+	private static java.util.function.Predicate<ServerPlayer> briefing = player -> false;
+
+	public static void setBriefing(java.util.function.Predicate<ServerPlayer> start) {
+		briefing = start;
+	}
+
+	/**
+	 * After the commander's briefing (the user, 2026-11-29): the first assignment is not chosen, it is given. The
+	 * Level 0 survey starts as if accepted from the board, and the board opens on it.
+	 */
+	public static void forceFirstMission(ServerPlayer player) {
+		MissionData d = data(player.level().getServer());
+		if (d.exploration != null) {
+			d.briefed = true;
+			d.changed();
+			openBoard(player, d, false);
+			return;
+		}
+		player.sendSystemMessage(Component.translatable("briefing.noclip_backrooms.assigned").withStyle(ChatFormatting.YELLOW));
+		acceptExploration(player, "0");
+	}
+
 	/** Called when a player returns to the Frontrooms / Institute; guides them without forcing a popup task. */
 	public static void onPlayerHome(ServerPlayer player) {
 		MinecraftServer server = player.level().getServer();
 		MissionData d = data(server);
+		if (!d.briefed && briefing.test(player)) {
+			syncPlayer(player, d);
+			return;
+		}
 		if (!d.briefed) {
 			player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 80, 20));
 			player.connection.send(new ClientboundSetTitleTextPacket(
@@ -967,7 +994,7 @@ public final class Missions {
 			hz = d.returnDoorPos.getZ();
 			hLvl = expLvl;
 			hLbl = "mission.noclip_backrooms.hint.return_door";
-		} else if (hasExp && !expReady && player.level().dimension() == Level0.LEVEL_0 && "0".equals(expLvl)) {
+		} else if (hasExp && !expReady && Level0.is(player.level()) && "0".equals(expLvl)) {
 			for (ActiveObjective o : d.exploration.objectives) {
 				if (o.done() || o.type != ObjType.PHOTO) continue;
 				int[] target = Level0MissionHelper.findNearestFeature(player.level(), player.getBlockX(), player.getBlockZ(), o.target);
@@ -990,11 +1017,11 @@ public final class Missions {
 
 	private static boolean matchesLevel(ServerLevel sl, String levelKey) {
 		return switch (levelKey) {
-			case "0" -> sl.dimension() == Level0.LEVEL_0;
-			case "1" -> sl.dimension() == Level1.LEVEL_1;
-			case "2" -> sl.dimension() == Level2.LEVEL_2;
-			case "3" -> sl.dimension() == Level3.LEVEL_3;
-			case "4" -> sl.dimension() == dev.noclip.backrooms.level4.Level4.LEVEL_4;
+			case "0" -> Level0.is(sl);
+			case "1" -> Level1.is(sl);
+			case "2" -> Level2.is(sl);
+			case "3" -> Level3.is(sl);
+			case "4" -> dev.noclip.backrooms.level4.Level4.is(sl);
 			default -> levelKey.equals(Floors.key(sl));
 		};
 	}

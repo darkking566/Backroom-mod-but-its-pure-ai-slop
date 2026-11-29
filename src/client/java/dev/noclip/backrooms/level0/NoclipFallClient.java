@@ -33,6 +33,9 @@ public final class NoclipFallClient {
 	public record CameraPose(double offsetX, double offsetY, double offsetZ, float yawDeg, float pitchDeg, float rollDeg) {
 	}
 
+	/** The thud plays when the animation really starts (after the level has loaded), not when the payload arrives. */
+	private static boolean thudPlayed;
+
 	private NoclipFallClient() {
 	}
 
@@ -61,7 +64,15 @@ public final class NoclipFallClient {
 		rollSign = payload.rollSign() >= 0.0F ? 1.0F : -1.0F;
 		wallOffsetX = payload.wallOffsetX();
 		wallOffsetZ = payload.wallOffsetZ();
-		client.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.NOCLIP_FALL_THUD, 1.0F, 0.95F));
+		thudPlayed = false;
+		// Face where the animation ends, so the rotation the client sends the server matches (it still had the
+		// overworld's look, which made the server cancel the fall).
+		if (client.player != null) {
+			client.player.setYRot(endYaw);
+			client.player.setXRot(0.0F);
+			client.player.yRotO = endYaw;
+			client.player.xRotO = 0.0F;
+		}
 	}
 
 	private static void reset() {
@@ -73,11 +84,18 @@ public final class NoclipFallClient {
 	private static void tick(Minecraft client) {
 		if (!active) return;
 		LocalPlayer player = client.player;
-		if (player == null || client.level == null || !player.isAlive() || player.level().dimension() != Level0.LEVEL_0) {
+		if (player == null || client.level == null || !player.isAlive() || !Level0.is(player.level())) {
 			reset();
 			return;
 		}
 		if (client.isPaused()) return;
+		// Hold the animation while the level is still loading (the block atlas black screen for the new level, the
+		// loading-terrain screen): it used to play out behind them and be over before anything could be seen.
+		if (dev.noclip.backrooms.core.look.LevelAtlasClient.busy() || client.gui.overlay() != null || client.gui.screen() != null) return;
+		if (!thudPlayed) {
+			thudPlayed = true;
+			client.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.NOCLIP_FALL_THUD, 1.0F, 0.95F));
+		}
 		elapsedTicks++;
 		if (elapsedTicks >= durationTicks) {
 			player.setYRot(endYaw);

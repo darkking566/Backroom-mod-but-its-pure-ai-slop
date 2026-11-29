@@ -38,6 +38,7 @@ public final class BackroomsMod implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		dev.noclip.backrooms.core.BackroomsDimensions.register();
 		PlayerRpg.register();
 		dev.noclip.backrooms.core.rpg.Badges.register();
 		Floors.register();
@@ -88,5 +89,7 @@ public final class BackroomsMod implements ModInitializer {
 		Level2.register();
 		Level3.register();
 		Level4.register();
+		// Discover and register any separately downloaded level packs (core.pack.LevelPacks).
+		dev.noclip.backrooms.core.pack.LevelPacks.register();
 	}
 }

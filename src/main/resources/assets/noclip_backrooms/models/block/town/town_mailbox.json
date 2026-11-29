@@ -1,5 +1,5 @@
 {
   "textures": {
-    "particle": "noclip_backrooms:item/town/town_mailbox"
+    "particle": "noclip_backrooms:block/prop_particle/town_mailbox"
   }
 }

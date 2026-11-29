@@ -428,7 +428,7 @@ public final class PlayerRpg {
 	}
 
 	private static boolean isBackroomsEventActive(ServerPlayer player, ServerLevel level) {
-		if (level.dimension() == dev.noclip.backrooms.level0.Level0.LEVEL_0) {
+		if (dev.noclip.backrooms.level0.Level0.is(level)) {
 			return dev.noclip.backrooms.level0.Level0MicroEvents.isEventActive(player);
 		}
 		return false;
