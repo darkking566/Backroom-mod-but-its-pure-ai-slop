@@ -59,15 +59,18 @@ def depth_at(u, v, depth, grooves):
     return max((g[4] if len(g) > 4 else depth for g in grooves if g[0] < u < g[2] and g[1] < v < g[3]), default=0)
 
 
-def build(depth, grooves):
+def build(depth, grooves, only=None, textures=None):
+    """only: the faces that get the grooves (default all); textures: face -> texture key (default #all)."""
     cuts = [sorted({0, 16, *(g[i] for g in grooves), *(g[i + 2] for g in grooves)}) for i in (0, 1)]
     us, vs = (list(zip(c, c[1:])) for c in cuts)
 
-    depths = [[depth_at(sum(su) / 2, sum(sv) / 2, depth, grooves) for sv in vs] for su in us]
-    floor = max(map(max, depths))
+    cut = [[depth_at(sum(su) / 2, sum(sv) / 2, depth, grooves) for sv in vs] for su in us]
 
     elements = []
     for face, (axis, side) in FACES.items():
+        depths = cut if only is None or face in only else [[0] * len(vs) for _ in us]
+        floor = max(map(max, depths))
+        texture = textures[face] if textures else "#all"
         ua, uflip, va, vflip = texture_axes(axis, side)
         inward = 1 if side == 0 else -1
 
@@ -77,12 +80,14 @@ def build(depth, grooves):
                 lo[a], hi[a] = (16 - span[1], 16 - span[0]) if flip else span
             lo[axis], hi[axis] = sorted((side + inward * near, side + inward * far))
             elements.append({"from": lo, "to": hi,
-                             "faces": {f: {"texture": "#all", "cullface": face} for f in faces}})
+                             "faces": {f: {"texture": texture, "cullface": face} for f in faces}})
 
         def side_name(a, high):
             return next(f for f, (ax, s) in FACES.items() if ax == a and (s == 16) == high)
 
         element((0, 16), (0, 16), floor, 16 - floor, [face])  # the deepest floor
+        if not floor:
+            continue
         def deeper(i, j, than):
             return 0 <= i < len(us) and 0 <= j < len(vs) and depths[i][j] > than
 
@@ -103,6 +108,112 @@ def build(depth, grooves):
                         walls.append(side_name(a, high != flip))
                 element((us[start][0], us[i - 1][1]), sv, top, floor, walls)
     return {"parent": "minecraft:block/block", "textures": {"particle": "#all"}, "elements": elements}
+
+
+# ------------------------------------------------------------------ machines: positions measured off their textures
+
+def slab(lo, hi, texture, uv, faces=("north", "south", "east", "west", "up", "down"), **extra):
+    """One box with the same piece of texture on every face; extra goes on the element."""
+    return {"from": [round(v, 4) for v in lo], "to": [round(v, 4) for v in hi],
+            "faces": {f: {"texture": texture, "uv": [round(v, 4) for v in uv]} for f in faces}, **extra}
+
+
+def on_front(u0, v0, u1, v1, z0, z1, texture, x=(0, 16), y=(0, 16), v=(0, 16), faces=None, **extra):
+    """A box on a north-facing panel spanning x, y that shows rows v of the texture; (u0..v1) is in texture space."""
+    sx = lambda u: x[1] - u / 16 * (x[1] - x[0])
+    sy = lambda t: y[1] - (t - v[0]) / (v[1] - v[0]) * (y[1] - y[0])
+    box = slab((sx(u1), sy(v1), z0), (sx(u0), sy(v0), z1), texture, (u0, v0, u1, v1), **extra)
+    if faces:
+        box["faces"] = {f: box["faces"][f] for f in faces}
+    return box
+
+
+def front_cube(depth, grooves):
+    """A full cube whose north face (texture #front) is cut."""
+    textures = {f: "#front" if f == "north" else "#top" if f in ("up", "down") else "#side" for f in FACES}
+    return build(depth, grooves, only=("north",), textures=textures)["elements"]
+
+
+def server_rack():
+    return front_cube(0.5, [(1.75, c - 0.5, 14.5, c + 0.625) for c in (1.75, 3.5, 5.25, 7, 8.75, 10.5, 12.25, 14)])
+
+
+def fridge():
+    handles = [on_front(12.5, a, 13.625, b, -0.75, 0, "#front") for a, b in ((2.25, 6.625), (9.5, 14.125))]
+    return front_cube(0.5, [(0, 7.5, 16, 8.25)]) + handles
+
+
+def speaker():
+    """The grille's slots on the underside; the blue lamp in the middle stays flush."""
+    grooves = []
+    for k in range(2, 14):
+        a, b = 2 if k == 2 else k + 0.125, k + 0.875 if k < 13 else 14
+        for v0, v1 in ((2, 7.25), (8.875, 14)) if a < 8.875 and b > 7.25 else ((2, 14),):
+            grooves.append((a, v0, b, v1))
+    textures = {f: "#bottom" if f == "down" else "#top" if f == "up" else "#side" for f in FACES}
+    return build(0.75, grooves, only=("down",), textures=textures)["elements"]
+
+
+def console(lit=True):
+    """The keyboard moves to the front of the desk (it was under the screen) and gets raised keys; the screen gets a
+    bezel."""
+    base = {"from": [0, 0, 0], "to": [16, 8, 16],
+            "faces": {f: {"texture": "#top" if f == "up" else "#side"} for f in FACES}}
+    base["faces"]["up"]["uv"] = [0, 16, 16, 0]
+    keys = []
+    for u in (1.75 + 2.25 * k for k in range(6)):
+        for v in (8.75, 10.75, 12.75):
+            key = slab((u, 8, 16 - v - 1.375), (u + 1.625, 8.4, 16 - v), "#top", (u, v, u + 1.625, v + 1.375))
+            key["faces"]["up"]["uv"] = [u, v + 1.375, u + 1.625, v]
+            keys.append(key)
+    tilt = {"angle": -22.5, "axis": "x", "origin": [8, 8, 12]}
+    screen = {"from": [1, 8, 11], "to": [15, 14, 14], "rotation": tilt,
+              "faces": {f: {"texture": "#side"} for f in ("north", "south", "east", "west", "up")}}
+    screen["faces"]["north"] = {"texture": "#screen", "uv": [0, 1, 16, 13]}
+    if lit:
+        screen["faces"]["north"]["light_emission"] = 12
+    bezel = [on_front(*r, 10.5, 11, "#screen", x=(1, 15), y=(8, 14), v=(1, 13), rotation=tilt)
+             for r in ((0, 1, 16, 2.5), (0, 12.125, 16, 13), (0, 2.5, 1.75, 12.125), (14.25, 2.5, 16, 12.125))]
+    return [base, screen, *keys, *bezel]
+
+
+def stove():
+    """The whole front texture now fits the 14 high body (its knobs were cut off); the oven window sinks."""
+    body = slab((0, 0, 0.5), (16, 14, 16), "#side", (0, 0, 16, 16))
+    body["faces"]["up"] = {"texture": "#top"}
+    body["faces"]["north"] = {"texture": "#front", "uv": [0, 0, 16, 16]}
+    front = dict(texture="#front", y=(0, 14))
+    around = [on_front(*r, 0, 0.5, faces=("north", "east", "west", "up", "down"), **front)
+              for r in ((0, 0, 16, 5.5), (0, 12.875, 16, 16), (0, 5.5, 2.5, 12.875), (13.625, 5.5, 16, 12.875))]
+    knobs = [on_front(u - 0.5, 1, u + 0.5, 2.125, -0.75, 0, **front) for u in (3.625, 6.625, 9.625, 12.625)]
+    return [body, *around, *knobs, on_front(2.75, 3, 13.375, 3.875, -0.75, 0, **front)]
+
+
+def vent():
+    """The glowing bars stand proud of the floor plate (its top texture is squeezed from 16 to 14)."""
+    plate = slab((1, 0, 1), (15, 1.5, 15), "#side", (0, 0, 16, 16))
+    plate["faces"]["up"] = {"texture": "#top", "uv": [0, 0, 16, 16]}
+    at = lambda t: 1 + t * 0.875
+    bars = [slab((at(u - 0.375), 1.5, at(1)), (at(u + 0.375), 2.25, at(15.25)), "#top", (u - 0.375, 1, u + 0.375, 15.25))
+            for u in (2, 4, 6, 8, 10, 12, 14)]
+    return [plate, *bars]
+
+
+MACHINES = {"server_rack": server_rack, "fridge": fridge, "ceiling_speaker": speaker, "console": console,
+            "broken_console": lambda: console(False), "stove": stove, "heat_vent": vent}
+
+
+def machines():
+    for name, make in MACHINES.items():
+        path = DIR / f"{name}.json"
+        textures = json.loads(path.read_text(encoding="utf-8"))["textures"]
+        textures.setdefault("particle", textures.get("front", textures.get("side")))
+        out = {"parent": "minecraft:block/block", "textures": textures, "elements": make()}
+        for e in out["elements"]:
+            assert all(-16 <= a <= b <= 32 for a, b in zip(e["from"], e["to"])), (name, e)
+            assert all(q["texture"][1:] in textures for q in e["faces"].values()), (name, textures)
+        path.write_text(json.dumps(out, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(f"{len(MACHINES)} machine models rebuilt")
 
 
 def main():
@@ -127,6 +238,7 @@ def main():
             path.write_text(json.dumps(model, indent=2) + "\n", encoding="utf-8")
             count += 1
     print(f"{count} models use {len(TEMPLATES)} relief templates")
+    machines()
 
 
 if __name__ == "__main__":
