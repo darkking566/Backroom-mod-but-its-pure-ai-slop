@@ -11,6 +11,7 @@
 		"EntityRendererNameBehindWall",
 		"FogRendererDarkness",
 		"GameRendererAccess",
+		"GameRendererTape",
 		"ItemInHandLayerBlenderWeapons",
 		"ItemInHandRendererWeaponAnimation",
 		"KeyboardInputNoclipFall",

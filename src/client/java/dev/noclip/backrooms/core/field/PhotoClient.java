@@ -51,6 +51,7 @@ public final class PhotoClient {
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(PhotoClient::tick);
 		Viewfinder.register();
+		Tape.register();
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			shutterDone(client);
 			forgetAll(client);
