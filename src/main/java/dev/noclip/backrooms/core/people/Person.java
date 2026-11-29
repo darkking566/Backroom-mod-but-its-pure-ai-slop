@@ -1,10 +1,20 @@
 package dev.noclip.backrooms.core.people;
 
+import dev.noclip.backrooms.BackroomsMod;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /**
@@ -13,8 +23,45 @@ import net.minecraft.world.level.Level;
  * client knows which clothes to draw (client side: PersonRenderer).
  */
 public class Person extends PathfinderMob {
+	private static final EntityDataAccessor<Byte> ACTIVITY = SynchedEntityData.defineId(Person.class, EntityDataSerializers.BYTE);
+	/** Ticks into the activity (server), and the tickCount it began at (client). */
+	private int activityTicks, activityStart;
+
 	public Person(EntityType<? extends Person> type, Level level) {
 		super(type, level);
+		// What they hold is a prop, never loot.
+		setDropChance(EquipmentSlot.MAINHAND, 0);
+	}
+
+	@Override
+	protected void defineSynchedData(SynchedEntityData.Builder builder) {
+		super.defineSynchedData(builder);
+		builder.define(ACTIVITY, (byte) 0);
+	}
+
+	@Override
+	public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+		super.onSyncedDataUpdated(key);
+		if (ACTIVITY.equals(key)) activityStart = tickCount;
+	}
+
+	public Activity activity() {
+		return Activity.values()[entityData.get(ACTIVITY)];
+	}
+
+	/** Seconds since the activity began, as the client saw it. */
+	public float activitySeconds(float partialTick) {
+		return (tickCount - activityStart + partialTick) / 20;
+	}
+
+	public void startActivity(Activity activity) {
+		entityData.set(ACTIVITY, (byte) activity.ordinal());
+		activityTicks = 0;
+		hold(activity.held());
+	}
+
+	public void stopActivity() {
+		if (activity() != Activity.NONE) startActivity(Activity.NONE);
 	}
 
 	@Override
@@ -22,6 +69,51 @@ public class Person extends PathfinderMob {
 		// Vanilla only advances arm swings for monsters and players; without this the work clip never plays.
 		updateSwingTime();
 		super.aiStep();
+		if (level().isClientSide()) return;
+		// A prop saved in the hand when the world closed would otherwise stay there for good.
+		if (tickCount == 1 && activity() == Activity.NONE) hold(null);
+		if (activity() != Activity.NONE) tickActivity(activity(), ++activityTicks);
+	}
+
+	private void tickActivity(Activity activity, int t) {
+		switch (activity) {
+			case LOCKER -> {
+				if (t == 6) sound(SoundEvents.IRON_TRAPDOOR_OPEN, 0.4F);
+				if (t == 18) {
+					hold(BackroomsMod.MOD_ID + ":almond_water");
+					sound(SoundEvents.ITEM_PICKUP, 0.5F);
+				}
+				if (t == 30) sound(SoundEvents.IRON_TRAPDOOR_CLOSE, 0.4F);
+				if (t == 58 || t == 66 || t == 74) sound(SoundEvents.GENERIC_DRINK.value(), 0.5F);
+				if (t == 90) hold(null);
+			}
+			case COUNT -> {
+				if (t % 40 == 20) sound(SoundEvents.CHAIN_PLACE, 0.25F);
+			}
+			case READ -> {
+				if (t % 70 == 35) sound(SoundEvents.BOOK_PAGE_TURN, 0.6F);
+			}
+			case TYPE -> {
+				if (t % 5 == 0 && random.nextInt(3) > 0) sound(SoundEvents.STONE_BUTTON_CLICK_ON, 0.15F);
+			}
+			case POST -> {
+				if (t == 24) {
+					hold(null);
+					sound(SoundEvents.BARREL_CLOSE, 0.5F);
+				}
+			}
+			case NONE -> {
+			}
+		}
+		if (activity.length > 0 && t >= activity.length) stopActivity();
+	}
+
+	private void hold(String id) {
+		setItemSlot(EquipmentSlot.MAINHAND, id == null ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(id))));
+	}
+
+	private void sound(SoundEvent sound, float volume) {
+		level().playSound(null, blockPosition(), sound, getSoundSource(), volume, 1.0F);
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {

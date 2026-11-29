@@ -253,6 +253,37 @@ def animations():
     for i, (arm, fore, lean) in enumerate([(-0.2, -0.3, 0.0), (-2.5, -0.5, -0.08), (-2.7, -0.2, -0.1), (-0.6, -1.0, 0.1), (-0.2, -0.3, 0.0)]):
         keys.append({"time_sec": round(i * 0.12, 3), "joints": pose(ArmR=(arm, 0, 0.05), ForeR=(fore, 0, 0), Body=(lean, 0, 0))})
     clips["work"] = {"loop": False, "keyframes": keys}
+
+    # Activities at furniture (core/people/Activity): only head and arms, so the legs and breathing carry on.
+    # Each key: time, head pitch (+ looks down), right (arm pitch, arm turn, forearm), left (the same).
+    down = (0.0, 0.0, -0.1)
+
+    def clip(loop, *keys):
+        frames = []
+        for t, head, right, left in keys:
+            joints = {"Head": (head, 0, 0), "ArmR": (right[0], right[1], 0.05), "ForeR": (right[2], 0, 0),
+                      "ArmL": (left[0], left[1], -0.05), "ForeL": (left[2], 0, 0)}
+            frames.append({"time_sec": t, "joints": {name: {"rot_rad_mc": [round(float(v), 4) for v in rot]} for name, rot in joints.items()}})
+        return {"loop": loop, "keyframes": frames}
+
+    chest = (-0.35, -0.15, -1.35)
+    # The furniture is waist high, so the hand goes down to it.
+    reach, mouth = (-0.75, -0.1, -0.15), (-1.4, -0.7, -1.2)
+    clips["locker"] = clip(False, (0.0, 0.0, down, down), (0.5, 0.4, reach, down), (0.9, 0.45, reach, down), (1.5, 0.35, chest, down),
+                           (2.2, 0.35, chest, down), (2.8, -0.15, mouth, down), (3.2, -0.35, mouth, down), (3.8, -0.35, mouth, down),
+                           (4.4, 0.1, chest, down), (5.0, 0.0, down, down))
+    low, set_down = (-0.45, -0.2, -1.2), (-0.65, -0.1, -0.2)
+    clips["count"] = clip(True, (0.0, 0.4, chest, low), (0.6, 0.4, chest, low), (1.0, 0.45, set_down, low), (1.4, 0.45, set_down, low),
+                          (2.0, 0.4, chest, low), (2.4, 0.4, chest, set_down), (2.8, 0.4, chest, low))
+    page, page_l, turn = (-0.5, -0.3, -1.3), (-0.5, 0.3, -1.3), (-0.55, 0.65, -1.25)
+    clips["read"] = clip(True, (0.0, 0.45, page, page_l), (1.6, 0.5, page, page_l), (3.0, 0.45, page, page_l), (3.5, 0.4, page, turn),
+                         (4.0, 0.45, page, page_l))
+    up, hit = (-0.4, -0.12, -1.3), (-0.4, -0.12, -1.12)
+    up_l, hit_l = (-0.4, 0.12, -1.3), (-0.4, 0.12, -1.12)
+    clips["type"] = clip(True, (0.0, 0.25, up, hit_l), (0.12, 0.25, hit, up_l), (0.24, 0.27, up, hit_l), (0.36, 0.25, hit, up_l),
+                         (0.48, 0.25, up, hit_l), (0.62, 0.2, up, up_l), (0.85, 0.2, up, up_l), (0.96, 0.25, up, hit_l))
+    clips["post"] = clip(False, (0.0, 0.2, chest, down), (0.6, 0.3, chest, down), (1.1, 0.45, set_down, down), (1.4, 0.45, set_down, down),
+                         (2.0, 0.0, down, down))
     return clips
 
 

@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.level1;
 
+import dev.noclip.backrooms.core.people.Activity;
 import dev.noclip.backrooms.core.people.People;
 import dev.noclip.backrooms.core.people.Person;
 import dev.noclip.backrooms.core.people.WorkSpots;
@@ -25,8 +26,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -129,6 +130,9 @@ final class Residents {
 			if (!player.isSpectator() && player.distanceTo(person) < 4) near = player;
 		}
 		if (near != null) {
+			// Interrupted: put it down and look at who is there.
+			person.stopActivity();
+			if (state.jobEnds != 0) state.job = null;
 			Walkers.face(person, near.position());
 			return;
 		}
@@ -158,21 +162,34 @@ final class Residents {
 		if (state.job == null) {
 			state.job = WorkSpots.pick(level, person);
 			if (state.job == null) return false;
+			// Not at furniture outside the barriers: pick again shortly.
+			BlockPos thing = BlockPos.containing(state.job.target());
+			if (!BasePlan.inside(Math.floorMod(thing.getX(), Level1Layout.DISTRICT), Math.floorMod(thing.getZ(), Level1Layout.DISTRICT))) {
+				state.job = null;
+				state.waitUntil = now + 20;
+				return true;
+			}
 			state.jobEnds = 0;
 			state.giveUp = now + 900;
 		}
 		if (state.jobEnds == 0) {
 			if (Walkers.step(person, state.job.stand(), 0.05) < 0.5) {
-				state.jobEnds = now + 100 + level.getRandom().nextInt(160);
+				Activity activity = Activity.at(level, BlockPos.containing(state.job.target()));
+				person.startActivity(activity);
+				state.jobEnds = now + (activity.length > 0 ? activity.length : 100 + level.getRandom().nextInt(160));
 			} else if (now > state.giveUp) {
 				state.job = null;
 				Walkers.forget(person);
 			}
 			return true;
 		}
+		// Settle right up to the thing, so the hands reach it.
+		Vec3 close = state.job.stand().lerp(state.job.target(), 0.22);
+		Vec3 gap = new Vec3(close.x - person.getX(), 0, close.z - person.getZ());
+		if (gap.lengthSqr() > 0.0025) person.move(MoverType.SELF, gap.normalize().scale(0.04));
 		Walkers.face(person, state.job.target());
-		if (now % 16 == 0) person.swing(InteractionHand.MAIN_HAND);
 		if (now >= state.jobEnds) {
+			person.stopActivity();
 			state.job = null;
 			state.waitUntil = now + 40 + level.getRandom().nextInt(80);
 		}

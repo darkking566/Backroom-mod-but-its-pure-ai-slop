@@ -49,7 +49,7 @@
 
 ## 尚未驗證
 
-- NPC 工作點（只開在 Level 1 貿易商據點，`/backrooms l1keep` 傳送過去，要允許指令）：只有遊戲測試與截圖，動作手感待試玩；人物的敲打動作以前其實沒播出來（已修），Level 1 影子工人現在也看得到了
+- NPC 工作點與家具互動動作（只開在 Level 1 貿易商據點，`/backrooms l1keep`，要允許指令）：只有遊戲測試與截圖，動作與聲音待試玩；置物櫃沒有開門畫面、櫃台上不會留下東西；`art/people/people.blend` 沒跟著重做；人物的敲打動作以前其實沒播出來（已修），Level 1 影子工人現在也看得到了
 - Level 1 遊戲測試整層連跑會失敗、單跑該段會過（2026-11-28 合併後）：`exits`「hurt on the stairs」、`placeFacing`「office_desk was not placed looking south」；原因未查
 - Level 0.1 的 15 種結構變化：只有自動測試與截圖，還沒親手走過
 - Level 0.1 的 20 種興趣點：只有自動測試與截圖，還沒親手走過、沒親手開過箱；密度（普通房的 40%）與戰利品強度待試玩調整
