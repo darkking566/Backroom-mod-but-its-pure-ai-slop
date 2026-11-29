@@ -408,7 +408,9 @@ def wing_models():
     states = {}
     for kind in range(8):
         name = f"inst_wall_plate_{kind}"
-        save_rgba(name, np.asarray(plate_art(kind), dtype=float))
+        m = flat((0, 0, 0), 0.35, 10)
+        m.color = np.asarray(plate_art(kind).convert("RGB"), dtype=float)
+        mt.save(name, m)
         # Facing north: on the wall south of it. Signs are wider than a block.
         a, b = ([-6, 3, 15], [22, 13, 16]) if kind < 6 else ([1, 1, 15], [15, 11, 16]) if kind == 6 else ([4, 0, 14], [12, 12, 16])
         model = element(a, b, "#e")
