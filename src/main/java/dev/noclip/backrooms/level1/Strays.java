@@ -79,7 +79,7 @@ final class Strays {
 			boolean old = server.getTickCount() - stray.born() > LIFETIME;
 			boolean spotted = level.getNearestPlayer(cat, SHY) != null;
 			if (!old && !spotted) continue;
-			level.playSound(null, cat.getX(), cat.getY(), cat.getZ(), Level1Sounds.CAT, SoundSource.NEUTRAL, 0.8F, 1.3F);
+			level.playSound(null, cat.getX(), cat.getY(), cat.getZ(), Level1Sounds.CAT, SoundSource.NEUTRAL, 0.8F, 1.15F);
 			level.sendParticles(ParticleTypes.POOF, cat.getX(), cat.getY() + 0.3, cat.getZ(), 6, 0.2, 0.1, 0.2, 0.02);
 			cat.discard();
 			it.remove();

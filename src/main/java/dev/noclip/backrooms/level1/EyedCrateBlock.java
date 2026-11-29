@@ -22,7 +22,7 @@ final class EyedCrateBlock extends Block {
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (level instanceof ServerLevel server && player instanceof ServerPlayer serverPlayer) {
-			server.playSound(null, pos, Level1Sounds.EYES, SoundSource.BLOCKS, 1.0F, 0.8F);
+			server.playSound(null, pos, Level1Sounds.EYES, SoundSource.BLOCKS, 1.0F, 0.95F);
 			server.playSound(null, pos, Level1Sounds.CRATE_OPEN, SoundSource.BLOCKS, 0.9F, 0.8F);
 			Block.dropResources(state, server, pos, null, player, ItemStack.EMPTY);
 			server.setBlock(pos, Level1Blocks.SHUT_EYED_CRATE.defaultBlockState(), Block.UPDATE_ALL);

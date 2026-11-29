@@ -96,7 +96,7 @@ final class Smilers {
 			// Tagged only once it is in the world, or the clean-up of smilers saved mid-blackout would take it at once.
 			smiler.addTag(TAG);
 			ACTIVE.add(smiler.getUUID());
-			level.playSound(null, smiler.getX(), smiler.getEyeY(), smiler.getZ(), Level1Sounds.SMILER, SoundSource.HOSTILE, 0.7F, 0.65F);
+			level.playSound(null, smiler.getX(), smiler.getEyeY(), smiler.getZ(), Level1Sounds.SMILER, SoundSource.HOSTILE, 0.7F, 0.9F);
 			return smiler;
 		}
 		return null;

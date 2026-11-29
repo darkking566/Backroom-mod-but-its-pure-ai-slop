@@ -5,8 +5,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 
-/** Level 1 sound events. sounds.json points each one at existing sounds, with its own subtitle. */
-final class Level1Sounds {
+/** Level 1 sound events backed by CC0 real recordings under sounds/level1/. */
+public final class Level1Sounds {
 	static final SoundEvent LAMP_HUM = register("level1.lamp_hum");
 	static final SoundEvent PIPE_CLANG = register("level1.pipe_clang");
 	static final SoundEvent PIPE_DRIP = register("level1.pipe_drip");
@@ -21,7 +21,9 @@ final class Level1Sounds {
 	static final SoundEvent EYES = register("level1.eyes");
 	static final SoundEvent CAT = register("level1.cat");
 	static final SoundEvent SMILER = register("level1.smiler");
-	static final SoundEvent SMILER_BITE = register("level1.smiler_bite");
+	public static final SoundEvent SMILER_BITE = register("level1.smiler_bite");
+	static final SoundEvent CAR_ALARM = register("level1.car_alarm");
+	static final SoundEvent VENDING = register("level1.vending");
 
 	private Level1Sounds() {
 	}

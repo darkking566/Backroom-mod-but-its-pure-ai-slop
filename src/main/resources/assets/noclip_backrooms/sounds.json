@@ -79,8 +79,9 @@
     "subtitle": "subtitles.noclip_backrooms.level1.lamp_hum",
     "sounds": [
       {
-        "name": "noclip_backrooms:ambient.fluorescent_hum",
-        "type": "event"
+        "name": "noclip_backrooms:level1/lamp_hum",
+        "attenuation_distance": 24,
+        "volume": 0.85
       }
     ]
   },
@@ -88,17 +89,19 @@
     "subtitle": "subtitles.noclip_backrooms.level1.pipe_clang",
     "sounds": [
       {
-        "name": "minecraft:block.anvil.land",
-        "type": "event",
-        "volume": 0.5
+        "name": "noclip_backrooms:level1/pipe_clang_1",
+        "attenuation_distance": 28,
+        "volume": 0.85
       },
       {
-        "name": "minecraft:block.iron_door.close",
-        "type": "event"
+        "name": "noclip_backrooms:level1/pipe_clang_2",
+        "attenuation_distance": 28,
+        "volume": 0.85
       },
       {
-        "name": "minecraft:block.chain.hit",
-        "type": "event"
+        "name": "noclip_backrooms:level1/pipe_clang_3",
+        "attenuation_distance": 28,
+        "volume": 0.85
       }
     ]
   },
@@ -106,8 +109,19 @@
     "subtitle": "subtitles.noclip_backrooms.level1.pipe_drip",
     "sounds": [
       {
-        "name": "minecraft:block.pointed_dripstone.drip_water",
-        "type": "event"
+        "name": "noclip_backrooms:level1/pipe_drip_1",
+        "attenuation_distance": 16,
+        "volume": 0.75
+      },
+      {
+        "name": "noclip_backrooms:level1/pipe_drip_2",
+        "attenuation_distance": 16,
+        "volume": 0.75
+      },
+      {
+        "name": "noclip_backrooms:level1/pipe_drip_3",
+        "attenuation_distance": 16,
+        "volume": 0.75
       }
     ]
   },
@@ -115,8 +129,14 @@
     "subtitle": "subtitles.noclip_backrooms.level1.rumble",
     "sounds": [
       {
-        "name": "minecraft:ambient.cave",
-        "type": "event"
+        "name": "noclip_backrooms:level1/rumble_1",
+        "attenuation_distance": 32,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:level1/rumble_2",
+        "attenuation_distance": 32,
+        "volume": 0.9
       }
     ]
   },
@@ -124,8 +144,9 @@
     "subtitle": "subtitles.noclip_backrooms.level1.power_failing",
     "sounds": [
       {
-        "name": "minecraft:block.beacon.ambient",
-        "type": "event"
+        "name": "noclip_backrooms:level1/power_failing",
+        "attenuation_distance": 32,
+        "volume": 0.95
       }
     ]
   },
@@ -133,8 +154,9 @@
     "subtitle": "subtitles.noclip_backrooms.level1.power_off",
     "sounds": [
       {
-        "name": "minecraft:block.beacon.deactivate",
-        "type": "event"
+        "name": "noclip_backrooms:level1/power_off",
+        "attenuation_distance": 32,
+        "volume": 1.0
       }
     ]
   },
@@ -142,8 +164,9 @@
     "subtitle": "subtitles.noclip_backrooms.level1.power_on",
     "sounds": [
       {
-        "name": "minecraft:block.beacon.activate",
-        "type": "event"
+        "name": "noclip_backrooms:level1/power_on",
+        "attenuation_distance": 32,
+        "volume": 0.95
       }
     ]
   },
@@ -151,8 +174,14 @@
     "subtitle": "subtitles.noclip_backrooms.level1.crate_open",
     "sounds": [
       {
-        "name": "minecraft:block.barrel.open",
-        "type": "event"
+        "name": "noclip_backrooms:level1/crate_open_1",
+        "attenuation_distance": 16,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:level1/crate_open_2",
+        "attenuation_distance": 16,
+        "volume": 0.9
       }
     ]
   },
@@ -160,12 +189,14 @@
     "subtitle": "subtitles.noclip_backrooms.level1.wall_flicker",
     "sounds": [
       {
-        "name": "minecraft:block.copper_bulb.turn_off",
-        "type": "event"
+        "name": "noclip_backrooms:level1/wall_flicker_1",
+        "attenuation_distance": 32,
+        "volume": 0.95
       },
       {
-        "name": "minecraft:block.copper_bulb.turn_on",
-        "type": "event"
+        "name": "noclip_backrooms:level1/wall_flicker_2",
+        "attenuation_distance": 32,
+        "volume": 0.95
       }
     ]
   },
@@ -173,8 +204,9 @@
     "subtitle": "subtitles.noclip_backrooms.level1.generator",
     "sounds": [
       {
-        "name": "minecraft:entity.minecart.riding",
-        "type": "event"
+        "name": "noclip_backrooms:level1/generator",
+        "attenuation_distance": 28,
+        "volume": 0.9
       }
     ]
   },
@@ -182,8 +214,9 @@
     "subtitle": "subtitles.noclip_backrooms.level1.drawer",
     "sounds": [
       {
-        "name": "minecraft:block.iron_trapdoor.open",
-        "type": "event"
+        "name": "noclip_backrooms:level1/drawer",
+        "attenuation_distance": 16,
+        "volume": 0.85
       }
     ]
   },
@@ -191,8 +224,9 @@
     "subtitle": "subtitles.noclip_backrooms.level1.eyes",
     "sounds": [
       {
-        "name": "minecraft:block.sculk_sensor.clicking",
-        "type": "event"
+        "name": "noclip_backrooms:level1/eyes",
+        "attenuation_distance": 16,
+        "volume": 0.9
       }
     ]
   },
@@ -200,8 +234,9 @@
     "subtitle": "subtitles.noclip_backrooms.level1.cat",
     "sounds": [
       {
-        "name": "minecraft:entity.cat.hiss",
-        "type": "event"
+        "name": "noclip_backrooms:level1/cat",
+        "attenuation_distance": 16,
+        "volume": 0.85
       }
     ]
   },
@@ -209,8 +244,14 @@
     "subtitle": "subtitles.noclip_backrooms.level1.smiler",
     "sounds": [
       {
-        "name": "minecraft:entity.vex.ambient",
-        "type": "event"
+        "name": "noclip_backrooms:level1/smiler_1",
+        "attenuation_distance": 24,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:level1/smiler_2",
+        "attenuation_distance": 24,
+        "volume": 0.9
       }
     ]
   },
@@ -218,8 +259,29 @@
     "subtitle": "subtitles.noclip_backrooms.level1.smiler_bite",
     "sounds": [
       {
-        "name": "minecraft:entity.ghast.scream",
-        "type": "event"
+        "name": "noclip_backrooms:level1/smiler_bite",
+        "attenuation_distance": 24,
+        "volume": 1.0
+      }
+    ]
+  },
+  "level1.car_alarm": {
+    "subtitle": "subtitles.noclip_backrooms.level1.car_alarm",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level1/car_alarm",
+        "attenuation_distance": 32,
+        "volume": 0.95
+      }
+    ]
+  },
+  "level1.vending": {
+    "subtitle": "subtitles.noclip_backrooms.level1.vending",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level1/vending",
+        "attenuation_distance": 16,
+        "volume": 0.9
       }
     ]
   },

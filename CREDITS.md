@@ -50,6 +50,135 @@ All files in `src/main/resources/assets/noclip_backrooms/sounds/sanity/` are der
   - URL: https://freesound.org/people/SoundEffectsForAll/sounds/875656/
   - License: CC0 1.0 (Public Domain)
 
+### Level 1 audio (`sounds/level1/`)
+
+All files in `src/main/resources/assets/noclip_backrooms/sounds/level1/` are derived from real recordings licensed under **CC0 1.0 Universal (Public Domain)** on Freesound.org, trimmed and converted to mono Ogg Vorbis (44.1 kHz) for Minecraft 3D positional audio:
+
+- `lamp_hum.ogg`
+  - Source: *fluorescent light turn on hum buzz various.flac* by **kyles**
+  - URL: https://freesound.org/people/kyles/sounds/637546/
+  - License: CC0 1.0 (Public Domain)
+
+- `pipe_clang_1.ogg`
+  - Source: *Metal_Pipe_02.wav* by **BenDrain**
+  - URL: https://freesound.org/people/BenDrain/sounds/487839/
+  - License: CC0 1.0 (Public Domain)
+
+- `pipe_clang_2.ogg`
+  - Source: *KujoMetalPipe.wav* by **jamespatrick**
+  - URL: https://freesound.org/people/jamespatrick/sounds/315659/
+  - License: CC0 1.0 (Public Domain)
+
+- `pipe_clang_3.ogg`
+  - Source: *MetalPipe2.wav* by **derjuli**
+  - URL: https://freesound.org/people/derjuli/sounds/824116/
+  - License: CC0 1.0 (Public Domain)
+
+- `pipe_drip_1.ogg`
+  - Source: *Water_dripping_echoing.wav* by **deleted_user_2104797**
+  - URL: https://freesound.org/people/deleted_user_2104797/sounds/166326/
+  - License: CC0 1.0 (Public Domain)
+
+- `pipe_drip_2.ogg`
+  - Source: *Water Echo.wav* by **eeriedescence**
+  - URL: https://freesound.org/people/eeriedescence/sounds/419741/
+  - License: CC0 1.0 (Public Domain)
+
+- `pipe_drip_3.ogg`
+  - Source: *Droplets in a cave* by **iampagan**
+  - URL: https://freesound.org/people/iampagan/sounds/177031/
+  - License: CC0 1.0 (Public Domain)
+
+- `rumble_1.ogg`
+  - Source: *Train, Subway, Pass By, Under Bridge Perspective* by **Kinoton**
+  - URL: https://freesound.org/people/Kinoton/sounds/368650/
+  - License: CC0 1.0 (Public Domain)
+
+- `rumble_2.ogg`
+  - Source: *Spring oscillation with deep rumble* by **Espinho123**
+  - URL: https://freesound.org/people/Espinho123/sounds/767546/
+  - License: CC0 1.0 (Public Domain)
+
+- `power_failing.ogg`
+  - Source: *fluorescent light flickering 1.wav* by **TemperMode**
+  - URL: https://freesound.org/people/TemperMode/sounds/484157/
+  - License: CC0 1.0 (Public Domain)
+
+- `power_off.ogg`
+  - Source: *MachinePowerOff.flac* by **Skylar1146**
+  - URL: https://freesound.org/people/Skylar1146/sounds/395378/
+  - License: CC0 1.0 (Public Domain)
+
+- `power_on.ogg`
+  - Source: *Fluorescent Light Switch On 2* by **CF94**
+  - URL: https://freesound.org/people/CF94/sounds/867043/
+  - License: CC0 1.0 (Public Domain)
+
+- `crate_open_1.ogg`
+  - Source: *Wooden Box Handling Opening Closing* by **onewileybear**
+  - URL: https://freesound.org/people/onewileybear/sounds/852176/
+  - License: CC0 1.0 (Public Domain)
+
+- `crate_open_2.ogg`
+  - Source: *Wooden Chest Open.wav* by **The_Frisbee_of_Peace**
+  - URL: https://freesound.org/people/The_Frisbee_of_Peace/sounds/573654/
+  - License: CC0 1.0 (Public Domain)
+
+- `wall_flicker_1.ogg`
+  - Source: *ELECArc_Sparking Electricity Bed* by **harrisonlace**
+  - URL: https://freesound.org/people/harrisonlace/sounds/871766/
+  - License: CC0 1.0 (Public Domain)
+
+- `wall_flicker_2.ogg`
+  - Source: *Electricity, Arcs, Sparks, long* by **julianmateo_**
+  - URL: https://freesound.org/people/julianmateo_/sounds/522690/
+  - License: CC0 1.0 (Public Domain)
+
+- `generator.ogg`
+  - Source: *Small Diesel Generator* by **jameswrowles**
+  - URL: https://freesound.org/people/jameswrowles/sounds/516759/
+  - License: CC0 1.0 (Public Domain)
+
+- `drawer.ogg`
+  - Source: *Metal Till Cash Drawer Slide In And Out.wav* by **lolamadeus**
+  - URL: https://freesound.org/people/lolamadeus/sounds/217173/
+  - License: CC0 1.0 (Public Domain)
+
+- `eyes.ogg`
+  - Source: *squelching.mp3* by **tiddles451**
+  - URL: https://freesound.org/people/tiddles451/sounds/547446/
+  - License: CC0 1.0 (Public Domain)
+
+- `cat.ogg`
+  - Source: *Angry Cat (Perran)* by **Sadiquecat**
+  - URL: https://freesound.org/people/Sadiquecat/sounds/750495/
+  - License: CC0 1.0 (Public Domain)
+
+- `smiler_1.ogg`
+  - Source: *Female Creepy Goofy Kira Laugh* by **mvVoiceActing**
+  - URL: https://freesound.org/people/mvVoiceActing/sounds/238639/
+  - License: CC0 1.0 (Public Domain)
+
+- `smiler_2.ogg`
+  - Source: *Creepy Girl Laugh* by **IENBA**
+  - URL: https://freesound.org/people/IENBA/sounds/652992/
+  - License: CC0 1.0 (Public Domain)
+
+- `smiler_bite.ogg`
+  - Source: *Creature Monster Alien Vocal FX LONG.wav* by **CVLTIV8R**
+  - URL: https://freesound.org/people/CVLTIV8R/sounds/803952/
+  - License: CC0 1.0 (Public Domain)
+
+- `car_alarm.ogg`
+  - Source: *Car alarm shift* by **itinerantmonk108**
+  - URL: https://freesound.org/people/itinerantmonk108/sounds/733086/
+  - License: CC0 1.0 (Public Domain)
+
+- `vending.ogg`
+  - Source: *Soda Machine Bottle Drop (Binaural).wav* by **courter**
+  - URL: https://freesound.org/people/courter/sounds/448673/
+  - License: CC0 1.0 (Public Domain)
+
 ## Realistic textures (built-in resource pack)
 
 The photo-based textures in `src/main/resources/resourcepacks/realistic/` are made by `tools/make_level0_realistic.py` from these ambientCG materials, all licensed **CC0 1.0 Universal (Public Domain)** (https://ambientcg.com): Carpet016 and Fabric028 (carpet), Wallpaper001A (paper grain), Wallpaper002A, Wallpaper002B and Wallpaper002C (water stains and mould). The wallpaper print, ceiling tiles, light panels, baseboard and painted metal are drawn by that tool. The camcorder filter (`shaders/post/camcorder.fsh`) is original.
@@ -68,7 +197,7 @@ The Manila Room follows the Backrooms wiki concept (https://backrooms-wiki-cn.wi
 
 ## Level 1 design
 
-Level 1 follows the "Level 1" page of the Backrooms Wikidot wiki (https://backrooms-wiki.wikidot.com/level-1, CC BY-SA 3.0, authors listed on that page) for general ideas only: a concrete parking structure, tight corridors, blackouts, supply crates, and a flickering wall out of Level 0. No text was copied. Level 1 sounds reuse vanilla Minecraft sound events and the fluorescent hum above; all Level 1 textures are drawn by `tools/make_level1.py`.
+Level 1 follows the "Level 1" page of the Backrooms Wikidot wiki (https://backrooms-wiki.wikidot.com/level-1, CC BY-SA 3.0, authors listed on that page) for general ideas only: a concrete parking structure, tight corridors, blackouts, supply crates, and a flickering wall out of Level 0. No text was copied. Level 1 custom audio files are credited under *Level 1 audio (`sounds/level1/`)* above; all Level 1 textures are drawn by `tools/make_level1.py`.
 
 ## Libraries
 
