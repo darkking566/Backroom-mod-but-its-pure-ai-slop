@@ -205,6 +205,8 @@ public final class InstituteLayout {
 	 * the gate to the commander, hazard lines before the buyer's and supplier's windows, the emblem inside the gate.
 	 */
 	private static Kind inlay(int x, int z) {
+		// The hall's ceiling is too high to light its floor (it would be dark at night): lamps set into the floor.
+		if ((x == -10 || x == -4 || x == 3 || x == 9) && (z == 14 || z == 18)) return Kind.LIGHT;
 		double emblem = Math.hypot(x + 0.5, z - 28.5);
 		if (emblem <= 4.2) return emblem >= 3.2 ? Kind.STEEL : emblem >= 1.2 && emblem <= 2.2 ? Kind.LOBBY_FLOOR : Kind.SIGN;
 		boolean ring = Math.max(Math.abs(x + 0.5), Math.abs(z + 0.5)) == 12.5;

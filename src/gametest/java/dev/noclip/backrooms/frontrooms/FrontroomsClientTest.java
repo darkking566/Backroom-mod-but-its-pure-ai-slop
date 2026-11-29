@@ -80,6 +80,19 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 						"the table's other half does not know its master");
 			});
 
+			// The two-storey hall's high ceiling still lights its floor without help from the sky.
+			server.runOnServer(s -> {
+				int darkest = 15;
+				for (int x = InstituteLayout.ATRIUM_MIN; x <= InstituteLayout.ATRIUM_MAX; x++) {
+					for (int z = InstituteLayout.ATRIUM_MAX + 1; z <= 21; z++) {
+						BlockPos at = new BlockPos(x, InstituteLayout.FLOOR + 1, z);
+						if (level(s).getBlockState(at).isAir()) darkest = Math.min(darkest, level(s).getBrightness(net.minecraft.world.level.LightLayer.BLOCK, at));
+					}
+				}
+				System.out.println("institute hall darkest block light: " + darkest);
+				check(darkest >= 8, "the hall is dim at night: " + darkest);
+			});
+
 			// Its people, each at their post.
 			server.waitFor(s -> people(s) >= 5, 400);
 			for (ShopRole role : new ShopRole[] {ShopRole.MASTER, ShopRole.BUYER, ShopRole.SUPPLIER, ShopRole.MEDIC, ShopRole.QUARTERMASTER}) {
