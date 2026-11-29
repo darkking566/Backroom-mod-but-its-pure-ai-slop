@@ -1,5 +1,5 @@
 {
-  "parent": "noclip_backrooms:block/level0p1/relief_hole_low",
+  "parent": "minecraft:block/cube_all",
   "textures": {
     "all": "noclip_backrooms:block/level0p1/damaged_wall_v1"
   }

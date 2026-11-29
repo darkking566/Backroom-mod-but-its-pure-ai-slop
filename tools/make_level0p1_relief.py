@@ -18,31 +18,16 @@ def grid(width, centres):
     return [(a, 0, b, 16) for a, b in lines] + [(0, a, 16, b) for a, b in lines]
 
 
-def hole(u, v, ru, rv):
-    """A stepped round hole centred on (u, v): three levels, 1, 2 and 3 deep, each a plus-shaped pair of rectangles."""
-    snap = lambda x: round(x * 4) / 4
-    return [(snap(u - ru * k * a), snap(v - rv * k * b), snap(u + ru * k * a), snap(v + rv * k * b), depth)
-            for depth, k in ((1, 1), (2, .72), (3, .45)) for a, b in ((1, .6), (.65, 1))]
-
-
 # template: (groove depth, grooves); a rectangle may carry its own depth as a fifth number, the deepest one wins
 TEMPLATES = {
     "relief_panel": (0.5, grid(0.5, [8])),
-    "relief_quarters": (0.5, grid(0.5, [4, 8, 12])),
-    "relief_tile": (0.25, grid(0.5, [2, 4, 6, 8, 10, 12, 14])),
     # hull_seam: the rail (v 7.25..8.875) stays flush, a groove along each side of it, the vertical seam stops at it
-    # damaged_wall and its variants draw their holes in different places (v2 has none: it uses relief_panel)
-    "relief_hole": (0.5, grid(0.5, [8]) + hole(8.75, 8, 3.5, 3)),
-    "relief_hole_low": (0.5, grid(0.5, [8]) + hole(8, 10.5, 2.25, 2)),
-    "relief_hole_high": (0.5, grid(0.5, [8]) + hole(8.5, 5.5, 2, 1.75)),
     "relief_rail": (0.5, [(0, 6.75, 16, 7.25), (0, 8.875, 16, 9.375), (7.75, 0, 8.25, 7.25), (7.75, 8.875, 8.25, 16)]),
 }
+# kitchen, gym, damaged wall and deck floor stay flat cubes: 65 to 289 quads a face cost too many frames
 BLOCKS = {"hull_plate": "relief_panel", "inner_hull_plate": "relief_panel", "wall_panel": "relief_panel",
-          "station_corridor_floor": "relief_panel", "deck_ceiling": "relief_panel", "deck_floor": "relief_quarters",
-          "kitchen_tile": "relief_tile", "hull_seam": "relief_rail", "gym_wall": "relief_quarters",
-          "kitchen_wall": "relief_tile", "damaged_wall": "relief_hole"}
-# variants that differ from their block's template
-MODELS = {"damaged_wall_v1": "relief_hole_low", "damaged_wall_v2": "relief_panel", "damaged_wall_v3": "relief_hole_high"}
+          "station_corridor_floor": "relief_panel", "deck_ceiling": "relief_panel", "hull_seam": "relief_rail"}
+
 
 # face: (axis it looks along, side of the block it is on)
 FACES = {"west": (0, 0), "east": (0, 16), "down": (1, 0), "up": (1, 16), "north": (2, 0), "south": (2, 16)}
@@ -234,7 +219,7 @@ def main():
         for path in [DIR / f"{block}.json", *DIR.glob(f"{block}_v[0-9].json")]:
             model = json.loads(path.read_text(encoding="utf-8"))
             assert set(model["textures"]) == {"all"}, path
-            model["parent"] = f"noclip_backrooms:block/level0p1/{MODELS.get(path.stem, template)}"
+            model["parent"] = f"noclip_backrooms:block/level0p1/{template}"
             path.write_text(json.dumps(model, indent=2) + "\n", encoding="utf-8")
             count += 1
     print(f"{count} models use {len(TEMPLATES)} relief templates")
