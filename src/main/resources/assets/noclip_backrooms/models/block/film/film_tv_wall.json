@@ -1,5 +1,5 @@
 {
   "textures": {
-    "particle": "noclip_backrooms:item/film/film_tv_wall"
+    "particle": "noclip_backrooms:block/prop_particle/film_tv_wall"
   }
 }

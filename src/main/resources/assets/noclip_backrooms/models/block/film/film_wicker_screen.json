@@ -1,5 +1,5 @@
 {
   "textures": {
-    "particle": "noclip_backrooms:item/film/film_wicker_screen"
+    "particle": "noclip_backrooms:block/prop_particle/film_wicker_screen"
   }
 }

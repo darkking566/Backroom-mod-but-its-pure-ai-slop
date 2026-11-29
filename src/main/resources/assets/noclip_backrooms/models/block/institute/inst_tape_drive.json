@@ -1,5 +1,5 @@
 {
   "textures": {
-    "particle": "noclip_backrooms:item/institute/inst_tape_drive"
+    "particle": "noclip_backrooms:block/prop_particle/inst_tape_drive"
   }
 }

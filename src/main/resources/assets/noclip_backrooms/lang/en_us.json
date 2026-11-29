@@ -2634,5 +2634,16 @@
   "block.noclip_backrooms.vehicle_part": "Abandoned Vehicle",
   "atlas.noclip_backrooms.loading": "Loading the level...",
   "atlas.noclip_backrooms.on": "Block textures now load per level (only this level's textures).",
-  "atlas.noclip_backrooms.off": "Block textures for every level loaded again."
+  "atlas.noclip_backrooms.off": "Block textures for every level loaded again.",
+  "briefing.noclip_backrooms.speaker": "Outpost Commander",
+  "briefing.noclip_backrooms.next": "[Space] Continue",
+  "briefing.noclip_backrooms.assigned": "[Assignment] Your first job: back to Level 0, a survey.",
+  "briefing.noclip_backrooms.line.1": "Easy. You're out. This is M.E.G., the Major Explorer Group's outpost institute.",
+  "briefing.noclip_backrooms.line.2": "The cable you followed out was laid by our last survey team. Four of them went in. Only the cable came back.",
+  "briefing.noclip_backrooms.line.3": "Everyone who comes out brings something of that place with them. The world outside won't quite know you now. We'll talk about that later.",
+  "briefing.noclip_backrooms.line.4": "But you lived through Level 0 and walked back on your own. Fewer people manage that than you'd think.",
+  "briefing.noclip_backrooms.line.5": "M.E.G. needs people who have walked the Backrooms and can walk back out. We have to know what is in there.",
+  "briefing.noclip_backrooms.line.6": "Your first job: go back into Level 0 and record the anomalies on the list. Photographs, recovery, survey. We'll issue you a camera.",
+  "briefing.noclip_backrooms.line.7": "Finish it and come back alive; the pay goes straight to your account. The more you do, the more of the institute opens to you.",
+  "briefing.noclip_backrooms.line.8": "And whatever you see in there, you report it to me and no one else. Go on, investigator."
 }

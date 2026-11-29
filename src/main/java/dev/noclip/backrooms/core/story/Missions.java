@@ -389,10 +389,37 @@ public final class Missions {
 		}
 	}
 
+	/** The institute's briefing on the first arrival (frontrooms.Briefing); returns whether it started. */
+	private static java.util.function.Predicate<ServerPlayer> briefing = player -> false;
+
+	public static void setBriefing(java.util.function.Predicate<ServerPlayer> start) {
+		briefing = start;
+	}
+
+	/**
+	 * After the commander's briefing (the user, 2026-11-29): the first assignment is not chosen, it is given. The
+	 * Level 0 survey starts as if accepted from the board, and the board opens on it.
+	 */
+	public static void forceFirstMission(ServerPlayer player) {
+		MissionData d = data(player.level().getServer());
+		if (d.exploration != null) {
+			d.briefed = true;
+			d.changed();
+			openBoard(player, d, false);
+			return;
+		}
+		player.sendSystemMessage(Component.translatable("briefing.noclip_backrooms.assigned").withStyle(ChatFormatting.YELLOW));
+		acceptExploration(player, "0");
+	}
+
 	/** Called when a player returns to the Frontrooms / Institute; guides them without forcing a popup task. */
 	public static void onPlayerHome(ServerPlayer player) {
 		MinecraftServer server = player.level().getServer();
 		MissionData d = data(server);
+		if (!d.briefed && briefing.test(player)) {
+			syncPlayer(player, d);
+			return;
+		}
 		if (!d.briefed) {
 			player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 80, 20));
 			player.connection.send(new ClientboundSetTitleTextPacket(

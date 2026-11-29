@@ -1,5 +1,5 @@
 {
   "textures": {
-    "particle": "noclip_backrooms:item/film/film_five_legged_stool"
+    "particle": "noclip_backrooms:block/prop_particle/film_five_legged_stool"
   }
 }

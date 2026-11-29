@@ -79,7 +79,7 @@ def main():
               {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/film/{pid}"}})
         write(ASSETS / "items" / f"{pid}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/film/{pid}"}})
         # The block itself is invisible (the mesh is drawn by its block entity); the model only gives break particles.
-        write(ASSETS / "models/block/film" / f"{pid}.json", {"textures": {"particle": f"{NS}:item/film/{pid}"}})
+        write(ASSETS / "models/block/film" / f"{pid}.json", {"textures": {"particle": f"{NS}:block/prop_particle/{pid}"}})
         write(ASSETS / "blockstates" / f"{pid}.json", {"variants": {"": {"model": f"{NS}:block/film/{pid}"}}})
         pools = [material_pool(*d) for d in DROPS.get(mat, [])]
         if mat in TAPES:
@@ -114,3 +114,5 @@ def main():
 
 
 main()
+# Break particles come from the block atlas, so each prop gets a small block texture made from its icon.
+__import__("make_prop_particles").run()

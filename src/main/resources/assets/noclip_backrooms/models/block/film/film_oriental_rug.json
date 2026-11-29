@@ -1,5 +1,5 @@
 {
   "textures": {
-    "particle": "noclip_backrooms:item/film/film_oriental_rug"
+    "particle": "noclip_backrooms:block/prop_particle/film_oriental_rug"
   }
 }

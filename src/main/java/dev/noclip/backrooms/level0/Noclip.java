@@ -36,6 +36,8 @@ public final class Noclip {
 	private static final int LANDING_ATTEMPTS = 64;
 	/** Total ticks for the fall-against-wall -> slowly stand up sequence (~4.4 seconds). */
 	public static final int FALL_ANIM_TICKS = 88;
+	/** How long the client may hold the animation back while Level 0 is still loading. */
+	private static final int FALL_LOAD_GRACE_TICKS = 200;
 	/** Sanity deducted upon falling into the Backrooms from outside. */
 	public static final float FALL_SANITY_SHOCK = 5.0F;
 	private static final Direction[] HORIZONTALS = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
@@ -205,7 +207,9 @@ public final class Noclip {
 		player.setXRot(0.0F);
 		player.setDeltaMovement(Vec3.ZERO);
 		int now = level0.getServer().getTickCount();
-		ACTIVE_FALLS.put(player.getUUID(), new ActiveFall(anchor, endYaw, now + FALL_ANIM_TICKS));
+		// The client holds the animation back while the level is still loading (the atlas black screen, chunks), so it
+		// may end a few seconds after this; keep watching that long for a /tp that should cancel it.
+		ACTIVE_FALLS.put(player.getUUID(), new ActiveFall(anchor, endYaw, now + FALL_ANIM_TICKS + FALL_LOAD_GRACE_TICKS));
 		ServerPlayNetworking.send(player, new NoclipFallPayload(FALL_ANIM_TICKS, startYaw, endYaw, rollSign, wallOffsetX, wallOffsetZ));
 	}
 
@@ -225,17 +229,15 @@ public final class Noclip {
 				it.remove();
 				continue;
 			}
-			// If teleported away or rotated externally (e.g. /tp command), cancel the fall animation cleanly.
-			double distSq = player.position().distanceToSqr(fall.anchor());
-			float yawDelta = Math.abs(net.minecraft.util.Mth.wrapDegrees(player.getYRot() - fall.expectedYaw()));
-			if (distSq > 6.25 || yawDelta > 3.0F || Math.abs(player.getXRot()) > 3.0F) {
+			// Teleported away (a /tp command): cancel the animation. Distance across Level 0's torus, since the Stage loop
+			// may move the player by a whole Stage right after landing. The client locks movement and the camera during
+			// the animation; the server no longer pins the player or watches the rotation (the client's first rotation
+			// packets after the dimension change still carry the overworld's look and cancelled every fall).
+			double dx = Level0Space.nearest(player.getX() - fall.anchor().x), dz = Level0Space.nearest(player.getZ() - fall.anchor().z);
+			double dy = player.getY() - fall.anchor().y;
+			if (dx * dx + dy * dy + dz * dz > 6.25) {
 				ServerPlayNetworking.send(player, NoclipFallPayload.cancel());
 				it.remove();
-				continue;
-			}
-			player.setDeltaMovement(Vec3.ZERO);
-			if (distSq > 0.04) {
-				player.connection.teleport(fall.anchor().x, fall.anchor().y, fall.anchor().z, player.getYRot(), player.getXRot());
 			}
 		}
 	}

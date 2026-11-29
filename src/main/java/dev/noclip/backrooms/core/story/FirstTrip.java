@@ -126,6 +126,9 @@ public final class FirstTrip {
 		if (player.isRemoved() || player.hasDisconnected() || !player.isAlive()) return;
 		if (!Home.inBackrooms(player.level().dimension())) return;
 		player.level().playSound(null, player.blockPosition(), SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 0.9F, 0.9F);
-		Home.send(player);
+		// The door's light fills the screen first (frontrooms.Briefing), then M.E.G. takes them in.
+		dev.noclip.backrooms.frontrooms.Briefing.throughDoor(player, () -> {
+			if (Home.inBackrooms(player.level().dimension())) Home.send(player);
+		});
 	}
 }

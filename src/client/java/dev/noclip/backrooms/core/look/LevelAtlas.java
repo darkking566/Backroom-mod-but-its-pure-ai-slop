@@ -40,8 +40,28 @@ public final class LevelAtlas {
 			"level_2", "level2", "level_3", "level3", "level_4", "level4");
 	private static final List<String> LEVEL_FOLDERS = List.copyOf(FOLDERS.values());
 
-	/** What one stitch keeps: the level's own folder (null for none) and the borrowed sprite paths. */
-	private record Plan(String level, @Nullable String folder, Set<String> borrowed) {
+	/**
+	 * What one stitch keeps: the level's own folder (null for none) and the borrowed sprite paths. A borrowed texture
+	 * keeps its numbered variants too (garage_floor borrows garage_floor_1 … _5): blocks pick those at random per
+	 * position, and a list built by sampling the models can miss one, which then shows as a purple-black block.
+	 */
+	private record Plan(String level, @Nullable String folder, Set<String> borrowed, Set<String> stems) {
+		Plan(String level, @Nullable String folder, Set<String> borrowed) {
+			this(level, folder, borrowed, stemsOf(borrowed));
+		}
+	}
+
+	private static Set<String> stemsOf(Set<String> paths) {
+		Set<String> stems = new HashSet<>();
+		for (String path : paths) stems.add(stem(path));
+		return Set.copyOf(stems);
+	}
+
+	/** A sprite path without a trailing variant number: block/level1/garage_floor_5 -> block/level1/garage_floor. */
+	static String stem(String path) {
+		int end = path.length();
+		while (end > 0 && Character.isDigit(path.charAt(end - 1))) end--;
+		return end < path.length() && end > 0 && path.charAt(end - 1) == '_' ? path.substring(0, end - 1) : path;
 	}
 
 	/** null keeps every level's textures (how the game starts). */
@@ -101,7 +121,7 @@ public final class LevelAtlas {
 		}
 		Plan p = plan;
 		String folder = folderOf(path);
-		return p == null || folder == null || folder.equals(p.folder()) || p.borrowed().contains(path);
+		return p == null || folder == null || folder.equals(p.folder()) || p.borrowed().contains(path) || p.stems().contains(stem(path));
 	}
 
 	/**

@@ -1,5 +1,5 @@
 {
   "textures": {
-    "particle": "noclip_backrooms:item/film/film_fax_machine"
+    "particle": "noclip_backrooms:block/prop_particle/film_fax_machine"
   }
 }

@@ -2634,5 +2634,16 @@
   "block.noclip_backrooms.vehicle_part": "廢棄車輛",
   "atlas.noclip_backrooms.loading": "載入樓層中……",
   "atlas.noclip_backrooms.on": "方塊貼圖改成換層時只載入當層。",
-  "atlas.noclip_backrooms.off": "已重新載入所有樓層的方塊貼圖。"
+  "atlas.noclip_backrooms.off": "已重新載入所有樓層的方塊貼圖。",
+  "briefing.noclip_backrooms.speaker": "前哨指揮官",
+  "briefing.noclip_backrooms.next": "［空白鍵］繼續",
+  "briefing.noclip_backrooms.assigned": "［任務指派］你的第一個任務：回到第 0 層勘查。",
+  "briefing.noclip_backrooms.line.1": "別緊張，你已經出來了。這裡是 M.E.G.，後室探索與調查組織的前哨研究所。",
+  "briefing.noclip_backrooms.line.2": "你跟著走出來的那條纜線，是我們上一支調查小隊拉的。四個人進去，回來的只有纜線。",
+  "briefing.noclip_backrooms.line.3": "從後室出來的人，身上都會帶著那裡的東西。外面的世界已經不太認得你了。這件事，我們之後再談。",
+  "briefing.noclip_backrooms.line.4": "不過你在第 0 層活了下來，還自己走回來了。做得到這件事的人，比你想的少。",
+  "briefing.noclip_backrooms.line.5": "M.E.G. 需要走過後室、又能自己走回來的人。我們得知道裡面到底有什麼。",
+  "briefing.noclip_backrooms.line.6": "你的第一個任務：回到第 0 層，照清單把異常記錄下來。拍照、回收、勘查，相機我們會發給你。",
+  "briefing.noclip_backrooms.line.7": "做完就活著回來，報酬會直接匯進你的帳戶。你們做得越多，研究所開放給你們的設施就越多。",
+  "briefing.noclip_backrooms.line.8": "還有，在裡面看到什麼，回來只跟我報告。去吧，調查員。"
 }

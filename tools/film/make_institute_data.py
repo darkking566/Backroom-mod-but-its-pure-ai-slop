@@ -72,7 +72,7 @@ def main():
               {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{SET}/{pid}"}})
         write(ASSETS / "items" / f"{pid}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/{SET}/{pid}"}})
         # The block itself is invisible (the mesh is drawn by its block entity); the model only gives break particles.
-        write(ASSETS / f"models/block/{SET}" / f"{pid}.json", {"textures": {"particle": f"{NS}:item/{SET}/{pid}"}})
+        write(ASSETS / f"models/block/{SET}" / f"{pid}.json", {"textures": {"particle": f"{NS}:block/prop_particle/{pid}"}})
         write(ASSETS / "blockstates" / f"{pid}.json", {"variants": {"": {"model": f"{NS}:block/{SET}/{pid}"}}})
         write(DATA / "loot_table/blocks" / f"{pid}.json", {"type": "minecraft:block", "pools": [pool(*d) for d in DROPS.get(mat, [])]})
         en[f"block.{NS}.{pid}"] = en_name
@@ -87,3 +87,5 @@ def main():
 
 
 main()
+# Break particles come from the block atlas, so each prop gets a small block texture made from its icon.
+__import__("make_prop_particles").run()

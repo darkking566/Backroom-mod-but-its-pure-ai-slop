@@ -231,7 +231,8 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 		BlockStateModel model = client.getModelManager().getBlockStateModelSet().get(state);
 		out.add(model.particleMaterial().sprite().contents().name());
 		List<BlockStateModelPart> parts = new ArrayList<>();
-		for (long seed = 0; seed < 8; seed++) {
+		// Blocks pick among weighted variants at random; 8 samples missed rare ones (garage_floor_2, _5 on Level 0).
+		for (long seed = 0; seed < 256; seed++) {
 			parts.clear();
 			model.collectParts(RandomSource.create(seed), parts);
 			for (BlockStateModelPart part : parts) {

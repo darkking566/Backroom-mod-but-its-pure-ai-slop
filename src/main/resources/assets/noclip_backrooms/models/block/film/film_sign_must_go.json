@@ -1,5 +1,5 @@
 {
   "textures": {
-    "particle": "noclip_backrooms:item/film/film_sign_must_go"
+    "particle": "noclip_backrooms:block/prop_particle/film_sign_must_go"
   }
 }

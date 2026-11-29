@@ -92,6 +92,7 @@ public final class BackroomsClient implements ClientModInitializer {
 		dev.noclip.backrooms.core.field.PhotoClient.register();
 		dev.noclip.backrooms.core.trip.AnomalyClient.register();
 		dev.noclip.backrooms.frontrooms.Night398Client.register();
+		dev.noclip.backrooms.frontrooms.BriefingClient.register();
 		dev.noclip.backrooms.core.locker.ResearchClient.register();
 		dev.noclip.backrooms.core.story.MissionClient.register();
 		for (StationType station : StationType.values()) {

@@ -118,15 +118,111 @@ def door() -> None:
         flat_maps(name, 128, height[top:bottom] * 2, 0.55, glow[top:bottom])
 
 
+# The cable as a real cable (2026-11-29, the user: thicker, and rising and falling): a rubber cable 3 px wide and 2.5 px
+# thick, built of 1 px slices, that bends sideways and rises over unseen bumps in the carpet. Every piece starts and
+# ends at the middle of a block edge, on the floor, so any piece joins any other; each block picks one of a few shapes.
+CABLE_W, CABLE_H = 3.0, 2.5
+# Straight pieces (north to south): (sideways bend in px, height of the rise in px, how many humps).
+STRAIGHTS = [(1.6, 1.2, 1), (-2.0, 0.4, 1), (0.8, 1.0, 2), (0.0, 1.6, 1)]
+# Corner pieces (north round to east): (how far the arc bulges in, in px; height of the rise in px).
+CORNERS = [(0.0, 0.8), (1.2, 0.3)]
+
+
+def cable_skin() -> None:
+    """16 px: black rubber (left half) and its yellow tape band (right half); top faces use the upper rows."""
+    rng = np.random.default_rng(7)
+    img = np.zeros((16, 16, 3))
+    img[:8, :8] = (46, 45, 44)
+    img[8:, :8] = (26, 25, 25)
+    img[:8, 8:] = (204, 168, 44)
+    img[8:, 8:] = (150, 120, 32)
+    img *= (1 + rng.normal(0, 0.06, (16, 16, 1)))
+    # Wear: dust on the rubber's top, grime on the tape.
+    img[:8, :8] += rng.random((8, 8, 1)) * 10
+    img[:8, 8:] *= (1 - rng.random((8, 8, 1)) * 0.18)
+    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB").save(TEX / "guide_cable_skin.png")
+    flat_maps("guide_cable_skin", 16, np.zeros((16, 16)), 0.25)
+
+
+def slice_box(x: float, y: float, z0: float, z1: float, band: bool, end_n: bool, end_s: bool) -> dict:
+    """One slice of cable lying north-south, centred on x, its underside at y, from z0 to z1."""
+    u0 = 8 if band else 0
+    top, side = [u0 + 1, 1, u0 + 7, 7], [u0 + 1, 9, u0 + 7, 15]
+    faces = {"up": {"uv": top, "texture": "#skin"}, "east": {"uv": side, "texture": "#skin"},
+             "west": {"uv": side, "texture": "#skin"}, "down": {"uv": side, "texture": "#skin"}}
+    if end_n:
+        faces["north"] = {"uv": side, "texture": "#skin"}
+    if end_s:
+        faces["south"] = {"uv": side, "texture": "#skin"}
+    return {"from": [round(x - CABLE_W / 2, 3), round(y, 3), round(z0, 3)],
+            "to": [round(x + CABLE_W / 2, 3), round(y + CABLE_H, 3), round(z1, 3)], "faces": faces}
+
+
+def cable_models() -> list:
+    block = ASSETS / "models/block/story"
+    textures = {"skin": "noclip_backrooms:block/story/guide_cable_skin",
+                "particle": "noclip_backrooms:block/story/guide_cable_skin"}
+    names = []
+    for i, (bend, rise, humps) in enumerate(STRAIGHTS):
+        elements = []
+        for z in range(16):
+            t = (z + 0.5) / 16
+            x = 8 + bend * math.sin(math.pi * t)
+            y = rise * math.sin(math.pi * t * humps) ** 2
+            elements.append(slice_box(x, y, z, z + 1, 6 <= z <= 8, z == 0, z == 15))
+        name = f"guide_cable_straight_{i}"
+        write_json(block / f"{name}.json", {"ambientocclusion": False, "textures": textures, "elements": elements})
+        names.append(name)
+    for i, (bulge, rise) in enumerate(CORNERS):
+        # An arc from the middle of the north edge (8, 0) round to the middle of the east edge (16, 8), as short
+        # overlapping slices; the overlap hides the steps.
+        elements = []
+        steps = 12
+        for k in range(steps):
+            a = (k + 0.5) / steps * math.pi / 2
+            r = 8 - bulge * math.sin(2 * a)
+            x, z = 16 - r * math.cos(a), r * math.sin(a)
+            y = rise * math.sin(2 * a) ** 2
+            box = slice_box(x, y, z - CABLE_W / 2, z + CABLE_W / 2, k in (5, 6), False, False)
+            box["faces"]["north"] = box["faces"]["east"]
+            box["faces"]["south"] = box["faces"]["east"]
+            elements.append(box)
+        # Square the two ends onto the block edges so they meet the next piece.
+        elements.append(slice_box(8, 0, 0, 1.5, False, True, False))
+        end = slice_box(8, 0, 0, 1.5, False, False, False)
+        end["from"], end["to"] = [14.5, 0, 8 - CABLE_W / 2], [16, CABLE_H, 8 + CABLE_W / 2]
+        end["faces"]["north"] = end["faces"]["south"] = end["faces"]["east"]
+        elements.append(end)
+        name = f"guide_cable_corner_{i}"
+        write_json(block / f"{name}.json", {"ambientocclusion": False, "textures": textures, "elements": elements})
+        names.append(name)
+    for old in ("guide_cable_straight", "guide_cable_corner"):
+        for f in [block / f"{old}.json", TEX / f"{old}.png", TEX / f"{old}_n.png", TEX / f"{old}_s.png"]:
+            if f.exists():
+                f.unlink()
+    runs = {"north_south": ("straight", 0), "east_west": ("straight", 90), "north_east": ("corner", 0),
+            "east_south": ("corner", 90), "south_west": ("corner", 180), "west_north": ("corner", 270)}
+    variants = {}
+    for run, (shape, y) in runs.items():
+        pieces = [n for n in names if n.startswith(f"guide_cable_{shape}_")]
+        # Straight pieces also lie the other way round (y + 180), so the bends go to both sides.
+        turns = (y, (y + 180) % 360) if shape == "straight" else (y,)
+        variants[f"run={run}"] = [{"model": f"noclip_backrooms:block/story/{n}", **({"y": t} if t else {})}
+                                  for n in pieces for t in turns]
+    write_json(ASSETS / "blockstates/guide_cable.json", {"variants": variants})
+    write_json(ASSETS / "items/guide_cable.json",
+               {"model": {"type": "minecraft:model", "model": "noclip_backrooms:block/story/guide_cable_straight_0"}})
+    return names
+
+
+def cable3d() -> None:
+    TEX.mkdir(parents=True, exist_ok=True)
+    cable_skin()
+    cable_models()
+
+
 def models() -> None:
     block = ASSETS / "models/block/story"
-    for name in ("guide_cable_straight", "guide_cable_corner"):
-        write_json(block / f"{name}.json", {
-            "ambientocclusion": False,
-            "textures": {"cable": f"noclip_backrooms:block/story/{name}", "particle": f"noclip_backrooms:block/story/{name}"},
-            "elements": [{"from": [0, 0, 0], "to": [16, 0.75, 16], "faces": {
-                "up": {"uv": [0, 0, 16, 16], "texture": "#cable"},
-                "down": {"uv": [0, 0, 16, 16], "texture": "#cable", "cullface": "down"}}}]})
     for half in ("lower", "upper"):
         tex = f"noclip_backrooms:block/story/guide_door_{half}"
         write_json(block / f"guide_door_{half}.json", {
@@ -138,16 +234,10 @@ def models() -> None:
                 "west": {"uv": [13, 0, 16, 16], "texture": "#door"},
                 "up": {"uv": [0, 0, 16, 3], "texture": "#door"},
                 "down": {"uv": [0, 13, 16, 16], "texture": "#door"}}}]})
-    runs = {"north_south": ("straight", 0), "east_west": ("straight", 90), "north_east": ("corner", 0),
-            "east_south": ("corner", 90), "south_west": ("corner", 180), "west_north": ("corner", 270)}
-    write_json(ASSETS / "blockstates/guide_cable.json", {"variants": {
-        f"run={run}": {"model": f"noclip_backrooms:block/story/guide_cable_{shape}", **({"y": y} if y else {})}
-        for run, (shape, y) in runs.items()}})
     facing = {"north": 0, "east": 90, "south": 180, "west": 270}
     write_json(ASSETS / "blockstates/guide_door.json", {"variants": {
         f"facing={f},half={half}": {"model": f"noclip_backrooms:block/story/guide_door_{half}", **({"y": y} if y else {})}
         for f, y in facing.items() for half in ("lower", "upper")}})
-    write_json(ASSETS / "items/guide_cable.json", {"model": {"type": "minecraft:model", "model": "noclip_backrooms:block/story/guide_cable_straight"}})
     write_json(ASSETS / "items/guide_door.json", {"model": {"type": "minecraft:model", "model": "noclip_backrooms:block/story/guide_door_lower"}})
 
 
@@ -309,8 +399,7 @@ def add_lang(lines: dict[str, tuple[str, str]]) -> None:
 
 def main() -> None:
     TEX.mkdir(parents=True, exist_ok=True)
-    cable(False)
-    cable(True)
+    cable3d()
     door()
     models()
     add_lang({**graffiti(), **LINES, **quest_lines(), **MESSAGES})
