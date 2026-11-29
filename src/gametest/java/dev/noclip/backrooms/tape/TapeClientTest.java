@@ -27,6 +27,18 @@ public final class TapeClientTest implements FabricClientGameTest {
 			server.runCommand("kill @e[type=!player]");
 			server.runCommand("clear @a");
 			server.runOnServer(s -> player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(FieldKit.CAMCORDER)));
+			server.runOnServer(s -> player(s).setItemInHand(InteractionHand.OFF_HAND, new ItemStack(FieldKit.CAMERA)));
+			// The two cameras' models: in the hands and slots, and held, seen from in front.
+			// A light overhead, so they can be made out wherever the room is dark.
+			server.runCommand("execute as @a at @s run fill ~-2 ~2 ~-2 ~2 ~2 ~2 minecraft:light replace air");
+			context.waitTicks(100);
+			context.takeScreenshot("cameras_in_hand");
+			context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+			context.waitTicks(20);
+			context.takeScreenshot("cameras_third_person");
+			context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+			server.runOnServer(s -> player(s).setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY));
+			server.runCommand("execute as @a at @s run fill ~-2 ~2 ~-2 ~2 ~2 ~2 air replace minecraft:light");
 			context.waitTicks(10);
 
 			// Use raises it without recording; attack records.

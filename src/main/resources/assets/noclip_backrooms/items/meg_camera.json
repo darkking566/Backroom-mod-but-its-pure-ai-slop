@@ -1,6 +1,11 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "noclip_backrooms:item/field/meg_camera"
+    "type": "minecraft:special",
+    "base": "noclip_backrooms:item/mesh/meg_camera",
+    "model": {
+      "type": "noclip_backrooms:mesh",
+      "mesh": "noclip_backrooms:models/item_mesh/meg_camera.obj",
+      "texture": "noclip_backrooms:textures/item_mesh/meg_camera.png"
+    }
   }
 }
