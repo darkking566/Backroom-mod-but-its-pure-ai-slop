@@ -609,16 +609,16 @@ SALVAGE = {
 
 
 MESSAGES_EN = [
-    "[Notes] Einstein-Rosen bridge, run 41: the field holds. Countdown set. If this works, nobody will ever be far from anywhere again.",
-    "[Notes] The countdown screens all read zero. They have read zero for a very long time. I do not remember turning them off.",
-    "[Notes] The bridge did not open where we aimed it. It opened under us. I could see the station from outside, and then I could not.",
-    "[Notes] Nobody answers. The corridors are yellow now, and I keep walking them. I am only going to sit down for a moment.",
+    "[Notes 1/4] Einstein-Rosen bridge, run 41: the field holds. Countdown set. If this works, nobody will ever be far from anywhere again. — Dr. Valpri",
+    "[Notes 2/4] The countdown screens all read zero. They have read zero for a very long time. I do not remember turning them off. — Dr. Valpri",
+    "[Notes 3/4] The bridge did not open where we aimed it. It opened under us. I could see the station from outside, and then I could not. — Dr. Valpri",
+    "[Notes 4/4] Nobody answers. The corridors are yellow now, and I keep walking them. I am only going to sit down for a moment. — Dr. Valpri",
 ]
 MESSAGES_ZH = [
-    "【筆記】愛因斯坦－羅森橋，第 41 次運轉：場穩住了。倒數已設定。成功的話，往後沒有人會離任何地方太遠。",
-    "【筆記】倒數螢幕全都停在零。已經停很久了。我不記得自己關過它們。",
-    "【筆記】橋沒有開在我們瞄準的地方，它開在我們腳下。我看見了站的外面，然後就看不見了。",
-    "【筆記】沒有人回應。走廊現在是黃色的，我一直在走。我只是想坐下來一下。",
+    "【筆記 1／4】愛因斯坦－羅森橋，第 41 次運轉：場穩住了。倒數已設定。成功的話，往後沒有人會離任何地方太遠。——瓦爾普里博士",
+    "【筆記 2／4】倒數螢幕全都停在零。已經停很久了。我不記得自己關過它們。——瓦爾普里博士",
+    "【筆記 3／4】橋沒有開在我們瞄準的地方，它開在我們腳下。我看見了站的外面，然後就看不見了。——瓦爾普里博士",
+    "【筆記 4／4】沒有人回應。走廊現在是黃色的，我一直在走。我只是想坐下來一下。——瓦爾普里博士",
 ]
 
 
