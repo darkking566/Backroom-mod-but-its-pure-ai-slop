@@ -13,6 +13,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.packs.resources.ReloadInstance;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleReloadInstance;
@@ -120,10 +121,17 @@ public final class LevelAtlas {
 	private static CompletableFuture<Long> run(Minecraft client, @Nullable Plan next) {
 		plan = next;
 		long start = System.nanoTime();
-		return SimpleReloadInstance.create(client.getResourceManager(),
-						List.of(client.getAtlasManager(), client.getModelManager(), client.getEntityRenderDispatcher(), client.getBlockEntityRenderDispatcher()),
-						Util.backgroundExecutor().forName("levelAtlas"), client, CompletableFuture.completedFuture(Unit.INSTANCE), false)
-				.done()
+		ReloadInstance reload;
+		try {
+			reload = SimpleReloadInstance.create(client.getResourceManager(),
+					List.of(client.getAtlasManager(), client.getModelManager(), client.getEntityRenderDispatcher(), client.getBlockEntityRenderDispatcher()),
+					Util.backgroundExecutor().forName("levelAtlas"), client, CompletableFuture.completedFuture(Unit.INSTANCE), false);
+		} catch (RuntimeException e) {
+			// Mods that hook atlas reloads (Continuity) expect their own reload listeners to be in this list.
+			plan = null;
+			return CompletableFuture.failedFuture(e);
+		}
+		return reload.done()
 				.thenApplyAsync(done -> {
 					client.levelExtractor.allChanged();
 					return (System.nanoTime() - start) / 1_000_000L;

@@ -39,6 +39,7 @@
 
 - **兩邊同時跑 Gradle 會弄壞 `build/`**（EOFException、`build/run` 被清掉、編譯讀到寫一半的類別）：一次只一邊跑；要截圖先複製出來
 - **實體要先放進世界、再加標籤**：否則會被「讀檔時清掉舊實體」的事件當場刪掉（巡邏隊、微笑者、手臂、黑影都犯過）
+- `run/mods` 的 Continuity 跟「分層重拼方塊貼圖」不相容：重拼失敗時這次遊戲自動停用分層（日誌有 `Re-stitching ... failed`）
 - **方塊 ID 全站共用**：新方塊先查有沒有撞名（`corridor_floor`、`supply_crate`、`emergency_light`、`abandoned_car` 都撞過）
 - 產生工具不要整支重跑：`make_level1.py` 已跟手放的素材脫節、`make_level0p1.py` 會重畫全部貼圖、`make_manila.py` 有路徑問題、`make_level0_realistic.py` 會覆寫 `pack.mcmeta`；只跑新函式或專用的小工具（如 `make_level1_texture_fixes.py`）
 - 寫實貼圖規格：整格的面 128、道具 64（含 `_n`／`_s`）；朋友新加的 512 要用 `tools/resize_realistic.py` 縮
