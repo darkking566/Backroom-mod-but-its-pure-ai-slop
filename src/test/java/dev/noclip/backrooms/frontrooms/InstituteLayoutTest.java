@@ -72,7 +72,7 @@ final class InstituteLayoutTest {
 		assertFalse(InstituteLayout.lobbyPads().isEmpty(), "no 1F lobby return pad to Level 0");
 		for (InstituteLayout.Spot lp : InstituteLayout.lobbyPads()) {
 			assertTrue(zero.contains(key(lp.x(), lp.z())), "1F lobby pad is not reachable before any quota");
-			assertEquals(Kind.PAD, InstituteLayout.cell(lp.x(), InstituteLayout.FLOOR, lp.z()).kind(), "1F lobby pad missing PAD cell");
+			assertEquals(Kind.PAD, InstituteLayout.cell(lp.x(), InstituteLayout.FLOOR + 1, lp.z()).kind(), "1F lobby pad missing PAD cell");
 		}
 		InstituteLayout.Spot medic = InstituteLayout.spot('n'), quartermaster = InstituteLayout.spot('q');
 		assertFalse(near(zero, medic.x(), medic.z()), "the medic is reachable before any quota");
@@ -213,11 +213,23 @@ final class InstituteLayoutTest {
 	}
 
 	@Test
+	void theWorkersStandOnFreeFloor() {
+		for (InstituteLayout.Worker w : InstituteLayout.WORKERS) {
+			assertTrue(InstituteLayout.open(InstituteLayout.plan(w.floor(), w.x(), w.z())), "a worker stands in a wall: " + w);
+			int y = InstituteLayout.floorY(w.floor()) + 1;
+			for (int dy = 0; dy < 2; dy++) assertEquals(Kind.AIR, InstituteLayout.cell(w.x(), y + dy, w.z()).kind(), "a worker stands in something: " + w);
+		}
+	}
+
+	@Test
 	void wallFittingsHangOnWalls() {
 		for (InstituteLayout.Plate p : InstituteLayout.plates()) {
 			int[][] behind = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
-			char wall = InstituteLayout.plan(p.floor(), p.x() + behind[p.facing()][0], p.z() + behind[p.facing()][1]);
-			assertTrue(wall == '#' || wall == 'E', "a wall fitting hangs on '" + wall + "' at " + p);
+			int bx = p.x() + behind[p.facing()][0], bz = p.z() + behind[p.facing()][1];
+			char wall = InstituteLayout.plan(p.floor(), bx, bz);
+			// (Or the white lining the halls put over the front wall.)
+			assertTrue(wall == '#' || wall == 'E' || InstituteLayout.cell(bx, InstituteLayout.floorY(p.floor()) + p.h(), bz).kind() == Kind.WALL,
+					"a wall fitting hangs on '" + wall + "' at " + p);
 			assertEquals(Kind.PLATE, InstituteLayout.cell(p.x(), InstituteLayout.floorY(p.floor()) + p.h(), p.z()).kind(), "not in the building: " + p);
 		}
 	}

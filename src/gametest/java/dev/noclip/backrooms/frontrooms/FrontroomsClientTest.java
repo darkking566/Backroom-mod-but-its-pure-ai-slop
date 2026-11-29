@@ -129,7 +129,7 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 
 			// 1F lobby Level 0 return pad works even at 0 quotas: right-clicking twice sends the player straight back to Level 0.
 			InstituteLayout.Spot lobbyPad = InstituteLayout.lobbyPads().getFirst();
-			BlockPos lobbyPadPos = new BlockPos(lobbyPad.x(), InstituteLayout.FLOOR, lobbyPad.z());
+			BlockPos lobbyPadPos = new BlockPos(lobbyPad.x(), InstituteLayout.FLOOR + 1, lobbyPad.z());
 			check(server.computeOnServer(s -> level(s).getBlockState(lobbyPadPos).is(FrontroomsBlocks.TRANSPORT_PAD)), "no 1F lobby return pad block");
 			stand(server, lobbyPad.x(), lobbyPad.z() + 2);
 			server.runOnServer(s -> {
@@ -270,6 +270,37 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 			game.getConnection().waitForChunksRender();
 			context.waitTicks(20);
 			context.takeScreenshot("frontrooms_b1");
+
+			// The deep area is dim but nowhere pitch dark, and the wings' staff is at work.
+			server.runOnServer(s -> {
+				int darkest = 15, brightest = 0;
+				for (int x = InstituteLayout.MIN_X; x <= InstituteLayout.MAX_X; x++) {
+					for (int z = InstituteLayout.MIN_Z; z <= InstituteLayout.MAX_Z; z++) {
+						char ch = InstituteLayout.plan(1, x, z);
+						BlockPos at = new BlockPos(x, InstituteLayout.B1_FLOOR + 1, z);
+						if (ch == ';' || !InstituteLayout.open(ch) || !level(s).isLoaded(at) || !level(s).getBlockState(at).isAir()) continue;
+						int light = level(s).getBrightness(net.minecraft.world.level.LightLayer.BLOCK, at);
+						darkest = Math.min(darkest, light);
+						brightest = Math.max(brightest, light);
+					}
+				}
+				System.out.println("institute B1 block light: " + darkest + ".." + brightest);
+				check(darkest >= 1, "B1 has pitch dark corners: " + darkest);
+			});
+			server.runCommand("effect clear @a night_vision");
+			shoot(context, server, game, "frontrooms_deep_dark", 1.5, InstituteLayout.B1_FLOOR + 2, -8.5, 180, 0);
+			server.runCommand("effect give @a night_vision infinite 0 true");
+			shoot(context, server, game, "frontrooms_workers", -12.5, InstituteLayout.FLOOR + 2, -26.5, 130, 18);
+			shoot(context, server, game, "frontrooms_pad", -5.5, InstituteLayout.FLOOR + 3, 16.5, 40, 35);
+			check(server.computeOnServer(s -> level(s).getEntitiesOfClass(Person.class,
+					new net.minecraft.world.phys.AABB(-48, 54, -36, 48, 76, 36), p -> p.entityTags().stream().anyMatch(t -> t.startsWith(Institute.TAG + "_worker_")))
+					.size()) >= 5, "the wings' staff is not at work");
+			context.waitTicks(100);
+			for (int i = 0; i < InstituteLayout.WORKERS.size(); i++) {
+				String tag = Institute.TAG + "_worker_" + i;
+				check(server.computeOnServer(s -> level(s).getEntitiesOfClass(Person.class,
+						new net.minecraft.world.phys.AABB(-48, 54, -36, 48, 76, 36), p -> p.entityTags().contains(tag)).size()) <= 1, "a worker came twice: " + tag);
+			}
 
 			// B2: only a high-grade keypad hacker opens it.
 			InstituteLayout.Spot hatch = InstituteLayout.hatch();

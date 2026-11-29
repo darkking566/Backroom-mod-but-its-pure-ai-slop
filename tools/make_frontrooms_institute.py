@@ -382,6 +382,23 @@ def plate_art(kind):
     return art.resize((128, 128), Image.LANCZOS)
 
 
+def emblem_art(wall):
+    """The M.E.G. mark on the wall inside the gate, four blocks square: drawn over the white wall's own texture."""
+    art = Image.new("RGB", (512, 512))
+    for x in range(4):
+        for y in range(4):
+            art.paste(wall, (x * 128, y * 128))
+    draw = ImageDraw.Draw(art)
+    blue, white, mustard = (30, 46, 96), (234, 232, 224), (206, 150, 26)
+    for radius, color in ((250, (46, 48, 52)), (238, blue), (196, white), (186, blue)):
+        draw.ellipse((256 - radius, 256 - radius, 256 + radius, 256 + radius), fill=color)
+    draw.rectangle((100, 296, 411, 308), fill=mustard)
+    draw.text((256, 236), "M.E.G.", fill=white, font=ImageFont.load_default(size=112), anchor="mm")
+    draw.text((256, 346), "MAJOR EXPLORER", fill=white, font=ImageFont.load_default(size=34), anchor="mm")
+    draw.text((256, 386), "GROUP", fill=white, font=ImageFont.load_default(size=34), anchor="mm")
+    return art
+
+
 def wing_models():
     """Each wing's floor and wainscot, the corridor pipes, and the wall fittings."""
     def item(name, model):
@@ -417,6 +434,20 @@ def wing_models():
         model["faces"]["north"] = {"texture": "#f", "uv": [0, 0, 16, 16]}
         write_json(MODELS / f"{name}.json", {"parent": "minecraft:block/block",
                    "textures": {"particle": NS + "steel_frame", "e": NS + "steel_frame", "f": NS + name}, "elements": [model]})
+        for facing, turn in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+            states[f"facing={facing},kind={kind}"] = variant(name, y=turn)
+    # Kinds 8..23: the emblem's sixteen blocks, left to right and top to bottom as seen.
+    art = emblem_art(Image.open(TEXTURES / "institute_wall.png").convert("RGB"))
+    for tile in range(16):
+        kind, name = 8 + tile, f"inst_wall_plate_{8 + tile}"
+        left, top = tile % 4 * 128, tile // 4 * 128
+        m = flat((0, 0, 0), 0.35, 10)
+        m.color = np.asarray(art.crop((left, top, left + 128, top + 128)), dtype=float)
+        mt.save(name, m)
+        model = element([0, 0, 15], [16, 16, 16], "#e")
+        model["faces"] = {"north": {"texture": "#f", "uv": [0, 0, 16, 16]}}
+        write_json(MODELS / f"{name}.json", {"parent": "minecraft:block/block",
+                   "textures": {"particle": NS + "institute_wall", "f": NS + name}, "elements": [model]})
         for facing, turn in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
             states[f"facing={facing},kind={kind}"] = variant(name, y=turn)
     write_json(ASSETS / "blockstates/inst_wall_plate.json", {"variants": states})

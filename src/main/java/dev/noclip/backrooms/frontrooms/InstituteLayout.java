@@ -86,12 +86,19 @@ public final class InstituteLayout {
 	public record Plate(int floor, int x, int h, int z, int facing, int kind) {
 	}
 
-	private static final List<Plate> PLATES = List.of(
+	private static final List<Plate> PLATES = withEmblem(
 			new Plate(2, -24, 3, -4, 3, 0), new Plate(2, 23, 3, 3, 1, 1), new Plate(2, 23, 3, -4, 1, 2),
 			new Plate(2, -24, 3, -21, 3, 3), new Plate(2, 4, 3, -24, 0, 4),
 			new Plate(3, -24, 3, 3, 3, 5), new Plate(3, 23, 3, 3, 1, 5),
 			new Plate(2, -44, 2, 1, 2, 6), new Plate(2, -30, 2, 1, 2, 7), new Plate(2, 29, 2, -2, 0, 7),
 			new Plate(2, 41, 2, -2, 0, 6), new Plate(2, 29, 2, 1, 2, 6), new Plate(2, 42, 2, 1, 2, 7));
+
+	private static List<Plate> withEmblem(Plate... fittings) {
+		List<Plate> all = new ArrayList<>(List.of(fittings));
+		// Seen from the north, left is the larger x.
+		for (int row = 0; row < 4; row++) for (int col = 0; col < 4; col++) all.add(new Plate(2, 1 - col, 9 - row, MAX_Z - 2, 2, 8 + row * 4 + col));
+		return List.copyOf(all);
+	}
 
 	public static List<Plate> plates() {
 		return PLATES;
@@ -123,6 +130,11 @@ public final class InstituteLayout {
 			case 'l' -> Kind.LAB_WAINSCOT;
 			default -> Kind.WAINSCOT;
 		};
+	}
+
+	/** The deep area, kept dim: all of B1, and the operations room along the ground floor's north side. */
+	public static boolean deep(int floor, int x, int z) {
+		return floor == 1 || floor == 2 && z <= -25 && x >= -23 && x <= 22;
 	}
 
 	/** Whether pipes run under the ceiling here: along the wings' corridors and the north rooms. */
@@ -297,6 +309,17 @@ public final class InstituteLayout {
 		return CEILINGS[floor];
 	}
 
+	/** Someone of the staff busy in a wing: floor, where, which way they look, their clothes, what they do. */
+	public record Worker(int floor, int x, int z, float yaw, String look, String activity) {
+	}
+
+	public static final List<Worker> WORKERS = List.of(
+			new Worker(2, -19, -34, 180, "meg_patrol", "TYPE"), new Worker(2, 11, -34, 180, "colonist", "TYPE"),
+			new Worker(2, -17, -27, 0, "aiko", "READ"), new Worker(2, 27, 21, -90, "medic", "READ"),
+			new Worker(2, 26, -5, 0, "meg_patrol", "COUNT"), new Worker(2, -45, 22, -90, "colonist", "READ"),
+			new Worker(2, 21, 26, 180, "colonist", "NONE"), new Worker(3, -44, -29, 180, "medic", "READ"),
+			new Worker(1, 5, 6, 0, "meg_patrol", "TYPE"));
+
 	/** Whether someone can stand in a plan cell. */
 	public static boolean open(char ch) {
 		return OPEN.indexOf(ch) >= 0;
@@ -379,7 +402,6 @@ public final class InstituteLayout {
 				case '#', 'P' -> Cell.SOLID;
 				case ',' -> Cell.of(Kind.WORK_FLOOR);
 				case 'h' -> Cell.of(Kind.HATCH);
-				case 'D', 'd' -> Cell.of(Kind.PAD);
 				default -> Cell.of(wingFloor(floor, ch, x, z));
 			};
 		}
@@ -390,11 +412,18 @@ public final class InstituteLayout {
 				// Dark rooms: no light but, in the archive, a red emergency lamp here and there.
 				return floor == 0 && Math.floorMod(x, 6) == 0 && Math.floorMod(z, 6) == 0 ? Cell.of(Kind.EMERGENCY_LIGHT) : Cell.of(Kind.CEILING);
 			}
+			if (open(ch) && deep(floor, x, z)) {
+				// Troffers staggered, every other one of the usual, and a red lamp in each gap of the main rows.
+				if (Math.floorMod(z, 4) == 0 && Math.floorMod(x + (Math.floorMod(z, 8) == 0 ? 0 : 4), 8) <= 1) return Cell.of(Kind.LIGHT);
+				return Cell.of(Math.floorMod(z, 8) == 0 && Math.floorMod(x, 8) == 4 ? Kind.EMERGENCY_LIGHT : Kind.CEILING);
+			}
 			// Troffers two blocks long, in rows.
 			if (open(ch) && Math.floorMod(x, 4) <= 1 && Math.floorMod(z, 4) == 0) return Cell.of(Kind.LIGHT);
 			return Cell.of(Kind.CEILING);
 		}
 		int h = y - base, top = ceiling - base - 1;
+		// A pad is a thin plate lying on the floor (put in the floor itself it looked like a hole).
+		if ((ch == 'D' || ch == 'd') && h == 1) return Cell.of(Kind.PAD);
 		if (y == ceiling - 1 && open(ch) && piped(floor, x, z)) return Cell.of(Kind.PIPES);
 		Kind wall = mint ? Kind.MINT_WALL : Kind.WALL, wainscot = mint ? Kind.MINT_WAINSCOT : wingWainscot(floor, x, z);
 		return switch (ch) {

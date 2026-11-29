@@ -54,7 +54,7 @@ All files in `src/main/resources/assets/noclip_backrooms/sounds/sanity/` are der
 
 The photo-based textures in `src/main/resources/resourcepacks/realistic/` are made by `tools/make_level0_realistic.py` from these ambientCG materials, all licensed **CC0 1.0 Universal (Public Domain)** (https://ambientcg.com): Carpet016 and Fabric028 (carpet), Wallpaper001A (paper grain), Wallpaper002A, Wallpaper002B and Wallpaper002C (water stains and mould). The wallpaper print, ceiling tiles, light panels, baseboard and painted metal are drawn by that tool. The camcorder filter (`shaders/post/camcorder.fsh`) is original.
 
-The institute's wing signs are lettered with Aileron Regular (by Sora Sagano, **CC0 1.0**), the font bundled with Pillow.
+The institute's wing signs and the M.E.G. emblem inside its gate (an original mark) are lettered with Aileron Regular (by Sora Sagano, **CC0 1.0**), the font bundled with Pillow.
 
 ## Film furniture store props (Level 0)
 

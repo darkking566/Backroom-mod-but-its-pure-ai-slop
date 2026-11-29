@@ -63,7 +63,7 @@ final class InstituteBlocks {
 	/** A sign, notice board or extinguisher flat on the wall behind it (InstituteLayout.Plate). */
 	static final class WallPlate extends Facing {
 		static final net.minecraft.world.level.block.state.properties.IntegerProperty KIND =
-				net.minecraft.world.level.block.state.properties.IntegerProperty.create("kind", 0, 7);
+				net.minecraft.world.level.block.state.properties.IntegerProperty.create("kind", 0, 23);
 
 		WallPlate(Properties properties) {
 			super(properties);
