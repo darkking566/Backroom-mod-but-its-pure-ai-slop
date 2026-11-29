@@ -47,6 +47,7 @@ public final class TapeClientTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			check(!context.computeOnClient(client -> Tape.recording()), "raising the camcorder started a recording");
 			context.takeScreenshot("tape_standby");
+			check(!context.computeOnClient(client -> TapeViewfinder.depthOfField()), "depth of field was on before being asked for");
 			context.getInput().pressMouse(0);
 			context.waitFor(client -> Tape.recording(), 40);
 			// Something to be seen, held still in front.
@@ -58,6 +59,10 @@ public final class TapeClientTest implements FabricClientGameTest {
 			// Focus follows the middle of the view: on the hound close by, the room behind goes soft.
 			server.runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 14");
 			context.waitTicks(20);
+			context.takeScreenshot("tape_focus_off");
+			context.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_G);
+			context.waitFor(client -> TapeViewfinder.depthOfField(), 20);
+			context.waitTicks(5);
 			context.takeScreenshot("tape_focus_near");
 			// The wheel zooms.
 			for (int i = 0; i < 4; i++) context.getInput().scroll(1);

@@ -1,14 +1,17 @@
 package dev.noclip.backrooms.core.field;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
 import dev.noclip.backrooms.BackroomsMod;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -18,10 +21,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import org.lwjgl.glfw.GLFW;
 
 /**
- * The camcorder raised (use it; use again to lower it): attack starts and stops recording, the wheel zooms, and what is
- * not in the middle of the view blurs. On screen: the 4:3 that goes on the tape (the sides shaded), corner marks, REC or
+ * The camcorder raised (use it; use again to lower it): attack starts and stops recording, the wheel zooms, and a key
+ * (G) turns depth of field on, blurring what is not in the middle of the view; it starts off. On screen: the 4:3 that goes on the tape (the sides shaded), corner marks, REC or
  * STBY, the tape counter, the date, the zoom and the battery (the camcorder's wear). None of the writing is on the tape;
  * the zoom and the blur are.
  */
@@ -38,6 +42,9 @@ public final class TapeViewfinder {
 	/** The zoom asked for, and where the lens motor has got to. */
 	private static float wanted = 1, zoom = 1;
 	private static int ticks, lastUse = -HELD_TICKS;
+	private static KeyMapping depthKey;
+	/** Whether depth of field is on; kept until the game is closed. */
+	private static boolean depth;
 
 	private TapeViewfinder() {
 	}
@@ -46,6 +53,15 @@ public final class TapeViewfinder {
 		Tapes.raise = TapeViewfinder::use;
 		ClientTickEvents.END_CLIENT_TICK.register(TapeViewfinder::tick);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> open = false);
+	}
+
+	/** The depth of field key, listed with the mod's other keys (core.look.Look registers their category). */
+	public static void bindDepthKey(KeyMapping.Category category) {
+		depthKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.noclip_backrooms.camcorder_depth", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, category));
+	}
+
+	public static boolean depthOfField() {
+		return depth;
 	}
 
 	private static void use() {
@@ -67,6 +83,10 @@ public final class TapeViewfinder {
 
 	private static void tick(Minecraft client) {
 		ticks++;
+		// Presses with the camcorder down are used up too, so that none waits for the next time it is raised.
+		while (depthKey.consumeClick()) {
+			if (open) depth = !depth;
+		}
 		if (!open) return;
 		// Put away, died or gone: the server stops the recording by itself.
 		if (client.player == null || !client.player.isAlive() || client.player.isSpectator() || camcorder(client).isEmpty()) {
@@ -113,7 +133,7 @@ public final class TapeViewfinder {
 	/** Blurs what is nearer or farther than the middle of the view; called with the world drawn and its depth still there. */
 	public static void focus(RenderTarget target, GraphicsResourceAllocator resources) {
 		Minecraft client = Minecraft.getInstance();
-		if (!showing(client)) return;
+		if (!depth || !showing(client)) return;
 		PostChain chain = client.getShaderManager().getPostChain(FOCUS, LevelTargetBundle.MAIN_TARGETS);
 		if (chain != null) chain.process(target, resources);
 	}
@@ -143,6 +163,9 @@ public final class TapeViewfinder {
 		String counter = String.format(Locale.ROOT, "SP  0:00:%02d / 0:00:%02d", recording ? (int) seconds : 0, TapeData.MAX_SECONDS);
 		g.centeredText(font, counter, width / 2, 14, TEXT);
 		g.centeredText(font, LocalDateTime.now().format(DATE).toUpperCase(Locale.ROOT), width / 2, 25, TEXT);
+
+		String dof = "DOF " + (depth ? "ON" : "OFF") + "  [" + depthKey.getTranslatedKeyMessage().getString() + "]";
+		g.text(font, dof, right - 12 - font.width(dof), 42, TEXT, true);
 
 		// The zoom lever's scale, wide to tele, down the left.
 		int zx = left + 14, top = height / 2 - 36, length = 72;
