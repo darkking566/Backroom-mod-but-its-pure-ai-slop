@@ -13,8 +13,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The camcorder: use to record, use again to stop, get the tape; it will not play in the Backrooms, does outside, and
- * is worth what it saw. Run alone with gradlew runClientGameTest -Plevels=tape
+ * The camcorder: use to record, use again to stop, get the tape; it plays on the spot, and is worth what it saw. Run alone with gradlew runClientGameTest -Plevels=tape
  */
 public final class TapeClientTest implements FabricClientGameTest {
 	@Override
@@ -47,19 +46,6 @@ public final class TapeClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> {
 				ServerPlayer p = player(s);
 				p.setItemInHand(InteractionHand.MAIN_HAND, tape(p).copy());
-				p.gameMode.useItem(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND);
-			});
-			context.waitTicks(10);
-			check(context.computeOnClient(client -> client.gui.screen() == null), "the tape played in the Backrooms");
-
-			// Creative, so the drop from up there does no harm.
-			server.runCommand("gamemode creative @a");
-			server.runCommand("execute as @a in minecraft:overworld run tp @s 0 120 0");
-			// Coming back brings up the mission report a little after.
-			context.waitTicks(80);
-			context.runOnClient(client -> client.gui.setScreen(null));
-			server.runOnServer(s -> {
-				ServerPlayer p = player(s);
 				p.gameMode.useItem(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND);
 			});
 			context.waitFor(client -> client.gui.screen() instanceof TapeScreen, 100);

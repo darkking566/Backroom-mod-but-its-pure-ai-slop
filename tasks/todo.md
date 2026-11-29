@@ -24,7 +24,7 @@
 - **武器與物品外觀**：已移除 `resourcepacks/realistic_items/`（武器寫實材質包）與 `ItemLook`，改回直接使用 Blender 武器與家具模型
 - **Level 0 體驗更新**：牆上塗鴉改為必須貼在至少 3 格寬的實牆（修掉 1 格牆邊懸空）；新增 Level 0 廣播事件（`Level0Broadcast`，正常／失真／詭異三種與 `/backrooms l0event broadcast`）；理智上限調回 100、掉進後室先扣 5 點且平靜亮處緩慢回升；掉入 Level 0 改為貼牆倒地再緩慢站起才解鎖操作（`NoclipFallClient`，`/backrooms l0event fall_anim`）
 - **拍照與相簿**（`core/field/Photos`，Claude）：快門存下復古風畫面、可翻看、相簿 24 張、賣掉就刪；取景器（右鍵舉起、左鍵快門、滾輪縮放／蹲下調曝光）；`-Plevels=field`（含 `-Pshaders`）通過，多人傳圖、取景器手感、中文版取景器畫面還沒親手試
-- **攝影機與錄影帶**（`core/field/Tape*`，2026-11-29）：玩法見 `docs/1-遊戲玩法/README.md`「現場取證」。`-Plevels=tape -Pshaders` 通過（錄、存、拿到帶子、後室內拒播、出來播放、聲音濾波）。還沒親手試：晃動手感、聽感、多人傳帶、30 秒長帶；圖示是簡單版；研究所沒有放映機方塊（拿著帶子右鍵就看）
+- **攝影機與錄影帶**（`core/field/Tape*`，2026-11-29）：玩法見 `docs/1-遊戲玩法/README.md`「現場取證」。`-Plevels=tape -Pshaders` 通過（錄、存、拿到帶子、後室內當場播放、聲音濾波）。還沒親手試：晃動手感、聽感、多人傳帶、30 秒長帶；圖示是簡單版；沒有放映機方塊（誰拿著誰右鍵看，2026-11-29 使用者決定現場就能看）
 - **畫面**：寫實材質包（Level 0、0.1、1、2、3、4）、攝影機濾鏡（F7）、每層 `Look.Mood`、規範 `docs/6-畫面規範/風格規範.md`、`每層流程.md`
 
 ## 待辦

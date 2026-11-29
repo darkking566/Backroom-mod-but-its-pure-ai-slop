@@ -1,6 +1,5 @@
 package dev.noclip.backrooms.core.field;
 
-import dev.noclip.backrooms.core.Home;
 import dev.noclip.backrooms.core.floors.Floors;
 import dev.noclip.backrooms.core.quota.Quota;
 import dev.noclip.backrooms.core.quota.QuotaMath;
@@ -37,7 +36,7 @@ import org.slf4j.LoggerFactory;
 /**
  * The camcorder and its tapes. Used, the camcorder records what its holder sees and hears (their client) until used
  * again, put away, or 30 seconds are up; the tape comes up to the server, is kept in the world save, and becomes a
- * recording. A recording plays only outside the Backrooms and sells to the buyer. What it is worth is decided here, from
+ * recording. Whoever holds a recording can watch it anywhere, on their own screen; it sells to the buyer. What it is worth is decided here, from
  * what was in front of the holder while it ran.
  */
 public final class Tapes {
@@ -200,10 +199,6 @@ public final class Tapes {
 	}
 
 	private static void watch(ServerPlayer player, ItemStack tape) {
-		if (Home.inBackrooms(player.level().dimension())) {
-			player.sendOverlayMessage(Component.translatable("tape.noclip_backrooms.not_here").withStyle(ChatFormatting.RED));
-			return;
-		}
 		UUID id = id(tape);
 		try {
 			if (id == null) throw new IOException("no tape id");
@@ -244,7 +239,7 @@ public final class Tapes {
 		}
 	}
 
-	/** A recorded tape: use it, back out of the Backrooms, to watch it. */
+	/** A recorded tape: use it to watch it. */
 	static final class Recorded extends Item {
 		Recorded(Properties properties) {
 			super(properties);
