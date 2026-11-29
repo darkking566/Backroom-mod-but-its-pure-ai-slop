@@ -20,7 +20,7 @@ public abstract class AbstractClientPlayerAimFov {
 		if (!isFirstPerson) return;
 		Minecraft mc = Minecraft.getInstance();
 		if ((Object) this != mc.player) return;
-		float zoom = Viewfinder.fovZoom(mc);
+		float zoom = Viewfinder.fovZoom(mc) * dev.noclip.backrooms.core.field.TapeViewfinder.fovZoom(mc);
 		if (zoom > 1) {
 			cir.setReturnValue(cir.getReturnValue() / zoom);
 			return;

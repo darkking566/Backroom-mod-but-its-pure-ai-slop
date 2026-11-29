@@ -65,6 +65,7 @@ public final class Tape {
 	}
 
 	static void register() {
+		TapeViewfinder.register();
 		ClientPlayNetworking.registerGlobalReceiver(TapePayloads.Record.TYPE, (payload, context) -> {
 			if (payload.on()) start(context.client(), payload.tape());
 			else stop(payload.tape());
@@ -79,7 +80,7 @@ public final class Tape {
 			download = null;
 		});
 		HudElementRegistry.addLast(BackroomsMod.id("tape"), (graphics, delta) -> {
-			if (current != null) TapeViewfinder.extract(graphics, (System.nanoTime() - current.started) / 1e9F);
+			if (TapeViewfinder.raised()) TapeViewfinder.extract(graphics, current == null ? 0 : (System.nanoTime() - current.started) / 1e9F);
 		});
 	}
 

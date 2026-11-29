@@ -4,6 +4,7 @@ import dev.noclip.backrooms.core.field.Evidence;
 import dev.noclip.backrooms.core.field.FieldKit;
 import dev.noclip.backrooms.core.field.Tape;
 import dev.noclip.backrooms.core.field.TapeScreen;
+import dev.noclip.backrooms.core.field.TapeViewfinder;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -28,7 +29,13 @@ public final class TapeClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(FieldKit.CAMCORDER)));
 			context.waitTicks(10);
 
+			// Use raises it without recording; attack records.
 			context.getInput().pressMouse(1);
+			context.waitFor(client -> TapeViewfinder.raised(), 40);
+			context.waitTicks(10);
+			check(!context.computeOnClient(client -> Tape.recording()), "raising the camcorder started a recording");
+			context.takeScreenshot("tape_standby");
+			context.getInput().pressMouse(0);
 			context.waitFor(client -> Tape.recording(), 40);
 			// Something to be seen, held still in front.
 			server.runCommand("execute as @a at @s run summon noclip_backrooms:hound ^ ^ ^5 {NoAI:1b}");
@@ -36,8 +43,20 @@ public final class TapeClientTest implements FabricClientGameTest {
 			server.runCommand("execute as @a at @s run playsound minecraft:block.iron_door.open block @s ^ ^ ^3 1 1");
 			context.waitTicks(70);
 			context.takeScreenshot("tape_recording");
-			context.getInput().pressMouse(1);
+			// Focus follows the middle of the view: on the hound close by, the room behind goes soft.
+			server.runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 14");
+			context.waitTicks(20);
+			context.takeScreenshot("tape_focus_near");
+			// The wheel zooms.
+			for (int i = 0; i < 4; i++) context.getInput().scroll(1);
+			context.waitFor(client -> TapeViewfinder.fovZoom(client) > 2, 60);
+			context.waitTicks(20);
+			context.takeScreenshot("tape_zoom");
+			context.getInput().pressMouse(0);
 			context.waitFor(client -> !Tape.recording(), 40);
+			check(context.computeOnClient(client -> TapeViewfinder.raised()), "stopping lowered the camcorder");
+			context.getInput().pressMouse(1);
+			context.waitFor(client -> !TapeViewfinder.raised(), 40);
 			server.waitFor(s -> !tape(player(s)).isEmpty(), 200);
 			long value = server.computeOnServer(s -> Evidence.value(s, tape(player(s))));
 			check(value >= 40, "a tape of a hound is worth " + value);

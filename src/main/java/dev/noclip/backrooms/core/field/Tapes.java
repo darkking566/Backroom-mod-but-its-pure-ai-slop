@@ -34,8 +34,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The camcorder and its tapes. Used, the camcorder records what its holder sees and hears (their client) until used
- * again, put away, or 30 seconds are up; the tape comes up to the server, is kept in the world save, and becomes a
+ * The camcorder and its tapes. Used, the camcorder is raised on its holder's screen; recording starts and stops from
+ * there, and records what they see and hear (their client) until stopped, put away, or 30 seconds are up; the tape comes up to the server, is kept in the world save, and becomes a
  * recording. Whoever holds a recording can watch it anywhere, on their own screen; it sells to the buyer. What it is worth is decided here, from
  * what was in front of the holder while it ran.
  */
@@ -70,6 +70,10 @@ public final class Tapes {
 	/** By tape: stopped, waiting for the client to send it. */
 	private static final Map<UUID, Session> UPLOADING = new HashMap<>();
 
+	/** Raises or lowers the camcorder's viewfinder; set by the client. */
+	public static Runnable raise = () -> {
+	};
+
 	private Tapes() {
 	}
 
@@ -77,7 +81,9 @@ public final class Tapes {
 		PayloadTypeRegistry.clientboundPlay().register(TapePayloads.Record.TYPE, TapePayloads.Record.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(TapePayloads.Chunk.TYPE, TapePayloads.Chunk.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(TapePayloads.Chunk.TYPE, TapePayloads.Chunk.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(TapePayloads.Toggle.TYPE, TapePayloads.Toggle.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(TapePayloads.Chunk.TYPE, (payload, context) -> receive(context.player(), payload));
+		ServerPlayNetworking.registerGlobalReceiver(TapePayloads.Toggle.TYPE, (payload, context) -> toggle(context.player(), payload.on()));
 		ServerTickEvents.END_SERVER_TICK.register(Tapes::tick);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			RECORDING.clear();
@@ -113,6 +119,24 @@ public final class Tapes {
 				if (!shot.id().equals("scene")) session.seen.putIfAbsent(shot.id(), shot);
 			}
 		}
+	}
+
+	/** Starts or stops recording, as asked from the viewfinder. */
+	private static void toggle(ServerPlayer player, boolean on) {
+		if (!on) {
+			Session session = RECORDING.remove(player.getUUID());
+			if (session != null) stop(player, session, holding(player));
+			return;
+		}
+		InteractionHand hand = holding(player);
+		if (hand == null || !player.isAlive() || player.isSpectator() || RECORDING.containsKey(player.getUUID())) return;
+		ItemStack stack = player.getItemInHand(hand);
+		if (player.getCooldowns().isOnCooldown(stack)) return;
+		// A second before another tape can be started.
+		player.getCooldowns().addCooldown(stack, 20);
+		Session session = new Session(player, player.level().getServer().getTickCount());
+		RECORDING.put(player.getUUID(), session);
+		ServerPlayNetworking.send(player, new TapePayloads.Record(session.tape, true));
 	}
 
 	private static InteractionHand holding(ServerPlayer player) {
@@ -221,21 +245,9 @@ public final class Tapes {
 
 		@Override
 		public InteractionResult use(Level level, Player player, InteractionHand hand) {
-			ItemStack stack = player.getItemInHand(hand);
-			if (player.getCooldowns().isOnCooldown(stack)) return InteractionResult.FAIL;
-			if (player instanceof ServerPlayer serverPlayer && !player.isSpectator()) {
-				Session session = RECORDING.remove(player.getUUID());
-				// Held use repeats: a second's grace before it can toggle back.
-				player.getCooldowns().addCooldown(stack, 20);
-				if (session != null) {
-					Tapes.stop(serverPlayer, session, hand);
-				} else {
-					session = new Session(serverPlayer, serverPlayer.level().getServer().getTickCount());
-					RECORDING.put(player.getUUID(), session);
-					ServerPlayNetworking.send(serverPlayer, new TapePayloads.Record(session.tape, true));
-				}
-			}
-			return InteractionResult.SUCCESS;
+			// The viewfinder is the holder's screen alone: nothing changes here until it asks to record.
+			if (level.isClientSide()) raise.run();
+			return InteractionResult.CONSUME;
 		}
 	}
 

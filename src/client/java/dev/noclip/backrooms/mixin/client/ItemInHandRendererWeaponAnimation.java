@@ -40,8 +40,8 @@ public abstract class ItemInHandRendererWeaponAnimation {
 	private void noclip_backrooms$animateWeapon(AbstractClientPlayer player, float partialTicks, float pitch,
 			InteractionHand hand, float swingProgress, ItemStack stack, float equipProgress,
 			PoseStack poseStack, SubmitNodeCollector collector, int light, CallbackInfo ci) {
-		// Nothing in front of the lens while the camera is held up or the camcorder is recording.
-		if (Viewfinder.showing(Minecraft.getInstance()) || dev.noclip.backrooms.core.field.Tape.recording()) {
+		// Nothing in front of the lens while the camera or the camcorder is held up.
+		if (Viewfinder.showing(Minecraft.getInstance()) || dev.noclip.backrooms.core.field.TapeViewfinder.raised()) {
 			ci.cancel();
 			return;
 		}

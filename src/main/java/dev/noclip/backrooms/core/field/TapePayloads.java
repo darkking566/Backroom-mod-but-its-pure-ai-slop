@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.core.field;
 
+import io.netty.buffer.ByteBuf;
 import dev.noclip.backrooms.BackroomsMod;
 import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
@@ -34,6 +35,17 @@ public final class TapePayloads {
 
 		@Override
 		public Type<Chunk> type() {
+			return TYPE;
+		}
+	}
+
+	/** Client to server: start or stop the camcorder in hand. */
+	public record Toggle(boolean on) implements CustomPacketPayload {
+		public static final CustomPacketPayload.Type<Toggle> TYPE = new CustomPacketPayload.Type<>(BackroomsMod.id("tape_toggle"));
+		public static final StreamCodec<ByteBuf, Toggle> CODEC = ByteBufCodecs.BOOL.map(Toggle::new, Toggle::on);
+
+		@Override
+		public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
 			return TYPE;
 		}
 	}
