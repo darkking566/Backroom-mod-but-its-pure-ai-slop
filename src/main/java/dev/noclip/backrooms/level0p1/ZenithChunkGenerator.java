@@ -38,7 +38,7 @@ final class ZenithChunkGenerator extends ChunkGenerator {
 	static final int HEIGHT = 1024;
 	private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
-	private ZenithChunkGenerator(BiomeSource biomeSource) {
+	ZenithChunkGenerator(BiomeSource biomeSource) {
 		super(biomeSource);
 	}
 

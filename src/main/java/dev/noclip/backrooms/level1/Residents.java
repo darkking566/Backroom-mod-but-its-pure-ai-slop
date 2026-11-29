@@ -56,7 +56,7 @@ final class Residents {
 	private static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
 		if (now % 100 != 0 || now < heldOffUntil) return;
-		ServerLevel level = server.getLevel(Level1.LEVEL_1);
+		ServerLevel level = Level1.active(server);
 		if (level == null) return;
 		long seed = Level1ChunkGenerator.planSeed(level.getChunkSource().randomState());
 		for (ServerPlayer player : level.players()) {
@@ -79,7 +79,7 @@ final class Residents {
 
 	/** Strolls the people about their settlement: a few blocks at a time, a pause between, and a turn to face anyone close. */
 	private static void walk(MinecraftServer server) {
-		ServerLevel level = server.getLevel(Level1.LEVEL_1);
+		ServerLevel level = Level1.active(server);
 		if (level == null || level.players().isEmpty()) return;
 		int now = server.getTickCount();
 		Set<UUID> seen = new HashSet<>();

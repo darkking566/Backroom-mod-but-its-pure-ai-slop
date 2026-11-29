@@ -51,13 +51,13 @@ public final class FilmClientTest implements FabricClientGameTest {
 			server.runCommand("time set noon");
 			server.runCommand("gamemode creative @a");
 			server.runCommand("execute as @a in noclip_backrooms:level_0 run tp @s 6.5 " + (FLOOR + 1) + " 8.5 180 15");
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 200);
+			server.waitFor(s -> Level0.is(player(s).level()), 200);
 			List<Row> rows = new ArrayList<>();
 			List<Spot> spots = server.computeOnServer(s -> layout(s, rows));
 
 			// Every prop: its block entity (drawn by props.BlenderPropRenderer), its mesh and texture on the client.
 			List<String> missing = server.computeOnServer(s -> {
-				ServerLevel level = s.getLevel(Level0.LEVEL_0);
+				ServerLevel level = Level0.open(s);
 				List<String> out = new ArrayList<>();
 				for (Spot spot : spots) if (!(level.getBlockEntity(spot.at()) instanceof PropBlockEntity)) out.add(spot.id());
 				return out;
@@ -81,7 +81,7 @@ public final class FilmClientTest implements FabricClientGameTest {
 				}
 			}
 			// A staged display room, as the store (and the Backrooms' copy of it) set them out, seen up close.
-			server.runOnServer(s -> showroom(s.getLevel(Level0.LEVEL_0)));
+			server.runOnServer(s -> showroom(Level0.open(s)));
 			for (boolean camcorder : new boolean[] {true, false}) {
 				context.runOnClient(client -> Look.setEnabled(camcorder));
 				server.runCommand("execute as @a in noclip_backrooms:level_0 run tp @s 7.5 " + (FLOOR + 1) + " 25.5 180 14");
@@ -98,14 +98,14 @@ public final class FilmClientTest implements FabricClientGameTest {
 			server.runCommand("gamemode survival @a");
 			BlockPos pile = new BlockPos(-6, FLOOR + 1, 30), sofa = new BlockPos(-6, FLOOR + 1, 36);
 			server.runOnServer(s -> {
-				ServerLevel level = s.getLevel(Level0.LEVEL_0);
+				ServerLevel level = Level0.open(s);
 				level.setBlockAndUpdate(pile, FilmProps.VHS_PILE_SMALL.defaultBlockState());
 				place(level, "film_sofa_tan", sofa);
 				player(s).teleportTo(level, -5.5, FLOOR + 1, 33.5, java.util.Set.of(), 0, 0, false);
 			});
 			context.waitTicks(5);
 			int[] tapes = server.computeOnServer(s -> {
-				ServerLevel level = s.getLevel(Level0.LEVEL_0);
+				ServerLevel level = Level0.open(s);
 				level.destroyBlock(pile, true, player(s));
 				int count = 0, labelled = 0;
 				for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, new AABB(pile).inflate(3))) {
@@ -119,7 +119,7 @@ public final class FilmClientTest implements FabricClientGameTest {
 			check(tapes[0] >= 6 && tapes[0] <= 10, "a small pile of tapes gave " + tapes[0] + " tapes");
 			check(tapes[1] == tapes[0], "only " + tapes[1] + " of " + tapes[0] + " tapes have a label");
 			boolean[] sofaGone = server.computeOnServer(s -> {
-				ServerLevel level = s.getLevel(Level0.LEVEL_0);
+				ServerLevel level = Level0.open(s);
 				BlockPos part = sofa.west(2);
 				boolean partBefore = !level.getBlockState(part).isAir();
 				// A player breaking the far cell, as in survival: the whole sofa goes, its stuffing drops once.
@@ -140,7 +140,7 @@ public final class FilmClientTest implements FabricClientGameTest {
 
 	/** A lit Level 0 hall with every film prop in rows facing south, the camera's side. */
 	private static List<Spot> layout(MinecraftServer server, List<Row> rows) {
-		ServerLevel level = server.getLevel(Level0.LEVEL_0);
+		ServerLevel level = Level0.open(server);
 		Map<String, Block> all = FilmProps.all();
 		// Rows: props side by side until ROW wide; each row GAP blocks north of the last.
 		List<List<String>> grouped = new ArrayList<>();

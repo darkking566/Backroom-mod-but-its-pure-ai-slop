@@ -52,7 +52,7 @@ public final class Level0Ghosts {
 			ghostLevel = level;
 		}
 		if (level == null) return;
-		if (level.dimension() != Level0.LEVEL_0 || client.player == null) {
+		if (!Level0.is(level) || client.player == null) {
 			clear(level);
 			return;
 		}

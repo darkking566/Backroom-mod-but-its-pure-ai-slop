@@ -24,13 +24,12 @@
 - **武器與物品外觀**：已移除 `resourcepacks/realistic_items/`（武器寫實材質包）與 `ItemLook`，改回直接使用 Blender 武器與家具模型
 - **Level 0 體驗更新**：牆上塗鴉改為必須貼在至少 3 格寬的實牆（修掉 1 格牆邊懸空）；新增 Level 0 廣播事件（`Level0Broadcast`，正常／失真／詭異三種與 `/backrooms l0event broadcast`）；理智上限調回 100、掉進後室先扣 5 點且平靜亮處緩慢回升；掉入 Level 0 改為貼牆倒地再緩慢站起才解鎖操作（`NoclipFallClient`，`/backrooms l0event fall_anim`）
 - **拍照與相簿**（`core/field/Photos`，Claude）：快門存下復古風畫面、可翻看、相簿 24 張、賣掉就刪；取景器（右鍵舉起、左鍵快門、滾輪縮放／蹲下調曝光）；`-Plevels=field`（含 `-Pshaders`）通過，多人傳圖、取景器手感、中文版取景器畫面還沒親手試
+- **做到 200 層技術架構（2026-11-29 全完成）**：只載當層貼圖（`core/look/LevelAtlas`）、各層方塊敲掉掉材料（`core/LevelBlocks`）、樓層分包下載（`core/pack/LevelPacks`＋`level_packs.json`＋`gradlew buildSplitPacks` 拆出 46 MB 主體＋70.6 MB 樓層包 1）、動態維度用到才建／離開自動刪除（內嵌 Fantasy `0.8.3+26.2`、`core/BackroomsDimensions`、`DimensionArgumentDynamic`、全站 180+ 處維度改完）、狐霖式死亡與煙火復活（`core/trip/BackroomsDeath`、安頓僅供撤離、單人死掉噴裝回研究所）
 - **畫面**：寫實材質包（Level 0、0.1、1、2、3、4）、攝影機濾鏡（F7）、每層 `Look.Mood`、規範 `docs/6-畫面規範/風格規範.md`、`每層流程.md`
 
 ## 待辦
 
 - Level 0 電影物件還沒做：擺進地圖（展示間區、單件散落）、穿模、倒放、地毯吞沒、藍色膠帶門框
-- 做到 200 層：換層只載入當層方塊貼圖已做好並預設打開（`core/look/LevelAtlas`、`LevelAtlasClient`，換層黑畫面 1～2 秒，`/levelatlas off` 可關；借用清單 `level_atlas.json` 由 `-Plevels=atlas` 重算檢查，新樓層或新借方塊後跑 `-PwriteAtlas`）；各層方塊改掉材料也做完（標籤 `level_blocks` 390 種，家具與電器 45 種照舊能帶走，`tools/make_level_block_drops.py` 產生掉落表，`core/LevelBlocks` 藏創造分頁／JEI、登入換材料，`LevelBlocksTest` 檢查；新增各層方塊後重跑那支工具）。還沒做：樓層分包下載、死亡改狐霖式（含已定的「單人死掉噴裝」，見 `docs/1-遊戲玩法/README.md`「死亡」）
-- 樓層的世界用到才建立、整隊離開就刪除（`docs/5-樓層/README.md` 的「2.」）：約 100 個檔案、180 處寫死「在 Level 0 這個世界」，要改成「在任何一份 Level 0」；程式分屬朋友、Gemini、Claude，三邊先講好再由一人一次改完；先確認 Fantasy 函式庫支援 26.2（不行就自己寫）；死亡改狐霖式要一起上，維度刪掉前人和東西要先處理好
 - 故事線待討論後補：Boss 與反抗 M.E.G. 的結局反轉；前室小女孩（Gemini 負責）
 - Gemini 留的：「首次合成新物品給經驗」還沒接進合成台
 - 朋友改版後的缺口（2026-11-28 查到）：右鍵指揮官只開任務板，`Contracts.talk`（主線、配額、保險箱、中繼投遞、選做委託清單）已經沒有地方呼叫；要不要在任務板加入口，跟朋友講好再改

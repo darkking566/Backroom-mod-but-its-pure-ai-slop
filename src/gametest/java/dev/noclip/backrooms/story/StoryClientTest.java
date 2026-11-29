@@ -53,7 +53,7 @@ public final class StoryClientTest implements FabricClientGameTest {
 
 			// Falling in for the first time: a cable from the landing.
 			server.runOnServer(s -> LevelExits.fallInto(player(s), "0"));
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0 && player(s).hasAttached(FirstTrip.DOOR), 600);
+			server.waitFor(s -> Level0.is(player(s).level()) && player(s).hasAttached(FirstTrip.DOOR), 600);
 			Vec3 landing = server.computeOnServer(s -> player(s).position());
 			BlockPos door = server.computeOnServer(s -> player(s).getAttached(FirstTrip.DOOR));
 			double away = Math.hypot(Level0Space.nearest(door.getX() - landing.x), Level0Space.nearest(door.getZ() - landing.z));
@@ -73,7 +73,7 @@ public final class StoryClientTest implements FabricClientGameTest {
 			// Every other way out: nothing on the other side.
 			server.runOnServer(s -> LevelExits.use(player(s), "1"));
 			context.waitTicks(40);
-			check(server.computeOnServer(s -> player(s).level().dimension() == Level0.LEVEL_0), "an exit opened on the first trip");
+			check(server.computeOnServer(s -> Level0.is(player(s).level())), "an exit opened on the first trip");
 
 			// The writing nearest the landing, read from in front of it.
 			Vec3[] words = server.computeOnServer(s -> nearestWriting(level0(s), landing));
@@ -221,7 +221,7 @@ public final class StoryClientTest implements FabricClientGameTest {
 			// The second trip: no cable, existing guide door still works, and exits open.
 			server.runCommand("gamemode survival @a");
 			server.runOnServer(s -> LevelExits.fallInto(player(s), "0"));
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 400);
+			server.waitFor(s -> Level0.is(player(s).level()), 400);
 			game.getConnection().waitForChunksRender();
 			context.waitTicks(10);
 			check(!server.computeOnServer(s -> player(s).hasAttached(FirstTrip.DOOR)), "a cable on the second trip");
@@ -260,9 +260,9 @@ public final class StoryClientTest implements FabricClientGameTest {
 			context.waitFor(client -> client.gui.screen() instanceof dev.noclip.backrooms.core.trip.MissionReportScreen, 100);
 			context.runOnClient(client -> client.gui.screen().onClose());
 			server.runOnServer(s -> LevelExits.fallInto(player(s), "0"));
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 400);
+			server.waitFor(s -> Level0.is(player(s).level()), 400);
 			server.runOnServer(s -> LevelExits.use(player(s), "1"));
-			server.waitFor(s -> player(s).level().dimension() == Level1.LEVEL_1, 400);
+			server.waitFor(s -> Level1.is(player(s).level()), 400);
 		}
 	}
 
@@ -357,7 +357,7 @@ public final class StoryClientTest implements FabricClientGameTest {
 	}
 
 	private static ServerLevel level0(MinecraftServer server) {
-		return server.getLevel(Level0.LEVEL_0);
+		return Level0.open(server);
 	}
 
 	private static ServerPlayer player(MinecraftServer server) {

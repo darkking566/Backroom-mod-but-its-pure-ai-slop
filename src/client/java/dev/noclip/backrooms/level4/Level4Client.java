@@ -46,7 +46,7 @@ public final class Level4Client {
 	public static boolean triggerRumorForTest(Minecraft client) {
 		ClientLevel level = client.level;
 		LocalPlayer player = client.player;
-		if (level == null || player == null || level.dimension() != Level4.LEVEL_4) return false;
+		if (level == null || player == null || !Level4.is(level)) return false;
 		clear(level, false);
 		Vec3 look = player.getLookAngle().multiply(1, 0, 1);
 		if (look.lengthSqr() < 1e-4) look = new Vec3(0, 0, 1);
@@ -63,7 +63,7 @@ public final class Level4Client {
 		ClientLevel level = client.level;
 		LocalPlayer player = client.player;
 		if (level == null || player == null || !player.isAlive() || player.isSpectator()
-				|| level.dimension() != Level4.LEVEL_4) {
+				|| !Level4.is(level)) {
 			clear(level, false);
 			lastDimension = level == null ? null : level.dimension();
 			return;

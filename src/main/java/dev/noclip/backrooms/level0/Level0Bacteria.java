@@ -47,7 +47,7 @@ public final class Level0Bacteria {
 	private static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
 		if (now % INTERVAL != 0 || now < heldOffUntil) return;
-		ServerLevel level = server.getLevel(Level0.LEVEL_0);
+		ServerLevel level = Level0.active(server);
 		if (level == null || level.getDifficulty() == Difficulty.PEACEFUL) return;
 		long seed = Level0ChunkGenerator.mazeSeed(level.getChunkSource().randomState());
 		RandomSource random = level.getRandom();

@@ -109,7 +109,7 @@ final class EdgeShift {
 			source.sendFailure(Component.literal("Must be run by a player."));
 			return 0;
 		}
-		if (player.level().dimension() != Level0.LEVEL_0) {
+		if (!Level0.is(player.level())) {
 			source.sendFailure(Component.literal("You must be inside Level 0."));
 			return 0;
 		}
@@ -128,10 +128,10 @@ final class EdgeShift {
 			source.sendFailure(Component.literal("Must be run by a player."));
 			return 0;
 		}
-		ServerLevel level0 = source.getServer().getLevel(Level0.LEVEL_0);
+		ServerLevel level0 = Level0.active(source.getServer());
 		boolean ruleEnabled = level0 != null && edgeShiftRule != null && level0.getGameRules().get(edgeShiftRule);
 		boolean watching = WATCHING_PLAYERS.contains(player.getUUID());
-		if (player.level().dimension() != Level0.LEVEL_0 || level0 == null) {
+		if (!Level0.is(player.level()) || level0 == null) {
 			source.sendSuccess(() -> Component.literal(
 					"Edge Shift rule=" + ruleEnabled + ", watch=" + watching + " (outside Level 0)"), false);
 			return 1;
@@ -164,7 +164,7 @@ final class EdgeShift {
 		boolean runWatch = !WATCHING_PLAYERS.isEmpty() && now % WATCH_INTERVAL_TICKS == 0;
 		if (!runNormal && !runWatch) return;
 
-		ServerLevel level = server.getLevel(Level0.LEVEL_0);
+		ServerLevel level = Level0.active(server);
 		if (level == null) return;
 
 		ShiftState state = level.getDataStorage().computeIfAbsent(ShiftState.TYPE);

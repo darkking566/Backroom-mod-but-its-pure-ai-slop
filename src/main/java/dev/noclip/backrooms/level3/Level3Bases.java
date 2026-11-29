@@ -77,7 +77,7 @@ final class Level3Bases {
 		});
 		// Gamma's walls hold: no digging round the checkpoint or into the locked parts.
 		PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) ->
-				!(world instanceof ServerLevel level) || level.dimension() != Level3.LEVEL_3 || player.isCreative() || !inGamma(level, pos));
+				!(world instanceof ServerLevel level) || !Level3.is(level) || player.isCreative() || !inGamma(level, pos));
 		AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
 			if (!(world instanceof ServerLevel level) || player.isCreative() || player.isSpectator() || !(entity instanceof Person)) return InteractionResult.PASS;
 			if (entity.entityTags().stream().noneMatch(tag -> tag.startsWith("noclip_backrooms_gamma_"))) return InteractionResult.PASS;
@@ -89,7 +89,7 @@ final class Level3Bases {
 		// Side doors (locked from outside, open from inside), A5 Sanctum pedestal rubbings, and C3 frantic notes.
 		UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
 			if (world.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
-			if (!(world instanceof ServerLevel level) || level.dimension() != Level3.LEVEL_3) return InteractionResult.PASS;
+			if (!(world instanceof ServerLevel level) || !Level3.is(level)) return InteractionResult.PASS;
 			BlockPos pos = hit.getBlockPos();
 			BlockState state = level.getBlockState(pos);
 			long seed = Level3ChunkGenerator.planSeed(level.getChunkSource().randomState());
@@ -139,7 +139,7 @@ final class Level3Bases {
 		// Turn in Sanctum rubbings (A5) and frantic notes (C3) to the M.E.G. or B.N.T.G. Archivist for credits.
 		UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
 			if (world.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
-			if (!(world instanceof ServerLevel level) || level.dimension() != Level3.LEVEL_3 || !(entity instanceof Person person)) return InteractionResult.PASS;
+			if (!(world instanceof ServerLevel level) || !Level3.is(level) || !(entity instanceof Person person)) return InteractionResult.PASS;
 			boolean isArchivist = person.entityTags().contains("noclip_backrooms_gamma_archivist")
 					|| (person.getCustomName() != null && person.getCustomName().getString().contains("Archivist"));
 			if (!isArchivist) return InteractionResult.PASS;
@@ -174,7 +174,7 @@ final class Level3Bases {
 
 	private static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
-		ServerLevel level = server.getLevel(Level3.LEVEL_3);
+		ServerLevel level = Level3.active(server);
 		if (level == null) return;
 		long seed = Level3ChunkGenerator.planSeed(level.getChunkSource().randomState());
 		for (ServerPlayer player : level.players()) {

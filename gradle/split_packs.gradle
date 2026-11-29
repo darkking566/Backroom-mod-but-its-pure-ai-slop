@@ -1,0 +1,189 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
+
+/**
+ * Split-pack packaging for 200+ Backrooms levels (docs/5-樓層/README.md, "1-3. 分包下載").
+ *
+ * Run `./gradlew buildSplitPacks` to generate in `build/packs/`:
+ *   - noclip_backrooms-core-<version>.jar       (Core mod without heavy per-level textures / realistic packs)
+ *   - noclip_backrooms-<packId>-<version>.jar   (Drop-in Fabric addon mod jar per populated pack in level_packs.json)
+ *   - packs-manifest.json                       (Download manifest with byte sizes, level lists, and SHA-256 hashes)
+ *
+ * The default `./gradlew build`, `play.bat`, and `runClientGameTest` stay untouched as an all-in-one dev jar.
+ */
+tasks.register("buildSplitPacks") {
+	group = "distribution"
+	description = "Splits the built mod jar into a lightweight Core jar + per-tier downloadable Level Pack jars in build/packs/."
+	dependsOn tasks.named("jar")
+
+	def jarFileProvider = tasks.named("jar").flatMap { it.archiveFile }
+	def modVer = project.version.toString()
+	def mcVer = project.minecraft_version.toString()
+	def catalogFile = file("src/main/resources/assets/noclip_backrooms/level_packs.json")
+	def atlasFile = file("src/main/resources/assets/noclip_backrooms/level_atlas.json")
+	def realisticMcmeta = file("src/main/resources/resourcepacks/realistic/pack.mcmeta")
+	def outDir = layout.buildDirectory.dir("packs")
+
+	inputs.file(jarFileProvider)
+	inputs.file(catalogFile)
+	if (atlasFile.exists()) inputs.file(atlasFile)
+	outputs.dir(outDir)
+
+	doLast {
+		def sourceJar = jarFileProvider.get().asFile
+		if (!sourceJar.exists()) throw new GradleException("Built mod jar not found: " + sourceJar)
+
+		def catalog = new JsonSlurper().parse(catalogFile)
+		def atlasAll = atlasFile.exists() ? new JsonSlurper().parse(atlasFile) : [:]
+		def dir = outDir.get().asFile
+		dir.mkdirs()
+
+		// Map each texture folder (e.g. "level0") -> pack definition
+		def folderToPack = [:]
+		catalog.packs.each { pack ->
+			pack.textureFolders?.each { dimPath, folder ->
+				folderToPack[folder] = pack
+			}
+		}
+
+		def matchPackForEntry = { String entryName ->
+			for (def e : folderToPack.entrySet()) {
+				def folder = e.key
+				if (entryName.startsWith("assets/noclip_backrooms/textures/block/" + folder + "/")
+						|| entryName.startsWith("resourcepacks/realistic/assets/noclip_backrooms/textures/block/" + folder + "/")) {
+					return e.value
+				}
+			}
+			return null
+		}
+
+		def sha256 = { File f ->
+			def md = MessageDigest.getInstance("SHA-256")
+			f.withInputStream { is ->
+				byte[] buf = new byte[8192]
+				int n
+				while ((n = is.read(buf)) > 0) md.update(buf, 0, n)
+			}
+			return md.digest().collect { String.format("%02x", it) }.join()
+		}
+
+		def ver = modVer
+		def coreJar = new File(dir, "noclip_backrooms-core-${ver}.jar")
+		def packEntries = [:].withDefault { [] }
+
+		// 1. Write lightweight Core jar (everything except split-out per-level block/realistic textures)
+		new ZipFile(sourceJar).withCloseable { zf ->
+			new ZipOutputStream(new FileOutputStream(coreJar)).withCloseable { coreOut ->
+				zf.entries().each { ZipEntry entry ->
+					def owner = matchPackForEntry(entry.name)
+					if (owner != null) {
+						packEntries[owner.id] << entry.name
+						return
+					}
+					if (entry.isDirectory()) return
+					coreOut.putNextEntry(new ZipEntry(entry.name))
+					zf.getInputStream(entry).withCloseable { is -> is.transferTo(coreOut) }
+					coreOut.closeEntry()
+				}
+			}
+
+			// 2. Write each populated Level Pack as a valid drop-in Fabric addon mod jar
+			def manifestPacks = []
+			catalog.packs.each { pack ->
+				def entries = packEntries[pack.id]
+				if (entries.isEmpty()) return
+				def packJar = new File(dir, "noclip_backrooms-${pack.id}-${ver}.jar")
+				boolean hasRealistic = entries.any { it.startsWith("resourcepacks/realistic/") }
+
+				new ZipOutputStream(new FileOutputStream(packJar)).withCloseable { zos ->
+					// fabric.mod.json for this addon pack
+					def modJson = [
+						schemaVersion: 1,
+						id: pack.modId,
+						version: ver,
+						name: "Noclip: Backrooms — ${pack.nameEn ?: pack.name}",
+						description: "Downloadable level textures & PBR pack (${pack.range}).",
+						license: "All-Rights-Reserved",
+						environment: "*",
+						depends: [
+							fabricloader: ">=0.20.1",
+							minecraft: "~${mcVer}",
+							noclip_backrooms: "*"
+						],
+						custom: [
+							noclip_backrooms_pack: [
+								id: pack.id,
+								name: pack.name,
+								range: pack.range,
+								levels: pack.levels,
+								realistic: hasRealistic
+							]
+						]
+					]
+					zos.putNextEntry(new ZipEntry("fabric.mod.json"))
+					zos.write(JsonOutput.prettyPrint(JsonOutput.toJson(modJson)).getBytes("UTF-8"))
+					zos.closeEntry()
+
+					// Include realistic pack.mcmeta if this pack carries realistic textures
+					if (hasRealistic && realisticMcmeta.exists()) {
+						zos.putNextEntry(new ZipEntry("resourcepacks/realistic/pack.mcmeta"))
+						zos.write(realisticMcmeta.bytes)
+						zos.closeEntry()
+					}
+
+					// Include per-pack LevelAtlas fragment so LevelAtlas can merge borrowed lists automatically
+					def fragment = [:]
+					pack.textureFolders?.keySet()?.each { dimPath ->
+						if (atlasAll.containsKey(dimPath)) fragment[dimPath] = atlasAll[dimPath]
+					}
+					if (!fragment.isEmpty()) {
+						zos.putNextEntry(new ZipEntry("assets/noclip_backrooms/level_atlas/${pack.id}.json"))
+						zos.write(JsonOutput.prettyPrint(JsonOutput.toJson(fragment)).getBytes("UTF-8"))
+						zos.closeEntry()
+					}
+
+					// Copy split-out level textures & realistic PBR textures
+					entries.each { String name ->
+						ZipEntry srcEntry = zf.getEntry(name)
+						if (srcEntry == null || srcEntry.isDirectory()) return
+						zos.putNextEntry(new ZipEntry(name))
+						zf.getInputStream(srcEntry).withCloseable { is -> is.transferTo(zos) }
+						zos.closeEntry()
+					}
+				}
+
+				manifestPacks << [
+					id: pack.id,
+					modId: pack.modId,
+					name: pack.name,
+					range: pack.range,
+					levels: pack.levels,
+					file: packJar.name,
+					bytes: packJar.length(),
+					mb: Math.round(packJar.length() / 1024.0 / 1024.0 * 100.0) / 100.0,
+					sha256: sha256(packJar)
+				]
+			}
+
+			def manifest = [
+				schema: 1,
+				modVersion: ver,
+				minecraft: mcVer,
+				core: [
+					file: coreJar.name,
+					bytes: coreJar.length(),
+					mb: Math.round(coreJar.length() / 1024.0 / 1024.0 * 100.0) / 100.0,
+					sha256: sha256(coreJar)
+				],
+				packs: manifestPacks
+			]
+			new File(dir, "packs-manifest.json").text = JsonOutput.prettyPrint(JsonOutput.toJson(manifest)) + "\n"
+			logger.lifecycle("[SplitPacks] Built {} ({} MB) + {} level pack(s) in {}",
+					coreJar.name, manifest.core.mb, manifestPacks.size(), dir)
+		}
+	}
+}

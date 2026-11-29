@@ -84,7 +84,7 @@ public final class Level2ClientTest implements FabricClientGameTest {
 		context.waitTicks(20);
 		server.runOnServer(s -> check(LevelExits.isOpen("2"), "Level 2 did not open its way in"));
 		server.runOnServer(s -> LevelExits.use(player(s), "2"));
-		server.waitFor(s -> player(s).level().dimension() == Level2.LEVEL_2, 100);
+		server.waitFor(s -> Level2.is(player(s).level()), 100);
 		game.getConnection().waitForChunksDownload();
 		context.waitTicks(30);
 		game.getConnection().waitForChunksRender();
@@ -148,29 +148,29 @@ public final class Level2ClientTest implements FabricClientGameTest {
 		useBlockFrom(context, game, closed, Level2Layout.tile(seed, closed[0], closed[1]).dir(), 1.6);
 		server.runOnServer(s -> {
 			check(LevelExits.refusals() > refused, "the door to Level 31 did not refuse");
-			check(player(s).level().dimension() == Level2.LEVEL_2, "a closed door let the player through");
+			check(Level2.is(player(s).level()), "a closed door let the player through");
 		});
 		// The door marked "4" now goes on to Level 4, and Level 4's way back is "2".
 		int[] four = nearest(seed, from, tile -> tile.kind() == Kind.EXIT && tile.exit() == Level2Exit.MARKED_4, 0);
 		useBlockFrom(context, game, four, Level2Layout.tile(seed, four[0], four[1]).dir(), 1.6);
-		server.waitFor(s -> player(s).level().dimension() == dev.noclip.backrooms.level4.Level4.LEVEL_4, 100);
+		server.waitFor(s -> dev.noclip.backrooms.level4.Level4.is(player(s).level()), 100);
 		server.runOnServer(s -> LevelExits.use(player(s), "2"));
-		server.waitFor(s -> player(s).level().dimension() == Level2.LEVEL_2, 100);
+		server.waitFor(s -> Level2.is(player(s).level()), 100);
 		// The door marked "3" goes on down to Level 3, and Level 3's way back is "2".
 		int[] three = nearest(seed, from, tile -> tile.kind() == Kind.EXIT && tile.exit() == Level2Exit.MARKED_3, 0);
 		useBlockFrom(context, game, three, Level2Layout.tile(seed, three[0], three[1]).dir(), 1.6);
-		server.waitFor(s -> player(s).level().dimension() == dev.noclip.backrooms.level3.Level3.LEVEL_3, 100);
+		server.waitFor(s -> dev.noclip.backrooms.level3.Level3.is(player(s).level()), 100);
 		server.runOnServer(s -> LevelExits.use(player(s), "2"));
-		server.waitFor(s -> player(s).level().dimension() == Level2.LEVEL_2, 100);
+		server.waitFor(s -> Level2.is(player(s).level()), 100);
 		int[] one = nearest(seed, from, tile -> tile.kind() == Kind.EXIT && tile.exit() == Level2Exit.MARKED_1, 0);
 		useBlockFrom(context, game, one, Level2Layout.tile(seed, one[0], one[1]).dir(), 1.6);
-		server.waitFor(s -> player(s).level().dimension() == Level1.LEVEL_1, 100);
+		server.waitFor(s -> Level1.is(player(s).level()), 100);
 		game.getConnection().waitForChunksDownload();
 		context.waitTicks(20);
 		context.takeScreenshot("level2_back_in_level1");
 		// And down again.
 		server.runOnServer(s -> LevelExits.use(player(s), "2"));
-		server.waitFor(s -> player(s).level().dimension() == Level2.LEVEL_2, 100);
+		server.waitFor(s -> Level2.is(player(s).level()), 100);
 		server.runCommand("gamemode spectator @a");
 	}
 
@@ -500,7 +500,7 @@ public final class Level2ClientTest implements FabricClientGameTest {
 	}
 
 	private static ServerLevel level2(MinecraftServer server) {
-		return server.getLevel(Level2.LEVEL_2);
+		return Level2.open(server);
 	}
 
 	private static ServerPlayer player(MinecraftServer server) {

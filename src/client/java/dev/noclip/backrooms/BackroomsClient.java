@@ -75,7 +75,14 @@ public final class BackroomsClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		Look.register();
+		dev.noclip.backrooms.core.pack.LevelPacks.allTextureFolders()
+				.forEach(dev.noclip.backrooms.core.look.LevelAtlas::registerFolder);
 		dev.noclip.backrooms.core.look.LevelAtlasClient.register();
+		for (var packClient : net.fabricmc.loader.api.FabricLoader.getInstance()
+				.getEntrypoints(dev.noclip.backrooms.core.pack.LevelPacks.CLIENT_ENTRYPOINT,
+						dev.noclip.backrooms.core.pack.LevelPackClient.class)) {
+			packClient.registerClient();
+		}
 		ItemTooltips.register();
 		dev.noclip.backrooms.level0.film.FilmLook.register();
 		dev.noclip.backrooms.level0.Level0Ghosts.register();

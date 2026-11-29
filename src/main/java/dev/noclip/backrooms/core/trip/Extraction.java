@@ -104,6 +104,14 @@ public final class Extraction {
 		return RUNS.containsKey(player.getUUID());
 	}
 
+	/** Cancels any active extraction countdown for {@code player} (e.g. when downed into spectator). */
+	public static void cancel(ServerPlayer player) {
+		Run run = RUNS.remove(player.getUUID());
+		if (run != null) {
+			run.bar.removeAllPlayers();
+		}
+	}
+
 	/** For the GM command and tests: the pickup arrives now. */
 	public static void finishNow(ServerPlayer player) {
 		Run run = RUNS.get(player.getUUID());

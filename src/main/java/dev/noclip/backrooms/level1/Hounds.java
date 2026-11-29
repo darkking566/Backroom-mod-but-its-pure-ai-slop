@@ -44,7 +44,7 @@ final class Hounds {
 	private static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
 		if (now % 20 != 0) return;
-		ServerLevel level = server.getLevel(Level1.LEVEL_1);
+		ServerLevel level = Level1.active(server);
 		if (level == null) return;
 		if (Blackouts.phase() != Blackouts.Phase.DARK) {
 			darkSince = -1;

@@ -110,21 +110,22 @@
 
 #### 1-3. 分包下載
 
+**【已做，2026-11-29】** 分包載入架構（`core/pack/LevelPack`、`LevelPacks`、`LevelPackClient`，支援 Fabric 自訂 entrypoint `noclip_backrooms:level_pack`／`level_pack_client` 與資產分包 mod 偵測，`/backrooms packs` 可查安裝狀態；`LevelExits` 遇到未安裝樓層會提示缺少的樓層包；`LevelAtlas` 自動合併 `level_atlas/*.json` 分包清單、`Look` 自動啟用分包內建 `realistic` 材質包）。分包目錄定義在 `assets/noclip_backrooms/level_packs.json`，執行 `gradlew buildSplitPacks` 會把打包後的模組拆成輕量主體（`noclip_backrooms-core-*.jar`，目前 46.08 MB）＋可單獨下載的樓層包（`noclip_backrooms-pack_001-*.jar`，目前 70.66 MB）與含 SHA-256 的 `packs-manifest.json`（輸出在 `build/packs/`）；平常開發 `gradlew build`／`play.bat` 仍維持整合單檔不影響協作。
+
 - 照 128 做到 200 層，光方塊貼圖就超過 2 GB（現在 7 個區域：模組本身 33 MB、寫實包 45 MB），下載、更新都很重，模組平台也有檔案大小限制。
 - 拆成幾個樓層包分開下載（例如 1～50 層、51～100 層），模組本體只放共用的部分。
 
 - 不受影響：Blender 做的 3D 物件（家具、研究所與小鎮的物件）各自一張貼圖，不放在方塊大圖裡。
 - 貼圖規格照 [風格規範](../6-畫面規範/風格規範.md)：整格的面 128、道具 64。
 
-### 2. 樓層的維度用到才建立、整隊離開就刪除【定】
+### 2. 樓層的維度用到才建立、整隊離開就刪除【已做，2026-11-29】
+
+**【已做，2026-11-29】** 已確認 Nucleoid **Fantasy `0.8.3+26.2`** 支援 Minecraft 26.2（Jar-in-Jar 內嵌，不需另裝），完成 `core/BackroomsDimensions` 動態維度管理並移除 6 層靜態 `data/noclip_backrooms/dimension/level_*.json`（保留前室與各層 `dimension_type`），同時改完主程式、客戶端、Mixin 與遊戲測試約 180+ 處寫死維度判斷（各層統一改用 `LevelN.is(...)`／`open(...)`／`active(...)`；`DimensionArgumentDynamic` 讓 `/execute in noclip_backrooms:level_0` 舊指令也能自動動態開啟，並新增 `/backrooms tp <level>` 與 `/backrooms dim list|cleanup`）。運作中的實例記在主世界 `SavedData`（讀檔可無縫續玩），全員離開 5 秒（100 tick）後自動呼叫 `handle.delete()` 連同磁碟區塊檔刪除；搭配同步上線的狐霖式死亡（`core/trip/BackroomsDeath`）避免維度刪掉時遺失裝備或醒在不存在的地方。
 
 - 有人走進某一層時，才建立這一層的一份維度；同一隊進同一層，共用同一份；整隊都離開後刪掉。
 - 每次建立都換新的種子，「回到去過的層是全新的一片」自然成立，存檔也不會一直變大。
 - 維度的「類型」（高度、天空、霧）事先定好幾種，建立時從裡面挑。
-- 配合的遊戲規則（已定，見 [遊戲玩法](../1-遊戲玩法/README.md) 的「死亡」）：死了不噴裝、等隊友到下一層復活、整隊全滅才噴裝（單人死掉算全滅，也噴裝）；安頓只用來回 M.E.G.。所以維度刪掉時不會弄丟東西，也不會有人醒在不存在的地方。
-- 只是程式內部的事、**玩家看不出差別**的兩件工程：
-  - Minecraft 只在開伺服器時照固定名單建好世界，遊戲中途不會自己生新世界。要用 Fabric 的 Fantasy 函式庫（要先確認支援 26.2）或自己寫一份。
-  - 現在約有 180 處、分散在約 100 個檔案，直接寫死「在 Level 0 這個世界」。改成每次新建之後，要改成「在任何一份 Level 0」。程式有朋友的、Gemini 的、Claude 的，要先講好，由一個人一次改完。
+- 配合的遊戲規則（已做，見 [遊戲玩法](../1-遊戲玩法/README.md) 的「死亡」）：死了不噴裝、等隊友到下一層復活、整隊全滅才噴裝（單人死掉算全滅，也噴裝）；安頓只用來回 M.E.G.。所以維度刪掉時不會弄丟東西，也不會有人醒在不存在的地方。
 
 ### 備用企劃：樓層工具包（待朋友同意，還沒定）
 

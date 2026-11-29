@@ -54,7 +54,7 @@ final class Level0Ambience {
 		int now = server.getTickCount();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			UUID id = player.getUUID();
-			if (player.level().dimension() != Level0.LEVEL_0) {
+			if (!Level0.is(player.level())) {
 				NEXT_HUM_TICK.remove(id);
 				NEXT_PIANO_TICK.remove(id);
 				NEXT_EERIE_TICK.remove(id);

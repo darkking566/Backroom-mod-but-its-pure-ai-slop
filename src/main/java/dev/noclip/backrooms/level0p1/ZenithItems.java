@@ -47,7 +47,7 @@ public final class ZenithItems {
 		public InteractionResult use(Level level, Player player, InteractionHand hand) {
 			ItemStack stack = player.getItemInHand(hand);
 			if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.SUCCESS;
-			if (level.dimension() != dev.noclip.backrooms.level0.Level0.LEVEL_0) {
+			if (!dev.noclip.backrooms.level0.Level0.is(level)) {
 				serverPlayer.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level0p1.beacon_dead"));
 				return InteractionResult.FAIL;
 			}

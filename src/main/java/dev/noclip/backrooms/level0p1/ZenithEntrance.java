@@ -40,7 +40,7 @@ public final class ZenithEntrance {
 
 	static void register() {
 		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
-			if (level.dimension() != Level0.LEVEL_0) return;
+			if (!Level0.is(level)) return;
 			int minX = chunk.getPos().getMinBlockX(), minZ = chunk.getPos().getMinBlockZ();
 			// The Stages (and copies) this chunk touches: at most two each way.
 			for (int sx = Math.floorDiv(minX, Level0Space.PERIOD); sx <= Math.floorDiv(minX + 15, Level0Space.PERIOD); sx++) {

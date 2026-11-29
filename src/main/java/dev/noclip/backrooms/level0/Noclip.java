@@ -59,11 +59,11 @@ public final class Noclip {
 			if (player.level().dimension() != Level.OVERWORLD) return true;
 
 			MinecraftServer server = player.level().getServer();
-			ServerLevel level0 = server.getLevel(Level0.LEVEL_0);
-			if (level0 == null) return true;
-
-			// schedule, not execute: execute runs immediately here, and changing dimension mid-hurt is unsafe.
-			server.schedule(new TickTask(server.getTickCount(), () -> enter(player, level0)));
+			// schedule, not execute: execute runs immediately here, and creating/changing dimension mid-hurt is unsafe.
+			server.schedule(new TickTask(server.getTickCount(), () -> {
+				ServerLevel level0 = Level0.open(server);
+				if (level0 != null) enter(player, level0);
+			}));
 			return false;
 		});
 
@@ -73,7 +73,7 @@ public final class Noclip {
 						.then(Commands.literal("l0event")
 								.then(Commands.literal("fall_anim").executes(ctx -> {
 									ServerPlayer p = ctx.getSource().getPlayer();
-									if (p == null || p.level().dimension() != Level0.LEVEL_0) return 0;
+									if (p == null || !Level0.is(p.level())) return 0;
 									beginFallAnimation(p, p.level(), p.position(), false);
 									ctx.getSource().sendSuccess(() -> Component.literal("Triggered noclip fall-and-stand animation."), false);
 									return 1;
@@ -83,7 +83,7 @@ public final class Noclip {
 	/** Called when a player falls into the Backrooms from outside (either via Noclip or LevelExits.fallInto). */
 	public static void onFellFromOutside(ServerPlayer player) {
 		PlayerRpg.applyFallSanityShock(player, FALL_SANITY_SHOCK);
-		if (player.level() instanceof ServerLevel sl && sl.dimension() == Level0.LEVEL_0) {
+		if (player.level() instanceof ServerLevel sl && Level0.is(sl)) {
 			beginFallAnimation(player, sl, player.position(), true);
 		}
 	}
@@ -217,7 +217,7 @@ public final class Noclip {
 			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
 			ActiveFall fall = entry.getValue();
 			if (player == null || player.isRemoved() || player.hasDisconnected() || !player.isAlive()
-					|| player.level().dimension() != Level0.LEVEL_0) {
+					|| !Level0.is(player.level())) {
 				it.remove();
 				continue;
 			}

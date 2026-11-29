@@ -28,7 +28,7 @@ final class Wretches {
 
 	private static void tick(MinecraftServer server) {
 		if (server.getTickCount() % CHECK_INTERVAL != 0) return;
-		ServerLevel level = server.getLevel(Level1.LEVEL_1);
+		ServerLevel level = Level1.active(server);
 		if (level == null || level.getDifficulty() == Difficulty.PEACEFUL) return;
 		long seed = Level1ChunkGenerator.planSeed(level.getChunkSource().randomState());
 		RandomSource random = level.getRandom();

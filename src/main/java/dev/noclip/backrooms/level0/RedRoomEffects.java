@@ -34,7 +34,7 @@ final class RedRoomEffects {
 
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			UUID id = player.getUUID();
-			if (player.level().dimension() != Level0.LEVEL_0 || player.isCreative() || player.isSpectator()) {
+			if (!Level0.is(player.level()) || player.isCreative() || player.isSpectator()) {
 				RED_EXPOSURE.remove(id);
 				continue;
 			}

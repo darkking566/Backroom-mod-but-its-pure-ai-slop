@@ -40,7 +40,7 @@ final class Level2Windows {
 	private static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
 		if (now % 5 != 0) return;
-		ServerLevel level = server.getLevel(Level2.LEVEL_2);
+		ServerLevel level = Level2.active(server);
 		if (level == null) return;
 		for (ServerPlayer player : level.players()) {
 			if (player.isCreative() || player.isSpectator()) continue;

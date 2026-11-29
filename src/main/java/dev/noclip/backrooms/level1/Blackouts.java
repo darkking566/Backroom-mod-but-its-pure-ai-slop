@@ -78,7 +78,7 @@ public final class Blackouts {
 	}
 
 	private static void tick(MinecraftServer server) {
-		ServerLevel level = server.getLevel(Level1.LEVEL_1);
+		ServerLevel level = Level1.active(server);
 		if (level == null) return;
 		List<ServerPlayer> players = level.players();
 		if (players.isEmpty()) return;

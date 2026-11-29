@@ -97,7 +97,8 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 					// Level 0 wraps around, so go by where the server actually put the player.
 					context.waitTicks(2);
 					net.minecraft.world.phys.Vec3 at = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().position());
-					context.waitFor(client -> client.level != null && client.level.dimension().identifier().getPath().equals(level.dimension())
+					context.waitFor(client -> client.level != null
+							&& dev.noclip.backrooms.core.BackroomsDimensions.basePath(client.level.dimension()).equals(level.dimension())
 							&& client.player != null && client.player.position().distanceTo(at) < 2, 400);
 					game.getConnection().waitForChunksRender();
 					context.waitTicks(5);
@@ -137,7 +138,8 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 				int[] spot = level.spots()[0];
 				server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:%s run tp @s %d.5 %d %d.5 0 10",
 						level.dimension(), spot[0], level.y(), spot[1]));
-				context.waitFor(client -> client.level != null && client.level.dimension().identifier().getPath().equals(level.dimension()), 400);
+				context.waitFor(client -> client.level != null
+						&& dev.noclip.backrooms.core.BackroomsDimensions.basePath(client.level.dimension()).equals(level.dimension()), 400);
 				context.runOnClient(client -> LevelAtlas.resetCounts());
 				CompletableFuture<Long> done = context.computeOnClient(client -> LevelAtlas.restitch(client, level.dimension(), borrowed));
 				context.waitFor(client -> done.isDone(), TIMEOUT_TICKS);

@@ -84,7 +84,7 @@ public final class Level0p1ClientTest implements FabricClientGameTest {
 		server.runCommand("item replace entity @a weapon.mainhand with noclip_backrooms:bntg_beacon 1");
 		context.waitTicks(5);
 		context.getInput().pressMouse(1);
-		server.waitFor(s -> player(s).level().dimension() == Level0p1.LEVEL_0_1, 200);
+		server.waitFor(s -> Level0p1.is(player(s).level()), 200);
 		game.getConnection().waitForChunksDownload();
 		context.waitTicks(40);
 		game.getConnection().waitForChunksRender();
@@ -616,21 +616,21 @@ public final class Level0p1ClientTest implements FabricClientGameTest {
 		context.getInput().lookAt(0, 12);
 		context.waitTicks(3);
 		context.getInput().pressMouse(1);
-		server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 200);
+		server.waitFor(s -> Level0.is(player(s).level()), 200);
 		game.getConnection().waitForChunksDownload();
 		context.waitTicks(20);
 		context.takeScreenshot("level0p1_back_in_level0");
 		server.runOnServer(s -> LevelExits.use(player(s), "0.1"));
-		server.waitFor(s -> player(s).level().dimension() == Level0p1.LEVEL_0_1, 200);
+		server.waitFor(s -> Level0p1.is(player(s).level()), 200);
 		game.getConnection().waitForChunksDownload();
 		context.waitTicks(20);
 		// A cut-out takes you out somewhere else.
 		server.runOnServer(s -> dev.noclip.backrooms.core.Sublevels.cutOut(player(s), "0.1"));
-		server.waitFor(s -> player(s).level().dimension() != Level0p1.LEVEL_0_1, 200);
+		server.waitFor(s -> !Level0p1.is(player(s).level()), 200);
 		game.getConnection().waitForChunksDownload();
 		context.waitTicks(20);
 		context.takeScreenshot("level0p1_cut_out");
-		server.runOnServer(s -> check(player(s).level().dimension() == Level0.LEVEL_0 || player(s).level().dimension() == dev.noclip.backrooms.level1.Level1.LEVEL_1,
+		server.runOnServer(s -> check(Level0.is(player(s).level()) || dev.noclip.backrooms.level1.Level1.is(player(s).level()),
 				"a cut-out went somewhere unexpected"));
 		server.runCommand("gamemode spectator @a");
 	}
@@ -644,7 +644,7 @@ public final class Level0p1ClientTest implements FabricClientGameTest {
 		// The first Stage with a hatch (Level 0 repeats the centre Stage of each region: Level0Space): load only its
 		// chunk (a Level 0 chunk is expensive) and give it a moment.
 		int[] where = server.computeOnServer(s -> {
-			ServerLevel level0 = s.getLevel(Level0.LEVEL_0);
+			ServerLevel level0 = Level0.open(s);
 			for (int stx = 0; stx >= -20; stx -= 5) {
 				for (int stz = 0; stz >= -20; stz -= 5) {
 					ZenithEntrance.Hatch hatch = ZenithEntrance.hatchInStage(level0, stx, stz);
@@ -657,7 +657,7 @@ public final class Level0p1ClientTest implements FabricClientGameTest {
 		server.runCommand(String.format(Locale.ROOT, "execute in noclip_backrooms:level_0 run forceload add %d %d", where[0] * 16, where[1] * 16));
 		context.waitTicks(60);
 		BlockPos found = server.computeOnServer(s -> {
-			ServerLevel level0 = s.getLevel(Level0.LEVEL_0);
+			ServerLevel level0 = Level0.open(s);
 			var chunk = level0.getChunk(where[0], where[1]);
 			for (int x = 0; x < 16; x++) {
 				for (int z = 0; z < 16; z++) {
@@ -824,7 +824,7 @@ public final class Level0p1ClientTest implements FabricClientGameTest {
 	}
 
 	private static ServerLevel station(MinecraftServer server) {
-		return server.getLevel(Level0p1.LEVEL_0_1);
+		return Level0p1.open(server);
 	}
 
 	private static ServerPlayer player(MinecraftServer server) {

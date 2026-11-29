@@ -84,7 +84,7 @@ public final class Level3ClientTest implements FabricClientGameTest {
 		context.waitTicks(20);
 		server.runOnServer(s -> check(LevelExits.isOpen("3"), "Level 3 did not open its way in"));
 		server.runOnServer(s -> LevelExits.use(player(s), "3"));
-		server.waitFor(s -> player(s).level().dimension() == Level3.LEVEL_3, 100);
+		server.waitFor(s -> Level3.is(player(s).level()), 100);
 		game.getConnection().waitForChunksDownload();
 		context.waitTicks(30);
 		game.getConnection().waitForChunksRender();
@@ -172,14 +172,14 @@ public final class Level3ClientTest implements FabricClientGameTest {
 		context.waitTicks(45);
 		int elevRefused = LevelExits.refusals();
 		useBlockFrom(context, game, elevator, elevOut, 1.5);
-		boolean wentTo4 = server.computeOnServer(s -> player(s).level().dimension() == dev.noclip.backrooms.level4.Level4.LEVEL_4);
+		boolean wentTo4 = server.computeOnServer(s -> dev.noclip.backrooms.level4.Level4.is(player(s).level()));
 		if (wentTo4) {
 			server.runOnServer(s -> LevelExits.use(player(s), "3"));
-			server.waitFor(s -> player(s).level().dimension() == Level3.LEVEL_3, 100);
+			server.waitFor(s -> Level3.is(player(s).level()), 100);
 		} else {
 			server.runOnServer(s -> {
 				check(LevelExits.refusals() > elevRefused, "level3_exit_elevator neither went to Level 4 nor refused for Level 5");
-				check(player(s).level().dimension() == Level3.LEVEL_3, "level3_exit_elevator sent the player somewhere unexpected");
+				check(Level3.is(player(s).level()), "level3_exit_elevator sent the player somewhere unexpected");
 			});
 		}
 		server.runCommand("gamemode spectator @a");
@@ -193,7 +193,7 @@ public final class Level3ClientTest implements FabricClientGameTest {
 		useBlockFrom(context, game, door, doorOut, 1.5);
 		server.runOnServer(s -> {
 			check(LevelExits.refusals() > doorRefused, "level3_exit_base_gamma did not refuse");
-			check(player(s).level().dimension() == Level3.LEVEL_3, "level3_exit_base_gamma let the player through");
+			check(Level3.is(player(s).level()), "level3_exit_base_gamma let the player through");
 		});
 		server.runCommand("gamemode spectator @a");
 		int[] car = nearest(seed, from, t -> t.kind() == Kind.HALL && t.hall().kind() == HallKind.CAR, (x, z) -> true);
@@ -357,8 +357,9 @@ public final class Level3ClientTest implements FabricClientGameTest {
 					check(cot != null, "Base Gamma missing cot");
 					level.getBlockState(cot).useWithoutItem(level, player(s),
 							new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(cot), net.minecraft.core.Direction.UP, cot, false));
-					check(player(s).getRespawnConfig() != null && player(s).getRespawnConfig().respawnData().dimension() == Level3.LEVEL_3,
-							"cot did not set Level 3 respawn");
+					var settled = dev.noclip.backrooms.core.trip.Trips.settledSpot(player(s));
+					check(settled != null && Level3.is(settled.dimension()),
+							"cot did not settle player in Level 3");
 				} else if (kind == HallKind.BNTG_STORAGE) {
 					var staff = level.getEntitiesOfClass(Person.class, box, p -> p.entityTags().contains(Level3Bases.STAFF_TAG));
 					check(staff.stream().anyMatch(p -> ShopRole.of(p) == ShopRole.BUYER), "B.N.T.G. Storage missing Buyer");
@@ -622,7 +623,7 @@ public final class Level3ClientTest implements FabricClientGameTest {
 	}
 
 	private static ServerLevel level3(MinecraftServer server) {
-		return server.getLevel(Level3.LEVEL_3);
+		return Level3.open(server);
 	}
 
 	private static ServerPlayer player(MinecraftServer server) {

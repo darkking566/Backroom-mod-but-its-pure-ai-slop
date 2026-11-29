@@ -69,14 +69,14 @@ final class ShadowHallucination {
 			if (entity.entityTags().contains(TAG)) entity.discard();
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-			ServerLevel level0 = server.getLevel(Level0.LEVEL_0);
+			ServerLevel level0 = Level0.active(server);
 			if (level0 != null) for (UUID id : ACTIVE.keySet().toArray(UUID[]::new)) discardActive(level0, id);
 			ACTIVE.clear();
 			NEXT_SPAWN_TICK.clear();
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			UUID id = handler.player.getUUID();
-			ServerLevel level0 = server.getLevel(Level0.LEVEL_0);
+			ServerLevel level0 = Level0.active(server);
 			if (level0 != null) discardActive(level0, id);
 			NEXT_SPAWN_TICK.remove(id);
 		});
@@ -108,7 +108,7 @@ final class ShadowHallucination {
 			source.sendFailure(Component.literal("Must be run by a player."));
 			return 0;
 		}
-		if (player.level().dimension() != Level0.LEVEL_0) {
+		if (!Level0.is(player.level())) {
 			source.sendFailure(Component.literal("You must be inside Level 0."));
 			return 0;
 		}
@@ -132,7 +132,7 @@ final class ShadowHallucination {
 	private static int clearCommand(CommandSourceStack source) {
 		ServerPlayer player = source.getPlayer();
 		if (player == null) return 0;
-		ServerLevel level0 = source.getServer().getLevel(Level0.LEVEL_0);
+		ServerLevel level0 = Level0.active(source.getServer());
 		if (level0 != null) discardActive(level0, player.getUUID());
 		source.sendSuccess(() -> Component.literal("Cleared active shadow hallucination."), false);
 		return 1;
@@ -140,13 +140,13 @@ final class ShadowHallucination {
 
 	private static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
-		ServerLevel level = server.getLevel(Level0.LEVEL_0);
+		ServerLevel level = Level0.active(server);
 		if (level == null) return;
 
 		if (now % ACTIVE_UPDATE_INTERVAL == 0 && !ACTIVE.isEmpty()) {
 			for (UUID id : ACTIVE.keySet().toArray(UUID[]::new)) {
 				ServerPlayer player = server.getPlayerList().getPlayer(id);
-				if (player == null || player.level().dimension() != Level0.LEVEL_0
+				if (player == null || !Level0.is(player.level())
 						|| player.isSpectator() || !player.isAlive()) {
 					discardActive(level, id);
 					continue;

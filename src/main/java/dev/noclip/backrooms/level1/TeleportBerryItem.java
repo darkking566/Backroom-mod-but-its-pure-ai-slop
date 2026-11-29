@@ -28,7 +28,7 @@ final class TeleportBerryItem extends Item {
 	@Override
 	public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity user) {
 		ItemStack result = super.finishUsingItem(stack, level, user);
-		if (level instanceof ServerLevel server && user instanceof ServerPlayer player && server.dimension() == Level1.LEVEL_1) {
+		if (level instanceof ServerLevel server && user instanceof ServerPlayer player && Level1.is(server)) {
 			if (scatter(server, player)) {
 				LevelExits.lock(player, LOCK);
 				player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.berry_jump"));

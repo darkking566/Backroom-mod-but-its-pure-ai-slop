@@ -66,7 +66,7 @@ final class Level3Monsters {
 	private static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
 		if (now % INTERVAL != 0 || now < heldOffUntil) return;
-		ServerLevel level = server.getLevel(Level3.LEVEL_3);
+		ServerLevel level = Level3.active(server);
 		if (level == null || level.getDifficulty() == Difficulty.PEACEFUL) return;
 		long seed = Level3ChunkGenerator.planSeed(level.getChunkSource().randomState());
 		RandomSource random = level.getRandom();

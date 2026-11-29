@@ -84,13 +84,13 @@ final class ZenithHallucinations {
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> clearAll());
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-			ServerLevel level = server.getLevel(Level0p1.LEVEL_0_1);
+			ServerLevel level = Level0p1.active(server);
 			if (level != null) for (UUID id : ACTIVE.keySet().toArray(UUID[]::new)) discardActive(level, id);
 			clearAll();
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			UUID id = handler.player.getUUID();
-			ServerLevel level = server.getLevel(Level0p1.LEVEL_0_1);
+			ServerLevel level = Level0p1.active(server);
 			if (level != null) discardActive(level, id);
 			NEXT_SHADOW.remove(id);
 			NEXT_AUDIO.remove(id);
@@ -98,7 +98,7 @@ final class ZenithHallucinations {
 		});
 		// Maps cannot chart Level 0.1 under the singularity's spatial distortion.
 		UseItemCallback.EVENT.register((player, level, hand) -> {
-			if (level.dimension() != Level0p1.LEVEL_0_1) return InteractionResult.PASS;
+			if (!Level0p1.is(level)) return InteractionResult.PASS;
 			ItemStack stack = player.getItemInHand(hand);
 			if (!stack.is(Items.MAP)) return InteractionResult.PASS;
 			if (!level.isClientSide() && player instanceof ServerPlayer sp) {
@@ -139,13 +139,13 @@ final class ZenithHallucinations {
 
 	private static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
-		ServerLevel level = server.getLevel(Level0p1.LEVEL_0_1);
+		ServerLevel level = Level0p1.active(server);
 		if (level == null) return;
 
 		if (now % ACTIVE_UPDATE_INTERVAL == 0 && !ACTIVE.isEmpty()) {
 			for (UUID id : ACTIVE.keySet().toArray(UUID[]::new)) {
 				ServerPlayer player = server.getPlayerList().getPlayer(id);
-				if (player == null || player.level().dimension() != Level0p1.LEVEL_0_1
+				if (player == null || !Level0p1.is(player.level())
 						|| player.isSpectator() || !player.isAlive()) {
 					discardActive(level, id);
 					continue;

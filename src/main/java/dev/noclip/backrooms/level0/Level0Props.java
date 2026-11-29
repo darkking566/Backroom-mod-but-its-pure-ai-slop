@@ -39,7 +39,7 @@ final class Level0Props {
 
 	static void register() {
 		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
-			if (!generated || level.dimension() != Level0.LEVEL_0) return;
+			if (!generated || !Level0.is(level)) return;
 			long seed = Level0ChunkGenerator.mazeSeed(level.getChunkSource().randomState());
 			populateChunk(chunk, seed);
 		});

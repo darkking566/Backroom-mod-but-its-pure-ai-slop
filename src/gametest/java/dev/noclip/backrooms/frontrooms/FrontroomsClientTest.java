@@ -57,8 +57,8 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 
 			// Into Level 0, settle, call a pickup, and be brought to the institute.
 			server.runCommand("execute as @a in noclip_backrooms:level_0 run tp @s 3.5 " + STAND_Y + " 3.5");
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 200);
-			server.runOnServer(s -> Trips.settle(player(s), LevelData.RespawnData.of(Level0.LEVEL_0, player(s).blockPosition(), 0, 0)));
+			server.waitFor(s -> Level0.is(player(s).level()), 200);
+			server.runOnServer(s -> Trips.settle(player(s), LevelData.RespawnData.of(player(s).level().dimension(), player(s).blockPosition(), 0, 0)));
 			check(server.computeOnServer(s -> Trips.extract(player(s))), "no pickup");
 			server.runCommand("execute as @a run backrooms extract now");
 			server.waitFor(s -> player(s).level().dimension() == Home.FRONTROOMS, 200);
@@ -126,7 +126,7 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 				check(p.level().dimension() == Home.FRONTROOMS, "1F lobby pad teleported on first accidental click");
 				st.useWithoutItem(level(s), p, hit); // 2nd click: confirmed deploy to Level 0
 			});
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 200);
+			server.waitFor(s -> Level0.is(player(s).level()), 200);
 			// Return to institute lobby for the remaining Frontrooms checks
 			server.runOnServer(s -> Institute.receive(player(s)));
 			server.waitFor(s -> player(s).level().dimension() == Home.FRONTROOMS, 200);
@@ -266,7 +266,7 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 			server.runCommand("execute as @a in noclip_backrooms:frontrooms run tp @s %.1f %d %.1f".formatted(pad.x() + 0.5, InstituteLayout.B1_FLOOR + 1, pad.z() + 0.5));
 			context.waitTicks(5);
 			check(server.computeOnServer(s -> Quota.deploy(player(s), "0", true)), "the pad would not send the player in");
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 200);
+			server.waitFor(s -> Level0.is(player(s).level()), 200);
 			check(!server.computeOnServer(s -> Extraction.running(player(s))), "a pickup is still running");
 
 			// Level 398: once someone knows the truth of the B2 files, the town's nights are 398's.
@@ -292,7 +292,7 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> Nights398.lampTicks = 60);
 			server.runCommand("gamemode creative @a");
 			server.runCommand("execute as @a in noclip_backrooms:frontrooms run tp @s -71.5 %d 77.5".formatted(FrontroomsTown.G + 1));
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 400);
+			server.waitFor(s -> Level0.is(player(s).level()), 400);
 			server.runOnServer(s -> Nights398.lampTicks = 60 * 20);
 			// Back to the institute; morning takes the night away.
 			server.runOnServer(s -> Institute.receive(player(s)));

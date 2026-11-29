@@ -36,7 +36,7 @@ final class Level3SignBlock extends Block {
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (!state.is(Level3Blocks.MEG_ARROW_SIGN) || !(level instanceof ServerLevel serverLevel)
-				|| serverLevel.dimension() != Level3.LEVEL_3 || !(player instanceof ServerPlayer sp)) {
+				|| !Level3.is(serverLevel) || !(player instanceof ServerPlayer sp)) {
 			return InteractionResult.PASS;
 		}
 		long seed = Level3ChunkGenerator.planSeed(serverLevel.getChunkSource().randomState());

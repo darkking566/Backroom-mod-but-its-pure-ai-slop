@@ -48,7 +48,7 @@ public final class Level0Mirror {
 
 	static void register() {
 		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
-			if (level.dimension() != Level0.LEVEL_0) return;
+			if (!Level0.is(level)) return;
 			replay(level, chunk);
 			replayContents(level, chunk);
 		});
@@ -56,7 +56,7 @@ public final class Level0Mirror {
 
 	/** Whether sounds and particles in this level are played again in the Stage's copies. */
 	public static boolean echoes(ServerLevel level) {
-		return level.dimension() == Level0.LEVEL_0;
+		return Level0.is(level);
 	}
 
 	/**
@@ -83,7 +83,7 @@ public final class Level0Mirror {
 
 	/** A block entity's contents changed in Level 0 (BlockEntity.setChanged, through mixin.BlockEntityMirror). */
 	public static void contentsChanged(ServerLevel level, net.minecraft.world.level.block.entity.BlockEntity changed) {
-		if (level.dimension() != Level0.LEVEL_0 || MIRRORING.get()) return;
+		if (!Level0.is(level) || MIRRORING.get()) return;
 		BlockPos pos = changed.getBlockPos();
 		var registries = level.registryAccess();
 		net.minecraft.nbt.CompoundTag data = changed.saveWithoutMetadata(registries);
@@ -141,7 +141,7 @@ public final class Level0Mirror {
 
 	/** A block changed in Level 0 (Level.setBlock, through mixin.LevelSetBlockMirror). */
 	public static void changed(ServerLevel level, BlockPos pos, BlockState state) {
-		if (level.dimension() != Level0.LEVEL_0 || MIRRORING.get()) return;
+		if (!Level0.is(level) || MIRRORING.get()) return;
 		int tx = Level0Space.template(pos.getX()), tz = Level0Space.template(pos.getZ());
 		Changes.of(level).put(tx, pos.getY(), tz, state);
 		MIRRORING.set(true);

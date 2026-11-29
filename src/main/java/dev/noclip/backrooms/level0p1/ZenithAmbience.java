@@ -47,7 +47,7 @@ final class ZenithAmbience {
 		int now = server.getTickCount();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			UUID id = player.getUUID();
-			if (player.level().dimension() != Level0p1.LEVEL_0_1) {
+			if (!Level0p1.is(player.level())) {
 				NEXT_HUM.remove(id);
 				NEXT_ALARM.remove(id);
 				NEXT_VOICE.remove(id);

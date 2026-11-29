@@ -12,13 +12,12 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Level0Arrival {
 	private static final int CELL = Maze.CELL, CENTER = Maze.CENTER, STAND_Y = Level0ChunkGenerator.FLOOR_Y + 1, RINGS = 12;
-	private static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> LEVEL_0 = Level0.LEVEL_0;
 
 	private Level0Arrival() {
 	}
 
 	public static boolean arrive(ServerPlayer player) {
-		ServerLevel level0 = player.level().getServer().getLevel(LEVEL_0);
+		ServerLevel level0 = Level0.open(player.level().getServer());
 		if (level0 == null) return false;
 		// Through an exit, a fresh stretch of Level 0 (docs/1-遊戲玩法/README.md); falling in from the Overworld, under the player.
 		int[] at = dev.noclip.backrooms.core.LevelExits.anchor(player);

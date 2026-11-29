@@ -58,7 +58,9 @@ public final class LevelAtlasClient {
 		if (!enabled && !managed) {
 			return;
 		}
-		String want = enabled && client.level != null ? client.level.dimension().identifier().getPath() : null;
+		String want = enabled && client.level != null
+				? dev.noclip.backrooms.core.BackroomsDimensions.basePath(client.level.dimension())
+				: null;
 		if (busy || Objects.equals(want, LevelAtlas.current())) {
 			return;
 		}

@@ -68,7 +68,7 @@ final class Level4Events {
 			if (world.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp)) {
 				return InteractionResult.PASS;
 			}
-			if (world.dimension() != Level4.LEVEL_4) return InteractionResult.PASS;
+			if (!Level4.is(world)) return InteractionResult.PASS;
 			BlockPos pos = hit.getBlockPos();
 			BlockState state = world.getBlockState(pos);
 			int now = sp.level().getServer().getTickCount();
@@ -131,7 +131,7 @@ final class Level4Events {
 	}
 
 	private static void tick(MinecraftServer server) {
-		ServerLevel level = server.getLevel(Level4.LEVEL_4);
+		ServerLevel level = Level4.active(server);
 		if (level == null || level.players().isEmpty()) return;
 		int now = server.getTickCount();
 		if (now % 100 == 0 || !level.isRaining()) {

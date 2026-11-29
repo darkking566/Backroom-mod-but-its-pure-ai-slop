@@ -14,6 +14,8 @@
     "block/level0p1/coil_side"
   ],
   "level_0": [
+    "block/level0p1/station_hatch_0",
+    "block/level0p1/station_hatch_1",
     "block/level1/bulb_cord",
     "block/level1/bulb_glass",
     "block/level1/bulb_glass_off",
@@ -67,6 +69,9 @@
     "block/level0/exit_bar",
     "block/level0/exit_frame",
     "block/level0/exit_sign",
+    "block/level0/fun_door",
+    "block/level0/fun_door_top",
+    "block/level0/fun_frame",
     "block/level0/hub_door",
     "block/level0/hub_door_top",
     "block/level0/hub_frame"
