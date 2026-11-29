@@ -413,9 +413,10 @@ public final class InstituteLayout {
 				return floor == 0 && Math.floorMod(x, 6) == 0 && Math.floorMod(z, 6) == 0 ? Cell.of(Kind.EMERGENCY_LIGHT) : Cell.of(Kind.CEILING);
 			}
 			if (open(ch) && deep(floor, x, z)) {
-				// Troffers staggered, every other one of the usual, and a red lamp in each gap of the main rows.
-				if (Math.floorMod(z, 4) == 0 && Math.floorMod(x + (Math.floorMod(z, 8) == 0 ? 0 : 4), 8) <= 1) return Cell.of(Kind.LIGHT);
-				return Cell.of(Math.floorMod(z, 8) == 0 && Math.floorMod(x, 8) == 4 ? Kind.EMERGENCY_LIGHT : Kind.CEILING);
+				// Troffers wider apart than elsewhere, a red lamp in each gap. Not darker than this: at a block light of 3 or
+				// less at the eyes, indoors, the Wretch rejection rises faster (core.trip.Pull).
+				if (Math.floorMod(z, 4) == 0 && Math.floorMod(x, 6) <= 1) return Cell.of(Kind.LIGHT);
+				return Cell.of(Math.floorMod(z, 8) == 0 && Math.floorMod(x, 6) == 3 ? Kind.EMERGENCY_LIGHT : Kind.CEILING);
 			}
 			// Troffers two blocks long, in rows.
 			if (open(ch) && Math.floorMod(x, 4) <= 1 && Math.floorMod(z, 4) == 0) return Cell.of(Kind.LIGHT);

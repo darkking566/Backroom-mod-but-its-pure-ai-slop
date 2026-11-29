@@ -271,21 +271,25 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			context.takeScreenshot("frontrooms_b1");
 
-			// The deep area is dim but nowhere pitch dark, and the wings' staff is at work.
+			// The deep area is dim but never dark enough at eye height to hurry the Wretch rejection, and the wings' staff is at work.
 			server.runOnServer(s -> {
-				int darkest = 15, brightest = 0;
-				for (int x = InstituteLayout.MIN_X; x <= InstituteLayout.MAX_X; x++) {
-					for (int z = InstituteLayout.MIN_Z; z <= InstituteLayout.MAX_Z; z++) {
-						char ch = InstituteLayout.plan(1, x, z);
-						BlockPos at = new BlockPos(x, InstituteLayout.B1_FLOOR + 1, z);
-						if (ch == ';' || !InstituteLayout.open(ch) || !level(s).isLoaded(at) || !level(s).getBlockState(at).isAir()) continue;
-						int light = level(s).getBrightness(net.minecraft.world.level.LightLayer.BLOCK, at);
-						darkest = Math.min(darkest, light);
-						brightest = Math.max(brightest, light);
+				// B1 (plan 1) and the operations room on the ground floor (plan 2).
+				for (int floor = 1; floor <= 2; floor++) {
+					int darkest = 15, brightest = 0;
+					for (int x = InstituteLayout.MIN_X; x <= InstituteLayout.MAX_X; x++) {
+						for (int z = InstituteLayout.MIN_Z; z <= InstituteLayout.MAX_Z; z++) {
+							char ch = InstituteLayout.plan(floor, x, z);
+							BlockPos at = new BlockPos(x, InstituteLayout.floorY(floor) + 2, z);
+							if (!InstituteLayout.deep(floor, x, z) || ch == ';' || !InstituteLayout.open(ch) || !level(s).isLoaded(at)
+									|| !level(s).getBlockState(at).isAir()) continue;
+							int light = level(s).getBrightness(net.minecraft.world.level.LightLayer.BLOCK, at);
+							darkest = Math.min(darkest, light);
+							brightest = Math.max(brightest, light);
+						}
 					}
+					System.out.println("institute deep floor " + floor + " block light at the eyes: " + darkest + ".." + brightest);
+					check(darkest >= 4, "the deep area is dark enough to hurry the rejection: " + darkest);
 				}
-				System.out.println("institute B1 block light: " + darkest + ".." + brightest);
-				check(darkest >= 1, "B1 has pitch dark corners: " + darkest);
 			});
 			server.runCommand("effect clear @a night_vision");
 			shoot(context, server, game, "frontrooms_deep_dark", 1.5, InstituteLayout.B1_FLOOR + 2, -8.5, 180, 0);
