@@ -331,18 +331,12 @@ public final class BackroomsConsumableItem extends Item {
 				}
 			}
 			case LOST_OLD_COIN -> {
-				server.sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.0, player.getZ(), 8, 0.3, 0.4, 0.3, 0.03);
-				server.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.7F, 1.65F);
-				if (player instanceof ServerPlayer sp) {
-					PlayerRpg.grantXp(sp, 8);
-					sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.coin.collected"));
-				}
-				if (!player.isCreative()) stack.shrink(1);
-				player.getCooldowns().addCooldown(stack, 8);
+				// The old coin is the Backrooms' common currency now (core.economy.Economy.LOST_COIN): swap it, never use it up.
+				if (player instanceof ServerPlayer sp) dev.noclip.backrooms.core.economy.Economy.convertOldCoins(sp);
 			}
 			case GEODE_SAFE, GEODE_DRIVE -> {
 				Item[] pool = kind == Kind.GEODE_SAFE
-						? new Item[]{BackroomsItems.LOST_OLD_COIN, BackroomsItems.BLUEPRINT_SCRAP, BackroomsItems.STATIC_CASSETTE, BackroomsItems.STAPLER, BackroomsItems.NOCLIP_SHARD}
+						? new Item[]{dev.noclip.backrooms.core.economy.Economy.LOST_COIN, BackroomsItems.BLUEPRINT_SCRAP, BackroomsItems.STATIC_CASSETTE, BackroomsItems.STAPLER, BackroomsItems.NOCLIP_SHARD}
 						: new Item[]{BackroomsItems.GREEN_CIRCUIT, BackroomsItems.RED_CIRCUIT, BackroomsItems.MICROCHIP, BackroomsItems.SCIENCE_PACK_YELLOW, BackroomsItems.FORBIDDEN_SCROLL_TECH};
 				int roll = player.getRandom().nextInt(pool.length);
 				int qty = (roll == 0) ? 3 : 1;

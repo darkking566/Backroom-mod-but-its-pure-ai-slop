@@ -552,8 +552,8 @@ public final class Survivors {
 		int coins = 2 + (luck >= 6 ? 1 : 0);
 
 		PlayerRpg.grantXp(rescuer, xp);
-		Wallet.add(rescuer, credits);
-		ItemStack coinStack = new ItemStack(BackroomsItems.LOST_OLD_COIN, coins);
+		dev.noclip.backrooms.core.economy.Economy.giveCoins(rescuer, (int) (credits / dev.noclip.backrooms.core.economy.Economy.CREDITS_PER_COIN));
+		ItemStack coinStack = new ItemStack(dev.noclip.backrooms.core.economy.Economy.LOST_COIN, coins);
 		if (!rescuer.getInventory().add(coinStack)) rescuer.drop(coinStack, false);
 		PlayerRpg.restoreSanity(rescuer, 25.0F);
 		LevelGates.grantFlag(rescuer.level().getServer(), "quest:" + script.id);
@@ -565,7 +565,7 @@ public final class Survivors {
 					16, 0.5, 0.6, 0.5, 0.05);
 		}
 		rescuer.sendSystemMessage(Component.translatable("message.noclip_backrooms.survivor.reward",
-				survivor.getName(), xp, credits, coins).withStyle(ChatFormatting.GOLD));
+				survivor.getName(), xp, credits / dev.noclip.backrooms.core.economy.Economy.CREDITS_PER_COIN + coins).withStyle(ChatFormatting.GOLD));
 		String dimPath = dev.noclip.backrooms.core.BackroomsDimensions.basePath(rescuer.level().dimension());
 		String clueSuffix = switch (dimPath) {
 			case "level_0", "level_1", "level_2", "level_3", "level_4", "frontrooms" -> dimPath;

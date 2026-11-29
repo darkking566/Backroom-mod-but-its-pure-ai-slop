@@ -154,7 +154,7 @@ final class Level4Wanderers {
 		String role = ROLES_BY_ID.getOrDefault(person.getUUID(), "drifter");
 		switch (role) {
 			case "barterer" -> {
-				Wallet.add(sp, 12);
+				dev.noclip.backrooms.core.economy.Economy.giveCoins(sp, 1);
 				giveItem(sp, new ItemStack(BackroomsItems.FLASHLIGHT_BATTERY_PACK));
 				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level4.wanderer_aid_barterer"));
 			}
@@ -221,7 +221,7 @@ final class Level4Wanderers {
 			sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level4.wanderer_barter_alloy"));
 		} else if (Level4Items.CURIOS.contains(held.getItem())) {
 			if (!sp.getAbilities().instabuild) held.shrink(1);
-			Wallet.add(sp, 20);
+			dev.noclip.backrooms.core.economy.Economy.giveCoins(sp, 2);
 			giveItem(sp, new ItemStack(BackroomsItems.STERILE_BANDAGE));
 			sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level4.wanderer_barter_curio"));
 		} else if (held.is(BackroomsItems.OLD_CIRCUIT_BOARD) || held.is(BackroomsItems.OFFICE_KEYBOARD)) {

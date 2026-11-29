@@ -8517,7 +8517,7 @@
           "count": 1
         },
         "B": {
-          "item": "noclip_backrooms:lost_old_coin",
+          "item": "noclip_backrooms:lost_coin",
           "count": 1
         },
         "D": {
@@ -8681,7 +8681,7 @@
       ],
       "outputs": [
         {
-          "item": "noclip_backrooms:lost_old_coin",
+          "item": "noclip_backrooms:lost_coin",
           "count": 3
         },
         {
@@ -9511,7 +9511,7 @@
           "count": 1
         },
         {
-          "item": "noclip_backrooms:lost_old_coin",
+          "item": "noclip_backrooms:lost_coin",
           "count": 1
         }
       ]
@@ -9765,7 +9765,7 @@
           "count": 2
         },
         {
-          "item": "noclip_backrooms:lost_old_coin",
+          "item": "noclip_backrooms:lost_coin",
           "count": 1
         }
       ]

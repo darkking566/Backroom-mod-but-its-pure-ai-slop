@@ -170,7 +170,7 @@ public final class PlayerRpg {
 				if (luck > 0.0 && context.getRandom().nextDouble() < luck) {
 					grantBonusDrop(drops, context.getRandom());
 					if ((path.contains("chest") || path.contains("crate")) && context.getRandom().nextFloat() < 0.25F) {
-						drops.add(new ItemStack(BackroomsItems.LOST_OLD_COIN, 1));
+						drops.add(new ItemStack(dev.noclip.backrooms.core.economy.Economy.LOST_COIN, 1));
 					}
 				}
 			}

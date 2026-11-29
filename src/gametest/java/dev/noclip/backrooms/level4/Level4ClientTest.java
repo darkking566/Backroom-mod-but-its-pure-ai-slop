@@ -723,15 +723,16 @@ public final class Level4ClientTest implements FabricClientGameTest {
 			}
 			check(almond >= 1 && bottles >= 1, "expected Almond Water and Glass Bottle from wanderer barter");
 
-			// Also verify T.B.D. curios can be sold to wanderers for credits + sterile bandage
-			long creditsBefore = dev.noclip.backrooms.core.economy.Wallet.of(p);
+			// Also verify T.B.D. curios can be sold to wanderers for Backrooms common currency + sterile bandage (2026-11-29:
+			// no credits in the Backrooms)
+			long creditsBefore = p.getInventory().countItem(Economy.LOST_COIN);
 			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Level4Items.CALENDAR_1998));
 			var curioRes = net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker()
 					.interact(p, level4(s), InteractionHand.MAIN_HAND, w, null);
 			check(curioRes == net.minecraft.world.InteractionResult.SUCCESS, "expected wanderer curio trade to succeed");
 			check(!p.getMainHandItem().is(Level4Items.CALENDAR_1998), "expected wanderer curio trade to consume calendar_1998");
-			check(dev.noclip.backrooms.core.economy.Wallet.of(p) >= creditsBefore + 20,
-					"expected wanderer curio trade to grant 20 credits");
+			check(p.getInventory().countItem(Economy.LOST_COIN) >= creditsBefore + 2,
+					"expected wanderer curio trade to give 2 coins");
 			boolean hasBandage = false;
 			for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
 				if (p.getInventory().getItem(i).is(dev.noclip.backrooms.items.BackroomsItems.STERILE_BANDAGE)) hasBandage = true;

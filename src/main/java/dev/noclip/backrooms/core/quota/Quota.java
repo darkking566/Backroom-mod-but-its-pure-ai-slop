@@ -129,7 +129,7 @@ public final class Quota {
 		}
 		if (grew && d.seen.size() > d.team) {
 			d.team = d.seen.size();
-			d.required = Math.max(d.required, QuotaMath.quota(d.paid, d.team));
+			d.required = Math.max(d.required, QuotaMath.quota(Math.max(0, d.cycle - 1), d.team));
 			for (var e : d.items.entrySet()) e.setValue(Math.max(e.getValue(), QuotaMath.itemCount(d.team)));
 			d.changed();
 		}
@@ -160,9 +160,25 @@ public final class Quota {
 		return home;
 	}
 
-	/** Called when someone walks out of the Backrooms alive (core.trip.Trips): the first time, the cycle starts. */
+	/** Called when someone walks out of the Backrooms alive (core.trip.Trips). The cycle starts with the first assignment instead. */
 	public static void onHome(ServerPlayer player) {
-		// Automatic 5-day Wretch quota cycle removed; missions & clearance are handled via Missions.
+	}
+
+	/**
+	 * The Lethal Company quota, back (the user, 2026-11-29): once the team has brought its first assignment home, M.E.G.'s
+	 * exchanger (the buyer) wants Backrooms common currency every five days at home. Coins handed in count; selling
+	 * anything else to M.E.G. pays credits but not the quota.
+	 */
+	public static void startFirstCycle(MinecraftServer server) {
+		QuotaData d = data(server);
+		if (d.active) return;
+		d.active = true;
+		d.cycle = 1;
+		startCycle(server, d);
+		d.lastDay = 1;
+		d.changed();
+		broadcast(server, Component.translatable("message.noclip_backrooms.quota.started", d.required).withStyle(ChatFormatting.GOLD));
+		sendAll(server, d);
 	}
 
 	private static void startManualCycle(ServerPlayer player) {
@@ -200,7 +216,8 @@ public final class Quota {
 			if (Home.entered(player)) d.seen.add(player.getUUID().toString());
 		}
 		d.team = Math.max(1, d.seen.size());
-		d.required = QuotaMath.quota(d.paid, d.team);
+		// Sized by the cycles paid (not d.paid, which the assignments also raise for the institute's wings).
+		d.required = QuotaMath.quota(Math.max(0, d.cycle - 1), d.team);
 		d.items.clear();
 		d.handed.clear();
 		List<String> pool = new ArrayList<>();
@@ -208,7 +225,7 @@ public final class Quota {
 			if (BuiltInRegistries.ITEM.containsKey(Identifier.parse(id))) pool.add(id);
 		}
 		Collections.shuffle(pool, new java.util.Random(server.overworld().getRandom().nextLong()));
-		for (int i = 0; i < Math.min(QuotaMath.itemKinds(d.cycle), pool.size()); i++) d.items.put(pool.get(i), QuotaMath.itemCount(d.team));
+		// No required items any more: the quota is coins (2026-11-29).
 		d.changed();
 	}
 
@@ -221,15 +238,10 @@ public final class Quota {
 	public static long onSold(ServerPlayer player, Item item, int count, long value) {
 		MinecraftServer server = player.level().getServer();
 		QuotaData d = data(server);
-		if (!d.active) return value;
-		String id = BuiltInRegistries.ITEM.getKey(item).toString();
-		Integer need = d.items.get(id);
-		if (need != null) {
-			int have = d.handed.getOrDefault(id, 0);
-			int add = Math.min(count, need - have);
-			if (add > 0) d.handed.put(id, have + add);
-		}
-		return hand(server, d, player, value);
+		// Only the common currency counts, coin for coin (debt first); the exchange itself is paid in full either way.
+		if (!d.active || item != dev.noclip.backrooms.core.economy.Economy.LOST_COIN) return value;
+		hand(server, d, player, count);
+		return value;
 	}
 
 	/** Points from something other than a sale (a finished M.E.G. order); returns what is left over. */

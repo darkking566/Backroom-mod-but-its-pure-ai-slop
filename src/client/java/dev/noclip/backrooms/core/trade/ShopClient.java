@@ -10,7 +10,7 @@ public final class ShopClient {
 	public static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(ShopOpenPayload.TYPE, (payload, context) -> {
 			ShopRole role = ShopRole.byId(payload.role());
-			if (role != null) context.client().gui.setScreen(new ShopScreen(role, payload.offers()));
+			if (role != null) context.client().gui.setScreen(new ShopScreen(role, payload.offers(), payload.coins()));
 		});
 	}
 }

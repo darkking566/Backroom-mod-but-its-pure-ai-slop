@@ -210,8 +210,8 @@ public final class HorrorClientTest implements FabricClientGameTest {
 			//    into the Backrooms at dawn.
 			server.runCommand("execute as @a run backrooms quota start");
 			check(server.computeOnServer(s -> QuotaMath.day(Quota.data(s).homeTicks())) == 1, "the cycle did not start on day 1");
-			check(server.computeOnServer(s -> Quota.data(s).required()) == QuotaMath.FIRST_QUOTA, "the first quota is not 100");
-			check(server.computeOnServer(s -> Quota.data(s).items().size()) == 1, "the first cycle does not ask for one item");
+			check(server.computeOnServer(s -> Quota.data(s).required()) == QuotaMath.FIRST_QUOTA, "the first quota is not 10 coins");
+			check(server.computeOnServer(s -> Quota.data(s).items().isEmpty()), "the quota still asks for items (it is coins now)");
 			context.waitFor(client -> QuotaClient.status().active() && QuotaClient.status().day() == 1, 100);
 			context.waitTicks(10);
 			context.takeScreenshot("horror_quota_day1");
@@ -245,7 +245,8 @@ public final class HorrorClientTest implements FabricClientGameTest {
 			check(server.computeOnServer(s -> Quota.data(s).homeTicks()) < clock + 200, "the serum moved the cycle's clock");
 			server.runOnServer(s -> Pull.set(player(s), Pull.of(player(s)).withGraceUntil(0L)));
 
-			// Handing in at the buyer: required items and points, the rest paid out; the quota met starts the next cycle.
+			// Handing in at M.E.G.'s exchanger (the buyer, 2026-11-29): only Backrooms common currency counts toward the quota,
+			// and each coin still pays 10 credits; other goods pay credits only. The quota met starts the next cycle.
 			server.runOnServer(s -> {
 				ServerPlayer p = player(s);
 				Person buyer = People.type("trader").create(p.level(), EntitySpawnReason.COMMAND);
@@ -253,20 +254,21 @@ public final class HorrorClientTest implements FabricClientGameTest {
 				p.level().addFreshEntity(buyer);
 				buyer.addTag(ShopRole.BUYER.tag());
 			});
-			java.util.Map<String, Integer> wanted = server.computeOnServer(s -> Quota.required(s));
-			String item = wanted.keySet().iterator().next();
 			server.runCommand("clear @a");
-			server.runCommand("give @a " + item + " " + wanted.get(item));
 			server.runCommand("give @a noclip_backrooms:microchip 6");
 			long credits0 = server.computeOnServer(s -> Wallet.of(player(s)));
-			check(server.computeOnServer(s -> sell(s, item, wanted.get(item))) == Shops.Outcome.DONE, "could not sell the required item");
-			check(server.computeOnServer(s -> Quota.data(s).handed().getOrDefault(item, 0)) == wanted.get(item), "the required item did not count");
 			check(server.computeOnServer(s -> sell(s, "noclip_backrooms:microchip", 6)) == Shops.Outcome.DONE, "could not sell microchips");
+			check(server.computeOnServer(s -> Quota.data(s).delivered()) == 0, "selling goods counted toward the coin quota");
+			check(server.computeOnServer(s -> Wallet.of(player(s))) > credits0, "selling goods to M.E.G. paid no credits");
+			int need = (int) (long) server.computeOnServer(s -> Quota.data(s).required());
+			long credits1 = server.computeOnServer(s -> Wallet.of(player(s)));
+			server.runCommand("give @a noclip_backrooms:lost_coin " + need);
+			check(server.computeOnServer(s -> sell(s, "noclip_backrooms:lost_coin", need)) == Shops.Outcome.DONE, "could not hand coins to the exchanger");
+			check(server.computeOnServer(s -> Wallet.of(player(s))) == credits1 + need * 10L, "the coins were not exchanged at 10 credits each");
 			check(server.computeOnServer(s -> Quota.data(s).cycle()) == 2, "meeting the quota did not start the next cycle");
 			check(server.computeOnServer(s -> QuotaMath.day(Quota.data(s).homeTicks())) == 1, "the next cycle did not start on day 1");
 			check(server.computeOnServer(s -> Quota.data(s).required()) == Math.round(QuotaMath.FIRST_QUOTA * QuotaMath.GROWTH),
 					"the next quota did not grow 30%");
-			check(server.computeOnServer(s -> Wallet.of(player(s))) > credits0, "what was left over after the quota was not paid out");
 			check(server.computeOnServer(s -> Shops.count(player(s).getInventory(), new ItemStack(Items.BREAD))) == 4, "no care package");
 
 			// Missing the deadline: debt with 20% on top, the outpost closed, the rejection at its worst, a drop at dawn.
@@ -294,7 +296,7 @@ public final class HorrorClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> Wallet.set(player(s), debt * QuotaMath.CREDITS_PER_DEBT_POINT));
 			check(server.computeOnServer(s -> Quota.payDebt(player(s))), "could not pay the debt from the account");
 			check(server.computeOnServer(s -> !Quota.locked(s)), "the outpost stayed closed after the debt was paid");
-			check(server.computeOnServer(s -> Wallet.of(player(s))) == 0, "paying the debt did not cost two credits a point");
+			check(server.computeOnServer(s -> Wallet.of(player(s))) == 0, "paying the debt did not cost 15 credits a coin");
 
 			// 7. A contract: sent in, reach Level 1, out alive, paid.
 			server.runCommand("execute as @a in minecraft:overworld run tp @s 0 120 0");
@@ -311,13 +313,12 @@ public final class HorrorClientTest implements FabricClientGameTest {
 			server.waitFor(s -> player(s).level().dimension() == Level.OVERWORLD, 200);
 			context.waitFor(client -> client.gui.screen() instanceof MissionReportScreen, 200);
 			context.runOnClient(client -> client.gui.screen().onClose());
-			// An M.E.G. order: its value goes into the quota (what does not fit is paid out), half of it again as a bonus.
+			// An M.E.G. order: paid in credits, half of it again as a bonus; the quota is coins, so none goes there.
 			long reward = Contracts.Contract.SURVEY.reward;
-			long expected = credits + reward / 2 + Math.max(0, reward - room);
+			long expected = credits + reward / 2 + reward;
 			check(server.computeOnServer(s -> Wallet.of(player(s))) == expected, "the contract was not paid: "
 					+ server.computeOnServer(s -> Wallet.of(player(s))) + " instead of " + expected);
-			check(server.computeOnServer(s -> Quota.data(s).delivered()) == deliveredBefore + Math.min(reward, room),
-					"the contract did not count toward the quota");
+			check(server.computeOnServer(s -> Quota.data(s).delivered()) == deliveredBefore, "the contract counted toward the coin quota");
 			check(server.computeOnServer(s -> !player(s).hasAttached(Contracts.ACTIVE)), "a finished contract is still in hand");
 
 			// 9. A crafting station: shift-clicking the result into a full inventory takes nothing and uses nothing up.
@@ -537,11 +538,11 @@ public final class HorrorClientTest implements FabricClientGameTest {
 						"high-risk weapon did not deduct 2.5 HP: " + p.getHealth());
 			});
 
-			// 11c. Martial Master badge unlock with Lost Old Coins, safe-zone toggle & Vanguard Breaker 50% toll cut.
+			// 11c. Martial Master badge unlock with Backrooms common currency, safe-zone toggle & Vanguard Breaker 50% toll cut.
 			server.runOnServer(s -> {
 				ServerPlayer p = player(s);
 				Badges.spawnVendor(p.level(), p.getX() + 1.5, p.getY(), p.getZ());
-				p.getInventory().add(new ItemStack(BackroomsItems.LOST_OLD_COIN, 12));
+				p.getInventory().add(new ItemStack(dev.noclip.backrooms.core.economy.Economy.LOST_COIN, 12));
 				check(Badges.unlock(p, Badges.Badge.VANGUARD_BREAKER, true), "failed to unlock Vanguard Breaker");
 				check(Badges.unlock(p, Badges.Badge.ANOMALY_SCHOLAR, true), "failed to unlock Anomaly Scholar");
 				check(Badges.countCoins(p.getInventory()) == 0, "coins were not deducted cleanly on badge unlock");
@@ -703,11 +704,13 @@ public final class HorrorClientTest implements FabricClientGameTest {
 				Wallet.set(p, 500L);
 				p.getInventory().add(new ItemStack(BackroomsItems.RUSTED_OFFICE_SAFE, 1));
 				p.getInventory().add(new ItemStack(BackroomsItems.ENCRYPTED_HARD_DRIVE, 1));
+				// The black market is not M.E.G.'s: its fee is in Backrooms common currency (2026-11-29).
+				p.getInventory().add(new ItemStack(dev.noclip.backrooms.core.economy.Economy.LOST_COIN, 20));
 				check(Appraisal.hasAppraisable(p), "player should carry appraisable geodes");
 				check(Appraisal.appraise(p, "safe", true), "safe appraisal failed");
 				check(Appraisal.appraise(p, "drive", true), "encrypted drive appraisal failed");
 				check(!Appraisal.hasAppraisable(p), "geodes were not consumed by appraisal");
-				long expectedCredits = 500L - Appraisal.SAFE_FEE - Appraisal.DRIVE_FEE;
+				long expectedCredits = 500L;
 				check(Wallet.of(p) == expectedCredits, "expected wallet " + expectedCredits + " after appraisal, got " + Wallet.of(p));
 			});
 

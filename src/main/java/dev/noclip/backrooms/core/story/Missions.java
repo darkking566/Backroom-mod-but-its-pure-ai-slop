@@ -500,6 +500,7 @@ public final class Missions {
 			p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.25F);
 		}
 		Quota.syncMissionClearance(server, d.completedCount);
+		if (d.completedCount == 1) Quota.startFirstCycle(server);
 		broadcastTeam(server, Component.translatable("mission.noclip_backrooms.chain_paid", Component.translatable(step.nameKey()), step.xp())
 				.withStyle(ChatFormatting.GREEN));
 		syncAll(server, d);

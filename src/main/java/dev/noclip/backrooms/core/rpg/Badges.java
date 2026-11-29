@@ -335,7 +335,7 @@ public final class Badges {
 		int total = 0;
 		for (int i = 0; i < inv.getContainerSize(); i++) {
 			ItemStack stack = inv.getItem(i);
-			if (stack.is(BackroomsItems.LOST_OLD_COIN)) total += stack.getCount();
+			if (stack.is(dev.noclip.backrooms.core.economy.Economy.LOST_COIN)) total += stack.getCount();
 		}
 		return total;
 	}
@@ -346,7 +346,7 @@ public final class Badges {
 		int remaining = amount;
 		for (int i = 0; i < inv.getContainerSize() && remaining > 0; i++) {
 			ItemStack stack = inv.getItem(i);
-			if (!stack.is(BackroomsItems.LOST_OLD_COIN)) continue;
+			if (!stack.is(dev.noclip.backrooms.core.economy.Economy.LOST_COIN)) continue;
 			int take = Math.min(remaining, stack.getCount());
 			stack.shrink(take);
 			remaining -= take;

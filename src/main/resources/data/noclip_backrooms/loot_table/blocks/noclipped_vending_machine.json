@@ -63,7 +63,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "noclip_backrooms:lost_old_coin",
+          "name": "noclip_backrooms:lost_coin",
           "functions": [
             {
               "function": "minecraft:set_count",

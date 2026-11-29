@@ -57,7 +57,7 @@ public final class Shops {
 	}
 
 	public enum Outcome {
-		DONE, NO_CREDITS, NO_GOODS, TOO_FAR, NO_SUCH_OFFER, LOCKED, WING_LOCKED
+		DONE, NO_CREDITS, NO_COINS, NO_GOODS, TOO_FAR, NO_SUCH_OFFER, LOCKED, WING_LOCKED
 	}
 
 	private Shops() {
@@ -90,7 +90,7 @@ public final class Shops {
 				if (role == ShopRole.BLACK_MARKET) {
 					RelayService.offerBlackMarketExtras(serverPlayer);
 				}
-				ServerPlayNetworking.send(serverPlayer, new ShopOpenPayload(role.id(), offersFor(serverPlayer, role)));
+				ServerPlayNetworking.send(serverPlayer, new ShopOpenPayload(role.id(), offersFor(serverPlayer, role), coinMerchant(serverPlayer, role)));
 			}
 			return InteractionResult.SUCCESS;
 		});
@@ -118,6 +118,44 @@ public final class Shops {
 		person.setCustomNameVisible(true);
 		level.addFreshEntity(person);
 		return person;
+	}
+
+	/**
+	 * Who takes what money (the user, 2026-11-29): M.E.G.'s people (at the institute and outside, in Gamma, in Omega) deal
+	 * in credits; everyone else in the Backrooms (the black market, B.N.T.G., wanderers) only in Backrooms common currency,
+	 * which only M.E.G.'s exchanger turns into credits.
+	 */
+	public static boolean meg(Person person) {
+		if (person.entityTags().contains(ShopRole.BLACK_MARKET.tag())) return false;
+		if (dev.noclip.backrooms.core.Home.isHome(person.level().dimension())) return true;
+		String name = person.getCustomName() == null ? "" : person.getCustomName().getString();
+		if (name.contains("B.N.T.G.") || name.contains("Black Market")) return false;
+		return name.contains("M.E.G.") || name.contains("Gamma") || name.contains("Omega");
+	}
+
+	/** The merchant with that role the player is trading with (the nearest in reach), or null. */
+	public static Person merchant(ServerPlayer player, ShopRole role) {
+		Person best = null;
+		for (Person p : player.level().getEntitiesOfClass(Person.class, player.getBoundingBox().inflate(REACH), p -> p.entityTags().contains(role.tag()))) {
+			if (best == null || p.distanceToSqr(player) < best.distanceToSqr(player)) best = p;
+		}
+		return best;
+	}
+
+	/** Whether this trade is in Backrooms common currency (a merchant who is not M.E.G.'s). */
+	public static boolean coinMerchant(ServerPlayer player, ShopRole role) {
+		Person merchant = merchant(player, role);
+		return merchant != null && !meg(merchant);
+	}
+
+	/** A credit price as coins at a Backrooms merchant: a little dearer than M.E.G.'s exchange (1 coin = 10 credits). */
+	static int coinsToPay(int credits) {
+		return Math.max(1, (int) Math.ceil(credits * 0.12));
+	}
+
+	/** What a Backrooms merchant pays in coins for goods M.E.G. would pay that many credits for (0: they don't buy it). */
+	static int coinsPaid(int credits) {
+		return credits / dev.noclip.backrooms.core.economy.Economy.CREDITS_PER_COIN;
 	}
 
 	/** Returns true if {@code player} is standing within interaction reach of any NPC carrying {@code role}. */
@@ -152,6 +190,23 @@ public final class Shops {
 
 	/** Active offers visible to {@code player} (Black Market scales by current trip floor depth). */
 	public static List<ShopOffer> offersFor(ServerPlayer player, ShopRole role) {
+		List<ShopOffer> base = offersForCredits(player, role);
+		if (!coinMerchant(player, role)) return base;
+		List<ShopOffer> out = new java.util.ArrayList<>();
+		for (ShopOffer o : base) {
+			if (o.fromPlayer()) {
+				// Photos and tapes are M.E.G.'s business; the currency itself is not bought for currency.
+				if (dev.noclip.backrooms.core.field.Evidence.valued(o.goods().getItem()) || o.goods().is(dev.noclip.backrooms.core.economy.Economy.LOST_COIN)) continue;
+				int paid = coinsPaid(o.price());
+				if (paid > 0) out.add(new ShopOffer(o.goods(), paid, o.extra(), true));
+			} else {
+				out.add(new ShopOffer(o.goods(), coinsToPay(o.price()), o.extra(), false));
+			}
+		}
+		return out;
+	}
+
+	private static List<ShopOffer> offersForCredits(ServerPlayer player, ShopRole role) {
 		int floor = (role == ShopRole.BLACK_MARKET && player != null) ? Math.max(1, Floors.of(player).floor()) : 1;
 		return offersForFloor(role, floor);
 	}
@@ -215,11 +270,31 @@ public final class Shops {
 		if (role.clearance() > 0 && player.level().dimension() == dev.noclip.backrooms.core.Home.FRONTROOMS
 				&& dev.noclip.backrooms.core.quota.Quota.clearance(player.level().getServer()) < role.clearance()) return Outcome.WING_LOCKED;
 		// A team in debt to M.E.G. finds the outpost closed (buyer still takes goods; Backrooms black market is independent).
-		if (role != ShopRole.BUYER && role != ShopRole.BLACK_MARKET
+		boolean coins = coinMerchant(player, role);
+		if (role != ShopRole.BUYER && !coins
 				&& dev.noclip.backrooms.core.quota.Quota.locked(player.level().getServer())) return Outcome.LOCKED;
 		ShopOffer offer = list.get(index);
 		Inventory inventory = player.getInventory();
 		long price = (long) offer.price() * times;
+		if (coins) {
+			// Backrooms merchants: goods for coins, coins for goods; no credits, no quota.
+			if (offer.fromPlayer()) {
+				int needed = offer.goods().getCount() * times;
+				if (count(inventory, offer.goods()) < needed) return Outcome.NO_GOODS;
+				remove(inventory, offer.goods(), needed);
+				dev.noclip.backrooms.core.economy.Economy.giveCoins(player, (int) price);
+				return Outcome.DONE;
+			}
+			int extraCoins = offer.extra().getCount() * times;
+			if (!offer.extra().isEmpty() && count(inventory, offer.extra()) < extraCoins) return Outcome.NO_GOODS;
+			if (!dev.noclip.backrooms.core.economy.Economy.takeCoins(inventory, (int) price)) return Outcome.NO_COINS;
+			if (!offer.extra().isEmpty()) remove(inventory, offer.extra(), extraCoins);
+			for (int i = 0; i < times; i++) {
+				ItemStack goods = offer.goods().copy();
+				if (!inventory.add(goods)) player.drop(goods, false);
+			}
+			return Outcome.DONE;
+		}
 		if (offer.fromPlayer() && dev.noclip.backrooms.core.field.Evidence.valued(offer.goods().getItem())) {
 			// Photos and tapes: each is worth what is in it (core.field.Evidence).
 			long total = 0;

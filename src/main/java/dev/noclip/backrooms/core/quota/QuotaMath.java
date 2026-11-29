@@ -12,7 +12,8 @@ public final class QuotaMath {
 	/** The body holds up for this many days; the Wretch rejection sets in after. */
 	public static final int SAFE_DAYS = 2;
 	/** The first cycle's quota, and how much it grows with every cycle paid. */
-	public static final long FIRST_QUOTA = 100;
+	/** In Backrooms common currency coins handed to M.E.G.'s exchanger (the user, 2026-11-29; 1 coin = 10 credits). */
+	public static final long FIRST_QUOTA = 10;
 	public static final double GROWTH = 1.3;
 	/** Every player after the first adds this much to the quota. */
 	public static final double PER_EXTRA_PLAYER = 0.6;
@@ -21,7 +22,8 @@ public final class QuotaMath {
 	/** A required item that was never handed in counts as this many points of debt. */
 	public static final long MISSING_ITEM_POINTS = 30;
 	/** Debt paid from the account costs this many credits a point. */
-	public static final long CREDITS_PER_DEBT_POINT = 2;
+	/** Debt (in coins) paid from the account instead: dearer than the exchange, 15 credits a coin. */
+	public static final long CREDITS_PER_DEBT_POINT = 15;
 
 	private QuotaMath() {
 	}

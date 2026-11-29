@@ -365,10 +365,11 @@ public final class FieldClientTest implements FabricClientGameTest {
 					"the photo did not come back out of the album");
 			server.runCommand("kill @e[type=!player]");
 			spawnBuyer(server);
-			long before = server.computeOnServer(s -> Quota.data(s).delivered());
+			long before = server.computeOnServer(s -> dev.noclip.backrooms.core.economy.Wallet.of(player(s)));
 			check(server.computeOnServer(s -> sell(s, FieldKit.PHOTO)) == Shops.Outcome.DONE, "the buyer would not take the photo");
-			check(server.computeOnServer(s -> Quota.data(s).delivered()) >= before + Math.min(photo, server.computeOnServer(s -> Quota.data(s).required()) - before),
-					"the photo did not count toward the quota");
+			// The quota is common currency now; a photo is paid in credits, all of it.
+			check(server.computeOnServer(s -> dev.noclip.backrooms.core.economy.Wallet.of(player(s))) >= before + photo,
+					"the photo was not paid in credits");
 			check(server.computeOnServer(s -> Photos.load(s, picture) == null), "the sold photo's picture is still there");
 
 			// The mapping beacon: refused near the landing, and gives a tape far from it.
@@ -632,6 +633,9 @@ public final class FieldClientTest implements FabricClientGameTest {
 			Person buyer = People.type("trader").create(p.level(), EntitySpawnReason.COMMAND);
 			buyer.snapTo(p.getX() + 1, p.getY(), p.getZ() + 1, 0, 0);
 			buyer.setNoAi(true);
+			// One of M.E.G.'s (as in Gamma or Omega): M.E.G. takes photos and pays credits; the Backrooms' own merchants
+			// deal only in common currency and leave photos to M.E.G. (2026-11-29).
+			buyer.setCustomName(net.minecraft.network.chat.Component.literal("M.E.G. Buyer"));
 			p.level().addFreshEntity(buyer);
 			buyer.addTag(ShopRole.BUYER.tag());
 		});

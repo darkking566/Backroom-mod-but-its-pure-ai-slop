@@ -347,8 +347,9 @@ public final class Contracts {
 		};
 
 		if (success) {
-			// An M.E.G. order: its value goes into the quota (or the debt), and half of it again into the account as a bonus.
-			long left = dev.noclip.backrooms.core.quota.Quota.addPoints(player, contract.reward);
+			// An M.E.G. order is paid in credits, with half again as a bonus; the quota is coins now (2026-11-29), so
+			// nothing of it goes there.
+			long left = contract.reward;
 			long luckBonus = Math.round(contract.reward * PlayerRpg.get(player).luckContractBonus());
 			long bonus = contract.reward / 2 + left + luckBonus;
 			Wallet.add(player, bonus);

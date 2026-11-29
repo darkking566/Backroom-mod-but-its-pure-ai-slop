@@ -249,12 +249,8 @@ final class Level4Bases {
 			if (person.entityTags().contains(TBD_TAG)) {
 				ItemStack held = sp.getMainHandItem();
 				boolean usedCoin = held.is(Economy.LOST_COIN);
-				if (usedCoin || Wallet.of(sp) >= 10) {
-					if (usedCoin) {
-						if (!sp.getAbilities().instabuild) held.shrink(1);
-					} else {
-						Wallet.take(sp, 10);
-					}
+				if (usedCoin) {
+					if (!sp.getAbilities().instabuild) held.shrink(1);
 					RandomSource rng = world.getRandom();
 					Item reward = Level4Items.CURIOS.get(rng.nextInt(Level4Items.CURIOS.size()));
 					giveItem(sp, new ItemStack(reward));
