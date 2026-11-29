@@ -23,6 +23,7 @@ final class ZenithNotesBlock extends ZenithShapedBlock {
 		if (player instanceof ServerPlayer serverPlayer) {
 			int page = ZenithLayout.notesPage(pos.getX(), pos.getY(), pos.getZ());
 			serverPlayer.sendSystemMessage(Component.translatable("message.noclip_backrooms.level0p1.rhea." + page));
+			dev.noclip.backrooms.core.story.Missions.onBlockInteract(serverPlayer, "notes_l0p1", pos, "0.1");
 		}
 		return InteractionResult.SUCCESS;
 	}

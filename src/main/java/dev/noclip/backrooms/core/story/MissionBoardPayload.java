@@ -15,7 +15,10 @@ public record MissionBoardPayload(
 		List<String> unlockedLevels,
 		MissionSyncPayload activeState,
 		List<BoardEntry> explorationOffers,
-		List<BountyEntry> bountyOffers) implements CustomPacketPayload {
+		List<BountyEntry> bountyOffers,
+		/** The names (language keys) of the assignments already done, in order, and how many there are in all. */
+		List<String> history,
+		int total) implements CustomPacketPayload {
 
 	public static final Type<MissionBoardPayload> TYPE = new Type<>(BackroomsMod.id("mission_board"));
 
@@ -76,6 +79,9 @@ public record MissionBoardPayload(
 				for (BoardEntry e : p.explorationOffers) BoardEntry.write(buf, e);
 				buf.writeVarInt(p.bountyOffers.size());
 				for (BountyEntry b : p.bountyOffers) BountyEntry.write(buf, b);
+				buf.writeVarInt(p.history.size());
+				for (String h : p.history) buf.writeUtf(h);
+				buf.writeVarInt(p.total);
 			},
 			buf -> {
 				boolean first = buf.readBoolean();
@@ -90,7 +96,11 @@ public record MissionBoardPayload(
 				int nBnt = Math.clamp(buf.readVarInt(), 0, 32);
 				List<BountyEntry> bnts = new ArrayList<>(nBnt);
 				for (int i = 0; i < nBnt; i++) bnts.add(BountyEntry.read(buf));
-				return new MissionBoardPayload(first, completed, levels, sync, exps, bnts);
+				int nHist = Math.clamp(buf.readVarInt(), 0, 64);
+				List<String> history = new ArrayList<>(nHist);
+				for (int i = 0; i < nHist; i++) history.add(buf.readUtf());
+				int total = buf.readVarInt();
+				return new MissionBoardPayload(first, completed, levels, sync, exps, bnts, history, total);
 			});
 
 	@Override

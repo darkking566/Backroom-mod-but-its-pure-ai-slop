@@ -90,7 +90,11 @@ import net.minecraft.world.phys.AABB;
  */
 public final class Missions {
 	public enum ObjType {
-		PHOTO, INTERACT, COLLECT
+		PHOTO, INTERACT, COLLECT,
+		/** Someone of the team reaches the level (target: its key, "1", "0.1"...). */
+		REACH,
+		/** Kills of a monster (target: its entity id path). */
+		KILL
 	}
 
 	public record ObjectiveSpec(String kind, String target, ObjType type, int goal, long rewardBonus, boolean needsCamera, boolean needsCharcoal) {
@@ -191,6 +195,7 @@ public final class Missions {
 		});
 
 		ServerTickEvents.END_SERVER_TICK.register(Missions::tick);
+		dev.noclip.backrooms.core.floors.Floors.onArrive((player, level, run, newLevel) -> onArrive(player, level));
 
 		// Track Level 2 & Level 3 mission interactable machinery cleanly without touching chunk gen.
 		UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
@@ -247,6 +252,7 @@ public final class Missions {
 			if (!(entity instanceof Monster monster) || !(entity.level() instanceof ServerLevel sl)) return;
 			MinecraftServer server = sl.getServer();
 			MissionData d = data(server);
+			onKill(server, d, monster, source.getEntity() instanceof ServerPlayer killer ? killer : null);
 			if (d.bounty == null || d.bounty.ready()) return;
 
 			Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(monster.getType());
@@ -297,6 +303,8 @@ public final class Missions {
 								MinecraftServer s = ctx.getSource().getServer();
 								MissionData d = data(s);
 								d.briefed = false;
+								d.step = 0;
+								d.chainActive = false;
 								d.completedCount = 0;
 								d.rerollSeed = 0;
 								d.unlockedLevels.clear();
@@ -401,15 +409,140 @@ public final class Missions {
 	 * Level 0 survey starts as if accepted from the board, and the board opens on it.
 	 */
 	public static void forceFirstMission(ServerPlayer player) {
-		MissionData d = data(player.level().getServer());
+		MinecraftServer server = player.level().getServer();
+		MissionData d = data(server);
+		d.briefed = true;
+		d.changed();
 		if (d.exploration != null) {
-			d.briefed = true;
-			d.changed();
 			openBoard(player, d, false);
 			return;
 		}
-		player.sendSystemMessage(Component.translatable("briefing.noclip_backrooms.assigned").withStyle(ChatFormatting.YELLOW));
-		acceptExploration(player, "0");
+		assignStep(server, d);
+	}
+
+	// ---- The assignments, one after another (MissionChain) ----
+
+	/** The commander's words on a return (frontrooms.Debrief): says the lines, then runs the next thing. */
+	public interface Debrief {
+		void say(MinecraftServer server, List<String> lineKeys, Runnable then);
+	}
+
+	private static Debrief debrief = (server, lines, then) -> {
+		for (String key : lines) {
+			broadcastTeam(server, Component.translatable("briefing.noclip_backrooms.speaker").withStyle(ChatFormatting.YELLOW)
+					.append(Component.literal("：").withStyle(ChatFormatting.YELLOW))
+					.append(Component.translatable(key).withStyle(ChatFormatting.WHITE)));
+		}
+		then.run();
+	};
+	/** A turned-in assignment is being talked over; the next one waits for the commander to finish. */
+	private static boolean debriefing;
+
+	public static void setDebrief(Debrief d) {
+		debrief = d;
+	}
+
+	/** Gives the team the next assignment of the chain (everyone online sees the board), or says there is none yet. */
+	private static void assignStep(MinecraftServer server, MissionData d) {
+		MissionChain.Step step = MissionChain.step(d.step);
+		d.hasReturnDoor = false;
+		d.returnDoorDim = "";
+		d.usedBlocks.clear();
+		if (step == null) {
+			d.exploration = null;
+			d.chainActive = false;
+			d.changed();
+			broadcastTeam(server, Component.translatable("mission.noclip_backrooms.chain_done").withStyle(ChatFormatting.GRAY));
+			syncAll(server, d);
+			return;
+		}
+		boolean needsCam = false, needsCharcoal = false;
+		List<ActiveObjective> list = new ArrayList<>();
+		for (ObjectiveSpec s : step.objectives()) {
+			if (s.needsCamera()) needsCam = true;
+			if (s.needsCharcoal()) needsCharcoal = true;
+			list.add(new ActiveObjective(s.kind(), s.target(), s.type(), 0, s.goal()));
+		}
+		d.exploration = new ActiveExploration(step.level(), step.reward(), list);
+		d.chainActive = true;
+		d.briefed = true;
+		d.changed();
+		if (needsCam) giveCamerasToAll(server, false);
+		if (needsCharcoal) giveCharcoalToAll(server);
+		Component name = Component.translatable(step.nameKey());
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			p.connection.send(new ClientboundSetTitlesAnimationPacket(10, 60, 20));
+			p.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("mission.noclip_backrooms.chain_new").withStyle(ChatFormatting.YELLOW)));
+			p.connection.send(new ClientboundSetSubtitleTextPacket(name.copy().withStyle(ChatFormatting.WHITE)));
+			p.sendSystemMessage(Component.translatable("mission.noclip_backrooms.chain_assigned", name).withStyle(ChatFormatting.YELLOW));
+			p.level().playSound(null, p.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.6F, 0.8F);
+		}
+		syncAll(server, d);
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) openBoard(p, d, false);
+	}
+
+	/** The team got home with every objective done: pay everyone, let the commander talk, then the next assignment. */
+	private static void turnInStep(MinecraftServer server, MissionData d) {
+		MissionChain.Step step = MissionChain.step(d.step);
+		if (step == null || d.exploration == null || !d.exploration.ready() || debriefing) return;
+		d.exploration = null;
+		d.chainActive = false;
+		d.hasReturnDoor = false;
+		d.returnDoorDim = "";
+		d.usedBlocks.clear();
+		d.completedCount++;
+		d.unlockedLevels.add(step.level());
+		d.step++;
+		d.changed();
+		rewardOnlineTeam(server, step.reward(), 45);
+		Quota.syncMissionClearance(server, d.completedCount);
+		broadcastTeam(server, Component.translatable("mission.noclip_backrooms.chain_paid", Component.translatable(step.nameKey()), step.reward())
+				.withStyle(ChatFormatting.GREEN));
+		syncAll(server, d);
+		List<String> lines = new ArrayList<>();
+		for (int i = 1; i <= step.lines(); i++) lines.add(step.lineKey(i));
+		debriefing = true;
+		debrief.say(server, lines, () -> {
+			debriefing = false;
+			assignStep(server, data(server));
+		});
+	}
+
+	private static void onArrive(ServerPlayer player, String level) {
+		MinecraftServer server = player.level().getServer();
+		MissionData d = data(server);
+		if (d.exploration == null) return;
+		boolean changed = false;
+		for (ActiveObjective obj : d.exploration.objectives) {
+			if (obj.type == ObjType.REACH && !obj.done() && obj.target.equals(level)) {
+				obj.progress = obj.goal;
+				changed = true;
+			}
+		}
+		if (changed) {
+			d.unlockedLevels.add(level);
+			broadcastTeam(server, Component.translatable("mission.noclip_backrooms.reached", Floors.name(level)).withStyle(ChatFormatting.GREEN));
+			onExplorationProgress(server, player, d);
+		}
+	}
+
+	private static void onKill(MinecraftServer server, MissionData d, Monster monster, ServerPlayer killer) {
+		if (d.exploration == null) return;
+		String path = BuiltInRegistries.ENTITY_TYPE.getKey(monster.getType()).getPath();
+		boolean changed = false;
+		for (ActiveObjective obj : d.exploration.objectives) {
+			if (obj.type == ObjType.KILL && !obj.done() && obj.target.equals(path)) {
+				obj.progress = Math.min(obj.goal, obj.progress + 1);
+				changed = true;
+			}
+		}
+		if (!changed) return;
+		ServerPlayer actor = killer != null ? killer : server.getPlayerList().getPlayers().stream().findFirst().orElse(null);
+		if (actor != null) onExplorationProgress(server, actor, d);
+		else {
+			d.changed();
+			syncAll(server, d);
+		}
 	}
 
 	/** Called when a player returns to the Frontrooms / Institute; guides them without forcing a popup task. */
@@ -508,6 +641,14 @@ public final class Missions {
 		}
 
 		if (now % 20 == 0) {
+			if (d.chainActive && d.exploration != null && d.exploration.ready() && !debriefing) {
+				for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
+					if (sp.level().dimension() == Home.FRONTROOMS) {
+						turnInStep(server, d);
+						break;
+					}
+				}
+			}
 			boolean progChanged = checkCollections(server, d);
 			if (d.exploration != null && d.exploration.ready() && !d.hasReturnDoor) {
 				for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
@@ -723,15 +864,24 @@ public final class Missions {
 		MinecraftServer server = player.level().getServer();
 		MissionData d = data(server);
 		switch (payload.action()) {
-			case "accept_exp" -> acceptExploration(player, payload.arg());
-			case "reroll_exp" -> {
+			// Assignments are given, not chosen (MissionChain): no accepting, rerolling or dropping from the board.
+			case "accept_exp", "reroll_exp", "abandon_exp", "accept_bounty", "abandon_bounty", "turnin_bounty" -> {
+			}
+			case "accept_exp_legacy" -> acceptExploration(player, payload.arg());
+			case "reroll_exp_legacy" -> {
 				d.rerollSeed++;
 				d.changed();
 				syncAll(server, d);
 				openBoard(player, d, false);
 			}
-			case "turnin_exp" -> turnInExploration(player, d);
-			case "abandon_exp" -> {
+			case "turnin_exp" -> {
+				if (d.chainActive) {
+					if (Home.isHome(player.level().dimension())) turnInStep(server, d);
+				} else {
+					turnInExploration(player, d);
+				}
+			}
+			case "abandon_exp_legacy" -> {
 				d.exploration = null;
 				d.hasReturnDoor = false;
 				d.returnDoorDim = "";
@@ -740,9 +890,9 @@ public final class Missions {
 				syncAll(server, d);
 				openBoard(player, d, false);
 			}
-			case "accept_bounty" -> acceptBounty(player, payload.arg());
-			case "turnin_bounty" -> turnInBounty(player, d);
-			case "abandon_bounty" -> {
+			case "accept_bounty_legacy" -> acceptBounty(player, payload.arg());
+			case "turnin_bounty_legacy" -> turnInBounty(player, d);
+			case "abandon_bounty_legacy" -> {
 				d.bounty = null;
 				d.changed();
 				syncAll(server, d);
@@ -750,8 +900,9 @@ public final class Missions {
 			}
 			case "claim_camera" -> giveCamerasToAll(server, true);
 			case "deploy" -> {
-				String lvl = payload.arg();
-				if (d.unlockedLevels.contains(lvl) || "0".equals(lvl)) {
+				// To the assignment's level once the team has been there; until then, from Level 0 on foot.
+				String lvl = d.exploration != null && d.unlockedLevels.contains(d.exploration.level) ? d.exploration.level : "0";
+				{
 					player.closeContainer();
 					LevelExits.use(player, lvl);
 				}
@@ -942,7 +1093,10 @@ public final class Missions {
 			bOffers.add(new BountyEntry(b.id, b.level, b.titleKey(), b.descKey(), b.reward, b.goal, ok, b.boss, b.reqCompleted));
 		}
 		MissionSyncPayload sync = buildSync(player, d);
-		ServerPlayNetworking.send(player, new MissionBoardPayload(firstBriefing, d.completedCount, unlocked, sync, expOffers, bOffers));
+		List<String> history = new ArrayList<>();
+		for (int i = 0; i < Math.min(d.step, MissionChain.STEPS.size()); i++) history.add(MissionChain.STEPS.get(i).nameKey());
+		ServerPlayNetworking.send(player, new MissionBoardPayload(firstBriefing, d.completedCount, unlocked, sync, expOffers, bOffers,
+				history, MissionChain.STEPS.size()));
 	}
 
 	private static void syncAll(MinecraftServer server, MissionData d) {
@@ -1010,7 +1164,8 @@ public final class Missions {
 		}
 
 		return new MissionSyncPayload(d.briefed, d.completedCount,
-				hasExp, expLvl, "mission.noclip_backrooms.exp_title", expReady, expRew, expLines,
+				hasExp, expLvl, d.chainActive && MissionChain.step(d.step) != null ? MissionChain.step(d.step).nameKey() : "mission.noclip_backrooms.exp_title",
+				expReady, expRew, expLines,
 				hasBnt, bId, bLvl, bTitle, bReady, bRew, bProg, bGoal,
 				hasHint, hx, hz, hLvl, hLbl);
 	}
@@ -1106,6 +1261,9 @@ public final class Missions {
 
 	private static final class MissionData extends SavedData {
 		boolean briefed;
+		/** The chain's current assignment (MissionChain.STEPS index), and whether the exploration is it. */
+		int step;
+		boolean chainActive;
 		int completedCount;
 		int rerollSeed;
 		final Set<String> unlockedLevels = new HashSet<>(Set.of("0"));
@@ -1163,7 +1321,9 @@ public final class Missions {
 				List<String> unlockedLevels,
 				ExpSaved exp,
 				BountySaved bounty,
-				DoorSaved door) {
+				DoorSaved door,
+				int step,
+				boolean chainActive) {
 		}
 
 		private static final Codec<Saved> SAVED_CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -1173,7 +1333,9 @@ public final class Missions {
 				Codec.STRING.listOf().optionalFieldOf("unlocked_levels", List.of("0")).forGetter(Saved::unlockedLevels),
 				ExpSaved.CODEC.optionalFieldOf("exp", new ExpSaved(false, "0", 0L, List.of(), List.of())).forGetter(Saved::exp),
 				BountySaved.CODEC.optionalFieldOf("bounty", new BountySaved(false, "", "1", "", 0, 1, 0L)).forGetter(Saved::bounty),
-				DoorSaved.CODEC.optionalFieldOf("door", new DoorSaved(false, "", 0L)).forGetter(Saved::door)
+				DoorSaved.CODEC.optionalFieldOf("door", new DoorSaved(false, "", 0L)).forGetter(Saved::door),
+				Codec.INT.optionalFieldOf("chain_step", 0).forGetter(Saved::step),
+				Codec.BOOL.optionalFieldOf("chain_active", false).forGetter(Saved::chainActive)
 		).apply(i, Saved::new));
 
 		static final SavedDataType<MissionData> TYPE = new SavedDataType<>(
@@ -1215,6 +1377,8 @@ public final class Missions {
 			d.hasReturnDoor = s.door.hasDoor;
 			d.returnDoorDim = s.door.dim;
 			d.returnDoorPos = BlockPos.of(s.door.pos);
+			d.step = s.step;
+			d.chainActive = s.chainActive;
 			return d;
 		}
 
@@ -1232,7 +1396,7 @@ public final class Missions {
 					new BountySaved(bounty != null, bounty != null ? bounty.id : "", bounty != null ? bounty.level : "1",
 							bounty != null ? bounty.target : "", bounty != null ? bounty.progress : 0,
 							bounty != null ? bounty.goal : 1, bounty != null ? bounty.reward : 0L),
-					new DoorSaved(hasReturnDoor, returnDoorDim, returnDoorPos.asLong()));
+					new DoorSaved(hasReturnDoor, returnDoorDim, returnDoorPos.asLong()), step, chainActive);
 		}
 	}
 }

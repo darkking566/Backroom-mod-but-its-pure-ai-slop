@@ -11,7 +11,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Relative;
@@ -64,9 +63,9 @@ public final class Briefing {
 		ServerPlayNetworking.send(player, new BriefingPayload("door", 0, 0, 0, List.of()));
 		THROUGH_DOOR.add(player.getUUID());
 		MinecraftServer server = player.level().getServer();
-		server.schedule(new TickTask(server.getTickCount() + DOOR_TICKS, () -> {
+		Later.in(server, DOOR_TICKS, () -> {
 			if (!player.isRemoved() && !player.hasDisconnected() && player.isAlive()) take.run();
-		}));
+		});
 	}
 
 	/** Called (via Missions) when someone of a team that has not been briefed gets home; returns whether it started. */
@@ -76,7 +75,7 @@ public final class Briefing {
 		MinecraftServer server = player.level().getServer();
 		PENDING.put(player.getUUID(), server.getTickCount() + TIMEOUT_TICKS);
 		// A tick later: the arrival's own teleport has settled.
-		server.schedule(new TickTask(server.getTickCount() + 1, () -> {
+		Later.in(server, 1, () -> {
 			if (player.isRemoved() || player.hasDisconnected() || !(player.level() instanceof ServerLevel level) || level.dimension() != Home.FRONTROOMS) return;
 			Vec3 at = stand();
 			Vec3 face = face();
@@ -86,7 +85,7 @@ public final class Briefing {
 			player.setDeltaMovement(Vec3.ZERO);
 			List<String> lines = IntStream.rangeClosed(1, LINES).mapToObj(i -> "briefing.noclip_backrooms.line." + i).toList();
 			ServerPlayNetworking.send(player, new BriefingPayload("talk", face.x, face.y, face.z, lines));
-		}));
+		});
 		return true;
 	}
 

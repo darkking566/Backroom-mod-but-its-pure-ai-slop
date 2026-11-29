@@ -132,6 +132,27 @@ public final class StoryClientTest implements FabricClientGameTest {
 			context.waitFor(client -> client.gui.screen() instanceof MissionBoardScreen, 100);
 			context.waitTicks(8);
 			context.takeScreenshot("story_mission_board");
+			check(context.computeOnClient(client -> "mission.noclip_backrooms.chain.seek_truth".equals(MissionClient.state().expTitleKey())),
+					"the first assignment is not 'Seeking the Truth'");
+			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			context.waitFor(client -> client.gui.screen() == null, 60);
+
+			// Bringing an assignment home (MissionChain): everyone is paid, the commander's words show over his head and
+			// in the chat, then the next assignment is given and the board opens for everyone.
+			long paidBefore = server.computeOnServer(s -> dev.noclip.backrooms.core.economy.Wallet.of(player(s)));
+			server.runCommand("execute as @a run backrooms mission complete");
+			server.waitFor(s -> !s.getLevel(Home.FRONTROOMS).getEntitiesOfClass(net.minecraft.world.entity.Display.TextDisplay.class,
+					player(s).getBoundingBox().inflate(48)).isEmpty(), 200);
+			context.waitTicks(10);
+			context.takeScreenshot("story_commander_says");
+			check(server.computeOnServer(s -> dev.noclip.backrooms.core.economy.Wallet.of(player(s))) == paidBefore + 300,
+					"bringing the first assignment home did not pay 300");
+			context.waitFor(client -> "mission.noclip_backrooms.chain.echoes".equals(MissionClient.state().expTitleKey()), 1600);
+			context.waitFor(client -> client.gui.screen() instanceof MissionBoardScreen, 200);
+			context.waitTicks(8);
+			context.takeScreenshot("story_second_assignment");
+			check(server.computeOnServer(s -> s.getLevel(Home.FRONTROOMS).getEntitiesOfClass(net.minecraft.world.entity.Display.TextDisplay.class,
+					player(s).getBoundingBox().inflate(48)).isEmpty()), "the commander's words stayed up after he finished");
 			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
 			context.waitFor(client -> client.gui.screen() == null, 60);
 			context.runOnClient(client -> dev.noclip.backrooms.core.rpg.InventoryStatsPanel.selectTab(2));
