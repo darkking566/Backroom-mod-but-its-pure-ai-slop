@@ -216,7 +216,7 @@ final class FrontroomsChunkGenerator extends ChunkGenerator {
 		for (Direction side : Direction.Plane.HORIZONTAL) {
 			InstituteLayout.Kind next = InstituteLayout.cell(x + side.getStepX(), y, z + side.getStepZ()).kind();
 			boolean joins = switch (next) {
-				case RAIL, WALL, PILLAR, WAINSCOT, MINT_WALL, MINT_WAINSCOT, GLASS, OBSERVATION -> true;
+				case RAIL, WALL, PILLAR, WAINSCOT, ARMOURY_WAINSCOT, LAB_WAINSCOT, QUARTERS_WAINSCOT, MINT_WALL, MINT_WAINSCOT, GLASS, OBSERVATION -> true;
 				default -> false;
 			};
 			state = state.setValue(CrossCollisionBlock.PROPERTY_BY_DIRECTION.get(side), joins);
@@ -233,6 +233,16 @@ final class FrontroomsChunkGenerator extends ChunkGenerator {
 			case WAINSCOT -> FrontroomsBlocks.INSTITUTE_WAINSCOT.defaultBlockState();
 			case MINT_WALL -> FrontroomsBlocks.MINT_WALL.defaultBlockState();
 			case MINT_WAINSCOT -> FrontroomsBlocks.MINT_WAINSCOT.defaultBlockState();
+			case ARMOURY_FLOOR -> FrontroomsBlocks.ARMOURY_FLOOR.defaultBlockState();
+			case ARMOURY_WAINSCOT -> FrontroomsBlocks.ARMOURY_WAINSCOT.defaultBlockState();
+			case LAB_FLOOR -> FrontroomsBlocks.LAB_FLOOR.defaultBlockState();
+			case LAB_WAINSCOT -> FrontroomsBlocks.LAB_WAINSCOT.defaultBlockState();
+			case QUARTERS_FLOOR -> FrontroomsBlocks.QUARTERS_FLOOR.defaultBlockState();
+			case QUARTERS_WAINSCOT -> FrontroomsBlocks.QUARTERS_WAINSCOT.defaultBlockState();
+			case MEDICAL_FLOOR -> FrontroomsBlocks.MEDICAL_FLOOR.defaultBlockState();
+			case PIPES -> FrontroomsBlocks.PIPES.defaultBlockState();
+			case PLATE -> FrontroomsBlocks.WALL_PLATE.defaultBlockState().setValue(InstituteBlocks.Facing.FACING, facing)
+					.setValue(InstituteBlocks.WallPlate.KIND, cell.code() - '0');
 			case GLASS -> Blocks.GLASS.defaultBlockState();
 			case OBSERVATION -> FrontroomsBlocks.OBSERVATION_WINDOW.defaultBlockState();
 			case LOBBY_FLOOR -> FrontroomsBlocks.LOBBY_TERRAZZO.defaultBlockState();

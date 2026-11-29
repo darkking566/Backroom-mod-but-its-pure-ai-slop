@@ -213,6 +213,16 @@ final class InstituteLayoutTest {
 	}
 
 	@Test
+	void wallFittingsHangOnWalls() {
+		for (InstituteLayout.Plate p : InstituteLayout.plates()) {
+			int[][] behind = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
+			char wall = InstituteLayout.plan(p.floor(), p.x() + behind[p.facing()][0], p.z() + behind[p.facing()][1]);
+			assertTrue(wall == '#' || wall == 'E', "a wall fitting hangs on '" + wall + "' at " + p);
+			assertEquals(Kind.PLATE, InstituteLayout.cell(p.x(), InstituteLayout.floorY(p.floor()) + p.h(), p.z()).kind(), "not in the building: " + p);
+		}
+	}
+
+	@Test
 	void theGroundIsLevelAroundTheBuildingAndWalledIn() {
 		long seed = 12345L;
 		for (int x = InstituteLayout.MIN_X - 6; x <= InstituteLayout.MAX_X + 6; x += 3) {

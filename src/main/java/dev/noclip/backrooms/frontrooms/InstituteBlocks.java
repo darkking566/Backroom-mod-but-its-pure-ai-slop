@@ -60,6 +60,32 @@ final class InstituteBlocks {
 		}
 	}
 
+	/** A sign, notice board or extinguisher flat on the wall behind it (InstituteLayout.Plate). */
+	static final class WallPlate extends Facing {
+		static final net.minecraft.world.level.block.state.properties.IntegerProperty KIND =
+				net.minecraft.world.level.block.state.properties.IntegerProperty.create("kind", 0, 7);
+
+		WallPlate(Properties properties) {
+			super(properties);
+		}
+
+		@Override
+		protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+			super.createBlockStateDefinition(builder);
+			builder.add(KIND);
+		}
+
+		@Override
+		protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+			return switch (state.getValue(FACING)) {
+				case SOUTH -> Block.box(0, 3, 0, 16, 13, 1);
+				case EAST -> Block.box(0, 3, 0, 1, 13, 16);
+				case WEST -> Block.box(15, 3, 0, 16, 13, 16);
+				default -> Block.box(0, 3, 15, 16, 13, 16);
+			};
+		}
+	}
+
 	/** A personal M.E.G. locker: everyone who opens one finds their own things in it (core.locker.Lockers). */
 	static final class Locker extends Facing {
 		Locker(Properties properties) {

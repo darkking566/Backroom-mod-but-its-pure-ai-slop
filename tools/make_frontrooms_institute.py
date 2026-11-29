@@ -22,7 +22,7 @@ import zipfile
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -331,6 +331,96 @@ def signage_models():
     item("meg_flag", "meg_flag")
 
 
+def wing_floor(seed, color):
+    m = vinyl_floor(seed)
+    tint(m, np.ones_like(X, dtype=float), color)
+    return m
+
+
+WINGS = {
+    "inst_armoury_floor": lambda: wing_floor(51, (0.52, 0.54, 0.56)),
+    "inst_armoury_wainscot": lambda: wainscot(52, (88, 94, 70)),
+    "inst_lab_floor": lambda: wing_floor(53, (0.80, 0.88, 0.97)),
+    "inst_lab_wainscot": lambda: wainscot(54, (52, 98, 150)),
+    "inst_quarters_floor": lambda: wing_floor(55, (0.80, 0.62, 0.44)),
+    "inst_quarters_wainscot": lambda: wainscot(56, (146, 78, 52)),
+    "inst_medical_floor": lambda: wing_floor(57, (0.84, 0.96, 0.90)),
+}
+SIGNS = [("QUARTERS", (146, 78, 52)), ("MEDICAL", (64, 140, 112)), ("ARMOURY", (88, 94, 70)), ("WORKSHOP", (170, 122, 20)),
+         ("OPERATIONS", (38, 52, 104)), ("LABORATORIES", (52, 98, 150))]
+
+
+def plate_art(kind):
+    """The face of a wall fitting, drawn at its own proportions and squeezed into the square texture."""
+    if kind < 6:
+        word, color = SIGNS[kind]
+        art = Image.new("RGBA", (280, 100), color + (255,))
+        draw = ImageDraw.Draw(art)
+        draw.rectangle((5, 5, 274, 94), outline=(232, 230, 222), width=3)
+        size = 52
+        while draw.textlength(word, font=ImageFont.load_default(size=size)) > 250:
+            size -= 2
+        draw.text((140, 50), word, fill=(240, 238, 230), font=ImageFont.load_default(size=size), anchor="mm")
+    elif kind == 6:
+        art = Image.new("RGBA", (192, 128), (150, 112, 72, 255))
+        draw = ImageDraw.Draw(art)
+        draw.rectangle((0, 0, 191, 127), outline=(120, 122, 124), width=6)
+        for x, y, w, h, c in ((14, 14, 50, 66, (236, 234, 224)), (72, 22, 44, 40, (238, 214, 110)), (126, 12, 52, 70, (230, 232, 236)),
+                              (30, 86, 62, 30, (176, 208, 224)), (108, 90, 56, 26, (236, 234, 224))):
+            draw.rectangle((x, y, x + w, y + h), fill=c)
+            for row in range(y + 9, y + h - 4, 8):
+                draw.line((x + 6, row, x + w - 8, row), fill=(110, 110, 112), width=2)
+            draw.ellipse((x + w // 2 - 3, y + 1, x + w // 2 + 3, y + 7), fill=(176, 40, 32))
+    else:
+        art = Image.new("RGBA", (96, 128), (170, 36, 30, 255))
+        draw = ImageDraw.Draw(art)
+        draw.rectangle((8, 8, 87, 119), fill=(206, 212, 214))
+        draw.rectangle((34, 38, 62, 110), fill=(188, 34, 28))
+        draw.rectangle((42, 26, 54, 38), fill=(40, 40, 42))
+        draw.line((54, 30, 70, 62), fill=(30, 30, 32), width=5)
+        draw.rectangle((36, 62, 60, 82), fill=(236, 232, 220))
+    return art.resize((128, 128), Image.LANCZOS)
+
+
+def wing_models():
+    """Each wing's floor and wainscot, the corridor pipes, and the wall fittings."""
+    def item(name, model):
+        write_json(ASSETS / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": NS + model}})
+
+    mt.OUT = TEXTURES
+    for name, make in WINGS.items():
+        mt.save(name, make())
+        write_json(MODELS / f"{name}.json", cube_all(name))
+        write_json(ASSETS / f"blockstates/{name}.json", {"variants": {"": variant(name)}})
+        item(name, name)
+
+    def element(a, b, texture="#t"):
+        return {"from": a, "to": b, "faces": {s: {"texture": texture, "uv": [0, 0, 16, 16]}
+                                             for s in ("north", "south", "east", "west", "up", "down")}}
+
+    # Two runs of pipe along x under the ceiling, and a bracket holding them.
+    write_json(MODELS / "inst_pipes.json", {"parent": "minecraft:block/block", "textures": {"particle": NS + "steel_frame",
+               "t": NS + "steel_frame", "r": NS + "inst_quarters_wainscot", "w": NS + "institute_wall"},
+               "elements": [element([0, 10, 3], [16, 14, 7], "#w"), element([0, 12, 10], [16, 14, 12], "#r"),
+                            element([7, 9, 2], [9, 16, 13])]})
+    write_json(ASSETS / "blockstates/inst_pipes.json", {"variants": {"": variant("inst_pipes")}})
+    item("inst_pipes", "inst_pipes")
+    states = {}
+    for kind in range(8):
+        name = f"inst_wall_plate_{kind}"
+        save_rgba(name, np.asarray(plate_art(kind), dtype=float))
+        # Facing north: on the wall south of it. Signs are wider than a block.
+        a, b = ([-6, 3, 15], [22, 13, 16]) if kind < 6 else ([1, 1, 15], [15, 11, 16]) if kind == 6 else ([4, 0, 14], [12, 12, 16])
+        model = element(a, b, "#e")
+        model["faces"]["north"] = {"texture": "#f", "uv": [0, 0, 16, 16]}
+        write_json(MODELS / f"{name}.json", {"parent": "minecraft:block/block",
+                   "textures": {"particle": NS + "steel_frame", "e": NS + "steel_frame", "f": NS + name}, "elements": [model]})
+        for facing, turn in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+            states[f"facing={facing},kind={kind}"] = variant(name, y=turn)
+    write_json(ASSETS / "blockstates/inst_wall_plate.json", {"variants": states})
+    item("inst_wall_plate", "inst_wall_plate_0")
+
+
 def main():
     signage_models()
     TEXTURES.mkdir(parents=True, exist_ok=True)
@@ -345,6 +435,7 @@ def main():
         write_json(ASSETS / f"blockstates/{name}.json", {"variants": {"": variant(name)}})
         write_json(ASSETS / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": NS + name}})
     shaped_models()
+    wing_models()
     preview()
     print("Institute textures written.")
 

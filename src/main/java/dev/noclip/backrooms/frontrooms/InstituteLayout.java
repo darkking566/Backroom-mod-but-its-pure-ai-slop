@@ -58,7 +58,11 @@ public final class InstituteLayout {
 		/** On the roof: the helipad's asphalt and its paint. */
 		ASPHALT, PAINT,
 		/** One of the institute's objects (InstituteFurnishing): the block that draws it, and the rest of its blocks. */
-		PROP, PROP_PART
+		PROP, PROP_PART,
+		/** Each wing's own floor and wainscot, so people can tell where they are. */
+		ARMOURY_FLOOR, ARMOURY_WAINSCOT, LAB_FLOOR, LAB_WAINSCOT, QUARTERS_FLOOR, QUARTERS_WAINSCOT, MEDICAL_FLOOR,
+		/** Pipes under the corridors' ceilings, and things hung on walls (code: which, as in {@link Plate#kind}). */
+		PIPES, PLATE
 	}
 
 	/**
@@ -72,6 +76,60 @@ public final class InstituteLayout {
 		static Cell of(Kind kind) {
 			return new Cell(kind, 0, 0, false, ' ');
 		}
+	}
+
+	/**
+	 * Something flat hung on a wall, {@code h} blocks above a floor, facing {@code facing} (2D data) away from it:
+	 * {@code kind} 0..5 a wing's sign (quarters, medical, armoury, workshop, operations, labs), 6 a notice board, 7 a fire
+	 * extinguisher.
+	 */
+	public record Plate(int floor, int x, int h, int z, int facing, int kind) {
+	}
+
+	private static final List<Plate> PLATES = List.of(
+			new Plate(2, -24, 3, -4, 3, 0), new Plate(2, 23, 3, 3, 1, 1), new Plate(2, 23, 3, -4, 1, 2),
+			new Plate(2, -24, 3, -21, 3, 3), new Plate(2, 4, 3, -24, 0, 4),
+			new Plate(3, -24, 3, 3, 3, 5), new Plate(3, 23, 3, 3, 1, 5),
+			new Plate(2, -44, 2, 1, 2, 6), new Plate(2, -30, 2, 1, 2, 7), new Plate(2, 29, 2, -2, 0, 7),
+			new Plate(2, 41, 2, -2, 0, 6), new Plate(2, 29, 2, 1, 2, 6), new Plate(2, 42, 2, 1, 2, 7));
+
+	public static List<Plate> plates() {
+		return PLATES;
+	}
+
+	/** Which wing a column belongs to: 'a' armoury, 'q' quarters, 'l' laboratories, or ' ' the public rooms. */
+	private static char wing(int floor, int x, int z) {
+		if (floor >= 3) return x <= -26 || x >= 25 ? 'l' : ' ';
+		if (floor != 2) return ' ';
+		if (x >= 25 && z <= -3) return 'a';
+		if (x <= -26 && z >= -13 && z <= 12 || x >= 11 && x <= 23 && z >= 25) return 'q';
+		return ' ';
+	}
+
+	private static Kind wingFloor(int floor, char ch, int x, int z) {
+		if (ch == '+') return Kind.MEDICAL_FLOOR;
+		return switch (wing(floor, x, z)) {
+			case 'a' -> Kind.ARMOURY_FLOOR;
+			case 'q' -> Kind.QUARTERS_FLOOR;
+			case 'l' -> Kind.LAB_FLOOR;
+			default -> floor == 2 && lobby(x, z) ? inlay(x, z) : Kind.FLOOR;
+		};
+	}
+
+	private static Kind wingWainscot(int floor, int x, int z) {
+		return switch (wing(floor, x, z)) {
+			case 'a' -> Kind.ARMOURY_WAINSCOT;
+			case 'q' -> Kind.QUARTERS_WAINSCOT;
+			case 'l' -> Kind.LAB_WAINSCOT;
+			default -> Kind.WAINSCOT;
+		};
+	}
+
+	/** Whether pipes run under the ceiling here: along the wings' corridors and the north rooms. */
+	private static boolean piped(int floor, int x, int z) {
+		boolean wings = x >= -46 && x <= -26 || x >= 25 && x <= 46;
+		if (floor == 3) return wings && z == -2;
+		return floor == 2 && (wings && (z == -2 || z == -34) || x >= -23 && x <= 22 && z == -33);
 	}
 
 	/** A blast door column: where its lower half is, what opens it, and whether its wall runs along x. */
@@ -296,6 +354,9 @@ public final class InstituteLayout {
 		if (y >= ROOF) return roof(x, y, z);
 		Cell prop = prop(x, y, z);
 		if (prop != null) return prop;
+		for (Plate p : PLATES) {
+			if (p.x() == x && p.z() == z && y == FLOORS[p.floor()] + p.h()) return new Cell(Kind.PLATE, p.facing(), 0, false, (char) ('0' + p.kind()));
+		}
 		if (atrium(x, z) && y > FLOOR) return specimen(x, y, z);
 		if (hall(x, z) && y >= CEILING && y <= F2_CEILING) return hallCell(x, y, z);
 		if ((x == -11 || x == 10) && z >= 25 && z <= 34 && (y == CEILING || y == F2_FLOOR)) return Cell.of(Kind.WALL);
@@ -319,7 +380,7 @@ public final class InstituteLayout {
 				case ',' -> Cell.of(Kind.WORK_FLOOR);
 				case 'h' -> Cell.of(Kind.HATCH);
 				case 'D', 'd' -> Cell.of(Kind.PAD);
-				default -> Cell.of(floor == 2 && lobby(x, z) ? inlay(x, z) : Kind.FLOOR);
+				default -> Cell.of(wingFloor(floor, ch, x, z));
 			};
 		}
 		if (y == ceiling) {
@@ -334,7 +395,8 @@ public final class InstituteLayout {
 			return Cell.of(Kind.CEILING);
 		}
 		int h = y - base, top = ceiling - base - 1;
-		Kind wall = mint ? Kind.MINT_WALL : Kind.WALL, wainscot = mint ? Kind.MINT_WAINSCOT : Kind.WAINSCOT;
+		if (y == ceiling - 1 && open(ch) && piped(floor, x, z)) return Cell.of(Kind.PIPES);
+		Kind wall = mint ? Kind.MINT_WALL : Kind.WALL, wainscot = mint ? Kind.MINT_WAINSCOT : wingWainscot(floor, x, z);
 		return switch (ch) {
 			case '#' -> floor >= 2 || touchesOpen(plan, c, r) ? Cell.of(h == 1 ? wainscot : wall) : Cell.SOLID;
 			case 'P' -> Cell.of(Kind.PILLAR);

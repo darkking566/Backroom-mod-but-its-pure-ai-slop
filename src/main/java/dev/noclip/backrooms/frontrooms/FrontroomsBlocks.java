@@ -86,6 +86,17 @@ public final class FrontroomsBlocks {
 			InstituteBlocks.Letter::new);
 	public static final Block MEG_FLAG = register("meg_flag", building(MapColor.COLOR_BLUE).sound(SoundType.WOOL).noCollision().noOcclusion(),
 			InstituteBlocks.Flag::new);
+	// Each wing's surfaces, corridor pipes and wall fittings (2026-11-29)
+	public static final Block ARMOURY_FLOOR = register("inst_armoury_floor", building(MapColor.STONE));
+	public static final Block ARMOURY_WAINSCOT = register("inst_armoury_wainscot", building(MapColor.STONE));
+	public static final Block LAB_FLOOR = register("inst_lab_floor", building(MapColor.STONE));
+	public static final Block LAB_WAINSCOT = register("inst_lab_wainscot", building(MapColor.STONE));
+	public static final Block QUARTERS_FLOOR = register("inst_quarters_floor", building(MapColor.STONE));
+	public static final Block QUARTERS_WAINSCOT = register("inst_quarters_wainscot", building(MapColor.STONE));
+	public static final Block MEDICAL_FLOOR = register("inst_medical_floor", building(MapColor.STONE));
+	public static final Block PIPES = register("inst_pipes", building(MapColor.METAL).sound(SoundType.METAL).noCollision().noOcclusion());
+	public static final Block WALL_PLATE = register("inst_wall_plate", building(MapColor.METAL).sound(SoundType.METAL).noCollision().noOcclusion(),
+			InstituteBlocks.WallPlate::new);
 	public static final Block STEEL_POLE = register("steel_pole", building(MapColor.COLOR_GRAY).sound(SoundType.METAL).noOcclusion(),
 			InstituteBlocks.Pole::new);
 
