@@ -35,7 +35,7 @@ public final class FloorsClientTest implements FabricClientGameTest {
 			check(server.computeOnServer(s -> Floors.of(player(s)).floor()) == 0, "a trip had begun in the Overworld");
 
 			server.runCommand("execute as @a in noclip_backrooms:level_0 run tp @s 3.5 " + STAND_Y + " 3.5");
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 200);
+			server.waitFor(s -> Level0.is(player(s).level()), 200);
 			check(server.computeOnServer(s -> Floors.of(player(s)).floor()) == 1, "falling into Level 0 is not floor 1");
 			context.waitFor(client -> FloorsClient.floor() == 1, 100);
 			game.getConnection().waitForChunksRender();
@@ -43,14 +43,23 @@ public final class FloorsClientTest implements FabricClientGameTest {
 			context.takeScreenshot("floors_level0_title");
 			Vec3 began = server.computeOnServer(s -> player(s).position());
 
-			go(context, game, "1", Level1.LEVEL_1, began, 2);
+			var firstLevel0 = server.computeOnServer(s -> player(s).level().dimension());
+			long firstSeed = server.computeOnServer(s -> player(s).level().getSeed());
+			check(dev.noclip.backrooms.core.BackroomsDimensions.isDynamic(firstLevel0), "Level 0 was not opened as a dynamic dimension: " + firstLevel0);
+
+			go(context, game, "1", began, 2);
 			context.waitTicks(5);
 			context.takeScreenshot("floors_level1_title");
+			// Leaving Level 0 empties it: closing empty dimensions removes the old Level 0 so returning opens a fresh one.
+			check(server.computeOnServer(dev.noclip.backrooms.core.BackroomsDimensions::closeEmptyNow) >= 1,
+					"empty dynamic Level 0 dimension was not deleted");
 
 			Vec3 exit = server.computeOnServer(s -> player(s).position());
-			go(context, game, "0", Level0.LEVEL_0, exit, 3);
-			check(server.computeOnServer(s -> player(s).position().subtract(began).horizontalDistance()) > FAR,
-					"back in Level 0 the player landed where the trip began, not in a fresh stretch");
+			go(context, game, "0", exit, 3);
+			var secondLevel0 = server.computeOnServer(s -> player(s).level().dimension());
+			long secondSeed = server.computeOnServer(s -> player(s).level().getSeed());
+			check(!firstLevel0.equals(secondLevel0), "returning to Level 0 did not open a fresh dynamic dimension: " + secondLevel0);
+			check(firstSeed != secondSeed, "returning to Level 0 reused the same world seed: " + secondSeed);
 			check(server.computeOnServer(s -> Floors.of(player(s)).distinct()) == 2, "two different levels not counted as two");
 			context.waitTicks(80);
 			context.takeScreenshot("floors_level0_again");
@@ -73,10 +82,10 @@ public final class FloorsClientTest implements FabricClientGameTest {
 
 	/** Through an exit to a level; checks the floor, and that the player landed far from {@code from}. */
 	private static void go(ClientGameTestContext context, TestSingleplayerContext game, String level,
-			net.minecraft.resources.ResourceKey<Level> dimension, Vec3 from, int floor) {
+			Vec3 from, int floor) {
 		var server = game.getServer();
 		server.runOnServer(s -> LevelExits.use(player(s), level));
-		server.waitFor(s -> player(s).level().dimension() == dimension, 400);
+		server.waitFor(s -> dev.noclip.backrooms.core.BackroomsDimensions.is(player(s).level(), level), 400);
 		check(server.computeOnServer(s -> Floors.of(player(s)).floor()) == floor, "not floor " + floor + " in Level " + level);
 		check(server.computeOnServer(s -> player(s).position().subtract(from).horizontalDistance()) > FAR,
 				"Level " + level + " was entered right by the exit, not in a fresh stretch");

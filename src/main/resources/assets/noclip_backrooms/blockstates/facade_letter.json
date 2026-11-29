@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "bits=1": {
+      "model": "noclip_backrooms:block/frontrooms/facade_letter_1"
+    },
+    "bits=2": {
+      "model": "noclip_backrooms:block/frontrooms/facade_letter_2"
+    },
+    "bits=3": {
+      "model": "noclip_backrooms:block/frontrooms/facade_letter_3"
+    },
+    "bits=4": {
+      "model": "noclip_backrooms:block/frontrooms/facade_letter_4"
+    },
+    "bits=5": {
+      "model": "noclip_backrooms:block/frontrooms/facade_letter_5"
+    },
+    "bits=6": {
+      "model": "noclip_backrooms:block/frontrooms/facade_letter_6"
+    },
+    "bits=7": {
+      "model": "noclip_backrooms:block/frontrooms/facade_letter_7"
+    },
+    "bits=8": {
+      "model": "noclip_backrooms:block/frontrooms/facade_letter_8"
+    },
+    "bits=9": {
+      "model": "noclip_backrooms:block/frontrooms/facade_letter_9"
+    },
+    "bits=10": {
+      "model": "noclip_backrooms:block/frontrooms/facade_letter_10"
+    },
+    "bits=11": {
+      "model": "noclip_backrooms:block/frontrooms/facade_letter_11"
+    },
+    "bits=12": {
+      "model": "noclip_backrooms:block/frontrooms/facade_letter_12"
+    },
+    "bits=13": {
+      "model": "noclip_backrooms:block/frontrooms/facade_letter_13"
+    },
+    "bits=14": {
+      "model": "noclip_backrooms:block/frontrooms/facade_letter_14"
+    },
+    "bits=15": {
+      "model": "noclip_backrooms:block/frontrooms/facade_letter_15"
+    }
+  }
+}

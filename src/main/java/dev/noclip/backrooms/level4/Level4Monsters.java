@@ -44,7 +44,7 @@ final class Level4Monsters {
 
 	private static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
-		ServerLevel level = server.getLevel(Level4.LEVEL_4);
+		ServerLevel level = Level4.active(server);
 		if (level == null) return;
 
 		if (now % INTERVAL != 0 || now < heldOffUntil || level.getDifficulty() == Difficulty.PEACEFUL) return;

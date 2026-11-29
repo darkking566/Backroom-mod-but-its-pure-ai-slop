@@ -42,7 +42,7 @@ final class Warps {
 	private static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
 		if (now % CHECK != 0 || now < heldOffUntil) return;
-		ServerLevel level = server.getLevel(Level1.LEVEL_1);
+		ServerLevel level = Level1.active(server);
 		if (level == null) return;
 		RandomSource random = level.getRandom();
 		for (ServerPlayer player : level.players()) {

@@ -84,7 +84,7 @@ public final class NoclipFallClient {
 	private static void tick(Minecraft client) {
 		if (!active) return;
 		LocalPlayer player = client.player;
-		if (player == null || client.level == null || !player.isAlive() || player.level().dimension() != Level0.LEVEL_0) {
+		if (player == null || client.level == null || !player.isAlive() || !Level0.is(player.level())) {
 			reset();
 			return;
 		}

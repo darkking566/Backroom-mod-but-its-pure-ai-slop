@@ -35,10 +35,17 @@ public final class LevelAtlas {
 	private static final Logger LOGGER = LoggerFactory.getLogger("noclip_backrooms/LevelAtlas");
 	private static final String MOD = "noclip_backrooms";
 	public static final Identifier LISTS = Identifier.fromNamespaceAndPath(MOD, "level_atlas.json");
-	/** Texture folder holding each level's own blocks, by dimension path. */
-	public static final Map<String, String> FOLDERS = Map.of("level_0", "level0", "level_0.1", "level0p1", "level_1", "level1",
-			"level_2", "level2", "level_3", "level3", "level_4", "level4");
-	private static final List<String> LEVEL_FOLDERS = List.copyOf(FOLDERS.values());
+	/** Texture folder holding each level's own blocks, by dimension path (extensible by level packs). */
+	public static final Map<String, String> FOLDERS = new java.util.concurrent.ConcurrentHashMap<>(Map.of(
+			"level_0", "level0", "level_0.1", "level0p1", "level_1", "level1",
+			"level_2", "level2", "level_3", "level3", "level_4", "level4"));
+
+	/** Registers a dimension path -> texture folder mapping for a level pack (e.g. {@code "level_54" -> "level54"}). */
+	public static void registerFolder(String dimensionPath, String textureFolder) {
+		if (dimensionPath != null && textureFolder != null) {
+			FOLDERS.put(dimensionPath, textureFolder);
+		}
+	}
 
 	/**
 	 * What one stitch keeps: the level's own folder (null for none) and the borrowed sprite paths. A borrowed texture
@@ -95,7 +102,7 @@ public final class LevelAtlas {
 
 	/** The level folder a sprite of this mod lives in, or null when it is shared. */
 	public static @Nullable String folderOf(String spritePath) {
-		for (String folder : LEVEL_FOLDERS) {
+		for (String folder : FOLDERS.values()) {
 			if (spritePath.startsWith("block/" + folder + "/")) {
 				return folder;
 			}
@@ -129,7 +136,8 @@ public final class LevelAtlas {
 	 * F3+T reload; completes on the main thread with the milliseconds it took.
 	 */
 	public static CompletableFuture<Long> restitch(Minecraft client, @Nullable ResourceKey<Level> level) {
-		return run(client, level == null ? null : planFor(client.getResourceManager(), level.identifier().getPath()));
+		return run(client, level == null ? null : planFor(client.getResourceManager(),
+				dev.noclip.backrooms.core.BackroomsDimensions.basePath(level)));
 	}
 
 	/** Like {@link #restitch(Minecraft, ResourceKey)} with a borrowed list given here instead of level_atlas.json (for the test that builds that file). */
@@ -157,25 +165,34 @@ public final class LevelAtlas {
 		return new Plan(level, FOLDERS.get(level), Set.copyOf(borrowed));
 	}
 
-	/** level_atlas.json: dimension path (or "shared") to the sprite paths borrowed from other levels' folders. */
+	/** level_atlas.json + level_atlas/*.json (from level packs): dimension path (or "shared") to borrowed sprite paths. */
 	public static Map<String, Set<String>> readLists(ResourceManager resources) {
-		Resource file = resources.getResource(LISTS).orElse(null);
-		if (file == null) {
-			LOGGER.warn("{} is missing; levels keep only their own folder", LISTS);
-			return Map.of();
+		Map<String, Set<String>> lists = new java.util.HashMap<>();
+		Resource main = resources.getResource(LISTS).orElse(null);
+		if (main == null) {
+			LOGGER.warn("{} is missing; checking pack fragments only", LISTS);
+		} else {
+			mergeJsonResource(main, LISTS, lists);
 		}
+		// Merge any per-pack fragments: assets/noclip_backrooms/level_atlas/<pack>.json
+		for (var entry : resources.listResources("level_atlas",
+				id -> MOD.equals(id.getNamespace()) && id.getPath().endsWith(".json")).entrySet()) {
+			mergeJsonResource(entry.getValue(), entry.getKey(), lists);
+		}
+		Map<String, Set<String>> frozen = new java.util.HashMap<>();
+		lists.forEach((k, v) -> frozen.put(k, Set.copyOf(v)));
+		return Map.copyOf(frozen);
+	}
+
+	private static void mergeJsonResource(Resource file, Identifier id, Map<String, Set<String>> into) {
 		try (Reader reader = file.openAsReader()) {
 			JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
-			Map<String, Set<String>> lists = new java.util.HashMap<>();
 			for (Map.Entry<String, JsonElement> entry : json.entrySet()) {
-				Set<String> paths = new HashSet<>();
+				Set<String> paths = into.computeIfAbsent(entry.getKey(), k -> new HashSet<>());
 				entry.getValue().getAsJsonArray().forEach(e -> paths.add(e.getAsString()));
-				lists.put(entry.getKey(), Set.copyOf(paths));
 			}
-			return Map.copyOf(lists);
 		} catch (Exception e) {
-			LOGGER.error("Could not read {}; levels keep only their own folder", LISTS, e);
-			return Map.of();
+			LOGGER.error("Could not read {}", id, e);
 		}
 	}
 }

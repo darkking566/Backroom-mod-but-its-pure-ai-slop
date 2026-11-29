@@ -40,7 +40,7 @@ final class PitEffects {
 		// Cushion fall damage in PITS lower level so falling into a pit is a thrilling setback instead of instant death.
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
 			if (!(entity instanceof ServerPlayer player) || !source.is(DamageTypes.FALL)) return true;
-			if (player.level().dimension() != Level0.LEVEL_0) return true;
+			if (!Level0.is(player.level())) return true;
 			if (player.getY() > PitfallsPlan.LOWER_CEIL_Y + 2) return true;
 			long seed = Level0ChunkGenerator.mazeSeed(player.level().getChunkSource().randomState());
 			if (Maze.zoneAt(seed, player.getBlockX(), player.getBlockZ()) != Maze.Zone.PITS) return true;
@@ -61,7 +61,7 @@ final class PitEffects {
 		int now = server.getTickCount();
 		if (now % ABYSS_CHECK_TICKS != 0) return;
 
-		ServerLevel level = server.getLevel(Level0.LEVEL_0);
+		ServerLevel level = Level0.active(server);
 		if (level == null) return;
 
 		long seed = Level0ChunkGenerator.mazeSeed(level.getChunkSource().randomState());

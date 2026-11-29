@@ -99,7 +99,7 @@ public final class Relics {
 		}
 		BlockPos pos = at.pos();
 		double dx = pos.getX() + 0.5 - player.getX(), dz = pos.getZ() + 0.5 - player.getZ();
-		if (at.dimension() == Level0.LEVEL_0) {
+		if (Level0.is(at.dimension())) {
 			dx = Level0Space.nearest(dx);
 			dz = Level0Space.nearest(dz);
 		}

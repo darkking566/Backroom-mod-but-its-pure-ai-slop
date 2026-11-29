@@ -40,7 +40,7 @@ public final class ZenithRobots {
 
 	private static void tick(MinecraftServer server) {
 		if (server.getTickCount() % INTERVAL != 0) return;
-		ServerLevel level = server.getLevel(Level0p1.LEVEL_0_1);
+		ServerLevel level = Level0p1.active(server);
 		if (level == null) return;
 		long seed = ZenithChunkGenerator.planSeed(level.getChunkSource().randomState());
 		RandomSource random = level.getRandom();

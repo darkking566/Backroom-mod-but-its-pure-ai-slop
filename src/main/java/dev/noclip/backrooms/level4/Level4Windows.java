@@ -70,7 +70,7 @@ final class Level4Windows {
 			if (world.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp)) {
 				return InteractionResult.PASS;
 			}
-			if (world.dimension() != Level4.LEVEL_4) return InteractionResult.PASS;
+			if (!Level4.is(world)) return InteractionResult.PASS;
 			BlockPos pos = hit.getBlockPos();
 			BlockState state = world.getBlockState(pos);
 			if (!isPaintableWindow(state)) return InteractionResult.PASS;
@@ -113,7 +113,7 @@ final class Level4Windows {
 	private static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
 		if (now % 5 != 0) return;
-		ServerLevel level = server.getLevel(Level4.LEVEL_4);
+		ServerLevel level = Level4.active(server);
 		if (level == null) return;
 		for (ServerPlayer player : level.players()) {
 			if (player.isCreative() || player.isSpectator()) continue;

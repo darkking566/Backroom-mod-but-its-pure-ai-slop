@@ -29,7 +29,7 @@ final class Level2DoorBlock extends DoorBlock {
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (!locked) {
 			// Wikidot non-door exit: opening an unlocked door while well-hydrated/nauseous (or holding an empty bottle) can lead to Level 189.
-			if (!level.isClientSide() && !state.getValue(OPEN) && level.dimension() == Level2.LEVEL_2 && player instanceof ServerPlayer sp) {
+			if (!level.isClientSide() && !state.getValue(OPEN) && Level2.is(level) && player instanceof ServerPlayer sp) {
 				boolean bottle = sp.getMainHandItem().is(Items.GLASS_BOTTLE);
 				boolean urge = sp.getFoodData().getFoodLevel() >= 18 && (sp.getFoodData().getSaturationLevel() > 0 || sp.hasEffect(MobEffects.NAUSEA));
 				if (bottle || (urge && level.getRandom().nextInt(100) < 8)) {

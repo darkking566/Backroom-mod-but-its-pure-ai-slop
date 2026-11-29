@@ -250,10 +250,10 @@ public final class Evidence {
 		private static SceneShot detectScene(ServerLevel level, ServerPlayer player, float zoom) {
 			if (!Home.inBackrooms(level.dimension())) return null;
 			// 1. Live blackout moment in Level 0 (domino blackout), Level 1, or Level 0.1
-			if ((level.dimension() == dev.noclip.backrooms.level0.Level0.LEVEL_0
+			if ((dev.noclip.backrooms.level0.Level0.is(level)
 					&& dev.noclip.backrooms.level0.Level0MicroEvents.isDominoBlackout(player))
-					|| (level.dimension() == Level1.LEVEL_1 && Blackouts.isBlackout())
-					|| (level.dimension() == Level0p1.LEVEL_0_1 && ZenithBlackouts.isBlackout())) {
+					|| (Level1.is(level) && Blackouts.isBlackout())
+					|| (Level0p1.is(level) && ZenithBlackouts.isBlackout())) {
 				return new SceneShot("blackout_moment", 85, 4.0);
 			}
 			Vec3 eye = player.getEyePosition();
@@ -284,8 +284,8 @@ public final class Evidence {
 				boolean isRedBlock = RED_ALTAR_BLOCKS.contains(path);
 				boolean isManila = MANILA_BLOCKS.contains(path);
 				boolean isEyedCrate = EYED_CRATE_BLOCKS.contains(path);
-				boolean isHotPipe = level.dimension().equals(Level2.LEVEL_2) && HOT_ZONE_BLOCKS.contains(path);
-				boolean isTrapWindow = level.dimension().equals(Level4.LEVEL_4) && TRAP_WINDOW_BLOCKS.contains(path);
+				boolean isHotPipe = Level2.is(level) && HOT_ZONE_BLOCKS.contains(path);
+				boolean isTrapWindow = Level4.is(level) && TRAP_WINDOW_BLOCKS.contains(path);
 				boolean isVault = VAULT_BLOCKS.contains(path);
 				boolean isHazard = HAZARD_BLOCKS.contains(path);
 				boolean isFlicker = path.contains("flickering_") || path.contains("_flicker") || path.contains("broken_") || path.contains("dead_");
@@ -358,7 +358,7 @@ public final class Evidence {
 			if (best == null && manilaBlocksSeen >= 2) {
 				best = new SceneShot("manila_room", 80, closestManilaDist);
 			}
-			if (best == null && level.dimension().equals(dev.noclip.backrooms.level0.Level0.LEVEL_0)) {
+			if (best == null && dev.noclip.backrooms.level0.Level0.is(level)) {
 				String zoneScene = Level0MissionHelper.sceneAt(level, BlockPos.containing(eye.add(look.scale(5.0))));
 				if (zoneScene == null) zoneScene = Level0MissionHelper.sceneAt(level, origin);
 				if (zoneScene != null) {
@@ -508,7 +508,7 @@ public final class Evidence {
 	 * The owner died mid-scan: the beacon goes back on them (the drop is already over, and core.trip.Relics hands it to the
 	 * new body), so it is not left standing somewhere they may never find.
 	 */
-	private static void takeBackBeacons(ServerPlayer player) {
+	public static void takeBackBeacons(ServerPlayer player) {
 		for (Iterator<Map.Entry<GlobalPos, Scan>> it = SCANS.entrySet().iterator(); it.hasNext(); ) {
 			Map.Entry<GlobalPos, Scan> entry = it.next();
 			if (!entry.getValue().owner().equals(player.getUUID())) continue;

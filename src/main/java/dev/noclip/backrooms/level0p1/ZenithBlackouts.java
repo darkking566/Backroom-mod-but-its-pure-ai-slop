@@ -75,7 +75,7 @@ public final class ZenithBlackouts {
 	}
 
 	private static void tick(MinecraftServer server) {
-		ServerLevel level = server.getLevel(Level0p1.LEVEL_0_1);
+		ServerLevel level = Level0p1.active(server);
 		if (level == null) return;
 		List<ServerPlayer> players = level.players();
 		if (players.isEmpty()) return;

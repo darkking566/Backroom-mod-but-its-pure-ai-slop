@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.noclip.backrooms.core.Home;
 import dev.noclip.backrooms.core.guild.Guilds;
 import dev.noclip.backrooms.core.people.People;
+import dev.noclip.backrooms.core.people.Activity;
 import dev.noclip.backrooms.core.people.Person;
 import dev.noclip.backrooms.core.quota.Quota;
 import dev.noclip.backrooms.core.trade.ShopRole;
@@ -240,7 +241,10 @@ public final class Institute {
 				}
 			}
 		}
-		if (server.getTickCount() % 40 == 0) staff(level);
+		if (server.getTickCount() % 40 == 0) {
+			staff(level);
+			workers(level);
+		}
 	}
 
 	/** Puts anyone missing back at their post, once their part of the building and its entities are loaded. */
@@ -265,6 +269,34 @@ public final class Institute {
 			person.setCustomName(post.role().title());
 			person.setCustomNameVisible(true);
 			level.addFreshEntity(person);
+		}
+	}
+
+	/** The same for the people at work in the wings; what they are doing is not saved, so it is started again. */
+	private static void workers(ServerLevel level) {
+		for (int i = 0; i < InstituteLayout.WORKERS.size(); i++) {
+			InstituteLayout.Worker w = InstituteLayout.WORKERS.get(i);
+			BlockPos at = new BlockPos(w.x(), InstituteLayout.floorY(w.floor()) + 1, w.z());
+			if (!level.isLoaded(at) || !level.areEntitiesLoaded(ChunkPos.pack(at))) continue;
+			String tag = TAG + "_worker_" + i;
+			Activity activity = Activity.valueOf(w.activity());
+			List<? extends Person> there = level.getEntitiesOfClass(Person.class, BUILDING, p -> p.entityTags().contains(tag));
+			if (!there.isEmpty()) {
+				if (there.getFirst().activity() != activity) there.getFirst().startActivity(activity);
+				continue;
+			}
+			Person person = People.type(w.look()).create(level, EntitySpawnReason.STRUCTURE);
+			if (person == null) continue;
+			person.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, w.yaw(), 0);
+			person.setYHeadRot(w.yaw());
+			person.yBodyRot = w.yaw();
+			person.setNoAi(true);
+			person.setInvulnerable(true);
+			person.setPersistenceRequired();
+			person.addTag(tag);
+			person.addTag(TAG);
+			level.addFreshEntity(person);
+			person.startActivity(activity);
 		}
 	}
 

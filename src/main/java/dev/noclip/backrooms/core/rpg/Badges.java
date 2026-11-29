@@ -210,9 +210,9 @@ public final class Badges {
 		if (player == null) return false;
 		if (Home.isHome(player.level().dimension())) return true;
 		if (player instanceof ServerPlayer sp) {
-			ServerPlayer.RespawnConfig cfg = sp.getRespawnConfig();
-			if (cfg != null && cfg.respawnData().dimension() == sp.level().dimension()
-					&& sp.blockPosition().closerThan(cfg.respawnData().pos(), SAFE_COT_RADIUS)) {
+			var spot = dev.noclip.backrooms.core.trip.Trips.settledSpot(sp);
+			if (spot != null && spot.dimension().equals(sp.level().dimension())
+					&& sp.blockPosition().closerThan(spot.pos(), SAFE_COT_RADIUS)) {
 				return true;
 			}
 		}

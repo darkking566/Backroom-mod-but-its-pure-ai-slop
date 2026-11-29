@@ -70,9 +70,7 @@ public final class Floors {
 
 	/** The level a Backrooms dimension is ("0", "0.1", "1", ...), or null outside the Backrooms. */
 	public static String key(Level level) {
-		Identifier id = level.dimension().identifier();
-		if (!id.getNamespace().equals(BackroomsMod.MOD_ID) || !id.getPath().startsWith("level_")) return null;
-		return id.getPath().substring("level_".length());
+		return dev.noclip.backrooms.core.BackroomsDimensions.key(level);
 	}
 
 	/** A level's name, from the language file ("level.noclip_backrooms.0" is "The Lobby"). */
@@ -92,8 +90,15 @@ public final class Floors {
 		String level = key(to);
 		FloorRun run = of(player);
 		if (level == null) {
-			if (run.floor() != 0) for (var listener : HOMECOMINGS) listener.accept(player, run);
+			if (run.floor() != 0) {
+				for (var listener : HOMECOMINGS) listener.accept(player, run);
+				dev.noclip.backrooms.core.trip.BackroomsDeath.onTeammateReturnedHome(player);
+			}
 			end(player);
+			return;
+		}
+		if (dev.noclip.backrooms.core.trip.BackroomsDeath.isDowned(player)) {
+			// Spectators following a teammate across levels do not advance floor counters on their own.
 			return;
 		}
 		boolean starting = key(from) == null || run.floor() == 0;
@@ -107,6 +112,14 @@ public final class Floors {
 		announce(player, level);
 		boolean newLevel = !starting && !pingPong && next.distinct() > run.distinct();
 		for (var listener : ARRIVALS) listener.arrived(player, level, next, newLevel);
+		if (!starting) {
+			dev.noclip.backrooms.core.trip.BackroomsDeath.onTeammateReachedNextLevel(player, to, level, next);
+		}
+	}
+
+	/** Ends a player's current trip without triggering alive-homecoming rewards (used on death wipes). */
+	public static void endTrip(ServerPlayer player) {
+		end(player);
 	}
 
 	private static void end(ServerPlayer player) {

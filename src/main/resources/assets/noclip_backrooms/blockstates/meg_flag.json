@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "hoist=false,stripe=false": {
+      "model": "noclip_backrooms:block/frontrooms/meg_flag"
+    },
+    "hoist=true,stripe=false": {
+      "model": "noclip_backrooms:block/frontrooms/meg_flag_hoist"
+    },
+    "hoist=false,stripe=true": {
+      "model": "noclip_backrooms:block/frontrooms/meg_flag_stripe"
+    },
+    "hoist=true,stripe=true": {
+      "model": "noclip_backrooms:block/frontrooms/meg_flag_stripe_hoist"
+    }
+  }
+}

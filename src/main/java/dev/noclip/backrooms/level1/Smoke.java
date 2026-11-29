@@ -26,7 +26,7 @@ final class Smoke {
 	}
 
 	private static void tick(MinecraftServer server) {
-		ServerLevel level = server.getLevel(Level1.LEVEL_1);
+		ServerLevel level = Level1.active(server);
 		if (level == null || server.getTickCount() % 40 != 0) return;
 		long seed = Level1ChunkGenerator.planSeed(level.getChunkSource().randomState());
 		for (ServerPlayer player : level.players()) {

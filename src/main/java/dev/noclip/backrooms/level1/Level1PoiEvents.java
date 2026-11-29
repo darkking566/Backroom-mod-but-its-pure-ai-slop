@@ -54,7 +54,7 @@ final class Level1PoiEvents {
 	static void register() {
 		UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
 			if (hand != InteractionHand.MAIN_HAND || level.isClientSide()) return InteractionResult.PASS;
-			if (!(level instanceof ServerLevel serverLevel) || !serverLevel.dimension().equals(Level1.LEVEL_1)) {
+			if (!(level instanceof ServerLevel serverLevel) || !Level1.is(serverLevel)) {
 				return InteractionResult.PASS;
 			}
 			if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.PASS;

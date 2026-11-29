@@ -37,7 +37,7 @@ final class Level0ChunkGenerator extends ChunkGenerator {
 	static final int HEIGHT = 128;
 	static final int MAX_Y = MIN_Y + HEIGHT - 1;
 
-	private Level0ChunkGenerator(BiomeSource biomeSource) {
+	Level0ChunkGenerator(BiomeSource biomeSource) {
 		super(biomeSource);
 	}
 

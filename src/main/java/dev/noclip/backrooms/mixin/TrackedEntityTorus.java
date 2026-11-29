@@ -27,13 +27,13 @@ public abstract class TrackedEntityTorus {
 			target = "Lnet/minecraft/world/phys/Vec3;subtract(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;"))
 	private Vec3 noclipBackrooms$roundTheTorus(Vec3 player, Vec3 thing) {
 		Vec3 delta = player.subtract(thing);
-		if (entity.level().dimension() != Level0.LEVEL_0) return delta;
+		if (!Level0.is(entity.level())) return delta;
 		return new Vec3(Level0Space.nearest(delta.x), delta.y, Level0Space.nearest(delta.z));
 	}
 
 	@Redirect(method = "updatePlayer", at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/server/level/ChunkMap;isChunkTracked(Lnet/minecraft/server/level/ServerPlayer;II)Z"))
 	private boolean noclipBackrooms$acrossTheEdge(ChunkMap map, ServerPlayer player, int chunkX, int chunkZ) {
-		return map.isChunkTracked(player, chunkX, chunkZ) || entity.level().dimension() == Level0.LEVEL_0;
+		return map.isChunkTracked(player, chunkX, chunkZ) || Level0.is(entity.level());
 	}
 }

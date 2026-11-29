@@ -6,7 +6,7 @@
 
 - 開遊戲：雙擊 `play.bat`（等同 `.\gradlew.bat runClient`）；改貼圖、模型、文字後跑 `.\gradlew.bat processResources`，遊戲裡按 F3+T；改 Java 要重開遊戲；改維度設定（`data/`）至少退回主選單
 - 進後室：生存模式世界、允許指令；挖 1×1 深 3 格的坑站進去，對著坑壁頂端放兩次沙子埋住頭（創造模式不會觸發）
-- 直接傳送：Level 0 `/execute in noclip_backrooms:level_0 run tp @s 3.5 33 3.5`（地板 y=32）；Level 1 `/execute in noclip_backrooms:level_1 run tp @s 32.5 33 41.5`
+- 直接傳送：`/backrooms tp <層號>`（如 `0`、`0.1`、`1`、`2`、`3`、`4`；舊寫法 `/execute in noclip_backrooms:level_0 run tp @s 3.5 33 3.5` 也會動態開啟）；查動態維度 `/backrooms dim list`、查樓層分包 `/backrooms packs`
 - 樓層進出：Level 0 → 1 待 1.5～3 分鐘後走進閃爍冒火花的牆；Level 1 → 2 往下的樓梯；Level 2 → 3 噴紅色「3」的門；各層說明在 `docs/5-樓層/<序號>-<層>.md`
 - 光影：Iris 1.11.4、Sodium 0.9.2、Complementary Unbound r5.10；光影設定的 Resource Pack Support（RP_MODE）要改 labPBR；推薦設定在 `docs/6-畫面規範/光影設定/`
 
@@ -20,17 +20,16 @@
 - **Level 4**（朋友）：辦公室、三大勢力（Base Omega 含中繼投遞箱與黑市商人）、陷阱窗、會消失的出口、雨景、10 種建築結構；Gemini 加了高樓雨霧街谷（192 格高）、窗戶怪 3D 模型、20 種興趣點（`docs/5-樓層/009-Level4-廢棄辦公室（興趣點）.md`），以及整棟極稀有奇觀「零號天瀑中樞」（`零號天瀑中樞.md`，含三層動線、懸停電梯、觀測銘牌與雙模式光影實機驗收）
 - **家具外框**（Gemini）：各層非整格物件的準心外框與碰撞貼合模型（`PropShapes`、各層 `*Shapes`）
 - **恐怖與故事系統**（`core/trip`、`core/quota`、`core/story`、`core/guild`、`core/field`、`core/locker`、`core/people`）：第一趟「跟著纜線走」與 42 句塗鴉、既有 `GUIDE_DOOR` 跨層通用回研究所、M.E.G. 指揮官櫃檯劇情對話與「勘查任務／討伐懸賞」雙分頁 UI（`Missions` / `MissionBoardScreen` / 背包「任務」分頁，停用返家自動 5 日配額）、多人發放拍立得與擴充拍攝目標、全樓層 NPC 動態行為與竊皮偽裝者（`NpcLife`）、4 向自動相連發光導引紅線（`RedLine`）、手電筒電量防抖、Level 0 快速重返載入；保留手動配額、安頓、撤離倒數、死亡規則、隊伍落點、任務報告、雙軸難度、無線電、異常詞綴、野戰工具、按趟加工、武器平衡、雙結局、樓層門禁 `LevelGates`、寶箱分級、黑市、鑑定與受困倖存者支線
-- **前室**（`frontrooms/`，Claude）：研究所照電影結尾重做（三層、園區、318 件 Blender 物件、B1 收容格；各層樓梯頂端階差已修平、大廳增設 `END_ROD` 地板導引與指揮官發光外框）、眷舍小鎮（含槍櫃台、照順序家信、隨排斥變慢的日夜時鐘）、398 的夜晚與好結局「回家了」（接結局 B）
+- **前室**（`frontrooms/`，Claude）：研究所照電影結尾重做（三層、園區、675 件 Blender 物件、B1 收容格；各層樓梯頂端階差已修平、大廳增設 `END_ROD` 地板導引與指揮官發光外框；2026-11-29 正門加立面層次、立體招牌、薄旗子，中庭南側大廳與入口門廳挑高兩層（中間二樓留一座橋，會議室改從橋進出）、加柱梁與地板分區；內裝優化第一批：各區地板與腰牆分色（軍械、研究、生活、醫療）、走廊管線、區域指示牌、公告欄與滅火器——第二批：房間擺滿（六種新家具）；第三批：深區燈光調暗加紅燈、大門內側大徽章、傳送台鋪在地板上、各區工作中的 NPC；第四批：B1 傳送大廳與二三樓回廊補家具；第五批：醫療區第二排病床、接收室第二組檢查區、休息室與樓上南側房間補桌椅櫃（軍械室北端與二樓兩間小會議室仍偏空，675 件的效能還沒量）——只出現在新生成的區塊，舊存檔看不到，還沒親手試玩）、眷舍小鎮（含槍櫃台、照順序家信、隨排斥變慢的日夜時鐘）、398 的夜晚與好結局「回家了」（接結局 B）
 - **武器與物品外觀**：已移除 `resourcepacks/realistic_items/`（武器寫實材質包）與 `ItemLook`，改回直接使用 Blender 武器與家具模型
 - **Level 0 體驗更新**：牆上塗鴉改為必須貼在至少 3 格寬的實牆（修掉 1 格牆邊懸空）；新增 Level 0 廣播事件（`Level0Broadcast`，正常／失真／詭異三種與 `/backrooms l0event broadcast`）；理智上限調回 100、掉進後室先扣 5 點且平靜亮處緩慢回升；掉入 Level 0 改為貼牆倒地再緩慢站起才解鎖操作（`NoclipFallClient`，`/backrooms l0event fall_anim`）
 - **拍照與相簿**（`core/field/Photos`，Claude）：快門存下復古風畫面、可翻看、相簿 24 張、賣掉就刪；取景器（右鍵舉起、左鍵快門、滾輪縮放／蹲下調曝光）；`-Plevels=field`（含 `-Pshaders`）通過，多人傳圖、取景器手感、中文版取景器畫面還沒親手試
+- **做到 200 層技術架構（2026-11-29 全完成）**：只載當層貼圖（`core/look/LevelAtlas`）、各層方塊敲掉掉材料（`core/LevelBlocks`）、樓層分包下載（`core/pack/LevelPacks`＋`level_packs.json`＋`gradlew buildSplitPacks` 拆出 46 MB 主體＋70.6 MB 樓層包 1）、動態維度用到才建／離開自動刪除（內嵌 Fantasy `0.8.3+26.2`、`core/BackroomsDimensions`、`DimensionArgumentDynamic`、全站 180+ 處維度改完）、狐霖式死亡與煙火復活（`core/trip/BackroomsDeath`、安頓僅供撤離、單人死掉噴裝回研究所）
 - **畫面**：寫實材質包（Level 0、0.1、1、2、3、4）、攝影機濾鏡（F7）、每層 `Look.Mood`、規範 `docs/6-畫面規範/風格規範.md`、`每層流程.md`
 
 ## 待辦
 
 - Level 0 電影物件還沒做：擺進地圖（展示間區、單件散落）、穿模、倒放、地毯吞沒、藍色膠帶門框
-- 做到 200 層：換層只載入當層方塊貼圖已做好並預設打開（`core/look/LevelAtlas`、`LevelAtlasClient`，換層黑畫面 1～2 秒，`/levelatlas off` 可關；借用清單 `level_atlas.json` 由 `-Plevels=atlas` 重算檢查，新樓層或新借方塊後跑 `-PwriteAtlas`）；各層方塊改掉材料也做完（標籤 `level_blocks` 390 種，家具與電器 45 種照舊能帶走，`tools/make_level_block_drops.py` 產生掉落表，`core/LevelBlocks` 藏創造分頁／JEI、登入換材料，`LevelBlocksTest` 檢查；新增各層方塊後重跑那支工具）。還沒做：樓層分包下載、死亡改狐霖式（含已定的「單人死掉噴裝」，見 `docs/1-遊戲玩法/README.md`「死亡」）
-- 樓層的世界用到才建立、整隊離開就刪除（`docs/5-樓層/README.md` 的「2.」）：約 100 個檔案、180 處寫死「在 Level 0 這個世界」，要改成「在任何一份 Level 0」；程式分屬朋友、Gemini、Claude，三邊先講好再由一人一次改完；先確認 Fantasy 函式庫支援 26.2（不行就自己寫）；死亡改狐霖式要一起上，維度刪掉前人和東西要先處理好
 - 故事線待討論後補：Boss 與反抗 M.E.G. 的結局反轉；前室小女孩（Gemini 負責）
 - Gemini 留的：「首次合成新物品給經驗」還沒接進合成台
 - 朋友改版後的缺口（2026-11-28 查到）：右鍵指揮官只開任務板，`Contracts.talk`（主線、配額、保險箱、中繼投遞、選做委託清單）已經沒有地方呼叫；要不要在任務板加入口，跟朋友講好再改
@@ -50,7 +49,8 @@
 ## 尚未驗證
 
 - 第一次到 M.E.G. 的過場（`frontrooms/Briefing`）、掉進後室的貼牆爬起動畫修正（等載入完才播、不再被朝向取消）、立體纜線、Level 0 借用貼圖的隨機花紋、家具碎屑：只有自動測試與截圖（2026-11-29），還沒親手玩
-
+- 狐霖式死亡多人實機（2 位玩家以上觀戰、`/meg spectate` 切換隊友鏡頭、隊友到下一層放煙火復活）與 `build/packs/` 分包 jar 放進正式啟動器還沒親手實測
+- NPC 工作點與家具互動動作（只開在 Level 1 貿易商據點，`/backrooms l1keep`，要允許指令）：只有遊戲測試與截圖，動作與聲音待試玩；置物櫃沒有開門畫面、櫃台上不會留下東西；`art/people/people.blend` 沒跟著重做；人物的敲打動作以前其實沒播出來（已修），Level 1 影子工人現在也看得到了
 - Level 1 遊戲測試整層連跑會失敗、單跑該段會過（2026-11-28 合併後）：`exits`「hurt on the stairs」、`placeFacing`「office_desk was not placed looking south」；原因未查
 - Level 0.1 的 15 種結構變化：只有自動測試與截圖，還沒親手走過
 - Level 0.1 的 20 種興趣點：只有自動測試與截圖，還沒親手走過、沒親手開過箱；密度（普通房的 40%）與戰利品強度待試玩調整

@@ -42,7 +42,7 @@ final class Crates {
 	}
 
 	private static void tick(MinecraftServer server) {
-		ServerLevel level = server.getLevel(Level1.LEVEL_1);
+		ServerLevel level = Level1.active(server);
 		if (level == null) return;
 		int now = server.getTickCount();
 		RandomSource random = level.getRandom();
@@ -103,7 +103,7 @@ final class Crates {
 	/** Or a heap of debris, which counts the same and can hold a crowbar. */
 	static BlockPos spawnBehind(ServerPlayer player, boolean debris) {
 		ServerLevel level = player.level();
-		if (level.dimension() != Level1.LEVEL_1) return null;
+		if (!Level1.is(level)) return null;
 		int near = 0;
 		for (BlockPos pos : PLACED) {
 			if (pos.closerThan(player.blockPosition(), NEAR)) near++;

@@ -166,7 +166,12 @@ public final class LevelExits {
 		if (last != null && now >= last && now - last < REFUSE_INTERVAL) return;
 		LAST_REFUSED.put(player.getUUID(), now);
 		refusals++;
-		player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.exit_closed", level));
+		String missingPack = dev.noclip.backrooms.core.pack.LevelPacks.packNameForLevel(level);
+		if (missingPack != null) {
+			player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.exit_pack_missing", level, missingPack));
+		} else {
+			player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.exit_closed", level));
+		}
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 0.8F, 0.7F);
 	}
 

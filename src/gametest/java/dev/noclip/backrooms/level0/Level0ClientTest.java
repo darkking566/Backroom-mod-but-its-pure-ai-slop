@@ -59,7 +59,7 @@ public final class Level0ClientTest implements FabricClientGameTest {
 
 			server.runCommand("execute as @a in noclip_backrooms:level_0 run tp @s " + originC + " " + standY + " " + originC);
 			context.waitTicks(20);
-			server.runOnServer(s -> check(player(s).level().dimension() == Level0.LEVEL_0 && !player(s).isInWall(), "shortcut command failed"));
+			server.runOnServer(s -> check(Level0.is(player(s).level()) && !player(s).isInWall(), "shortcut command failed"));
 			server.runCommand("gamemode spectator @a");
 			server.runCommand("execute as @a in minecraft:overworld run tp @s 0 200 0");
 			context.waitTicks(20);
@@ -67,7 +67,7 @@ public final class Level0ClientTest implements FabricClientGameTest {
 			context.runOnClient(client -> client.gui.screen().onClose());
 
 			suffocate(context, game);
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 400);
+			server.waitFor(s -> Level0.is(player(s).level()), 400);
 			context.waitTicks(40);
 			game.getConnection().waitForChunksRender();
 			server.runOnServer(s -> {
@@ -150,12 +150,12 @@ public final class Level0ClientTest implements FabricClientGameTest {
 			server.runCommand("kill @a");
 			context.waitFor(client -> client.player != null && client.player.isDeadOrDying());
 			context.runOnClient(client -> client.player.respawn());
-			server.waitFor(s -> player(s).isAlive() && player(s).level().dimension() == Level0.LEVEL_0, 400);
+			server.waitFor(s -> player(s).isAlive() && Level0.is(player(s).level()), 400);
 			game.getConnection().waitForChunksRender();
 			server.runOnServer(s -> {
 				var inventory = player(s).getInventory();
 				check(inventory.countItem(dev.noclip.backrooms.core.field.FieldKit.BEACON) == 2, "death took a mapping beacon, or doubled one");
-				ServerLevel level0 = s.getLevel(Level0.LEVEL_0);
+				ServerLevel level0 = Level0.open(s);
 				level0.getChunk(scanning);
 				check(!level0.getBlockState(scanning).is(dev.noclip.backrooms.core.field.FieldKit.BEACON_BLOCK), "the scanning beacon was left standing");
 				check(inventory.countItem(net.minecraft.world.item.Items.BREAD) == 0, "the rest was not left behind");
@@ -169,13 +169,13 @@ public final class Level0ClientTest implements FabricClientGameTest {
 			int landX = Math.floorDiv(zone[0], Maze.CELL) * Maze.CELL + Maze.CENTER;
 			int landZ = Math.floorDiv(zone[1], Maze.CELL) * Maze.CELL + Maze.CENTER;
 			server.runOnServer(s -> {
-				s.getLevel(Level0.LEVEL_0).getChunk(new BlockPos(landX, standY, landZ));
-				s.getLevel(Level0.LEVEL_0).setBlockAndUpdate(new BlockPos(landX, standY, landZ), Blocks.STONE.defaultBlockState());
+				Level0.open(s).getChunk(new BlockPos(landX, standY, landZ));
+				Level0.open(s).setBlockAndUpdate(new BlockPos(landX, standY, landZ), Blocks.STONE.defaultBlockState());
 			});
 			// A pit hole under the first cell's centre (a PITS zone): Noclip lands on that cell's walkway, the stone not in the way.
-			boolean pitCentre = server.computeOnServer(s -> s.getLevel(Level0.LEVEL_0).getBlockState(new BlockPos(landX, standY - 1, landZ)).isAir());
+			boolean pitCentre = server.computeOnServer(s -> Level0.open(s).getBlockState(new BlockPos(landX, standY - 1, landZ)).isAir());
 			suffocate(context, game);
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 400);
+			server.waitFor(s -> Level0.is(player(s).level()), 400);
 			context.waitTicks(20);
 			if (pitCentre) server.runOnServer(s -> check(Math.floorDiv(player(s).getBlockX(), Maze.CELL) == Math.floorDiv(landX, Maze.CELL) && !player(s).isInWall(),
 					"pit landing not on the first cell's walkway: " + player(s).position()));
@@ -194,7 +194,7 @@ public final class Level0ClientTest implements FabricClientGameTest {
 
 		try (TestSingleplayerContext game = save.open()) {
 			game.getConnection().waitForChunksRender();
-			game.getServer().runOnServer(s -> check(player(s).level().dimension() == Level0.LEVEL_0, "reload left Level 0"));
+			game.getServer().runOnServer(s -> check(Level0.is(player(s).level()), "reload left Level 0"));
 			context.takeScreenshot("level0_after_reload");
 		}
 	}
@@ -306,7 +306,7 @@ public final class Level0ClientTest implements FabricClientGameTest {
 	private static void checkRedRoomLoop(ClientGameTestContext context, TestSingleplayerContext game, int standY) {
 		var server = game.getServer();
 		int[] redSector = server.computeOnServer(s -> {
-			ServerLevel level = s.getLevel(Level0.LEVEL_0);
+			ServerLevel level = Level0.open(s);
 			long seed = Level0ChunkGenerator.mazeSeed(level.getChunkSource().randomState());
 			int sectorBlocks = Maze.CELL * Maze.SECTOR;
 			for (int radius = 1; radius <= 40; radius++) {
@@ -469,7 +469,7 @@ public final class Level0ClientTest implements FabricClientGameTest {
 	private static void checkManilaRoom(ClientGameTestContext context, TestSingleplayerContext game, int standY) {
 		var server = game.getServer();
 		ManilaRoomPlan.Room room = server.computeOnServer(s -> {
-			ServerLevel level = s.getLevel(Level0.LEVEL_0);
+			ServerLevel level = Level0.open(s);
 			long seed = Level0ChunkGenerator.mazeSeed(level.getChunkSource().randomState());
 			for (int radius = 0; radius <= 30; radius++) {
 				for (int rx = -radius; rx <= radius; rx++) {
@@ -527,12 +527,12 @@ public final class Level0ClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> {
 			ServerPlayer p = player(s);
 			Level0MicroEvents.handleManilaBedInteract(p.level(), p, bedPos);
-			check(p.level().dimension() == Level0.LEVEL_0, "Manila bed should prompt before sleeping");
+			check(Level0.is(p.level()), "Manila bed should prompt before sleeping");
 			Level0MicroEvents.handleManilaBedInteract(p.level(), p, bedPos);
 		});
 		server.waitFor(s -> {
 			var dim = player(s).level().dimension();
-			return dim == dev.noclip.backrooms.level1.Level1.LEVEL_1 || dim == dev.noclip.backrooms.level2.Level2.LEVEL_2;
+			return dev.noclip.backrooms.level1.Level1.is(dim) || dev.noclip.backrooms.level2.Level2.is(dim);
 		}, 120);
 		// Return to Manila interior to verify flickering wallpaper & exit-buff-removal cleanly
 		server.runCommand("execute as @a in noclip_backrooms:level_0 run tp @s " + (bx + 5.5) + " " + standY + " " + (bz + 5.5) + " -45 5");
@@ -566,7 +566,7 @@ public final class Level0ClientTest implements FabricClientGameTest {
 	private static void checkStaircaseComplexes(ClientGameTestContext context, TestSingleplayerContext game, int standY) {
 		var server = game.getServer();
 		EnumMap<StaircasePlan.Type, StaircasePlan.Complex> found = server.computeOnServer(s -> {
-			ServerLevel level = s.getLevel(Level0.LEVEL_0);
+			ServerLevel level = Level0.open(s);
 			long seed = Level0ChunkGenerator.mazeSeed(level.getChunkSource().randomState());
 			EnumMap<StaircasePlan.Type, StaircasePlan.Complex> map = new EnumMap<>(StaircasePlan.Type.class);
 			for (int radius = 1; radius <= 80 && map.size() < StaircasePlan.Type.values().length; radius++) {
@@ -675,7 +675,7 @@ public final class Level0ClientTest implements FabricClientGameTest {
 		var server = game.getServer();
 		int c = Maze.CENTER;
 		long seed = server.computeOnServer(s -> Level0ChunkGenerator.mazeSeed(
-				s.getLevel(Level0.LEVEL_0).getChunkSource().randomState()));
+				Level0.open(s).getChunkSource().randomState()));
 
 		ZonePoiPlan.ChasmOutpost chasm = findChasmOutpost(seed);
 		ZonePoiPlan.MegahallLounge megahall = findMegahallLounge(seed);
@@ -871,7 +871,7 @@ public final class Level0ClientTest implements FabricClientGameTest {
 	private static void checkOverhaulFeatures(ClientGameTestContext context, TestSingleplayerContext game, int standY) {
 		var server = game.getServer();
 		long seed = server.computeOnServer(s -> Level0ChunkGenerator.mazeSeed(
-				s.getLevel(Level0.LEVEL_0).getChunkSource().randomState()));
+				Level0.open(s).getChunkSource().randomState()));
 		int c = Maze.CENTER;
 
 		// 1. 1980 Appalachia Poster Exit (tear / left-click / double right-click triggers LevelExits -> "161")
@@ -933,7 +933,7 @@ public final class Level0ClientTest implements FabricClientGameTest {
 
 		// Level 0 is a torus (Level0Space): past the west edge of Stage (0,0) lies the same Stage again, block for block...
 		String seam = server.computeOnServer(s -> {
-			ServerLevel level = s.getLevel(Level0.LEVEL_0);
+			ServerLevel level = Level0.open(s);
 			// (Away from the origin, where the blackout just above turned lamps off on both sides of the edge.)
 			for (int z = 60; z < Maze.STAGE_BLOCKS; z += 7) {
 				for (int x = -24; x < 0; x += 3) {
@@ -950,7 +950,7 @@ public final class Level0ClientTest implements FabricClientGameTest {
 		// ...and crossing it, in every game mode, moves the player exactly one Stage, facing kept.
 		server.runCommand("gamerule noclip_backrooms:stage_loop true");
 		int freeZ = server.computeOnServer(s -> {
-			long mazeSeed = Level0ChunkGenerator.mazeSeed(s.getLevel(Level0.LEVEL_0).getChunkSource().randomState());
+			long mazeSeed = Level0ChunkGenerator.mazeSeed(Level0.open(s).getChunkSource().randomState());
 			for (int z = 60; z < Maze.STAGE_BLOCKS - 5; z++) {
 				boolean open = true;
 				for (int x = -3; x <= 3 && open; x++) {
@@ -978,9 +978,9 @@ public final class Level0ClientTest implements FabricClientGameTest {
 		server.runCommand("gamemode creative @a");
 		server.runCommand("execute as @a in noclip_backrooms:level_0 run tp @s 2.5 " + standY + " " + (freeZ + 0.5) + " 90 10");
 		context.waitTicks(5);
-		server.runOnServer(s -> s.getLevel(Level0.LEVEL_0).setBlockAndUpdate(new BlockPos(6, standY + 3, freeZ), Blocks.GOLD_BLOCK.defaultBlockState()));
+		server.runOnServer(s -> Level0.open(s).setBlockAndUpdate(new BlockPos(6, standY + 3, freeZ), Blocks.GOLD_BLOCK.defaultBlockState()));
 		server.runOnServer(s -> {
-			ServerLevel level = s.getLevel(Level0.LEVEL_0);
+			ServerLevel level = Level0.open(s);
 			check(level.getBlockState(new BlockPos(6 - Level0Space.PERIOD, standY + 3, freeZ)).is(Blocks.GOLD_BLOCK),
 					"a block set in the Stage is not in the copy past its west edge");
 			check(level.getBlockState(new BlockPos(6 + 2 * Level0Space.PERIOD, standY + 3, freeZ)).is(Blocks.GOLD_BLOCK),
@@ -990,7 +990,7 @@ public final class Level0ClientTest implements FabricClientGameTest {
 		server.runCommand("execute in noclip_backrooms:level_0 run summon minecraft:armor_stand 297.5 " + standY + " " + (freeZ + 0.5) + " {NoGravity:1b}");
 		server.runCommand("execute in noclip_backrooms:level_0 run summon minecraft:armor_stand -3.5 " + standY + " " + (freeZ + 0.5) + " {NoGravity:1b,Invisible:1b}");
 		server.waitFor(s -> {
-			for (var entity : s.getLevel(Level0.LEVEL_0).getAllEntities()) {
+			for (var entity : Level0.open(s).getAllEntities()) {
 				if (entity.getType() == net.minecraft.world.entity.EntityTypes.ARMOR_STAND && entity.getX() < 0) return false;
 			}
 			return true;

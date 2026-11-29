@@ -25,7 +25,7 @@ final class ZenithDoors {
 
 	private static void tick(MinecraftServer server) {
 		if (server.getTickCount() % 6 != 0) return;
-		ServerLevel level = server.getLevel(Level0p1.LEVEL_0_1);
+		ServerLevel level = Level0p1.active(server);
 		if (level == null) return;
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		for (ServerPlayer player : level.players()) {

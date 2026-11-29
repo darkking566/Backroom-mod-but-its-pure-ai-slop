@@ -51,7 +51,7 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 	// Must match dimension_type/level_2.json
 	static final int HEIGHT = 48;
 
-	private Level2ChunkGenerator(BiomeSource biomeSource) {
+	Level2ChunkGenerator(BiomeSource biomeSource) {
 		super(biomeSource);
 	}
 

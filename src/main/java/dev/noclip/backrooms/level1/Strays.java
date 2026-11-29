@@ -67,7 +67,7 @@ final class Strays {
 
 	private static void tick(MinecraftServer server) {
 		if (STRAYS.isEmpty() || server.getTickCount() % 10 != 0) return;
-		ServerLevel level = server.getLevel(Level1.LEVEL_1);
+		ServerLevel level = Level1.active(server);
 		if (level == null) return;
 		for (Iterator<Stray> it = STRAYS.iterator(); it.hasNext(); ) {
 			Stray stray = it.next();

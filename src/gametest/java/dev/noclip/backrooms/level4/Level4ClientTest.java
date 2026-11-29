@@ -97,7 +97,7 @@ public final class Level4ClientTest implements FabricClientGameTest {
 		context.waitTicks(20);
 		server.runOnServer(s -> check(LevelExits.isOpen("4"), "Level 4 did not open its way in"));
 		server.runOnServer(s -> LevelExits.use(player(s), "4"));
-		server.waitFor(s -> player(s).level().dimension() == Level4.LEVEL_4, 100);
+		server.waitFor(s -> Level4.is(player(s).level()), 100);
 		game.getConnection().waitForChunksDownload();
 		context.waitTicks(30);
 		game.getConnection().waitForChunksRender();
@@ -806,7 +806,7 @@ public final class Level4ClientTest implements FabricClientGameTest {
 		game.getConnection().waitForChunksDownload();
 		context.waitTicks(15);
 		server.runOnServer(s -> LevelExits.use(player(s), "4"));
-		server.waitFor(s -> player(s).level().dimension() == Level4.LEVEL_4, 100);
+		server.waitFor(s -> Level4.is(player(s).level()), 100);
 		game.getConnection().waitForChunksDownload();
 		context.waitTicks(15);
 		server.runOnServer(s -> {
@@ -1250,8 +1250,8 @@ public final class Level4ClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> {
 			ServerLevel l4 = level4(s);
 			ServerPlayer p = player(s);
-			dev.noclip.backrooms.core.trip.Trips.settle(p, LevelData.RespawnData.of(Level4.LEVEL_4, from, 0.0F, 0.0F));
-			var respawnBefore = p.getRespawnConfig();
+			dev.noclip.backrooms.core.trip.Trips.settle(p, LevelData.RespawnData.of(l4.dimension(), from, 0.0F, 0.0F));
+			var settledBefore = dev.noclip.backrooms.core.trip.Trips.settledSpot(p);
 			p.setHealth(4.0F);
 			dev.noclip.backrooms.core.rpg.PlayerRpg.set(p,
 					dev.noclip.backrooms.core.rpg.PlayerRpg.get(p).withSanity(15.0F));
@@ -1264,8 +1264,8 @@ public final class Level4ClientTest implements FabricClientGameTest {
 					new BlockHitResult(Vec3.atCenterOf(cotPos), Direction.UP, cotPos, false));
 			check(p.getHealth() > 4.0F, "outpost cot should heal player");
 			check(dev.noclip.backrooms.core.rpg.PlayerRpg.get(p).sanity() > 15.0F, "outpost cot should restore sanity");
-			check(java.util.Objects.equals(respawnBefore, p.getRespawnConfig()),
-					"EVACUATED_OUTPOST cot must NEVER overwrite Omega respawn point");
+			check(java.util.Objects.equals(settledBefore, dev.noclip.backrooms.core.trip.Trips.settledSpot(p)),
+					"EVACUATED_OUTPOST cot must NEVER overwrite Omega settled base");
 
 			p.getInventory().clearContent();
 			BlockPos lockerPos = new BlockPos(outpost[0] + 5, STAND, outpost[2] + 2);
@@ -1952,7 +1952,7 @@ public final class Level4ClientTest implements FabricClientGameTest {
 	}
 
 	private static ServerLevel level4(MinecraftServer server) {
-		return server.getLevel(Level4.LEVEL_4);
+		return Level4.open(server);
 	}
 
 	private static ServerPlayer player(MinecraftServer server) {

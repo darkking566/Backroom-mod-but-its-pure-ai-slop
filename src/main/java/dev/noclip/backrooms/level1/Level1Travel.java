@@ -19,7 +19,7 @@ final class Level1Travel {
 	/** Returns whether the player was moved. */
 	static boolean enter(ServerPlayer player) {
 		if (player.isRemoved() || player.hasDisconnected() || !player.isAlive()) return false;
-		ServerLevel level1 = player.level().getServer().getLevel(Level1.LEVEL_1);
+		ServerLevel level1 = Level1.open(player.level().getServer());
 		if (level1 == null) return false;
 
 		long seed = Level1ChunkGenerator.planSeed(level1.getChunkSource().randomState());

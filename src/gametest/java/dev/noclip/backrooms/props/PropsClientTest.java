@@ -45,7 +45,7 @@ public final class PropsClientTest implements FabricClientGameTest {
 			server.runCommand("time set noon");
 			server.runCommand("gamemode creative @a");
 			server.runCommand("execute as @a in noclip_backrooms:level_0 run tp @s 0.5 " + (FLOOR_Y + 1) + " 6.5 180 15");
-			server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 200);
+			server.waitFor(s -> Level0.is(player(s).level()), 200);
 
 			BlockPos chairPos = new BlockPos(0, FLOOR_Y + 1, 0);
 			BlockPos lampPos = new BlockPos(3, FLOOR_Y + 1, 0);
@@ -73,7 +73,7 @@ public final class PropsClientTest implements FabricClientGameTest {
 			BlockPos checkpoint0Pos = new BlockPos(14, FLOOR_Y + 1, -2);
 
 			server.runOnServer(s -> {
-				ServerLevel level = s.getLevel(Level0.LEVEL_0);
+				ServerLevel level = Level0.open(s);
 				for (int x = -10; x <= 16; x++) {
 					for (int z = -4; z <= 10; z++) {
 						level.setBlock(new BlockPos(x, FLOOR_Y, z), Blocks.SMOOTH_QUARTZ.defaultBlockState(), Block.UPDATE_ALL);

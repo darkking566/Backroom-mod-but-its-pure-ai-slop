@@ -31,7 +31,7 @@ final class Level4Props {
 
 	static void register() {
 		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
-			if (!generated || level.dimension() != Level4.LEVEL_4) return;
+			if (!generated || !Level4.is(level)) return;
 			long seed = Level4ChunkGenerator.planSeed(level.getChunkSource().randomState());
 			populateChunk(chunk, seed);
 		});

@@ -134,13 +134,13 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		game.getConnection().waitForChunksRender();
 		context.runOnClient(client -> client.gui.toastManager().clear());
 		context.takeScreenshot("level1_flickering_wall");
-		check(server.computeOnServer(s -> player(s).level().dimension() == Level0.LEVEL_0), "left Level 0 too early");
+		check(server.computeOnServer(s -> Level0.is(player(s).level())), "left Level 0 too early");
 
 		context.getInput().holdKeyFor(options -> options.keyUp, 40);
-		for (int waited = 0; waited < 200 && !server.computeOnServer(s -> player(s).level().dimension() == Level1.LEVEL_1); waited += 10) {
+		for (int waited = 0; waited < 200 && !server.computeOnServer(s -> Level1.is(player(s).level())); waited += 10) {
 			context.waitTicks(10);
 		}
-		server.runOnServer(s -> check(player(s).level().dimension() == Level1.LEVEL_1, "did not fall through the flickering wall at "
+		server.runOnServer(s -> check(Level1.is(player(s).level()), "did not fall through the flickering wall at "
 				+ wall + " (" + player(s).level().getBlockState(wall) + "), player at " + player(s).position() + " in " + player(s).level().dimension()));
 		context.waitTicks(40);
 		game.getConnection().waitForChunksRender();
@@ -151,7 +151,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 			check(player.getHealth() == player.getMaxHealth(), "hurt on the way in");
 			long seed = Level1ChunkGenerator.planSeed(player.level().getChunkSource().randomState());
 			check(Level1Layout.kindAt(seed, player.getBlockX(), player.getBlockZ()) == Kind.PARKING, "did not land in a parking hall");
-			BlockState left = s.getLevel(Level0.LEVEL_0).getBlockState(wall);
+			BlockState left = Level0.open(s).getBlockState(wall);
 			check(!left.is(Level1Blocks.FLICKERING_WALLPAPER), "flickering wall stayed open after use");
 			checkGenerated(player.level(), seed, player.blockPosition());
 			for (var entity : player.level().getAllEntities()) check(!(entity instanceof Mob), "a mob spawned");
@@ -275,7 +275,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		check(pipes != null, "no pipe zone near the origin");
 		shoot(context, game, pipes.getX() + 0.5, STAND, pipes.getZ() + 0.5, 90, 5, "level1_pipe_zone");
 		server.runCommand("gamemode survival @a");
-		server.waitFor(s -> player(s).level().dimension() == dev.noclip.backrooms.level2.Level2.LEVEL_2, 80);
+		server.waitFor(s -> dev.noclip.backrooms.level2.Level2.is(player(s).level()), 80);
 		server.runCommand("gamemode spectator @a");
 		// Gauges on the pillars and thicker pipes overhead, toward the middle of the pipe zone.
 		long pipeSeed = seed;
@@ -581,7 +581,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		context.takeScreenshot("level1_exit_closed");
 		server.runOnServer(s -> {
 			check(dev.noclip.backrooms.core.LevelExits.refusals() > refused, "the door to Level 197 did not refuse");
-			check(player(s).level().dimension() == Level1.LEVEL_1, "a closed door let the player through");
+			check(Level1.is(player(s).level()), "a closed door let the player through");
 		});
 
 		// Back and forth through the lone frame: the fourth pass tries to go to 1.1, which is not open either.
@@ -607,7 +607,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		game.getConnection().waitForChunksDownload();
 		context.waitTicks(20);
 		context.getInput().holdKeyFor(options -> options.keyUp, 80);
-		server.waitFor(s -> player(s).level().dimension() == Level0.LEVEL_0, 200);
+		server.waitFor(s -> Level0.is(player(s).level()), 200);
 		context.waitTicks(30);
 		game.getConnection().waitForChunksRender();
 		context.takeScreenshot("level1_stairs_into_level0");
@@ -704,8 +704,8 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		server.runCommand("clear @a");
 		standAndUse(context, game, x0 + 18.5, z0 + 21.5, 180, 50);
 		server.runOnServer(s -> {
-			var respawn = player(s).getRespawnConfig();
-			check(respawn != null && respawn.respawnData().dimension() == Level1.LEVEL_1, "the cot did not set the respawn point");
+			var settled = dev.noclip.backrooms.core.trip.Trips.settledSpot(player(s));
+			check(settled != null && Level1.is(settled.dimension()), "the cot did not settle the player in Level 1");
 		});
 		standAndUse(context, game, x0 + 34.5, z0 + 42.5, 0, 30);
 		server.runOnServer(s -> {
@@ -888,6 +888,38 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		shoot(context, game, spot[0] + 0.5 + 1.65, STAND + 0.9, spot[1] + 2.4, 0, 5, "level1_people_close_right");
 		shoot(context, game, spot[0] + 0.5, STAND + 0.9, spot[1] + 8.5, 180, 5, "level1_people_backs");
 		server.runCommand("kill @e[tag=test_person]");
+		// Each activity seen from the side, part way through.
+		for (var activity : dev.noclip.backrooms.core.people.Activity.values()) {
+			if (activity == dev.noclip.backrooms.core.people.Activity.NONE) continue;
+			String name = activity.name().toLowerCase(java.util.Locale.ROOT);
+			for (int ticks : activity == dev.noclip.backrooms.core.people.Activity.LOCKER ? new int[] {16, 34, 68} : new int[] {24}) {
+				server.runOnServer(s -> {
+					var person = dev.noclip.backrooms.core.people.People.type("trader").create(level1(s), net.minecraft.world.entity.EntitySpawnReason.EVENT);
+					person.snapTo(spot[0] + 0.5, STAND, spot[1] + 4.5, 180, 0);
+					person.setYBodyRot(180);
+					person.setYHeadRot(180);
+					person.setNoAi(true);
+					person.addTag("test_person");
+					level1(s).addFreshEntity(person);
+				});
+				shoot(context, game, spot[0] + 2.1, STAND, spot[1] + 3.2, 52, 12, "level1_activity_ready");
+				server.runOnServer(s -> level1(s).getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class, new AABB(player(s).blockPosition()).inflate(6))
+						.forEach(p -> p.startActivity(activity)));
+				context.waitTicks(ticks);
+				context.takeScreenshot("level1_activity_" + name + "_" + ticks);
+				if (ticks == 68) {
+					server.runOnServer(s -> level1(s).getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class, new AABB(player(s).blockPosition()).inflate(6))
+							.forEach(p -> p.stopActivity()));
+					shoot(context, game, spot[0] + 0.5, STAND, spot[1] + 2.6, 0, 10, "level1_drink_ready");
+					server.runOnServer(s -> level1(s).getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class, new AABB(player(s).blockPosition()).inflate(6))
+							.forEach(p -> p.startActivity(activity)));
+					context.waitTicks(68);
+					context.takeScreenshot("level1_drink_front");
+				}
+				server.runCommand("kill @e[tag=test_person]");
+				context.waitTicks(60);
+			}
+		}
 		// Residents stroll about rather than stand still.
 		int[] home = nearestBase(seed, Level1Layout.Base.TOMS);
 		shoot(context, game, home[0] * 64 + 31.5, STAND, home[1] * 64 + 11.5, 0, 0, "level1_resident_walk_place");
@@ -902,6 +934,58 @@ public final class Level1ClientTest implements FabricClientGameTest {
 			if (now != null) farthest = Math.max(farthest, now.distanceTo(first));
 		}
 		check(farthest > 1.5, "the residents stood still (moved " + farthest + ")");
+
+		// At the Trader's Keep they go and work at the furniture, and the arm swing really plays.
+		int[] keep = nearestBase(seed, Level1Layout.Base.TRADERS_KEEP);
+		server.runCommand("execute as @a run backrooms l1keep");
+		server.runOnServer(s -> check(player(s).level() == level1(s) && player(s).position().distanceTo(
+				new Vec3(keep[0] * 64 + 31.5, STAND, keep[1] * 64 + 11.5)) < 2, "l1keep did not take the player to the Trader's Keep"));
+		shoot(context, game, keep[0] * 64 + 31.5, STAND, keep[1] * 64 + 11.5, 0, 10, "level1_keep_work_place");
+		// Each activity against its own furniture, from the side: local block x, z and the side the person stands on.
+		server.runCommand("kill @e[tag=test_person]");
+		context.waitTicks(60);
+		int[][] furniture = {{34, 44, -1}, {22, 24, 1}, {40, 23, 1}, {38, 23, 1}, {42, 23, 1}};
+		String[] names = {"locker", "counter", "desk", "computer", "relay"};
+		for (int i = 0; i < furniture.length; i++) {
+			double x = keep[0] * 64 + furniture[i][0] + 0.5;
+			double z = keep[1] * 64 + furniture[i][1] + 0.5 + furniture[i][2] * 0.78;
+			BlockPos block = new BlockPos(keep[0] * 64 + furniture[i][0], STAND, keep[1] * 64 + furniture[i][1]);
+			float yaw = furniture[i][2] > 0 ? 180 : 0;
+			shoot(context, game, x + 1.8, STAND, (z + block.getZ() + 0.5) / 2, 90, 22, "level1_use_ready");
+			server.runOnServer(s -> {
+				var person = dev.noclip.backrooms.core.people.People.type("trader").create(level1(s), net.minecraft.world.entity.EntitySpawnReason.EVENT);
+				person.snapTo(x, STAND, z, yaw, 0);
+				person.setYBodyRot(yaw);
+				person.setYHeadRot(yaw);
+				person.setNoAi(true);
+				person.addTag("test_person");
+				level1(s).addFreshEntity(person);
+			});
+			context.waitTicks(30);
+			server.runOnServer(s -> level1(s).getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class, new AABB(block).inflate(3))
+					.forEach(p -> p.startActivity(dev.noclip.backrooms.core.people.Activity.at(level1(s), block))));
+			context.waitTicks(i == 0 ? 13 : 24);
+			context.takeScreenshot("level1_use_" + names[i]);
+			server.runCommand("kill @e[tag=test_person]");
+			context.waitTicks(60);
+		}
+		server.runOnServer(s -> Residents.populate(level1(s), keep[0], keep[1]));
+		AABB compound = new AABB(keep[0] * 64 + 14, STAND - 1, keep[1] * 64 + 16, keep[0] * 64 + 50, STAND + 3, keep[1] * 64 + 48);
+		// Someone comes to hold almond water from a locker, and the player's side sees it in their hand.
+		var water = dev.noclip.backrooms.level1.Level1Items.ALMOND_WATER;
+		boolean seen = false;
+		for (int i = 0; i < 1200 && !seen; i++) {
+			context.waitTicks(4);
+			seen = context.computeOnClient(c -> c.level.getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class, compound).stream()
+					.anyMatch(p -> p.getMainHandItem().is(water) && p.activity() == dev.noclip.backrooms.core.people.Activity.LOCKER));
+		}
+		check(seen, "no one at the Trader's Keep took almond water from a locker");
+		// From the side of whoever it is, to see the hand meets the locker.
+		double[] at = server.computeOnServer(s -> level1(s).getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class, compound).stream()
+				.filter(p -> p.activity() == dev.noclip.backrooms.core.people.Activity.LOCKER).findFirst()
+				.map(p -> new double[] {p.getX(), p.getZ(), p.getYRot()}).orElseThrow());
+		double side = Math.toRadians(at[2] + 70);
+		shoot(context, game, at[0] - Math.sin(side) * 2.2, STAND, at[1] + Math.cos(side) * 2.2, (float) at[2] - 110, 18, "level1_keep_work");
 	}
 
 	/** One picture of each kind of room in the corridors, from a corner of its free ring. */
@@ -1022,7 +1106,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		game.getConnection().waitForChunksRender();
 
 		server.runOnServer(s -> {
-			ServerLevel level0 = s.getLevel(dev.noclip.backrooms.level0.Level0.LEVEL_0);
+			ServerLevel level0 = dev.noclip.backrooms.level0.Level0.open(s);
 			// Level 0 now has a 5-block ceiling; place a 3-block test ceiling at y=36 to test crouching clearance.
 			for (int cx = 1; cx <= 5; cx++) {
 				for (int cz = 2; cz <= 6; cz++) {
@@ -1041,7 +1125,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		for (int step : new int[] {1, 4, 40}) {
 			context.waitTicks(step);
 			server.runOnServer(s -> {
-				ServerLevel level0 = s.getLevel(dev.noclip.backrooms.level0.Level0.LEVEL_0);
+				ServerLevel level0 = dev.noclip.backrooms.level0.Level0.open(s);
 				var snakes = level0.getEntitiesOfClass(dev.noclip.backrooms.monsters.shepherdsnake.ShepherdSnake.class,
 						new AABB(3, 32, 4, 4, 36, 5).inflate(16), e -> e.entityTags().contains("test_snake"));
 				check(!snakes.isEmpty(), "test shepherd snake missing in level 0");
@@ -1057,7 +1141,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		}
 		context.takeScreenshot("level0_shepherd_snake_stoop");
 		server.runOnServer(s -> {
-			ServerLevel level0 = s.getLevel(dev.noclip.backrooms.level0.Level0.LEVEL_0);
+			ServerLevel level0 = dev.noclip.backrooms.level0.Level0.open(s);
 			var snakes = level0.getEntitiesOfClass(dev.noclip.backrooms.monsters.shepherdsnake.ShepherdSnake.class,
 					new AABB(3, 32, 4, 4, 36, 5).inflate(16), e -> e.entityTags().contains("test_snake"));
 			check(!snakes.isEmpty(), "test shepherd snake missing in level 0");
@@ -1070,7 +1154,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		});
 		server.runCommand("kill @e[tag=test_snake]");
 		server.runOnServer(s -> {
-			ServerLevel level0 = s.getLevel(dev.noclip.backrooms.level0.Level0.LEVEL_0);
+			ServerLevel level0 = dev.noclip.backrooms.level0.Level0.open(s);
 			for (int cx = 1; cx <= 5; cx++) {
 				for (int cz = 2; cz <= 6; cz++) {
 					level0.setBlock(new BlockPos(cx, 36, cz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
@@ -2098,7 +2182,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 	}
 
 	private static ServerLevel level1(MinecraftServer server) {
-		return server.getLevel(Level1.LEVEL_1);
+		return Level1.open(server);
 	}
 
 	private static ServerPlayer player(MinecraftServer server) {

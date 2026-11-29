@@ -46,7 +46,7 @@ final class ExitDoorBlock extends Block {
 
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-		if (!door || level.dimension() != Level0.LEVEL_0) return InteractionResult.PASS;
+		if (!door || !Level0.is(level)) return InteractionResult.PASS;
 
 		if (player instanceof ServerPlayer serverPlayer) {
 			MinecraftServer server = serverPlayer.level().getServer();
@@ -59,7 +59,7 @@ final class ExitDoorBlock extends Block {
 	private static void leave(ServerPlayer player) {
 		if (player.isRemoved() || player.hasDisconnected() || !player.isAlive()) return;
 		// A double click queues this twice.
-		if (player.level().dimension() != Level0.LEVEL_0) return;
+		if (!Level0.is(player.level())) return;
 		// On a newcomer's first trip the door does not open (core.story.FirstTrip): the cable leads somewhere else.
 		if (dev.noclip.backrooms.core.story.FirstTrip.refuse(player)) return;
 

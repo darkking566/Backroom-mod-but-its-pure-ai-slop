@@ -112,7 +112,7 @@ final class Level4Wanderers {
 			if (world.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp)) {
 				return InteractionResult.PASS;
 			}
-			if (world.dimension() != Level4.LEVEL_4 || !(entity instanceof Person person) || !person.entityTags().contains(TAG)) {
+			if (!Level4.is(world) || !(entity instanceof Person person) || !person.entityTags().contains(TAG)) {
 				return InteractionResult.PASS;
 			}
 			int now = sp.level().getServer().getTickCount();
@@ -271,7 +271,7 @@ final class Level4Wanderers {
 	}
 
 	private static void tick(MinecraftServer server) {
-		ServerLevel level = server.getLevel(Level4.LEVEL_4);
+		ServerLevel level = Level4.active(server);
 		if (level == null) return;
 		int now = server.getTickCount();
 		long seed = Level4ChunkGenerator.planSeed(level.getChunkSource().randomState());

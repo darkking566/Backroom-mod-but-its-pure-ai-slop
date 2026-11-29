@@ -59,7 +59,7 @@ final class Marauders {
 	private static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
 		if (now % 20 != 0 || now < heldOffUntil) return;
-		ServerLevel level = server.getLevel(Level1.LEVEL_1);
+		ServerLevel level = Level1.active(server);
 		if (level == null || level.getDifficulty() == Difficulty.PEACEFUL) return;
 		RandomSource random = level.getRandom();
 		for (ServerPlayer player : level.players()) {

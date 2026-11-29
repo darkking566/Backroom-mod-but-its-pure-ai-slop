@@ -28,7 +28,7 @@ final class Level2LightBlock extends Level2AxisBlock {
 	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
 		super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
 		// Only when the light is gone, not when the circuit swaps it for its broken self.
-		if (level.dimension() == Level2.LEVEL_2 && level.getBlockState(pos).isAir()) cut(level, pos);
+		if (Level2.is(level) && level.getBlockState(pos).isAir()) cut(level, pos);
 	}
 
 	/** Takes down every light on the circuit around pos. Returns how many went out. */

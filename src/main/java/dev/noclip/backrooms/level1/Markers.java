@@ -39,7 +39,7 @@ final class Markers {
 	}
 
 	private static void tick(MinecraftServer server) {
-		ServerLevel level = server.getLevel(Level1.LEVEL_1);
+		ServerLevel level = Level1.active(server);
 		int now = server.getTickCount();
 		if (level == null || now % 20 != 0) return;
 		RandomSource random = level.getRandom();

@@ -58,7 +58,11 @@ public final class InstituteLayout {
 		/** On the roof: the helipad's asphalt and its paint. */
 		ASPHALT, PAINT,
 		/** One of the institute's objects (InstituteFurnishing): the block that draws it, and the rest of its blocks. */
-		PROP, PROP_PART
+		PROP, PROP_PART,
+		/** Each wing's own floor and wainscot, so people can tell where they are. */
+		ARMOURY_FLOOR, ARMOURY_WAINSCOT, LAB_FLOOR, LAB_WAINSCOT, QUARTERS_FLOOR, QUARTERS_WAINSCOT, MEDICAL_FLOOR,
+		/** Pipes under the corridors' ceilings, and things hung on walls (code: which, as in {@link Plate#kind}). */
+		PIPES, PLATE
 	}
 
 	/**
@@ -72,6 +76,72 @@ public final class InstituteLayout {
 		static Cell of(Kind kind) {
 			return new Cell(kind, 0, 0, false, ' ');
 		}
+	}
+
+	/**
+	 * Something flat hung on a wall, {@code h} blocks above a floor, facing {@code facing} (2D data) away from it:
+	 * {@code kind} 0..5 a wing's sign (quarters, medical, armoury, workshop, operations, labs), 6 a notice board, 7 a fire
+	 * extinguisher.
+	 */
+	public record Plate(int floor, int x, int h, int z, int facing, int kind) {
+	}
+
+	private static final List<Plate> PLATES = withEmblem(
+			new Plate(2, -24, 3, -4, 3, 0), new Plate(2, 23, 3, 3, 1, 1), new Plate(2, 23, 3, -4, 1, 2),
+			new Plate(2, -24, 3, -21, 3, 3), new Plate(2, 4, 3, -24, 0, 4),
+			new Plate(3, -24, 3, 3, 3, 5), new Plate(3, 23, 3, 3, 1, 5),
+			new Plate(2, -44, 2, 1, 2, 6), new Plate(2, -30, 2, 1, 2, 7), new Plate(2, 29, 2, -2, 0, 7),
+			new Plate(2, 41, 2, -2, 0, 6), new Plate(2, 29, 2, 1, 2, 6), new Plate(2, 42, 2, 1, 2, 7));
+
+	private static List<Plate> withEmblem(Plate... fittings) {
+		List<Plate> all = new ArrayList<>(List.of(fittings));
+		// Seen from the north, left is the larger x.
+		for (int row = 0; row < 4; row++) for (int col = 0; col < 4; col++) all.add(new Plate(2, 1 - col, 9 - row, MAX_Z - 2, 2, 8 + row * 4 + col));
+		return List.copyOf(all);
+	}
+
+	public static List<Plate> plates() {
+		return PLATES;
+	}
+
+	/** Which wing a column belongs to: 'a' armoury, 'q' quarters, 'l' laboratories, or ' ' the public rooms. */
+	private static char wing(int floor, int x, int z) {
+		if (floor >= 3) return x <= -26 || x >= 25 ? 'l' : ' ';
+		if (floor != 2) return ' ';
+		if (x >= 25 && z <= -3) return 'a';
+		if (x <= -26 && z >= -13 && z <= 12 || x >= 11 && x <= 23 && z >= 25) return 'q';
+		return ' ';
+	}
+
+	private static Kind wingFloor(int floor, char ch, int x, int z) {
+		if (ch == '+') return Kind.MEDICAL_FLOOR;
+		return switch (wing(floor, x, z)) {
+			case 'a' -> Kind.ARMOURY_FLOOR;
+			case 'q' -> Kind.QUARTERS_FLOOR;
+			case 'l' -> Kind.LAB_FLOOR;
+			default -> floor == 2 && lobby(x, z) ? inlay(x, z) : Kind.FLOOR;
+		};
+	}
+
+	private static Kind wingWainscot(int floor, int x, int z) {
+		return switch (wing(floor, x, z)) {
+			case 'a' -> Kind.ARMOURY_WAINSCOT;
+			case 'q' -> Kind.QUARTERS_WAINSCOT;
+			case 'l' -> Kind.LAB_WAINSCOT;
+			default -> Kind.WAINSCOT;
+		};
+	}
+
+	/** The deep area, kept dim: all of B1, and the operations room along the ground floor's north side. */
+	public static boolean deep(int floor, int x, int z) {
+		return floor == 1 || floor == 2 && z <= -25 && x >= -23 && x <= 22;
+	}
+
+	/** Whether pipes run under the ceiling here: along the wings' corridors and the north rooms. */
+	private static boolean piped(int floor, int x, int z) {
+		boolean wings = x >= -46 && x <= -26 || x >= 25 && x <= 46;
+		if (floor == 3) return wings && z == -2;
+		return floor == 2 && (wings && (z == -2 || z == -34) || x >= -23 && x <= 22 && z == -33);
 	}
 
 	/** A blast door column: where its lower half is, what opens it, and whether its wall runs along x. */
@@ -187,6 +257,40 @@ public final class InstituteLayout {
 		return x >= -24 && x <= 23 && z >= -24 && z <= 23 || x >= -10 && x <= 9 && z >= 24 && z <= 34;
 	}
 
+	/**
+	 * The two-storey halls, with no second floor over them: between the atrium and the second floor's bridge, and the
+	 * entrance hall behind the main gate.
+	 */
+	public static boolean hall(int x, int z) {
+		return x >= ATRIUM_MIN && x <= ATRIUM_MAX && z > ATRIUM_MAX && z <= 21 || x >= -10 && x <= 9 && z >= 25 && z <= 34;
+	}
+
+	/** The hall's air, a white beam with lamps across it where the second floor would be, and lights in its high ceiling. */
+	private static Cell hallCell(int x, int y, int z) {
+		// A white lining over the front wall, whose upper part is the precast and the lettering's dark steel backing.
+		if (z == MAX_Z - 1 && y >= CEILING && y < F2_CEILING) return Cell.of(Kind.WALL);
+		boolean lamp = Math.floorMod(x, 4) <= 1;
+		if (y == F2_CEILING) return Cell.of(lamp && Math.floorMod(z, 4) == 0 ? Kind.LIGHT : Kind.CEILING);
+		if (y == CEILING && z == 17) return Cell.of(Math.floorMod(x, 8) == 3 || Math.floorMod(x, 8) == 4 ? Kind.LIGHT : Kind.PILLAR);
+		return Cell.AIR;
+	}
+
+	/**
+	 * What the halls' floor is made of, to tell their parts apart: a dark ring round the atrium, a dark-edged walk from
+	 * the gate to the commander, hazard lines before the buyer's and supplier's windows, the emblem inside the gate.
+	 */
+	private static Kind inlay(int x, int z) {
+		// The hall's ceiling is too high to light its floor (it would be dark at night): lamps set into the floor.
+		if ((x == -10 || x == -4 || x == 3 || x == 9) && (z == 14 || z == 18)) return Kind.LIGHT;
+		if ((x == -8 || x == -4 || x == 3 || x == 7) && (z == 26 || z == 33)) return Kind.LIGHT;
+		double emblem = Math.hypot(x + 0.5, z - 28.5);
+		if (emblem <= 4.2) return emblem >= 3.2 ? Kind.STEEL : emblem >= 1.2 && emblem <= 2.2 ? Kind.LOBBY_FLOOR : Kind.SIGN;
+		boolean ring = Math.max(Math.abs(x + 0.5), Math.abs(z + 0.5)) == 12.5;
+		boolean walk = (x == -4 || x == 3) && z >= 16 && z <= 34;
+		if (ring || walk) return Kind.STEEL;
+		return (x == -17 || x == 16) && z >= -4 && z <= 3 ? Kind.BAND : Kind.LOBBY_FLOOR;
+	}
+
 	/** The plan character of a floor (0 B2, 1 B1, 2 ground, 3 and 4 the floors above) at (x, z); '#' outside the plans. */
 	public static char plan(int floor, int x, int z) {
 		if (!inside(x, z)) return '#';
@@ -204,6 +308,17 @@ public final class InstituteLayout {
 	public static int ceilingY(int floor) {
 		return CEILINGS[floor];
 	}
+
+	/** Someone of the staff busy in a wing: floor, where, which way they look, their clothes, what they do. */
+	public record Worker(int floor, int x, int z, float yaw, String look, String activity) {
+	}
+
+	public static final List<Worker> WORKERS = List.of(
+			new Worker(2, -19, -34, 180, "meg_patrol", "TYPE"), new Worker(2, 11, -34, 180, "colonist", "TYPE"),
+			new Worker(2, -17, -27, 0, "aiko", "READ"), new Worker(2, 27, 21, -90, "medic", "READ"),
+			new Worker(2, 26, -5, 0, "meg_patrol", "COUNT"), new Worker(2, -45, 22, -90, "colonist", "READ"),
+			new Worker(2, 21, 26, 180, "colonist", "NONE"), new Worker(3, -44, -29, 180, "medic", "READ"),
+			new Worker(1, 5, 6, 0, "meg_patrol", "TYPE"));
 
 	/** Whether someone can stand in a plan cell. */
 	public static boolean open(char ch) {
@@ -262,7 +377,12 @@ public final class InstituteLayout {
 		if (y >= ROOF) return roof(x, y, z);
 		Cell prop = prop(x, y, z);
 		if (prop != null) return prop;
+		for (Plate p : PLATES) {
+			if (p.x() == x && p.z() == z && y == FLOORS[p.floor()] + p.h()) return new Cell(Kind.PLATE, p.facing(), 0, false, (char) ('0' + p.kind()));
+		}
 		if (atrium(x, z) && y > FLOOR) return specimen(x, y, z);
+		if (hall(x, z) && y >= CEILING && y <= F2_CEILING) return hallCell(x, y, z);
+		if ((x == -11 || x == 10) && z >= 25 && z <= 34 && (y == CEILING || y == F2_FLOOR)) return Cell.of(Kind.WALL);
 		for (Flight flight : FLIGHTS) {
 			if (flight.covers(x, z) && y >= flight.low() && y < flight.ceiling()) return stair(flight, x, y, z);
 		}
@@ -282,8 +402,7 @@ public final class InstituteLayout {
 				case '#', 'P' -> Cell.SOLID;
 				case ',' -> Cell.of(Kind.WORK_FLOOR);
 				case 'h' -> Cell.of(Kind.HATCH);
-				case 'D', 'd' -> Cell.of(Kind.PAD);
-				default -> Cell.of(floor == 2 && lobby(x, z) ? Kind.LOBBY_FLOOR : Kind.FLOOR);
+				default -> Cell.of(wingFloor(floor, ch, x, z));
 			};
 		}
 		if (y == ceiling) {
@@ -293,12 +412,21 @@ public final class InstituteLayout {
 				// Dark rooms: no light but, in the archive, a red emergency lamp here and there.
 				return floor == 0 && Math.floorMod(x, 6) == 0 && Math.floorMod(z, 6) == 0 ? Cell.of(Kind.EMERGENCY_LIGHT) : Cell.of(Kind.CEILING);
 			}
+			if (open(ch) && deep(floor, x, z)) {
+				// Troffers wider apart than elsewhere, a red lamp in each gap. Not darker than this: at a block light of 3 or
+				// less at the eyes, indoors, the Wretch rejection rises faster (core.trip.Pull).
+				if (Math.floorMod(z, 4) == 0 && Math.floorMod(x, 6) <= 1) return Cell.of(Kind.LIGHT);
+				return Cell.of(Math.floorMod(z, 8) == 0 && Math.floorMod(x, 6) == 3 ? Kind.EMERGENCY_LIGHT : Kind.CEILING);
+			}
 			// Troffers two blocks long, in rows.
 			if (open(ch) && Math.floorMod(x, 4) <= 1 && Math.floorMod(z, 4) == 0) return Cell.of(Kind.LIGHT);
 			return Cell.of(Kind.CEILING);
 		}
 		int h = y - base, top = ceiling - base - 1;
-		Kind wall = mint ? Kind.MINT_WALL : Kind.WALL, wainscot = mint ? Kind.MINT_WAINSCOT : Kind.WAINSCOT;
+		// A pad is a thin plate lying on the floor (put in the floor itself it looked like a hole).
+		if ((ch == 'D' || ch == 'd') && h == 1) return Cell.of(Kind.PAD);
+		if (y == ceiling - 1 && open(ch) && piped(floor, x, z)) return Cell.of(Kind.PIPES);
+		Kind wall = mint ? Kind.MINT_WALL : Kind.WALL, wainscot = mint ? Kind.MINT_WAINSCOT : wingWainscot(floor, x, z);
 		return switch (ch) {
 			case '#' -> floor >= 2 || touchesOpen(plan, c, r) ? Cell.of(h == 1 ? wainscot : wall) : Cell.SOLID;
 			case 'P' -> Cell.of(Kind.PILLAR);
@@ -363,28 +491,13 @@ public final class InstituteLayout {
 		if (sideX && sideZ) return Cell.of(Kind.PRECAST);
 		int along = sideX ? z : x;
 		// The south front: the lettering over the entrance, and the entrance hall's glass.
-		if (z == MAX_Z && x >= -14 && x <= 13 && floor >= 3) return letter(x, y) ? Cell.of(Kind.SIGN) : Cell.of(Kind.PRECAST);
+		if (z == MAX_Z && x >= -14 && x <= 13 && floor >= 3) return Cell.of(x >= -13 && x <= 12 && y >= 72 && y <= 78 ? Kind.STEEL : Kind.PRECAST);
 		if (z == MAX_Z && x >= -10 && x <= 9 && floor == 2) {
 			if (h == 0 || h >= 5) return Cell.of(Kind.PRECAST);
 			return Cell.of(Math.floorMod(x, 4) == 0 ? Kind.STEEL : Kind.RIBBON);
 		}
 		if (h <= 1 || h >= 4 || Math.floorMod(along, 8) == 0) return Cell.of(Kind.PRECAST);
 		return Cell.of(Kind.RIBBON);
-	}
-
-	/** "M.E.G." in letters five blocks high over the entrance (x -11..9, y 73..77). */
-	private static final String[] LETTERS = {
-			"#...#.....####.....####..",
-			"##.##.....#.......#......",
-			"#.#.#.....###.....#.##...",
-			"#...#.....#.......#..#...",
-			"#...#.#...####.#...###.#.",
-	};
-
-	private static boolean letter(int x, int y) {
-		int row = 77 - y, col = x + 11;
-		if (row < 0 || row >= LETTERS.length || col < 0 || col >= LETTERS[0].length()) return false;
-		return LETTERS[row].charAt(col) == '#';
 	}
 
 	/** The roof, its parapet, the atrium's glass lantern, and what stands on the roof. */

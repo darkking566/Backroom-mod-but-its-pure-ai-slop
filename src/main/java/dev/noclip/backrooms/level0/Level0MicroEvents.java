@@ -105,7 +105,7 @@ public final class Level0MicroEvents {
 	static void register() {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> clearAll());
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-			ServerLevel level0 = server.getLevel(Level0.LEVEL_0);
+			ServerLevel level0 = Level0.active(server);
 			if (level0 != null) {
 				for (DominoWave wave : ACTIVE_DOMINO.values()) {
 					restoreWave(level0, wave);
@@ -117,7 +117,7 @@ public final class Level0MicroEvents {
 		// Left-click tear/smash trigger for posters (Level 161), peeling carpet (Level 27), hollow plaster (Level 194)
 		AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
 			if (level.isClientSide() || player.isCreative() || player.isSpectator()) return InteractionResult.PASS;
-			if (!(level instanceof ServerLevel serverLevel) || serverLevel.dimension() != Level0.LEVEL_0) {
+			if (!(level instanceof ServerLevel serverLevel) || !Level0.is(serverLevel)) {
 				return InteractionResult.PASS;
 			}
 			BlockState state = serverLevel.getBlockState(pos);
@@ -130,7 +130,7 @@ public final class Level0MicroEvents {
 		});
 
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, be) -> {
-			if (player.isCreative() || level.dimension() != Level0.LEVEL_0) return true;
+			if (player.isCreative() || !Level0.is(level)) return true;
 			if (state.getBlock() instanceof AnomalyExitBlock exit && player instanceof ServerPlayer sp
 					&& level instanceof ServerLevel sl) {
 				if (exit.triggerTearOrSmash(sl, sp, pos, state)) {
@@ -142,7 +142,7 @@ public final class Level0MicroEvents {
 
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (hand != InteractionHand.MAIN_HAND || level.isClientSide()) return InteractionResult.PASS;
-			if (!(level instanceof ServerLevel sl) || sl.dimension() != Level0.LEVEL_0) return InteractionResult.PASS;
+			if (!(level instanceof ServerLevel sl) || !Level0.is(sl)) return InteractionResult.PASS;
 			if (!(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
 
 			BlockPos pos = hit.getBlockPos();
@@ -190,21 +190,21 @@ public final class Level0MicroEvents {
 						.then(Commands.literal("l0event")
 								.then(Commands.literal("domino").executes(ctx -> {
 									ServerPlayer p = ctx.getSource().getPlayer();
-									if (p == null || p.level().dimension() != Level0.LEVEL_0) return 0;
+									if (p == null || !Level0.is(p.level())) return 0;
 									boolean started = startDominoBlackout(p.level(), p, p.level().getServer().getTickCount());
 									ctx.getSource().sendSuccess(() -> Component.literal("Domino blackout triggered=" + started), false);
 									return started ? 1 : 0;
 								}))
 								.then(Commands.literal("green_figure").executes(ctx -> {
 									ServerPlayer p = ctx.getSource().getPlayer();
-									if (p == null || p.level().dimension() != Level0.LEVEL_0) return 0;
+									if (p == null || !Level0.is(p.level())) return 0;
 									spawnDynamicLure(p.level(), p, LureKind.GREEN_FIGURE_14, p.level().getServer().getTickCount());
 									ctx.getSource().sendSuccess(() -> Component.literal("Spawned Level 14 green beckoning lure ahead."), false);
 									return 1;
 								}))
 								.then(Commands.literal("green_corridor").executes(ctx -> {
 									ServerPlayer p = ctx.getSource().getPlayer();
-									if (p == null || p.level().dimension() != Level0.LEVEL_0) return 0;
+									if (p == null || !Level0.is(p.level())) return 0;
 									spawnDynamicLure(p.level(), p, LureKind.GREEN_CORRIDOR_0P01, p.level().getServer().getTickCount());
 									ctx.getSource().sendSuccess(() -> Component.literal("Spawned Level 0.01 flickering green corridor lure ahead."), false);
 									return 1;
@@ -229,7 +229,7 @@ public final class Level0MicroEvents {
 
 	private static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
-		ServerLevel level = server.getLevel(Level0.LEVEL_0);
+		ServerLevel level = Level0.active(server);
 		if (level == null) return;
 
 		tickDominoWaves(level, now);
@@ -242,7 +242,7 @@ public final class Level0MicroEvents {
 		// Strip Manila sanctuary buff immediately if a player left Level 0 altogether
 		IN_MANILA.removeIf(uuid -> {
 			ServerPlayer p = server.getPlayerList().getPlayer(uuid);
-			if (p == null || p.level().dimension() != Level0.LEVEL_0) {
+			if (p == null || !Level0.is(p.level())) {
 				if (p != null) p.removeEffect(MobEffects.REGENERATION);
 				return true;
 			}
@@ -603,7 +603,7 @@ public final class Level0MicroEvents {
 			if (now < pending.atTick()) continue;
 			it.remove();
 			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
-			if (player == null || !player.isAlive() || player.level().dimension() != Level0.LEVEL_0) continue;
+			if (player == null || !player.isAlive() || !Level0.is(player.level())) continue;
 			if (IN_MANILA.remove(player.getUUID())) {
 				player.removeEffect(MobEffects.REGENERATION);
 			}

@@ -123,7 +123,7 @@ final class FlashlightLight {
 			boolean lowBat = FlashlightItem.battery(stack) <= FlashlightItem.SECONDS_PER_BAR / 2;
 			if (lowBat && level.getRandom().nextInt(28) == 0) {
 				flicker = true;
-			} else if (level.dimension() == Level0.LEVEL_0) {
+			} else if (Level0.is(level)) {
 				long seed = Level0ChunkGenerator.mazeSeed(level.getChunkSource().randomState());
 				boolean unstable = Maze.zoneAt(seed, player.getBlockX(), player.getBlockZ()) == Maze.Zone.RED_ROOM
 						|| ShadowHallucination.hasActiveShadow(player);

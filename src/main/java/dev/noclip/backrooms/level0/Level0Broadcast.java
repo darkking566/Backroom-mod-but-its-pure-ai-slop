@@ -69,7 +69,7 @@ public final class Level0Broadcast {
 	static void register() {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> clearAll());
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-			ServerLevel level0 = server.getLevel(Level0.LEVEL_0);
+			ServerLevel level0 = Level0.active(server);
 			if (level0 != null) {
 				for (ActiveBroadcast b : ACTIVE.values()) {
 					restoreLamps(level0, b.flickeredLamps());
@@ -92,7 +92,7 @@ public final class Level0Broadcast {
 
 	private static int runCommand(net.minecraft.commands.CommandSourceStack source, Kind kind) {
 		ServerPlayer player = source.getPlayer();
-		if (player == null || player.level().dimension() != Level0.LEVEL_0) return 0;
+		if (player == null || !Level0.is(player.level())) return 0;
 		ServerLevel level = player.level();
 		Kind chosen = kind != null ? kind : pickKind(level.getRandom());
 		boolean started = trigger(level, player, chosen, level.getServer().getTickCount());
@@ -106,7 +106,7 @@ public final class Level0Broadcast {
 	}
 
 	private static void tick(MinecraftServer server) {
-		ServerLevel level = server.getLevel(Level0.LEVEL_0);
+		ServerLevel level = Level0.active(server);
 		if (level == null) return;
 		int now = server.getTickCount();
 		long seed = Level0ChunkGenerator.mazeSeed(level.getChunkSource().randomState());
@@ -117,7 +117,7 @@ public final class Level0Broadcast {
 		// Clean up cooldowns for players who left Level 0.
 		NEXT_ALLOWED.keySet().removeIf(id -> {
 			ServerPlayer p = server.getPlayerList().getPlayer(id);
-			return p == null || p.level().dimension() != Level0.LEVEL_0;
+			return p == null || !Level0.is(p.level());
 		});
 
 		if (now % 20 != 0) return;
@@ -176,7 +176,7 @@ public final class Level0Broadcast {
 			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
 			int age = now - b.startedTick();
 
-			if (player == null || !player.isAlive() || player.level().dimension() != Level0.LEVEL_0) {
+			if (player == null || !player.isAlive() || !Level0.is(player.level())) {
 				restoreLamps(level, b.flickeredLamps());
 				it.remove();
 				continue;

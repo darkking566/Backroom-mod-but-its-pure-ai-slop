@@ -43,7 +43,7 @@ final class FuseBoxEvents {
 	static void register() {
 		UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
 			if (hand != InteractionHand.MAIN_HAND || level.isClientSide()) return InteractionResult.PASS;
-			if (!(level instanceof ServerLevel serverLevel) || !serverLevel.dimension().equals(Level0.LEVEL_0)) {
+			if (!(level instanceof ServerLevel serverLevel) || !Level0.is(serverLevel)) {
 				return InteractionResult.PASS;
 			}
 			BlockPos pos = hitResult.getBlockPos();

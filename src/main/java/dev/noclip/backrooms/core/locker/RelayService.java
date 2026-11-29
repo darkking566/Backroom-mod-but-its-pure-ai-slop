@@ -104,19 +104,8 @@ public final class RelayService {
 			return InteractionResult.SUCCESS;
 		});
 
-		// In the Backrooms, insured investigators have their inventory recovered to their institute locker on death.
-		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
-			if (entity instanceof ServerPlayer player
-					&& Home.inBackrooms(player.level().dimension())
-					&& isInsured(player)
-					&& !((ServerLevel) player.level()).getGameRules().get(GameRules.KEEP_INVENTORY)) {
-				player.setAttached(Holders.INSURED, false);
-				int saved = Lockers.collect(player);
-				player.sendSystemMessage(Component.translatable("message.noclip_backrooms.insurance.claimed", saved)
-						.withStyle(ChatFormatting.GOLD));
-			}
-			return true;
-		});
+		// Insurance claims are triggered by core.trip.BackroomsDeath only on solo death or full team wipe
+		// (partial multiplayer deaths keep inventory in spectator mode and do not consume insurance).
 
 		Report.onReport((player, trip, notes) -> {
 			Integer shipped = RELAYED_THIS_TRIP.remove(player.getUUID());
@@ -430,6 +419,18 @@ public final class RelayService {
 
 	public static boolean isInsured(ServerPlayer player) {
 		return player.getAttachedOrElse(Holders.INSURED, false);
+	}
+
+	/** Claims single-trip gear insurance on a Backrooms wipe, rescuing inventory to the player's institute locker. */
+	public static boolean claimInsurance(ServerPlayer player) {
+		if (!isInsured(player) || ((ServerLevel) player.level()).getGameRules().get(GameRules.KEEP_INVENTORY)) {
+			return false;
+		}
+		player.setAttached(Holders.INSURED, false);
+		int saved = Lockers.collect(player);
+		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.insurance.claimed", saved)
+				.withStyle(ChatFormatting.GOLD));
+		return true;
 	}
 
 	/** Purchases single-trip gear insurance from home staff or near a relay box in the Backrooms. */

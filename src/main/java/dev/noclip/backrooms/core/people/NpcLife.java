@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Gives static Backrooms and Institute {@link Person} NPCs subtle life: idle posture, looking toward
- * nearby players, periodic friendly waves, gentle bounded strolling in the Backrooms, role greetings,
+ * nearby players, gentle bounded strolling in the Backrooms, role greetings,
  * and eerie stalking / click-to-reveal for disguised Skin-Stealers.
  */
 public final class NpcLife {
@@ -62,13 +62,11 @@ public final class NpcLife {
 		Vec3 goal;
 		int waitUntil;
 		int giveUpAt;
-		int nextWaveAt;
 
 		State(Person p, int now, RandomSource rng) {
 			this.home = p.position();
 			this.homeYaw = p.getYRot();
 			this.waitUntil = now + 20 + rng.nextInt(80);
-			this.nextWaveAt = now + 40 + rng.nextInt(120);
 		}
 	}
 
@@ -156,10 +154,6 @@ public final class NpcLife {
 
 		if (near != null) {
 			face(person, near.position());
-			if (now >= st.nextWaveAt) {
-				person.swing(InteractionHand.MAIN_HAND);
-				st.nextWaveAt = now + 70 + rng.nextInt(90);
-			}
 			if (near.distanceToSqr(person) <= 17.64) {
 				maybeGreet(near, person, now);
 			}
