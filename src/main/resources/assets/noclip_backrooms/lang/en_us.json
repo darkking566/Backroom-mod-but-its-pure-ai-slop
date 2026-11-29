@@ -2655,7 +2655,7 @@
   "briefing.noclip_backrooms.line.4": "But you lived through Level 0 and walked back on your own. Fewer people manage that than you'd think.",
   "briefing.noclip_backrooms.line.5": "M.E.G. needs people who have walked the Backrooms and can walk back out. We have to know what is in there.",
   "briefing.noclip_backrooms.line.6": "Your first job: go back into Level 0 and record the anomalies on the list. Photographs, recovery, survey. We'll issue you a camera.",
-  "briefing.noclip_backrooms.line.7": "Finish it and come back alive; the pay goes straight to your account. The more you do, the more of the institute opens to you.",
+  "briefing.noclip_backrooms.line.7": "Finish it and come back alive. From me you get experience; if you want money, bring back what you find in there and sell it to the institute.",
   "briefing.noclip_backrooms.line.8": "And whatever you see in there, you report it to me and no one else. Go on, investigator.",
   "block.noclip_backrooms.inst_privacy_screen": "Privacy Curtain Screen",
   "block.noclip_backrooms.inst_weapon_rack": "Long Gun Rack",
@@ -2728,7 +2728,7 @@
   "mission.noclip_backrooms.obj.kill_skin_stealers": "Kill skin stealers",
   "mission.noclip_backrooms.chain_new": "New Assignment",
   "mission.noclip_backrooms.chain_assigned": "[M.E.G.] New assignment: %s",
-  "mission.noclip_backrooms.chain_paid": "Assignment \"%s\" done: %s credits to every member of the team.",
+  "mission.noclip_backrooms.chain_paid": "Assignment \"%s\" done: %s experience to every member of the team.",
   "mission.noclip_backrooms.chain_done": "No new assignment for now. Wait for M.E.G.",
   "mission.noclip_backrooms.reached": "Reached %s.",
   "ui.noclip_backrooms.mission.records": "Record",
@@ -2737,5 +2737,6 @@
   "ui.noclip_backrooms.mission.ready_home": "All done! Get back to the M.E.G. institute alive to report.",
   "ui.noclip_backrooms.mission.none_yet": "M.E.G. is preparing your next assignment...",
   "ui.noclip_backrooms.mission.all_done": "Every assignment so far is done. Wait for new orders from M.E.G.",
-  "ui.noclip_backrooms.mission.wallet": "Account: %s cr"
+  "ui.noclip_backrooms.mission.wallet": "Account: %s cr",
+  "ui.noclip_backrooms.mission.reward_xp": "+%s XP"
 }

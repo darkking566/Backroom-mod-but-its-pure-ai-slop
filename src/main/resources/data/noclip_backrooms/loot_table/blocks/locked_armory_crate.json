@@ -2,81 +2,78 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "rolls": { "type": "minecraft:uniform", "min": 3, "max": 5 },
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 4
+      },
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "noclip_backrooms:gun_barrel_rifled_short",
-          "weight": 4
+          "name": "minecraft:stone_sword",
+          "weight": 8
         },
         {
           "type": "minecraft:item",
-          "name": "noclip_backrooms:gun_receiver_precision",
-          "weight": 4
+          "name": "minecraft:stone_axe",
+          "weight": 6
         },
         {
           "type": "minecraft:item",
-          "name": "noclip_backrooms:gun_trigger_group",
-          "weight": 4
+          "name": "minecraft:iron_sword",
+          "weight": 5
         },
         {
           "type": "minecraft:item",
-          "name": "noclip_backrooms:gun_mag_pistol",
-          "weight": 4
+          "name": "minecraft:iron_axe",
+          "weight": 3
         },
         {
           "type": "minecraft:item",
-          "name": "noclip_backrooms:gun_mag_rifle",
-          "weight": 4
+          "name": "minecraft:shield",
+          "weight": 3
         },
         {
           "type": "minecraft:item",
-          "name": "noclip_backrooms:ammo_9mm",
-          "weight": 4, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 6}}]
+          "name": "minecraft:bow",
+          "weight": 3
         },
         {
           "type": "minecraft:item",
-          "name": "noclip_backrooms:ammo_12g_buck",
-          "weight": 4, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 6}}]
+          "name": "minecraft:arrow",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 4,
+                "max": 12
+              }
+            }
+          ]
         },
         {
           "type": "minecraft:item",
-          "name": "noclip_backrooms:ammo_556",
-          "weight": 4, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 6}}]
+          "name": "minecraft:chainmail_helmet",
+          "weight": 2
         },
         {
           "type": "minecraft:item",
-          "name": "noclip_backrooms:mod_red_dot",
-          "weight": 4
+          "name": "minecraft:chainmail_chestplate",
+          "weight": 1
         },
         {
           "type": "minecraft:item",
-          "name": "noclip_backrooms:west_gladius",
-          "weight": 4
+          "name": "minecraft:iron_helmet",
+          "weight": 1
         },
         {
           "type": "minecraft:item",
-          "name": "noclip_backrooms:cn_tang_hengdao",
-          "weight": 4
-        },
-        {
-          "type": "minecraft:item",
-          "name": "noclip_backrooms:gun_revolver",
-          "weight": 4
-        },
-        {
-          "type": "minecraft:item",
-          "name": "noclip_backrooms:gun_pump_shotgun",
-          "weight": 4
-        },
-        {
-          "type": "minecraft:item",
-          "name": "noclip_backrooms:blunt_flanged_mace",
-          "weight": 4
+          "name": "minecraft:diamond_sword",
+          "weight": 1
         }
-
       ]
     }
-  ],
-  "random_sequence": "noclip_backrooms:blocks/locked_armory_crate"
+  ]
 }

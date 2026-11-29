@@ -129,12 +129,9 @@ public final class MainQuest {
 
 	/** The creatures M.E.G. keeps in B1's containment cells, one for each finished assignment that brought one in. */
 	public static List<EntityType<?>> specimens(MinecraftServer server) {
-		int done = Data.get(server).chapter;
+		// Since 2026-11-29 the assignments are MissionChain's (this quest has no way in any more), so the cells follow it.
 		java.util.ArrayList<EntityType<?>> list = new java.util.ArrayList<>();
-		for (int i = 0; i < Math.min(done, CHAPTERS.size()); i++) {
-			String specimen = CHAPTERS.get(i).specimen;
-			if (specimen != null) list.add(specimenType(specimen));
-		}
+		for (String specimen : MissionChain.specimens(Missions.completedCount(server))) list.add(specimenType(specimen));
 		return list;
 	}
 

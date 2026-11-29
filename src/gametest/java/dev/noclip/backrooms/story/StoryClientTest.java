@@ -4,7 +4,6 @@ import dev.noclip.backrooms.core.Home;
 import dev.noclip.backrooms.core.LevelExits;
 import dev.noclip.backrooms.core.ending.Endings;
 import dev.noclip.backrooms.core.story.FirstTrip;
-import dev.noclip.backrooms.core.story.MainQuest;
 import dev.noclip.backrooms.core.story.MissionBoardScreen;
 import dev.noclip.backrooms.core.story.MissionClient;
 import dev.noclip.backrooms.core.story.Missions;
@@ -145,8 +144,8 @@ public final class StoryClientTest implements FabricClientGameTest {
 					player(s).getBoundingBox().inflate(48)).isEmpty(), 200);
 			context.waitTicks(10);
 			context.takeScreenshot("story_commander_says");
-			check(server.computeOnServer(s -> dev.noclip.backrooms.core.economy.Wallet.of(player(s))) == paidBefore + 300,
-					"bringing the first assignment home did not pay 300");
+			check(server.computeOnServer(s -> dev.noclip.backrooms.core.economy.Wallet.of(player(s))) == paidBefore,
+					"the commander paid money for an assignment (he gives experience only)");
 			context.waitFor(client -> "mission.noclip_backrooms.chain.echoes".equals(MissionClient.state().expTitleKey()), 1600);
 			context.waitFor(client -> client.gui.screen() instanceof MissionBoardScreen, 200);
 			context.waitTicks(8);
@@ -165,20 +164,19 @@ public final class StoryClientTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			context.takeScreenshot("story_mission_hud");
 
-			// Explicit MainQuest briefing verifies legacy Containment specimens & progression.
-			server.runOnServer(s -> MainQuest.brief(player(s)));
-			check(server.computeOnServer(s -> MainQuest.chapterIndex(s)) == 0, "the main quest did not start at its first assignment");
-			check(server.computeOnServer(s -> player(s).getInventory().contains(new net.minecraft.world.item.ItemStack(dev.noclip.backrooms.core.field.FieldKit.BEACON))),
-					"no mapping beacon for the first assignment");
-			check(server.computeOnServer(s -> !MainQuest.assigned(s).contains("0.1")), "Level 0.1 assigned before the Lobby was mapped");
-			// Each assignment reported unlocks the next level; the smiler photo puts one in B1's first containment cell.
+			// The containment cells follow the assignments (MissionChain.specimens): bring three more home (four in all,
+			// up to Level 1's first) and B1's first cell holds a smiler.
 			for (int i = 0; i < 3; i++) {
-				int before = i;
-				server.runCommand("execute as @a run backrooms story next");
-				server.waitFor(s -> MainQuest.chapterIndex(s) == before + 1, 40);
+				int done = server.computeOnServer(s -> Missions.completedCount(s));
+				server.runCommand("execute as @a run backrooms mission complete");
+				server.waitFor(s -> Missions.completedCount(s) == done + 1, 200);
+				context.waitFor(client -> client.gui.screen() instanceof MissionBoardScreen, 1800);
+				context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+				context.waitFor(client -> client.gui.screen() == null, 60);
 			}
-			check(server.computeOnServer(s -> MainQuest.assigned(s).containsAll(java.util.List.of("0", "0.1", "1", "2"))),
-					"the reported assignments did not open their levels to M.E.G.'s sending");
+			check(server.computeOnServer(s -> Missions.completedCount(s)) == 4, "four assignments should be done by now");
+			check(context.computeOnClient(client -> "mission.noclip_backrooms.chain.dogs_smell_fear".equals(MissionClient.state().expTitleKey())),
+					"the fifth assignment is not the hound hunt");
 			BlockPos cell = server.computeOnServer(s -> dev.noclip.backrooms.frontrooms.Containment.cells().getFirst());
 			check(server.computeOnServer(s -> dev.noclip.backrooms.frontrooms.Containment.cells().size()) == 3, "B1 should have three containment cells");
 			// B1's corridor runs in front of the cells' observation glass (z 9): stand there, looking in.

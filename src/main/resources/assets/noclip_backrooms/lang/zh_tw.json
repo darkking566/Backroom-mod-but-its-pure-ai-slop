@@ -2655,7 +2655,7 @@
   "briefing.noclip_backrooms.line.4": "不過你在第 0 層活了下來，還自己走回來了。做得到這件事的人，比你想的少。",
   "briefing.noclip_backrooms.line.5": "M.E.G. 需要走過後室、又能自己走回來的人。我們得知道裡面到底有什麼。",
   "briefing.noclip_backrooms.line.6": "你的第一個任務：回到第 0 層，照清單把異常記錄下來。拍照、回收、勘查，相機我們會發給你。",
-  "briefing.noclip_backrooms.line.7": "做完就活著回來，報酬會直接匯進你的帳戶。你們做得越多，研究所開放給你們的設施就越多。",
+  "briefing.noclip_backrooms.line.7": "做完就活著回來。我給你們的是經驗；要錢，就把在後室找到的東西帶回來，賣給研究所。",
   "briefing.noclip_backrooms.line.8": "還有，在裡面看到什麼，回來只跟我報告。去吧，調查員。",
   "block.noclip_backrooms.inst_privacy_screen": "活動隔簾屏風",
   "block.noclip_backrooms.inst_weapon_rack": "長槍架",
@@ -2728,7 +2728,7 @@
   "mission.noclip_backrooms.obj.kill_skin_stealers": "擊殺竊皮者",
   "mission.noclip_backrooms.chain_new": "新任務",
   "mission.noclip_backrooms.chain_assigned": "［M.E.G. 指派］新任務：%s",
-  "mission.noclip_backrooms.chain_paid": "任務「%s」完成，每位隊員入帳 %s 點。",
+  "mission.noclip_backrooms.chain_paid": "任務「%s」完成，每位隊員獲得 %s 經驗。",
   "mission.noclip_backrooms.chain_done": "目前沒有新的任務，等待 M.E.G. 的指令。",
   "mission.noclip_backrooms.reached": "已抵達 %s。",
   "ui.noclip_backrooms.mission.records": "任務紀錄",
@@ -2737,5 +2737,6 @@
   "ui.noclip_backrooms.mission.ready_home": "目標全部完成！活著回到 M.E.G. 研究所回報。",
   "ui.noclip_backrooms.mission.none_yet": "M.E.G. 正在準備下一個任務……",
   "ui.noclip_backrooms.mission.all_done": "目前所有任務都完成了。等待 M.E.G. 的新指令。",
-  "ui.noclip_backrooms.mission.wallet": "帳戶：%s 點"
+  "ui.noclip_backrooms.mission.wallet": "帳戶：%s 點",
+  "ui.noclip_backrooms.mission.reward_xp": "+%s 經驗"
 }

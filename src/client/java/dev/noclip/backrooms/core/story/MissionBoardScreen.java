@@ -126,7 +126,7 @@ public final class MissionBoardScreen extends Screen {
 			g.text(font, prog, x + w - 10 - font.width(prog), oy + 4, o.done() ? 0xFF7BE88C : 0xFFB8C0CC, false);
 			oy += 19;
 		}
-		g.text(font, Component.translatable("ui.noclip_backrooms.mission.reward", sync.expReward()), x + 8, y + h - 52, 0xFFFFDC73, true);
+		g.text(font, Component.translatable("ui.noclip_backrooms.mission.reward_xp", sync.expReward()), x + 8, y + h - 52, 0xFFFFDC73, true);
 		if (sync.expReady()) {
 			for (FormattedCharSequence line : font.split(Component.translatable("ui.noclip_backrooms.mission.ready_home"), w - 16)) {
 				g.text(font, line, x + 8, y + h - 36, 0xFF7BE88C, true);

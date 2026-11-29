@@ -51,7 +51,8 @@ public final class Level0Bacteria {
 		if (level == null || level.getDifficulty() == Difficulty.PEACEFUL) return;
 		long seed = Level0ChunkGenerator.mazeSeed(level.getChunkSource().randomState());
 		RandomSource random = level.getRandom();
-		if (MainQuest.current(server) == MainQuest.Chapter.LOBBY) return;
+		// Not before the team has brought its first assignment home (MissionChain; the old MainQuest has no way in now).
+		if (dev.noclip.backrooms.core.story.Missions.completedCount(server) < 1) return;
 		for (ServerPlayer player : level.players()) {
 			if (player.isCreative() || player.isSpectator() || !player.isAlive()) continue;
 			if (FirstTrip.following(player)) continue;

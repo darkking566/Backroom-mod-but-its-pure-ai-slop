@@ -463,7 +463,7 @@ public final class Missions {
 			if (s.needsCharcoal()) needsCharcoal = true;
 			list.add(new ActiveObjective(s.kind(), s.target(), s.type(), 0, s.goal()));
 		}
-		d.exploration = new ActiveExploration(step.level(), step.reward(), list);
+		d.exploration = new ActiveExploration(step.level(), step.xp(), list);
 		d.chainActive = true;
 		d.briefed = true;
 		d.changed();
@@ -494,9 +494,13 @@ public final class Missions {
 		d.unlockedLevels.add(step.level());
 		d.step++;
 		d.changed();
-		rewardOnlineTeam(server, step.reward(), 45);
+		// Experience only: the commander does not pay money; that comes from selling to M.E.G.'s buyer.
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			PlayerRpg.grantXp(p, (int) step.xp());
+			p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.25F);
+		}
 		Quota.syncMissionClearance(server, d.completedCount);
-		broadcastTeam(server, Component.translatable("mission.noclip_backrooms.chain_paid", Component.translatable(step.nameKey()), step.reward())
+		broadcastTeam(server, Component.translatable("mission.noclip_backrooms.chain_paid", Component.translatable(step.nameKey()), step.xp())
 				.withStyle(ChatFormatting.GREEN));
 		syncAll(server, d);
 		List<String> lines = new ArrayList<>();

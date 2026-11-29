@@ -573,7 +573,7 @@ public final class InventoryStatsPanel {
 				drawVanillaSlot(g, px + 7, y, PANEL_W - 14, 58, 0xFF6A6A6A);
 				String ttl = Component.translatable(m.expTitleKey(), m.expLevel()).getString();
 				drawSmallTextShadow(g, font, ttl, px + 11, y + 3, m.expReady() ? 0xFF9DF2A8 : 0xFF98E2FF, 0.72F);
-				String rew = "+" + m.expReward();
+				String rew = Component.translatable("ui.noclip_backrooms.mission.reward_xp", m.expReward()).getString();
 				drawSmallTextShadow(g, font, rew, px + PANEL_W - 11 - Math.round(font.width(rew) * 0.70F), y + 3, 0xFFFFE588, 0.70F);
 
 				int oy = y + 14;
