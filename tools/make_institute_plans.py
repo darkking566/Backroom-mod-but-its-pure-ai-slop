@@ -513,8 +513,61 @@ def lived_in():
     each("F2", "inst_coffee_station", "S", (-43, 19), (-32, 19), (29, 19), (40, 19))
 
 
+def halls():
+    """The third round (2026-11-29): B1's transport hall and the galleries round the atrium, which were bare floor.
+    Facing S grows toward -x, N toward +x, E toward +z, W toward -z."""
+    def each(floor, pid, facing, *spots):
+        for x, z in spots:
+            place(floor, pid, x, z, facing)
+
+    # B1: consoles watching the gate from both sides, freight in islands, a briefing corner by the pads, suits ready.
+    for z in (-22, -18):
+        each("B1", "inst_monitor_console", "E", (-6, z))
+        each("B1", "inst_monitor_console", "W", (7, z + 1))
+        each("B1", "inst_stacking_chair", "W", (-5, z))
+        each("B1", "inst_stacking_chair", "E", (6, z))
+    for x, z in ((-15, -27), (11, -27), (-15, -14), (11, -14)):
+        each("B1", "inst_ammo_crates", "N", (x, z), (x + 3, z + 2))
+        each("B1", "inst_box_stack", "N", (x + 2, z), (x + 3, z), (x, z + 2), (x + 1, z + 1))
+        each("B1", "inst_wrapped_equipment", "N", (x + 4, z + 1))
+    each("B1", "inst_interview_table", "N", (-17, -3), (14, -3))
+    each("B1", "inst_stacking_chair", "S", (-17, -4), (-16, -4), (14, -4), (15, -4))
+    each("B1", "inst_stacking_chair", "N", (-17, -2), (-16, -2), (14, -2), (15, -2))
+    each("B1", "inst_hazmat_rack", "N", (-7, -2), (4, -2))
+    each("B1", "inst_waiting_chairs", "S", (-4, -13), (6, -13))
+    each("B1", "inst_tape_drive", "E", *[(-22, z) for z in range(-14, -8)])
+    each("B1", "inst_tape_drive", "W", *[(21, z) for z in range(-14, -8)])
+    each("B1", "inst_whiteboard", "E", (-22, -19))
+    each("B1", "inst_whiteboard", "W", (21, -18))
+
+    # The galleries on the floors above: seats, files and boards along the walls, tables out in the wide parts.
+    for floor in ("F2", "F3"):
+        each(floor, "inst_waiting_chairs", "E", (-24, -22), (-24, -13), (-24, 14))
+        each(floor, "inst_waiting_chairs", "W", (23, -20), (23, -11), (23, 16))
+        each(floor, "inst_file_cabinet", "E", (-24, -18), (-24, -17), (-24, 19), (-24, 20))
+        each(floor, "inst_file_cabinet", "W", (23, -18), (23, -17), (23, 19), (23, 20))
+        each(floor, "inst_water_fountain", "E", (-24, -9))
+        each(floor, "inst_water_fountain", "W", (23, -8))
+        each(floor, "inst_whiteboard", "S", (-12, -24), (14, -24))
+        each(floor, "inst_waiting_chairs", "S", (-5, -24), (9, -24))
+        each(floor, "inst_box_stack", "N", (-23, -24), (-22, -24), (22, -24), (21, -24))
+        for x in (-19, 18):
+            for z in (-3, 5):
+                desk_with_chair(floor, x, z, "S")
+    # Second floor: meeting tables; third: samples on show.
+    for x in (-11, 8):
+        each("F2", "inst_interview_table", "N", (x, -19))
+        each("F2", "inst_stacking_chair", "S", (x, -20), (x + 1, -20))
+        each("F2", "inst_stacking_chair", "N", (x, -18), (x + 1, -18))
+        each("F3", "inst_lab_bench", "N", (x, -19), (x, 18))
+        each("F3", "inst_stacking_chair", "N", (x, -18), (x, 19))
+    each("F3", "inst_specimen_tank", "N", (-5, -19), (5, -19), (-5, 18), (5, 18))
+    each("F2", "inst_coffee_station", "S", (20, -24))
+
+
 furnish()
 lived_in()
+halls()
 
 
 def show():

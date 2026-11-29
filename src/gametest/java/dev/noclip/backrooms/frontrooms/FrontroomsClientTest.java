@@ -178,6 +178,9 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 			shoot(context, server, game, "frontrooms_room_dorm", -44.5, InstituteLayout.FLOOR + 1, -3.5, 180, 15);
 			shoot(context, server, game, "frontrooms_room_ops", -23.5, InstituteLayout.FLOOR + 2, -33.5, -65, 15);
 			shoot(context, server, game, "frontrooms_room_cells", -14.5, InstituteLayout.B1_FLOOR + 2, 3.5, -20, 12);
+			shoot(context, server, game, "frontrooms_gallery_north", -22.5, InstituteLayout.F2_FLOOR + 2, -15.5, -125, 14);
+			shoot(context, server, game, "frontrooms_gallery_side", -17.5, InstituteLayout.F3_FLOOR + 2, -23.5, 0, 14);
+			shoot(context, server, game, "frontrooms_gallery_south", -22.5, InstituteLayout.F3_FLOOR + 2, 22.5, -115, 14);
 			shoot(context, server, game, "frontrooms_balcony", -19.5, InstituteLayout.F2_FLOOR + 1, 19.5, 225, 8);
 			shoot(context, server, game, "frontrooms_atrium_top", 9.5, InstituteLayout.F3_FLOOR + 1, 9.5, 135, 35);
 			shoot(context, server, game, "frontrooms_receiving", -28.5, InstituteLayout.FLOOR + 1, 31.5, 135, 5);
@@ -294,6 +297,8 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 			server.runCommand("effect clear @a night_vision");
 			shoot(context, server, game, "frontrooms_deep_dark", 1.5, InstituteLayout.B1_FLOOR + 2, -8.5, 180, 0);
 			server.runCommand("effect give @a night_vision infinite 0 true");
+			shoot(context, server, game, "frontrooms_b1_west", -20.5, InstituteLayout.B1_FLOOR + 3, -32.5, -35, 18);
+			shoot(context, server, game, "frontrooms_b1_south", 19.5, InstituteLayout.B1_FLOOR + 3, 3.5, 125, 16);
 			shoot(context, server, game, "frontrooms_workers", -12.5, InstituteLayout.FLOOR + 2, -26.5, 130, 18);
 			shoot(context, server, game, "frontrooms_pad", -5.5, InstituteLayout.FLOOR + 3, 16.5, 40, 35);
 			check(server.computeOnServer(s -> level(s).getEntitiesOfClass(Person.class,
