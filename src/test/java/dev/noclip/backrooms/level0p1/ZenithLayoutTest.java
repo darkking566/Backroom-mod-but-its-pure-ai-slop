@@ -671,6 +671,21 @@ class ZenithLayoutTest {
 
 	/** All twenty turn up, the rarer tiers more seldom, and none cuts off a door, a crate or a patch of floor. */
 	@Test
+	void airlockNotesShowEveryPage() {
+		Set<Integer> pages = new HashSet<>();
+		for (long seed : SEEDS) {
+			for (int mx = -30; mx <= 30; mx++) {
+				for (int mz = -30; mz <= 30; mz++) {
+					// Where every airlock keeps its notes, in its module and on its deck.
+					int x = mx * ZenithLayout.MODULE + 6, z = mz * ZenithLayout.MODULE + 6;
+					if (ZenithLayout.kind(ZenithLayout.cell(seed, x, 1, z)) == Kind.NOTES) pages.add(ZenithLayout.notesPage(x, 1, z));
+				}
+			}
+		}
+		assertEquals(Set.of(0, 1, 2, 3), pages);
+	}
+
+	@Test
 	void pointsOfInterestVaryInRarityAndStayWalkable() {
 		int[] tiers = new int[ZenithPoi.Tier.values().length];
 		Set<ZenithPoi> walked = new HashSet<>();

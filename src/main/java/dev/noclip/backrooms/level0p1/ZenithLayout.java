@@ -127,6 +127,11 @@ final class ZenithLayout {
 		return (int) (h & 0x7FFFFFFF);
 	}
 
+	/** Which of Rhea's pages lies here. By module, not by raw position: the grid is all multiples of the page count. */
+	static int notesPage(int x, int y, int z) {
+		return hash(0, Math.floorDiv(x, MODULE), Math.floorDiv(z, MODULE), Math.floorDiv(y, PITCH)) % ZenithNotesBlock.PAGES;
+	}
+
 	/** What is at this block. */
 	static int cell(long seed, int x, int y, int z) {
 		long d2 = (long) x * x + (long) y * y + (long) z * z;
