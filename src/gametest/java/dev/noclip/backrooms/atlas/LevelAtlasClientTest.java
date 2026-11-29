@@ -87,6 +87,9 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 
 			// While the atlas still holds everything, every block's sprites have their real names.
 			Map<String, Set<BlockState>> seen = new HashMap<>();
+			// Every block that can turn up on a level (seen there, named by its code, or carried in), each state:
+			// a break or a hit shows the block's particle texture, which must be in that level's atlas too.
+			Map<String, Set<BlockState>> possible = new HashMap<>();
 			Set<String> brokenAnyway = new HashSet<>();
 			Map<String, Set<String>> computed = new TreeMap<>();
 			for (Level level : LEVELS) {
@@ -108,6 +111,9 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 				Set<Block> blocks = new HashSet<>(named.getOrDefault(level.pkg(), Set.of()));
 				states.forEach(state -> blocks.add(state.getBlock()));
 				computed.put(level.dimension(), context.computeOnClient(client -> borrowed(client, blocks, LevelAtlas.FOLDERS.get(level.dimension()))));
+				Set<BlockState> all = new HashSet<>();
+				blocks.forEach(block -> all.addAll(block.getStateDefinition().getPossibleStates()));
+				possible.put(level.dimension(), all);
 				System.out.printf("[LevelAtlas] %s: %d block states seen, %d blocks, borrows %d textures%n", level.dimension(), states.size(),
 						blocks.size(), computed.get(level.dimension()).size());
 			}
@@ -118,6 +124,10 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 			Set<Block> shared = new HashSet<>(named.getOrDefault("shared", Set.of()));
 			shared.addAll(carriable());
 			computed.put("shared", context.computeOnClient(client -> borrowed(client, shared, null)));
+			for (Set<BlockState> states : possible.values()) shared.forEach(block -> states.addAll(block.getStateDefinition().getPossibleStates()));
+			Set<BlockState> everything = new HashSet<>();
+			possible.values().forEach(everything::addAll);
+			brokenAnyway.addAll(context.computeOnClient(client -> purple(client, everything)));
 
 			Map<String, Set<String>> listed = context.computeOnClient(client -> LevelAtlas.readLists(client.getResourceManager()));
 			Map<String, Set<String>> merged = merge(listed, computed);
@@ -149,7 +159,7 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 				context.takeScreenshot("atlas_" + level.dimension().replace('.', 'p'));
 				check(size[0] <= MAX_SIDE && size[1] <= MAX_SIDE, level.dimension() + "'s block atlas is " + size[0] + "x" + size[1]
 						+ ", over half the common 16384 limit");
-				List<String> purple = context.computeOnClient(client -> purple(client, seen.get(level.dimension())));
+				List<String> purple = context.computeOnClient(client -> purple(client, possible.get(level.dimension())));
 				purple.removeAll(brokenAnyway);
 				check(purple.isEmpty(), level.dimension() + " has blocks drawn purple-black with its own atlas: " + purple);
 			}
@@ -249,13 +259,13 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 	/** Block states whose model draws a missing texture although the full atlas had one for it. */
 	private static List<String> purple(Minecraft client, Set<BlockState> states) {
 		Identifier missing = MissingTextureAtlasSprite.getLocation();
-		List<String> out = new ArrayList<>();
+		Set<String> out = new TreeSet<>();
 		for (BlockState state : states) {
 			if (sprites(client, state).contains(missing)) {
-				out.add(state.toString());
+				out.add(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
 			}
 		}
-		return out;
+		return new ArrayList<>(out);
 	}
 
 	private static int[] atlasSize(Minecraft client) {
