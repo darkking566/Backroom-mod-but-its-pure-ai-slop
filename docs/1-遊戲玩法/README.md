@@ -594,7 +594,8 @@ Claude 的建議（待確認）：
   交件多給 65 點經驗。
 - **解鎖**：做完某層的勘查就開下一層（0→1→2→3→4）；完成 N 件任務也會一路開到第 N 層。研究所翼區（醫療、軍械庫、B1）改看完成件數：1 件開醫療翼、3 件開軍械庫、5 件開 B1 與深層派遣。
 - **背包「任務」分頁**：看目前的勘查與懸賞進度，還有指向下一個目標的方向和距離（20 格內寫「NEAR」）。也可以打 `/meg mission` 看文字版。
-- **NPC 會動了**（`core/people/NpcLife`）：研究所人員和各層商人這類原本站著不動的人，會轉頭看你、偶爾揮手打招呼、照職位說一句話；在後室裡的還會在原地附近慢慢走。本來就有自己動作的人不受影響（據點居民、巡邏隊、眷舍小鎮與 398、收容格樣本、Level 4 各勢力）。偽裝成人的竊皮者會遠遠跟著你，12 格內偶爾聽到低語，靠到 4.5 格內就現形（生物掃描儀照樣逼得出來）。
+- **NPC 會動了**（`core/people/NpcLife`）：研究所人員和各層商人這類原本站著不動的人，會轉頭看你、照職位說一句話；在後室裡的還會在原地附近慢慢走。本來就有自己動作的人不受影響（據點居民、巡邏隊、眷舍小鎮與 398、收容格樣本、Level 4 各勢力）。偽裝成人的竊皮者會遠遠跟著你，12 格內偶爾聽到低語，靠到 4.5 格內就現形（生物掃描儀照樣逼得出來）。
+- **NPC 工作點**【試做中】（`core/people/WorkSpots`）：Level 1 貿易商據點（Trader’s Keep）的人會走到櫃台、桌子、電腦、置物櫃、投遞箱旁，面向它忙 5～13 秒，再歇一下換下一個；玩家靠近 4 格內會停手轉向玩家。能忙的方塊列在標籤 `npc_work_spots`。試玩認可後再推到其他據點與樓層。
 - **還沒接上**（朋友改版後留下的缺口，2026-11-28 查到）：右鍵指揮官現在只開任務板，以前右鍵會講的主線、配額、保險箱、中繼投遞、選做委託清單（`Contracts.talk`）都沒有地方叫出來了；主線剩 `/meg story` 能看。
 
 ## 時間：後室裡沒有時間【已做】
@@ -819,7 +820,7 @@ Claude 的建議（待確認）：
 | 週期、配額、欠款、違約、派遣、「任務開始第 N 天」 | `core/quota/`（`Quota`、`QuotaMath`、`QuotaData`、`QuotaStatusPayload`）、客戶端 `core/quota/QuotaClient`（左上角） |
 | 委託（M.E.G. 指定訂單） | `core/guild/Contracts.java` |
 | 勘查任務、討伐懸賞、任務板、研究所光跡 | `core/story/Missions.java`（`MissionData`、`sampleObjectives`、`isBountyUnlocked`，單元測試 `MissionsTest`）、`MissionBoardPayload`／`MissionSyncPayload`／`MissionActionPayload`；客戶端 `core/story/MissionBoardScreen`、`MissionClient`、背包 `core/rpg/InventoryStatsPanel`（「任務」分頁）；翼區解鎖 `Quota.syncMissionClearance`；GM 指令 `/backrooms mission complete｜reset｜accept <層>` |
-| NPC 的小動作與偽裝人影 | `core/people/NpcLife.java`、`core/trip/Anomalies.java`（`tickMimicFigures`） |
+| NPC 的小動作與偽裝人影 | `core/people/NpcLife.java`、`core/people/WorkSpots.java`、`core/trip/Anomalies.java`（`tickMimicFigures`） |
 | 前哨建築、商人、帳戶 | `core/guild/`、`core/trade/`、`core/economy/`（見 [舊公會與商店.md](舊公會與商店.md)） |
 | Level 0 綠色 EXIT 門的稀有度 | `level0/Exits.java`（`RARITY`） |
 | 實機測試 | `horror/HorrorClientTest.java`（`-Plevels=horror`：含週期、配額、違約、再部署、還債）、`floors/FloorsClientTest.java`（`-Plevels=floors`）、`guild/GuildClientTest.java`（`-Plevels=guild`）；單元測試 `core/quota/QuotaMathTest`、`frontrooms/InstituteLayoutTest`；`frontrooms/FrontroomsClientTest`（`-Plevels=frontrooms`）、`field/FieldClientTest`（`-Plevels=field`） |

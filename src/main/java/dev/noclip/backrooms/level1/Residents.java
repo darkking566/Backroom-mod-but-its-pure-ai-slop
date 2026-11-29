@@ -2,6 +2,7 @@ package dev.noclip.backrooms.level1;
 
 import dev.noclip.backrooms.core.people.People;
 import dev.noclip.backrooms.core.people.Person;
+import dev.noclip.backrooms.core.people.WorkSpots;
 import dev.noclip.backrooms.core.trade.ShopRole;
 import dev.noclip.backrooms.level1.Level1Layout.Base;
 import java.util.HashMap;
@@ -21,6 +22,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -75,6 +77,9 @@ final class Residents {
 	private static final class State {
 		Vec3 goal;
 		int waitUntil, giveUp;
+		/** The job being walked to or done, and when it is done (0 until they get there). */
+		WorkSpots.Spot job;
+		int jobEnds;
 	}
 
 	/** Strolls the people about their settlement: a few blocks at a time, a pause between, and a turn to face anyone close. */
@@ -103,6 +108,8 @@ final class Residents {
 		}
 		if (now < state.waitUntil) return;
 		RandomSource random = level.getRandom();
+		// Work spots are on trial at the Trader's Keep only; elsewhere people stroll as before.
+		if (base(level, person) == Base.TRADERS_KEEP && work(level, person, state, now)) return;
 		if (state.goal == null || now > state.giveUp) {
 			state.goal = pickGoal(level, person, random);
 			state.giveUp = now + 400;
@@ -113,6 +120,37 @@ final class Residents {
 			state.goal = null;
 			state.waitUntil = now + 60 + random.nextInt(140);
 		}
+	}
+
+	private static Base base(ServerLevel level, Person person) {
+		long seed = Level1ChunkGenerator.planSeed(level.getChunkSource().randomState());
+		return Level1Layout.base(seed, Math.floorDiv(person.getBlockX(), Level1Layout.DISTRICT), Math.floorDiv(person.getBlockZ(), Level1Layout.DISTRICT));
+	}
+
+	/** Walks to a job, faces it and works at it for a while, then rests; false if there is nothing to work at. */
+	private static boolean work(ServerLevel level, Person person, State state, int now) {
+		if (state.job == null) {
+			state.job = WorkSpots.pick(level, person);
+			if (state.job == null) return false;
+			state.jobEnds = 0;
+			state.giveUp = now + 900;
+		}
+		if (state.jobEnds == 0) {
+			if (Walkers.step(person, state.job.stand(), 0.05) < 0.5) {
+				state.jobEnds = now + 100 + level.getRandom().nextInt(160);
+			} else if (now > state.giveUp) {
+				state.job = null;
+				Walkers.forget(person);
+			}
+			return true;
+		}
+		Walkers.face(person, state.job.target());
+		if (now % 16 == 0) person.swing(InteractionHand.MAIN_HAND);
+		if (now >= state.jobEnds) {
+			state.job = null;
+			state.waitUntil = now + 40 + level.getRandom().nextInt(80);
+		}
+		return true;
 	}
 
 	/** A free spot a few blocks off, kept inside the settlement's open middle. */

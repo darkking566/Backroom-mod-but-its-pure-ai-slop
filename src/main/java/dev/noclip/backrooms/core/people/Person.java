@@ -17,6 +17,13 @@ public class Person extends PathfinderMob {
 		super(type, level);
 	}
 
+	@Override
+	public void aiStep() {
+		// Vanilla only advances arm swings for monsters and players; without this the work clip never plays.
+		updateSwingTime();
+		super.aiStep();
+	}
+
 	public static AttributeSupplier.Builder createAttributes() {
 		return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20).add(Attributes.MOVEMENT_SPEED, 0.25);
 	}
