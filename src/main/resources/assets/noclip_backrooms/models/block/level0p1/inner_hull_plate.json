@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "noclip_backrooms:block/level0p1/relief_panel",
   "textures": {
     "all": "noclip_backrooms:block/level0p1/inner_hull_plate"
   }
