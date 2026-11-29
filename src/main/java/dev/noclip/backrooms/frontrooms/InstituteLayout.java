@@ -187,13 +187,18 @@ public final class InstituteLayout {
 		return x >= -24 && x <= 23 && z >= -24 && z <= 23 || x >= -10 && x <= 9 && z >= 24 && z <= 34;
 	}
 
-	/** The hall between the atrium and the entrance, two storeys high: no second floor over it. */
+	/**
+	 * The two-storey halls, with no second floor over them: between the atrium and the second floor's bridge, and the
+	 * entrance hall behind the main gate.
+	 */
 	public static boolean hall(int x, int z) {
-		return x >= ATRIUM_MIN && x <= ATRIUM_MAX && z > ATRIUM_MAX && z <= 21;
+		return x >= ATRIUM_MIN && x <= ATRIUM_MAX && z > ATRIUM_MAX && z <= 21 || x >= -10 && x <= 9 && z >= 25 && z <= 34;
 	}
 
 	/** The hall's air, a white beam with lamps across it where the second floor would be, and lights in its high ceiling. */
 	private static Cell hallCell(int x, int y, int z) {
+		// A white lining over the front wall, whose upper part is the precast and the lettering's dark steel backing.
+		if (z == MAX_Z - 1 && y >= CEILING && y < F2_CEILING) return Cell.of(Kind.WALL);
 		boolean lamp = Math.floorMod(x, 4) <= 1;
 		if (y == F2_CEILING) return Cell.of(lamp && Math.floorMod(z, 4) == 0 ? Kind.LIGHT : Kind.CEILING);
 		if (y == CEILING && z == 17) return Cell.of(Math.floorMod(x, 8) == 3 || Math.floorMod(x, 8) == 4 ? Kind.LIGHT : Kind.PILLAR);
@@ -207,6 +212,7 @@ public final class InstituteLayout {
 	private static Kind inlay(int x, int z) {
 		// The hall's ceiling is too high to light its floor (it would be dark at night): lamps set into the floor.
 		if ((x == -10 || x == -4 || x == 3 || x == 9) && (z == 14 || z == 18)) return Kind.LIGHT;
+		if ((x == -8 || x == -4 || x == 3 || x == 7) && (z == 26 || z == 33)) return Kind.LIGHT;
 		double emblem = Math.hypot(x + 0.5, z - 28.5);
 		if (emblem <= 4.2) return emblem >= 3.2 ? Kind.STEEL : emblem >= 1.2 && emblem <= 2.2 ? Kind.LOBBY_FLOOR : Kind.SIGN;
 		boolean ring = Math.max(Math.abs(x + 0.5), Math.abs(z + 0.5)) == 12.5;
@@ -292,6 +298,7 @@ public final class InstituteLayout {
 		if (prop != null) return prop;
 		if (atrium(x, z) && y > FLOOR) return specimen(x, y, z);
 		if (hall(x, z) && y >= CEILING && y <= F2_CEILING) return hallCell(x, y, z);
+		if ((x == -11 || x == 10) && z >= 25 && z <= 34 && (y == CEILING || y == F2_FLOOR)) return Cell.of(Kind.WALL);
 		for (Flight flight : FLIGHTS) {
 			if (flight.covers(x, z) && y >= flight.low() && y < flight.ceiling()) return stair(flight, x, y, z);
 		}

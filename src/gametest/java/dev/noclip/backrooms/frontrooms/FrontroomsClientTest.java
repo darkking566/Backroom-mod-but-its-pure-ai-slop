@@ -84,7 +84,8 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> {
 				int darkest = 15;
 				for (int x = InstituteLayout.ATRIUM_MIN; x <= InstituteLayout.ATRIUM_MAX; x++) {
-					for (int z = InstituteLayout.ATRIUM_MAX + 1; z <= 21; z++) {
+					for (int z = InstituteLayout.ATRIUM_MAX + 1; z <= 34; z++) {
+						if (!InstituteLayout.hall(x, z)) continue;
 						BlockPos at = new BlockPos(x, InstituteLayout.FLOOR + 1, z);
 						if (level(s).getBlockState(at).isAir()) darkest = Math.min(darkest, level(s).getBrightness(net.minecraft.world.level.LightLayer.BLOCK, at));
 					}
@@ -164,6 +165,8 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 			// Inside: the atrium with the specimen chamber, the balconies, the receiving room, the containment cells.
 			shoot(context, server, game, "frontrooms_atrium", 0.5, InstituteLayout.FLOOR + 1, 21.5, 180, -28);
 			shoot(context, server, game, "frontrooms_hall", -0.5, InstituteLayout.FLOOR + 1, 32.5, 180, -12);
+			shoot(context, server, game, "frontrooms_entrance_up", -6.5, InstituteLayout.FLOOR + 1, 33.5, 210, -30);
+			shoot(context, server, game, "frontrooms_entrance_back", 0.5, InstituteLayout.FLOOR + 1, 22.5, 0, -22);
 			shoot(context, server, game, "frontrooms_hall_side", 10.5, InstituteLayout.FLOOR + 1, 21.5, 115, -15);
 			shoot(context, server, game, "frontrooms_balcony", -19.5, InstituteLayout.F2_FLOOR + 1, 19.5, 225, 8);
 			shoot(context, server, game, "frontrooms_atrium_top", 9.5, InstituteLayout.F3_FLOOR + 1, 9.5, 135, 35);

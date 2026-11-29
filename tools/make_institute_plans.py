@@ -268,6 +268,15 @@ def upper(level):
         put(p, x, 29 if level == 2 else 30, "w")
     for x in (-16, -1, 0, 15):
         put(p, x, 29 if level == 2 else 30, "o")
+    if level == 2:
+        # No floor over the entrance hall either: a bridge (z 22..24) stays between the two halls, railed on both
+        # sides; the conference rooms are cut back to glass walls beside the void, with their own doors off the bridge.
+        rect(p, -10, 25, 9, 34, " ")
+        rect(p, -11, 24, 10, 24, "v")
+        rect(p, -11, 25, -11, 34, "w")
+        rect(p, 10, 25, 10, 34, "w")
+        for x in (-18, -17, 15, 16):
+            put(p, x, 24, ".")
     return p
 
 
@@ -427,7 +436,8 @@ def furnish():
         for x in (-22, -16, -10, 10, 16, 22):
             place(level, "inst_monitor_console", x, -35, "S")
             place(level, "inst_stacking_chair", x, -34, "N")
-        for x in (-20, -8, 6, 18):
+        # (The second floor has no floor in the middle: the entrance hall rises through it.)
+        for x in (-20, 18) if level == "F2" else (-20, -8, 6, 18):
             z = 32
             place(level, "inst_interview_table", x, z, "S")
             place(level, "inst_stacking_chair", x, z - 1, "S")
