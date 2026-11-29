@@ -5,9 +5,12 @@ plugins {
 loom {
 	splitEnvironmentSourceSets()
 
+	// The real-client test run inherits the client run's size and Loom's list cannot be changed afterwards, so the
+	// size is chosen here by which was asked for.
+	def smallWindow = gradle.startParameter.taskNames.any { it.endsWith("runClientGameTest") } && !providers.gradleProperty("fullres").isPresent()
 	runs {
 		client {
-			programArgs "--width", "1920", "--height", "1080"
+			programArgs "--width", smallWindow ? "854" : "1920", "--height", smallWindow ? "480" : "1080"
 		}
 	}
 
@@ -87,7 +90,19 @@ def devRun = file("run")
 def testRun = file("build/run/clientGameTest")
 def shaderSettings = file("docs/6-畫面規範/光影設定")
 
+// The real-client tests run small and slow (854x480, 30 fps) to spare the machine; -Pfullres keeps the client run's
+// 1920x1080 for screenshots whose looks are to be judged.
+def testFullRes = providers.gradleProperty("fullres").isPresent()
 tasks.named("runClientGameTest") {
+	if (!testFullRes) {
+		doFirst {
+			def options = testRun.toPath().resolve("options.txt")
+			java.nio.file.Files.createDirectories(testRun.toPath())
+			def lines = java.nio.file.Files.exists(options) ? java.nio.file.Files.readAllLines(options) : []
+			lines.removeIf { it.startsWith("maxFps:") }
+			java.nio.file.Files.write(options, lines + "maxFps:30")
+		}
+	}
 	if (!testSections.isBlank()) environment "NOCLIP_ONLY", testSections
 	// -PwriteAtlas lets atlas.LevelAtlasClientTest write what it found into assets/noclip_backrooms/level_atlas.json
 	if (providers.gradleProperty("writeAtlas").isPresent()) environment "NOCLIP_ATLAS_WRITE", "1"

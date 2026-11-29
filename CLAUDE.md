@@ -30,6 +30,7 @@
 ## 測試開關
 
 - `gradlew build`：單元測試；`runClientGameTest -Plevels=0,1,0.1,2,3,4,look,horror,floors,field,frontrooms,film,props,story,atlas,tape`（依套件挑測試類別）
+- 實機測試預設 854×480、30 fps（省電腦效能）；要看畫面品質的截圖加 `-Pfullres` 回到 1920×1080
 - `-PwriteAtlas`：`-Plevels=atlas` 把重算的各層借用貼圖寫回 `level_atlas.json`（新樓層或新借方塊後跑一次；平常只檢查，漏了就失敗）
 - `-Psections=a,b`：只跑某層的指定段落（Level 0.1、1、3 有分段）；`-Pshaders`：測試時複製 `run/` 的 Iris、Sodium、光影包並套推薦設定
 - 舊的環境變數 `NOCLIP_TEST`、`NOCLIP_ONLY` 仍可用
