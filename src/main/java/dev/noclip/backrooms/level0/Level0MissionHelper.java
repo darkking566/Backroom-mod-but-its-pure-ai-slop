@@ -33,66 +33,55 @@ public final class Level0MissionHelper {
 	 * without loading any chunks.
 	 */
 	public static int[] findNearestFeature(ServerLevel level, int px, int pz, String featureId) {
+		// Level 0 is one Stage repeated without edges (Level0Space): only the region's centre Stage is real, every other
+		// Stage is a copy of it, and walking over an edge carries the player back by a whole Stage. So look for the
+		// feature in the centre Stage only and point along the shortest way round the torus: the hint then keeps pointing
+		// at the same place however often the player crosses an edge (before, it chose a copy past the edge, which turned
+		// behind the player once they were carried back).
 		long seed = Level0ChunkGenerator.mazeSeed(level.getChunkSource().randomState());
-		int pcx = Math.floorDiv(px, Maze.CELL);
-		int pcz = Math.floorDiv(pz, Maze.CELL);
-
-		if ("manila_room".equals(featureId)) {
-			int[] best = null;
-			long bestDistSq = Long.MAX_VALUE;
-			for (int r = 0; r <= SEARCH_CELL_RADIUS; r++) {
-				for (int dx = -r; dx <= r; dx++) {
-					for (int dz = -r; dz <= r; dz++) {
-						if (Math.abs(dx) != r && Math.abs(dz) != r) continue;
-						int cx = pcx + dx, cz = pcz + dz;
-						ManilaRoomPlan.Room room = ManilaRoomPlan.roomForCell(seed, cx, cz);
-						if (room == null) continue;
-						int tx = (room.cx0() + 1) * Maze.CELL + 5;
-						int tz = (room.cz0() + 1) * Maze.CELL + 5;
-						long dSq = distSq(px, pz, tx, tz);
-						if (dSq < bestDistSq) {
-							bestDistSq = dSq;
-							best = new int[]{tx, tz};
-						}
-					}
-				}
-				if (best != null) return best;
-			}
-			return null;
-		}
-
+		int originX = Level0Space.template(px) - Math.floorMod(px, Level0Space.PERIOD);
+		int originZ = Level0Space.template(pz) - Math.floorMod(pz, Level0Space.PERIOD);
+		int cells = Level0Space.PERIOD / Maze.CELL;
 		Maze.Zone targetZone = switch (featureId) {
 			case "red_room_altar" -> Maze.Zone.RED_ROOM;
 			case "pitfalls" -> Maze.Zone.PITS;
 			case "chasm_rift" -> Maze.Zone.CHASM;
 			default -> null;
 		};
-		if (targetZone == null) return null;
-
-		int[] best = null;
-		long bestDistSq = Long.MAX_VALUE;
-		for (int r = 0; r <= SEARCH_CELL_RADIUS; r++) {
-			for (int dx = -r; dx <= r; dx++) {
-				for (int dz = -r; dz <= r; dz++) {
-					if (Math.abs(dx) != r && Math.abs(dz) != r) continue;
-					int cx = pcx + dx, cz = pcz + dz;
+		if (targetZone == null && !"manila_room".equals(featureId)) return null;
+		double best = Double.MAX_VALUE, bestPoi = Double.MAX_VALUE;
+		int[] found = null, foundPoi = null;
+		for (int i = 0; i < cells; i++) {
+			for (int j = 0; j < cells; j++) {
+				int cx = Math.floorDiv(originX, Maze.CELL) + i, cz = Math.floorDiv(originZ, Maze.CELL) + j;
+				int tx, tz;
+				boolean poi = false;
+				if (targetZone == null) {
+					ManilaRoomPlan.Room room = ManilaRoomPlan.roomForCell(seed, cx, cz);
+					if (room == null) continue;
+					tx = (room.cx0() + 1) * Maze.CELL + 5;
+					tz = (room.cz0() + 1) * Maze.CELL + 5;
+				} else {
 					if (Maze.zoneAt(seed, cx * Maze.CELL + 1, cz * Maze.CELL + 1) != targetZone) continue;
-					if (targetZone == Maze.Zone.RED_ROOM && !ZonePoiPlan.isRedRoomPoiCell(seed, cx, cz)
-							&& r < SEARCH_CELL_RADIUS - 4) {
-						continue;
-					}
-					int tx = cx * Maze.CELL + Maze.CELL / 2;
-					int tz = cz * Maze.CELL + Maze.CELL / 2;
-					long dSq = distSq(px, pz, tx, tz);
-					if (dSq < bestDistSq) {
-						bestDistSq = dSq;
-						best = new int[]{tx, tz};
-					}
+					poi = targetZone == Maze.Zone.RED_ROOM && ZonePoiPlan.isRedRoomPoiCell(seed, cx, cz);
+					tx = cx * Maze.CELL + Maze.CELL / 2;
+					tz = cz * Maze.CELL + Maze.CELL / 2;
+				}
+				double dx = Level0Space.nearest(tx - px), dz = Level0Space.nearest(tz - pz);
+				double d = dx * dx + dz * dz;
+				int[] at = {px + (int) Math.round(dx), pz + (int) Math.round(dz)};
+				if (d < best) {
+					best = d;
+					found = at;
+				}
+				if (poi && d < bestPoi) {
+					bestPoi = d;
+					foundPoi = at;
 				}
 			}
-			if (best != null) return best;
 		}
-		return best;
+		// The red room's altar if there is one, else the nearest red room cell.
+		return foundPoi != null ? foundPoi : found;
 	}
 
 	private static long distSq(int x0, int z0, int x1, int z1) {

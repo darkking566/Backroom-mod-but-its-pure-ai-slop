@@ -147,6 +147,16 @@ public final class StoryClientTest implements FabricClientGameTest {
 						new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(at), net.minecraft.core.Direction.SOUTH, at, false));
 			});
 			context.waitFor(client -> MissionClient.state().expObjectives().stream().anyMatch(o -> o.labelKey().endsWith("read_note_l0") && o.done()), 100);
+			// The hint to the manila room points the same way from a spot and from its copy one Stage over (Level 0 has no
+			// edges: before, the arrow turned round after the player was carried across one).
+			check(server.computeOnServer(s -> {
+				int px = player(s).getBlockX(), pz = player(s).getBlockZ(), period = dev.noclip.backrooms.level0.Level0Space.PERIOD;
+				int[] a = dev.noclip.backrooms.level0.Level0MissionHelper.findNearestFeature(level0(s), px, pz, "manila_room");
+				int[] b = dev.noclip.backrooms.level0.Level0MissionHelper.findNearestFeature(level0(s), px + period, pz, "manila_room");
+				int[] c = dev.noclip.backrooms.level0.Level0MissionHelper.findNearestFeature(level0(s), px - period + 7, pz + period, "manila_room");
+				return a != null && b != null && c != null && b[0] - a[0] == period && b[1] == a[1]
+						&& Math.hypot(a[0] - px, a[1] - pz) <= period * 0.75;
+			}), "the hint to the manila room changes across Level 0's edge");
 			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:frontrooms run tp @s %.1f %d %.1f 180 5",
 					dev.noclip.backrooms.frontrooms.Briefing.stand().x, (int) dev.noclip.backrooms.frontrooms.Briefing.stand().y, dev.noclip.backrooms.frontrooms.Briefing.stand().z));
 			server.waitFor(s -> player(s).level().dimension() == Home.FRONTROOMS, 200);
@@ -272,6 +282,8 @@ public final class StoryClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> LevelExits.fallInto(player(s), "0"));
 			server.waitFor(s -> Level0.is(player(s).level()), 400);
 			game.getConnection().waitForChunksRender();
+			// Falling in plays the wake-up animation (the camera on the carpet against a wall); aim only once it is over.
+			context.waitFor(client -> !dev.noclip.backrooms.level0.NoclipFallClient.isLocked(), 400);
 			context.waitTicks(10);
 			check(!server.computeOnServer(s -> player(s).hasAttached(FirstTrip.DOOR)), "a cable on the second trip");
 			check(server.computeOnServer(s -> {
