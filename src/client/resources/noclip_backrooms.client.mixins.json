@@ -7,6 +7,7 @@
 		"AbstractClientPlayerAimFov",
 		"AbstractContainerScreenAccess",
 		"CameraNoclipFall",
+		"ChannelTape",
 		"EntityRenderDispatcherHallucination",
 		"EntityRendererNameBehindWall",
 		"FogRendererDarkness",

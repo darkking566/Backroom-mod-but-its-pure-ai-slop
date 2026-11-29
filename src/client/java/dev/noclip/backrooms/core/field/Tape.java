@@ -6,6 +6,7 @@ import dev.noclip.backrooms.BackroomsMod;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
@@ -18,21 +19,35 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.WeighedSoundEvents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundSource;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.LoggerFactory;
 
 /**
- * Video prototype: F8 records up to 30 seconds of the world (no HUD), F9 plays the last tape back. Kept in memory on
- * this client only; nothing is saved or sent. The playback screen shows what it cost, which is what this is for.
+ * Video prototype: F8 records up to 30 seconds of the world (no HUD) and the sounds heard, with a hand-held shake; F9
+ * plays the last tape back as a worn VHS. Kept in memory on this client only; nothing is saved or sent. The playback
+ * screen also shows what recording cost.
  */
 public final class Tape {
 	public static final int WIDTH = 320, HEIGHT = 240, FPS = 12, MAX_SECONDS = 30;
 	private static final long FRAME_NANOS = 1_000_000_000L / FPS;
 
-	/** One recording: JPEG frames and what recording them cost. */
+	/** A sound heard while recording: when, what, and where from the camera (listener space). */
+	record Cue(float at, Identifier id, SoundSource source, float volume, float pitch, float x, float y, float z, SoundInstance.Attenuation attenuation) {
+	}
+
+	private static final int MAX_CUES = 600;
+
+	/** One recording: JPEG frames, the sounds, and what recording them cost. */
 	public static final class Recording {
 		final List<byte[]> frames = new CopyOnWriteArrayList<>();
+		final List<Cue> cues = new ArrayList<>();
 		final long started = System.nanoTime();
 		int fpsBefore, rendered;
 		float seconds;
@@ -49,6 +64,10 @@ public final class Tape {
 
 		public float seconds() {
 			return seconds;
+		}
+
+		public int sounds() {
+			return cues.size();
 		}
 
 		float fpsWhile() {
@@ -69,6 +88,7 @@ public final class Tape {
 	private static KeyMapping record, play;
 	private static Recording current, last;
 	private static long next;
+	private static boolean listening;
 
 	private Tape() {
 	}
@@ -110,7 +130,26 @@ public final class Tape {
 		if (current != null && System.nanoTime() - current.started >= MAX_SECONDS * 1_000_000_000L) stop(client);
 	}
 
+	private static void heard(SoundInstance sound, WeighedSoundEvents events, float range) {
+		Recording tape = current;
+		SoundSource source = sound.getSource();
+		if (tape == null || tape.cues.size() >= MAX_CUES || source == SoundSource.MUSIC || source == SoundSource.UI) return;
+		Vector3f at = new Vector3f((float) sound.getX(), (float) sound.getY(), (float) sound.getZ());
+		if (!sound.isRelative()) {
+			var camera = Minecraft.getInstance().gameRenderer.mainCamera();
+			at.set((float) (sound.getX() - camera.position().x), (float) (sound.getY() - camera.position().y), (float) (sound.getZ() - camera.position().z));
+			new Quaternionf(camera.rotation()).conjugate().transform(at);
+		}
+		// shortcut: a loop already running when recording starts is not on the tape, and one on it plays once through.
+		tape.cues.add(new Cue((System.nanoTime() - tape.started) / 1e9F, sound.getIdentifier(), source, sound.getVolume(), sound.getPitch(),
+				at.x, at.y, at.z, sound.getAttenuation()));
+	}
+
 	private static void start(Minecraft client) {
+		if (!listening) {
+			client.getSoundManager().addListener(Tape::heard);
+			listening = true;
+		}
 		current = new Recording();
 		current.fpsBefore = client.getFps();
 		next = current.started;

@@ -23,17 +23,20 @@ public final class TapeClientTest implements FabricClientGameTest {
 
 			context.getInput().pressKey(GLFW.GLFW_KEY_F8);
 			context.waitFor(client -> Tape.recording(), 40);
-			context.waitTicks(40);
+			context.waitTicks(10);
+			server.runCommand("execute as @a at @s run playsound minecraft:block.iron_door.open block @s ^ ^ ^3 1 1");
+			context.waitTicks(30);
 			context.takeScreenshot("tape_recording");
 			context.getInput().pressKey(GLFW.GLFW_KEY_F8);
 			context.waitFor(client -> !Tape.recording() && Tape.last().size() > 3, 100);
 			context.waitTicks(10);
-			System.out.println("tape: " + context.computeOnClient(client -> Tape.last().size() + " frames, " + Tape.last().bytes() + " bytes, " + Tape.last().seconds() + " s"));
+			System.out.println("tape: " + context.computeOnClient(client -> Tape.last().size() + " frames, " + Tape.last().bytes() + " bytes, " + Tape.last().seconds() + " s, " + Tape.last().sounds() + " sounds"));
 
 			context.getInput().pressKey(GLFW.GLFW_KEY_F9);
 			context.waitFor(client -> client.gui.screen() instanceof TapeScreen, 40);
 			context.waitTicks(10);
 			context.takeScreenshot("tape_playback");
+			context.waitFor(client -> ((TapeScreen) client.gui.screen()).audible(), 100);
 			context.runOnClient(client -> client.gui.screen().onClose());
 		}
 	}
