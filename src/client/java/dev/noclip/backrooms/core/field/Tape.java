@@ -20,7 +20,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.WeighedSoundEvents;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.slf4j.LoggerFactory;
@@ -76,9 +79,7 @@ public final class Tape {
 			download = null;
 		});
 		HudElementRegistry.addLast(BackroomsMod.id("tape"), (graphics, delta) -> {
-			if (current == null) return;
-			String text = "● REC " + (int) ((System.nanoTime() - current.started) / 1_000_000_000L) + " / " + TapeData.MAX_SECONDS;
-			graphics.centeredText(Minecraft.getInstance().font, text, graphics.guiWidth() / 2, 6, 0xFFE8302A);
+			if (current != null) TapeViewfinder.extract(graphics, (System.nanoTime() - current.started) / 1e9F);
 		});
 	}
 
@@ -148,11 +149,25 @@ public final class Tape {
 			byte[] bytes = download.add(chunk.index(), chunk.total(), chunk.data());
 			if (bytes == null) return;
 			download = null;
-			client.gui.setScreen(new TapeScreen(TapeData.decode(bytes)));
+			client.gui.setScreen(new TapeScreen(TapeData.decode(bytes), label(client, chunk.tape())));
 		} catch (IOException e) {
 			download = null;
 			LoggerFactory.getLogger(Tape.class).warn("a tape sent down could not be read", e);
 		}
+	}
+
+	/** What is written on the cassette: where and when, off the tape in hand. */
+	private static String label(Minecraft client, UUID id) {
+		if (client.player == null) return "";
+		for (ItemStack stack : new ItemStack[] {client.player.getMainHandItem(), client.player.getOffhandItem()}) {
+			CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+			if (data == null) continue;
+			var tag = data.copyTag();
+			if (!tag.getStringOr("tape", "").equals(id.toString())) continue;
+			String level = tag.getStringOr("level", "");
+			return "M.E.G.  LEVEL " + (level.isEmpty() ? "?" : level) + "  DAY " + tag.getIntOr("day", 0);
+		}
+		return "M.E.G.";
 	}
 
 	/** Called every drawn frame, after the world and before the HUD (mixin GameRendererTape). */

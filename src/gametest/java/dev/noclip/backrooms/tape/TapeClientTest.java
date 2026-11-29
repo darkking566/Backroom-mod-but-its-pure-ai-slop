@@ -46,12 +46,28 @@ public final class TapeClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> {
 				ServerPlayer p = player(s);
 				p.setItemInHand(InteractionHand.MAIN_HAND, tape(p).copy());
+			});
+			// The client has to have the tape in hand, as a player would: the cassette's label is read off it.
+			context.waitTicks(5);
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
 				p.gameMode.useItem(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND);
 			});
 			context.waitFor(client -> client.gui.screen() instanceof TapeScreen, 100);
-			context.waitTicks(10);
-			context.takeScreenshot("tape_playback");
 			context.waitFor(client -> ((TapeScreen) client.gui.screen()).audible(), 100);
+			context.takeScreenshot("tape_threading");
+			context.waitFor(client -> ((TapeScreen) client.gui.screen()).position() > 1, 200);
+			context.takeScreenshot("tape_playback");
+			// Space pauses; the picture stays where it is.
+			context.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE);
+			context.waitTicks(5);
+			float held = context.computeOnClient(client -> ((TapeScreen) client.gui.screen()).position());
+			context.waitTicks(20);
+			check(context.computeOnClient(client -> ((TapeScreen) client.gui.screen()).position()) == held, "a paused tape ran on");
+			context.takeScreenshot("tape_paused");
+			context.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT);
+			context.waitTicks(2);
+			check(context.computeOnClient(client -> ((TapeScreen) client.gui.screen()).position()) == 0, "rewinding did not go back");
 			context.runOnClient(client -> client.gui.screen().onClose());
 		}
 	}
