@@ -44,6 +44,7 @@ public final class FloorsClientTest implements FabricClientGameTest {
 			Vec3 began = server.computeOnServer(s -> player(s).position());
 
 			var firstLevel0 = server.computeOnServer(s -> player(s).level().dimension());
+			long firstSeed = server.computeOnServer(s -> player(s).level().getSeed());
 			check(dev.noclip.backrooms.core.BackroomsDimensions.isDynamic(firstLevel0), "Level 0 was not opened as a dynamic dimension: " + firstLevel0);
 
 			go(context, game, "1", began, 2);
@@ -56,9 +57,9 @@ public final class FloorsClientTest implements FabricClientGameTest {
 			Vec3 exit = server.computeOnServer(s -> player(s).position());
 			go(context, game, "0", exit, 3);
 			var secondLevel0 = server.computeOnServer(s -> player(s).level().dimension());
+			long secondSeed = server.computeOnServer(s -> player(s).level().getSeed());
 			check(!firstLevel0.equals(secondLevel0), "returning to Level 0 did not open a fresh dynamic dimension: " + secondLevel0);
-			check(server.computeOnServer(s -> player(s).position().subtract(began).horizontalDistance()) > FAR,
-					"back in Level 0 the player landed where the trip began, not in a fresh stretch");
+			check(firstSeed != secondSeed, "returning to Level 0 reused the same world seed: " + secondSeed);
 			check(server.computeOnServer(s -> Floors.of(player(s)).distinct()) == 2, "two different levels not counted as two");
 			context.waitTicks(80);
 			context.takeScreenshot("floors_level0_again");

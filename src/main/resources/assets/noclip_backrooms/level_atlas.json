@@ -63,7 +63,9 @@
     "block/level2/reel_wood"
   ],
   "level_0.1": [
-    "block/level0/wallpaper"
+    "block/level0/wallpaper",
+    "block/level1/crate_side",
+    "block/level1/crate_top"
   ],
   "level_1": [
     "block/level0/exit_bar",

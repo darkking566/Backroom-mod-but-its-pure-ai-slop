@@ -888,6 +888,38 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		shoot(context, game, spot[0] + 0.5 + 1.65, STAND + 0.9, spot[1] + 2.4, 0, 5, "level1_people_close_right");
 		shoot(context, game, spot[0] + 0.5, STAND + 0.9, spot[1] + 8.5, 180, 5, "level1_people_backs");
 		server.runCommand("kill @e[tag=test_person]");
+		// Each activity seen from the side, part way through.
+		for (var activity : dev.noclip.backrooms.core.people.Activity.values()) {
+			if (activity == dev.noclip.backrooms.core.people.Activity.NONE) continue;
+			String name = activity.name().toLowerCase(java.util.Locale.ROOT);
+			for (int ticks : activity == dev.noclip.backrooms.core.people.Activity.LOCKER ? new int[] {16, 34, 68} : new int[] {24}) {
+				server.runOnServer(s -> {
+					var person = dev.noclip.backrooms.core.people.People.type("trader").create(level1(s), net.minecraft.world.entity.EntitySpawnReason.EVENT);
+					person.snapTo(spot[0] + 0.5, STAND, spot[1] + 4.5, 180, 0);
+					person.setYBodyRot(180);
+					person.setYHeadRot(180);
+					person.setNoAi(true);
+					person.addTag("test_person");
+					level1(s).addFreshEntity(person);
+				});
+				shoot(context, game, spot[0] + 2.1, STAND, spot[1] + 3.2, 52, 12, "level1_activity_ready");
+				server.runOnServer(s -> level1(s).getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class, new AABB(player(s).blockPosition()).inflate(6))
+						.forEach(p -> p.startActivity(activity)));
+				context.waitTicks(ticks);
+				context.takeScreenshot("level1_activity_" + name + "_" + ticks);
+				if (ticks == 68) {
+					server.runOnServer(s -> level1(s).getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class, new AABB(player(s).blockPosition()).inflate(6))
+							.forEach(p -> p.stopActivity()));
+					shoot(context, game, spot[0] + 0.5, STAND, spot[1] + 2.6, 0, 10, "level1_drink_ready");
+					server.runOnServer(s -> level1(s).getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class, new AABB(player(s).blockPosition()).inflate(6))
+							.forEach(p -> p.startActivity(activity)));
+					context.waitTicks(68);
+					context.takeScreenshot("level1_drink_front");
+				}
+				server.runCommand("kill @e[tag=test_person]");
+				context.waitTicks(60);
+			}
+		}
 		// Residents stroll about rather than stand still.
 		int[] home = nearestBase(seed, Level1Layout.Base.TOMS);
 		shoot(context, game, home[0] * 64 + 31.5, STAND, home[1] * 64 + 11.5, 0, 0, "level1_resident_walk_place");
@@ -902,6 +934,58 @@ public final class Level1ClientTest implements FabricClientGameTest {
 			if (now != null) farthest = Math.max(farthest, now.distanceTo(first));
 		}
 		check(farthest > 1.5, "the residents stood still (moved " + farthest + ")");
+
+		// At the Trader's Keep they go and work at the furniture, and the arm swing really plays.
+		int[] keep = nearestBase(seed, Level1Layout.Base.TRADERS_KEEP);
+		server.runCommand("execute as @a run backrooms l1keep");
+		server.runOnServer(s -> check(player(s).level() == level1(s) && player(s).position().distanceTo(
+				new Vec3(keep[0] * 64 + 31.5, STAND, keep[1] * 64 + 11.5)) < 2, "l1keep did not take the player to the Trader's Keep"));
+		shoot(context, game, keep[0] * 64 + 31.5, STAND, keep[1] * 64 + 11.5, 0, 10, "level1_keep_work_place");
+		// Each activity against its own furniture, from the side: local block x, z and the side the person stands on.
+		server.runCommand("kill @e[tag=test_person]");
+		context.waitTicks(60);
+		int[][] furniture = {{34, 44, -1}, {22, 24, 1}, {40, 23, 1}, {38, 23, 1}, {42, 23, 1}};
+		String[] names = {"locker", "counter", "desk", "computer", "relay"};
+		for (int i = 0; i < furniture.length; i++) {
+			double x = keep[0] * 64 + furniture[i][0] + 0.5;
+			double z = keep[1] * 64 + furniture[i][1] + 0.5 + furniture[i][2] * 0.78;
+			BlockPos block = new BlockPos(keep[0] * 64 + furniture[i][0], STAND, keep[1] * 64 + furniture[i][1]);
+			float yaw = furniture[i][2] > 0 ? 180 : 0;
+			shoot(context, game, x + 1.8, STAND, (z + block.getZ() + 0.5) / 2, 90, 22, "level1_use_ready");
+			server.runOnServer(s -> {
+				var person = dev.noclip.backrooms.core.people.People.type("trader").create(level1(s), net.minecraft.world.entity.EntitySpawnReason.EVENT);
+				person.snapTo(x, STAND, z, yaw, 0);
+				person.setYBodyRot(yaw);
+				person.setYHeadRot(yaw);
+				person.setNoAi(true);
+				person.addTag("test_person");
+				level1(s).addFreshEntity(person);
+			});
+			context.waitTicks(30);
+			server.runOnServer(s -> level1(s).getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class, new AABB(block).inflate(3))
+					.forEach(p -> p.startActivity(dev.noclip.backrooms.core.people.Activity.at(level1(s), block))));
+			context.waitTicks(i == 0 ? 13 : 24);
+			context.takeScreenshot("level1_use_" + names[i]);
+			server.runCommand("kill @e[tag=test_person]");
+			context.waitTicks(60);
+		}
+		server.runOnServer(s -> Residents.populate(level1(s), keep[0], keep[1]));
+		AABB compound = new AABB(keep[0] * 64 + 14, STAND - 1, keep[1] * 64 + 16, keep[0] * 64 + 50, STAND + 3, keep[1] * 64 + 48);
+		// Someone comes to hold almond water from a locker, and the player's side sees it in their hand.
+		var water = dev.noclip.backrooms.level1.Level1Items.ALMOND_WATER;
+		boolean seen = false;
+		for (int i = 0; i < 1200 && !seen; i++) {
+			context.waitTicks(4);
+			seen = context.computeOnClient(c -> c.level.getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class, compound).stream()
+					.anyMatch(p -> p.getMainHandItem().is(water) && p.activity() == dev.noclip.backrooms.core.people.Activity.LOCKER));
+		}
+		check(seen, "no one at the Trader's Keep took almond water from a locker");
+		// From the side of whoever it is, to see the hand meets the locker.
+		double[] at = server.computeOnServer(s -> level1(s).getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class, compound).stream()
+				.filter(p -> p.activity() == dev.noclip.backrooms.core.people.Activity.LOCKER).findFirst()
+				.map(p -> new double[] {p.getX(), p.getZ(), p.getYRot()}).orElseThrow());
+		double side = Math.toRadians(at[2] + 70);
+		shoot(context, game, at[0] - Math.sin(side) * 2.2, STAND, at[1] + Math.cos(side) * 2.2, (float) at[2] - 110, 18, "level1_keep_work");
 	}
 
 	/** One picture of each kind of room in the corridors, from a corner of its free ring. */

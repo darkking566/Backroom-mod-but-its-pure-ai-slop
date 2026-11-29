@@ -196,6 +196,13 @@ flowchart LR
     - 發電廠與冷卻塔、水塔、儲存槽、通訊塔、圍牆哨塔，以及焊死的大門；
   - 最外圈保留丘陵和樹，給玩家砍木頭、自由建造。
 - 一樓的功能、分期開門、B1 與 B2 照舊，只是重新排；外觀與房間照上面的電影風格。
+- **正門與大廳加工【已做】（2026-11-29）**：正門前加門框、壁柱、窗上挑簷與基座，招牌改成凸出的半格立體字；中庭南側大廳與入口門廳挑高兩層，加柱子、一道燈梁與地板分區；兩個挑高之間二樓留一座橋，會議室縮到門廳兩側、從橋上開門。
+- **內裝分區【已做】（2026-11-29）**：風格維持 90 年代研究機構。軍械區深灰地板配軍綠腰牆、研究區淡藍配藍腰牆、生活區暖色、醫療區淡薄荷地板；走廊天花板下有管線；入口有區域指示牌，走廊掛公告欄與滅火器。
+- **房間擺設【已做】（2026-11-29）**：新增活動隔簾屏風、長槍架、彈藥箱堆、紙箱堆、茶水櫃、白板；宿舍、更衣室、接收室、休息室、醫療區、軍械庫、作戰室、B1 收容格與值班桌、樓上各室擺出有人在用的樣子。
+- **氣氛細節【已做】（2026-11-29）**：B1 與作戰室燈管拉開間距並裝紅色緊急燈（眼睛高度方塊亮度不低於 4，不會加快排斥；不生怪）；大門內側牆上四格見方的 M.E.G. 徽章；傳送台改成鋪在地板上的鋼板（黃黑邊、青色光圈）；各區九名工作中的人員（打字、看資料、清點）。
+- **大廳與回廊擺設【已做】（2026-11-29）**：B1 傳送大廳加傳送門兩側控制台、四堆貨物、任務簡報桌、防護衣架、候傳座椅；二三樓回廊沿牆加座椅、檔案櫃、白板、飲水機，寬處放會議桌（二樓）或實驗台與樣本槽（三樓）。
+- **空房中央【已做】（2026-11-29）**：醫療區加第二排隔簾病床；接收室加第二組檢查區、監看台、防護衣架與檔案櫃；休息室加一組桌椅、檔案櫃、座椅；二樓南側辦公室加一排辦公桌與檔案櫃；三樓南側樣本室在槽之間加實驗桌、擔架床與監看台。
+- **NPC 名牌【已做】（2026-11-29）**：隔牆看不到 NPC 的名字（玻璃後面看得到）；本模組各層的具名怪物（偽裝者）一視同仁，隊友名字照原版。
 - 前一個提案（玻璃帷幕大樓）看過劇照後不採用；中庭的標本艙留著（裡面吊著一塊 Level 0，呼應 M.E.G. 的秘密實驗）。
 - **第一批【已做】（2026-11-27，Claude）**：
   - 主館 96×72，B2、B1 加地上三層；平面圖由 `tools/make_institute_plans.py` 產生（`InstitutePlans.java`），`InstituteLayout` 把平面圖變成方塊；
@@ -594,7 +601,8 @@ Claude 的建議（待確認）：
   交件多給 65 點經驗。
 - **解鎖**：做完某層的勘查就開下一層（0→1→2→3→4）；完成 N 件任務也會一路開到第 N 層。研究所翼區（醫療、軍械庫、B1）改看完成件數：1 件開醫療翼、3 件開軍械庫、5 件開 B1 與深層派遣。
 - **背包「任務」分頁**：看目前的勘查與懸賞進度，還有指向下一個目標的方向和距離（20 格內寫「NEAR」）。也可以打 `/meg mission` 看文字版。
-- **NPC 會動了**（`core/people/NpcLife`）：研究所人員和各層商人這類原本站著不動的人，會轉頭看你、偶爾揮手打招呼、照職位說一句話；在後室裡的還會在原地附近慢慢走。本來就有自己動作的人不受影響（據點居民、巡邏隊、眷舍小鎮與 398、收容格樣本、Level 4 各勢力）。偽裝成人的竊皮者會遠遠跟著你，12 格內偶爾聽到低語，靠到 4.5 格內就現形（生物掃描儀照樣逼得出來）。
+- **NPC 會動了**（`core/people/NpcLife`）：研究所人員和各層商人這類原本站著不動的人，會轉頭看你、照職位說一句話；在後室裡的還會在原地附近慢慢走。本來就有自己動作的人不受影響（據點居民、巡邏隊、眷舍小鎮與 398、收容格樣本、Level 4 各勢力）。偽裝成人的竊皮者會遠遠跟著你，12 格內偶爾聽到低語，靠到 4.5 格內就現形（生物掃描儀照樣逼得出來）。
+- **NPC 工作點**【試做中】（`core/people/WorkSpots`、`Activity`）：Level 1 貿易商據點（Trader’s Keep）的人會走到家具旁做對應的事，手上拿著用到的東西：置物櫃＝伸手進去拿出一瓶杏仁水喝掉；櫃台＝拿著合金清點；書桌＝拿文件閱讀、翻頁；電腦桌＝雙手打字；投遞箱＝把信投進去。各有聲音；純表演，不會消耗置物櫃的補給。玩家靠近 4 格內會停下、收起東西轉向玩家。能忙的方塊列在標籤 `npc_work_spots`，動作在 `tools/make_people.py`。試玩認可後再推到其他據點與樓層。試玩用 `/backrooms l1keep`（要允許指令）傳送到離原點最近的貿易商據點。
 - **還沒接上**（朋友改版後留下的缺口，2026-11-28 查到）：右鍵指揮官現在只開任務板，以前右鍵會講的主線、配額、保險箱、中繼投遞、選做委託清單（`Contracts.talk`）都沒有地方叫出來了；主線剩 `/meg story` 能看。
 
 ## 時間：後室裡沒有時間【已做】
@@ -819,7 +827,7 @@ Claude 的建議（待確認）：
 | 週期、配額、欠款、違約、派遣、「任務開始第 N 天」 | `core/quota/`（`Quota`、`QuotaMath`、`QuotaData`、`QuotaStatusPayload`）、客戶端 `core/quota/QuotaClient`（左上角） |
 | 委託（M.E.G. 指定訂單） | `core/guild/Contracts.java` |
 | 勘查任務、討伐懸賞、任務板、研究所光跡 | `core/story/Missions.java`（`MissionData`、`sampleObjectives`、`isBountyUnlocked`，單元測試 `MissionsTest`）、`MissionBoardPayload`／`MissionSyncPayload`／`MissionActionPayload`；客戶端 `core/story/MissionBoardScreen`、`MissionClient`、背包 `core/rpg/InventoryStatsPanel`（「任務」分頁）；翼區解鎖 `Quota.syncMissionClearance`；GM 指令 `/backrooms mission complete｜reset｜accept <層>` |
-| NPC 的小動作與偽裝人影 | `core/people/NpcLife.java`、`core/trip/Anomalies.java`（`tickMimicFigures`） |
+| NPC 的小動作與偽裝人影 | `core/people/NpcLife.java`、`core/people/WorkSpots.java`、`core/people/Activity.java`、`core/trip/Anomalies.java`（`tickMimicFigures`） |
 | 前哨建築、商人、帳戶 | `core/guild/`、`core/trade/`、`core/economy/`（見 [舊公會與商店.md](舊公會與商店.md)） |
 | Level 0 綠色 EXIT 門的稀有度 | `level0/Exits.java`（`RARITY`） |
 | 實機測試 | `horror/HorrorClientTest.java`（`-Plevels=horror`：含週期、配額、違約、再部署、還債）、`floors/FloorsClientTest.java`（`-Plevels=floors`）、`guild/GuildClientTest.java`（`-Plevels=guild`）；單元測試 `core/quota/QuotaMathTest`、`frontrooms/InstituteLayoutTest`；`frontrooms/FrontroomsClientTest`（`-Plevels=frontrooms`）、`field/FieldClientTest`（`-Plevels=field`） |

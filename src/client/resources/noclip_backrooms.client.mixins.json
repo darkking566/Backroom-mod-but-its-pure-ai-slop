@@ -8,6 +8,7 @@
 		"AbstractContainerScreenAccess",
 		"CameraNoclipFall",
 		"EntityRenderDispatcherHallucination",
+		"EntityRendererNameBehindWall",
 		"FogRendererDarkness",
 		"GameRendererAccess",
 		"ItemInHandLayerBlenderWeapons",

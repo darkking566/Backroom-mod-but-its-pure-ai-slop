@@ -669,6 +669,88 @@ class ZenithLayoutTest {
 		}
 	}
 
+	/** All twenty turn up, the rarer tiers more seldom, and none cuts off a door, a crate or a patch of floor. */
+	@Test
+	void airlockNotesShowEveryPage() {
+		Set<Integer> pages = new HashSet<>();
+		for (long seed : SEEDS) {
+			for (int mx = -30; mx <= 30; mx++) {
+				for (int mz = -30; mz <= 30; mz++) {
+					// Where every airlock keeps its notes, in its module and on its deck.
+					int x = mx * ZenithLayout.MODULE + 6, z = mz * ZenithLayout.MODULE + 6;
+					if (ZenithLayout.kind(ZenithLayout.cell(seed, x, 1, z)) == Kind.NOTES) pages.add(ZenithLayout.notesPage(x, 1, z));
+				}
+			}
+		}
+		assertEquals(Set.of(0, 1, 2, 3), pages);
+	}
+
+	@Test
+	void pointsOfInterestVaryInRarityAndStayWalkable() {
+		int[] tiers = new int[ZenithPoi.Tier.values().length];
+		Set<ZenithPoi> walked = new HashSet<>();
+		int rooms = 0;
+		for (long seed : SEEDS) {
+			for (int mx = -22; mx <= 22; mx++) {
+				for (int mz = -22; mz <= 22; mz++) {
+					for (int k = -30; k <= 30; k++) {
+						// How many rooms there are to find them among (a merged hall counts once).
+						double d = Math.hypot(Math.hypot(mx * 16 + 10, k * 8 + 4), mz * 16 + 10);
+						int[] b = ZenithLayout.roomBounds(seed, mx, mz, k);
+						if (d >= ZenithLayout.RI + 28 && d <= ZenithLayout.RO - 19 && b[0] == mx && b[1] == mz
+								&& !ZenithLayout.atrium(seed, Math.floorDiv(mx, 3), Math.floorDiv(mz, 3), Math.floorDiv(k, 6))) rooms++;
+						ZenithPoi poi = ZenithLayout.poi(seed, mx, mz, k);
+						if (poi == null) continue;
+						tiers[poi.tier.ordinal()]++;
+						if (walked.add(poi)) checkPoi(seed, poi, mx, mz, k);
+					}
+				}
+			}
+		}
+		assertEquals(ZenithPoi.values().length, walked.size(), "some never turn up: " + walked);
+		for (int i = 1; i < tiers.length; i++) {
+			assertTrue(tiers[i] > 0 && tiers[i] * 2 < tiers[i - 1], "rarity out of order: " + java.util.Arrays.toString(tiers));
+		}
+		System.out.println("points of interest by tier: " + java.util.Arrays.toString(tiers) + " among " + rooms + " rooms");
+		java.util.Map<ZenithPoi, Integer> weights = new java.util.EnumMap<>(ZenithPoi.class);
+		for (int roll = 0; roll < 1000; roll++) weights.merge(ZenithPoi.pick(roll), 1, Integer::sum);
+		for (ZenithPoi poi : ZenithPoi.values()) {
+			assertTrue(Math.abs(weights.get(poi) - poi.tier.weight) <= 1, poi + " weighs " + weights.get(poi));
+		}
+	}
+
+	private static void checkPoi(long seed, ZenithPoi poi, int mx, int mz, int k) {
+		checkRoom(seed, ZenithLayout.Shape.STANDARD, ZenithLayout.roomBounds(seed, mx, mz, k), k);
+		int x0 = mx * 16 + 4, z0 = mz * 16 + 4, y = k * 8 + 1;
+		int[] box = {x0 + 1, x0 + 10, z0 + 1, z0 + 10, y - 1, y + 1};
+		int[] centre = {x0 + 5, y, z0 + 5};
+		int[][] behind = {{0, 1}, {-1, 0}, {0, -1}, {1, 0}};
+		String where = poi + " seed " + seed + " at " + x0 + "," + y + "," + z0;
+		for (int x = x0 + 1; x <= x0 + 10; x++) {
+			for (int z = z0 + 1; z <= z0 + 10; z++) {
+				int tx = x, tz = z;
+				if (standable(seed, x, y, z)) {
+					assertTrue(reaches(seed, centre, box, at -> at[0] == tx && at[1] == y && at[2] == tz), "sealed floor at " + x + "," + z + ": " + where);
+				}
+				for (int up = y; up <= y + 5; up++) {
+					int cell = ZenithLayout.cell(seed, x, up, z);
+					Kind kind = ZenithLayout.kind(cell);
+					if (kind == Kind.SUPPLY_LOOT || kind == Kind.ARMORY_LOOT || kind == Kind.VAULT_LOOT) {
+						assertTrue(reaches(seed, centre, box, at -> Math.abs(at[0] - tx) + Math.abs(at[2] - tz) == 1), "crate out of reach: " + where);
+					}
+					if (ZenithLayout.hangsOnWall(kind)) {
+						int[] o = behind[ZenithLayout.dir(cell)];
+						assertTrue(!passable(seed, x + o[0], up, z + o[1]), kind + " with no wall behind: " + where);
+					} else if (ZenithLayout.hangsFromCeiling(kind)) {
+						assertTrue(ZenithLayout.kind(ZenithLayout.cell(seed, x, up + 1, z)) != Kind.AIR, kind + " hangs from nothing: " + where);
+					} else if (up > y && kind != Kind.AIR && kind != Kind.ORB) {
+						assertTrue(ZenithLayout.kind(ZenithLayout.cell(seed, x, up - 1, z)) != Kind.AIR, kind + " floats at " + x + "," + up + "," + z + ": " + where);
+					}
+				}
+			}
+		}
+	}
+
 	private static int[] findShape(long seed, ZenithLayout.Shape target, boolean requireMerged) {
 		for (int mx = -18; mx <= 18; mx++) {
 			for (int mz = -18; mz <= 18; mz++) {

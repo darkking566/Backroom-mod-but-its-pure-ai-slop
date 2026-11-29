@@ -197,18 +197,17 @@ def locker_side(seed):
 
 
 def pad_top(seed):
-    m = metal((54, 58, 64), 0.6)
+    """A raised steel plate with a hazard edge and lit rings: plainly something to stand on, not an opening."""
+    m = metal((168, 172, 176), 0.55)
+    edge = np.minimum(np.minimum(X, 127 - X), np.minimum(Y, 127 - Y))
+    band = 1 - step(9, 10, edge)
+    paint(m, band, (224, 180, 32), height=1)
+    paint(m, band * ((X + Y) // 10 % 2).astype(float), (34, 34, 32))
     r = np.hypot(X - 64, Y - 64)
-    paint(m, 1 - step(52, 54, r), (70, 76, 84), height=1)
-    ring = (1 - step(2, 4, np.abs(r - 40))) + (1 - step(1, 2.5, np.abs(r - 22)))
-    paint(m, np.clip(ring, 0, 1), (90, 230, 240), glow=0.85, smooth=0.9)
-    for angle in range(0, 360, 45):
-        a = np.radians(angle)
-        along = (X - 64) * np.cos(a) + (Y - 64) * np.sin(a)
-        across = -(X - 64) * np.sin(a) + (Y - 64) * np.cos(a)
-        paint(m, (1 - step(1, 2, np.abs(across))) * (step(44, 46, along) * (1 - step(52, 54, along))),
-              (90, 230, 240), glow=0.6)
-    grime(m, seed, 0.06)
+    paint(m, 1 - step(46, 48, r), (196, 202, 208), height=2)
+    ring = (1 - step(4, 6, np.abs(r - 36))) + (1 - step(3, 4.5, np.abs(r - 20))) + (1 - step(6, 8, r))
+    paint(m, np.clip(ring, 0, 1), (40, 214, 232), glow=0.9, smooth=0.9)
+    grime(m, seed, 0.05)
     return m
 
 

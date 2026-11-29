@@ -1,7 +1,9 @@
 package dev.noclip.backrooms.level1;
 
+import dev.noclip.backrooms.core.people.Activity;
 import dev.noclip.backrooms.core.people.People;
 import dev.noclip.backrooms.core.people.Person;
+import dev.noclip.backrooms.core.people.WorkSpots;
 import dev.noclip.backrooms.core.trade.ShopRole;
 import dev.noclip.backrooms.level1.Level1Layout.Base;
 import java.util.HashMap;
@@ -10,8 +12,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -22,6 +27,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -51,6 +57,29 @@ final class Residents {
 		ServerTickEvents.END_SERVER_TICK.register(Residents::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Residents::walk);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> MOVED_IN.clear());
+		// For playtesting: there is no other way to find a Trader's Keep.
+		CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) -> dispatcher.register(
+				Commands.literal("backrooms").then(Commands.literal("l1keep").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+						.executes(ctx -> toKeep(ctx.getSource())))));
+	}
+
+	/** Takes the player to the north way into the Trader's Keep nearest Level 1's origin. */
+	private static int toKeep(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		ServerPlayer player = source.getPlayerOrException();
+		ServerLevel level = Level1.open(source.getServer());
+		long seed = Level1ChunkGenerator.planSeed(level.getChunkSource().randomState());
+		for (int ring = 0; ring < 16; ring++) {
+			for (int dx = -ring; dx <= ring; dx++) {
+				for (int dz = -ring; dz <= ring; dz++) {
+					if (Math.max(Math.abs(dx), Math.abs(dz)) != ring || Level1Layout.base(seed, dx, dz) != Base.TRADERS_KEEP) continue;
+					player.teleportTo(level, dx * Level1Layout.DISTRICT + 31.5, Level1ChunkGenerator.FLOOR_Y + 1,
+							dz * Level1Layout.DISTRICT + 11.5, Set.of(), 0, 0, true);
+					return 1;
+				}
+			}
+		}
+		source.sendFailure(Component.literal("No Trader's Keep near the origin"));
+		return 0;
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -75,6 +104,9 @@ final class Residents {
 	private static final class State {
 		Vec3 goal;
 		int waitUntil, giveUp;
+		/** The job being walked to or done, and when it is done (0 until they get there). */
+		WorkSpots.Spot job;
+		int jobEnds;
 	}
 
 	/** Strolls the people about their settlement: a few blocks at a time, a pause between, and a turn to face anyone close. */
@@ -98,11 +130,16 @@ final class Residents {
 			if (!player.isSpectator() && player.distanceTo(person) < 4) near = player;
 		}
 		if (near != null) {
+			// Interrupted: put it down and look at who is there.
+			person.stopActivity();
+			if (state.jobEnds != 0) state.job = null;
 			Walkers.face(person, near.position());
 			return;
 		}
 		if (now < state.waitUntil) return;
 		RandomSource random = level.getRandom();
+		// Work spots are on trial at the Trader's Keep only; elsewhere people stroll as before.
+		if (base(level, person) == Base.TRADERS_KEEP && work(level, person, state, now)) return;
 		if (state.goal == null || now > state.giveUp) {
 			state.goal = pickGoal(level, person, random);
 			state.giveUp = now + 400;
@@ -113,6 +150,50 @@ final class Residents {
 			state.goal = null;
 			state.waitUntil = now + 60 + random.nextInt(140);
 		}
+	}
+
+	private static Base base(ServerLevel level, Person person) {
+		long seed = Level1ChunkGenerator.planSeed(level.getChunkSource().randomState());
+		return Level1Layout.base(seed, Math.floorDiv(person.getBlockX(), Level1Layout.DISTRICT), Math.floorDiv(person.getBlockZ(), Level1Layout.DISTRICT));
+	}
+
+	/** Walks to a job, faces it and works at it for a while, then rests; false if there is nothing to work at. */
+	private static boolean work(ServerLevel level, Person person, State state, int now) {
+		if (state.job == null) {
+			state.job = WorkSpots.pick(level, person);
+			if (state.job == null) return false;
+			// Not at furniture outside the barriers: pick again shortly.
+			BlockPos thing = BlockPos.containing(state.job.target());
+			if (!BasePlan.inside(Math.floorMod(thing.getX(), Level1Layout.DISTRICT), Math.floorMod(thing.getZ(), Level1Layout.DISTRICT))) {
+				state.job = null;
+				state.waitUntil = now + 20;
+				return true;
+			}
+			state.jobEnds = 0;
+			state.giveUp = now + 900;
+		}
+		if (state.jobEnds == 0) {
+			if (Walkers.step(person, state.job.stand(), 0.05) < 0.5) {
+				Activity activity = Activity.at(level, BlockPos.containing(state.job.target()));
+				person.startActivity(activity);
+				state.jobEnds = now + (activity.length > 0 ? activity.length : 100 + level.getRandom().nextInt(160));
+			} else if (now > state.giveUp) {
+				state.job = null;
+				Walkers.forget(person);
+			}
+			return true;
+		}
+		// Settle right up to the thing, so the hands reach it.
+		Vec3 close = state.job.stand().lerp(state.job.target(), 0.22);
+		Vec3 gap = new Vec3(close.x - person.getX(), 0, close.z - person.getZ());
+		if (gap.lengthSqr() > 0.0025) person.move(MoverType.SELF, gap.normalize().scale(0.04));
+		Walkers.face(person, state.job.target());
+		if (now >= state.jobEnds) {
+			person.stopActivity();
+			state.job = null;
+			state.waitUntil = now + 40 + level.getRandom().nextInt(80);
+		}
+		return true;
 	}
 
 	/** A free spot a few blocks off, kept inside the settlement's open middle. */

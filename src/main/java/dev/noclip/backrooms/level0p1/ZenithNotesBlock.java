@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Rhea Valpri's research notes: right-click to read a page (which one depends on where they lie). */
+/** Rhea Valpri's research notes: right-click to read a page (which one depends on the room they lie in). */
 final class ZenithNotesBlock extends ZenithShapedBlock {
 	static final int PAGES = 4;
 
@@ -21,7 +21,7 @@ final class ZenithNotesBlock extends ZenithShapedBlock {
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (player instanceof ServerPlayer serverPlayer) {
-			int page = Math.floorMod(pos.getX() * 31 + pos.getZ() * 17 + pos.getY(), PAGES);
+			int page = ZenithLayout.notesPage(pos.getX(), pos.getY(), pos.getZ());
 			serverPlayer.sendSystemMessage(Component.translatable("message.noclip_backrooms.level0p1.rhea." + page));
 		}
 		return InteractionResult.SUCCESS;

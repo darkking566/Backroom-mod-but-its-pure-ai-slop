@@ -80,6 +80,20 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 						"the table's other half does not know its master");
 			});
 
+			// The two-storey hall's high ceiling still lights its floor without help from the sky.
+			server.runOnServer(s -> {
+				int darkest = 15;
+				for (int x = InstituteLayout.ATRIUM_MIN; x <= InstituteLayout.ATRIUM_MAX; x++) {
+					for (int z = InstituteLayout.ATRIUM_MAX + 1; z <= 34; z++) {
+						if (!InstituteLayout.hall(x, z)) continue;
+						BlockPos at = new BlockPos(x, InstituteLayout.FLOOR + 1, z);
+						if (level(s).getBlockState(at).isAir()) darkest = Math.min(darkest, level(s).getBrightness(net.minecraft.world.level.LightLayer.BLOCK, at));
+					}
+				}
+				System.out.println("institute hall darkest block light: " + darkest);
+				check(darkest >= 8, "the hall is dim at night: " + darkest);
+			});
+
 			// Its people, each at their post.
 			server.waitFor(s -> people(s) >= 5, 400);
 			for (ShopRole role : new ShopRole[] {ShopRole.MASTER, ShopRole.BUYER, ShopRole.SUPPLIER, ShopRole.MEDIC, ShopRole.QUARTERMASTER}) {
@@ -115,7 +129,7 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 
 			// 1F lobby Level 0 return pad works even at 0 quotas: right-clicking twice sends the player straight back to Level 0.
 			InstituteLayout.Spot lobbyPad = InstituteLayout.lobbyPads().getFirst();
-			BlockPos lobbyPadPos = new BlockPos(lobbyPad.x(), InstituteLayout.FLOOR, lobbyPad.z());
+			BlockPos lobbyPadPos = new BlockPos(lobbyPad.x(), InstituteLayout.FLOOR + 1, lobbyPad.z());
 			check(server.computeOnServer(s -> level(s).getBlockState(lobbyPadPos).is(FrontroomsBlocks.TRANSPORT_PAD)), "no 1F lobby return pad block");
 			stand(server, lobbyPad.x(), lobbyPad.z() + 2);
 			server.runOnServer(s -> {
@@ -150,6 +164,25 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 			shoot(context, server, game, "frontrooms_towers", -40.5, 90, -20.5, 120, 10);
 			// Inside: the atrium with the specimen chamber, the balconies, the receiving room, the containment cells.
 			shoot(context, server, game, "frontrooms_atrium", 0.5, InstituteLayout.FLOOR + 1, 21.5, 180, -28);
+			shoot(context, server, game, "frontrooms_hall", -0.5, InstituteLayout.FLOOR + 1, 32.5, 180, -12);
+			shoot(context, server, game, "frontrooms_entrance_up", -6.5, InstituteLayout.FLOOR + 1, 33.5, 210, -30);
+			shoot(context, server, game, "frontrooms_entrance_back", 0.5, InstituteLayout.FLOOR + 1, 22.5, 0, -22);
+			shoot(context, server, game, "frontrooms_hall_side", 10.5, InstituteLayout.FLOOR + 1, 21.5, 115, -15);
+			shoot(context, server, game, "frontrooms_wing_quarters", -27.5, InstituteLayout.FLOOR + 1, 0.5, 90, 0);
+			shoot(context, server, game, "frontrooms_wing_east", 26.5, InstituteLayout.FLOOR + 1, 0.5, -90, 0);
+			shoot(context, server, game, "frontrooms_wing_armoury", 27.5, InstituteLayout.FLOOR + 1, -6.5, -140, 5);
+			shoot(context, server, game, "frontrooms_wing_signs", 14.5, InstituteLayout.FLOOR + 1, 0.5, -90, -8);
+			shoot(context, server, game, "frontrooms_room_armoury", 26.5, InstituteLayout.FLOOR + 2, -12.5, -115, 15);
+			shoot(context, server, game, "frontrooms_room_medical", 26.5, InstituteLayout.FLOOR + 2, 9.5, -40, 12);
+			shoot(context, server, game, "frontrooms_room_lounge", 12.5, InstituteLayout.FLOOR + 1, 33.5, -135, 8);
+			shoot(context, server, game, "frontrooms_room_dorm", -44.5, InstituteLayout.FLOOR + 1, -3.5, 180, 15);
+			shoot(context, server, game, "frontrooms_room_ops", -23.5, InstituteLayout.FLOOR + 2, -33.5, -65, 15);
+			shoot(context, server, game, "frontrooms_room_cells", -14.5, InstituteLayout.B1_FLOOR + 2, 3.5, -20, 12);
+			shoot(context, server, game, "frontrooms_south_office", -31.5, InstituteLayout.F2_FLOOR + 2, 19.5, -20, 18);
+			shoot(context, server, game, "frontrooms_south_samples", -31.5, InstituteLayout.F3_FLOOR + 2, 4.5, 0, 18);
+			shoot(context, server, game, "frontrooms_gallery_north", -22.5, InstituteLayout.F2_FLOOR + 2, -15.5, -125, 14);
+			shoot(context, server, game, "frontrooms_gallery_side", -17.5, InstituteLayout.F3_FLOOR + 2, -23.5, 0, 14);
+			shoot(context, server, game, "frontrooms_gallery_south", -22.5, InstituteLayout.F3_FLOOR + 2, 22.5, -115, 14);
 			shoot(context, server, game, "frontrooms_balcony", -19.5, InstituteLayout.F2_FLOOR + 1, 19.5, 225, 8);
 			shoot(context, server, game, "frontrooms_atrium_top", 9.5, InstituteLayout.F3_FLOOR + 1, 9.5, 135, 35);
 			shoot(context, server, game, "frontrooms_receiving", -28.5, InstituteLayout.FLOOR + 1, 31.5, 135, 5);
@@ -242,6 +275,65 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 			game.getConnection().waitForChunksRender();
 			context.waitTicks(20);
 			context.takeScreenshot("frontrooms_b1");
+
+			// The deep area is dim but never dark enough at eye height to hurry the Wretch rejection, and the wings' staff is at work.
+			server.runOnServer(s -> {
+				// B1 (plan 1) and the operations room on the ground floor (plan 2).
+				for (int floor = 1; floor <= 2; floor++) {
+					int darkest = 15, brightest = 0;
+					for (int x = InstituteLayout.MIN_X; x <= InstituteLayout.MAX_X; x++) {
+						for (int z = InstituteLayout.MIN_Z; z <= InstituteLayout.MAX_Z; z++) {
+							char ch = InstituteLayout.plan(floor, x, z);
+							BlockPos at = new BlockPos(x, InstituteLayout.floorY(floor) + 2, z);
+							if (!InstituteLayout.deep(floor, x, z) || ch == ';' || !InstituteLayout.open(ch) || !level(s).isLoaded(at)
+									|| !level(s).getBlockState(at).isAir()) continue;
+							int light = level(s).getBrightness(net.minecraft.world.level.LightLayer.BLOCK, at);
+							darkest = Math.min(darkest, light);
+							brightest = Math.max(brightest, light);
+						}
+					}
+					System.out.println("institute deep floor " + floor + " block light at the eyes: " + darkest + ".." + brightest);
+					check(darkest >= 4, "the deep area is dark enough to hurry the rejection: " + darkest);
+				}
+			});
+			server.runCommand("effect clear @a night_vision");
+			shoot(context, server, game, "frontrooms_deep_dark", 1.5, InstituteLayout.B1_FLOOR + 2, -8.5, 180, 0);
+			server.runCommand("effect give @a night_vision infinite 0 true");
+			shoot(context, server, game, "frontrooms_b1_west", -20.5, InstituteLayout.B1_FLOOR + 3, -32.5, -35, 18);
+			shoot(context, server, game, "frontrooms_b1_south", 19.5, InstituteLayout.B1_FLOOR + 3, 3.5, 125, 16);
+			shoot(context, server, game, "frontrooms_workers", -12.5, InstituteLayout.FLOOR + 2, -26.5, 130, 18);
+			// A person's name shows through glass, not through a wall. Tried high above the building, where nothing is in the way.
+			server.runCommand("gamemode spectator @a");
+			server.runCommand("execute as @a in noclip_backrooms:frontrooms run tp @s 0.5 150 4.5 180 0");
+			int named = server.computeOnServer(s -> {
+				var mob = dev.noclip.backrooms.core.people.People.type("colonist").create(level(s), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				mob.snapTo(0.5, 150, 0.5, 0, 0);
+				mob.setNoAi(true);
+				mob.setCustomName(net.minecraft.network.chat.Component.literal("name check"));
+				mob.setCustomNameVisible(true);
+				level(s).addFreshEntity(mob);
+				return mob.getId();
+			});
+			for (String between : new String[] {"air", "stone", "glass"}) {
+				server.runCommand("execute in noclip_backrooms:frontrooms run fill -1 149 2 1 153 2 " + between);
+				context.waitTicks(20);
+				boolean shown = context.computeOnClient(client -> client.getEntityRenderDispatcher()
+						.extractEntity(client.level.getEntity(named), 1.0F).nameTag != null);
+				check(shown != between.equals("stone"), "name tag shown with " + between + " in the way: " + shown);
+			}
+			server.runCommand("execute in noclip_backrooms:frontrooms run fill -1 149 2 1 153 2 air");
+			server.runOnServer(s -> level(s).getEntity(named).discard());
+			server.runCommand("gamemode survival @a");
+			shoot(context, server, game, "frontrooms_pad", -5.5, InstituteLayout.FLOOR + 3, 16.5, 40, 35);
+			check(server.computeOnServer(s -> level(s).getEntitiesOfClass(Person.class,
+					new net.minecraft.world.phys.AABB(-48, 54, -36, 48, 76, 36), p -> p.entityTags().stream().anyMatch(t -> t.startsWith(Institute.TAG + "_worker_")))
+					.size()) >= 5, "the wings' staff is not at work");
+			context.waitTicks(100);
+			for (int i = 0; i < InstituteLayout.WORKERS.size(); i++) {
+				String tag = Institute.TAG + "_worker_" + i;
+				check(server.computeOnServer(s -> level(s).getEntitiesOfClass(Person.class,
+						new net.minecraft.world.phys.AABB(-48, 54, -36, 48, 76, 36), p -> p.entityTags().contains(tag)).size()) <= 1, "a worker came twice: " + tag);
+			}
 
 			// B2: only a high-grade keypad hacker opens it.
 			InstituteLayout.Spot hatch = InstituteLayout.hatch();
