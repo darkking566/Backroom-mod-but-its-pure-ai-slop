@@ -222,7 +222,7 @@ public final class Level0p1ClientTest implements FabricClientGameTest {
 			int corner = ZenithLayout.poiCorner(seed, room[0], room[1], room[2]);
 			int dx = (corner & 1) == 0 ? -1 : 1, dz = (corner & 2) == 0 ? -1 : 1;
 			float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
-			shoot(context, game, x0 + 6 - dx * 3.5, y + 0.6, z0 + 6 - dz * 3.5, yaw, 22, "level0p1_poi_" + poi.name().toLowerCase(Locale.ROOT));
+			shoot(context, game, x0 + 6 - dx * 2.8, y + 0.6, z0 + 6 - dz * 2.8, yaw, 22, "level0p1_poi_" + poi.name().toLowerCase(Locale.ROOT));
 			System.out.println("[Level0.1 POI] " + poi + " at " + (x0 + 6) + " " + y + " " + (z0 + 6));
 			game.getServer().runOnServer(s -> {
 				ServerLevel level = station(s);

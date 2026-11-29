@@ -674,10 +674,16 @@ class ZenithLayoutTest {
 	void pointsOfInterestVaryInRarityAndStayWalkable() {
 		int[] tiers = new int[ZenithPoi.Tier.values().length];
 		Set<ZenithPoi> walked = new HashSet<>();
+		int rooms = 0;
 		for (long seed : SEEDS) {
 			for (int mx = -22; mx <= 22; mx++) {
 				for (int mz = -22; mz <= 22; mz++) {
 					for (int k = -30; k <= 30; k++) {
+						// How many rooms there are to find them among (a merged hall counts once).
+						double d = Math.hypot(Math.hypot(mx * 16 + 10, k * 8 + 4), mz * 16 + 10);
+						int[] b = ZenithLayout.roomBounds(seed, mx, mz, k);
+						if (d >= ZenithLayout.RI + 28 && d <= ZenithLayout.RO - 19 && b[0] == mx && b[1] == mz
+								&& !ZenithLayout.atrium(seed, Math.floorDiv(mx, 3), Math.floorDiv(mz, 3), Math.floorDiv(k, 6))) rooms++;
 						ZenithPoi poi = ZenithLayout.poi(seed, mx, mz, k);
 						if (poi == null) continue;
 						tiers[poi.tier.ordinal()]++;
@@ -690,7 +696,7 @@ class ZenithLayoutTest {
 		for (int i = 1; i < tiers.length; i++) {
 			assertTrue(tiers[i] > 0 && tiers[i] * 2 < tiers[i - 1], "rarity out of order: " + java.util.Arrays.toString(tiers));
 		}
-		System.out.println("points of interest by tier: " + java.util.Arrays.toString(tiers));
+		System.out.println("points of interest by tier: " + java.util.Arrays.toString(tiers) + " among " + rooms + " rooms");
 		java.util.Map<ZenithPoi, Integer> weights = new java.util.EnumMap<>(ZenithPoi.class);
 		for (int roll = 0; roll < 1000; roll++) weights.merge(ZenithPoi.pick(roll), 1, Integer::sum);
 		for (ZenithPoi poi : ZenithPoi.values()) {

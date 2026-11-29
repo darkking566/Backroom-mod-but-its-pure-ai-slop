@@ -85,6 +85,7 @@
 
 - `ZenithLayout`：整座站的形狀，純函式、可單元測試（`ZenithLayoutTest`：上樓、走廊走到中央、降落點、氣閘門、外殼封閉）。
 - `ZenithChunkGenerator`、`ZenithBlocks`：生成與方塊。
+- `ZenithPoi`：20 種興趣點的場景與稀有度。
 - `ZenithDoors`、`ZenithClimate`、`ZenithAmbience`、`ZenithTravel`、`ZenithEntrance`、`ZenithItems`、`ZenithSounds`。
 - 工具：`tools/make_level0p1.py`（貼圖、模型、blockstates、物品、掉落物表、語言、音效與挖掘標籤），預覽 `docs/5-樓層/圖片/Level0.1-天頂站/textures.png`。
 - 遊戲實測：`src/gametest/.../level0p1/Level0p1ClientTest`。
