@@ -76,3 +76,7 @@ Level 1 follows the "Level 1" page of the Backrooms Wikidot wiki (https://backro
   - Source: NucleoidMC (https://github.com/NucleoidMC/fantasy)
   - License: GNU Lesser General Public License v3.0 (LGPL-3.0)
   - Purpose: Runtime creation and deletion of dynamic Backrooms level dimensions.
+
+## 攝影機與拍立得 3D 模型
+
+`tools/make_camera_models.py` 自行建模與產生貼圖，沒有外部素材；機身上的字用 Blender 內建字型轉成幾何。

@@ -755,5 +755,13 @@
         "pitch": 1.15
       }
     ]
+  },
+  "tape.hiss": {
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level0/fluorescent_hum",
+        "stream": true
+      }
+    ]
   }
 }

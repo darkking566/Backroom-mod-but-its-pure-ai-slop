@@ -75,6 +75,7 @@ public final class LevelAtlasClient {
 				client.gui.setOverlay(null);
 			}
 			if (error != null) {
+				enabled = false;
 				LOGGER.error("Re-stitching the block atlas for {} failed", want, error);
 				return;
 			}

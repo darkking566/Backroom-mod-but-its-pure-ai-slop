@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "noclip_backrooms:block/level0p1/relief_tile",
   "textures": {
     "all": "noclip_backrooms:block/level0p1/kitchen_wall"
   }

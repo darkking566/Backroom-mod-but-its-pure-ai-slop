@@ -1,6 +1,7 @@
 package dev.noclip.backrooms.mixin.client;
 
 import dev.noclip.backrooms.core.field.FieldKit;
+import dev.noclip.backrooms.core.field.TapeViewfinder;
 import dev.noclip.backrooms.core.field.Viewfinder;
 import dev.noclip.backrooms.weapons.BackroomsFirearmItem;
 import dev.noclip.backrooms.weapons.BackroomsMeleeItem;
@@ -33,7 +34,11 @@ public abstract class MinecraftFirearmInput {
 
 	@Inject(method = "handleKeybinds", at = @At("HEAD"))
 	private void noclip_backrooms$allowFiringWhileAiming(CallbackInfo ci) {
-		if (player == null || !player.isUsingItem()) return;
+		if (player == null) return;
+		if (TapeViewfinder.raised()) {
+			while (options.keyAttack.consumeClick()) TapeViewfinder.shutter();
+		}
+		if (!player.isUsingItem()) return;
 		if (player.getUseItem().is(FieldKit.CAMERA)) {
 			while (options.keyAttack.consumeClick()) Viewfinder.shoot((Minecraft) (Object) this);
 		}
@@ -48,6 +53,10 @@ public abstract class MinecraftFirearmInput {
 	@Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
 	private void noclip_backrooms$onStartAttack(CallbackInfoReturnable<Boolean> cir) {
 		if (player == null) return;
+		if (TapeViewfinder.raised()) {
+			cir.setReturnValue(false);
+			return;
+		}
 		ItemStack held = player.getMainHandItem();
 		if (held.getItem() instanceof BackroomsFirearmItem gun) {
 			WeaponAnimState.tryFireFirearm((Minecraft) (Object) this, held, gun);
@@ -60,7 +69,8 @@ public abstract class MinecraftFirearmInput {
 	@Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
 	private void noclip_backrooms$onContinueAttack(boolean leftClick, CallbackInfo ci) {
 		if (player == null) return;
-		if (player.getMainHandItem().getItem() instanceof BackroomsFirearmItem) {
+		// Attack is the record button while the camcorder is up: nothing gets dug.
+		if (TapeViewfinder.raised() || player.getMainHandItem().getItem() instanceof BackroomsFirearmItem) {
 			ci.cancel();
 		}
 	}

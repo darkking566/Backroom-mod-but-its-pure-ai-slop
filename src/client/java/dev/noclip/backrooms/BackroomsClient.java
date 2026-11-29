@@ -74,6 +74,7 @@ import net.minecraft.client.gui.screens.MenuScreens;
 public final class BackroomsClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		dev.noclip.backrooms.core.look.MeshItemRenderer.register();
 		Look.register();
 		dev.noclip.backrooms.core.pack.LevelPacks.allTextureFolders()
 				.forEach(dev.noclip.backrooms.core.look.LevelAtlas::registerFolder);

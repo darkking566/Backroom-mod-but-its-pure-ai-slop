@@ -23,7 +23,9 @@ final class CamcorderOverlay {
 
 	static void extract(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft client = Minecraft.getInstance();
-		if (!Look.active(client) || client.gui.hud.isHidden() || dev.noclip.backrooms.core.field.Viewfinder.showing(client)) return;
+		if (!Look.active(client) || client.gui.hud.isHidden() || dev.noclip.backrooms.core.field.Viewfinder.showing(client)
+				// A raised camcorder has its own writing (core.field.TapeViewfinder).
+				|| dev.noclip.backrooms.core.field.TapeViewfinder.raised()) return;
 		Font font = client.font;
 		int width = (int) (graphics.guiWidth() / SCALE), height = (int) (graphics.guiHeight() / SCALE);
 		graphics.pose().pushMatrix();

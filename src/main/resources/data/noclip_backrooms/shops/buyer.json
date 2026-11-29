@@ -194,6 +194,11 @@
       "item": "noclip_backrooms:topology_tape",
       "count": 1,
       "price": 0
+    },
+    {
+      "item": "noclip_backrooms:recorded_tape",
+      "count": 1,
+      "price": 0
     }
   ]
 }

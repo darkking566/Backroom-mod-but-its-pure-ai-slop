@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.mixin.client;
 
+import dev.noclip.backrooms.core.field.TapeViewfinder;
 import dev.noclip.backrooms.core.field.Viewfinder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
@@ -20,8 +21,13 @@ public abstract class MouseHandlerViewfinder {
 
 	@Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
 	private void noclip_backrooms$viewfinderWheel(long handle, double x, double y, CallbackInfo ci) {
-		if (handle != minecraft.getWindow().handle() || minecraft.gui.overlay() != null || minecraft.gui.screen() != null
-				|| !Viewfinder.showing(minecraft)) return;
+		if (handle != minecraft.getWindow().handle() || minecraft.gui.overlay() != null || minecraft.gui.screen() != null) return;
+		if (TapeViewfinder.showing(minecraft)) {
+			if (y != 0 || x != 0) TapeViewfinder.scroll(y != 0 ? y : x);
+			ci.cancel();
+			return;
+		}
+		if (!Viewfinder.showing(minecraft)) return;
 		// Some systems turn the wheel sideways while shift is held.
 		Viewfinder.scroll(y != 0 ? y : x, minecraft.options.keyShift.isDown());
 		ci.cancel();
@@ -30,12 +36,12 @@ public abstract class MouseHandlerViewfinder {
 	@ModifyArg(method = "turnPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"), index = 0)
 	private double noclip_backrooms$zoomedYaw(double yaw) {
 		if (dev.noclip.backrooms.level0.NoclipFallClient.isLocked()) return 0.0;
-		return yaw / Viewfinder.fovZoom(minecraft);
+		return yaw / (Viewfinder.fovZoom(minecraft) * TapeViewfinder.fovZoom(minecraft));
 	}
 
 	@ModifyArg(method = "turnPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"), index = 1)
 	private double noclip_backrooms$zoomedPitch(double pitch) {
 		if (dev.noclip.backrooms.level0.NoclipFallClient.isLocked()) return 0.0;
-		return pitch / Viewfinder.fovZoom(minecraft);
+		return pitch / (Viewfinder.fovZoom(minecraft) * TapeViewfinder.fovZoom(minecraft));
 	}
 }

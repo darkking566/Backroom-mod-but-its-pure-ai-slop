@@ -1,9 +1,12 @@
 package dev.noclip.backrooms.mixin.client;
 
+import dev.noclip.backrooms.core.field.Tape;
 import dev.noclip.backrooms.level0.NoclipFallClient;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -16,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Applies the fall-against-wall and slow stand-up camera pose (position offset, pitch, yaw, and Z-roll). */
+/** Applies the fall-against-wall and slow stand-up camera pose (position offset, pitch, yaw, and Z-roll), and the video recorder's hand-held shake. */
 @Mixin(Camera.class)
 public abstract class CameraNoclipFall {
 	@Shadow
@@ -86,6 +89,31 @@ public abstract class CameraNoclipFall {
 		float pitchRad = -pose.pitchDeg() * ((float) Math.PI / 180.0F);
 		float rollRad = pose.rollDeg() * ((float) Math.PI / 180.0F);
 		this.rotation.rotationYXZ(yawRad, pitchRad, rollRad);
+		FORWARDS.rotate(this.rotation, this.forwards);
+		UP.rotate(this.rotation, this.up);
+		LEFT.rotate(this.rotation, this.left);
+		this.matrixPropertiesDirty |= 3;
+	}
+
+	/** While recording video the camera is hand-held: it drifts, and jolts with steps and hurts. Aim is not moved. */
+	@Inject(
+			method = "update",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/client/Camera;alignWithEntity(F)V",
+					shift = At.Shift.AFTER
+			)
+	)
+	private void noclip_backrooms$handheld(DeltaTracker deltaTracker, CallbackInfo ci) {
+		if (!Tape.recording() || !(this.entity instanceof LocalPlayer player) || player != this.minecraft.player) return;
+		// The Distortion Effects slider turns it down, for those it makes sick.
+		float strength = this.minecraft.options.screenEffectScale().get().floatValue() * (float) Math.PI / 180;
+		float walk = Math.min(1, player.walkAnimation.speed(this.getCameraEntityPartialTicks(deltaTracker)));
+		float t = System.nanoTime() % 1_000_000_000_000L / 1e9F;
+		float drift = strength * (1 + 2 * walk + 0.3F * player.hurtTime);
+		this.rotation.rotateY(drift * 0.35F * (Mth.sin(t * 1.7F) + 0.5F * Mth.sin(t * 4.3F)));
+		this.rotation.rotateX(drift * 0.30F * (Mth.sin(t * 2.3F) + 0.4F * Mth.sin(t * 5.9F)) + strength * 0.8F * walk * Mth.sin(t * 11));
+		this.rotation.rotateZ(drift * 0.45F * Mth.sin(t * 1.1F));
 		FORWARDS.rotate(this.rotation, this.forwards);
 		UP.rotate(this.rotation, this.up);
 		LEFT.rotate(this.rotation, this.left);

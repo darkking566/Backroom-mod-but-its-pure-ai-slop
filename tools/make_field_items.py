@@ -46,6 +46,9 @@ def noisy(img, seed, amount=8):
 def item(name, img, block=None):
     ITEM_TEX.mkdir(parents=True, exist_ok=True)
     img.save(ITEM_TEX / f"{name}.png")
+    # The cameras are 3D items (tools/make_camera_models.py); the picture here is only for the docs' sheet.
+    if name == "meg_camera":
+        return
     write_json(ASSETS / "models/item/field" / f"{name}.json",
                {"parent": "minecraft:item/generated", "textures": {"layer0": f"noclip_backrooms:item/field/{name}"}})
     write_json(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": f"noclip_backrooms:item/field/{name}"}})
