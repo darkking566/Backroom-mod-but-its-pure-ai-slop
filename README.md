@@ -4,7 +4,8 @@ Fabric 模組，Minecraft 26.2、Java 25，模組代號 `noclip_backrooms`。在
 
 - 開遊戲試玩：雙擊 `play.bat`
 - 編譯並跑單元測試：`.\gradlew.bat build`
-- 真實遊戲自動測試：`.\gradlew.bat runClientGameTest`；只跑某幾層加 `-Plevels=1,3`（Level 0.1 寫 `0.1`，畫面風格測試寫 `look`），Level 1 只跑某幾段再加 `-Psections=people,secrets`
+- 拆出分包下載用 jar（主體＋樓層包，輸出到 `build/packs/`）：`.\gradlew.bat buildSplitPacks`
+- 真實遊戲自動測試：`.\gradlew.bat runClientGameTest`；只跑某幾層加 `-Plevels=1,3`（Level 0.1 寫 `0.1`，畫面風格測試寫 `look`，貼圖表檢查寫 `atlas`，更新貼圖表再加 `-PwriteAtlas`），Level 1 只跑某幾段再加 `-Psections=people,secrets`
 - 進度與試玩方法：[tasks/todo.md](tasks/todo.md)；協作規則：[CLAUDE.md](CLAUDE.md)；素材授權：[CREDITS.md](CREDITS.md)
 
 ## 資料夾怎麼分：一層一個資料夾，跨樓層的放 core
@@ -13,21 +14,32 @@ Fabric 模組，Minecraft 26.2、Java 25，模組代號 `noclip_backrooms`。在
 src/main/java/dev/noclip/backrooms/
 ├─ BackroomsMod.java        模組入口：依序呼叫每一層的 register()；也放共用的 MOD_ID、id()
 ├─ core/                    好幾層都會用到的機制
-│  └─ LevelExits.java       出口登記處：每個出口寫著通往哪一層，這裡決定通不通
-│     （客戶端的 src/client/.../core/look/ 是畫面風格：寫實材質包與攝影機濾鏡，見 docs/6-畫面規範/README.md）
-├─ core/floors/             第幾層（狐霖式層數）、換 Level 時的標題、走出口落在全新的一片；見 docs/1-遊戲玩法/README.md
-├─ level0/                  Level 0「大廳」（入口檔 Level0.java）
-├─ level1/                  Level 1「停車場」（入口檔 Level1.java）
+│  ├─ BackroomsDimensions.java  動態維度管理（內嵌 Fantasy）：用到才建立、全員離開 5 秒後自動刪除
+│  ├─ LevelExits.java       出口登記處：每個出口寫著通往哪一層，這裡決定通不通
+│  ├─ LevelBlocks.java      各層方塊敲掉掉材料（不掉方塊本身）
+│  ├─ pack/                 樓層分包載入與目錄（LevelPack、LevelPacks，對應 assets/.../level_packs.json）
+│  ├─ trip/                 狐霖式死亡與煙火復活（BackroomsDeath）、安頓與撤離（Trips、Extraction）、異常詞綴
+│  └─ floors/               第幾層（狐霖式層數）、換 Level 時的標題、走出口落在全新的一片；見 docs/1-遊戲玩法/README.md
+│     （客戶端的 src/client/.../core/look/ 是畫面風格與換層只載當層貼圖 LevelAtlas，見 docs/6-畫面規範/README.md）
 ├─ core/people/             人物（居民、巡邏隊、施工影子）：Person、People 登記八種造型；模型 `monsters/people.json`、貼圖 `textures/entity/people/`、Blender 原檔 `art/people/`，由 `tools/make_people.py` 與 `tools/blender_people.py` 產生
+├─ frontrooms/              前室維度（M.E.G. 研究所、眷舍小鎮、398 的夜晚）
+├─ level0/                  Level 0「大廳」（入口檔 Level0.java）
+├─ level0p1/                Level 0.1「天頂站」（入口檔 Level0p1.java）
+├─ level1/                  Level 1「停車場」（入口檔 Level1.java）
 ├─ level2/                  Level 2「廢棄維修通道」（入口檔 Level2.java）
 ├─ level3/                  Level 3「發電站」（入口檔 Level3.java）
+├─ level4/                  Level 4「廢棄辦公室」（入口檔 Level4.java）
 └─ monsters/                怪物（可能出現在好幾層）：Monsters.java 登記全部怪物，一隻一個資料夾（hound/）
 
 src/client/java/dev/noclip/backrooms/   只在遊戲畫面端執行的程式（伺服器不會載入）
-├─ BackroomsClient.java     畫面端入口：登記怪物的模型和繪製方式
+├─ BackroomsClient.java     畫面端入口：登記怪物的模型和繪製方式、分包客戶端資源
+├─ core/look/               寫實材質包、攝影機濾鏡、換層只載當層貼圖（LevelAtlas、LevelAtlasClient）
+├─ core/pack/               分包客戶端掛鉤（LevelPackClient）
 └─ monsters/                BoxRig.java 讀 Blender 匯出的怪物規格檔；hound/ 是獵犬的模型與繪製
 
 src/main/resources/assets/noclip_backrooms/
+├─ level_atlas.json         各層借用貼圖清單（由 -Plevels=atlas -PwriteAtlas 產生）
+├─ level_packs.json         樓層分包目錄（對應 buildSplitPacks 拆包規則）
 ├─ textures/block/level0/  textures/block/level1/      方塊貼圖（含光影用的 _n、_s）
 ├─ models/block/level0/    models/block/level1/        方塊模型
 ├─ textures/item/level0/   textures/item/level1/       物品圖示
@@ -38,7 +50,8 @@ src/main/resources/assets/noclip_backrooms/
 └─ blockstates/  items/  lang/  sounds.json            ← Minecraft 規定只能放在一起（檔名就是方塊或物品 ID）
 
 src/main/resources/data/noclip_backrooms/
-├─ dimension/  dimension_type/  worldgen/biome/        一層一個檔：level_0.json、level_1.json
+├─ dimension/                                          只放永久維度（frontrooms.json）；各後室樓層皆動態建立，不放靜態檔
+├─ dimension_type/  worldgen/biome/                    一層一個檔：level_0.json、level_1.json
 ├─ loot_table/blocks/                                  依方塊 ID，只能放一起
 ├─ recipe/  tags/block/
 └─ ../minecraft/tags/block/mineable/                   挖掘工具標籤，每層的方塊都加在這
@@ -88,16 +101,16 @@ git 分支不是用來分樓層的：大家都在同一個資料夾的 `main` �
 
 ## 新增一層（以 Level 2 為例）
 
-1. 建立 `level2/Level2.java`：`public static final ResourceKey<Level> LEVEL_2`，以及 `public static void register()`。這一層的其他程式都放在 `level2/`。
-2. 在 `data/noclip_backrooms/` 加 `dimension/level_2.json`、`dimension_type/level_2.json`、`worldgen/biome/level_2.json`。
+1. 建立 `level2/Level2.java`：`public static final ResourceKey<Level> LEVEL_2`，提供動態維度輔助方法（`is(...)`、`open(server)`、`active(server)`、`activeLevels(server)`）以及 `public static void register()`。這一層的其他程式都放在 `level2/`，全站判斷與取得該層一律透過 `Level2.is(...)`／`open(...)`／`active(...)`，不要寫死 `server.getLevel(Level2.LEVEL_2)`。
+2. 在 `data/noclip_backrooms/` 加 `dimension_type/level_2.json`、`worldgen/biome/level_2.json`（**不要加** `dimension/level_2.json`，樓層改由 `BackroomsDimensions` 用到才動態建立）。
 3. 在 `BackroomsMod.onInitialize()` 加一行 `Level2.register();`。
-4. 在 `Level2.register()` 裡寫 `LevelExits.open("2", 到達的方法)`，Level 1 往下的樓梯就會自動通到這裡。
-5. 貼圖、模型放 `textures/block/level2/`、`models/block/level2/`。
+4. 在 `Level2.register()` 裡寫 `BackroomsDimensions.registerSpec("2", ...)` 與 `LevelExits.open("2", 到達的方法)`，Level 1 往下的樓梯就會自動通到這裡。
+5. 貼圖、模型放 `textures/block/level2/`、`models/block/level2/`；把層號歸入 `assets/noclip_backrooms/level_packs.json`。新增方塊後跑 `py -I tools/make_level_block_drops.py` 與 `.\gradlew.bat runClientGameTest -Plevels=atlas -PwriteAtlas`。
 6. 測試放 `src/test/.../level2/`、`src/gametest/.../level2/`，並把遊戲測試登記到 `src/gametest/resources/fabric.mod.json`。
 
 ## 子樓層（Level 0.1、1.1、4.3……）
 
-子樓層就是「屬於某一層、但有自己維度」的樓層。做法跟主樓層一樣（見上一節），多的只有三件事，共用的部分放在 `core/`：
+子樓層就是「屬於某一層、但有自己動態維度」的樓層。做法跟主樓層一樣（見上一節，同樣不放靜態 `dimension/*.json`、要呼叫 `BackroomsDimensions.registerSpec(...)`），多的只有三件事，共用的部分放在 `core/`：
 
 - **登記用 `Sublevels.register(...)`**，不要直接用 `LevelExits.open`。它會同時記下「父層是誰」（離開時回哪裡）和「隨機切出（cut-out）」的去處與權重，例如 Level 0.1：`Sublevels.register("0.1", "0", LEVEL_0_1, Map.of("1", 85, "0", 15), ZenithTravel::enter)`。
 - **出口方塊用 `core/LevelExitBlock`**：右鍵就走，行為由 `LevelExitBlock.to("層號")`（固定去某層）、`leave("0.1")`（回父層）、`cutOut("0.1")`（隨機切出）決定，不用每個子樓層自己寫方塊類別。

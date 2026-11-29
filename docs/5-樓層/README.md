@@ -19,7 +19,7 @@
 
 ## 樓層架構原則（原企劃書第 4.3 節）
 
-- **不能開 300 個維度**（記憶體會爆）：風格相近的樓層合在少數維度裡，用超大座標分區（每區隔 10,000 格以上並限制邊界）或自訂生成器＋生態域切換來隔開不同的 Level。目前已做的 6 層是各自一個維度。
+- **動態維度用到才建立、離開自動刪除**【已做，2026-11-29】：原本擔心開 300 個靜態維度會撐爆記憶體；現改採內嵌 Nucleoid **Fantasy**（`core/BackroomsDimensions`），進入樓層才動態建立維度並賦予新種子，整隊離開 5 秒後自動刪除維度與磁碟區塊，徹底解決記憶體與存檔膨脹。詳見下方「做到 200 層以上的技術規劃」。
 - **分層開發**：
   - 30～50 個核心主題樓層，精細設計結構與 Boss；
   - 其餘 250 層以上，用資料驅動的樓層引擎批量擴充：地形骨架＋方塊替換表＋家具掉落池＋實體池。
@@ -90,7 +90,7 @@
 - 每層的清單**照實際用到的方塊，不是照資料夾**：樓層之間本來就會借方塊（Level 0 用了 Level 1 的；Level 0.1 窗外的房間海、Level 4、前室小鎮的房子與標本艙都用了 Level 0 的壁紙、地毯）。清單由自動測試算出來並檢查，漏一個就是一面紫黑格的牆。
 - 共用的一份：燈、門、床、工作台、箱子、家具這類玩家可以擺的，以及前室、主世界會用到的。這份要控制大小，不然會長回原本的問題。
 - 換層會多幾秒載入，開光影時光影程式還要重新編譯，會更久。這段藏在「掉進下一層」的黑畫面裡；只重拼方塊大圖與模型，不像 F3+T 那樣連音效、字型都重載。小試驗（2026-11-28，`core/look/LevelAtlas`、`-Plevels=atlas`）：只重拼方塊大圖＋模型約 1～3 秒（剛傳送、世界同時在生成時偶爾到 6 秒），整套 F3+T 約 4～7 秒；Sodium、Iris（開 Complementary）都正常，Iris 會自己跟著重拼法線與反光大圖；只放 Level 0 時方塊大圖從 8192×8192 縮成 8192×4096，只放 Level 1 是 4096×4096。每層的清單現在是：共用的一份＋自己那層的資料夾（保住少見的建築）＋向別層借的貼圖（`assets/noclip_backrooms/level_atlas.json`，由自動測試從各層實際載入的方塊和各層程式點名的方塊算出、並檢查單獨拼時沒有紫黑格），各層單獨拼大多是 4096×4096。
-- 觀戰的人鏡頭跟著隊友，隊友換層時也要一起重新載入（還沒做，等觀戰做好再接）。
+- 觀戰的人鏡頭跟著隊友，隊友換層時也會一起切換維度並觸發 `LevelAtlasClient` 重新載入當層貼圖【已做，2026-11-29】（`core/trip/BackroomsDeath`）。
 - 我們自己程式裡記住某張貼圖位置的地方，大圖重拼後要跟著更新。
 - 自動檢查【已做】（`-Plevels=atlas`）：每層的清單加共用那一份單獨拼一次，邊長不能超過 8192（最舊內顯的上限，比原定的「16384 的一半」更嚴），也不能有紫黑格；清單漏了就失敗，`-PwriteAtlas` 重算寫回。
 
@@ -110,7 +110,7 @@
 
 #### 1-3. 分包下載
 
-**【已做，2026-11-29】** 分包載入架構（`core/pack/LevelPack`、`LevelPacks`、`LevelPackClient`，支援 Fabric 自訂 entrypoint `noclip_backrooms:level_pack`／`level_pack_client` 與資產分包 mod 偵測，`/backrooms packs` 可查安裝狀態；`LevelExits` 遇到未安裝樓層會提示缺少的樓層包；`LevelAtlas` 自動合併 `level_atlas/*.json` 分包清單、`Look` 自動啟用分包內建 `realistic` 材質包）。分包目錄定義在 `assets/noclip_backrooms/level_packs.json`，執行 `gradlew buildSplitPacks` 會把打包後的模組拆成輕量主體（`noclip_backrooms-core-*.jar`，目前 46.08 MB）＋可單獨下載的樓層包（`noclip_backrooms-pack_001-*.jar`，目前 70.66 MB）與含 SHA-256 的 `packs-manifest.json`（輸出在 `build/packs/`）；平常開發 `gradlew build`／`play.bat` 仍維持整合單檔不影響協作。
+**【已做，2026-11-29】** 分包載入架構（`core/pack/LevelPack`、`LevelPacks`、`LevelPackClient`，支援 Fabric 自訂 entrypoint `noclip_backrooms:level_pack`／`level_pack_client` 與資產分包 mod 偵測，`/backrooms packs` 可查安裝狀態；`LevelExits` 遇到未安裝樓層會提示缺少的樓層包；`LevelAtlas` 自動合併 `level_atlas/*.json` 分包清單、`Look` 自動啟用分包內建 `realistic` 材質包）。分包目錄定義在 `assets/noclip_backrooms/level_packs.json`，執行 `gradlew buildSplitPacks` 會把打包後的模組拆成輕量主體（`noclip_backrooms-core-*.jar`，約 48 MB）＋可單獨下載的樓層包（`noclip_backrooms-pack_001-*.jar`，約 71 MB）與含 SHA-256 的 `packs-manifest.json`（輸出在 `build/packs/`）；平常開發 `gradlew build`／`play.bat` 仍維持整合單檔不影響協作。
 
 - 照 128 做到 200 層，光方塊貼圖就超過 2 GB（現在 7 個區域：模組本身 33 MB、寫實包 45 MB），下載、更新都很重，模組平台也有檔案大小限制。
 - 拆成幾個樓層包分開下載（例如 1～50 層、51～100 層），模組本體只放共用的部分。
