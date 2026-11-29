@@ -11,8 +11,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -53,6 +56,29 @@ final class Residents {
 		ServerTickEvents.END_SERVER_TICK.register(Residents::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Residents::walk);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> MOVED_IN.clear());
+		// For playtesting: there is no other way to find a Trader's Keep.
+		CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) -> dispatcher.register(
+				Commands.literal("backrooms").then(Commands.literal("l1keep").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+						.executes(ctx -> toKeep(ctx.getSource())))));
+	}
+
+	/** Takes the player to the north way into the Trader's Keep nearest Level 1's origin. */
+	private static int toKeep(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		ServerPlayer player = source.getPlayerOrException();
+		ServerLevel level = source.getServer().getLevel(Level1.LEVEL_1);
+		long seed = Level1ChunkGenerator.planSeed(level.getChunkSource().randomState());
+		for (int ring = 0; ring < 16; ring++) {
+			for (int dx = -ring; dx <= ring; dx++) {
+				for (int dz = -ring; dz <= ring; dz++) {
+					if (Math.max(Math.abs(dx), Math.abs(dz)) != ring || Level1Layout.base(seed, dx, dz) != Base.TRADERS_KEEP) continue;
+					player.teleportTo(level, dx * Level1Layout.DISTRICT + 31.5, Level1ChunkGenerator.FLOOR_Y + 1,
+							dz * Level1Layout.DISTRICT + 11.5, Set.of(), 0, 0, true);
+					return 1;
+				}
+			}
+		}
+		source.sendFailure(Component.literal("No Trader's Keep near the origin"));
+		return 0;
 	}
 
 	private static void tick(MinecraftServer server) {

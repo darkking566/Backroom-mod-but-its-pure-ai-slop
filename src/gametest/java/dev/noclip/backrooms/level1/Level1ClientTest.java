@@ -905,6 +905,9 @@ public final class Level1ClientTest implements FabricClientGameTest {
 
 		// At the Trader's Keep they go and work at the furniture, and the arm swing really plays.
 		int[] keep = nearestBase(seed, Level1Layout.Base.TRADERS_KEEP);
+		server.runCommand("execute as @a run backrooms l1keep");
+		server.runOnServer(s -> check(player(s).level() == level1(s) && player(s).position().distanceTo(
+				new Vec3(keep[0] * 64 + 31.5, STAND, keep[1] * 64 + 11.5)) < 2, "l1keep did not take the player to the Trader's Keep"));
 		shoot(context, game, keep[0] * 64 + 31.5, STAND, keep[1] * 64 + 11.5, 0, 10, "level1_keep_work_place");
 		server.runOnServer(s -> Residents.populate(level1(s), keep[0], keep[1]));
 		AABB compound = new AABB(keep[0] * 64 + 14, STAND - 1, keep[1] * 64 + 16, keep[0] * 64 + 50, STAND + 3, keep[1] * 64 + 48);
