@@ -2,104 +2,223 @@
   "variants": {
     "run=north_south": [
       {
-        "model": "noclip_backrooms:block/story/guide_cable_straight_0"
+        "model": "noclip_backrooms:block/story/guide_cable_straight_0",
+        "weight": 6
       },
       {
         "model": "noclip_backrooms:block/story/guide_cable_straight_0",
-        "y": 180
-      },
-      {
-        "model": "noclip_backrooms:block/story/guide_cable_straight_1"
+        "y": 180,
+        "weight": 6
       },
       {
         "model": "noclip_backrooms:block/story/guide_cable_straight_1",
-        "y": 180
+        "weight": 6
       },
       {
-        "model": "noclip_backrooms:block/story/guide_cable_straight_2"
+        "model": "noclip_backrooms:block/story/guide_cable_straight_1",
+        "y": 180,
+        "weight": 6
       },
       {
         "model": "noclip_backrooms:block/story/guide_cable_straight_2",
-        "y": 180
+        "weight": 5
       },
       {
-        "model": "noclip_backrooms:block/story/guide_cable_straight_3"
+        "model": "noclip_backrooms:block/story/guide_cable_straight_2",
+        "y": 180,
+        "weight": 5
       },
       {
         "model": "noclip_backrooms:block/story/guide_cable_straight_3",
-        "y": 180
+        "weight": 5
+      },
+      {
+        "model": "noclip_backrooms:block/story/guide_cable_straight_3",
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "noclip_backrooms:block/story/guide_cable_straight_4",
+        "weight": 3
+      },
+      {
+        "model": "noclip_backrooms:block/story/guide_cable_straight_4",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "noclip_backrooms:block/story/guide_cable_straight_5",
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/story/guide_cable_straight_5",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/story/guide_cable_straight_6",
+        "weight": 3
+      },
+      {
+        "model": "noclip_backrooms:block/story/guide_cable_straight_6",
+        "y": 180,
+        "weight": 3
       }
     ],
     "run=east_west": [
       {
         "model": "noclip_backrooms:block/story/guide_cable_straight_0",
-        "y": 90
+        "y": 90,
+        "weight": 6
       },
       {
         "model": "noclip_backrooms:block/story/guide_cable_straight_0",
-        "y": 270
+        "y": 270,
+        "weight": 6
       },
       {
         "model": "noclip_backrooms:block/story/guide_cable_straight_1",
-        "y": 90
+        "y": 90,
+        "weight": 6
       },
       {
         "model": "noclip_backrooms:block/story/guide_cable_straight_1",
-        "y": 270
+        "y": 270,
+        "weight": 6
       },
       {
         "model": "noclip_backrooms:block/story/guide_cable_straight_2",
-        "y": 90
+        "y": 90,
+        "weight": 5
       },
       {
         "model": "noclip_backrooms:block/story/guide_cable_straight_2",
-        "y": 270
+        "y": 270,
+        "weight": 5
       },
       {
         "model": "noclip_backrooms:block/story/guide_cable_straight_3",
-        "y": 90
+        "y": 90,
+        "weight": 5
       },
       {
         "model": "noclip_backrooms:block/story/guide_cable_straight_3",
-        "y": 270
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "noclip_backrooms:block/story/guide_cable_straight_4",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "noclip_backrooms:block/story/guide_cable_straight_4",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "noclip_backrooms:block/story/guide_cable_straight_5",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/story/guide_cable_straight_5",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/story/guide_cable_straight_6",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "noclip_backrooms:block/story/guide_cable_straight_6",
+        "y": 270,
+        "weight": 3
       }
     ],
     "run=north_east": [
       {
-        "model": "noclip_backrooms:block/story/guide_cable_corner_0"
+        "model": "noclip_backrooms:block/story/guide_cable_corner_0",
+        "weight": 5
       },
       {
-        "model": "noclip_backrooms:block/story/guide_cable_corner_1"
+        "model": "noclip_backrooms:block/story/guide_cable_corner_1",
+        "weight": 5
+      },
+      {
+        "model": "noclip_backrooms:block/story/guide_cable_corner_2",
+        "weight": 3
+      },
+      {
+        "model": "noclip_backrooms:block/story/guide_cable_corner_3",
+        "weight": 2
       }
     ],
     "run=east_south": [
       {
         "model": "noclip_backrooms:block/story/guide_cable_corner_0",
-        "y": 90
+        "y": 90,
+        "weight": 5
       },
       {
         "model": "noclip_backrooms:block/story/guide_cable_corner_1",
-        "y": 90
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "noclip_backrooms:block/story/guide_cable_corner_2",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "noclip_backrooms:block/story/guide_cable_corner_3",
+        "y": 90,
+        "weight": 2
       }
     ],
     "run=south_west": [
       {
         "model": "noclip_backrooms:block/story/guide_cable_corner_0",
-        "y": 180
+        "y": 180,
+        "weight": 5
       },
       {
         "model": "noclip_backrooms:block/story/guide_cable_corner_1",
-        "y": 180
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "noclip_backrooms:block/story/guide_cable_corner_2",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "noclip_backrooms:block/story/guide_cable_corner_3",
+        "y": 180,
+        "weight": 2
       }
     ],
     "run=west_north": [
       {
         "model": "noclip_backrooms:block/story/guide_cable_corner_0",
-        "y": 270
+        "y": 270,
+        "weight": 5
       },
       {
         "model": "noclip_backrooms:block/story/guide_cable_corner_1",
-        "y": 270
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "noclip_backrooms:block/story/guide_cable_corner_2",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "noclip_backrooms:block/story/guide_cable_corner_3",
+        "y": 270,
+        "weight": 2
       }
     ]
   }
