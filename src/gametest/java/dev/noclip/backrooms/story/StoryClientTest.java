@@ -146,6 +146,19 @@ public final class StoryClientTest implements FabricClientGameTest {
 			context.takeScreenshot("story_commander_says");
 			check(server.computeOnServer(s -> dev.noclip.backrooms.core.economy.Wallet.of(player(s))) == paidBefore,
 					"the commander paid money for an assignment (he gives experience only)");
+			// After the first one, M.E.G.'s exchanger walks up and introduces the common currency; then the quota starts.
+			context.waitFor(client -> dev.noclip.backrooms.frontrooms.BriefingClient.talking(), 1600);
+			context.waitTicks(80);
+			context.takeScreenshot("story_exchanger");
+			check(server.computeOnServer(s -> !dev.noclip.backrooms.core.quota.Quota.data(s).active()), "the quota started before the exchanger spoke");
+			for (int i = 0; i < dev.noclip.backrooms.frontrooms.Briefing.EXCHANGER_LINES * 2 + 6
+					&& context.computeOnClient(client -> dev.noclip.backrooms.frontrooms.BriefingClient.talking()); i++) {
+				context.getInput().pressKey(GLFW.GLFW_KEY_SPACE);
+				context.waitTicks(6);
+			}
+			server.waitFor(s -> dev.noclip.backrooms.core.quota.Quota.data(s).active(), 200);
+			check(server.computeOnServer(s -> dev.noclip.backrooms.core.quota.Quota.data(s).required()) == dev.noclip.backrooms.core.quota.QuotaMath.FIRST_QUOTA,
+					"the first quota is not 10 coins");
 			context.waitFor(client -> "mission.noclip_backrooms.chain.echoes".equals(MissionClient.state().expTitleKey()), 1600);
 			context.waitFor(client -> client.gui.screen() instanceof MissionBoardScreen, 200);
 			context.waitTicks(8);
@@ -280,6 +293,16 @@ public final class StoryClientTest implements FabricClientGameTest {
 			server.waitFor(s -> Level0.is(player(s).level()), 400);
 			server.runOnServer(s -> LevelExits.use(player(s), "1"));
 			server.waitFor(s -> Level1.is(player(s).level()), 400);
+
+			// Dying before ever reaching the institute (FirstTrip.rescue, called where such a death wakes): M.E.G.'s
+			// search team brings them in; that ends their first trip. (The team is briefed by now, so no talk.)
+			server.runOnServer(s -> {
+				player(s).removeAttached(FirstTrip.DONE);
+				player(s).removeAttached(dev.noclip.backrooms.core.radio.Radio.ISSUED);
+			});
+			check(!server.computeOnServer(s -> FirstTrip.done(player(s))), "could not put the player back on a first trip");
+			server.runOnServer(s -> FirstTrip.rescue(player(s)));
+			server.waitFor(s -> player(s).level().dimension() == Home.FRONTROOMS && FirstTrip.done(player(s)), 200);
 		}
 	}
 

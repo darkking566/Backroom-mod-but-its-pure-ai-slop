@@ -116,7 +116,8 @@ public final class Trips {
 					if (player.isRemoved() || player.hasDisconnected() || !player.isAlive()) return;
 					Floors.endTrip(player);
 					if (hadInstitute) Home.send(player);
-					else LevelExits.fallInto(player, "0");
+					// Died before ever reaching the institute: M.E.G.'s search team brings them in (2026-11-29).
+					else FirstTrip.rescue(player);
 				}));
 			} else if (Home.entered(old) && !(dev.noclip.backrooms.core.ending.Endings.isFree(old) && old.level().dimension() == Level.OVERWORLD)) {
 				player.sendSystemMessage(Component.translatable("message.noclip_backrooms.trip.fell_back").withStyle(ChatFormatting.DARK_RED));

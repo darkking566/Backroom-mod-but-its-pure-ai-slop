@@ -230,7 +230,7 @@ public final class BackroomsDeath {
 			server.schedule(new TickTask(server.getTickCount(), () -> {
 				if (spec.isRemoved() || spec.hasDisconnected()) return;
 				if (hadInstitute) Home.send(spec);
-				else LevelExits.fallInto(spec, "0");
+				else FirstTrip.rescue(spec);
 			}));
 		}
 	}

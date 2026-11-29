@@ -44,6 +44,11 @@ public final class BriefingClient {
 	private static float typed;
 	private static int held;
 	private static Vec3 look = Vec3.ZERO;
+	/** The person to keep the camera on (-1: the point {@link #look}), and the name shown over the lines. */
+	private static int lookAt = -1;
+	private static String speaker = "briefing.noclip_backrooms.speaker";
+	/** The fade is to black (woken after dying) rather than to the door's white light. */
+	private static boolean dark;
 	/** 0..1: how far the black bars are in. */
 	private static float bars, barsPrev;
 
@@ -71,6 +76,9 @@ public final class BriefingClient {
 	private static void reset() {
 		phase = Phase.NONE;
 		white = whitePrev = bars = barsPrev = 0;
+		lookAt = -1;
+		dark = false;
+		speaker = "briefing.noclip_backrooms.speaker";
 	}
 
 	private static void onPayload(BriefingPayload payload) {
@@ -81,15 +89,22 @@ public final class BriefingClient {
 				ticks = 0;
 				client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BEACON_ACTIVATE, 0.8F, 0.6F));
 			}
-			case "talk" -> {
+			case "talk", "talk_dark", "scene" -> {
 				lines = payload.lines();
 				look = new Vec3(payload.x(), payload.y(), payload.z());
+				lookAt = payload.entity();
+				speaker = payload.speaker();
 				line = 0;
 				typed = 0;
 				held = 0;
 				ticks = 0;
-				// Came some other way than the door (a pickup, a death): wake from black instead of white.
-				if (phase != Phase.DOOR) white = whitePrev = 1;
+				dark = "talk_dark".equals(payload.phase());
+				if ("scene".equals(payload.phase())) {
+					// Someone walks up: no fade, the bars close in while they come.
+					white = whitePrev = 0;
+				} else if (phase != Phase.DOOR) {
+					white = whitePrev = 1;
+				}
 				phase = Phase.WAITING;
 			}
 			default -> reset();
@@ -156,6 +171,10 @@ public final class BriefingClient {
 	/** Turns the camera toward the commander, smoothly. */
 	private static void face(LocalPlayer player) {
 		if (player == null) return;
+		if (lookAt >= 0 && Minecraft.getInstance().level != null) {
+			net.minecraft.world.entity.Entity who = Minecraft.getInstance().level.getEntity(lookAt);
+			if (who != null) look = who.getEyePosition();
+		}
 		Vec3 eye = player.getEyePosition();
 		Vec3 d = look.subtract(eye);
 		float yaw = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90.0F;
@@ -187,7 +206,7 @@ public final class BriefingClient {
 				String shown = text.substring(0, Math.min(text.length(), (int) typed));
 				int x = Math.max(12, w / 2 - 160);
 				int y = h - bar + 6;
-				g.text(font, Component.translatable("briefing.noclip_backrooms.speaker").withStyle(ChatFormatting.YELLOW), x, y, 0xFFFFFFFF, false);
+				g.text(font, Component.translatable(speaker).withStyle(ChatFormatting.YELLOW), x, y, 0xFFFFFFFF, false);
 				int ly = y + 12;
 				for (FormattedCharSequence part : font.split(Component.literal(shown), Math.min(320, w - 24))) {
 					g.text(font, part, x, ly, 0xFFE8E8E8, false);
@@ -203,7 +222,7 @@ public final class BriefingClient {
 		if (wh > 0) {
 			// Warm white of the door's light; when waking without the door it reads as a slow return of the light.
 			int a = Mth.clamp(Math.round(wh * 255), 0, 255);
-			g.fill(0, 0, w, h, (a << 24) | 0xFFF6E8);
+			g.fill(0, 0, w, h, (a << 24) | (dark ? 0x000000 : 0xFFF6E8));
 		}
 	}
 }

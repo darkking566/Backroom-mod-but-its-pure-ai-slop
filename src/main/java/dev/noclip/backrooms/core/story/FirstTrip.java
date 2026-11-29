@@ -59,6 +59,25 @@ public final class FirstTrip {
 		});
 	}
 
+	/** Dying on the first trip: M.E.G. brings them in (frontrooms.Briefing); without the Frontrooms, back into Level 0. */
+	private static java.util.function.Consumer<ServerPlayer> rescue = player -> dev.noclip.backrooms.core.LevelExits.fallInto(player, "0");
+
+	public static void setRescue(java.util.function.Consumer<ServerPlayer> r) {
+		rescue = r;
+	}
+
+	/** Called where someone who died in the Backrooms wakes, if they had not yet reached the institute. */
+	public static void rescue(ServerPlayer player) {
+		rescue.accept(player);
+	}
+
+	/** They are at the institute now (brought in after dying): no longer on the first trip. */
+	public static void markDone(ServerPlayer player) {
+		player.setAttached(DONE, true);
+		player.removeAttached(DOOR);
+		LAYING.remove(player.getUUID());
+	}
+
 	/** Whether the player has been to the institute (and so may use any exit). */
 	public static boolean done(ServerPlayer player) {
 		return Boolean.TRUE.equals(player.getAttached(DONE)) || Boolean.TRUE.equals(player.getAttached(Radio.ISSUED));

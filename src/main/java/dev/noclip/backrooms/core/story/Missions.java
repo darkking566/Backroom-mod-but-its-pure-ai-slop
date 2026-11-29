@@ -442,6 +442,17 @@ public final class Missions {
 		debrief = d;
 	}
 
+	/** After the first assignment's debrief: M.E.G.'s exchanger introduces himself (frontrooms.Briefing), then this runs. */
+	public interface FirstExchange {
+		void run(MinecraftServer server, Runnable then);
+	}
+
+	private static FirstExchange firstExchange = (server, then) -> then.run();
+
+	public static void setFirstExchange(FirstExchange f) {
+		firstExchange = f;
+	}
+
 	/** Gives the team the next assignment of the chain (everyone online sees the board), or says there is none yet. */
 	private static void assignStep(MinecraftServer server, MissionData d) {
 		MissionChain.Step step = MissionChain.step(d.step);
@@ -500,14 +511,23 @@ public final class Missions {
 			p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.25F);
 		}
 		Quota.syncMissionClearance(server, d.completedCount);
-		if (d.completedCount == 1) Quota.startFirstCycle(server);
 		broadcastTeam(server, Component.translatable("mission.noclip_backrooms.chain_paid", Component.translatable(step.nameKey()), step.xp())
 				.withStyle(ChatFormatting.GREEN));
 		syncAll(server, d);
 		List<String> lines = new ArrayList<>();
 		for (int i = 1; i <= step.lines(); i++) lines.add(step.lineKey(i));
 		debriefing = true;
+		boolean first = d.completedCount == 1;
 		debrief.say(server, lines, () -> {
+			if (first) {
+				// The exchanger walks up: they buy what the team brings back, and want the common currency. Then the quota.
+				firstExchange.run(server, () -> {
+					debriefing = false;
+					Quota.startFirstCycle(server);
+					assignStep(server, data(server));
+				});
+				return;
+			}
 			debriefing = false;
 			assignStep(server, data(server));
 		});
