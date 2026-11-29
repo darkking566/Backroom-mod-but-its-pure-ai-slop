@@ -2645,5 +2645,11 @@
   "block.noclip_backrooms.vehicle_part": "Abandoned Vehicle",
   "atlas.noclip_backrooms.loading": "Loading the level...",
   "atlas.noclip_backrooms.on": "Block textures now load per level (only this level's textures).",
-  "atlas.noclip_backrooms.off": "Block textures for every level loaded again."
+  "atlas.noclip_backrooms.off": "Block textures for every level loaded again.",
+  "block.noclip_backrooms.inst_privacy_screen": "Privacy Curtain Screen",
+  "block.noclip_backrooms.inst_weapon_rack": "Long Gun Rack",
+  "block.noclip_backrooms.inst_ammo_crates": "Stacked Ammunition Crates",
+  "block.noclip_backrooms.inst_box_stack": "Stacked Cardboard Boxes",
+  "block.noclip_backrooms.inst_coffee_station": "Coffee Counter",
+  "block.noclip_backrooms.inst_whiteboard": "Whiteboard"
 }

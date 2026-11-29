@@ -32,6 +32,8 @@ R.KINDS.update({
     "epoxy": ((0.10, 0.11, 0.11), "black_plastic", 0.6, 0.8, 0.3, None),
     "hazard_yellow": ((0.86, 0.68, 0.10), "plastic", 0.6, 0.6, 0.5, "chips"),
     "machine": ((0.30, 0.32, 0.34), "plastic", 0.6, 0.7, 0.4, "chips"),
+    "olive": ((0.20, 0.24, 0.12), "plastic", 0.6, 0.8, 0.5, "chips"),
+    "curtain": ((0.44, 0.68, 0.60), "leather", 0.5, 0.6, 0.3, None),
     "seat_blue": ((0.20, 0.30, 0.44), "leather", 0.6, 0.7, 0.4, None),
 })
 
@@ -348,6 +350,109 @@ def build_specimen_tank():
     export("inst_specimen_tank", (1, 2, 1))
 
 
+# ============================================================================================ rooms in use
+
+def build_privacy_screen():
+    m = reset()
+    cx = 0.5
+    for x in (cx - 0.9, cx, cx + 0.9):
+        cyl("Post", (x, 0, 0.9), 0.016, 1.74, m["chrome"], verts=8)
+        box("Foot", (x, 0, 0.07), (0.04, 0.46, 0.03), m["chrome"], 0.004)
+        for sy in (-1, 1):
+            wheel(m, (x, sy * 0.2, 0.035), r=0.035)
+    for z in (1.77, 0.3):
+        cyl("Rail", (cx, 0, z), 0.012, 1.8, m["chrome"], rot=(0, D90, 0), verts=6)
+    # The cloth in folds, every other one set back.
+    for i in range(16):
+        box("Fold", (cx - 0.84 + i * 0.112, 0.03 if i % 2 else -0.03, 1.03), (0.12, 0.025, 1.42), m["curtain"], 0.012)
+    export("inst_privacy_screen", (2, 2, 1))
+
+
+def build_weapon_rack():
+    m = reset()
+    cx = 0.5
+    box("Back", (cx, -0.45, 0.95), (1.86, 0.04, 1.8), m["machine"], 0.006)
+    for x in (cx - 0.92, cx + 0.92):
+        box("Side", (x, -0.28, 0.95), (0.05, 0.38, 1.82), m["dark"], 0.005)
+    box("Base", (cx, -0.26, 0.2), (1.86, 0.42, 0.06), m["dark"], 0.005)
+    box("Top", (cx, -0.3, 1.82), (1.86, 0.34, 0.05), m["dark"], 0.005)
+    box("Bar", (cx, -0.2, 1.05), (1.82, 0.05, 0.06), m["chrome"], 0.005)
+    for i in range(6):
+        x = cx - 0.72 + i * 0.29
+        box("Stock", (x, -0.28, 0.42), (0.07, 0.14, 0.38), m["dark_wood"], 0.02)
+        box("Receiver", (x, -0.28, 0.76), (0.065, 0.1, 0.34), m["black_metal"], 0.008)
+        box("Magazine", (x, -0.19, 0.7), (0.045, 0.1, 0.18), m["black_metal"], 0.008, rot=(rad(-14), 0, 0))
+        box("Handguard", (x, -0.28, 1.06), (0.06, 0.08, 0.28), m["dark_wood"], 0.012)
+        cyl("Barrel", (x, -0.28, 1.38), 0.016, 0.38, m["black_metal"], verts=8)
+    for i, x in enumerate((cx - 0.6, cx + 0.05, cx + 0.62)):
+        box("AmmoCan", (x, -0.22, 1.94), (0.3, 0.2, 0.18), m["olive"], 0.012, rot=(0, 0, rad((4, -6, 2)[i])))
+    export("inst_weapon_rack", (2, 2, 1))
+
+
+def build_ammo_crates():
+    m = reset()
+    for x, y, z, w, turn in ((0.0, 0.0, 0.19, 0.9, 2), (1.02, -0.04, 0.19, 0.84, -4), (0.14, -0.02, 0.57, 0.8, -7)):
+        r = (0, 0, rad(turn))
+        box("Crate", (x, y, z), (w, 0.52, 0.36), m["olive"], 0.012, rot=r)
+        box("Lid", (x, y, z + 0.165), (w + 0.03, 0.55, 0.05), m["olive"], 0.008, rot=r)
+        box("Stencil", (x, y + 0.265, z - 0.02), (w * 0.4, 0.008, 0.08), m["hazard_yellow"], 0.0, rot=r)
+        for sx in (-1, 1):
+            box("Latch", (x + sx * w * 0.34, y + 0.275, z + 0.1), (0.05, 0.02, 0.1), m["chrome"], 0.003, rot=r)
+    export("inst_ammo_crates", (2, 1, 1))
+
+
+def build_box_stack():
+    m = reset()
+    for x, y, z, s, h, turn in ((-0.02, 0.0, 0.23, 0.72, 0.46, 3), (0.03, -0.03, 0.66, 0.6, 0.4, -9), (-0.06, 0.02, 1.02, 0.5, 0.32, 14),
+                                (0.02, -0.02, 1.32, 0.34, 0.26, -4)):
+        r = (0, 0, rad(turn))
+        box("Box", (x, y, z), (s, s * 0.86, h), m["cardboard"], 0.008, rot=r)
+        box("Tape", (x, y, z + h / 2 + 0.002), (0.09, s * 0.87, 0.004), m["almond_plastic"], 0.0, rot=r)
+        box("Label", (x, y + s * 0.43 + 0.004, z), (s * 0.34, 0.006, h * 0.34), m["white"], 0.0, rot=r)
+    export("inst_box_stack", (1, 2, 1))
+
+
+def build_coffee_station():
+    m = reset()
+    cx = 0.5
+    box("Base", (cx, -0.12, 0.44), (1.84, 0.68, 0.86), m["beige_metal"], 0.006)
+    box("Top", (cx, -0.1, 0.9), (1.9, 0.74, 0.05), m["grey_laminate"], 0.006)
+    for i in range(4):
+        box("Door", (cx - 0.69 + i * 0.46, 0.225, 0.44), (0.42, 0.01, 0.76), m["beige_metal"], 0.003)
+        box("Pull", (cx - 0.52 + i * 0.46, 0.235, 0.7), (0.02, 0.01, 0.12), m["chrome"], 0.0)
+    box("Upper", (cx, -0.33, 1.7), (1.84, 0.32, 0.5), m["beige_metal"], 0.008)
+    for x in (cx - 0.46, cx + 0.46):
+        box("UpperDoor", (x, -0.165, 1.7), (0.88, 0.01, 0.44), m["enamel"], 0.003)
+    box("Machine", (cx - 0.5, -0.18, 1.14), (0.36, 0.36, 0.44), m["black_plastic"], 0.02)
+    box("Gap", (cx - 0.5, 0.005, 1.08), (0.24, 0.01, 0.22), m["dark"], 0.0)
+    cyl("Pot", (cx - 0.5, 0.06, 1.01), 0.09, 0.14, m["glass"], verts=14)
+    cyl("Coffee", (cx - 0.5, 0.06, 0.98), 0.082, 0.07, m["dark_wood"], verts=14)
+    box("Lamp", (cx - 0.38, 0.008, 1.31), (0.04, 0.01, 0.03), m["red"], 0.0)
+    for i, (x, y) in enumerate(((cx + 0.02, 0.05), (cx + 0.16, -0.06), (cx + 0.3, 0.1))):
+        cyl("Mug", (x, y, 0.975), 0.045, 0.1, (m["white"], m["red"], m["folder_blue"])[i], verts=10)
+    box("Microwave", (cx + 0.64, -0.2, 1.09), (0.46, 0.36, 0.3), m["almond_plastic"], 0.012)
+    box("Window", (cx + 0.59, -0.015, 1.09), (0.28, 0.01, 0.2), m["screen"], 0.0)
+    export("inst_coffee_station", (2, 2, 1))
+
+
+def build_whiteboard():
+    m = reset()
+    cx = 0.5
+    box("Frame", (cx, -0.47, 1.35), (1.82, 0.04, 0.9), m["chrome"], 0.006)
+    box("Board", (cx, -0.446, 1.35), (1.72, 0.012, 0.8), m["white"], 0.0)
+    box("Tray", (cx, -0.42, 0.91), (1.5, 0.08, 0.025), m["chrome"], 0.004)
+    for x, colour in ((cx - 0.3, "red"), (cx - 0.12, "folder_blue"), (cx + 0.06, "black_plastic")):
+        box("Marker", (x, -0.41, 0.935), (0.13, 0.025, 0.025), m[colour], 0.008)
+    # Written on: lines of notes, a floor sketch, a circled item.
+    for i, w in enumerate((0.5, 0.42, 0.56, 0.3, 0.46)):
+        box("Line", (cx - 0.78 + w / 2, -0.437, 1.64 - i * 0.12), (w, 0.004, 0.018), m["dark"], 0.0)
+    for dx, dz, w, h in ((0.2, 1.54, 0.5, 0.016), (0.2, 1.16, 0.5, 0.016), (-0.05, 1.35, 0.016, 0.38), (0.45, 1.35, 0.016, 0.38),
+                         (0.2, 1.35, 0.5, 0.016)):
+        box("Sketch", (cx + dx, -0.437, dz), (w, 0.004, h), m["folder_blue"], 0.0)
+    torus("Circle", (cx + 0.64, -0.437, 1.46), 0.11, 0.009, m["red"], rot=(D90, 0, 0), segs=16, minor_segs=4)
+    export("inst_whiteboard", (2, 2, 1))
+
+
 # ============================================================================================ B1
 
 def build_deployment_gate():
@@ -383,7 +488,9 @@ def main():
     for build in (build_gurney, build_wrapped_equipment, build_interview_table, build_stacking_chair, build_waiting_chairs,
                   build_xray_viewer, build_iv_stand, build_wheelchair, build_water_fountain, build_decon_shower,
                   build_hazmat_rack, build_monitor_console, build_office_desk, build_file_cabinet, build_tape_drive,
-                  build_lab_bench, build_specimen_tank, build_deployment_gate):
+                  build_lab_bench, build_specimen_tank, build_deployment_gate,
+                  build_privacy_screen, build_weapon_rack, build_ammo_crates, build_box_stack, build_coffee_station,
+                  build_whiteboard):
         build()
     with open(os.path.join(R.OUT_DIR, "sizes.txt"), "a" if F.ONLY else "w", encoding="utf8") as f:
         for name, (w, h, d) in R.SIZES.items():

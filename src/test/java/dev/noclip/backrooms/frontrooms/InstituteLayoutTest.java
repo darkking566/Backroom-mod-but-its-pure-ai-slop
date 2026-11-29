@@ -209,7 +209,7 @@ final class InstituteLayoutTest {
 			InstituteLayout.Spot s = InstituteLayout.spot(who);
 			assertFalse(InstituteLayout.furnished(GROUND, s.x(), s.z()), "an object stands on " + who);
 		}
-		assertEquals(18, InstituteFurnishing.types().size(), "the institute's kinds of objects");
+		assertEquals(24, InstituteFurnishing.types().size(), "the institute's kinds of objects");
 	}
 
 	@Test

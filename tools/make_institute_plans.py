@@ -444,7 +444,77 @@ def furnish():
             place(level, "inst_stacking_chair", x - 1, z + 1, "N")
 
 
+def lived_in():
+    """The second round (2026-11-29): beds screened off, racks, crates, boxes, whiteboards, coffee, so rooms look used.
+    Facing S grows toward -x, N toward +x, E toward +z, W toward -z."""
+    def each(floor, pid, facing, *spots):
+        for x, z in spots:
+            place(floor, pid, x, z, facing)
+
+    # Dormitories: a cabinet, a chair, somebody's boxes.
+    for x0 in (-47, -41, -35, -29):
+        each("F1", "inst_box_stack", "N", (x0, -4))
+        each("F1", "inst_file_cabinet", "E", (x0, -8))
+        each("F1", "inst_stacking_chair", "W", (x0 + 1, -8))
+    # The locker room's benches.
+    each("F1", "inst_waiting_chairs", "N", (-44, 7), (-37, 7))
+    each("F1", "inst_box_stack", "N", (-28, 12), (-27, 12))
+    # The receiving room: screens, a whiteboard under the one-way glass's end, boxed samples.
+    each("F1", "inst_privacy_screen", "E", (-28, 19), (-37, 16))
+    each("F1", "inst_box_stack", "N", (-40, 33), (-39, 33), (-26, 33))
+    # The staff lounge: coffee, a second table, seats, a board.
+    each("F1", "inst_coffee_station", "S", (21, 25))
+    each("F1", "inst_interview_table", "S", (21, 30))
+    each("F1", "inst_stacking_chair", "S", (21, 29))
+    each("F1", "inst_stacking_chair", "N", (20, 31))
+    each("F1", "inst_waiting_chairs", "E", (11, 31))
+    each("F1", "inst_whiteboard", "N", (13, 34))
+    # The medical wing: screened gurneys with drips, a whiteboard, seats by the door, supplies.
+    each("F1", "inst_privacy_screen", "S", (30, 23), (38, 23), (44, 23))
+    each("F1", "inst_gurney", "S", (28, 21), (36, 21), (42, 21))
+    each("F1", "inst_iv_stand", "S", (29, 20), (37, 20), (43, 20))
+    each("F1", "inst_privacy_screen", "E", (32, 19), (40, 19))
+    each("F1", "inst_whiteboard", "E", (25, 24))
+    each("F1", "inst_waiting_chairs", "S", (45, 3))
+    each("F1", "inst_file_cabinet", "W", (46, 8), (46, 9))
+    each("F1", "inst_box_stack", "N", (46, 34), (25, 34))
+    # The armoury: two rows of racks back to back, ammunition, boxes.
+    each("F1", "inst_weapon_rack", "N", (29, -18), (35, -18), (41, -18))
+    each("F1", "inst_weapon_rack", "S", (30, -17), (36, -17), (42, -17))
+    each("F1", "inst_ammo_crates", "N", (26, -4), (42, -4), (26, -21), (39, -21))
+    each("F1", "inst_box_stack", "N", (46, -4), (46, -5), (25, -21))
+    # The workshop (players build here: only along the walls).
+    each("F1", "inst_ammo_crates", "E", (-47, -22))
+    each("F1", "inst_box_stack", "N", (-47, -15), (-46, -15), (-26, -35))
+    # The operations room: boards and briefing tables either side of the stairs.
+    for x in (-18, 14):
+        each("F1", "inst_whiteboard", "N", (x, -26))
+        each("F1", "inst_interview_table", "N", (x, -30))
+        each("F1", "inst_stacking_chair", "S", (x, -31), (x + 1, -31))
+        each("F1", "inst_stacking_chair", "N", (x, -29), (x + 1, -29))
+    each("F1", "inst_box_stack", "N", (-24, -26), (23, -26))
+    # B1: freight by the walls.
+    each("B1", "inst_ammo_crates", "E", (-22, -31), (-22, 4))
+    each("B1", "inst_ammo_crates", "W", (21, -26), (21, 5))
+    each("B1", "inst_box_stack", "N", (-22, -34), (-21, -34), (-22, 7), (21, 7))
+    # Containment: what is left in the cells, and the desk watching them.
+    each("B1", "inst_gurney", "N", (-14, 15), (14, 15))
+    each("B1", "inst_iv_stand", "N", (-12, 14), (16, 14))
+    each("B1", "inst_wrapped_equipment", "N", (-4, 16), (17, 16))
+    each("B1", "inst_privacy_screen", "N", (1, 13))
+    each("B1", "inst_office_desk", "S", (-3, 5))
+    each("B1", "inst_stacking_chair", "N", (-3, 6))
+    each("B1", "inst_monitor_console", "N", (5, 7))
+    # Upstairs: boards on the dividing walls, boxes in the corners, coffee in the offices.
+    for floor in ("F2", "F3"):
+        each(floor, "inst_whiteboard", "E", (-36, -27), (-36, -18), (37, -27), (37, -18))
+        each(floor, "inst_whiteboard", "W", (-38, -17), (35, -17))
+        each(floor, "inst_box_stack", "N", (-47, -4), (-26, -4), (25, -4), (46, -4))
+    each("F2", "inst_coffee_station", "S", (-43, 19), (-32, 19), (29, 19), (40, 19))
+
+
 furnish()
+lived_in()
 
 
 def show():

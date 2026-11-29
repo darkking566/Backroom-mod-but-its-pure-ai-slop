@@ -172,6 +172,12 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 			shoot(context, server, game, "frontrooms_wing_east", 26.5, InstituteLayout.FLOOR + 1, 0.5, -90, 0);
 			shoot(context, server, game, "frontrooms_wing_armoury", 27.5, InstituteLayout.FLOOR + 1, -6.5, -140, 5);
 			shoot(context, server, game, "frontrooms_wing_signs", 14.5, InstituteLayout.FLOOR + 1, 0.5, -90, -8);
+			shoot(context, server, game, "frontrooms_room_armoury", 26.5, InstituteLayout.FLOOR + 2, -12.5, -115, 15);
+			shoot(context, server, game, "frontrooms_room_medical", 26.5, InstituteLayout.FLOOR + 2, 9.5, -40, 12);
+			shoot(context, server, game, "frontrooms_room_lounge", 12.5, InstituteLayout.FLOOR + 1, 33.5, -135, 8);
+			shoot(context, server, game, "frontrooms_room_dorm", -44.5, InstituteLayout.FLOOR + 1, -3.5, 180, 15);
+			shoot(context, server, game, "frontrooms_room_ops", -23.5, InstituteLayout.FLOOR + 2, -33.5, -65, 15);
+			shoot(context, server, game, "frontrooms_room_cells", -14.5, InstituteLayout.B1_FLOOR + 2, 3.5, -20, 12);
 			shoot(context, server, game, "frontrooms_balcony", -19.5, InstituteLayout.F2_FLOOR + 1, 19.5, 225, 8);
 			shoot(context, server, game, "frontrooms_atrium_top", 9.5, InstituteLayout.F3_FLOOR + 1, 9.5, 135, 35);
 			shoot(context, server, game, "frontrooms_receiving", -28.5, InstituteLayout.FLOOR + 1, 31.5, 135, 5);

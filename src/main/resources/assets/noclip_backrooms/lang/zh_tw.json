@@ -2645,5 +2645,11 @@
   "block.noclip_backrooms.vehicle_part": "廢棄車輛",
   "atlas.noclip_backrooms.loading": "載入樓層中……",
   "atlas.noclip_backrooms.on": "方塊貼圖改成換層時只載入當層。",
-  "atlas.noclip_backrooms.off": "已重新載入所有樓層的方塊貼圖。"
+  "atlas.noclip_backrooms.off": "已重新載入所有樓層的方塊貼圖。",
+  "block.noclip_backrooms.inst_privacy_screen": "活動隔簾屏風",
+  "block.noclip_backrooms.inst_weapon_rack": "長槍架",
+  "block.noclip_backrooms.inst_ammo_crates": "彈藥箱堆",
+  "block.noclip_backrooms.inst_box_stack": "紙箱堆",
+  "block.noclip_backrooms.inst_coffee_station": "茶水櫃與咖啡機",
+  "block.noclip_backrooms.inst_whiteboard": "白板"
 }
