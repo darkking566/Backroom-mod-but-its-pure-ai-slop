@@ -396,7 +396,7 @@ final class InstitutePlans {
 			"inst_ammo_crates 2 1 1 multi metal 0",
 			"inst_box_stack 1 2 1 multi plastic 0",
 			"inst_coffee_station 2 2 1 multi metal 0",
-			"inst_whiteboard 2 2 1 wall plastic 0",
+			"inst_whiteboard 2 1 1 wall plastic 0",
 			"inst_deployment_gate 3 4 2 multi machine 10",
 	};
 	/** The institute's objects: floor (0 B2 .. 4 the third floor), x, z, which way the front looks (S W N E), id. */

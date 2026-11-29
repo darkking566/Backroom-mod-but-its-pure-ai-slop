@@ -33,7 +33,7 @@ PROPS = [
     ("inst_ammo_crates", (2, 1, 1), "multi", "metal", "彈藥箱堆", "Stacked Ammunition Crates"),
     ("inst_box_stack", (1, 2, 1), "multi", "plastic", "紙箱堆", "Stacked Cardboard Boxes"),
     ("inst_coffee_station", (2, 2, 1), "multi", "metal", "茶水櫃與咖啡機", "Coffee Counter"),
-    ("inst_whiteboard", (2, 2, 1), "wall", "plastic", "白板", "Whiteboard"),
+    ("inst_whiteboard", (2, 1, 1), "wall", "plastic", "白板", "Whiteboard"),
     # B1
     ("inst_deployment_gate", (3, 4, 2), "multi", "machine", "深層傳送裝置", "Deep Deployment Gate"),
 ]

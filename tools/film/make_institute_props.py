@@ -437,20 +437,22 @@ def build_coffee_station():
 
 def build_whiteboard():
     m = reset()
+    # shortcut: a wall object's hit box is one block, so only the lower part of the raised board can be aimed at;
+    # give wall objects a height in InstituteFurnishing if a higher board is wanted.
     cx = 0.5
-    box("Frame", (cx, -0.47, 1.35), (1.82, 0.04, 0.9), m["chrome"], 0.006)
-    box("Board", (cx, -0.446, 1.35), (1.72, 0.012, 0.8), m["white"], 0.0)
-    box("Tray", (cx, -0.42, 0.91), (1.5, 0.08, 0.025), m["chrome"], 0.004)
+    box("Frame", (cx, -0.47, 1.05), (1.82, 0.04, 0.9), m["chrome"], 0.006)
+    box("Board", (cx, -0.446, 1.05), (1.72, 0.012, 0.8), m["white"], 0.0)
+    box("Tray", (cx, -0.42, 0.61), (1.5, 0.08, 0.025), m["chrome"], 0.004)
     for x, colour in ((cx - 0.3, "red"), (cx - 0.12, "folder_blue"), (cx + 0.06, "black_plastic")):
-        box("Marker", (x, -0.41, 0.935), (0.13, 0.025, 0.025), m[colour], 0.008)
+        box("Marker", (x, -0.41, 0.635), (0.13, 0.025, 0.025), m[colour], 0.008)
     # Written on: lines of notes, a floor sketch, a circled item.
     for i, w in enumerate((0.5, 0.42, 0.56, 0.3, 0.46)):
-        box("Line", (cx - 0.78 + w / 2, -0.437, 1.64 - i * 0.12), (w, 0.004, 0.018), m["dark"], 0.0)
-    for dx, dz, w, h in ((0.2, 1.54, 0.5, 0.016), (0.2, 1.16, 0.5, 0.016), (-0.05, 1.35, 0.016, 0.38), (0.45, 1.35, 0.016, 0.38),
-                         (0.2, 1.35, 0.5, 0.016)):
+        box("Line", (cx - 0.78 + w / 2, -0.437, 1.34 - i * 0.12), (w, 0.004, 0.018), m["dark"], 0.0)
+    for dx, dz, w, h in ((0.2, 1.24, 0.5, 0.016), (0.2, 0.86, 0.5, 0.016), (-0.05, 1.05, 0.016, 0.38), (0.45, 1.05, 0.016, 0.38),
+                         (0.2, 1.05, 0.5, 0.016)):
         box("Sketch", (cx + dx, -0.437, dz), (w, 0.004, h), m["folder_blue"], 0.0)
-    torus("Circle", (cx + 0.64, -0.437, 1.46), 0.11, 0.009, m["red"], rot=(D90, 0, 0), segs=16, minor_segs=4)
-    export("inst_whiteboard", (2, 2, 1))
+    torus("Circle", (cx + 0.64, -0.437, 1.16), 0.11, 0.009, m["red"], rot=(D90, 0, 0), segs=16, minor_segs=4)
+    export("inst_whiteboard", (2, 1, 1))
 
 
 # ============================================================================================ B1
