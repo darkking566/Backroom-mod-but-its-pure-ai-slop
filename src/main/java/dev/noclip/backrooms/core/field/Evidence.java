@@ -127,13 +127,13 @@ public final class Evidence {
 
 	/** Whether the buyer values this item by what is in it (photos, tapes). */
 	public static boolean valued(Item item) {
-		return item == FieldKit.PHOTO || item == FieldKit.TAPE;
+		return item == FieldKit.PHOTO || item == FieldKit.TAPE || item == FieldKit.RECORDING;
 	}
 
 	/** What the buyer pays for this photo or tape. */
 	public static long value(MinecraftServer server, ItemStack stack) {
 		CompoundTag tag = tag(stack);
-		if (stack.is(FieldKit.PHOTO)) return tag.getIntOr("value", 5);
+		if (stack.is(FieldKit.PHOTO) || stack.is(FieldKit.RECORDING)) return tag.getIntOr("value", 5);
 		if (stack.is(FieldKit.TAPE)) {
 			String level = tag.getStringOr("level", "");
 			return Quota.data(server).mapped(level) ? 40 : 200 + 20L * tag.getIntOr("floor", 1);
@@ -144,6 +144,7 @@ public final class Evidence {
 	/** Sold: a tape maps its level for good. */
 	public static void sold(MinecraftServer server, ServerPlayer player, ItemStack stack) {
 		if (stack.is(FieldKit.PHOTO)) Photos.forget(server, stack);
+		if (stack.is(FieldKit.RECORDING)) Tapes.forget(server, stack);
 		if (!stack.is(FieldKit.TAPE)) return;
 		String level = tag(stack).getStringOr("level", "");
 		QuotaData data = Quota.data(server);
@@ -168,6 +169,43 @@ public final class Evidence {
 		if (!player.isUsingItem() || !camera.is(FieldKit.CAMERA) || player.isSpectator() || player.getCooldowns().isOnCooldown(camera)) return false;
 		Camera.photograph(player, camera, player.getUsedItemHand(), PhotoImage.clampZoom(zoom));
 		return true;
+	}
+
+	/** What is in the frame, and what a picture of it is worth (three times as much for this cycle's target). */
+	record Shot(String id, int value, Component name) {
+	}
+
+	static Shot frame(ServerPlayer player, float zoom) {
+		LivingEntity subject = Camera.subject(player, zoom);
+		String id;
+		int value;
+		Component name;
+		if (subject != null) {
+			if (subject.entityTags().contains(Anomalies.MIMIC_FIGURE_TAG)) {
+				id = "skin_stealer";
+				value = SUBJECTS.getOrDefault(id, 80);
+				name = Component.translatable("scene.noclip_backrooms.mimic_figure");
+			} else {
+				id = BuiltInRegistries.ENTITY_TYPE.getKey(subject.getType()).getPath();
+				value = SUBJECTS.getOrDefault(id, subject instanceof Monster ? 25 : 5);
+				name = subject.getType().getDescription();
+			}
+			if (subject.distanceTo(player) <= CLOSE) value = value * 3 / 2;
+		} else {
+			SceneShot scene = Camera.detectScene(player.level(), player, zoom);
+			if (scene != null) {
+				id = scene.id();
+				value = scene.baseValue();
+				if (scene.distance() <= CLOSE) value = value * 3 / 2;
+				name = Component.translatable("scene.noclip_backrooms." + id);
+			} else {
+				id = "scene";
+				value = 5;
+				name = Component.translatable("item.noclip_backrooms.evidence_photo.scene");
+			}
+		}
+		if (id.equals(target(player.level().getServer()))) value *= 3;
+		return new Shot(id, value, name);
 	}
 
 	/** The camera: held up to the eye; the shutter ({@link #shoot}) takes what is in the frame, with a flash that is seen. */
@@ -196,36 +234,11 @@ public final class Evidence {
 			ServerLevel server = player.level();
 			Level level = server;
 			ServerPlayer serverPlayer = player;
-			LivingEntity subject = subject(serverPlayer, zoom);
-			String id;
-			int value;
-			Component name;
-			if (subject != null) {
-				if (subject.entityTags().contains(Anomalies.MIMIC_FIGURE_TAG)) {
-					id = "skin_stealer";
-					value = SUBJECTS.getOrDefault(id, 80);
-					name = Component.translatable("scene.noclip_backrooms.mimic_figure");
-				} else {
-					id = BuiltInRegistries.ENTITY_TYPE.getKey(subject.getType()).getPath();
-					value = SUBJECTS.getOrDefault(id, subject instanceof Monster ? 25 : 5);
-					name = subject.getType().getDescription();
-				}
-				if (subject.distanceTo(player) <= CLOSE) value = value * 3 / 2;
-			} else {
-				SceneShot scene = detectScene(server, serverPlayer, zoom);
-				if (scene != null) {
-					id = scene.id();
-					value = scene.baseValue();
-					if (scene.distance() <= CLOSE) value = value * 3 / 2;
-					name = Component.translatable("scene.noclip_backrooms." + id);
-				} else {
-					id = "scene";
-					value = 5;
-					name = Component.translatable("item.noclip_backrooms.evidence_photo.scene");
-				}
-			}
+			Shot shot = frame(player, zoom);
+			String id = shot.id();
+			int value = shot.value();
+			Component name = shot.name();
 			boolean target = id.equals(target(server.getServer()));
-			if (target) value *= 3;
 			String where = Floors.key(level);
 			CompoundTag tag = new CompoundTag();
 			tag.putString("subject", id);

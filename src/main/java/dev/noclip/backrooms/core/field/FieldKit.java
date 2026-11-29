@@ -61,7 +61,7 @@ import net.minecraft.world.phys.AABB;
  * sticks, and the red guide line, laid behind you while the spool is in hand and switched on;</li>
  * <li>for holding out: barricade planks that whatever wants through has to batter for a few seconds, tripwire alarms
  * that tell everyone near which way something came through, battery lamps that steady the mind for three minutes;</li>
- * <li>for M.E.G.'s quota: the camera and the mapping beacon (core.field.Evidence).</li>
+ * <li>for M.E.G.'s quota: the camera, the camcorder (core.field.Tapes) and the mapping beacon (core.field.Evidence).</li>
  * </ul>
  * All of it is for getting through the moment, not for settling in.
  */
@@ -84,6 +84,8 @@ public final class FieldKit {
 	public static final Item CAMERA = item("meg_camera", p -> new Evidence.Camera(p.stacksTo(1).durability(24)));
 	public static final Item PHOTO = item("evidence_photo", p -> new Photos.Photo(p.stacksTo(1)));
 	public static final Item ALBUM = item("photo_album", p -> new Photos.Album(p.stacksTo(1)));
+	public static final Item CAMCORDER = item("meg_camcorder", p -> new Tapes.Camcorder(p.stacksTo(1).durability(8)));
+	public static final Item RECORDING = item("recorded_tape", p -> new Tapes.Recorded(p.stacksTo(1)));
 	public static final Item TAPE = item("topology_tape", p -> new Evidence.Tape(p.stacksTo(1)));
 	public static final Item BEACON = item("mapping_beacon", p -> new Evidence.BeaconItem(BEACON_BLOCK, p.stacksTo(1).useBlockDescriptionPrefix()));
 	public static final Item CHALK = item("chalk", p -> new Chalk(p.durability(64)));
@@ -106,7 +108,7 @@ public final class FieldKit {
 
 	public static void register() {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> {
-			for (Item item : new Item[] {CAMERA, ALBUM, BEACON, BIO_SCANNER, CHALK, GLOW_STICK, GUIDE_LINE, BARRICADE_PLANKS, TRIPWIRE_ALARM, EMERGENCY_LAMP}) {
+			for (Item item : new Item[] {CAMERA, CAMCORDER, ALBUM, BEACON, BIO_SCANNER, CHALK, GLOW_STICK, GUIDE_LINE, BARRICADE_PLANKS, TRIPWIRE_ALARM, EMERGENCY_LAMP}) {
 				output.accept(item);
 			}
 		});
@@ -119,6 +121,7 @@ public final class FieldKit {
 		ServerTickEvents.END_SERVER_TICK.register(FieldKit::tick);
 		Evidence.register();
 		Photos.register();
+		Tapes.register();
 		Drift.register();
 	}
 

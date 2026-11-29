@@ -9,6 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -18,10 +20,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.slf4j.LoggerFactory;
 
-/** Plays a tape in a loop, picture and sound worn as VHS, with what it cost to record underneath. */
+/** Plays a tape in a loop, picture and sound worn as VHS. */
 public final class TapeScreen extends Screen {
 	private static final Identifier FRAME = BackroomsMod.id("tape/frame");
-	private final Tape.Recording tape;
+	private final TapeData tape;
 	private final long opened = System.nanoTime();
 	private final List<TapeAudio.Replay> playing = new ArrayList<>();
 	private TapeAudio.Hiss hiss;
@@ -30,7 +32,7 @@ public final class TapeScreen extends Screen {
 	private int shown = -1, nextCue;
 	private float at;
 
-	TapeScreen(Tape.Recording tape) {
+	TapeScreen(TapeData tape) {
 		super(Component.translatable("tape.noclip_backrooms.title"));
 		this.tape = tape;
 	}
@@ -42,8 +44,7 @@ public final class TapeScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-		int frames = tape.size();
-		if (frames == 0) return;
+		int frames = tape.frames().size();
 		float seconds = Math.max(0.1F, tape.seconds());
 		float now = (System.nanoTime() - opened) / 1e9F % seconds;
 		int index = (int) (now / seconds * frames) % frames;
@@ -55,10 +56,6 @@ public final class TapeScreen extends Screen {
 		if (shown >= 0) g.blit(RenderPipelines.GUI_TEXTURED, FRAME, x, y, 0, 0, w, h, w, h);
 		g.text(font, "PLAY \u25B6", x + 10, y + 10, 0xE6F2F0E6, true);
 		g.text(font, String.format(Locale.ROOT, "SP  0:%02d", (int) now), x + 10, y + h - 18, 0xE6F2F0E6, true);
-		g.centeredText(font, String.format(Locale.ROOT, "%.1f s   %d frames (%.1f fps)   %d KB", tape.seconds(), frames, frames / seconds, tape.bytes() / 1024),
-				width / 2, y + h + 6, 0xFFEDE8DA);
-		g.centeredText(font, String.format(Locale.ROOT, "game fps %d -> %.0f   capture %.1f ms", tape.fpsBefore, tape.fpsWhile(), tape.captureMillis()),
-				width / 2, y + h + 18, 0xFFEDE8DA);
 	}
 
 	/** Plays the sounds due by now; a loop back to the start begins them again. */
@@ -68,8 +65,8 @@ public final class TapeScreen extends Screen {
 			nextCue = 0;
 		}
 		at = now;
-		while (nextCue < tape.cues.size() && tape.cues.get(nextCue).at() <= now) {
-			TapeAudio.Replay replay = new TapeAudio.Replay(tape.cues.get(nextCue++));
+		while (nextCue < tape.cues().size() && tape.cues().get(nextCue).at() <= now) {
+			TapeAudio.Replay replay = new TapeAudio.Replay(tape.cues().get(nextCue++));
 			playing.add(replay);
 			minecraft.getSoundManager().play(replay);
 		}
@@ -93,22 +90,38 @@ public final class TapeScreen extends Screen {
 		Minecraft.getInstance().getSoundManager().play(hiss);
 	}
 
+	/** A frame of someone else's tape: its size is looked at before any of it is decoded. */
+	private static BufferedImage picture(byte[] jpeg) throws IOException {
+		try (ImageInputStream in = ImageIO.createImageInputStream(new ByteArrayInputStream(jpeg))) {
+			var readers = ImageIO.getImageReaders(in);
+			if (!readers.hasNext()) throw new IOException("not a picture");
+			ImageReader reader = readers.next();
+			try {
+				reader.setInput(in);
+				if (reader.getWidth(0) != TapeData.WIDTH || reader.getHeight(0) != TapeData.HEIGHT) throw new IOException("wrong size");
+				return reader.read(0);
+			} finally {
+				reader.dispose();
+			}
+		}
+	}
+
 	private void load(int index) {
 		try {
-			BufferedImage image = ImageIO.read(new ByteArrayInputStream(tape.frames.get(index)));
+			BufferedImage image = picture(tape.frames().get(index));
 			if (texture == null) {
-				texture = new DynamicTexture(FRAME::toString, new NativeImage(Tape.WIDTH, Tape.HEIGHT, false));
+				texture = new DynamicTexture(FRAME::toString, new NativeImage(TapeData.WIDTH, TapeData.HEIGHT, false));
 				minecraft.getTextureManager().register(FRAME, texture);
 			}
 			NativeImage pixels = texture.getPixels();
-			int[] raw = image.getRGB(0, 0, Tape.WIDTH, Tape.HEIGHT, null, 0, Tape.WIDTH);
-			before = TapeEffect.apply(raw, before, Tape.WIDTH, Tape.HEIGHT, index);
-			for (int y = 0; y < Tape.HEIGHT; y++) {
-				for (int x = 0; x < Tape.WIDTH; x++) pixels.setPixel(x, y, before[y * Tape.WIDTH + x]);
+			int[] raw = image.getRGB(0, 0, TapeData.WIDTH, TapeData.HEIGHT, null, 0, TapeData.WIDTH);
+			before = TapeEffect.apply(raw, before, TapeData.WIDTH, TapeData.HEIGHT, index);
+			for (int y = 0; y < TapeData.HEIGHT; y++) {
+				for (int x = 0; x < TapeData.WIDTH; x++) pixels.setPixel(x, y, before[y * TapeData.WIDTH + x]);
 			}
 			texture.upload();
 			shown = index;
-		} catch (IOException e) {
+		} catch (IOException | RuntimeException e) {
 			LoggerFactory.getLogger(TapeScreen.class).warn("a tape frame could not be read", e);
 		}
 	}

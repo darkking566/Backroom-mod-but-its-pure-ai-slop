@@ -58,7 +58,7 @@ public final class TapeAudio {
 		private final float base;
 		private int age;
 
-		Replay(Tape.Cue cue) {
+		Replay(TapeData.Cue cue) {
 			super(SoundEvent.createVariableRangeEvent(cue.id()), cue.source(), RandomSource.create());
 			this.volume = cue.volume();
 			this.base = cue.pitch() * 0.96F;
@@ -67,7 +67,7 @@ public final class TapeAudio {
 			this.y = cue.y();
 			this.z = cue.z();
 			this.relative = true;
-			this.attenuation = cue.attenuation();
+			this.attenuation = cue.linear() ? Attenuation.LINEAR : Attenuation.NONE;
 		}
 
 		@Override
