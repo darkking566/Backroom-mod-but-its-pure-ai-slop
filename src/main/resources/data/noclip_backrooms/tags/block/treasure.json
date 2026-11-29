@@ -1,0 +1,13 @@
+{
+  "values": [
+    "noclip_backrooms:anomaly_vault_chest",
+    "noclip_backrooms:locked_armory_crate",
+    "noclip_backrooms:boss_trophy_chest",
+    "noclip_backrooms:supply_crate",
+    "noclip_backrooms:eyed_crate",
+    "noclip_backrooms:meg_supply_crate",
+    "minecraft:chest",
+    "minecraft:trapped_chest",
+    "minecraft:barrel"
+  ]
+}

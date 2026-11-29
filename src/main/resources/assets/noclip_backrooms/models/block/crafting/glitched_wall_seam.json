@@ -2,7 +2,7 @@
   "parent": "minecraft:block/block",
   "textures": {
     "0": "noclip_backrooms:block/crafting3d/glitched_wall_seam",
-    "particle": "noclip_backrooms:block/crafting3d/glitched_wall_seam"
+    "particle": "noclip_backrooms:block/prop_particle/sheet_glitched_wall_seam"
   },
   "elements": [
     {

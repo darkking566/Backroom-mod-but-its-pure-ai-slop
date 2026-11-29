@@ -49,6 +49,7 @@ public final class BackroomsMod implements ModInitializer {
 		dev.noclip.backrooms.level0.film.FilmProps.register();
 		BackroomsItems.register();
 		dev.noclip.backrooms.core.LevelBlocks.register();
+		dev.noclip.backrooms.core.Treasure.register();
 		BackroomsCrafting.register();
 		BackroomsWeaponNetworking.register();
 		Monsters.register();

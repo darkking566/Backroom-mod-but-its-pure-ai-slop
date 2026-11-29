@@ -2,7 +2,7 @@
   "parent": "minecraft:block/block",
   "textures": {
     "0": "noclip_backrooms:block/crafting3d/relay_dropoff_box",
-    "particle": "noclip_backrooms:block/crafting3d/relay_dropoff_box"
+    "particle": "noclip_backrooms:block/prop_particle/sheet_relay_dropoff_box"
   },
   "elements": [
     {

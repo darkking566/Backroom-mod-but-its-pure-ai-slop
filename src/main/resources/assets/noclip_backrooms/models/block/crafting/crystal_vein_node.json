@@ -2,7 +2,7 @@
   "parent": "minecraft:block/block",
   "textures": {
     "0": "noclip_backrooms:block/crafting3d/crystal_vein_node",
-    "particle": "noclip_backrooms:block/crafting3d/crystal_vein_node"
+    "particle": "noclip_backrooms:block/prop_particle/sheet_crystal_vein_node"
   },
   "elements": [
     {

@@ -2,7 +2,7 @@
   "parent": "minecraft:block/block",
   "textures": {
     "0": "noclip_backrooms:block/crafting3d/prop_water_cooler",
-    "particle": "noclip_backrooms:block/crafting3d/prop_water_cooler"
+    "particle": "noclip_backrooms:block/prop_particle/sheet_prop_water_cooler"
   },
   "elements": [
     {

@@ -52,5 +52,59 @@ def run(sets=SETS):
     print(f"{done} prop particle textures written to {OUT.relative_to(ROOT)}")
 
 
+def sheets():
+    """Gemini's 3D blocks (chests, stations, furniture) paint several materials on one sheet, 4 x 4 cells of 16 UV
+    units / 4. Their particle was the whole sheet, so crumbs came out as bits of every material at once (wood, metal, a
+    glowing screen...). The particle becomes the cell the model's faces cover most, which is the block's body."""
+    OUT.mkdir(parents=True, exist_ok=True)
+    done = 0
+    for model in sorted((ASSETS / "models/block").rglob("*.json")):
+        data = json.loads(model.read_text(encoding="utf8"))
+        tex = data.get("textures", {})
+        particle = tex.get("particle", "")
+        sheet = particle
+        if particle.startswith("noclip_backrooms:block/prop_particle/sheet_"):
+            sheet = "noclip_backrooms:block/crafting3d/" + particle.rsplit("sheet_", 1)[1]
+        if not sheet.startswith("noclip_backrooms:block/crafting3d/"):
+            continue
+        sheet_path = ASSETS / "textures" / (sheet.split(":", 1)[1] + ".png")
+        if not sheet_path.exists():
+            continue
+        names = {"#" + k for k, v in tex.items() if v == sheet}
+        # Weighted by each part's volume, so the chest's body wins over its many thin brass trims.
+        area = {}
+        for element in data.get("elements", []):
+            cells = {}
+            for face in element.get("faces", {}).values():
+                if face.get("texture") not in names or "uv" not in face:
+                    continue
+                u0, v0, u1, v1 = face["uv"]
+                cell = (int(min(u0, u1) // 4), int(min(v0, v1) // 4))
+                cells[cell] = cells.get(cell, 0) + 1
+            if not cells:
+                continue
+            f, t = element["from"], element["to"]
+            volume = abs(t[0] - f[0]) * abs(t[1] - f[1]) * abs(t[2] - f[2])
+            cell = max(cells, key=cells.get)
+            area[cell] = area.get(cell, 0) + volume
+        if not area:
+            continue
+        cu, cv = max(area, key=area.get)
+        sheet = Image.open(sheet_path).convert("RGBA")
+        w, h = sheet.size
+        cw, ch = w // 4, h // 4
+        crop = sheet.crop((cu * cw, cv * ch, (cu + 1) * cw, (cv + 1) * ch))
+        name = "sheet_" + sheet_path.stem
+        crop.resize((16, 16), Image.BOX).convert("RGB").save(OUT / f"{name}.png")
+        # Only the particle line changes; the rest of the file keeps its layout.
+        text = model.read_text(encoding="utf8")
+        old_line = f'"particle": "{particle}"'
+        assert text.count(old_line) == 1, model
+        model.write_text(text.replace(old_line, f'"particle": "noclip_backrooms:block/prop_particle/{name}"'), encoding="utf8")
+        done += 1
+    print(f"{done} sheet-textured models given a single-material particle")
+
+
 if __name__ == "__main__":
     run()
+    sheets()

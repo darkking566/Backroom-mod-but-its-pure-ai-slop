@@ -2,7 +2,7 @@
   "parent": "minecraft:block/block",
   "textures": {
     "0": "noclip_backrooms:block/crafting3d/arcade_cabinet",
-    "particle": "noclip_backrooms:block/crafting3d/arcade_cabinet"
+    "particle": "noclip_backrooms:block/prop_particle/sheet_arcade_cabinet"
   },
   "elements": [
     {
