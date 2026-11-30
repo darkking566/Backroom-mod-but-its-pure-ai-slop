@@ -79,6 +79,7 @@ public final class Level2ClientTest implements FabricClientGameTest {
 			hounds(context, game, now, here);
 			monsters(context, game, now, here);
 			facilities(context, game, now, here);
+			depths(context, game, now, here);
 			checkBlocks(game);
 		}
 	}
@@ -491,10 +492,100 @@ public final class Level2ClientTest implements FabricClientGameTest {
 			for (int z = around.getZ() - 24; z < around.getZ() + 24; z++) {
 				for (int y : new int[] {0, Level2ChunkGenerator.FLOOR_Y, STAND, STAND + 1, STAND + 2, Level2ChunkGenerator.TOP, Level2ChunkGenerator.CEILING_Y}) {
 					BlockState expected = Level2ChunkGenerator.blockAt(seed, x, y, z);
-					check(level.getBlockState(new BlockPos(x, y, z)).is(expected.getBlock()), "world differs from generator at " + x + ", " + y + ", " + z);
+					check(level.getBlockState(new BlockPos(x, y, z)).is(expected.getBlock()), "world differs from generator at " + x + ", " + y + ", " + z + ": " + level.getBlockState(new BlockPos(x, y, z)) + " not " + expected);
 				}
 			}
 		}
+	}
+
+	/** The pit, the crawlway, the shaft and the catwalks: a picture of each, and up its stairs or ladder on foot. */
+	private static void depths(ClientGameTestContext context, TestSingleplayerContext game, long seed, BlockPos from) {
+		var server = game.getServer();
+		server.runCommand("effect give @a minecraft:night_vision 300 0 true");
+
+		// The sump: seen from the walkway, then up the west stairs from the pit floor.
+		int[] pit = nearest(seed, from, tile -> tile.kind() == Kind.PIT, 0);
+		Level2Plan.Room sump = hall(seed, pit);
+		int baseX = Math.floorDiv(pit[0], Level2Plan.SIZE) * Level2Plan.SIZE, baseZ = Math.floorDiv(pit[1], Level2Plan.SIZE) * Level2Plan.SIZE;
+		double x0 = baseX + sump.x0(), z0 = baseZ + sump.z0();
+		shoot(context, game, x0 + 2.2, STAND, z0 + 2.2, -45, 30, "level2_sump");
+		server.runOnServer(s -> checkGenerated(level2(s), seed, new BlockPos(pit[0], STAND, pit[1])));
+		climb(context, game, x0 + 7.5, Level2Layout.PIT_Y + 1, z0 + 7.5, yaw(Level2Plan.WEST), STAND, "out of the sump");
+
+		// The crawlway: the manhole, the passage, and up the ladder at the near end.
+		int[] hatch = nearest(seed, from, tile -> tile.kind() == Kind.HATCH, 0);
+		int up = Level2Layout.parts(seed, hatch[0], hatch[1])[STAND - 1].data();
+		double hx = hatch[0] + 0.5, hz = hatch[1] + 0.5;
+		shoot(context, game, hx + Level2Plan.DX[up] * 1.8, STAND, hz + Level2Plan.DZ[up] * 1.8, yaw(Level2Plan.opposite(up)), 40, "level2_manhole");
+		shoot(context, game, hx + Level2Plan.DX[up], Level2Layout.CRAWL_Y + 1, hz + Level2Plan.DZ[up], yaw(up), 5, "level2_crawlway");
+		climb(context, game, hx, Level2Layout.CRAWL_Y + 1, hz, yaw(Level2Plan.opposite(up)), STAND, "out of the crawlway");
+
+		// The shaft: over the edge without a scratch, and back up.
+		int[] mouth = nearest(seed, from, tile -> tile.kind() == Kind.SHAFT, 0,
+				(x, z) -> Level2Layout.parts(seed, x, z)[STAND - 1] != null && Level2Layout.parts(seed, x, z)[STAND - 1].kind() == Level2Layout.PartKind.LADDER);
+		int away = Level2Layout.parts(seed, mouth[0], mouth[1])[STAND - 1].data();
+		double mx = mouth[0] + 0.5, mz = mouth[1] + 0.5;
+		shoot(context, game, mx - Level2Plan.DX[away] * 1.4, STAND, mz - Level2Plan.DZ[away] * 1.4, yaw(away), 55, "level2_shaft");
+		// Beside the ladder, so nothing but the water breaks the fall.
+		int side = (away + 1) & 3;
+		server.runCommand("gamemode survival @a");
+		server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_2 run tp @s %.2f %d %.2f",
+				mx + Level2Plan.DX[side], STAND, mz + Level2Plan.DZ[side]));
+		float health = server.computeOnServer(s -> player(s).getHealth());
+		context.waitTicks(60);
+		server.runOnServer(s -> {
+			check(player(s).getY() < Level2Layout.SHAFT_Y + 3, "did not fall down the shaft: " + player(s).position());
+			check(player(s).getHealth() >= health, "falling down the shaft hurt");
+		});
+		context.getInput().lookAt(yaw(away), -35);
+		context.takeScreenshot("level2_shaft_bottom");
+		climb(context, game, mx, Level2Layout.SHAFT_Y + 1, mz, yaw(Level2Plan.opposite(away)), STAND, "out of the shaft");
+
+		// The catwalk hall: from below, up the west ladder, and a look round from the deck.
+		int[] foot = nearest(seed, from, tile -> tile.kind() == Kind.LADDER, 0,
+				(x, z) -> Level2Layout.parts(seed, x, z)[STAND].data() == Level2Plan.EAST);
+		double fx = foot[0] + 0.5, fz = foot[1] + 0.5;
+		shoot(context, game, fx + 11, STAND, fz + 10, 130, -25, "level2_catwalk_below");
+		server.runOnServer(s -> checkGenerated(level2(s), seed, new BlockPos(foot[0], STAND, foot[1])));
+		// Up facing the wall, then a step back out onto the deck.
+		climb(context, game, fx, STAND, fz, yaw(Level2Plan.WEST), Level2Layout.DECK_Y + 1, "up to the catwalk", yaw(Level2Plan.EAST));
+		shoot(context, game, fx + 1, Level2Layout.DECK_Y + 1, fz + 0.5, yaw(Level2Plan.EAST), 20, "level2_catwalk");
+		server.runCommand("effect clear @a minecraft:night_vision");
+	}
+
+	private static Level2Plan.Room hall(long seed, int[] at) {
+		Level2Plan plan = Level2Layout.plan(seed, at[0], at[1]);
+		int cell = Level2Plan.cell(Math.floorMod(at[0], Level2Plan.SIZE) / Level2Plan.CELL, Math.floorMod(at[1], Level2Plan.SIZE) / Level2Plan.CELL);
+		return plan.rooms.get(plan.roomOf[cell]);
+	}
+
+	private static void climb(ClientGameTestContext context, TestSingleplayerContext game, double x, int y, double z, float yaw, int top, String what) {
+		climb(context, game, x, y, z, yaw, top, what, yaw);
+	}
+
+	/**
+	 * In survival, from (x, y, z), holds forward facing yaw until up at height top, turns to off, and expects to end up
+	 * standing there.
+	 */
+	private static void climb(ClientGameTestContext context, TestSingleplayerContext game, double x, int y, double z, float yaw, int top, String what, float off) {
+		var server = game.getServer();
+		server.runCommand("gamemode survival @a");
+		server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_2 run tp @s %.2f %d %.2f %.1f 0", x, y, z, yaw));
+		game.getConnection().waitForChunksDownload();
+		context.waitTicks(20);
+		context.getInput().lookAt(yaw, 0);
+		context.waitTicks(3);
+		double[] highest = {0};
+		context.getInput().holdKey(options -> options.keyUp);
+		for (int tick = 0; tick < 100 && highest[0] < (off == yaw ? top - 0.05 : top + 0.7); tick++) {
+			context.waitTick();
+			highest[0] = Math.max(highest[0], context.computeOnClient(client -> client.player.getY()));
+		}
+		if (off != yaw) context.getInput().lookAt(off, 0);
+		context.waitTicks(4);
+		context.getInput().releaseKey(options -> options.keyUp);
+		context.waitTicks(10);
+		server.runOnServer(s -> check(player(s).getY() >= top - 0.05, "could not walk " + what + ": at " + player(s).position() + " highest " + highest[0]));
 	}
 
 	/** Stands in front of a block in a wall, facing it, and right-clicks it at chest height. */

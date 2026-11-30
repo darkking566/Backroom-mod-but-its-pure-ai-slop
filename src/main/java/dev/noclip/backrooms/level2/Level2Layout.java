@@ -18,7 +18,7 @@ import dev.noclip.backrooms.level2.Level2Plan.RoomKind;
  * three is a bank of pipes floor to ceiling, which leaves two to walk in. Turns are cut off at the outer corner.
  */
 public final class Level2Layout {
-	static final int BANK = 203, WALLS = 204, LIGHTS = 205, FLOORS = 206, PALETTE = 207, ROOM_PROPS = 208, BANK_PARTS = 209, OFFICE = 210, PROFILE = 211;
+	static final int BANK = 203, WALLS = 204, LIGHTS = 205, FLOORS = 206, PALETTE = 207, ROOM_PROPS = 208, BANK_PARTS = 209, OFFICE = 210, PROFILE = 211, PIT_WATER = 214;
 	private static final int NOCLIP = 0x41D9, NOCLIP_ONE_IN = 260;
 	/** Lights are wired in series in blocks of 3x3 cells; one broken light takes its whole block down. */
 	static final int CIRCUIT = 3;
@@ -30,7 +30,9 @@ public final class Level2Layout {
 		/** A niche one block deep in a tunnel wall. */
 		ALCOVE,
 		/** In halls: part of a column of pipes, the face of the great machine, a low pipe, pipes with bars over them. */
-		PILLAR, BOILER, LOW_PIPE, RAILING;
+		PILLAR, BOILER, LOW_PIPE, RAILING,
+		/** Columns that are not "stand at floor height": a pit, the railing round it, a ladder to a catwalk, a manhole, a shaft. */
+		PIT, RIM, LADDER, HATCH, SHAFT;
 
 		/** Whether a player can stand here. Doors count: they open. */
 		public boolean walkable() {
@@ -107,6 +109,11 @@ public final class Level2Layout {
 		int cell = Level2Plan.cell(i, j);
 		int room = plan.roomOf[cell];
 		if (room >= 0) return roomTile(seed, plan, plan.rooms.get(room), lx, lz, x, z);
+		if (plan.manhole(cell) && ox == 2 && oz == 2) return new Tile(Kind.HATCH, 0, null);
+		if (cell == plan.shaftCell) {
+			int r = shaftDepth(plan, cell, ox, oz), across = shaftAcross(plan, cell, ox, oz);
+			if (r >= 2 && r <= 3 && across >= 1 && across <= 3) return new Tile(Kind.SHAFT, 0, null);
+		}
 
 		boolean edgeX = ox == 0 || ox == CELL - 1, edgeZ = oz == 0 || oz == CELL - 1;
 		if (edgeX && edgeZ) return Tile.WALL;
@@ -154,7 +161,7 @@ public final class Level2Layout {
 	private static int banks(long seed, Level2Plan plan, int rx, int rz, int i, int j) {
 		int cell = Level2Plan.cell(i, j);
 		int axis = plan.straightAxis(cell);
-		if (plan.roomOf[cell] >= 0 || axis < 0) return 0;
+		if (plan.roomOf[cell] >= 0 || axis < 0 || plan.manhole(cell)) return 0;
 		int a = axis == 0 ? NORTH : WEST;
 		return switch (profile(seed, plan, rx, rz, i, j)) {
 			case TWIN_BANKS -> 1 << a | 1 << Level2Plan.opposite(a);
@@ -173,7 +180,7 @@ public final class Level2Layout {
 		int roll = Math.floorMod(hash(seed, Math.floorDiv(x, CELL * 4), Math.floorDiv(z, CELL * 4), PROFILE), 100);
 		Profile profile = roll < 8 ? Profile.TWIN_BANKS : roll < 16 ? Profile.ZIGZAG_BANKS : roll < 23 ? Profile.LOW_PIPES
 				: roll < 31 ? Profile.CHAMFER : roll < 39 ? Profile.ALCOVES : roll < 45 ? Profile.TRENCH : Profile.PLAIN;
-		if (profile == Profile.PLAIN) return profile;
+		if (profile == Profile.PLAIN || plan.manhole(cell)) return Profile.PLAIN;
 		// Doors, exits and windows, the rails, the office corridors and the trail to 811 stay as they were.
 		for (int d = 0; d < 4; d++) {
 			if (plan.feature(cell, d) != Feature.NONE) return Profile.PLAIN;
@@ -328,10 +335,198 @@ public final class Level2Layout {
 					return new Tile(Kind.RAILING, alongX ? (across == 4 ? NORTH : SOUTH) : (across == 4 ? WEST : EAST), null);
 				}
 			}
+			case SUMP -> {
+				if (u >= 3 && u <= 11 && v >= 3 && v <= 11) {
+					if (u > 3 && u < 11 && v > 3 && v < 11) return new Tile(Kind.PIT, 0, null);
+					// The head of the stairs, on two sides.
+					if (v != 7 || u != 3 && u != 11) return new Tile(Kind.RIM, 0, null);
+				}
+			}
+			case CATWALK_HALL -> {
+				if (u == 1 && v == 2 || u == 2 && v == 13) return new Tile(Kind.LADDER, 0, null);
+			}
 			default -> {
 			}
 		}
 		return Tile.ROOM;
+	}
+
+	/** In a shaft's cell, how far a column is from the way in: 1 to 3 inside the walls. */
+	private static int shaftDepth(Level2Plan plan, int cell, int ox, int oz) {
+		return switch (Integer.numberOfTrailingZeros(plan.open[cell])) {
+			case NORTH -> oz;
+			case SOUTH -> CELL - 1 - oz;
+			case WEST -> ox;
+			default -> CELL - 1 - ox;
+		};
+	}
+
+	private static int shaftAcross(Level2Plan plan, int cell, int ox, int oz) {
+		int way = Integer.numberOfTrailingZeros(plan.open[cell]);
+		return way == NORTH || way == SOUTH ? ox : oz;
+	}
+
+	/** Heights of the places off the tunnel floor (the floor block itself is at 32). */
+	static final int CATWALK_CEILING = 44, DECK_Y = 36, PIT_Y = 29, CRAWL_Y = 26, SHAFT_Y = 20;
+	private static final int FLOOR = Level2ChunkGenerator.FLOOR_Y, HEIGHT = Level2ChunkGenerator.HEIGHT;
+
+	/** STAIR: data is the side it climbs to. LADDER and CABINET: data is the way they face. BARS: the sides they join. */
+	enum PartKind {
+		AIR, FLOOR, WALL, CEILING, STAIR, LADDER, WET_LADDER, WATER, SLAB_WATER, BARS, DECK, RISER, CABINET, PANEL, LAMP
+	}
+
+	record Part(PartKind kind, int data) {
+		/** Whether a body can be in this block. */
+		boolean open() {
+			return switch (kind) {
+				case AIR, LADDER, WET_LADDER, WATER, LAMP -> true;
+				default -> false;
+			};
+		}
+	}
+
+	/**
+	 * Where a column differs from an ordinary tunnel or room column because something goes down or up there: by y,
+	 * with null for "as usual". Null for most columns. The generator and the there-and-back test both read it.
+	 */
+	static Part[] parts(long seed, int x, int z) {
+		int lx = Math.floorMod(x, SIZE), lz = Math.floorMod(z, SIZE);
+		Level2Plan plan = plan(seed, x, z);
+		int cell = Level2Plan.cell(lx / CELL, lz / CELL);
+		int room = plan.roomOf[cell];
+		if (room >= 0) {
+			Room r = plan.rooms.get(room);
+			return switch (r.kind()) {
+				case SUMP -> sumpParts(seed, x, z, lx - r.x0(), lz - r.z0());
+				case CATWALK_HALL -> catwalkParts(lx - r.x0(), lz - r.z0());
+				default -> null;
+			};
+		}
+		Part[] parts = null;
+		if (plan.underCell >= 0) parts = crawlParts(seed, x, z, plan, lx, lz);
+		if (parts == null && plan.shaftCell >= 0) parts = shaftParts(seed, x, z, plan, lx, lz);
+		return parts;
+	}
+
+	private static void fill(Part[] parts, int from, int to, PartKind kind, int data) {
+		Part part = new Part(kind, data);
+		for (int y = from; y <= to; y++) parts[y] = part;
+	}
+
+	private static boolean rimBar(int u, int v) {
+		return u >= 3 && u <= 11 && v >= 3 && v <= 11 && (u == 3 || u == 11 || v == 3 || v == 11) && !(v == 7 && (u == 3 || u == 11));
+	}
+
+	private static Part[] sumpParts(long seed, int x, int z, int u, int v) {
+		if (u < 3 || u > 11 || v < 3 || v > 11) return null;
+		Part[] parts = new Part[HEIGHT];
+		if (u == 3 || u == 11 || v == 3 || v == 11) {
+			// The pit's walls, and the railing on top of them except at the head of the stairs.
+			fill(parts, PIT_Y, FLOOR - 1, PartKind.WALL, 0);
+			if (rimBar(u, v)) {
+				int joins = 0;
+				for (int d = 0; d < 4; d++) {
+					if (rimBar(u + Level2Plan.DX[d], v + Level2Plan.DZ[d])) joins |= 1 << d;
+				}
+				fill(parts, FLOOR + 1, FLOOR + 1, PartKind.BARS, joins);
+			}
+			return parts;
+		}
+		int step = u < 7 ? u - 4 : 10 - u;
+		if (v == 7 && step >= 0 && step <= 2) {
+			int y = FLOOR - step;
+			fill(parts, y, y, PartKind.STAIR, u < 7 ? WEST : EAST);
+			fill(parts, y + 1, FLOOR, PartKind.AIR, 0);
+			return parts;
+		}
+		fill(parts, PIT_Y + 1, FLOOR, PartKind.AIR, 0);
+		boolean pump = (u == 5 || u == 9) && (v == 5 || v == 9);
+		fill(parts, PIT_Y, PIT_Y, !pump && Math.floorMod(hash(seed, x, z, PIT_WATER), 100) < 45 ? PartKind.SLAB_WATER : PartKind.FLOOR, 0);
+		if (pump) {
+			int facing = u == 5 ? EAST : WEST;
+			fill(parts, PIT_Y + 1, PIT_Y + 1, PartKind.CABINET, facing);
+			fill(parts, PIT_Y + 2, PIT_Y + 2, PartKind.PANEL, facing);
+		}
+		return parts;
+	}
+
+	private static Part[] catwalkParts(int u, int v) {
+		int last = 3 * CELL - 1;
+		Part[] parts = new Part[HEIGHT];
+		fill(parts, CATWALK_CEILING, CATWALK_CEILING, PartKind.CEILING, 0);
+		if (u == 0 || v == 0 || u == last || v == last) {
+			fill(parts, DECK_Y + 1, CATWALK_CEILING - 1, PartKind.WALL, 0);
+			return parts;
+		}
+		fill(parts, DECK_Y, CATWALK_CEILING - 1, PartKind.AIR, 0);
+		// Two decks, wall to wall, crossing in a corner clear of the doorways.
+		boolean deck = u == 2 || u == 3 || v == 2 || v == 3;
+		if (deck) fill(parts, DECK_Y, DECK_Y, PartKind.DECK, 0);
+		if (u % CELL == 2 && v % CELL == 2) {
+			// Under a deck the lamp hangs from the deck.
+			int y = deck ? DECK_Y - 1 : CATWALK_CEILING - 1;
+			fill(parts, y, y, PartKind.LAMP, 0);
+		}
+		// Each ladder bracketed to the wall behind it, two blocks past the deck: you climb above it and step back onto it.
+		if (u == 1 && v == 2) fill(parts, FLOOR + 1, DECK_Y + 2, PartKind.LADDER, EAST);
+		if (u == 2 && v == last - 1) fill(parts, FLOOR + 1, DECK_Y + 2, PartKind.LADDER, NORTH);
+		return parts;
+	}
+
+	private static Part[] crawlParts(long seed, int x, int z, Level2Plan plan, int lx, int lz) {
+		int along = plan.underAxis == 0 ? lx : lz, across = plan.underAxis == 0 ? lz : lx;
+		int s = along - (plan.underAxis == 0 ? plan.underCell % N : plan.underCell / N) * CELL;
+		int t = across - (plan.underAxis == 0 ? plan.underCell / N : plan.underCell % N) * CELL;
+		int first = 2, end = (plan.underLength - 1) * CELL + 2;
+		if (t < 1 || t > 3 || s < first - 1 || s > end + 1) return null;
+		boolean passage = t == 2 && s >= first && s <= end;
+		if (!passage && t != 2 && (s < first || s > end)) return null;
+		Part[] parts = new Part[HEIGHT];
+		if (!passage) {
+			fill(parts, CRAWL_Y + 1, CRAWL_Y + 2, PartKind.WALL, 0);
+			return parts;
+		}
+		fill(parts, CRAWL_Y, CRAWL_Y, PartKind.FLOOR, 0);
+		if (s == first || s == end) {
+			int onward = plan.underAxis == 0 ? EAST : SOUTH;
+			fill(parts, CRAWL_Y + 1, FLOOR, PartKind.LADDER, s == first ? onward : Level2Plan.opposite(onward));
+		} else {
+			fill(parts, CRAWL_Y + 1, CRAWL_Y + 2, PartKind.AIR, 0);
+		}
+		return parts;
+	}
+
+	private static Part[] shaftParts(long seed, int x, int z, Level2Plan plan, int lx, int lz) {
+		int cell = plan.shaftCell;
+		int ox = lx - cell % N * CELL, oz = lz - cell / N * CELL;
+		if (ox < 0 || oz < 0 || ox >= CELL || oz >= CELL) return null;
+		int r = shaftDepth(plan, cell, ox, oz), across = shaftAcross(plan, cell, ox, oz);
+		boolean inside = across >= 1 && across <= 3;
+		Part[] parts = new Part[HEIGHT];
+		if (r == 2 && inside) {
+			// The mouth: nothing but water below it, whichever way you go over the edge.
+			fill(parts, SHAFT_Y, SHAFT_Y, PartKind.FLOOR, 0);
+			fill(parts, SHAFT_Y + 2, FLOOR, PartKind.AIR, 0);
+			fill(parts, SHAFT_Y + 1, SHAFT_Y + 1, PartKind.WATER, 0);
+			if (across == 2) {
+				int away = Level2Plan.opposite(Integer.numberOfTrailingZeros(plan.open[cell]));
+				fill(parts, SHAFT_Y + 1, FLOOR, PartKind.LADDER, away);
+				fill(parts, SHAFT_Y + 1, SHAFT_Y + 1, PartKind.WET_LADDER, away);
+			}
+		} else if (r == 3 && inside) {
+			// The back wall of the shaft is pipes, up into the tunnel; a ledge is let into them at the bottom.
+			fill(parts, SHAFT_Y, SHAFT_Y, PartKind.FLOOR, 0);
+			fill(parts, SHAFT_Y + 1, FLOOR + 2, PartKind.RISER, 0);
+			if (across == 2) {
+				fill(parts, SHAFT_Y + 1, SHAFT_Y + 1, PartKind.FLOOR, 0);
+				fill(parts, SHAFT_Y + 2, SHAFT_Y + 3, PartKind.AIR, 0);
+			}
+		} else if (r >= 1 && r <= 4 && across >= 0 && across < CELL && !(r == 4 && !inside)) {
+			fill(parts, SHAFT_Y + 1, FLOOR - 1, PartKind.WALL, 0);
+		} else {
+			return null;
+		}
+		return parts;
 	}
 
 	/** Occasional toolbox, cable reel, lumber stack, or scrap tucked into a bare dead-end corner. */
@@ -392,7 +587,11 @@ public final class Level2Layout {
 			return brick ? Light.BULB : Light.WHITE;
 		}
 		// No lamp inside the great machine.
-		if (lx % CELL != 2 || lz % CELL != 2 || room >= 0 && !tile(seed, x, z).kind().walkable()) return Light.NONE;
+		if (lx % CELL != 2 || lz % CELL != 2) return Light.NONE;
+		if (room >= 0) {
+			Kind kind = tile(seed, x, z).kind();
+			if (!kind.walkable() && kind != Kind.PIT) return Light.NONE;
+		}
 		int gi = Math.floorDiv(x, CELL), gj = Math.floorDiv(z, CELL);
 		int ci = Math.floorDiv(gi, CIRCUIT), cj = Math.floorDiv(gj, CIRCUIT);
 		int roll = Math.floorMod(hash(seed, ci, cj, LIGHTS), 100);
@@ -563,7 +762,7 @@ public final class Level2Layout {
 	}
 
 	/** Straight tunnel cells in an EL3A region that form a run of >= 2 straight cells carry B.N.T.G. narrow-gauge rails. */
-	private static boolean isRailCell(Level2Plan plan, int i, int j) {
+	static boolean isRailCell(Level2Plan plan, int i, int j) {
 		if (!plan.hasEl3a) return false;
 		int axis = plan.straightAxis(Level2Plan.cell(i, j));
 		if (axis < 0) return false;
@@ -656,6 +855,9 @@ public final class Level2Layout {
 				|| hot(seed, x, z) || cold(seed, x, z) || railAxis(seed, x, z) >= 0) {
 			return 0;
 		}
+		Level2Plan plan = plan(seed, x, z);
+		int cell = Level2Plan.cell(Math.floorMod(x, SIZE) / CELL, Math.floorMod(z, SIZE) / CELL);
+		if (plan.manhole(cell) || cell == plan.shaftCell) return 0;
 		int px = Math.floorDiv(x, CELL * 2), pz = Math.floorDiv(z, CELL * 2);
 		if (Math.floorMod(hash(seed, px, pz, 0x41D5), 100) >= 9) return 0;
 		int ox = Math.floorMod(x, CELL), oz = Math.floorMod(z, CELL);

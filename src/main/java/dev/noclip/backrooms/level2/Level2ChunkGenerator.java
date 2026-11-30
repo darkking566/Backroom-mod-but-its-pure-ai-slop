@@ -24,9 +24,11 @@ import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.PoweredRailBlock;
 import net.minecraft.world.level.block.RailBlock;
 import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -67,10 +69,11 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 	}
 
 	static BlockState blockAt(long seed, int x, int y, int z) {
-		return block(seed, Level2Layout.tile(seed, x, z), x, y, z);
+		return block(seed, Level2Layout.tile(seed, x, z), Level2Layout.parts(seed, x, z), x, y, z);
 	}
 
-	private static BlockState block(long seed, Tile tile, int x, int y, int z) {
+	private static BlockState block(long seed, Tile tile, Level2Layout.Part[] parts, int x, int y, int z) {
+		if (parts != null && parts[y] != null) return part(seed, parts[y], x, z);
 		// Bedrock under the floor and over the roof, so nothing gets out underneath or lands on top.
 		if (y == 0 || y > CEILING_Y) return Blocks.BEDROCK.defaultBlockState();
 		boolean dark = tile.kind() == Kind.VOID || tile.kind() == Kind.VOID_WALL;
@@ -114,7 +117,35 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 			case EXIT -> h <= tile.exit().height
 					? Level2Blocks.EXITS.get(tile.exit()).defaultBlockState().setValue(Level2ExitBlock.PART, h - 1) : wall(seed, x, z);
 			case WINDOW -> h == 2 ? state(Level2Blocks.TUNNEL_WINDOW) : wall(seed, x, z);
+			case PIT, RIM, LADDER, HATCH, SHAFT -> roomAir(seed, x, z, h);
 		};
+	}
+
+	private static BlockState part(long seed, Level2Layout.Part part, int x, int z) {
+		int data = part.data();
+		return switch (part.kind()) {
+			case AIR -> air();
+			case FLOOR -> state(Level2Blocks.UTILITY_FLOOR);
+			case WALL -> wall(seed, x, z);
+			case CEILING -> state(Level2Blocks.UTILITY_CEILING);
+			case STAIR -> Blocks.STONE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, toward(data));
+			case LADDER, WET_LADDER -> Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, toward(data))
+					.setValue(LadderBlock.WATERLOGGED, part.kind() == Level2Layout.PartKind.WET_LADDER);
+			case WATER -> Blocks.WATER.defaultBlockState();
+			case SLAB_WATER -> Blocks.STONE_SLAB.defaultBlockState().setValue(SlabBlock.WATERLOGGED, true);
+			case BARS -> Blocks.IRON_BARS.defaultBlockState()
+					.setValue(IronBarsBlock.NORTH, (data & 1 << Level2Plan.NORTH) != 0).setValue(IronBarsBlock.EAST, (data & 1 << Level2Plan.EAST) != 0)
+					.setValue(IronBarsBlock.SOUTH, (data & 1 << Level2Plan.SOUTH) != 0).setValue(IronBarsBlock.WEST, (data & 1 << Level2Plan.WEST) != 0);
+			case DECK -> state(Level2Blocks.DRAIN_GRATE);
+			case RISER -> state(Level2Blocks.PIPE_RISER);
+			case CABINET -> facing(Level2Blocks.MACHINE_CABINET, data);
+			case PANEL -> facing(Level2Blocks.MACHINE_PANEL, data);
+			case LAMP -> light(seed, x, z);
+		};
+	}
+
+	private static Direction toward(int dir) {
+		return Direction.from2DDataValue(horizontal(dir));
 	}
 
 	/** An earlier wanderer's spray-painted mark on the wall beside this column, if there is one here. */
@@ -375,8 +406,9 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 			for (int z = 0; z < 16; z++) {
 				int wx = minX + x, wz = minZ + z;
 				Tile tile = Level2Layout.tile(seed, wx, wz);
+				Level2Layout.Part[] parts = Level2Layout.parts(seed, wx, wz);
 				for (int y = 0; y < HEIGHT; y++) {
-					BlockState state = block(seed, tile, wx, y, wz);
+					BlockState state = block(seed, tile, parts, wx, y, wz);
 					chunk.setBlockState(pos.set(x, y, z), state);
 					if (state.is(Blocks.CHEST)) {
 						ChestBlockEntity chest = new ChestBlockEntity(new BlockPos(wx, y, wz), state);

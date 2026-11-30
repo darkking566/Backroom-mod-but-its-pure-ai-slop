@@ -73,7 +73,7 @@
 ## 這一版還沒做
 
 - 20 種興趣點：企劃在 [興趣點](007-Level2-廢棄維修通道（興趣點）.md)
-- 15 種結構變化：企劃在 [結構變化](007-Level2-廢棄維修通道（結構變化）.md)；第一批 6 種走道剖面、第二批 5 種平面格局（管柱大廳、隔柵雙廊、機組環廊、主幹管道、L 形空房）已做，第三批上下層次還沒
+- 15 種結構變化：企劃在 [結構變化](007-Level2-廢棄維修通道（結構變化）.md)；第一批 6 種走道剖面、第二批 5 種平面格局（管柱大廳、隔柵雙廊、機組環廊、主幹管道、L 形空房）、第三批 4 種上下層次（下沉泵房、挑高管橋廳、下層檢修道、垂直管井）都已做
 
 - 其它實體：鈍人（身高 3.65 格，會撞到 Level 2 天花板燈具暫不放）、爆酸者等尚未實作的實體
 
@@ -83,4 +83,5 @@
 - 實機測試 `Level2ClientTest`：從 Level 1 的出口進來、拍走道和各種出口的照片、開門與鎖門、沒開放的出口會拒絕、「1」的門回到 Level 1、打破一盞燈整個電路熄滅、悶熱區、窗戶傷人、獵犬出現
 - 走道剖面：`tunnelProfilesTurnUpAndKeepTheirRules`（六種都抽得到、凹龕只開一面、紅漆記號的牆保留、落點是原樣走道）；實機拍 `level2_profile_*` 與 `level2_niche`
 - 平面格局：`hallsTurnUpAndBackNothing`（五種都抽得到、每區最多 2 個、沒有門窗出口背貼主幹管道、燈不埋在牆裡）；實機拍 `level2_hall_*`
+- 上下層次：`whatGoesDownComesBackUp`（走得下去就回得來）；實機走一遍樓梯與梯子，截圖 `level2_sump`／`manhole`／`crawlway`／`shaft*`／`catwalk*`
 - 畫俯視地圖：`LEVEL2_MAP=map.png ./gradlew test --tests dev.noclip.backrooms.level2.MapDump`

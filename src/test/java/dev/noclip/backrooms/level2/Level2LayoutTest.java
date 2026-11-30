@@ -334,7 +334,7 @@ class Level2LayoutTest {
 				assertTrue(halls <= 2, halls + " halls in region " + rx + ", " + rz);
 			}
 		}
-		assertTrue(found.containsAll(EnumSet.range(Level2Plan.RoomKind.PIPE_HALL, Level2Plan.RoomKind.L_ROOM)), "only " + found);
+		assertTrue(found.containsAll(EnumSet.range(Level2Plan.RoomKind.PIPE_HALL, Level2Plan.RoomKind.CATWALK_HALL)), "only " + found);
 		// Every L-shaped room has its lamp, whichever way it is turned.
 		Set<Integer> turns = new java.util.HashSet<>();
 		for (int rx = -6; rx < 6; rx++) {
@@ -357,7 +357,7 @@ class Level2LayoutTest {
 			for (int z = -3 * SIZE; z < 3 * SIZE; z++) {
 				Tile tile = Level2Layout.tile(SEED, x, z);
 				if (Level2Layout.roomKindAt(SEED, x, z) != null && Level2Layout.light(SEED, x, z) != Level2Layout.Light.NONE) {
-					assertTrue(tile.kind().walkable(), "a lamp buried at " + x + ", " + z);
+					assertTrue(tile.kind().walkable() || tile.kind() == Kind.PIT, "a lamp buried at " + x + ", " + z);
 				}
 				if (Level2Layout.isNoclipWall(SEED, x, z)) {
 					for (int d = 0; d < 4; d++) {
@@ -375,6 +375,133 @@ class Level2LayoutTest {
 				}
 			}
 		}
+	}
+
+	/** Down the pit, under the floor, down the shaft and up on the catwalk: everywhere you can get, you can get back from. */
+	@Test
+	void whatGoesDownComesBackUp() {
+		String[] names = {"sump", "undercroft", "shaft", "catwalk"};
+		// The height of someone standing at the far end of each.
+		int[] far = {Level2Layout.PIT_Y + 1, Level2Layout.CRAWL_Y + 1, Level2Layout.SHAFT_Y + 1, Level2Layout.DECK_Y + 1};
+		for (int kind = 0; kind < names.length; kind++) {
+			int found = 0;
+			for (int rx = -12; rx <= 12 && found < 3; rx++) {
+				for (int rz = -12; rz <= 12 && found < 3; rz++) {
+					if (!has(Level2Plan.of(SEED, rx, rz), kind)) continue;
+					found++;
+					thereAndBack(rx, rz, far[kind], names[kind] + " in region " + rx + ", " + rz);
+				}
+			}
+			assertTrue(found == 3, "only " + found + " regions with a " + names[kind]);
+		}
+	}
+
+	private static boolean has(Level2Plan plan, int kind) {
+		return switch (kind) {
+			case 1 -> plan.underCell >= 0;
+			case 2 -> plan.shaftCell >= 0;
+			default -> plan.rooms.stream().anyMatch(room -> room.kind() == (kind == 0 ? Level2Plan.RoomKind.SUMP : Level2Plan.RoomKind.CATWALK_HALL));
+		};
+	}
+
+	private static final int SOLID = 0, OPEN = 1, LADDER = 2, STAIR = 3, WATER = 4;
+	private static final int SPAN = 3 * SIZE, LOW = 16, HIGH = 46;
+
+	private static int index(int x, int y, int z) {
+		return (x * SPAN + z) * (HIGH - LOW) + y - LOW;
+	}
+
+	/** Walks the region and its neighbours in three dimensions: no jumping, up only by stairs and ladders, any drop down. */
+	private static void thereAndBack(int rx, int rz, int far, String what) {
+		int minX = (rx - 1) * SIZE, minZ = (rz - 1) * SIZE;
+		byte[] block = new byte[SPAN * SPAN * (HIGH - LOW)];
+		for (int x = 0; x < SPAN; x++) {
+			for (int z = 0; z < SPAN; z++) {
+				boolean walkable = Level2Layout.tile(SEED, minX + x, minZ + z).kind().walkable();
+				Level2Layout.Part[] parts = Level2Layout.parts(SEED, minX + x, minZ + z);
+				for (int y = LOW; y < HIGH; y++) {
+					int is = walkable && y > Level2ChunkGenerator.FLOOR_Y && y <= Level2ChunkGenerator.TOP ? OPEN : SOLID;
+					Level2Layout.Part part = parts == null ? null : parts[y];
+					if (part != null) {
+						is = switch (part.kind()) {
+							case LADDER, WET_LADDER -> LADDER;
+							case STAIR -> STAIR;
+							case WATER -> WATER;
+							default -> part.open() ? OPEN : SOLID;
+						};
+					} else if (parts != null && y > Level2ChunkGenerator.FLOOR_Y && y <= Level2ChunkGenerator.TOP) {
+						// A column with parts is open above its floor unless its tile says otherwise.
+						Kind kind = Level2Layout.tile(SEED, minX + x, minZ + z).kind();
+						if (kind == Kind.PIT || kind == Kind.LADDER || kind == Kind.HATCH || kind == Kind.SHAFT || kind == Kind.RIM) is = OPEN;
+					}
+					block[index(x, y, z)] = (byte) is;
+				}
+			}
+		}
+		int[] start = Level2Layout.landing(SEED, rx * SIZE + SIZE / 2, rz * SIZE + SIZE / 2);
+		java.util.Map<Integer, java.util.List<Integer>> from = new java.util.HashMap<>();
+		ArrayDeque<int[]> queue = new ArrayDeque<>();
+		int first = index(start[0] - minX, Level2ChunkGenerator.FLOOR_Y + 1, start[1] - minZ);
+		from.put(first, new java.util.ArrayList<>());
+		queue.add(new int[] {start[0] - minX, Level2ChunkGenerator.FLOOR_Y + 1, start[1] - minZ});
+		boolean reached = false;
+		while (!queue.isEmpty()) {
+			int[] at = queue.poll();
+			reached |= at[1] == far;
+			for (int[] next : moves(block, at[0], at[1], at[2])) {
+				int to = index(next[0], next[1], next[2]);
+				if (!from.containsKey(to)) {
+					from.put(to, new java.util.ArrayList<>());
+					queue.add(next);
+				}
+				from.get(to).add(index(at[0], at[1], at[2]));
+			}
+		}
+		assertTrue(reached, "never got to the far end of the " + what);
+		// Backwards from the start: every place reached must lead there.
+		Set<Integer> back = new java.util.HashSet<>();
+		ArrayDeque<Integer> home = new ArrayDeque<>();
+		back.add(first);
+		home.add(first);
+		while (!home.isEmpty()) {
+			for (int before : from.get(home.poll())) {
+				if (back.add(before)) home.add(before);
+			}
+		}
+		for (int node : from.keySet()) {
+			assertTrue(back.contains(node), "no way back from x " + (minX + node / (HIGH - LOW) / SPAN) + " y " + (node % (HIGH - LOW) + LOW)
+					+ " z " + (minZ + node / (HIGH - LOW) % SPAN) + " near the " + what);
+		}
+	}
+
+	private static boolean fits(byte[] block, int x, int y, int z) {
+		return x >= 0 && z >= 0 && x < SPAN && z < SPAN && y > LOW && y + 1 < HIGH
+				&& block[index(x, y, z)] != SOLID && block[index(x, y, z)] != STAIR && block[index(x, y + 1, z)] != SOLID;
+	}
+
+	/** Whether someone with their feet here stays here. */
+	private static boolean held(byte[] block, int x, int y, int z) {
+		int under = block[index(x, y - 1, z)];
+		return under == SOLID || under == STAIR || under == LADDER || block[index(x, y, z)] == LADDER || block[index(x, y, z)] == WATER;
+	}
+
+	private static java.util.List<int[]> moves(byte[] block, int x, int y, int z) {
+		java.util.List<int[]> out = new java.util.ArrayList<>();
+		int here = block[index(x, y, z)], under = block[index(x, y - 1, z)];
+		if ((here == LADDER || here == WATER && under == LADDER) && fits(block, x, y + 1, z)) out.add(new int[] {x, y + 1, z});
+		if ((here == LADDER || under == LADDER) && fits(block, x, y - 1, z)) out.add(new int[] {x, y - 1, z});
+		for (int[] step : STEPS) {
+			int a = x + step[0], b = z + step[1];
+			if (a < 0 || b < 0 || a >= SPAN || b >= SPAN) continue;
+			// Up a stair.
+			if (y + 2 < HIGH && fits(block, a, y + 1, b) && block[index(a, y, b)] == STAIR) out.add(new int[] {a, y + 1, b});
+			if (!fits(block, a, y, b)) continue;
+			// Walk across and fall to whatever holds.
+			int down = y;
+			while (down > LOW + 1 && !held(block, a, down, b)) down--;
+			out.add(new int[] {a, down, b});
+		}
+		return out;
 	}
 }
 
