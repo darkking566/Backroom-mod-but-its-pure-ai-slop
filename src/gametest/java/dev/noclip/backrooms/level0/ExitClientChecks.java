@@ -41,6 +41,8 @@ final class ExitClientChecks {
 		}
 		check(doors.size() == expectedZones, "not every non-red zone has an exit: " + doors.keySet());
 
+		// Nobody answers a pickup in the game for now (2026-11-30, checked by the story test); the pickup itself is tested here.
+		dev.noclip.backrooms.core.trip.Extraction.ANSWERED = true;
 		int i = 0;
 		for (var entry : doors.entrySet()) {
 			Exits.Door door = entry.getValue();
@@ -106,6 +108,7 @@ final class ExitClientChecks {
 			});
 		}
 
+		dev.noclip.backrooms.core.trip.Extraction.ANSWERED = false;
 		// Put the player back where the rest of the test expects them.
 		server.runCommand("execute in minecraft:overworld run spawnpoint @a 0 -60 0");
 		server.runCommand("execute as @a in noclip_backrooms:level_0 run tp @s %s %d %s"

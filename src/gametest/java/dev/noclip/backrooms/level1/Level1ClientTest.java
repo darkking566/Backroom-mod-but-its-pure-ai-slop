@@ -37,7 +37,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		try (TestSingleplayerContext game = context.worldBuilder().create()) {
 			var server = game.getServer();
 			// Not a newcomer: the first trip's cable (core.story.FirstTrip) belongs to the story test.
-			server.runOnServer(s -> s.getPlayerList().getPlayers().forEach(p -> p.setAttached(dev.noclip.backrooms.core.story.FirstTrip.DONE, true)));
+			server.runOnServer(s -> s.getPlayerList().getPlayers().forEach(p -> { p.setAttached(dev.noclip.backrooms.core.story.FirstTrip.DONE, true); p.setAttached(dev.noclip.backrooms.core.story.Wanderer.LED, true); }));
 			game.getConnection().waitForChunksRender();
 			server.runCommand("gamerule send_command_feedback false");
 			// Level 0 reshaping itself is tested on its own; here it would only move the flickering wall away.

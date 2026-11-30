@@ -5,6 +5,8 @@ import dev.noclip.backrooms.core.LevelExits;
 import dev.noclip.backrooms.core.ending.Endings;
 import dev.noclip.backrooms.core.story.FirstTrip;
 import dev.noclip.backrooms.core.story.StoryBlocks;
+import dev.noclip.backrooms.core.story.Wanderer;
+import dev.noclip.backrooms.core.people.Person;
 import dev.noclip.backrooms.frontrooms.FrontroomsTown;
 import dev.noclip.backrooms.frontrooms.Nights398;
 import dev.noclip.backrooms.frontrooms.TownLife;
@@ -100,15 +102,6 @@ public final class StoryClientTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			context.takeScreenshot("story_first_trip_writing");
 
-			// The words beside the door lie that it is the way out (2026-11-30).
-			Vec3[] lie = server.computeOnServer(s -> writing(level0(s), Vec3.atCenterOf(door), "graffiti.noclip_backrooms.hint."));
-			check(lie != null, "no lie written by the door");
-			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_0 run tp @s %.2f %d %.2f %.1f 0",
-					lie[1].x, STAND_Y, lie[1].z, yaw(lie[1], lie[0])));
-			game.getConnection().waitForChunksRender();
-			context.waitTicks(20);
-			context.takeScreenshot("story_door_lie");
-
 			// The glowing door, from down the corridor; it does not open (2026-11-30).
 			BlockPos front = server.computeOnServer(s -> inFront(level0(s), door));
 			Vec3 corridor = server.computeOnServer(s -> backFrom(level0(s), door, front, 7));
@@ -128,6 +121,81 @@ public final class StoryClientTest implements FabricClientGameTest {
 			context.waitTicks(40);
 			check(server.computeOnServer(s -> Level0.is(player(s).level())), "the door at the end of the cable opened");
 			check(server.computeOnServer(s -> level0(s).getBlockState(door).is(StoryBlocks.GUIDE_DOOR)), "the door is gone");
+
+			// The words beside the door lie that it is the way out (2026-11-30).
+			Vec3[] lie = server.computeOnServer(s -> writing(level0(s), Vec3.atCenterOf(door), "graffiti.noclip_backrooms.hint."));
+			check(lie != null, "no lie written by the door");
+			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_0 run tp @s %.2f %d %.2f %.1f 0",
+					lie[1].x, STAND_Y, lie[1].z, yaw(lie[1], lie[0])));
+			game.getConnection().waitForChunksRender();
+			context.waitTicks(20);
+			context.takeScreenshot("story_door_lie");
+
+			// Every way out of Level 0 has a few words written beside it (level0.ExitHints, 2026-11-30).
+			Vec3 hint = server.computeOnServer(s -> dev.noclip.backrooms.level0.ExitHints.nearest(level0(s), BlockPos.containing(landing), 30));
+			check(hint != null, "no exit within 300 blocks of the landing");
+			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_0 run tp @s %.2f %d %.2f 180 -15",
+					hint.x, STAND_Y, hint.z + 4.5));
+			game.getConnection().waitForChunksRender();
+			server.waitFor(s -> !level0(s).getEntitiesOfClass(Display.TextDisplay.class, new AABB(hint, hint).inflate(1.5),
+					e -> e.entityTags().contains(dev.noclip.backrooms.level0.ExitHints.TAG)).isEmpty(), 200);
+			context.waitTicks(20);
+			context.takeScreenshot("story_exit_hint");
+
+			// The wanderer (2026-11-30): until he has shown the way, nothing in Level 0 leads into Level 1.
+			check(!server.computeOnServer(s -> Wanderer.led(player(s))), "a newcomer already knows the way to Level 1");
+			server.runOnServer(s -> LevelExits.use(player(s), "1"));
+			context.waitTicks(20);
+			check(server.computeOnServer(s -> Level0.is(player(s).level())), "the way into Level 1 opened before the wanderer showed it");
+			BlockPos placed = server.computeOnServer(s -> Wanderer.placed(level0(s)));
+			check(placed != null, "no wanderer in this stretch of Level 0");
+			double fromLanding = Math.hypot(Level0Space.nearest(placed.getX() - landing.x), Level0Space.nearest(placed.getZ() - landing.z));
+			check(fromLanding >= 35 && fromLanding <= 95, String.format(Locale.ROOT, "the wanderer is %.0f blocks from the landing", fromLanding));
+			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_0 run tp @s %d %d %d",
+					placed.getX(), placed.getY(), placed.getZ() + 3));
+			game.getConnection().waitForChunksRender();
+			server.waitFor(s -> Wanderer.find(level0(s)) != null, 100);
+			server.runCommand("execute as @a at @s run tp @s ~ ~ ~ facing entity @e[tag=" + Wanderer.TAG + ",limit=1] eyes");
+			context.waitTicks(10);
+			context.takeScreenshot("story_wanderer");
+			// He asks for two photos and lends a camera.
+			check(server.computeOnServer(s -> Wanderer.talk(player(s), Wanderer.find(level0(s)))), "the wanderer had nothing to say");
+			java.util.List<String> wanted = server.computeOnServer(s -> Wanderer.wanted(Wanderer.find(level0(s))));
+			check(wanted.size() == 2, "the wanderer asked for " + wanted);
+			check(server.computeOnServer(s -> player(s).getInventory().countItem(dev.noclip.backrooms.core.field.FieldKit.CAMERA)) == 1,
+					"no camera lent");
+			// The photos, handed in: he takes them and leads the way.
+			server.runOnServer(s -> {
+				for (String subject : wanted) {
+					var photo = new net.minecraft.world.item.ItemStack(dev.noclip.backrooms.core.field.FieldKit.PHOTO);
+					var tag = new net.minecraft.nbt.CompoundTag();
+					tag.putString("subject", subject);
+					photo.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+					player(s).getInventory().add(photo);
+				}
+			});
+			check(server.computeOnServer(s -> Wanderer.talk(player(s), Wanderer.find(level0(s)))), "the wanderer went to trading too soon");
+			check(server.computeOnServer(s -> player(s).getInventory().countItem(dev.noclip.backrooms.core.field.FieldKit.PHOTO)) == 0,
+					"the wanderer did not take the photos");
+			// Keep up with him until the wall flickers.
+			for (int t = 0; t < 150 && !server.computeOnServer(s -> Wanderer.led(player(s))); t++) {
+				server.runCommand("execute as @a at @e[tag=" + Wanderer.TAG + ",limit=1] run tp @s ~ ~ ~2");
+				context.waitTicks(20);
+			}
+			check(server.computeOnServer(s -> Wanderer.led(player(s))), "the wanderer never showed the way");
+			BlockPos flicker = server.computeOnServer(s -> {
+				Person w = Wanderer.find(level0(s));
+				for (BlockPos p : BlockPos.betweenClosed(w.blockPosition().offset(-14, -1, -14), w.blockPosition().offset(14, 2, 14))) {
+					if (level0(s).getBlockState(p).is(dev.noclip.backrooms.level1.Level1Blocks.FLICKERING_WALLPAPER)) return p.immutable();
+				}
+				return null;
+			});
+			check(flicker != null, "no flickering wall near the wanderer");
+			server.runCommand("execute as @a at @e[tag=" + Wanderer.TAG + ",limit=1] run tp @s ~ ~ ~ facing "
+					+ flicker.getX() + " " + (flicker.getY() + 1) + " " + flicker.getZ());
+			context.waitTicks(20);
+			context.takeScreenshot("story_wanderer_wall");
+			check(!server.computeOnServer(s -> Wanderer.talk(player(s), Wanderer.find(level0(s)))), "the wanderer does not trade afterwards");
 
 			// Nobody answers a call for a pickup (there is no way to the institute for now).
 			check(!server.computeOnServer(s -> dev.noclip.backrooms.core.trip.Extraction.start(player(s), player(s).position(), 6)),

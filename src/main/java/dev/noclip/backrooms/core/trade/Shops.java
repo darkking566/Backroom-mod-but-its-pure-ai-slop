@@ -81,6 +81,8 @@ public final class Shops {
 			if (role == ShopRole.MASTER) {
 				// No assignments any more (the user, 2026-11-30): M.E.G.'s people only trade.
 				serverPlayer.sendSystemMessage(Component.translatable("message.noclip_backrooms.commander.trade_only"));
+			} else if (role == ShopRole.WANDERER && dev.noclip.backrooms.core.story.Wanderer.talk(serverPlayer, (Person) entity)) {
+				return InteractionResult.SUCCESS;
 			} else if (role == ShopRole.MARTIAL_MASTER) {
 				dev.noclip.backrooms.core.rpg.Badges.talk(serverPlayer);
 			} else {

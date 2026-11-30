@@ -67,6 +67,7 @@ public final class Level0 {
 		Level0Mirror.register();
 		Level0MicroEvents.register();
 		Level0Broadcast.register();
+		ExitHints.register();
 		// How you arrive here through an exit from another level (see core.LevelExits).
 		LevelExits.open("0", Level0Arrival::arrive);
 	}
