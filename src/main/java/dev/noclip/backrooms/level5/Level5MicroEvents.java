@@ -9,11 +9,9 @@ import dev.noclip.backrooms.monsters.Monsters;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -63,9 +61,6 @@ final class Level5MicroEvents {
 	private static final Map<UUID, Integer> MIRROR_NEXT = new HashMap<>();
 	private static final Map<UUID, Integer> PERIODIC_NEXT = new HashMap<>();
 	private static final Map<UUID, Integer> CHANDELIER_NEXT = new HashMap<>();
-	private static final Set<BlockPos> SEARCHED_WARDROBES = new HashSet<>();
-	private static final Set<BlockPos> CLAIMED_WALL_STASH = new HashSet<>();
-	private static final Set<BlockPos> CLEANED_NEEDLES = new HashSet<>();
 	private static final List<QueuedDoorSlam> QUEUED_SLAMS = new ArrayList<>();
 
 	private Level5MicroEvents() {
@@ -79,9 +74,6 @@ final class Level5MicroEvents {
 			MIRROR_NEXT.clear();
 			PERIODIC_NEXT.clear();
 			CHANDELIER_NEXT.clear();
-			SEARCHED_WARDROBES.clear();
-			CLAIMED_WALL_STASH.clear();
-			CLEANED_NEEDLES.clear();
 			QUEUED_SLAMS.clear();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Level5MicroEvents::tick);
@@ -109,7 +101,7 @@ final class Level5MicroEvents {
 		Block block = state.getBlock();
 
 		if (block == Level5Blocks.HOTEL_WARDROBE) {
-			if (!SEARCHED_WARDROBES.add(pos.immutable())) {
+			if (!Level5PoiEvents.claimOnce(sl, pos)) {
 				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.micro.wardrobe_empty"));
 				return InteractionResult.SUCCESS;
 			}
@@ -119,9 +111,11 @@ final class Level5MicroEvents {
 				giveOrDrop(sp, new ItemStack(Level5Items.HOTEL_ROOM_KEY));
 				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.micro.wardrobe_key"));
 			} else if (roll < 70) {
-				ItemStack item = sl.getRandom().nextBoolean()
-						? new ItemStack(Level5Items.HOTEL_EAR_PLUGS)
-						: new ItemStack(Level5Items.HOTEL_SILVERWARE);
+				ItemStack item = new ItemStack(switch (sl.getRandom().nextInt(3)) {
+					case 0 -> Level5Items.HOTEL_EAR_PLUGS;
+					case 1 -> Level5Items.HOTEL_SMELLING_SALTS;
+					default -> Level5Items.HOTEL_SILVERWARE;
+				});
 				giveOrDrop(sp, item);
 				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.micro.wardrobe_item"));
 			} else {
@@ -133,7 +127,7 @@ final class Level5MicroEvents {
 		if (block == Level5Blocks.HOTEL_PHONOGRAPH) {
 			if (now < PHONO_NEXT.getOrDefault(sp.getUUID(), 0)) return InteractionResult.SUCCESS;
 			PHONO_NEXT.put(sp.getUUID(), now + 20 * 45);
-			if (CLEANED_NEEDLES.add(pos.immutable())) {
+			if (Level5PoiEvents.claimOnce(sl, pos)) {
 				sl.playSound(null, pos, Level5Sounds.JAZZ_SKIP, SoundSource.BLOCKS, 0.75F, 1.0F);
 				giveOrDrop(sp, new ItemStack(BackroomsItems.COPPER_WIRE));
 				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.micro.needle_found"));
@@ -156,6 +150,13 @@ final class Level5MicroEvents {
 					? "message.noclip_backrooms.level5.micro.portrait_mirror"
 					: "message.noclip_backrooms.level5.micro.gown_mirror";
 			sp.sendOverlayMessage(Component.translatable(key));
+			return InteractionResult.SUCCESS;
+		}
+
+		// The reception desk keeps one hand bell in its drawer.
+		if (block == Level5Blocks.HOTEL_FRONT_DESK && Level5PoiEvents.claimOnce(sl, pos)) {
+			giveOrDrop(sp, new ItemStack(Level5Items.HOTEL_HAND_BELL));
+			sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.micro.desk_bell"));
 			return InteractionResult.SUCCESS;
 		}
 
@@ -183,7 +184,12 @@ final class Level5MicroEvents {
 		sl.playSound(null, pos, Level5Sounds.PARTY, SoundSource.AMBIENT, 0.65F, 1.0F);
 		PlayerStats stats = PlayerRpg.get(sp);
 		int perceptionScore = stats.sanityStat() + stats.psi() + stats.luck();
-		if (CLAIMED_WALL_STASH.add(pos.immutable()) && (perceptionScore >= 4 || sl.getRandom().nextInt(100) < 20)) {
+		long seed = Level5ChunkGenerator.planSeed(sl.getChunkSource().randomState());
+		int cellX = Math.floorDiv(pos.getX(), Level5Plan.CELL), cellZ = Math.floorDiv(pos.getZ(), Level5Plan.CELL);
+		boolean sensed = perceptionScore >= 4 || sl.getRandom().nextInt(100) < 20;
+		// Only a few cells have a thin wall, and each pays out once (y -1 is a marker no block uses).
+		if (sensed && Level5Layout.thinWallCell(seed, cellX, cellZ)
+				&& Level5PoiEvents.claimOnce(sl, new BlockPos(cellX, -1, cellZ))) {
 			ItemStack loot = sl.getRandom().nextBoolean()
 					? new ItemStack(Level5Items.HOTEL_BRASS_TOKEN)
 					: new ItemStack(Level1Items.ALMOND_WATER);
@@ -192,6 +198,10 @@ final class Level5MicroEvents {
 		} else {
 			sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.micro.wall_party"));
 		}
+	}
+
+	static void silence(ServerPlayer player, int ticks) {
+		SILENCE_UNTIL.put(player.getUUID(), player.level().getServer().getTickCount() + ticks);
 	}
 
 	private static void tick(MinecraftServer server) {

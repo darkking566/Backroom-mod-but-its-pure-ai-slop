@@ -49,6 +49,30 @@ final class Level5PoiPlanTest {
 	}
 
 	@Test
+	void galleryPortraitAlwaysHasItsWall() {
+		for (long seed = 1; seed <= 40; seed++) {
+			Level5Plan plan = Level5Plan.of(seed, 0, 0);
+			for (PlacedPoi poi : Level5PoiPlan.of(seed, 0, 0).pois) {
+				if (poi.kind() != PoiKind.STARING_GALLERY) continue;
+				assertEquals(Level5Plan.Edge.WALL, plan.edge(poi.cell(), Level5Plan.WEST), "seed=" + seed);
+			}
+		}
+	}
+
+	@Test
+	void roomLoopHasPlacesToHappen() {
+		int spots = 0;
+		for (int cx = 0; cx < Level5Plan.N * 8; cx++) {
+			for (int cz = 0; cz < Level5Plan.N * 8; cz++) {
+				if (Level5Layout.loopSpot(7L, cx, cz, 1, 0)) spots++;
+				if (Level5Layout.loopSpot(7L, cx, cz, 0, 1)) spots++;
+			}
+		}
+		System.out.println("room loop spots in 64 regions: " + spots);
+		assertTrue(spots > 0, "the room-number loop can never trigger");
+	}
+
+	@Test
 	void all24PoiKindsSpawnAcrossSampledRegions() {
 		Set<PoiKind> allSeen = EnumSet.noneOf(PoiKind.class);
 		for (long seed = 1; seed <= 12; seed++) {

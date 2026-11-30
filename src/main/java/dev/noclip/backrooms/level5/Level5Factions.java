@@ -111,7 +111,7 @@ public final class Level5Factions {
 					Level5PoiEvents.giveOrDrop(sp, supply);
 					sl.playSound(null, person.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.NEUTRAL, 0.8F, 1.2F);
 					sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.faction.hotel_home_bought"));
-				} else {
+				} else if (Level5PoiEvents.takeRest(sp)) {
 					sp.setHealth(Math.min(sp.getMaxHealth(), sp.getHealth() + 6.0F));
 					PlayerRpg.restoreSanity(sp, 10.0F);
 					sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.faction.hotel_home_rest"));

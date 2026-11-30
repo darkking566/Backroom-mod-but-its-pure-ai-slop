@@ -122,7 +122,7 @@ final class Level5PoiPlan {
 		int commonPlaced = 0;
 		for (PoiKind k : commonOrder) {
 			if (commonPlaced >= 6 && rng.nextInt(100) < 50) continue;
-			if (tryPlaceKind(k, rng, byZone, blocked)) commonPlaced++;
+			if (tryPlaceKind(k, plan, rng, byZone, blocked)) commonPlaced++;
 		}
 
 		// 3. Uncommon POIs (#9, #11..#16)
@@ -131,19 +131,19 @@ final class Level5PoiPlan {
 				PoiKind.STARING_GALLERY, PoiKind.LOCKED_LUXURY_SUITE, PoiKind.ENGINEER_LOG, PoiKind.MOTH_NEST_OUTSKIRTS
 		};
 		for (PoiKind k : uncommonKinds) {
-			if (rng.nextInt(100) < 42) tryPlaceKind(k, rng, byZone, blocked);
+			if (rng.nextInt(100) < 42) tryPlaceKind(k, plan, rng, byZone, blocked);
 		}
 
 		// 4. Rare POIs (#18..#21)
 		PoiKind[] rareKinds = {PoiKind.SAMANTHA_NOOK, PoiKind.STUCK_ELEVATOR, PoiKind.PARTY_WALL, PoiKind.FURNACE_WHISPERS};
 		for (PoiKind k : rareKinds) {
-			if (rng.nextInt(100) < 34) tryPlaceKind(k, rng, byZone, blocked);
+			if (rng.nextInt(100) < 34) tryPlaceKind(k, plan, rng, byZone, blocked);
 		}
 
 		// 5. Ultra-Rare POIs (#22..#24)
 		PoiKind[] ultraKinds = {PoiKind.BEAST_OFFICE, PoiKind.VESTIBULE, PoiKind.MOTH_QUEEN_BOILER};
 		for (PoiKind k : ultraKinds) {
-			if (rng.nextInt(100) < 18) tryPlaceKind(k, rng, byZone, blocked);
+			if (rng.nextInt(100) < 18) tryPlaceKind(k, plan, rng, byZone, blocked);
 		}
 	}
 
@@ -202,7 +202,7 @@ final class Level5PoiPlan {
 		return map;
 	}
 
-	private boolean tryPlaceKind(PoiKind kind, SplittableRandom rng, Map<ZoneKind, List<Integer>> byZone, Set<Integer> blocked) {
+	private boolean tryPlaceKind(PoiKind kind, Level5Plan plan, SplittableRandom rng, Map<ZoneKind, List<Integer>> byZone, Set<Integer> blocked) {
 		ZoneKind[] targets = switch (kind) {
 			case UNCOLLECTED_CART, VANISHING_STAIN, LUGGAGE_BARRICADE, RINGING_PHONE,
 					HOTEL_HOME, STARING_GALLERY, PARTY_WALL, BEAST_OFFICE, VESTIBULE ->
@@ -234,7 +234,9 @@ final class Level5PoiPlan {
 			int start = rng.nextInt(list.size());
 			for (int k = 0; k < list.size(); k++) {
 				int c = list.get((start + k) % list.size());
-				if (!blocked.contains(c)) {
+				// The gallery's portrait hangs on the west wall: without one it would float in the doorway.
+				if (!blocked.contains(c)
+						&& (kind != PoiKind.STARING_GALLERY || plan.edge(c, Level5Plan.WEST) == Level5Plan.Edge.WALL)) {
 					place(kind, c, blocked);
 					return true;
 				}

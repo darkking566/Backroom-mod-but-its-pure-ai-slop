@@ -63,9 +63,11 @@ final class Level5PoiEvents {
 
 	private static final int COOLDOWN_SHORT = 20 * 45;
 	private static final int BANQUET_COOLDOWN = 20 * 60;
+	private static final int REST_COOLDOWN = 20 * 60;
 	private static final Map<UUID, Integer> PHONO_NEXT = new HashMap<>();
 	private static final Map<UUID, Integer> PHONE_NEXT = new HashMap<>();
 	private static final Map<UUID, Integer> BANQUET_NEXT = new HashMap<>();
+	private static final Map<UUID, Integer> REST_NEXT = new HashMap<>();
 	private static final Map<UUID, Integer> WHISPER_NEXT = new HashMap<>();
 	private static final Map<BlockPos, Integer> BEAST_ARMED_UNTIL = new HashMap<>();
 	private static final Map<Long, Integer> VALVE_COUNT = new HashMap<>();
@@ -79,6 +81,7 @@ final class Level5PoiEvents {
 			PHONO_NEXT.clear();
 			PHONE_NEXT.clear();
 			BANQUET_NEXT.clear();
+			REST_NEXT.clear();
 			WHISPER_NEXT.clear();
 			BEAST_ARMED_UNTIL.clear();
 			VALVE_COUNT.clear();
@@ -129,6 +132,27 @@ final class Level5PoiEvents {
 
 	static void registerHotelHomeMember(ServerLevel level, UUID uuid) {
 		state(level).addHotelHomeMember(uuid);
+	}
+
+	/** First use of a spot in this instance of the level: saved with the level, so it resets only when the level does. */
+	static boolean claimOnce(ServerLevel level, BlockPos pos) {
+		return state(level).markClaimed(pos);
+	}
+
+	/** One free Hotel Home rest a minute, shared by the bed, the desk and the receptionist. */
+	static boolean takeRest(ServerPlayer player) {
+		int now = player.level().getServer().getTickCount();
+		if (now < REST_NEXT.getOrDefault(player.getUUID(), 0)) {
+			player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.faction.hotel_home_wait"));
+			return false;
+		}
+		REST_NEXT.put(player.getUUID(), now + REST_COOLDOWN);
+		return true;
+	}
+
+	/** Saved-state key of the 7x7 cell holding {@code pos}; unique across regions. */
+	static long cellKey(BlockPos pos) {
+		return BlockPos.asLong(Math.floorDiv(pos.getX(), Level5Plan.CELL), 0, Math.floorDiv(pos.getZ(), Level5Plan.CELL));
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -217,7 +241,8 @@ final class Level5PoiEvents {
 					}
 					PHONO_NEXT.put(sp.getUUID(), now + COOLDOWN_SHORT);
 					PlayerRpg.restoreSanity(sp, 6.0F);
-					sl.playSound(null, pos, Level5Sounds.JAZZ, SoundSource.BLOCKS, 0.75F, 1.0F);
+					sl.playSound(null, pos, Level5Sounds.JAZZ_SKIP, SoundSource.BLOCKS, 0.75F, 1.0F);
+					Level5MicroEvents.silence(sp, 20 * 60);
 					sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.poi.phonograph_calm"));
 					return InteractionResult.SUCCESS;
 				}
@@ -257,7 +282,7 @@ final class Level5PoiEvents {
 					if (!data.isHotelHomeMember(sp.getUUID())) {
 						data.addHotelHomeMember(sp.getUUID());
 						sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.faction.hotel_home_signed"));
-					} else {
+					} else if (takeRest(sp)) {
 						sp.setHealth(Math.min(sp.getMaxHealth(), sp.getHealth() + 6.0F));
 						sp.getFoodData().eat(6, 0.5F);
 						PlayerRpg.restoreSanity(sp, 12.0F);
@@ -323,7 +348,7 @@ final class Level5PoiEvents {
 			}
 			case ENGINEER_LOG -> {
 				if (state.is(Level5Blocks.BOILER_HANDWHEEL)) {
-					long key = ((long) poi.cellI() << 16) ^ poi.cellJ();
+					long key = cellKey(pos);
 					if (data.isSolved(key)) {
 						sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.poi.valves_solved"));
 						return InteractionResult.SUCCESS;
@@ -384,7 +409,7 @@ final class Level5PoiEvents {
 			}
 			case BEAST_OFFICE -> {
 				if (state.is(Level5Blocks.HOTEL_WRITING_DESK) || state.is(Level5Blocks.HOTEL_BANKER_LAMP)) {
-					long key = ((long) poi.cellI() << 16) ^ poi.cellJ();
+					long key = cellKey(pos);
 					if (data.isBossDone(key)) return InteractionResult.PASS;
 					int armed = BEAST_ARMED_UNTIL.getOrDefault(pos, 0);
 					if (now > armed) {
@@ -411,7 +436,7 @@ final class Level5PoiEvents {
 			}
 			case MOTH_QUEEN_BOILER -> {
 				if (state.is(Level5Blocks.BOILER_HORIZONTAL) || state.is(Level5Blocks.BOILER_MOTH_NEST)) {
-					long key = ((long) poi.cellI() << 16) ^ poi.cellJ();
+					long key = cellKey(pos);
 					if (data.isBossDone(key)) return InteractionResult.PASS;
 					data.markBossDone(key);
 					Mob queen = Monsters.MOTH_QUEEN.create(sl, EntitySpawnReason.EVENT);
@@ -543,8 +568,10 @@ final class Level5PoiEvents {
 			return claimed.contains(pos.asLong());
 		}
 
-		void markClaimed(BlockPos pos) {
-			if (claimed.add(pos.asLong())) setDirty();
+		boolean markClaimed(BlockPos pos) {
+			if (!claimed.add(pos.asLong())) return false;
+			setDirty();
+			return true;
 		}
 
 		boolean isHotelHomeMember(UUID uuid) {

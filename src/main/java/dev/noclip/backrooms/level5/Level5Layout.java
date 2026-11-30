@@ -175,6 +175,35 @@ final class Level5Layout {
 		return false;
 	}
 
+	/** Whether the cell (world coordinates / 7) hides a hollow wall: about 8 in 100 do. */
+	static boolean thinWallCell(long seed, int cellX, int cellZ) {
+		return Math.floorMod(hash(seed, cellX, cellZ, 593), 100) < 8;
+	}
+
+	/**
+	 * Whether the room-number loop can catch someone walking (dx, dz) into this cell: it and the one behind must
+	 * be the same plain straight corridor, so that being moved back a cell cannot be seen or put anyone in a wall.
+	 */
+	static boolean loopSpot(long seed, int cellX, int cellZ, int dx, int dz) {
+		return plainStraight(seed, cellX, cellZ, dx != 0) && plainStraight(seed, cellX - dx, cellZ - dz, dx != 0);
+	}
+
+	private static boolean plainStraight(long seed, int cellX, int cellZ, boolean eastWest) {
+		int x = cellX * Level5Plan.CELL, z = cellZ * Level5Plan.CELL;
+		Level5Plan plan = plan(seed, x, z);
+		int c = Level5Plan.cell(Math.floorMod(cellX, Level5Plan.N), Math.floorMod(cellZ, Level5Plan.N));
+		if (plan.zones[c] != ZoneKind.MAIN_CORRIDOR || plan.variants[c] != CorridorVariant.NONE
+				|| plan.brickedDoorDir[c] >= 0 || Level5PoiPlan.atCell(seed, x, z) != null) return false;
+		for (PlacedExit pe : plan.exits) {
+			if (pe.cell() == c) return false;
+		}
+		for (int d = 0; d < 4; d++) {
+			boolean along = (d == Level5Plan.EAST || d == Level5Plan.WEST) == eastWest;
+			if (plan.edge(c, d) != (along ? Edge.OPEN : Edge.WALL)) return false;
+		}
+		return true;
+	}
+
 	/** Picks a safe unobstructed landing coordinate near (nearX, nearZ) in a plain corridor or Column Lobby. */
 	static int[] landing(long seed, int nearX, int nearZ) {
 		int rx = Math.floorDiv(nearX, Level5Plan.SIZE), rz = Math.floorDiv(nearZ, Level5Plan.SIZE);

@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.level5;
 
+import dev.noclip.backrooms.core.Treasure;
 import dev.noclip.backrooms.core.LevelExits;
 import dev.noclip.backrooms.core.people.Activity;
 import dev.noclip.backrooms.core.people.Person;
@@ -170,6 +171,19 @@ public final class Level5ClientTest implements FabricClientGameTest {
 						&& bars.getValue(IronBarsBlock.SOUTH), "gallery railing should be connected: " + bars);
 				check(l5.getBlockState(rail.below()).is(Level5Blocks.HOTEL_WALNUT_FLOOR),
 						"gallery railing should stand on the walkway");
+			});
+			server.runOnServer(s -> {
+				ServerLevel l5 = level5(s);
+				check(l5.getBlockState(new BlockPos(bevCx - 14, STAND, bevCz - 9)).is(Blocks.DARK_OAK_STAIRS)
+						&& l5.getBlockState(new BlockPos(bevCx - 14, STAND + 5, bevCz - 4)).is(Blocks.DARK_OAK_STAIRS),
+						"expected stairs up to the Beverly gallery");
+				check(l5.getBlockState(new BlockPos(bevCx - 15, STAND + 6, bevCz - 4)).isAir(),
+						"gallery railing should open at the stair head");
+				check(Level5Blocks.HOTEL_SUITCASE.defaultBlockState().is(Treasure.TAG)
+						&& Level5Blocks.BOILER_LOCKER.defaultBlockState().is(Treasure.TAG),
+						"suitcases and lockers must not be breakable");
+				check(Level5PoiEvents.takeRest(player(s)) && !Level5PoiEvents.takeRest(player(s)),
+						"Hotel Home rest must have a cooldown");
 			});
 			shoot(context, game, bevCx - 10.5, STAND + 6, bevCz + 0.5, 60, 15, "level5_beverly_railing");
 			server.runCommand("gamemode survival @a");
@@ -565,7 +579,9 @@ public final class Level5ClientTest implements FabricClientGameTest {
 
 	private static List<Person> megStaff(MinecraftServer server) {
 		return level5(server).getEntitiesOfClass(Person.class, player(server).getBoundingBox().inflate(28),
-				p -> p.getName().getString().startsWith("M.E.G."));
+				// Region 0 only: the next region's outpost can stand within this reach.
+				p -> p.getName().getString().startsWith("M.E.G.") && p.getX() >= 0 && p.getX() < Level5Plan.SIZE
+						&& p.getZ() >= 0 && p.getZ() < Level5Plan.SIZE);
 	}
 
 	private static ServerLevel level5(MinecraftServer server) {

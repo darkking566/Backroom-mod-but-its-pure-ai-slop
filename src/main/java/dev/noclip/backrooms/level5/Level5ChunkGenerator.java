@@ -427,7 +427,13 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 		boolean rimRail = (bx == 2 || bx == 32) && bz >= 2 && bz <= 32
 				|| (bz == 2 || bz == 32) && bx >= 2 && bx <= 32;
 		if ((rimWalk || rimRail) && y == FLOOR_Y + 6) return Level5Blocks.HOTEL_WALNUT_FLOOR.defaultBlockState();
-		if (rimRail && y == FLOOR_Y + 7) return Level5Blocks.HOTEL_BRASS_GATE.defaultBlockState();
+		// The only way up to the gallery: six steps along the west rail, rising south, with a gap at the top.
+		if (bx == 3 && bz >= 8 && bz <= 13) {
+			int stepY = FLOOR_Y + 1 + (bz - 8);
+			if (y == stepY) return Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.SOUTH);
+			if (y < stepY) return Level5Blocks.HOTEL_WOOD_PANEL.defaultBlockState();
+		}
+		if (rimRail && y == FLOOR_Y + 7 && !(bx == 2 && bz == 13)) return Level5Blocks.HOTEL_BRASS_GATE.defaultBlockState();
 
 		if (dx == 0 && dz == 0 && y >= ceilY - 4 && y <= ceilY - 1) {
 			return (y == ceilY - 4 ? Level5Blocks.HOTEL_CHANDELIER_IRON_LIT : Level5Blocks.HOTEL_BRASS_GATE).defaultBlockState();

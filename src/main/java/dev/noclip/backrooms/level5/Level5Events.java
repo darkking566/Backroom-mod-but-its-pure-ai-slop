@@ -24,9 +24,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Relative;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -68,6 +70,8 @@ final class Level5Events {
 		int dirZ;
 		int streak;
 		boolean looped;
+		int loopGx;
+		int loopGz;
 	}
 
 	private static final Map<UUID, Integer> BOILER_HEAT_SECONDS = new HashMap<>();
@@ -199,9 +203,22 @@ final class Level5Events {
 		}
 		if (dx == t.dirX && dz == t.dirZ) {
 			t.streak++;
-			if (t.streak >= 4 && !t.looped) {
+			boolean again = t.looped && gx == t.loopGx && gz == t.loopGz;
+			if (!t.looped && t.streak >= 4 && Level5Layout.loopSpot(seed, gx, gz, dx, dz)) {
 				t.looped = true;
+				t.loopGx = gx;
+				t.loopGz = gz;
+				again = true;
 				player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.room_loop"));
+			}
+			if (again) {
+				// One cell back, into an identical stretch: view and momentum are kept, so it does not read as a jump.
+				player.teleportTo(level, player.getX() - dx * Level5Plan.CELL, player.getY(),
+						player.getZ() - dz * Level5Plan.CELL,
+						Set.of(Relative.DELTA_X, Relative.DELTA_Y, Relative.DELTA_Z, Relative.Y_ROT, Relative.X_ROT),
+						0.0F, 0.0F, false);
+				t.lastGx = gx - dx;
+				t.lastGz = gz - dz;
 			}
 		} else if (t.looped && dx == -t.dirX && dz == -t.dirZ) {
 			t.looped = false;
@@ -237,6 +254,12 @@ final class Level5Events {
 				MAHJONG_MSG_TICK.put(player.getUUID(), now);
 				level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.8F, 0.75F);
 				player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.mahjong_repel"));
+			}
+			// The shove knocks one tile off the table, once per Beverly Room (y -2 is a marker no block uses).
+			if (Level5PoiEvents.claimOnce(level, new BlockPos(rx, -2, rz))) {
+				level.addFreshEntity(new ItemEntity(level, player.getX(), player.getY() + 0.2, player.getZ(),
+						new ItemStack(Level5Items.BEVERLY_MAHJONG_TILE)));
+				player.sendSystemMessage(Component.translatable("message.noclip_backrooms.level5.mahjong_tile_drop"));
 			}
 		}
 	}
