@@ -422,7 +422,7 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 		boolean rimWalk = bx == 1 || bx == 33 || bz == 1 || bz == 33;
 		boolean rimRail = (bx == 2 || bx == 32) && bz >= 2 && bz <= 32
 				|| (bz == 2 || bz == 32) && bx >= 2 && bx <= 32;
-		if (rimWalk && y == FLOOR_Y + 6) return Level5Blocks.HOTEL_WALNUT_FLOOR.defaultBlockState();
+		if ((rimWalk || rimRail) && y == FLOOR_Y + 6) return Level5Blocks.HOTEL_WALNUT_FLOOR.defaultBlockState();
 		if (rimRail && y == FLOOR_Y + 7) return Level5Blocks.HOTEL_BRASS_GATE.defaultBlockState();
 
 		if (dx == 0 && dz == 0 && y >= ceilY - 4 && y <= ceilY - 1) {
@@ -1264,6 +1264,8 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 				for (int y = MIN_Y; y <= MAX_Y; y++) {
 					BlockState state = blockAtColumn(seed, wx, y, wz, plan, tile, poi);
 					chunk.setBlockState(pos.set(x, y, z), state);
+					// Worldgen places bars unconnected; this makes them join their neighbours on load.
+					if (state.getBlock() instanceof Level5BarsBlock) chunk.markPosForPostProcessing(pos);
 					oceanFloor.update(x, y, z, state);
 					surface.update(x, y, z, state);
 				}

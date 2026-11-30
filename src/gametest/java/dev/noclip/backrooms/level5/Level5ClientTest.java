@@ -30,6 +30,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
@@ -127,7 +128,14 @@ public final class Level5ClientTest implements FabricClientGameTest {
 				check(!Level5.inBoilerRoom(l5, bevCx, bevCz), "Beverly Room must not report as Boiler Room");
 				check(l5.getBlockState(new BlockPos(bevCx, STAND, bevCz)).is(Level5Blocks.BEVERLY_MAHJONG_TABLE),
 						"expected Mahjong table at Beverly Room center");
+				BlockPos rail = new BlockPos(bevCx - 15, STAND + 6, bevCz);
+				BlockState bars = l5.getBlockState(rail);
+				check(bars.is(Level5Blocks.HOTEL_BRASS_GATE) && bars.getValue(IronBarsBlock.NORTH)
+						&& bars.getValue(IronBarsBlock.SOUTH), "gallery railing should be connected: " + bars);
+				check(l5.getBlockState(rail.below()).is(Level5Blocks.HOTEL_WALNUT_FLOOR),
+						"gallery railing should stand on the walkway");
 			});
+			shoot(context, game, bevCx - 10.5, STAND + 6, bevCz + 0.5, 60, 15, "level5_beverly_railing");
 			server.runCommand("gamemode survival @a");
 			server.runOnServer(s -> player(s).teleportTo(level5(s), bevCx + 1.2, STAND, bevCz + 0.5, java.util.Set.of(), 0, 0, true));
 			context.waitTicks(22);
