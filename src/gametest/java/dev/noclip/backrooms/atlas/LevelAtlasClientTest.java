@@ -70,6 +70,7 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 			new Level("level_2", "level2", 33, SPOTS),
 			new Level("level_3", "level3", 33, SPOTS),
 			new Level("level_4", "level4", 33, SPOTS),
+			new Level("level_5", "level5", 33, SPOTS),
 			new Level("frontrooms", "frontrooms", 80, new int[][]{{0, 0}, {0, 160}, {-70, 80}}));
 
 	@Override

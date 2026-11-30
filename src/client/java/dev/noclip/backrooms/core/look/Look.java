@@ -74,7 +74,8 @@ public final class Look {
 	 */
 	record Mood(int start, int end, float falloff) {
 		static final Mood LEVEL_0 = new Mood(6, 30, 0.16F), LEVEL_3 = new Mood(6, 32, 0.12F),
-				LEVEL_4 = new Mood(16, 62, 0.05F), DEFAULT = new Mood(9, 44, 0.11F);
+				LEVEL_4 = new Mood(16, 62, 0.05F), LEVEL_5 = new Mood(14, 48, 0.07F),
+				LEVEL_5_BOILER = new Mood(6, 28, 0.13F), DEFAULT = new Mood(9, 44, 0.11F);
 		static final Mood ZENITH = new Mood(24, 320, 0.11F);
 		static final Mood GAMMA = new Mood(20, 90, 0.03F);
 		/** A night of Level 398 in the Frontrooms (frontrooms.Night398Client): close fog, dark red. */
@@ -86,17 +87,21 @@ public final class Look {
 				case "level_0.1" -> ZENITH;
 				case "level_3" -> LEVEL_3;
 				case "level_4" -> LEVEL_4;
+				case "level_5" -> LEVEL_5;
 				default -> DEFAULT;
 			};
 		}
 	}
 
 	private static boolean inGamma;
+	private static boolean inBoiler5;
 
 	static Mood mood(Minecraft client) {
 		if (night398(client)) return Mood.NIGHT_398;
 		Mood mood = Mood.of(client.level.dimension().identifier());
-		return mood == Mood.LEVEL_3 && inGamma ? Mood.GAMMA : mood;
+		if (mood == Mood.LEVEL_3 && inGamma) return Mood.GAMMA;
+		if (mood == Mood.LEVEL_5 && inBoiler5) return Mood.LEVEL_5_BOILER;
+		return mood;
 	}
 
 	private Look() {
@@ -201,6 +206,14 @@ public final class Look {
 			r = 0.80F;
 			g = 0.84F;
 			b = 0.87F;
+		} else if (mood == Mood.LEVEL_5) {
+			r = 0.055F;
+			g = 0.036F;
+			b = 0.018F;
+		} else if (mood == Mood.LEVEL_5_BOILER) {
+			r = 0.028F;
+			g = 0.016F;
+			b = 0.010F;
 		} else {
 			r = 0.018F;
 			g = 0.016F;
@@ -260,6 +273,8 @@ public final class Look {
 		boolean shaders = shadersActive();
 		inGamma = inBackrooms && dev.noclip.backrooms.level3.Level3.is(client.level)
 				&& dev.noclip.backrooms.level3.Level3.insideGamma(client.level, client.player.getBlockX(), client.player.getBlockZ());
+		inBoiler5 = inBackrooms && dev.noclip.backrooms.level5.Level5.is(client.level)
+				&& dev.noclip.backrooms.level5.Level5.inBoilerRoom(client.level, client.player.getBlockX(), client.player.getBlockZ());
 		recording = (enabled && inBackrooms) ? recording + 1 : 0;
 
 		updateFlashlightBeamState(client);

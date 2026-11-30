@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noclip_backrooms:block/level5/boiler_furnace"
+    },
+    "facing=east": {
+      "model": "noclip_backrooms:block/level5/boiler_furnace",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "noclip_backrooms:block/level5/boiler_furnace",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noclip_backrooms:block/level5/boiler_furnace",
+      "y": 270
+    }
+  }
+}

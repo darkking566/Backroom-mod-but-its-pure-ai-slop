@@ -1,0 +1,43 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "noclip_backrooms:block/level5/hotel_brass_gate_post"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "noclip_backrooms:block/level5/hotel_brass_gate_side"
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "noclip_backrooms:block/level5/hotel_brass_gate_side",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "noclip_backrooms:block/level5/hotel_brass_gate_side_alt"
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "noclip_backrooms:block/level5/hotel_brass_gate_side_alt",
+        "y": 90
+      }
+    }
+  ]
+}

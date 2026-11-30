@@ -39,7 +39,8 @@ public final class LevelAtlas {
 	/** Texture folder holding each level's own blocks, by dimension path (extensible by level packs). */
 	public static final Map<String, String> FOLDERS = new java.util.concurrent.ConcurrentHashMap<>(Map.of(
 			"level_0", "level0", "level_0.1", "level0p1", "level_1", "level1",
-			"level_2", "level2", "level_3", "level3", "level_4", "level4"));
+			"level_2", "level2", "level_3", "level3", "level_4", "level4",
+			"level_5", "level5"));
 
 	/** Registers a dimension path -> texture folder mapping for a level pack (e.g. {@code "level_54" -> "level54"}). */
 	public static void registerFolder(String dimensionPath, String textureFolder) {

@@ -30,7 +30,7 @@
 
 ## 待辦
 
-- Level 5 恐怖旅館：企劃寫好（`docs/5-樓層/011-Level5-恐怖旅館.md` 與附件），還沒寫程式；開工前要定電梯 13 層以上、原住民要不要用真名、誰來做
+- **Level 5 恐怖旅館（第一～五批完成，2026-11-30）**：動態維度 `level_5`、82 本層方塊＋9 道具、1–382 電梯／鎖門、24 結構變化＋3 異常、24 興趣點（`SavedData`）＋4 團體（M.E.G. 家政／家常酒店／失落大廳協會／貝弗莉原住民）／薩曼莎專屬模型與讀靈／兩大 Boss；第五批補齊 `Level5Sounds`（22 個 Freesound CC0 實錄音檔）、`Level5Monsters`（鍋爐房飛蛾築巢限距＋深處稀少牧蛇、主廳暗翼刷怪、安全區禁刷）與 `Level5MicroEvents`（12 種微小事件＋位置聲景），`roadmap/index.html`、`CREDITS.md` 已同步；`gradlew build`、`-Plevels=5` 與 `-Pshaders` 通過（待親手試玩、音量體感與日後是否補類人／焰靈專屬模型）
 - Level 2 興趣點 20 種（`docs/5-樓層/007-Level2-廢棄維修通道（興趣點）.md`）：四批都做了（常見 6、少見 6、稀有 5、極稀有 3），只有自動測試與截圖（沒親手翻過、數量與戰利品待調）；結構變化 15 種 3 批（同名`（結構變化）.md`）三批都做好了，只有自動測試與截圖（還沒親手走過、比例待調）；Level 2 音效已補齊（`sounds/level2/`，27 事件／48 音檔）；之後是 Level 3 興趣點與 Level 3 的 CC0 聲音
 - Level 0 電影物件還沒做：擺進地圖（展示間區、單件散落）、穿模、倒放、地毯吞沒、藍色膠帶門框
 - 故事線待討論後補：Boss 與反抗 M.E.G. 的結局反轉；前室小女孩（Gemini 負責）
@@ -56,9 +56,11 @@
 
 ## 尚未驗證
 
+- 幼蛾、禁衛蛾、焦熱母蛾女皇（2026-11-30，`monsters/mothbrood/`、`tools/make_moth_brood.py`、`blender_moth_brood.py`、`make_moth_audio.py`）：只有自動測試、截圖與 Blender 預覽，沒親手打過、沒聽過聲音；傷害、生怪頻率、女皇招式節奏、母蛾房空間夠不夠她活動都待試玩；幼蛾／禁衛蛾的自然生成沒測（禁衛蛾只出現在抽到蜂巢區的區域）；`Level5ClientTest` 在 STAIRS_4 → Level 4偶爾超時：Level 4 找不到落點（日誌 `No free landing spot in Level 4`，看地圖種子），重跑會過；鍋爐房自然生怪檢查（第 310 行）2026-11-30 失敗過一次，原因沒查
+- Entity 89 蟻群（`monsters/antcolony/`、`tools/make_ant_colony.py`、`make_ant_audio.py`）：只有自動測試與截圖，沒親手玩、沒聽過聲音；Level 1／5 暗角生成頻率、爬上身的第一人稱觀感、多人時別人看到的位置都待試玩
+- Entity 26 薩曼莎（`monsters/samantha/`、`tools/make_samantha.py`、`blender_samantha.py`、`make_samantha_audio.py`）：Blender 模型／暗處發光綠眼＋鋸齒牙／6 段動畫與 `sounds/monsters/samantha/` 11 個 CC0 音檔只有 Blender 預覽圖、`ffprobe` 與自動資源檢查通過，尚未進遊戲實機試玩驗收（讀心觸發、20 秒不餵肉抓咬瞬移、熟肉每趟一次讀靈與音量）
 - Level 2 新增啼物、Nguithr'xurh、牧蛇生成，牧蛇會撞破方塊（2026-11-30）：只有生成的自動測試，撞破範圍、出現頻率、強度都沒有實際看過
 - `roadmap/index.html` 的完成度是人工對照維基原文判定的（2026-11-30）；樓層程式有變動時要跟著改裡面的 `LEVELS`
-
 - 遊戲測試在樓層間往返後，空掉的動態維度重建會換地圖種子，舊種子算的位置全錯：Level 2 已修（等 6 秒後重抓），其他層的遊戲測試沒查有沒有同樣寫法；Level 2 的 `exits` 段內往返仍用舊種子，往返超過 5 秒（較慢的電腦）可能失敗
 - Level 0 實機測試（`-Plevels=0`）在 2026-11-29 的提交前就會失敗：自殺後等「在 Level 0 重生」逾時（狐霖式死亡改成送回 M.E.G. 後沒跟著改），另一次失敗在「中心 Stage 找不到紅房區」；要請朋友對過
 

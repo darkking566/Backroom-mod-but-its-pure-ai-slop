@@ -193,6 +193,7 @@
     "block/level2/valve_red",
     "block/level2/void_concrete"
   ],
+  "level_5": [],
   "shared": [
     "block/level0/exit_bar",
     "block/level0/fun_door",
@@ -360,6 +361,16 @@
     "block/level4/tbd_hoard_side",
     "block/level4/tbd_shelf",
     "block/level4/vending_front",
-    "block/level4/vending_side"
+    "block/level4/vending_side",
+    "block/level5/beverly_wall",
+    "block/level5/boiler_iron",
+    "block/level5/boiler_locker_front",
+    "block/level5/hotel_brass",
+    "block/level5/hotel_green_shade",
+    "block/level5/hotel_leather",
+    "block/level5/hotel_linen_white",
+    "block/level5/hotel_mahogany",
+    "block/level5/hotel_palm_leaf",
+    "block/level5/hotel_velvet_crimson"
   ]
 }

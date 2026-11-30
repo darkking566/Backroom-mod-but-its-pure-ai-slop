@@ -531,6 +531,115 @@ All files in `src/main/resources/assets/noclip_backrooms/sounds/level4/` are der
   - URL: https://freesound.org/people/daboy291/sounds/138073/
   - License: CC0 1.0 (Public Domain)
 
+### Level 5 audio (`sounds/level5/`)
+
+All files in `src/main/resources/assets/noclip_backrooms/sounds/level5/` are derived from real recordings licensed under **CC0 1.0 Universal (Public Domain)** on Freesound.org, trimmed, filtered, and converted to mono Ogg Vorbis (44.1 kHz) by `tools/make_level5_audio.py`:
+
+- `jazz_1.ogg`
+  - Source: Blended from *Old vinyl piano song* by **OSFX** (https://freesound.org/people/OSFX/sounds/414195/, CC0 1.0) and *Vinyl Crackle Analogue 1.wav* by **HenKonen** (https://freesound.org/people/HenKonen/sounds/682193/, CC0 1.0)
+  - License: CC0 1.0 (Public Domain)
+
+- `jazz_2.ogg`
+  - Source: Blended from *Love in the Bar - Jazz Piano.wav* by **szegvari** (https://freesound.org/people/szegvari/sounds/583527/, CC0 1.0) and *Vinyl Crackle Analogue 1.wav* by **HenKonen** (https://freesound.org/people/HenKonen/sounds/682193/, CC0 1.0)
+  - License: CC0 1.0 (Public Domain)
+
+- `jazz_3.ogg`
+  - Source: Blended from *Rogue Strings Rag* by **code_box** (https://freesound.org/people/code_box/sounds/520931/, CC0 1.0) and *Vinyl Crackle Analogue 1.wav* by **HenKonen** (https://freesound.org/people/HenKonen/sounds/682193/, CC0 1.0)
+  - License: CC0 1.0 (Public Domain)
+
+- `jazz_skip.ogg`
+  - Source: Combined from *Old vinyl piano song* by **OSFX** (https://freesound.org/people/OSFX/sounds/414195/, CC0 1.0), *Scratch 4x.wav* by **LiftPizzas** (https://freesound.org/people/LiftPizzas/sounds/610676/, CC0 1.0), and *Gramophone, old record player, motor noise, surface static, start stop scratches, pops (2012).wav* by **TRP** (https://freesound.org/people/TRP/sounds/616831/, CC0 1.0)
+  - License: CC0 1.0 (Public Domain)
+
+- `party_1.ogg`
+  - Source: *crowded restaurant background sound* by **geoffvt**
+  - URL: https://freesound.org/people/geoffvt/sounds/875485/
+  - License: CC0 1.0 (Public Domain)
+
+- `party_2.ogg`
+  - Source: *Restaurant in Mdina* by **GirlWithSoundRecorder**
+  - URL: https://freesound.org/people/GirlWithSoundRecorder/sounds/450011/
+  - License: CC0 1.0 (Public Domain)
+
+- `whisper_1.ogg`
+  - Source: *Creepy Whispering* by **RaspberryTickle**
+  - URL: https://freesound.org/people/RaspberryTickle/sounds/234044/
+  - License: CC0 1.0 (Public Domain)
+
+- `whisper_2.ogg`
+  - Source: *Four_Voices_Whispering_6_wEcho.wav* by **geoneo0**
+  - URL: https://freesound.org/people/geoneo0/sounds/193818/
+  - License: CC0 1.0 (Public Domain)
+
+- `sconce_hum.ogg`
+  - Source: *lamp harmonic hum* by **Yuval**
+  - URL: https://freesound.org/people/Yuval/sounds/210994/
+  - License: CC0 1.0 (Public Domain)
+
+- `boiler_rumble_1.ogg`
+  - Source: *boiler room* by **rucisko**
+  - URL: https://freesound.org/people/rucisko/sounds/164746/
+  - License: CC0 1.0 (Public Domain)
+
+- `boiler_rumble_2.ogg`
+  - Source: *boiler* by **david@camera-etc.be**
+  - URL: https://freesound.org/people/david@camera-etc.be/sounds/761211/
+  - License: CC0 1.0 (Public Domain)
+
+- `steam_hiss_1.ogg`
+  - Source: *industrial steam pipes hiss hum.flac* by **kyles**
+  - URL: https://freesound.org/people/kyles/sounds/453462/
+  - License: CC0 1.0 (Public Domain)
+
+- `steam_hiss_2.ogg`
+  - Source: *Hissing water distribution (wide + close perspective) 24 bit, 48 khz .wav* by **Wildersound**
+  - URL: https://freesound.org/people/Wildersound/sounds/515914/
+  - License: CC0 1.0 (Public Domain)
+
+- `pipe_drip_1.ogg`
+  - Source: *Water_Dripping_Loop.wav* by **IPaddeh**
+  - URL: https://freesound.org/people/IPaddeh/sounds/422873/
+  - License: CC0 1.0 (Public Domain)
+
+- `pipe_drip_2.ogg`
+  - Source: *Water Echo.wav* by **eeriedescence**
+  - URL: https://freesound.org/people/eeriedescence/sounds/419741/
+  - License: CC0 1.0 (Public Domain)
+
+- `furnace_whisper.ogg`
+  - Source: Blended from *village furnace crackle firewood 1.WAV* by **mbajsty** (https://freesound.org/people/mbajsty/sounds/631455/, CC0 1.0) and *Whispers 2021-05-02--11.18.51.wav* by **Spamanator** (https://freesound.org/people/Spamanator/sounds/570343/, CC0 1.0)
+  - License: CC0 1.0 (Public Domain)
+
+- `moth_wings_1.ogg`
+  - Source: *Butterfly Wings Fluttering 1.wav* by **FunWithSound**
+  - URL: https://freesound.org/people/FunWithSound/sounds/402781/
+  - License: CC0 1.0 (Public Domain)
+
+- `moth_wings_2.ogg`
+  - Source: *Butterfly Wings Fluttering 2.mp3* by **FunWithSound**
+  - URL: https://freesound.org/people/FunWithSound/sounds/479233/
+  - License: CC0 1.0 (Public Domain)
+
+- `elevator_bell.ogg`
+  - Source: *elevator_ding.wav* by **bsumusictech**
+  - URL: https://freesound.org/people/bsumusictech/sounds/62611/
+  - License: CC0 1.0 (Public Domain)
+
+- `service_bell.ogg`
+  - Source: *Service bell louder* by **Squidems**
+  - URL: https://freesound.org/people/Squidems/sounds/709925/
+  - License: CC0 1.0 (Public Domain)
+
+- `door_slam_1.ogg`
+  - Source: *InteriorDoorSlam.wav* by **jmdh**
+  - URL: https://freesound.org/people/jmdh/sounds/136537/
+  - License: CC0 1.0 (Public Domain)
+
+- `door_slam_2.ogg`
+  - Source: *Slamming Door.mp3* by **bmusic92**
+  - URL: https://freesound.org/people/bmusic92/sounds/232931/
+  - License: CC0 1.0 (Public Domain)
+
 ### Entity 7 — Jerry audio (`sounds/monsters/jerry/`)
 
 All custom audio files in `src/main/resources/assets/noclip_backrooms/sounds/monsters/jerry/` are derived from real recordings licensed under **CC0 1.0 Universal (Public Domain)** on Freesound.org (plus an original procedural psychic harmonic layer for `indoctrinate.ogg`), trimmed and converted to mono Ogg Vorbis (44.1 kHz) by `tools/make_jerry_audio.py`:
@@ -796,3 +905,101 @@ Level 1 follows the "Level 1" page of the Backrooms Wikidot wiki (https://backro
 ## 攝影機與拍立得 3D 模型
 
 `tools/make_camera_models.py` 自行建模與產生貼圖，沒有外部素材；機身上的字用 Blender 內建字型轉成幾何。
+
+## Level 5 design, audio & realistic textures
+
+Level 5 ("Terror Hotel") follows the "Level 5" page of the Backrooms Chinese Wiki (https://backrooms-wiki-cn.wikidot.com/level-5, CC BY-SA 3.0; original by Discord13, rewrite by Stretchsterz, Entity 18 concept by ratscrapz, Chinese translation by JLhze) for general structure and atmosphere: a spotless 1920s–1930s luxury hotel, the Beverly Room ballroom, and the grimy Boiler Room wing. Entity concepts follow their respective Backrooms Chinese Wiki pages (CC BY-SA 3.0): Entity 4 Deathmoths (DrAkimoto, Kekcroc; trans. KkKkK_1234, xislandelisand, EnderstrayKPC), Entity 24 Death Rats (Dr Wingdings), Entity 26 Samantha (TheonaGreyjoy), Entity 38 Humanoid (XetraNova; trans. erika0518), and Entity 45 Looming Flames (VivamusLudio; trans. pingd). No wiki text or images were copied. All Level 5 textures and labPBR maps are generated by `tools/make_level5.py`, compositing these **CC0 1.0 Universal (Public Domain)** ambientCG materials (https://ambientcg.com) in `src/main/resources/resourcepacks/realistic/`: Wallpaper002A, Wallpaper002B, Carpet016, Wood051, Bricks075A, Concrete019, Metal049A, Rust004, PaintedMetal004, Tiles107, PaintedPlaster017, and Fabric028. Level 5 custom audio files are credited under *Level 5 audio (`sounds/level5/`)* above (100% Freesound.org CC0 1.0 recordings).
+
+## Entity 4 brood: larva, praetor moth, scorching moth queen
+
+Creature concept: [Entity 4 死亡飛蛾](https://backrooms-wiki-cn.wikidot.com/entity-4), by DrAkimoto and Kekcroc,
+Chinese translation by KkKkK_1234, xislandelisand and EnderstrayKPC, CC BY-SA 3.0. Models, textures and behaviour
+are our own adaptation; no images from the page are used.
+
+All files in `sounds/monsters/moth_larva/`, `praetor_moth/` and `moth_queen/` are cut and re-pitched from these
+**CC0 1.0** recordings on Freesound.org (`tools/make_moth_audio.py`):
+
+- "Squish.wav" by davidou: https://freesound.org/people/davidou/sounds/88497/
+- "Flying moth 2.wav" by nahmandub: https://freesound.org/people/nahmandub/sounds/131340/
+- "Spit2.wav" by tiptoe84: https://freesound.org/people/tiptoe84/sounds/155900/
+- "rat-squeak.wav" by toefur: https://freesound.org/people/toefur/sounds/288941/
+- "Deep Growl 1.wav" by noahpardo: https://freesound.org/people/noahpardo/sounds/345733/
+- "Dragon Wing Flap.wav" by domBanks: https://freesound.org/people/domBanks/sounds/362405/
+- "Wing Flap 2.wav" by _stubb: https://freesound.org/people/_stubb/sounds/389633/
+- "Butterfly Wings Fluttering 1.wav" by FunWithSound: https://freesound.org/people/FunWithSound/sounds/402781/
+- "BloodSquish.wav" by deoking: https://freesound.org/people/deoking/sounds/411671/
+- "Insect chittering.wav" by guitar_paul1: https://freesound.org/people/guitar_paul1/sounds/417299/
+- "Flame Burst" by magnuswaker: https://freesound.org/people/magnuswaker/sounds/592572/
+- "Large Wings Flapping - Foley.wav" by tothrec2: https://freesound.org/people/tothrec2/sounds/596541/
+- "Squelching SFX [6]" by SoundDesignForYou: https://freesound.org/people/SoundDesignForYou/sounds/649982/
+- "Insect Animal Growl Chitter" by SecureSubset: https://freesound.org/people/SecureSubset/sounds/800277/
+- "Insects - Madagascar Hissing Cockroach, Several Hisses" by TheKingOfGeeks360: https://freesound.org/people/TheKingOfGeeks360/sounds/811205/
+
+### Entity 26 — Samantha audio (`sounds/monsters/samantha/`)
+
+All 11 sound files in `src/main/resources/assets/noclip_backrooms/sounds/monsters/samantha/` are processed and normalized by `tools/make_samantha_audio.py` from verified **CC0 1.0 Public Domain** recordings on Freesound.org:
+
+- `purr_1.ogg`
+  - Source: *Cat purr.wav* by **Trautwein**
+  - URL: https://freesound.org/people/Trautwein/sounds/260881/
+  - License: CC0 1.0 (Public Domain)
+
+- `purr_2.ogg`
+  - Source: *Cat Meow and Purr* by **mcroce**
+  - URL: https://freesound.org/people/mcroce/sounds/234333/
+  - License: CC0 1.0 (Public Domain)
+
+- `groom.ogg`
+  - Source: *Pearl the cat cleaning herself* by **Sadiquecat**
+  - URL: https://freesound.org/people/Sadiquecat/sounds/844503/
+  - License: CC0 1.0 (Public Domain)
+
+- `meow_1.ogg`
+  - Source: *cat meow* by **tuberatanka**
+  - URL: https://freesound.org/people/tuberatanka/sounds/110011/
+  - License: CC0 1.0 (Public Domain)
+
+- `meow_2.ogg`
+  - Source: *SND_CatHighMeows.wav* by **megrez7274**
+  - URL: https://freesound.org/people/megrez7274/sounds/508686/
+  - License: CC0 1.0 (Public Domain)
+
+- `tail_warn.ogg`
+  - Source: *Cat Growl.aif* by **Wrenasmir** (https://freesound.org/people/Wrenasmir/sounds/455494/, CC0 1.0) layered with a subtle procedural carpet tail-thump pulse
+  - License: CC0 1.0 (Public Domain)
+
+- `hiss_1.ogg`
+  - Source: *Cat Hissing* by **aunrea**
+  - URL: https://freesound.org/people/aunrea/sounds/485952/
+  - License: CC0 1.0 (Public Domain)
+
+- `hiss_2.ogg`
+  - Source: *catHisses1.wav* by **Zabuhailo**
+  - URL: https://freesound.org/people/Zabuhailo/sounds/146963/
+  - License: CC0 1.0 (Public Domain)
+
+- `scratch.ogg`
+  - Source: Blended from *11_Cat, scratch.wav* by **16GPanskaZlochova_Eliska** (https://freesound.org/people/16GPanskaZlochova_Eliska/sounds/496273/, CC0 1.0) and *Cat_growl.wav* by **Islabonita** (https://freesound.org/people/Islabonita/sounds/471059/, CC0 1.0)
+  - License: CC0 1.0 (Public Domain)
+
+- `read_spirit.ogg`
+  - Source: Blended from *meow9.wav* by **freemaster2** (https://freesound.org/people/freemaster2/sounds/66518/, CC0 1.0), *Creepy Whispering* by **RaspberryTickle** (https://freesound.org/people/RaspberryTickle/sounds/234044/, CC0 1.0), and a subtle procedural psychic chime shimmer
+  - License: CC0 1.0 (Public Domain)
+
+- `teleport.ogg`
+  - Source: Blended from *Stick - Whoosh 10 (Teleport)* by **Sadiquecat** (https://freesound.org/people/Sadiquecat/sounds/802452/, CC0 1.0) and *Glitch Whoosh* by **Qvantor** (https://freesound.org/people/Qvantor/sounds/881743/, CC0 1.0)
+  - License: CC0 1.0 (Public Domain)
+
+## Entity 89 ant colony
+
+Creature concept: [Entity 89 蚂蚁](https://backrooms-wiki-cn.wikidot.com/trimmed:entity-89), by ratscrapz,
+Chinese translation by LandOfTheDead, CC BY-SA 3.0. Model, texture and behaviour are our own adaptation;
+no images from the page are used.
+
+All files in `sounds/monsters/ant_colony/` are cut and re-pitched from these **CC0 1.0** recordings on
+Freesound.org (`tools/make_ant_audio.py`):
+
+- "squitch.wav" by OtisJames: https://freesound.org/people/OtisJames/sounds/233343/
+- "FOLEY_Squishing banana peel.wav" by WilliamJMeyer: https://freesound.org/people/WilliamJMeyer/sounds/439592/
+- "Crunch" by steenish: https://freesound.org/people/steenish/sounds/528962/
+- "Ant nest" by ali.g: https://freesound.org/people/ali.g/sounds/855325/

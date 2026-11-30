@@ -16,10 +16,15 @@ import dev.noclip.backrooms.monsters.duller.Duller;
 import dev.noclip.backrooms.monsters.faceling.Faceling;
 import dev.noclip.backrooms.monsters.hound.Hound;
 import dev.noclip.backrooms.monsters.jerry.Jerry;
+import dev.noclip.backrooms.monsters.antcolony.AntColony;
+import dev.noclip.backrooms.monsters.mothbrood.MothLarva;
+import dev.noclip.backrooms.monsters.mothbrood.MothQueen;
+import dev.noclip.backrooms.monsters.mothbrood.PraetorMoth;
 import dev.noclip.backrooms.monsters.nguithrxurh.Nguithrxurh;
 import dev.noclip.backrooms.monsters.partygoer.Partygoer;
 import dev.noclip.backrooms.monsters.partypooper.Partypooper;
 import dev.noclip.backrooms.monsters.photoshop.Photoshop;
+import dev.noclip.backrooms.monsters.samantha.Samantha;
 import dev.noclip.backrooms.monsters.shepherdsnake.ShepherdSnake;
 import dev.noclip.backrooms.monsters.shriek.Shriek;
 import dev.noclip.backrooms.monsters.skinstealer.SkinStealer;
@@ -118,6 +123,22 @@ public final class Monsters {
 	public static final EntityType<Photoshop> PHOTOSHOP = register("photoshop",
 			EntityType.Builder.of(Photoshop::new, MobCategory.MONSTER).sized(1.28F, 2.30F).eyeHeight(1.65F).clientTrackingRange(14));
 	public static final Item PHOTOSHOP_SPAWN_EGG = registerEgg("photoshop_spawn_egg", PHOTOSHOP);
+	public static final EntityType<Samantha> SAMANTHA = register("samantha",
+			EntityType.Builder.of(Samantha::new, MobCategory.CREATURE).sized(0.48F, 0.56F).eyeHeight(0.42F).clientTrackingRange(10));
+	public static final Item SAMANTHA_SPAWN_EGG = registerEgg("samantha_spawn_egg", SAMANTHA);
+	public static final EntityType<MothLarva> MOTH_LARVA = register("moth_larva",
+			EntityType.Builder.of(MothLarva::new, MobCategory.MONSTER).sized(0.6F, 0.4F).eyeHeight(0.25F).clientTrackingRange(8));
+	public static final Item MOTH_LARVA_SPAWN_EGG = registerEgg("moth_larva_spawn_egg", MOTH_LARVA);
+	public static final EntityType<AntColony> ANT_COLONY = register("ant_colony",
+			EntityType.Builder.of(AntColony::new, MobCategory.MONSTER).sized(0.8F, 0.3F).eyeHeight(0.2F)
+					.clientTrackingRange(8).updateInterval(1));
+	public static final Item ANT_COLONY_SPAWN_EGG = registerEgg("ant_colony_spawn_egg", ANT_COLONY);
+	public static final EntityType<PraetorMoth> PRAETOR_MOTH = register("praetor_moth",
+			EntityType.Builder.of(PraetorMoth::new, MobCategory.MONSTER).sized(0.85F, 1.15F).eyeHeight(0.95F).clientTrackingRange(10));
+	public static final Item PRAETOR_MOTH_SPAWN_EGG = registerEgg("praetor_moth_spawn_egg", PRAETOR_MOTH);
+	public static final EntityType<MothQueen> MOTH_QUEEN = register("moth_queen",
+			EntityType.Builder.of(MothQueen::new, MobCategory.MONSTER).sized(1.5F, 1.2F).eyeHeight(0.8F).fireImmune().clientTrackingRange(14));
+	public static final Item MOTH_QUEEN_SPAWN_EGG = registerEgg("moth_queen_spawn_egg", MOTH_QUEEN);
 	public static final Item CANNIBAL_CUISINE_SNACK = registerItem("cannibal_cuisine_snack",
 			new Item.Properties().stacksTo(16).food(
 					new FoodProperties.Builder().nutrition(6).saturationModifier(0.4F).alwaysEdible().build(),
@@ -129,6 +150,34 @@ public final class Monsters {
 					Consumables.defaultDrink().build())
 					.usingConvertsTo(Items.GLASS_BOTTLE),
 			props -> new CannibalFoodItem(props, "item.noclip_backrooms.cannibal_cuisine_drink.desc"));
+
+	public static final SoundEvent ANT_COLONY_AMBIENT = sound("ant_colony.ambient");
+	public static final SoundEvent ANT_COLONY_SWARM = sound("ant_colony.swarm");
+	public static final SoundEvent ANT_COLONY_BITE = sound("ant_colony.bite");
+	public static final SoundEvent ANT_COLONY_HURT = sound("ant_colony.hurt");
+	public static final SoundEvent ANT_COLONY_DEATH = sound("ant_colony.death");
+	public static final SoundEvent MOTH_LARVA_AMBIENT = sound("moth_larva.ambient");
+	public static final SoundEvent MOTH_LARVA_CURL = sound("moth_larva.curl");
+	public static final SoundEvent MOTH_LARVA_BITE = sound("moth_larva.bite");
+	public static final SoundEvent MOTH_LARVA_HURT = sound("moth_larva.hurt");
+	public static final SoundEvent MOTH_LARVA_DEATH = sound("moth_larva.death");
+
+	public static final SoundEvent PRAETOR_MOTH_AMBIENT = sound("praetor_moth.ambient");
+	public static final SoundEvent PRAETOR_MOTH_WARN = sound("praetor_moth.warn");
+	public static final SoundEvent PRAETOR_MOTH_STRIKE = sound("praetor_moth.strike");
+	public static final SoundEvent PRAETOR_MOTH_SPRAY = sound("praetor_moth.spray");
+	public static final SoundEvent PRAETOR_MOTH_PHEROMONE = sound("praetor_moth.pheromone");
+	public static final SoundEvent PRAETOR_MOTH_HURT = sound("praetor_moth.hurt");
+	public static final SoundEvent PRAETOR_MOTH_DEATH = sound("praetor_moth.death");
+
+	public static final SoundEvent MOTH_QUEEN_AMBIENT = sound("moth_queen.ambient");
+	public static final SoundEvent MOTH_QUEEN_WINGS = sound("moth_queen.wings");
+	public static final SoundEvent MOTH_QUEEN_SPRAY = sound("moth_queen.spray");
+	public static final SoundEvent MOTH_QUEEN_CHARGE = sound("moth_queen.charge");
+	public static final SoundEvent MOTH_QUEEN_SUMMON = sound("moth_queen.summon");
+	public static final SoundEvent MOTH_QUEEN_HEATWAVE = sound("moth_queen.heatwave");
+	public static final SoundEvent MOTH_QUEEN_HURT = sound("moth_queen.hurt");
+	public static final SoundEvent MOTH_QUEEN_DEATH = sound("moth_queen.death");
 
 	public static final SoundEvent HOUND_GROWL = sound("hound.growl");
 	public static final SoundEvent HOUND_ROAR = sound("hound.roar");
@@ -176,6 +225,15 @@ public final class Monsters {
 	public static final SoundEvent PHOTOSHOP_HURT = sound("photoshop.hurt");
 	public static final SoundEvent PHOTOSHOP_DEATH = sound("photoshop.death");
 
+	public static final SoundEvent SAMANTHA_PURR = sound("samantha.purr");
+	public static final SoundEvent SAMANTHA_GROOM = sound("samantha.groom");
+	public static final SoundEvent SAMANTHA_MEOW = sound("samantha.meow");
+	public static final SoundEvent SAMANTHA_TAIL_WARN = sound("samantha.tail_warn");
+	public static final SoundEvent SAMANTHA_HISS = sound("samantha.hiss");
+	public static final SoundEvent SAMANTHA_SCRATCH = sound("samantha.scratch");
+	public static final SoundEvent SAMANTHA_READ_SPIRIT = sound("samantha.read_spirit");
+	public static final SoundEvent SAMANTHA_TELEPORT = sound("samantha.teleport");
+
 	private Monsters() {
 	}
 
@@ -203,8 +261,14 @@ public final class Monsters {
 		FabricDefaultAttributeRegistry.register(DEATH_RAT, DeathRat.createAttributes());
 		FabricDefaultAttributeRegistry.register(CANNIBAL_CUISINE, CannibalCuisine.createAttributes());
 		FabricDefaultAttributeRegistry.register(PHOTOSHOP, Photoshop.createAttributes());
+		FabricDefaultAttributeRegistry.register(MOTH_LARVA, MothLarva.createAttributes());
+		FabricDefaultAttributeRegistry.register(ANT_COLONY, AntColony.createAttributes());
+		FabricDefaultAttributeRegistry.register(PRAETOR_MOTH, PraetorMoth.createAttributes());
+		FabricDefaultAttributeRegistry.register(MOTH_QUEEN, MothQueen.createAttributes());
+		FabricDefaultAttributeRegistry.register(SAMANTHA, Samantha.createAttributes());
 		CannibalCuisine.registerEvents();
 		CannibalAddiction.register();
+		Samantha.registerEvents();
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(output -> {
 			output.accept(HOUND_SPAWN_EGG);
 			output.accept(SMILER_SPAWN_EGG);
@@ -229,6 +293,11 @@ public final class Monsters {
 			output.accept(DEATH_RAT_SPAWN_EGG);
 			output.accept(CANNIBAL_CUISINE_SPAWN_EGG);
 			output.accept(PHOTOSHOP_SPAWN_EGG);
+			output.accept(MOTH_LARVA_SPAWN_EGG);
+			output.accept(ANT_COLONY_SPAWN_EGG);
+			output.accept(PRAETOR_MOTH_SPAWN_EGG);
+			output.accept(MOTH_QUEEN_SPAWN_EGG);
+			output.accept(SAMANTHA_SPAWN_EGG);
 		});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FOOD_AND_DRINKS).register(output -> {
 			output.accept(CANNIBAL_CUISINE_SNACK);
