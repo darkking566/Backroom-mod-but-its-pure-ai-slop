@@ -110,13 +110,19 @@ final class Level2Boiler {
 	}
 
 	private static boolean lamp(int u, int v, int y) {
+		// Cold, these are all there is to see the well by: they draw the boiler's faces and the edges of the walks.
 		if (y == 9 || y == STOKER + 3 || y == GALLERY + 3 || y == MAIN + 3) {
-			return v == 28 && (u == 16 || u == 33) || u == 28 && (v == 16 || v == 33);
+			// Two to a face of the boiler, clear of its ladders.
+			if ((v == 21 || v == 28) && (u == 16 || u == 33) || (u == 21 || u == 28) && (v == 16 || v == 33)) return true;
 		}
+		// Over the corners of the ring walks' railings.
+		if ((y == STOKER + 3 || y == GALLERY + 3) && (u == 14 || u == 35) && (v == 14 || v == 35)) return true;
+		// Over the bridges' railings, half way out.
+		if (y == MAIN + 3 && ((u == 10 || u == 39) && (v == 22 || v == 27) || (u == 22 || u == 27) && (v == 10 || v == 39))) return true;
 		if (y == MAIN + 4) {
-			return (u == 1 || u == LAST - 1) && (v == 10 || v == 38) || (v == 1 || v == LAST - 1) && (u == 10 || u == 38);
+			return (u == 1 || u == LAST - 1) && (v == 4 || v == 18 || v == 31 || v == 45) || (v == 1 || v == LAST - 1) && (u == 4 || u == 18 || u == 31 || u == 45);
 		}
-		return y == ROOF - 1 && v == 4 && (u == 22 || u == 28);
+		return y == ROOF - 1 && (v == 4 && (u == 22 || u == 28) || (u == 16 || u == 33) && v == 28);
 	}
 
 	/** The column at (u, v) by y, from the bed of the well to its roof; below and above are the usual rock. */
