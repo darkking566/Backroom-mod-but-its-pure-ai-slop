@@ -83,6 +83,7 @@ public final class BackroomsMod implements ModInitializer {
 		dev.noclip.backrooms.core.guild.GuildRemoval.register();
 		dev.noclip.backrooms.headquarters.Headquarters.register();
 		dev.noclip.backrooms.org.meg.MegHeadquarters.register();
+		dev.noclip.backrooms.org.OrgCompounds.register();
 		Level0.register();
 		Level0p1.register();
 		Level1.register();
