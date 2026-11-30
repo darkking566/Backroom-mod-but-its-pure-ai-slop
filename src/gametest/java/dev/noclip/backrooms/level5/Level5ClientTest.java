@@ -107,6 +107,13 @@ public final class Level5ClientTest implements FabricClientGameTest {
 				check(bedParts(l5, room).size() == 6, "expected a 2x3 brass bed in Guest Room");
 				check(l5.getBlockState(new BlockPos(guest[0] - 2, STAND, guest[1] - 2)).is(Level5Blocks.HOTEL_WARDROBE),
 						"expected wardrobe in Guest Room");
+				// Furniture only pays out where blockAt() agrees with the world, with the seed the handler uses.
+				long live = Level5ChunkGenerator.planSeed(l5.getChunkSource().randomState());
+				for (BlockPos p : new BlockPos[] {new BlockPos(guest[0] - 2, STAND, guest[1] - 2),
+						new BlockPos(lobby[0] - 2, STAND, lobby[1] + 16)}) {
+					check(Level5ChunkGenerator.blockAt(live, p.getX(), p.getY(), p.getZ()).is(l5.getBlockState(p).getBlock()),
+							"generated furniture not recognised at " + p);
+				}
 				BlockPos doorPos = findNearestLockedDoor(l5, new BlockPos(guest[0], STAND, guest[1]), 48);
 				check(doorPos != null, "expected at least one locked guestroom door in region 0,0");
 				// Every bed in one map is whole, and no doorway leads straight into one.
@@ -377,6 +384,7 @@ public final class Level5ClientTest implements FabricClientGameTest {
 				sp.teleportTo(l5, boilerSpot[0] + 0.5, STAND, boilerSpot[1] + 0.5, java.util.Set.of(), 0, 0, true);
 			});
 			context.waitTicks(4);
+			game.getConnection().waitForChunksDownload();
 			server.runOnServer(s -> {
 				ServerLevel l5 = level5(s);
 				ServerPlayer sp = player(s);
