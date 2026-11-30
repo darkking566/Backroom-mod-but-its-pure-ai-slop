@@ -73,6 +73,9 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 		// Bedrock under the floor and over the roof, so nothing gets out underneath or lands on top.
 		if (y == 0 || y > CEILING_Y) return Blocks.BEDROCK.defaultBlockState();
 		boolean dark = tile.kind() == Kind.VOID || tile.kind() == Kind.VOID_WALL;
+		if ((y == FLOOR_Y || y == FLOOR_Y - 1) && tile.kind() == Kind.FLOOR && Level2Layout.trench(seed, x, z)) {
+			return y == FLOOR_Y ? air() : state(Level2Blocks.DRAIN_GRATE);
+		}
 		if (y < FLOOR_Y) return Blocks.CONCRETE.gray().defaultBlockState();
 		if (y == CEILING_Y) return state(dark ? Level2Blocks.VOID_CONCRETE : Level2Blocks.UTILITY_CEILING);
 		if (y == FLOOR_Y) {
@@ -91,6 +94,7 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 			case FLOOR -> floorBlock(seed, x, z, h);
 			case ROOM -> roomBlock(seed, x, z, h);
 			case VOID -> air();
+			case ALCOVE -> alcove(seed, tile, x, z, h);
 			case BANK -> bank(seed, x, y, z, tile.dir());
 			case MACHINE -> machine(seed, tile, x, y, z, h);
 			case CABINET -> h == 1 ? facing(Level2Blocks.MACHINE_CABINET, tile.dir()) : h == 2 ? facing(Level2Blocks.MACHINE_PANEL, tile.dir())
@@ -117,7 +121,32 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 				.setValue(Level2MarkBlock.LEVEL, Level2MarkBlock.level(mark.exit())).setValue(Level2MarkBlock.RIGHT, mark.right());
 	}
 
+	/** A niche two blocks high with a breaker box or a gauge on its back wall. */
+	private static BlockState alcove(long seed, Tile tile, int x, int z, int h) {
+		if (h > 2) return wall(seed, x, z);
+		if (h == 1) return air();
+		Block fitting = (Level2Layout.hash(seed, x, z, 0x41DA) & 1) == 0 ? Level2Blocks.BREAKER_BOX : Level2Blocks.PRESSURE_GAUGE;
+		return fitting.defaultBlockState().setValue(Level2WallDetailBlock.FACING, Direction.from2DDataValue(horizontal(tile.dir())));
+	}
+
+	/** Low pipes: lamps drop a block and pipes hang beside them, leaving a little over two blocks of headroom. */
+	private static BlockState lowPipes(long seed, int x, int z, int h) {
+		if (h == 4) return wall(seed, x, z);
+		BlockState fixture = light(seed, x, z);
+		if (!fixture.isAir()) return fixture;
+		Block pipe = Math.floorMod(Level2Layout.hash(seed, x, z, 0x41DB), 100) < 8
+				? Level2Blocks.LEAKING_OVERHEAD_PIPE : Level2Blocks.OVERHEAD_PIPE_BRIDGE;
+		// Across the tunnel; lightAxis is the way the tunnel runs.
+		return pipe.defaultBlockState().setValue(Level2AxisBlock.AXIS,
+				Level2Layout.lightAxis(seed, x, z) == 0 ? Direction.Axis.Z : Direction.Axis.X);
+	}
+
 	private static BlockState floorBlock(long seed, int x, int z, int h) {
+		if (h >= 3) {
+			Level2Layout.Profile profile = Level2Layout.profile(seed, x, z);
+			if (profile == Level2Layout.Profile.LOW_PIPES) return lowPipes(seed, x, z, h);
+			if (profile == Level2Layout.Profile.CHAMFER && h == 4 && Level2Layout.besideWall(seed, x, z)) return wall(seed, x, z);
+		}
 		if (h == 4) {
 			BlockState fixture = light(seed, x, z);
 			if (!fixture.isAir()) return fixture;

@@ -54,7 +54,7 @@ class Level2LayoutTest {
 		assertTrue(lockedRooms < 9 * SIZE * SIZE / 20, "too much of the level is shut away: " + lockedRooms);
 	}
 
-	/** Two of the three blocks across a straight tunnel stay clear of pipes. */
+	/** Two of the three blocks across a straight tunnel stay clear of pipes; one where both walls carry them. */
 	@Test
 	void tunnelsStayWalkable() {
 		for (int x = -SIZE; x < SIZE; x++) {
@@ -63,11 +63,12 @@ class Level2LayoutTest {
 				Tile tile = Level2Layout.tile(SEED, x, z);
 				// Out from a bank block, the way it faces, there are two blocks of floor.
 				int clear = 0;
-				for (int k = 1; k <= 2; k++) {
+				int wide = Level2Layout.profile(SEED, x, z) == Level2Layout.Profile.TWIN_BANKS ? 1 : 2;
+				for (int k = 1; k <= wide; k++) {
 					Kind out = Level2Layout.tile(SEED, x + Level2Plan.DX[tile.dir()] * k, z + Level2Plan.DZ[tile.dir()] * k).kind();
 					if (out == Kind.FLOOR) clear++;
 				}
-				assertTrue(clear >= 2, "pipes block the tunnel at " + x + ", " + z);
+				assertTrue(clear >= wide, "pipes block the tunnel at " + x + ", " + z);
 			}
 		}
 	}
@@ -284,4 +285,37 @@ class Level2LayoutTest {
 		assertTrue(roomTurns.size() > 1, "every EL3A is turned the same way");
 		assertTrue(roomTurns.contains(1), "no EL3A here would have turned its chest west, so this checks nothing");
 	}
+
+	/** All six tunnel cross-sections turn up, each keeping the rules that let it be walked. */
+	@Test
+	void tunnelProfilesTurnUpAndKeepTheirRules() {
+		Set<Level2Layout.Profile> found = EnumSet.noneOf(Level2Layout.Profile.class);
+		int alcoves = 0;
+		for (int x = -3 * SIZE; x < 3 * SIZE; x++) {
+			for (int z = -3 * SIZE; z < 3 * SIZE; z++) {
+				Level2Layout.Profile profile = Level2Layout.profile(SEED, x, z);
+				found.add(profile);
+				if (Level2Layout.mark(SEED, x, z) != null) {
+					assertTrue(profile != Level2Layout.Profile.TWIN_BANKS && profile != Level2Layout.Profile.ZIGZAG_BANKS
+							&& profile != Level2Layout.Profile.ALCOVES, "a mark lost its wall at " + x + ", " + z);
+				}
+				Tile tile = Level2Layout.tile(SEED, x, z);
+				if (tile.kind() != Kind.ALCOVE) continue;
+				alcoves++;
+				// Only the front is open: the niche never breaks through into anything.
+				int open = 0;
+				for (int[] step : STEPS) {
+					if (Level2Layout.tile(SEED, x + step[0], z + step[1]).kind() != Kind.WALL) open++;
+				}
+				assertTrue(open == 1, "a niche opens " + open + " ways at " + x + ", " + z);
+				Tile front = Level2Layout.tile(SEED, x + Level2Plan.DX[tile.dir()], z + Level2Plan.DZ[tile.dir()]);
+				assertTrue(front.kind() == Kind.FLOOR, "a niche faces no floor at " + x + ", " + z);
+			}
+		}
+		assertTrue(found.size() == Level2Layout.Profile.values().length, "only " + found);
+		assertTrue(alcoves > 50, "too few niches: " + alcoves);
+		int[] landing = Level2Layout.landing(SEED, 0, 0);
+		assertTrue(Level2Layout.profile(SEED, landing[0], landing[1]) == Level2Layout.Profile.PLAIN, "landed in a changed tunnel");
+	}
 }
+

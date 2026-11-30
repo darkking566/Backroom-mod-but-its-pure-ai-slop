@@ -79,6 +79,8 @@ final class Level2Hounds {
 			double angle = random.nextDouble() * Math.PI * 2, distance = NEAREST + random.nextDouble() * (FARTHEST - NEAREST);
 			int x = (int) Math.floor(player.getX() + Math.cos(angle) * distance), z = (int) Math.floor(player.getZ() + Math.sin(angle) * distance);
 			if (Level2Layout.tile(seed, x, z).kind() != Kind.FLOOR || Level2Layout.isSafeZone(seed, x, z)) continue;
+			// A pack stands side by side, which the one-block gap between twin pipe banks has no room for.
+			if (Level2Layout.profile(seed, x, z) == Level2Layout.Profile.TWIN_BANKS) continue;
 			BlockPos at = new BlockPos(x, Level2ChunkGenerator.FLOOR_Y + 1, z);
 			if (level.isLoaded(at) && level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir()) return at;
 		}

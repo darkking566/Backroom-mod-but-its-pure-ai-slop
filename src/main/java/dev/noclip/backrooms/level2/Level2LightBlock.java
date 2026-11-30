@@ -38,10 +38,13 @@ final class Level2LightBlock extends Level2AxisBlock {
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 		for (int x = box[0]; x <= box[2]; x++) {
 			for (int z = box[1]; z <= box[3]; z++) {
-				BlockState light = level.getBlockState(at.set(x, pos.getY(), z));
-				if (!(light.getBlock() instanceof Level2LightBlock lamp)) continue;
-				level.setBlock(at, lamp.broken().defaultBlockState().setValue(AXIS, light.getValue(AXIS)), Block.UPDATE_ALL);
-				out++;
+				// Under low pipes the lamps hang a block lower than elsewhere.
+				for (int y = Level2ChunkGenerator.TOP - 1; y <= Level2ChunkGenerator.TOP; y++) {
+					BlockState light = level.getBlockState(at.set(x, y, z));
+					if (!(light.getBlock() instanceof Level2LightBlock lamp)) continue;
+					level.setBlock(at, lamp.broken().defaultBlockState().setValue(AXIS, light.getValue(AXIS)), Block.UPDATE_ALL);
+					out++;
+				}
 			}
 		}
 		if (out > 0) {

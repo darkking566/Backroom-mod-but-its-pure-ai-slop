@@ -18,18 +18,21 @@ import dev.noclip.backrooms.level2.Level2Plan.RoomKind;
  * three is a bank of pipes floor to ceiling, which leaves two to walk in. Turns are cut off at the outer corner.
  */
 public final class Level2Layout {
-	static final int BANK = 203, WALLS = 204, LIGHTS = 205, FLOORS = 206, PALETTE = 207, ROOM_PROPS = 208, BANK_PARTS = 209, OFFICE = 210;
+	static final int BANK = 203, WALLS = 204, LIGHTS = 205, FLOORS = 206, PALETTE = 207, ROOM_PROPS = 208, BANK_PARTS = 209, OFFICE = 210, PROFILE = 211;
+	private static final int NOCLIP = 0x41D9, NOCLIP_ONE_IN = 260;
 	/** Lights are wired in series in blocks of 3x3 cells; one broken light takes its whole block down. */
 	static final int CIRCUIT = 3;
 	/** Cells around the door to 811 whose pipes carry blue pulsing lights. */
 	static final int BLADE_TRAIL = 6;
 
 	enum Kind {
-		WALL, FLOOR, BANK, MACHINE, DOOR, LOCKED_DOOR, EXIT, WINDOW, ROOM, VOID, VOID_WALL, CRATE, DRUM, SCRAP, CABINET, TOOLBOX, CABLE_REEL, LUMBER_STACK;
+		WALL, FLOOR, BANK, MACHINE, DOOR, LOCKED_DOOR, EXIT, WINDOW, ROOM, VOID, VOID_WALL, CRATE, DRUM, SCRAP, CABINET, TOOLBOX, CABLE_REEL, LUMBER_STACK,
+		/** A niche one block deep in a tunnel wall. */
+		ALCOVE;
 
 		/** Whether a player can stand here. Doors count: they open. */
 		public boolean walkable() {
-			return this == FLOOR || this == ROOM || this == VOID || this == DOOR;
+			return this == FLOOR || this == ROOM || this == VOID || this == DOOR || this == ALCOVE;
 		}
 	}
 
@@ -43,6 +46,23 @@ public final class Level2Layout {
 		static final Tile ROOM = new Tile(Kind.ROOM, 0, null);
 		static final Tile VOID = new Tile(Kind.VOID, 0, null);
 		static final Tile VOID_WALL = new Tile(Kind.VOID_WALL, 0, null);
+	}
+
+	/** The cross-section of a straight run of tunnel, the same for a patch of 4x4 cells. */
+	enum Profile {
+		PLAIN,
+		/** Pipe banks on both walls, one block left to walk in. */
+		TWIN_BANKS,
+		/** The bank changes sides every cell. */
+		ZIGZAG_BANKS,
+		/** Pipes hung low across the tunnel, lamps with them. */
+		LOW_PIPES,
+		/** The top corners filled in. */
+		CHAMFER,
+		/** Niches in the bare walls, a breaker box or gauge at the back. */
+		ALCOVES,
+		/** The middle of the floor a block lower. */
+		TRENCH
 	}
 
 	enum Finish {
@@ -92,6 +112,7 @@ public final class Level2Layout {
 			int d = oz == 0 ? NORTH : ox == CELL - 1 ? EAST : oz == CELL - 1 ? SOUTH : WEST;
 			int along = d == NORTH || d == SOUTH ? ox : oz;
 			if (plan.isOpen(cell, d)) return passage(seed, plan, rx, rz, i, j, d, along);
+			if (alcove(seed, plan, rx, rz, i, j, d, along)) return new Tile(Kind.ALCOVE, Level2Plan.opposite(d), null);
 			if (along != 2) return Tile.WALL;
 			int facing = Level2Plan.opposite(d);
 			return switch (plan.feature(cell, d)) {
@@ -102,8 +123,10 @@ public final class Level2Layout {
 				case NONE -> Tile.WALL;
 			};
 		}
-		int bank = bankSide(seed, plan, rx, rz, i, j);
-		if (bank >= 0 && bankColumn(bank, ox, oz)) return new Tile(Kind.BANK, Level2Plan.opposite(bank), null);
+		int banks = banks(seed, plan, rx, rz, i, j);
+		for (int d = 0; d < 4; d++) {
+			if ((banks & 1 << d) != 0 && bankColumn(d, ox, oz)) return new Tile(Kind.BANK, Level2Plan.opposite(d), null);
+		}
 		if (outerCorner(plan.open[cell], ox, oz)) return Tile.WALL;
 		Tile debris = deadEndDebris(seed, plan, i, j, ox, oz, x, z);
 		if (debris != null) return debris;
@@ -112,19 +135,91 @@ public final class Level2Layout {
 
 	/** An open side of a cell: tunnel floor, or the pipe bank running on into the next cell (or ending here in a machine). */
 	private static Tile passage(long seed, Level2Plan plan, int rx, int rz, int i, int j, int d, int along) {
-		int bank = bankSide(seed, plan, rx, rz, i, j);
-		if (bank < 0) return Tile.FLOOR;
+		if (along != 1 && along != 3) return Tile.FLOOR;
 		int axis = plan.straightAxis(Level2Plan.cell(i, j));
-		boolean inBank = axis == 0 ? (bank == NORTH ? along == 1 : along == 3) : (bank == WEST ? along == 1 : along == 3);
-		if (!inBank) return Tile.FLOOR;
+		int bank = axis == 0 ? (along == 1 ? NORTH : SOUTH) : (along == 1 ? WEST : EAST);
+		if ((banks(seed, plan, rx, rz, i, j) & 1 << bank) == 0) return Tile.FLOOR;
 		// The next cell over, which may be in the next region.
 		int gi = rx * N + i + Level2Plan.DX[d], gj = rz * N + j + Level2Plan.DZ[d];
 		int nrx = Math.floorDiv(gi, N), nrz = Math.floorDiv(gj, N);
 		Level2Plan next = nrx == rx && nrz == rz ? plan : Level2Plan.of(seed, nrx, nrz);
 		int ni = Math.floorMod(gi, N), nj = Math.floorMod(gj, N);
-		boolean continues = next.roomOf[Level2Plan.cell(ni, nj)] < 0 && next.straightAxis(Level2Plan.cell(ni, nj)) == axis
-				&& bankSide(seed, next, nrx, nrz, ni, nj) == bank;
+		boolean continues = next.straightAxis(Level2Plan.cell(ni, nj)) == axis && (banks(seed, next, nrx, nrz, ni, nj) & 1 << bank) != 0;
 		return new Tile(continues ? Kind.BANK : Kind.MACHINE, Level2Plan.opposite(bank), null);
+	}
+
+	/** Which walls of a cell carry a pipe bank, as bits 1 << direction. */
+	private static int banks(long seed, Level2Plan plan, int rx, int rz, int i, int j) {
+		int cell = Level2Plan.cell(i, j);
+		int axis = plan.straightAxis(cell);
+		if (plan.roomOf[cell] >= 0 || axis < 0) return 0;
+		int a = axis == 0 ? NORTH : WEST;
+		return switch (profile(seed, plan, rx, rz, i, j)) {
+			case TWIN_BANKS -> 1 << a | 1 << Level2Plan.opposite(a);
+			case ZIGZAG_BANKS -> 1 << (Math.floorMod(axis == 0 ? rx * N + i : rz * N + j, 2) == 0 ? a : Level2Plan.opposite(a));
+			default -> {
+				int side = bankSide(seed, plan, rx, rz, i, j);
+				yield side < 0 ? 0 : 1 << side;
+			}
+		};
+	}
+
+	private static Profile profile(long seed, Level2Plan plan, int rx, int rz, int i, int j) {
+		int cell = Level2Plan.cell(i, j);
+		if (plan.roomOf[cell] >= 0 || plan.straightAxis(cell) < 0) return Profile.PLAIN;
+		int x = rx * SIZE + i * CELL, z = rz * SIZE + j * CELL;
+		int roll = Math.floorMod(hash(seed, Math.floorDiv(x, CELL * 4), Math.floorDiv(z, CELL * 4), PROFILE), 100);
+		Profile profile = roll < 8 ? Profile.TWIN_BANKS : roll < 16 ? Profile.ZIGZAG_BANKS : roll < 23 ? Profile.LOW_PIPES
+				: roll < 31 ? Profile.CHAMFER : roll < 39 ? Profile.ALCOVES : roll < 45 ? Profile.TRENCH : Profile.PLAIN;
+		if (profile == Profile.PLAIN) return profile;
+		// Doors, exits and windows, the rails, the office corridors and the trail to 811 stay as they were.
+		for (int d = 0; d < 4; d++) {
+			if (plan.feature(cell, d) != Feature.NONE) return Profile.PLAIN;
+		}
+		if (isRailCell(plan, i, j) || isOfficePatch(seed, x, z) || bladeTrail(seed, x, z)) return Profile.PLAIN;
+		// The spray-painted marks need a bare wall.
+		boolean takesWalls = profile == Profile.TWIN_BANKS || profile == Profile.ZIGZAG_BANKS || profile == Profile.ALCOVES;
+		return takesWalls && plan.markTo[cell] >= 0 ? Profile.PLAIN : profile;
+	}
+
+	static Profile profile(long seed, int x, int z) {
+		return profile(seed, plan(seed, x, z), Math.floorDiv(x, SIZE), Math.floorDiv(z, SIZE),
+				Math.floorMod(x, SIZE) / CELL, Math.floorMod(z, SIZE) / CELL);
+	}
+
+	/**
+	 * Whether the wall column on closed side d of a cell is hollowed into a niche. North and west walls are cut one
+	 * block before the middle, south and east walls one after, so two niches never meet through the wall.
+	 */
+	private static boolean alcove(long seed, Level2Plan plan, int rx, int rz, int i, int j, int d, int along) {
+		if (along != (d == NORTH || d == WEST ? 1 : 3) || profile(seed, plan, rx, rz, i, j) != Profile.ALCOVES) return false;
+		if ((banks(seed, plan, rx, rz, i, j) & 1 << d) != 0) return false;
+		// The cell behind must keep its half of the wall plain: no room, door, exit or window there.
+		int gi = rx * N + i + Level2Plan.DX[d], gj = rz * N + j + Level2Plan.DZ[d];
+		Level2Plan next = Level2Plan.of(seed, Math.floorDiv(gi, N), Math.floorDiv(gj, N));
+		int behind = Level2Plan.cell(Math.floorMod(gi, N), Math.floorMod(gj, N));
+		if (next.roomOf[behind] >= 0 || next.feature(behind, Level2Plan.opposite(d)) != Feature.NONE) return false;
+		// Nor may it take a noclip wall, or the block that backs one.
+		boolean alongX = d == NORTH || d == SOUTH;
+		int edge = d == NORTH || d == WEST ? 0 : CELL - 1;
+		int x = rx * SIZE + i * CELL + (alongX ? along : edge), z = rz * SIZE + j * CELL + (alongX ? edge : along);
+		return !noclipRoll(seed, x, z) && !noclipRoll(seed, x + Level2Plan.DX[d], z + Level2Plan.DZ[d]);
+	}
+
+	/** Whether a column is the lowered middle of a trench run. */
+	static boolean trench(long seed, int x, int z) {
+		return profile(seed, x, z) == Profile.TRENCH && floodedStage(seed, x, z) == 0 && !besideWall(seed, x, z);
+	}
+
+	/** For a column of a straight tunnel cell: whether it is off the middle line. */
+	static boolean besideWall(long seed, int x, int z) {
+		Level2Plan plan = plan(seed, x, z);
+		int cell = Level2Plan.cell(Math.floorMod(x, SIZE) / CELL, Math.floorMod(z, SIZE) / CELL);
+		return Math.floorMod(plan.straightAxis(cell) == 0 ? z : x, CELL) != 2;
+	}
+
+	private static boolean noclipRoll(long seed, int x, int z) {
+		return Math.floorMod(hash(seed, x, z, NOCLIP), NOCLIP_ONE_IN) == 0;
 	}
 
 	private static boolean bankColumn(int bank, int ox, int oz) {
@@ -357,7 +452,7 @@ public final class Level2Layout {
 					if (Math.max(Math.abs(gi - gi0), Math.abs(gj - gj0)) != ring) continue;
 					int cx = gi * CELL + 2, cz = gj * CELL + 2;
 					if (tile(seed, cx, cz).kind() == Kind.FLOOR && !hot(seed, cx, cz) && !cold(seed, cx, cz)
-							&& !gas(seed, cx, cz) && floodedStage(seed, cx, cz) == 0) {
+							&& !gas(seed, cx, cz) && floodedStage(seed, cx, cz) == 0 && profile(seed, cx, cz) == Profile.PLAIN) {
 						return new int[] {cx, cz};
 					}
 				}
@@ -526,6 +621,8 @@ public final class Level2Layout {
 		int cell = Level2Plan.cell(lx / CELL, lz / CELL);
 		int corridorAxis = plan.straightAxis(cell);
 		if (corridorAxis < 0) return 0;
+		Profile profile = profile(seed, x, z);
+		if (profile == Profile.LOW_PIPES || profile == Profile.CHAMFER) return 0;
 		int along = corridorAxis == 0 ? lx % CELL : lz % CELL;
 		int across = corridorAxis == 0 ? lz % CELL : lx % CELL;
 		if (floodedStage(seed, x, z) > 0 && (across == 1 || across == 3)) {
@@ -554,7 +651,7 @@ public final class Level2Layout {
 				break;
 			}
 		}
-		return backed && Math.floorMod(hash(seed, x, z, 0x41D9), 260) == 0;
+		return backed && noclipRoll(seed, x, z);
 	}
 
 	/** Each outpost turns its fittings its own way, so no two look stamped from one mould. A 2D data value: 0 south, 1 west, 2 north, 3 east. */

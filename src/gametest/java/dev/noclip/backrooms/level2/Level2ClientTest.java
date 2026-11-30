@@ -63,15 +63,21 @@ public final class Level2ClientTest implements FabricClientGameTest {
 				shoot(context, game, arrival.getX() + 0.5, STAND, arrival.getZ() + 0.5, yaw, 5, "level2_arrival_yaw_" + yaw);
 			}
 			views(context, game, seed, arrival);
+			profiles(context, game, seed, arrival);
 			doors(context, game, seed, arrival);
 			exits(context, game, seed, arrival);
-			circuit(context, game, seed, arrival);
-			heat(context, game, seed, arrival);
-			anomalies(context, game, seed, arrival);
-			window(context, game, seed, arrival);
-			hounds(context, game, seed, arrival);
-			monsters(context, game, seed, arrival);
-			facilities(context, game, seed, arrival);
+			// Going to other levels and back can leave a freshly made Level 2 with its own seed: let the empty ones
+			// close, then carry on from where the player actually is.
+			context.waitTicks(120);
+			long now = server.computeOnServer(s -> Level2ChunkGenerator.planSeed(player(s).level().getChunkSource().randomState()));
+			BlockPos here = server.computeOnServer(s -> player(s).blockPosition());
+			circuit(context, game, now, here);
+			heat(context, game, now, here);
+			anomalies(context, game, now, here);
+			window(context, game, now, here);
+			hounds(context, game, now, here);
+			monsters(context, game, now, here);
+			facilities(context, game, now, here);
 			checkBlocks(game);
 		}
 	}
@@ -109,6 +115,31 @@ public final class Level2ClientTest implements FabricClientGameTest {
 				yaw(Level2Plan.opposite(markFacing)), 10, "level2_wanderer_mark");
 		int[] dark = nearest(seed, from, t -> t.kind() == Kind.FLOOR, 0, (x2, z2) -> Level2Layout.light(seed, x2, z2) == Level2Layout.Light.VIOLET);
 		shoot(context, game, dark[0] + 2.5, STAND, dark[1] + 0.5, 90, -10, "level2_emergency_light");
+	}
+
+	/** Each tunnel cross-section, looking along it, with night vision so the shape shows; and the world agrees. */
+	private static void profiles(ClientGameTestContext context, TestSingleplayerContext game, long seed, BlockPos from) {
+		var server = game.getServer();
+		server.runCommand("effect give @a minecraft:night_vision 120 0 true");
+		for (Level2Layout.Profile profile : Level2Layout.Profile.values()) {
+			if (profile == Level2Layout.Profile.PLAIN) continue;
+			// The middle of a cell with another of the same beside it, so the picture shows a run.
+			int[] at = nearest(seed, from, tile -> tile.kind() == Kind.FLOOR, 0, (x, z) -> {
+				if (Math.floorMod(x, Level2Plan.CELL) != 2 || Math.floorMod(z, Level2Plan.CELL) != 2) return false;
+				if (Level2Layout.profile(seed, x, z) != profile) return false;
+				return Level2Layout.profile(seed, x + Level2Plan.CELL, z) == profile || Level2Layout.profile(seed, x, z + Level2Plan.CELL) == profile;
+			});
+			boolean alongX = Level2Layout.lightAxis(seed, at[0], at[1]) == 0;
+			double x = at[0] + 0.5 - (alongX ? 2 : 0), z = at[1] + 0.5 - (alongX ? 0 : 2);
+			shoot(context, game, x, STAND, z, alongX ? -90 : 0, 12, "level2_profile_" + profile.name().toLowerCase(Locale.ROOT));
+			server.runOnServer(s -> checkGenerated(level2(s), seed, new BlockPos(at[0], STAND, at[1])));
+		}
+		// One niche head-on, from the middle of the tunnel.
+		int[] niche = nearest(seed, from, tile -> tile.kind() == Kind.ALCOVE, 0);
+		int out = Level2Layout.tile(seed, niche[0], niche[1]).dir();
+		shoot(context, game, niche[0] + 0.5 + Level2Plan.DX[out] * 2.3, STAND, niche[1] + 0.5 + Level2Plan.DZ[out] * 2.3,
+				yaw(Level2Plan.opposite(out)), 8, "level2_niche");
+		server.runCommand("effect clear @a minecraft:night_vision");
 	}
 
 	/** A room door opens with a right-click; a locked one rattles and stays shut. */
@@ -178,7 +209,9 @@ public final class Level2ClientTest implements FabricClientGameTest {
 	private static void circuit(ClientGameTestContext context, TestSingleplayerContext game, long seed, BlockPos from) {
 		var server = game.getServer();
 		int[] lamp = nearest(seed, from, tile -> tile.kind() == Kind.FLOOR, 0,
-				(x, z) -> Level2Layout.light(seed, x, z) == Level2Layout.Light.WHITE && litInCircuit(seed, x, z) >= 3);
+				(x, z) -> Level2Layout.light(seed, x, z) == Level2Layout.Light.WHITE && litInCircuit(seed, x, z) >= 3
+						// The check below breaks the lamp at ceiling height.
+						&& Level2Layout.profile(seed, x, z) != Level2Layout.Profile.LOW_PIPES);
 		shoot(context, game, lamp[0] + 0.5, STAND, lamp[1] + 3.5, 180, -8, "level2_circuit_on");
 		int[] counts = server.computeOnServer(s -> {
 			ServerLevel level = level2(s);
@@ -203,7 +236,9 @@ public final class Level2ClientTest implements FabricClientGameTest {
 		context.waitTicks(70);
 		game.getConnection().waitForChunksRender();
 		context.takeScreenshot("level2_hot");
-		server.runOnServer(s -> check(Level2Heat.feelingIt(player(s)), "standing in a hot stretch did nothing"));
+		server.runOnServer(s -> check(Level2Heat.feelingIt(player(s)), "standing in a hot stretch did nothing: wanted " + hot[0] + ", " + hot[1]
+				+ " in level 2, got " + player(s).blockPosition() + " in " + player(s).level().dimension()
+				+ " spectator=" + player(s).isSpectator() + " alive=" + player(s).isAlive()));
 		server.runCommand("gamemode spectator @a");
 	}
 
@@ -455,7 +490,10 @@ public final class Level2ClientTest implements FabricClientGameTest {
 		int lit = 0;
 		for (int x = box[0]; x <= box[2]; x++) {
 			for (int z = box[1]; z <= box[3]; z++) {
-				if (level.getBlockState(new BlockPos(x, around.getY(), z)).getBlock() instanceof Level2LightBlock) lit++;
+				// Lamps under low pipes hang a block lower.
+				for (int y = around.getY() - 1; y <= around.getY(); y++) {
+					if (level.getBlockState(new BlockPos(x, y, z)).getBlock() instanceof Level2LightBlock) lit++;
+				}
 			}
 		}
 		return lit;
@@ -500,7 +538,8 @@ public final class Level2ClientTest implements FabricClientGameTest {
 	}
 
 	private static ServerLevel level2(MinecraftServer server) {
-		return Level2.open(server);
+		ServerLevel active = Level2.active(server);
+		return active != null ? active : Level2.open(server);
 	}
 
 	private static ServerPlayer player(MinecraftServer server) {
