@@ -69,7 +69,7 @@
 
 - 遊戲測試在樓層間往返後，空掉的動態維度重建會換地圖種子，舊種子算的位置全錯：Level 2 已修（等 6 秒後重抓），其他層的遊戲測試沒查有沒有同樣寫法；Level 2 的 `exits` 段內往返仍用舊種子，往返超過 5 秒（較慢的電腦）可能失敗
 - Level 0 實機測試（`-Plevels=0`）在 2026-11-29 的提交前就會失敗：自殺後等「在 Level 0 重生」逾時（狐霖式死亡改成送回 M.E.G. 後沒跟著改），另一次失敗在「中心 Stage 找不到紅房區」；要請朋友對過
-- 實機測試現況（2026-11-30 Claude 跑）：`-Plevels=0` 的電影家具檢查（展示間、塞滿的房間：方塊照企劃、零件都連回主方塊）通過，之後在綠色 EXIT 門那段逾時，因為 `ExitClientChecks` 還在等 M.E.G. 來接人，而 `5f26aa75` 讓 `Extraction.ANSWERED` 為 false，要改測試；`-Plevels=1` 兩次都在中途失敗（一次「a mob spawned」、一次爬樓梯回 Level 0 後「hurt on the stairs」），傷害來源沒查到；`-Plevels=2,film` 通過
+- 實機測試現況（2026-11-30 Claude 跑）：`-Plevels=0` 過了電影家具檢查、EXIT 門（另一邊 `1ae0e3b4` 修好）與 Edge Shift（展示間區的空房間原本也被擋住不准移動，已改成只擋有家具的房間），之後停在「blocked landing not skipped」：測試把第一格中心塞石頭、期待掉進來的人跳到下一格，但 `Noclip.findWallsideLanding` 改成貼牆落地後，會直接落在同一格的牆邊，這條檢查要跟著改；`-Plevels=1` 停在閃爍牆後「a mob spawned」（兩次），另一次是「hurt on the stairs」，原因沒查；`-Plevels=2,film` 通過
 
 - 故事測試偶爾失敗在「纜線旁的塗鴉少於 8 句」（2026-11-29 五次失敗三次，纜線隨機路線的牆不夠；跟任務改動無關），重跑會過
 - Level 0.1 凹凸方塊（`tools/make_level0p1_relief.py`）：第一批（十字溝、廚房磁磚）使用者看過、深度可以；第二批 `hull_seam`、`deck_ceiling`、`deck_floor` 使用者看過、可以；第三批 `gym_wall`、`kitchen_wall`、`damaged_wall`（三種破洞往內三階）使用者看過、可以；第四批設備（伺服器、主控台、冰箱、爐子、喇叭、散熱口；主控台鍵盤移到前面）使用者看過、可以；大面積幀數沒量；溝延伸到方塊邊，緊鄰別種實心方塊時溝端是小缺口
