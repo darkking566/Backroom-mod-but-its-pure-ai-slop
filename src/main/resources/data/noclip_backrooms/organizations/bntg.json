@@ -1,5 +1,5 @@
 {
-  "_note": "D 批的骨架資料；E 批（B.N.T.G.）照 Wikidot 原文改專長、商品、工作、情報與執照",
+  "_note": "E 批資料（2026-12-01，照 Wikidot 該組織頁）；總部建築、人物外觀另做",
   "joinable": true,
   "enemies": [],
   "look": "trader",
@@ -11,6 +11,9 @@
     {"item": "minecraft:torch", "count": 16, "price": 1},
     {"item": "minecraft:string", "count": 8, "price": 2},
     {"item": "minecraft:copper_ingot", "count": 8, "price": 4},
+    {"item": "noclip_backrooms:ration_biscuit", "count": 4, "price": 3},
+    {"item": "noclip_backrooms:battery_cell", "count": 2, "price": 3},
+    {"item": "noclip_backrooms:copper_wire", "count": 4, "price": 3},
     {"item": "minecraft:iron_ingot", "count": 4, "price": 5, "min_favor": 10},
     {"item": "minecraft:redstone", "count": 8, "price": 4, "min_favor": 10},
     {"item": "noclip_backrooms:lockpick_set", "count": 1, "price": 6, "min_favor": 15},
@@ -20,15 +23,21 @@
     {"item": "minecraft:copper_ingot", "count": 8, "price": 2},
     {"item": "minecraft:iron_ingot", "count": 4, "price": 3},
     {"item": "minecraft:gold_ingot", "count": 2, "price": 3},
-    {"item": "noclip_backrooms:almond_water", "count": 2, "price": 2}
+    {"item": "noclip_backrooms:almond_water", "count": 2, "price": 2},
+    {"item": "noclip_backrooms:old_circuit_board", "count": 2, "price": 2},
+    {"item": "noclip_backrooms:scrap_metal", "count": 8, "price": 1}
   ],
   "jobs": [
     {"id": "copper_run", "type": "deliver", "target": "minecraft:copper_ingot", "count": 16, "favor": 5, "pay": 4, "cooldown_minutes": 30},
     {"id": "iron_run", "type": "deliver", "target": "minecraft:iron_ingot", "count": 8, "favor": 6, "pay": 5, "min_favor": 10, "cooldown_minutes": 40},
-    {"id": "route_1", "type": "explore", "target": "1", "favor": 8, "pay": 3, "repeat": false}
+    {"id": "route_1", "type": "explore", "target": "1", "favor": 8, "pay": 3, "repeat": false},
+    {"id": "route_2", "type": "explore", "target": "2", "favor": 10, "pay": 4, "min_favor": 10, "repeat": false},
+    {"id": "circuit_boards", "type": "deliver", "target": "noclip_backrooms:old_circuit_board", "count": 6, "favor": 6, "pay": 4, "min_favor": 15, "cooldown_minutes": 40}
   ],
   "intel": [
     {"id": "level2_el3a", "kind": "level"},
-    {"id": "level2_gas", "kind": "level", "min_favor": 15}
+    {"id": "level2_gas", "kind": "level", "min_favor": 15},
+    {"id": "level2_parts", "kind": "material", "min_favor": 10},
+    {"id": "new_times_square", "kind": "level", "min_favor": 40}
   ]
 }

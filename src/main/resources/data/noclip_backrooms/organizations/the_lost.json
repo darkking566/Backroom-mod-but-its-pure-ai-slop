@@ -1,0 +1,33 @@
+{
+  "_note": "E 批資料（2026-12-01，照 Wikidot 該組織頁）；總部建築、人物外觀另做",
+  "joinable": true,
+  "enemies": [],
+  "look": "colonist",
+  "outposts": ["2"],
+  "license": "psychic",
+  "license_favor": 40,
+  "sells": [
+    {"item": "noclip_backrooms:rough_bandage", "count": 2, "price": 2},
+    {"item": "noclip_backrooms:dry_soil_herbs", "count": 2, "price": 2},
+    {"item": "noclip_backrooms:ration_biscuit", "count": 2, "price": 2},
+    {"item": "noclip_backrooms:hound_sinew", "count": 2, "price": 3, "min_favor": 10},
+    {"item": "noclip_backrooms:lost_coin", "count": 1, "price": 3, "min_favor": 15}
+  ],
+  "buys": [
+    {"item": "noclip_backrooms:hound_fang", "count": 2, "price": 3},
+    {"item": "noclip_backrooms:hound_sinew", "count": 2, "price": 2},
+    {"item": "noclip_backrooms:moth_wing_scale", "count": 2, "price": 2},
+    {"item": "noclip_backrooms:smiler_eyeball", "count": 1, "price": 5}
+  ],
+  "jobs": [
+    {"id": "first_hunt", "type": "deliver", "target": "noclip_backrooms:hound_fang", "count": 2, "favor": 10, "pay": 4, "repeat": false},
+    {"id": "photo_skin_stealer", "type": "photo", "target": "skin_stealer", "favor": 10, "pay": 5, "min_favor": 10},
+    {"id": "hunt_moths", "type": "deliver", "target": "noclip_backrooms:moth_wing_scale", "count": 4, "favor": 6, "pay": 3, "min_favor": 10, "cooldown_minutes": 40},
+    {"id": "hunt_5", "type": "explore", "target": "5", "favor": 14, "pay": 6, "min_favor": 20, "repeat": false}
+  ],
+  "intel": [
+    {"id": "hunting_grounds", "kind": "level"},
+    {"id": "level5_hunt", "kind": "level", "min_favor": 20},
+    {"id": "war", "kind": "level", "min_favor": 10}
+  ]
+}

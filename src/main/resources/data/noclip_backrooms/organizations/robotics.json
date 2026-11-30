@@ -1,0 +1,36 @@
+{
+  "_note": "E 批資料（2026-12-01，照 Wikidot 該組織頁）；總部建築、人物外觀另做",
+  "joinable": true,
+  "enemies": [],
+  "look": "speednoclipper",
+  "outposts": [],
+  "license": "anomaly_engineer",
+  "license_favor": 30,
+  "sells": [
+    {"item": "noclip_backrooms:battery_cell", "count": 2, "price": 3},
+    {"item": "noclip_backrooms:flashlight_battery_pack", "count": 1, "price": 3},
+    {"item": "noclip_backrooms:flashlight", "count": 1, "price": 9},
+    {"item": "noclip_backrooms:capacitor", "count": 2, "price": 3},
+    {"item": "noclip_backrooms:microchip", "count": 1, "price": 4, "min_favor": 10},
+    {"item": "noclip_backrooms:ambient_flashlight", "count": 1, "price": 14, "min_favor": 15},
+    {"item": "noclip_backrooms:retro_terminal", "count": 1, "price": 16, "min_favor": 30},
+    {"item": "noclip_backrooms:tactical_uv_flashlight", "count": 1, "price": 24, "min_favor": 45}
+  ],
+  "buys": [
+    {"item": "noclip_backrooms:old_circuit_board", "count": 2, "price": 3},
+    {"item": "noclip_backrooms:crt_tube", "count": 1, "price": 2},
+    {"item": "noclip_backrooms:electric_motor", "count": 1, "price": 4},
+    {"item": "noclip_backrooms:case_fan", "count": 1, "price": 2},
+    {"item": "noclip_backrooms:green_circuit", "count": 1, "price": 3}
+  ],
+  "jobs": [
+    {"id": "boards", "type": "deliver", "target": "noclip_backrooms:old_circuit_board", "count": 4, "favor": 5, "pay": 3, "cooldown_minutes": 30},
+    {"id": "motors", "type": "deliver", "target": "noclip_backrooms:electric_motor", "count": 2, "favor": 6, "pay": 5, "min_favor": 10, "cooldown_minutes": 40},
+    {"id": "photo_robot", "type": "photo", "target": "robot_cleaner", "favor": 8, "pay": 4},
+    {"id": "field_test", "type": "explore", "target": "0.1", "favor": 10, "pay": 5, "min_favor": 15, "repeat": false}
+  ],
+  "intel": [
+    {"id": "level0p1_robots", "kind": "level"},
+    {"id": "level2_machines", "kind": "material", "min_favor": 15}
+  ]
+}
