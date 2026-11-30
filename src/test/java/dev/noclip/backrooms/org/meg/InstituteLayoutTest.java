@@ -1,17 +1,17 @@
-package dev.noclip.backrooms.frontrooms;
+package dev.noclip.backrooms.org.meg;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.noclip.backrooms.frontrooms.InstituteLayout.Kind;
+import dev.noclip.backrooms.org.meg.InstituteLayout.Kind;
 import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-/** The institute's plans (InstituteLayout) and the ground around it (FrontroomsTerrain). */
+/** The institute's plans (InstituteLayout) and the ground around it (MegGrounds). */
 final class InstituteLayoutTest {
 	private static final int GROUND = 2, B1 = 1, B2 = 0;
 
@@ -170,7 +170,7 @@ final class InstituteLayoutTest {
 		for (int x = InstituteLayout.MIN_X; x <= InstituteLayout.MAX_X; x++) {
 			for (int z = InstituteLayout.MIN_Z; z <= InstituteLayout.MAX_Z; z++) {
 				for (int y = InstituteLayout.FLOOR; y <= InstituteLayout.TOP; y += 4) {
-					assertEquals(FrontroomsCampus.Part.NONE, FrontroomsCampus.part(x, y, z), "the grounds build into the institute at " + x + ", " + y + ", " + z);
+					assertEquals(MegForecourt.Part.NONE, MegForecourt.part(x, y, z), "the grounds build into the institute at " + x + ", " + y + ", " + z);
 				}
 			}
 		}
@@ -222,23 +222,23 @@ final class InstituteLayoutTest {
 		long seed = 12345L;
 		for (int x = InstituteLayout.MIN_X - 6; x <= InstituteLayout.MAX_X + 6; x += 3) {
 			for (int z = InstituteLayout.MIN_Z - 6; z <= InstituteLayout.MAX_Z + 30; z += 3) {
-				assertEquals(FrontroomsTerrain.GROUND, FrontroomsTerrain.height(seed, x, z), "the ground is not level at " + x + ", " + z);
+				assertEquals(MegGrounds.GROUND, MegGrounds.height(seed, x, z), "the ground is not level at " + x + ", " + z);
 			}
 		}
-		assertTrue(FrontroomsTerrain.grounds(0, 0));
-		assertTrue(FrontroomsTerrain.grounds(194, 0));
-		assertTrue(FrontroomsTerrain.wall(196, 0) && FrontroomsTerrain.wall(0, -197));
-		assertTrue(FrontroomsTerrain.beyond(205, 0) && FrontroomsTerrain.beyond(150, 150));
+		assertTrue(MegGrounds.grounds(0, 0));
+		assertTrue(MegGrounds.grounds(194, 0));
+		assertTrue(MegGrounds.wall(196, 0) && MegGrounds.wall(0, -197));
+		assertTrue(MegGrounds.beyond(205, 0) && MegGrounds.beyond(150, 150));
 		int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
 		for (int x = -190; x <= 190; x += 5) {
 			for (int z = -190; z <= 190; z += 5) {
-				if (!FrontroomsTerrain.grounds(x, z)) continue;
-				int h = FrontroomsTerrain.height(seed, x, z);
+				if (!MegGrounds.grounds(x, z)) continue;
+				int h = MegGrounds.height(seed, x, z);
 				min = Math.min(min, h);
 				max = Math.max(max, h);
 			}
 		}
 		assertTrue(max - min >= 4, "the grounds are flat: " + min + ".." + max);
-		assertTrue(max < FrontroomsTerrain.WALL_TOP - 20, "a hill climbs the wall");
+		assertTrue(max < MegGrounds.WALL_TOP - 20, "a hill climbs the wall");
 	}
 }

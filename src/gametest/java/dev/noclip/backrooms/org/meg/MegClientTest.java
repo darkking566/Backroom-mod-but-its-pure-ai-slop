@@ -1,4 +1,4 @@
-package dev.noclip.backrooms.frontrooms;
+package dev.noclip.backrooms.org.meg;
 
 import dev.noclip.backrooms.core.Home;
 import dev.noclip.backrooms.core.economy.Wallet;
@@ -36,7 +36,7 @@ import net.minecraft.world.phys.Vec3;
  * B2. Screenshots of the lobby, the building from outside, the grounds and the wall, the wings, B1 and B2.
  * Run alone with gradlew runClientGameTest -Plevels=frontrooms
  */
-public final class FrontroomsClientTest implements FabricClientGameTest {
+public final class MegClientTest implements FabricClientGameTest {
 	private static final int STAND_Y = 33;
 
 	@Override
@@ -112,7 +112,7 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 			BlockPos lobbyFloor = new BlockPos(a.x(), InstituteLayout.FLOOR, a.z());
 			stand(server, a.x(), a.z());
 			check(!server.computeOnServer(s -> player(s).gameMode.destroyBlock(lobbyFloor.east())), "the lobby floor broke");
-			check(server.computeOnServer(s -> level(s).getBlockState(lobbyFloor.east()).is(FrontroomsBlocks.INSTITUTE_FLOOR)), "the lobby floor is gone");
+			check(server.computeOnServer(s -> level(s).getBlockState(lobbyFloor.east()).is(MegBlocks.INSTITUTE_FLOOR)), "the lobby floor is gone");
 			BlockPos work = new BlockPos(-36, InstituteLayout.FLOOR + 1, -25);
 			check(InstituteLayout.workArea(work.getX(), work.getY(), work.getZ()), "the test's work spot is not in a work area");
 			server.runOnServer(s -> level(s).setBlockAndUpdate(work, Blocks.CHEST.defaultBlockState()));
@@ -129,7 +129,7 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 			// 1F lobby Level 0 return pad works even at 0 quotas: right-clicking twice sends the player straight back to Level 0.
 			InstituteLayout.Spot lobbyPad = InstituteLayout.lobbyPads().getFirst();
 			BlockPos lobbyPadPos = new BlockPos(lobbyPad.x(), InstituteLayout.FLOOR + 1, lobbyPad.z());
-			check(server.computeOnServer(s -> level(s).getBlockState(lobbyPadPos).is(FrontroomsBlocks.TRANSPORT_PAD)), "no 1F lobby return pad block");
+			check(server.computeOnServer(s -> level(s).getBlockState(lobbyPadPos).is(MegBlocks.TRANSPORT_PAD)), "no 1F lobby return pad block");
 			stand(server, lobbyPad.x(), lobbyPad.z() + 2);
 			server.runOnServer(s -> {
 				ServerPlayer p = player(s);

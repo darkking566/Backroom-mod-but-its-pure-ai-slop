@@ -1,4 +1,4 @@
-package dev.noclip.backrooms.frontrooms;
+package dev.noclip.backrooms.org.meg;
 
 import dev.noclip.backrooms.core.locker.Lockers;
 import dev.noclip.backrooms.core.quota.Quota;

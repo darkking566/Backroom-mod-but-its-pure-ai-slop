@@ -81,7 +81,7 @@ public final class BackroomsMod implements ModInitializer {
 		dev.noclip.backrooms.core.story.FirstTrip.register();
 		dev.noclip.backrooms.core.trade.Treatment.register();
 		dev.noclip.backrooms.core.guild.GuildRemoval.register();
-		dev.noclip.backrooms.frontrooms.Frontrooms.register();
+		dev.noclip.backrooms.org.meg.MegHeadquarters.register();
 		Level0.register();
 		Level0p1.register();
 		Level1.register();

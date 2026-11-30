@@ -1,11 +1,11 @@
-package dev.noclip.backrooms.frontrooms;
+package dev.noclip.backrooms.org.meg;
 
 /**
  * The ground of the Frontrooms, as plain numbers: the research grounds level with the institute's ground floor out to
  * {@link #FLAT_RADIUS} (and along the avenue to the gate), then gentle hills, woods and a few ponds out to a round
  * quarantine wall. Past the wall there is nothing.
  */
-public final class FrontroomsTerrain {
+public final class MegGrounds {
 	/** The grass around the institute is level with its ground floor. */
 	public static final int GROUND = InstituteLayout.FLOOR;
 	/** Ponds fill up to here. */
@@ -19,7 +19,7 @@ public final class FrontroomsTerrain {
 	/** How far it takes the flat grounds to rise into the hills. */
 	private static final int BLEND = 22;
 
-	private FrontroomsTerrain() {
+	private MegGrounds() {
 	}
 
 	/** Distance of a block column's middle from the middle of the grounds. */

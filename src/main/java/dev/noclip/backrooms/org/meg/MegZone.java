@@ -1,7 +1,7 @@
-package dev.noclip.backrooms.frontrooms;
+package dev.noclip.backrooms.org.meg;
 
 import com.mojang.serialization.MapCodec;
-import dev.noclip.backrooms.frontrooms.InstituteLayout.Cell;
+import dev.noclip.backrooms.org.meg.InstituteLayout.Cell;
 import dev.noclip.backrooms.BackroomsMod;
 import dev.noclip.backrooms.level0p1.ZenithBlocks;
 import dev.noclip.backrooms.props.BackroomsProps;
@@ -41,19 +41,19 @@ import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.blending.Blender;
 
 /**
- * The Frontrooms: the M.E.G. institute (InstituteLayout) and its research grounds (FrontroomsCampus) in the middle of a
- * patch of ordinary country (FrontroomsTerrain), with a round quarantine wall around it and nothing beyond. Trees,
+ * The Frontrooms: the M.E.G. institute (InstituteLayout) and its research grounds (MegForecourt) in the middle of a
+ * patch of ordinary country (MegGrounds), with a round quarantine wall around it and nothing beyond. Trees,
  * flowers, ore and animals come from the biome, as in the Overworld; none grow on the institute or the grounds' works.
  */
-final class FrontroomsChunkGenerator extends ChunkGenerator {
-	static final MapCodec<FrontroomsChunkGenerator> CODEC = BiomeSource.CODEC.fieldOf("biome_source")
-			.xmap(FrontroomsChunkGenerator::new, generator -> generator.biomeSource);
+final class MegZone extends ChunkGenerator {
+	static final MapCodec<MegZone> CODEC = BiomeSource.CODEC.fieldOf("biome_source")
+			.xmap(MegZone::new, generator -> generator.biomeSource);
 	/** Must match dimension_type/frontrooms.json. */
 	static final int HEIGHT = 256;
 	/** Around the building the biome's trees and flowers are left out. */
 	private static final int CLEAR = 10;
 
-	private FrontroomsChunkGenerator(BiomeSource biomeSource) {
+	private MegZone(BiomeSource biomeSource) {
 		super(biomeSource);
 	}
 
@@ -63,29 +63,29 @@ final class FrontroomsChunkGenerator extends ChunkGenerator {
 	}
 
 	static long seed(RandomState randomState) {
-		return randomState.getOrCreateRandomFactory(Frontrooms.id("frontrooms_terrain")).at(0, 0, 0).nextLong();
+		return randomState.getOrCreateRandomFactory(MegHeadquarters.id("frontrooms_terrain")).at(0, 0, 0).nextLong();
 	}
 
 	static BlockState blockAt(long seed, int x, int y, int z) {
-		if (FrontroomsTerrain.beyond(x, z)) return AIR;
-		FrontroomsCampus.Part part = FrontroomsCampus.part(x, y, z);
-		if (part == FrontroomsCampus.Part.LETTER) {
-			return FrontroomsBlocks.FACADE_LETTER.defaultBlockState().setValue(InstituteBlocks.Letter.BITS, FrontroomsCampus.letterBits(x, y));
+		if (MegGrounds.beyond(x, z)) return AIR;
+		MegForecourt.Part part = MegForecourt.part(x, y, z);
+		if (part == MegForecourt.Part.LETTER) {
+			return MegBlocks.FACADE_LETTER.defaultBlockState().setValue(InstituteBlocks.Letter.BITS, MegForecourt.letterBits(x, y));
 		}
-		if (part != FrontroomsCampus.Part.NONE) return campus(part);
-		if (FrontroomsTerrain.wall(x, z)) return wall(x, y, z);
+		if (part != MegForecourt.Part.NONE) return campus(part);
+		if (MegGrounds.wall(x, z)) return wall(x, y, z);
 		Cell cell = InstituteLayout.cell(x, y, z);
 		if (cell.kind() != InstituteLayout.Kind.NONE) return building(cell, x, y, z);
-		int h = FrontroomsTerrain.height(seed, x, z);
+		int h = MegGrounds.height(seed, x, z);
 		if (y == 0) return Blocks.BEDROCK.defaultBlockState();
-		boolean shore = h <= FrontroomsTerrain.WATER + 1;
+		boolean shore = h <= MegGrounds.WATER + 1;
 		if (y < h - 3) return Blocks.STONE.defaultBlockState();
 		if (y < h) return shore ? Blocks.SAND.defaultBlockState() : Blocks.DIRT.defaultBlockState();
 		if (y == h) {
-			if (h <= FrontroomsTerrain.WATER - 1) return h % 2 == 0 ? Blocks.CLAY.defaultBlockState() : Blocks.GRAVEL.defaultBlockState();
+			if (h <= MegGrounds.WATER - 1) return h % 2 == 0 ? Blocks.CLAY.defaultBlockState() : Blocks.GRAVEL.defaultBlockState();
 			return shore ? Blocks.SAND.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
 		}
-		if (y <= FrontroomsTerrain.WATER) return Blocks.WATER.defaultBlockState();
+		if (y <= MegGrounds.WATER) return Blocks.WATER.defaultBlockState();
 		if (y == h + 2) {
 			BlockState sign = sign(x, z);
 			if (sign != null) return sign;
@@ -98,58 +98,58 @@ final class FrontroomsChunkGenerator extends ChunkGenerator {
 	/** The quarantine wall: concrete with a hazard band at head height, a live fence on top, floodlights now and then. */
 	private static BlockState wall(int x, int y, int z) {
 		if (y == 0) return Blocks.BEDROCK.defaultBlockState();
-		if (y <= FrontroomsTerrain.WALL_TOP) {
-			return y == FrontroomsTerrain.GROUND + 4 || y == FrontroomsTerrain.GROUND + 24
-					? FrontroomsBlocks.QUARANTINE_BAND.defaultBlockState() : FrontroomsBlocks.QUARANTINE_WALL.defaultBlockState();
+		if (y <= MegGrounds.WALL_TOP) {
+			return y == MegGrounds.GROUND + 4 || y == MegGrounds.GROUND + 24
+					? MegBlocks.QUARANTINE_BAND.defaultBlockState() : MegBlocks.QUARANTINE_WALL.defaultBlockState();
 		}
-		if (y <= FrontroomsTerrain.WALL_TOP + 2) {
-			if (y == FrontroomsTerrain.WALL_TOP + 1 && FrontroomsTerrain.hash(x, z, 19) == 0) return FrontroomsBlocks.QUARANTINE_FLOODLIGHT.defaultBlockState();
-			return FrontroomsBlocks.ELECTRIC_FENCE.defaultBlockState();
+		if (y <= MegGrounds.WALL_TOP + 2) {
+			if (y == MegGrounds.WALL_TOP + 1 && MegGrounds.hash(x, z, 19) == 0) return MegBlocks.QUARANTINE_FLOODLIGHT.defaultBlockState();
+			return MegBlocks.ELECTRIC_FENCE.defaultBlockState();
 		}
 		return AIR;
 	}
 
 	/** Now and then a warning sign on the inside of the wall, looking into the grounds. */
 	private static BlockState sign(int x, int z) {
-		double r = FrontroomsTerrain.radius(x, z);
-		if (r < FrontroomsTerrain.WALL_IN - 1 || FrontroomsTerrain.hash(x, z, 9) != 0) return null;
+		double r = MegGrounds.radius(x, z);
+		if (r < MegGrounds.WALL_IN - 1 || MegGrounds.hash(x, z, 9) != 0) return null;
 		Direction facing = Math.abs(x) > Math.abs(z) ? (x > 0 ? Direction.WEST : Direction.EAST) : (z > 0 ? Direction.NORTH : Direction.SOUTH);
 		Direction back = facing.getOpposite();
-		if (!FrontroomsTerrain.wall(x + back.getStepX(), z + back.getStepZ())) return null;
-		return FrontroomsBlocks.WARNING_SIGN.defaultBlockState().setValue(InstituteBlocks.Facing.FACING, facing);
+		if (!MegGrounds.wall(x + back.getStepX(), z + back.getStepZ())) return null;
+		return MegBlocks.WARNING_SIGN.defaultBlockState().setValue(InstituteBlocks.Facing.FACING, facing);
 	}
 
 	/** What the grounds' parts are made of. */
-	private static BlockState campus(FrontroomsCampus.Part part) {
+	private static BlockState campus(MegForecourt.Part part) {
 		return switch (part) {
 			case NONE, AIR -> AIR;
-			case ASPHALT -> FrontroomsBlocks.CAMPUS_ASPHALT.defaultBlockState();
-			case LINE -> FrontroomsBlocks.CAMPUS_LINE.defaultBlockState();
-			case SIDEWALK -> FrontroomsBlocks.CAMPUS_SIDEWALK.defaultBlockState();
-			case PRECAST -> FrontroomsBlocks.PRECAST_PANEL.defaultBlockState();
-			case RIBBON -> FrontroomsBlocks.RIBBON_WINDOW.defaultBlockState();
-			case STEEL -> FrontroomsBlocks.STEEL_FRAME.defaultBlockState();
-			case SIGN -> FrontroomsBlocks.FACADE_SIGN.defaultBlockState();
-			case BAND -> FrontroomsBlocks.QUARANTINE_BAND.defaultBlockState();
-			case CONCRETE -> FrontroomsBlocks.QUARANTINE_WALL.defaultBlockState();
+			case ASPHALT -> MegBlocks.CAMPUS_ASPHALT.defaultBlockState();
+			case LINE -> MegBlocks.CAMPUS_LINE.defaultBlockState();
+			case SIDEWALK -> MegBlocks.CAMPUS_SIDEWALK.defaultBlockState();
+			case PRECAST -> MegBlocks.PRECAST_PANEL.defaultBlockState();
+			case RIBBON -> MegBlocks.RIBBON_WINDOW.defaultBlockState();
+			case STEEL -> MegBlocks.STEEL_FRAME.defaultBlockState();
+			case SIGN -> MegBlocks.FACADE_SIGN.defaultBlockState();
+			case BAND -> MegBlocks.QUARANTINE_BAND.defaultBlockState();
+			case CONCRETE -> MegBlocks.QUARANTINE_WALL.defaultBlockState();
 			case WATER -> Blocks.WATER.defaultBlockState();
-			case LIGHT -> FrontroomsBlocks.INSTITUTE_LIGHT.defaultBlockState();
-			case SODIUM -> FrontroomsBlocks.SODIUM_LAMP.defaultBlockState();
-			case FLOODLIGHT -> FrontroomsBlocks.QUARANTINE_FLOODLIGHT.defaultBlockState();
-			case RED_LIGHT -> FrontroomsBlocks.EMERGENCY_LIGHT.defaultBlockState();
+			case LIGHT -> MegBlocks.INSTITUTE_LIGHT.defaultBlockState();
+			case SODIUM -> MegBlocks.SODIUM_LAMP.defaultBlockState();
+			case FLOODLIGHT -> MegBlocks.QUARANTINE_FLOODLIGHT.defaultBlockState();
+			case RED_LIGHT -> MegBlocks.EMERGENCY_LIGHT.defaultBlockState();
 			case BARS -> Blocks.IRON_BARS.defaultBlockState();
-			case POLE -> FrontroomsBlocks.STEEL_POLE.defaultBlockState();
+			case POLE -> MegBlocks.STEEL_POLE.defaultBlockState();
 			case FLAG -> flag(false, false);
 			case FLAG_HOIST -> flag(false, true);
 			case FLAG_STRIPE -> flag(true, false);
 			case FLAG_STRIPE_HOIST -> flag(true, true);
 			// Its quarters depend on where it is: the caller sets them.
-			case LETTER -> FrontroomsBlocks.FACADE_LETTER.defaultBlockState();
+			case LETTER -> MegBlocks.FACADE_LETTER.defaultBlockState();
 		};
 	}
 
 	private static BlockState flag(boolean stripe, boolean hoist) {
-		return FrontroomsBlocks.MEG_FLAG.defaultBlockState().setValue(InstituteBlocks.Flag.STRIPE, stripe).setValue(InstituteBlocks.Flag.HOIST, hoist);
+		return MegBlocks.MEG_FLAG.defaultBlockState().setValue(InstituteBlocks.Flag.STRIPE, stripe).setValue(InstituteBlocks.Flag.HOIST, hoist);
 	}
 
 	/** Level 0's own blocks, for the piece of it in the specimen chamber (looked up by name: they are Level 0's). */
@@ -180,63 +180,63 @@ final class FrontroomsChunkGenerator extends ChunkGenerator {
 		Direction facing = Direction.from2DDataValue(cell.facing());
 		return switch (cell.kind()) {
 			case NONE, AIR -> AIR;
-			case SOLID, ROOF -> FrontroomsBlocks.INSTITUTE_CONCRETE.defaultBlockState();
-			case WALL, PILLAR -> FrontroomsBlocks.INSTITUTE_WALL.defaultBlockState();
-			case WAINSCOT -> FrontroomsBlocks.INSTITUTE_WAINSCOT.defaultBlockState();
-			case MINT_WALL -> FrontroomsBlocks.MINT_WALL.defaultBlockState();
-			case MINT_WAINSCOT -> FrontroomsBlocks.MINT_WAINSCOT.defaultBlockState();
-			case ARMOURY_FLOOR -> FrontroomsBlocks.ARMOURY_FLOOR.defaultBlockState();
-			case ARMOURY_WAINSCOT -> FrontroomsBlocks.ARMOURY_WAINSCOT.defaultBlockState();
-			case LAB_FLOOR -> FrontroomsBlocks.LAB_FLOOR.defaultBlockState();
-			case LAB_WAINSCOT -> FrontroomsBlocks.LAB_WAINSCOT.defaultBlockState();
-			case QUARTERS_FLOOR -> FrontroomsBlocks.QUARTERS_FLOOR.defaultBlockState();
-			case QUARTERS_WAINSCOT -> FrontroomsBlocks.QUARTERS_WAINSCOT.defaultBlockState();
-			case MEDICAL_FLOOR -> FrontroomsBlocks.MEDICAL_FLOOR.defaultBlockState();
-			case PIPES -> FrontroomsBlocks.PIPES.defaultBlockState();
-			case PLATE -> FrontroomsBlocks.WALL_PLATE.defaultBlockState().setValue(InstituteBlocks.Facing.FACING, facing)
+			case SOLID, ROOF -> MegBlocks.INSTITUTE_CONCRETE.defaultBlockState();
+			case WALL, PILLAR -> MegBlocks.INSTITUTE_WALL.defaultBlockState();
+			case WAINSCOT -> MegBlocks.INSTITUTE_WAINSCOT.defaultBlockState();
+			case MINT_WALL -> MegBlocks.MINT_WALL.defaultBlockState();
+			case MINT_WAINSCOT -> MegBlocks.MINT_WAINSCOT.defaultBlockState();
+			case ARMOURY_FLOOR -> MegBlocks.ARMOURY_FLOOR.defaultBlockState();
+			case ARMOURY_WAINSCOT -> MegBlocks.ARMOURY_WAINSCOT.defaultBlockState();
+			case LAB_FLOOR -> MegBlocks.LAB_FLOOR.defaultBlockState();
+			case LAB_WAINSCOT -> MegBlocks.LAB_WAINSCOT.defaultBlockState();
+			case QUARTERS_FLOOR -> MegBlocks.QUARTERS_FLOOR.defaultBlockState();
+			case QUARTERS_WAINSCOT -> MegBlocks.QUARTERS_WAINSCOT.defaultBlockState();
+			case MEDICAL_FLOOR -> MegBlocks.MEDICAL_FLOOR.defaultBlockState();
+			case PIPES -> MegBlocks.PIPES.defaultBlockState();
+			case PLATE -> MegBlocks.WALL_PLATE.defaultBlockState().setValue(InstituteBlocks.Facing.FACING, facing)
 					.setValue(InstituteBlocks.WallPlate.KIND, cell.code() - '0');
 			case GLASS -> Blocks.GLASS.defaultBlockState();
-			case OBSERVATION -> FrontroomsBlocks.OBSERVATION_WINDOW.defaultBlockState();
-			case LOBBY_FLOOR -> FrontroomsBlocks.LOBBY_TERRAZZO.defaultBlockState();
+			case OBSERVATION -> MegBlocks.OBSERVATION_WINDOW.defaultBlockState();
+			case LOBBY_FLOOR -> MegBlocks.LOBBY_TERRAZZO.defaultBlockState();
 			case RAIL -> rail(x, y, z);
-			case PRECAST -> FrontroomsBlocks.PRECAST_PANEL.defaultBlockState();
-			case RIBBON -> FrontroomsBlocks.RIBBON_WINDOW.defaultBlockState();
-			case STEEL -> FrontroomsBlocks.STEEL_FRAME.defaultBlockState();
-			case SIGN -> FrontroomsBlocks.FACADE_SIGN.defaultBlockState();
-			case CONTAINMENT -> FrontroomsBlocks.CONTAINMENT_GLASS.defaultBlockState();
-			case BAND -> FrontroomsBlocks.QUARANTINE_BAND.defaultBlockState();
+			case PRECAST -> MegBlocks.PRECAST_PANEL.defaultBlockState();
+			case RIBBON -> MegBlocks.RIBBON_WINDOW.defaultBlockState();
+			case STEEL -> MegBlocks.STEEL_FRAME.defaultBlockState();
+			case SIGN -> MegBlocks.FACADE_SIGN.defaultBlockState();
+			case CONTAINMENT -> MegBlocks.CONTAINMENT_GLASS.defaultBlockState();
+			case BAND -> MegBlocks.QUARANTINE_BAND.defaultBlockState();
 			case LEVEL0_CARPET -> Level0.CARPET;
 			case LEVEL0_WALL -> Level0.WALLPAPER;
 			case LEVEL0_CEILING -> Level0.CEILING;
 			case LEVEL0_LIGHT -> Level0.LIGHT;
 			case BARS -> Blocks.IRON_BARS.defaultBlockState();
 			case COIL -> ZenithBlocks.BRIDGE_COIL.defaultBlockState();
-			case ASPHALT -> FrontroomsBlocks.CAMPUS_ASPHALT.defaultBlockState();
-			case PAINT -> FrontroomsBlocks.INSTITUTE_WALL.defaultBlockState();
+			case ASPHALT -> MegBlocks.CAMPUS_ASPHALT.defaultBlockState();
+			case PAINT -> MegBlocks.INSTITUTE_WALL.defaultBlockState();
 			case PROP -> {
 				InstituteFurnishing.Place place = InstituteFurnishing.places().get(cell.requires());
 				yield InstituteProps.block(place.type().id()).defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing);
 			}
 			case PROP_PART -> BackroomsProps.PROP_PART.defaultBlockState();
-			case FLOOR -> FrontroomsBlocks.INSTITUTE_FLOOR.defaultBlockState();
-			case WORK_FLOOR -> FrontroomsBlocks.INSTITUTE_WORK_FLOOR.defaultBlockState();
-			case CEILING -> FrontroomsBlocks.INSTITUTE_CEILING.defaultBlockState();
-			case LIGHT -> FrontroomsBlocks.INSTITUTE_LIGHT.defaultBlockState();
-			case EMERGENCY_LIGHT -> FrontroomsBlocks.EMERGENCY_LIGHT.defaultBlockState();
-			case DOOR -> FrontroomsBlocks.BLAST_DOOR.defaultBlockState()
+			case FLOOR -> MegBlocks.INSTITUTE_FLOOR.defaultBlockState();
+			case WORK_FLOOR -> MegBlocks.INSTITUTE_WORK_FLOOR.defaultBlockState();
+			case CEILING -> MegBlocks.INSTITUTE_CEILING.defaultBlockState();
+			case LIGHT -> MegBlocks.INSTITUTE_LIGHT.defaultBlockState();
+			case EMERGENCY_LIGHT -> MegBlocks.EMERGENCY_LIGHT.defaultBlockState();
+			case DOOR -> MegBlocks.BLAST_DOOR.defaultBlockState()
 					.setValue(BlastDoorBlock.HALF, cell.upper() ? DoubleBlockHalf.UPPER : DoubleBlockHalf.LOWER)
 					.setValue(BlastDoorBlock.AXIS, cell.facing() == 0 ? Direction.Axis.X : Direction.Axis.Z)
 					.setValue(BlastDoorBlock.REQUIRES, cell.requires());
-			case DOOR_LAMP -> FrontroomsBlocks.DOOR_LAMP.defaultBlockState().setValue(DoorLampBlock.REQUIRES, cell.requires());
+			case DOOR_LAMP -> MegBlocks.DOOR_LAMP.defaultBlockState().setValue(DoorLampBlock.REQUIRES, cell.requires());
 			case STAIR -> Blocks.POLISHED_ANDESITE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, facing);
 			case LADDER -> Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH);
-			case COUNTER -> FrontroomsBlocks.INSTITUTE_COUNTER.defaultBlockState();
-			case LOCKER -> FrontroomsBlocks.MEG_LOCKER.defaultBlockState().setValue(InstituteBlocks.Facing.FACING, facing);
-			case WEAPON_LOCKER -> FrontroomsBlocks.WEAPON_LOCKER.defaultBlockState().setValue(InstituteBlocks.Facing.FACING, facing);
+			case COUNTER -> MegBlocks.INSTITUTE_COUNTER.defaultBlockState();
+			case LOCKER -> MegBlocks.MEG_LOCKER.defaultBlockState().setValue(InstituteBlocks.Facing.FACING, facing);
+			case WEAPON_LOCKER -> MegBlocks.WEAPON_LOCKER.defaultBlockState().setValue(InstituteBlocks.Facing.FACING, facing);
 			case BED_HEAD, BED_FOOT -> Blocks.BED.white().defaultBlockState().setValue(BedBlock.FACING, facing)
 					.setValue(BedBlock.PART, cell.kind() == InstituteLayout.Kind.BED_HEAD ? BedPart.HEAD : BedPart.FOOT);
 			case STATION -> station(cell.code(), facing);
-			case PAD -> FrontroomsBlocks.TRANSPORT_PAD.defaultBlockState();
+			case PAD -> MegBlocks.TRANSPORT_PAD.defaultBlockState();
 			case SHELF -> Blocks.BOOKSHELF.defaultBlockState();
 		};
 	}
@@ -268,7 +268,7 @@ final class FrontroomsChunkGenerator extends ChunkGenerator {
 		for (int x = 0; x < 16; x++) {
 			for (int z = 0; z < 16; z++) {
 				int wx = minX + x, wz = minZ + z;
-				if (FrontroomsTerrain.beyond(wx, wz)) continue;
+				if (MegGrounds.beyond(wx, wz)) continue;
 				int top = Math.min(HEIGHT - 1, columnTop(wx, wz));
 				for (int y = 0; y <= top; y++) {
 					BlockState state = blockAt(seed, wx, y, wz);
@@ -284,7 +284,7 @@ final class FrontroomsChunkGenerator extends ChunkGenerator {
 
 	/** The highest block that may be anything but air in a column. */
 	private static int columnTop(int x, int z) {
-		int top = Math.max(FrontroomsTerrain.WALL_TOP + 2, FrontroomsCampus.top(x, z));
+		int top = Math.max(MegGrounds.WALL_TOP + 2, MegForecourt.top(x, z));
 		return InstituteLayout.inside(x, z) ? Math.max(top, InstituteLayout.TOP) : top;
 	}
 
@@ -293,9 +293,9 @@ final class FrontroomsChunkGenerator extends ChunkGenerator {
 		ChunkPos pos = chunk.getPos();
 		int x0 = pos.getMinBlockX(), z0 = pos.getMinBlockZ(), x1 = pos.getMaxBlockX(), z1 = pos.getMaxBlockZ();
 		boolean nearBuilding = x1 >= InstituteLayout.MIN_X - CLEAR && x0 <= InstituteLayout.MAX_X + CLEAR
-				&& z1 >= InstituteLayout.MIN_Z - CLEAR && z0 <= InstituteLayout.MAX_Z + CLEAR || FrontroomsCampus.busy(x0, z0, x1, z1);
-		boolean allBeyond = FrontroomsTerrain.beyond(x0, z0) && FrontroomsTerrain.beyond(x1, z0) && FrontroomsTerrain.beyond(x0, z1)
-				&& FrontroomsTerrain.beyond(x1, z1) && Math.min(Math.abs(x0), Math.abs(x1)) > 0 && Math.min(Math.abs(z0), Math.abs(z1)) > 0;
+				&& z1 >= InstituteLayout.MIN_Z - CLEAR && z0 <= InstituteLayout.MAX_Z + CLEAR || MegForecourt.busy(x0, z0, x1, z1);
+		boolean allBeyond = MegGrounds.beyond(x0, z0) && MegGrounds.beyond(x1, z0) && MegGrounds.beyond(x0, z1)
+				&& MegGrounds.beyond(x1, z1) && Math.min(Math.abs(x0), Math.abs(x1)) > 0 && Math.min(Math.abs(z0), Math.abs(z1)) > 0;
 		if (nearBuilding || allBeyond) return;
 		super.applyBiomeDecoration(level, chunk, structureManager);
 	}
@@ -310,15 +310,15 @@ final class FrontroomsChunkGenerator extends ChunkGenerator {
 
 	@Override
 	public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor heightAccessor, RandomState randomState) {
-		if (FrontroomsTerrain.beyond(x, z)) return 0;
-		if (FrontroomsTerrain.wall(x, z)) return FrontroomsTerrain.WALL_TOP + 3;
+		if (MegGrounds.beyond(x, z)) return 0;
+		if (MegGrounds.wall(x, z)) return MegGrounds.WALL_TOP + 3;
 		if (InstituteLayout.inside(x, z)) return InstituteLayout.ROOF + 1;
-		for (int y = FrontroomsCampus.top(x, z); y > FrontroomsTerrain.GROUND; y--) {
-			if (FrontroomsCampus.structure(x, y, z)) return y + 1;
+		for (int y = MegForecourt.top(x, z); y > MegGrounds.GROUND; y--) {
+			if (MegForecourt.structure(x, y, z)) return y + 1;
 		}
-		int h = FrontroomsTerrain.height(seed(randomState), x, z);
+		int h = MegGrounds.height(seed(randomState), x, z);
 		boolean water = type == Heightmap.Types.WORLD_SURFACE_WG || type == Heightmap.Types.WORLD_SURFACE || type == Heightmap.Types.MOTION_BLOCKING;
-		return (water ? Math.max(h, FrontroomsTerrain.WATER) : h) + 1;
+		return (water ? Math.max(h, MegGrounds.WATER) : h) + 1;
 	}
 
 	@Override
@@ -333,7 +333,7 @@ final class FrontroomsChunkGenerator extends ChunkGenerator {
 	@Override
 	public void spawnOriginalMobs(WorldGenRegion region) {
 		ChunkPos pos = region.getCenter();
-		if (!FrontroomsTerrain.grounds(pos.getMiddleBlockX(), pos.getMiddleBlockZ())) return;
+		if (!MegGrounds.grounds(pos.getMiddleBlockX(), pos.getMiddleBlockZ())) return;
 		Holder<Biome> biome = region.getBiome(pos.getWorldPosition().atY(region.getMaxY()));
 		WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(RandomSupport.generateUniqueSeed()));
 		random.setDecorationSeed(region.getSeed(), pos.getMinBlockX(), pos.getMinBlockZ());
@@ -356,6 +356,6 @@ final class FrontroomsChunkGenerator extends ChunkGenerator {
 
 	@Override
 	public int getSeaLevel() {
-		return FrontroomsTerrain.WATER;
+		return MegGrounds.WATER;
 	}
 }

@@ -100,7 +100,7 @@ final class ExitClientChecks {
 				ServerPlayer player = player(s);
 				check(player.level().dimension() == dev.noclip.backrooms.core.Home.FRONTROOMS, "bounced back into Level 0");
 				check(!player.isInWall(), "arrived inside a block");
-				check(player.position().distanceTo(dev.noclip.backrooms.frontrooms.Institute.arrival()) < 4,
+				check(player.position().distanceTo(dev.noclip.backrooms.org.meg.Institute.arrival()) < 4,
 						"not taken to the institute: " + player.position());
 				check(player.getHealth() == player.getMaxHealth(), "hurt on the way out");
 				check(player.getInventory().getItem(0).is(Items.COBBLESTONE) && player.getInventory().getItem(0).getCount() == 5,

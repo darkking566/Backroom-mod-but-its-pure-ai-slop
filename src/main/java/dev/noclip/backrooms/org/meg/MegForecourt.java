@@ -1,4 +1,4 @@
-package dev.noclip.backrooms.frontrooms;
+package dev.noclip.backrooms.org.meg;
 
 /**
  * The research grounds around the institute (docs/1-遊戲玩法/README.md, "研究所改版"), as plain numbers: a
@@ -7,7 +7,7 @@ package dev.noclip.backrooms.frontrooms;
  * tower, storage silos, a radio mast, and guard towers along the wall. A real research site of the eighties, only too
  * big and too empty. Nothing here touches Minecraft's blocks; the generator picks them.
  */
-public final class FrontroomsCampus {
+public final class MegForecourt {
 	/** What a block of the grounds is. */
 	public enum Part {
 		NONE, AIR, ASPHALT, LINE, SIDEWALK, PRECAST, RIBBON, STEEL, SIGN, BAND, CONCRETE, WATER, LIGHT, SODIUM, FLOODLIGHT,
@@ -15,7 +15,7 @@ public final class FrontroomsCampus {
 		LETTER, FLAG, FLAG_HOIST, FLAG_STRIPE, FLAG_STRIPE_HOIST
 	}
 
-	private static final int G = FrontroomsTerrain.GROUND;
+	private static final int G = MegGrounds.GROUND;
 	/** Cooling towers: centre x, z, radius at the foot. */
 	private static final int[][] TOWERS = {{-92, -84, 14}, {-126, -52, 12}};
 	private static final int TOWER_HEIGHT = 50;
@@ -29,12 +29,12 @@ public final class FrontroomsCampus {
 	static {
 		for (int i = 0; i < 8; i++) {
 			double a = Math.toRadians(22.5 + 45 * i);
-			double r = FrontroomsTerrain.WALL_IN - 4.5;
+			double r = MegGrounds.WALL_IN - 4.5;
 			GUARD[i] = new int[] {(int) Math.round(Math.cos(a) * r), (int) Math.round(Math.sin(a) * r)};
 		}
 	}
 
-	private FrontroomsCampus() {
+	private MegForecourt() {
 	}
 
 	/** The highest block the grounds put in a column (the ground's own height when there is nothing). */
@@ -44,7 +44,7 @@ public final class FrontroomsCampus {
 		if (Math.hypot(x - STACK_X, z - STACK_Z) <= 3) return G + 62;
 		if (Math.abs(x - WATER_X) <= 8 && Math.abs(z - WATER_Z) <= 8) return G + 47;
 		for (int[] s : SILOS) if (Math.hypot(x - s[0], z - s[1]) <= 6) return G + 27;
-		for (int[] g : GUARD) if (Math.abs(x - g[0]) <= 3 && Math.abs(z - g[1]) <= 3) return FrontroomsTerrain.WALL_TOP + 7;
+		for (int[] g : GUARD) if (Math.abs(x - g[0]) <= 3 && Math.abs(z - g[1]) <= 3) return MegGrounds.WALL_TOP + 7;
 		if (gate(x, z)) return G + 22;
 		if (z > InstituteLayout.MAX_Z && z <= 43 && x >= -48 && x <= 47) return InstituteLayout.ROOF + 3;
 		return G + 14;
@@ -55,7 +55,7 @@ public final class FrontroomsCampus {
 		int pad = 6;
 		if (overlaps(x0, z0, x1, z1, -48, 36, 47, 37, pad)) return true;                 // the front's relief
 		if (overlaps(x0, z0, x1, z1, -30, 36, 29, 60, pad)) return true;                 // forecourt
-		if (overlaps(x0, z0, x1, z1, -9, 57, 8, FrontroomsTerrain.WALL_IN, pad)) return true;  // avenue
+		if (overlaps(x0, z0, x1, z1, -9, 57, 8, MegGrounds.WALL_IN, pad)) return true;  // avenue
 		if (overlaps(x0, z0, x1, z1, 5, 60, 52, 93, pad)) return true;                   // car park
 		if (overlaps(x0, z0, x1, z1, -123, -31, -95, -7, pad)) return true;              // power plant
 		for (int[] t : TOWERS) if (overlaps(x0, z0, x1, z1, t[0] - t[2], t[1] - t[2], t[0] + t[2], t[1] + t[2], pad)) return true;
@@ -78,7 +78,7 @@ public final class FrontroomsCampus {
 
 	/** The south gate: the stretch of the quarantine wall the avenue runs into, welded shut. */
 	private static boolean gate(int x, int z) {
-		return Math.abs(x) <= 9 && z > 0 && FrontroomsTerrain.wall(x, z);
+		return Math.abs(x) <= 9 && z > 0 && MegGrounds.wall(x, z);
 	}
 
 	/** What the grounds put at a block, or {@link Part#NONE} where it is up to the terrain (or the wall, or the building). */
@@ -185,7 +185,7 @@ public final class FrontroomsCampus {
 
 	/** The avenue: two lanes and a dashed line, kerbs, sodium lamps every sixteen blocks. */
 	private static Part avenue(int x, int y, int z) {
-		if (z < 57 || x < -8 || x > 7 || !FrontroomsTerrain.grounds(x, z)) return null;
+		if (z < 57 || x < -8 || x > 7 || !MegGrounds.grounds(x, z)) return null;
 		int h = y - G;
 		if (h == 0) {
 			if (x <= -6 || x >= 5) return Part.SIDEWALK;
@@ -309,7 +309,7 @@ public final class FrontroomsCampus {
 	private static Part guardTower(int[] g, int x, int y, int z) {
 		int dx = x - g[0], dz = z - g[1];
 		if (Math.abs(dx) > 3 || Math.abs(dz) > 3 || y <= G) return null;
-		int top = FrontroomsTerrain.WALL_TOP;
+		int top = MegGrounds.WALL_TOP;
 		boolean wall = Math.abs(dx) == 3 || Math.abs(dz) == 3;
 		boolean corner = Math.abs(dx) == 3 && Math.abs(dz) == 3;
 		if (y <= top) return wall ? Part.CONCRETE : Part.AIR;

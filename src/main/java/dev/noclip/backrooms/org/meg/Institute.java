@@ -1,4 +1,4 @@
-package dev.noclip.backrooms.frontrooms;
+package dev.noclip.backrooms.org.meg;
 
 import dev.noclip.backrooms.core.Home;
 import dev.noclip.backrooms.core.guild.Guilds;
@@ -121,13 +121,13 @@ public final class Institute {
 
 	/** The building and the grounds' works (towers, mast, roads, the gate): M.E.G.'s, not to be broken or built on. */
 	static boolean protectedBlock(int x, int y, int z) {
-		return InstituteLayout.building(x, y, z) || FrontroomsCampus.structure(x, y, z);
+		return InstituteLayout.building(x, y, z) || MegForecourt.structure(x, y, z);
 	}
 
 	/** The institute's walls, floors and fittings, which answer no click. */
 	private static boolean plain(Block block) {
-		return FrontroomsBlocks.ALL.contains(block) && block != FrontroomsBlocks.MEG_LOCKER && block != FrontroomsBlocks.TRANSPORT_PAD
-				&& block != FrontroomsBlocks.BLAST_DOOR
+		return MegBlocks.ALL.contains(block) && block != MegBlocks.MEG_LOCKER && block != MegBlocks.TRANSPORT_PAD
+				&& block != MegBlocks.BLAST_DOOR
 				|| block == net.minecraft.world.level.block.Blocks.GLASS || block == net.minecraft.world.level.block.Blocks.BOOKSHELF
 				|| block == net.minecraft.world.level.block.Blocks.IRON_BARS;
 	}
@@ -173,14 +173,14 @@ public final class Institute {
 			for (int part = 0; part < 2; part++) {
 				BlockPos pos = new BlockPos(door.x(), door.y() + part, door.z());
 				if (!level.isLoaded(pos)) continue;
-				BlockState want = FrontroomsBlocks.BLAST_DOOR.defaultBlockState()
+				BlockState want = MegBlocks.BLAST_DOOR.defaultBlockState()
 						.setValue(BlastDoorBlock.HALF, part == 0 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER)
 						.setValue(BlastDoorBlock.AXIS, axis).setValue(BlastDoorBlock.OPEN, open).setValue(BlastDoorBlock.REQUIRES, door.requires());
 				if (level.getBlockState(pos) != want) level.setBlock(pos, want, Block.UPDATE_ALL);
 			}
 			BlockPos lamp = new BlockPos(door.x(), door.y() + 2, door.z());
 			if (level.isLoaded(lamp)) {
-				BlockState want = FrontroomsBlocks.DOOR_LAMP.defaultBlockState().setValue(DoorLampBlock.REQUIRES, door.requires())
+				BlockState want = MegBlocks.DOOR_LAMP.defaultBlockState().setValue(DoorLampBlock.REQUIRES, door.requires())
 						.setValue(DoorLampBlock.UNLOCKED, open);
 				if (level.getBlockState(lamp) != want) level.setBlock(lamp, want, Block.UPDATE_ALL);
 			}
@@ -195,7 +195,7 @@ public final class Institute {
 			for (ServerPlayer player : level.players()) {
 				if (player.isSpectator() || player.isCreative()) continue;
 				int x = player.getBlockX(), z = player.getBlockZ();
-				if (FrontroomsTerrain.radius(x, z) > FrontroomsTerrain.WALL_OUT + 2 || player.getY() < 1) {
+				if (MegGrounds.radius(x, z) > MegGrounds.WALL_OUT + 2 || player.getY() < 1) {
 					player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.institute.boundary").withStyle(ChatFormatting.RED));
 					receive(player);
 				}

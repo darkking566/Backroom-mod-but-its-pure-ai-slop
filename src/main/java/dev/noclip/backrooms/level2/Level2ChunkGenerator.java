@@ -1,7 +1,7 @@
 package dev.noclip.backrooms.level2;
 
 import com.mojang.serialization.MapCodec;
-import dev.noclip.backrooms.frontrooms.InstituteProps;
+import dev.noclip.backrooms.org.meg.InstituteProps;
 import dev.noclip.backrooms.level0p1.ZenithBlocks;
 import dev.noclip.backrooms.level1.Level1Blocks;
 import dev.noclip.backrooms.level2.Level2Layout.Kind;

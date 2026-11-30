@@ -3,7 +3,7 @@ package dev.noclip.backrooms.level0;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.noclip.backrooms.frontrooms.InstituteLayout;
+import dev.noclip.backrooms.org.meg.InstituteLayout;
 import org.junit.jupiter.api.Test;
 
 /**

@@ -1,4 +1,4 @@
-package dev.noclip.backrooms.frontrooms;
+package dev.noclip.backrooms.org.meg;
 
 import dev.noclip.backrooms.BackroomsMod;
 import dev.noclip.backrooms.level0.film.FilmPropBlock;

@@ -1,4 +1,4 @@
-package dev.noclip.backrooms.frontrooms;
+package dev.noclip.backrooms.org.meg;
 
 import dev.noclip.backrooms.BackroomsMod;
 import dev.noclip.backrooms.core.Home;
@@ -16,13 +16,13 @@ import net.minecraft.world.level.Level;
  * (docs/1-遊戲玩法/組織與總部維度.md). Everything for it lives in this package; the rest of the mod only calls
  * {@link #register()} and refers to {@link Home#FRONTROOMS}.
  */
-public final class Frontrooms {
+public final class MegHeadquarters {
 	public static final ResourceKey<Level> FRONTROOMS = Home.FRONTROOMS;
 	/** The tags of the town's people, the picnic, the nights of 398's figures and the specimens. */
 	private static final Set<String> GONE_TAGS = Set.of("noclip_backrooms_town", "noclip_backrooms_town_picnic",
 			"noclip_backrooms_398", "noclip_specimen");
 
-	private Frontrooms() {
+	private MegHeadquarters() {
 	}
 
 	public static Identifier id(String path) {
@@ -30,9 +30,9 @@ public final class Frontrooms {
 	}
 
 	public static void register() {
-		FrontroomsBlocks.register();
+		MegBlocks.register();
 		InstituteProps.register();
-		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("frontrooms"), FrontroomsChunkGenerator.CODEC);
+		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("frontrooms"), MegZone.CODEC);
 		Institute.register();
 		// The staff town, the nights of 398 and B1's specimens went on 2026-11-30 (docs/1-遊戲玩法/組織與總部維度.md):
 		// whoever of them an older world still holds goes as soon as they load.

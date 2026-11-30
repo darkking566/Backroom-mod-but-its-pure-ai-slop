@@ -23,7 +23,7 @@ import dev.noclip.backrooms.core.trip.Trips;
 import dev.noclip.backrooms.core.Home;
 import dev.noclip.backrooms.core.trip.Extraction;
 import dev.noclip.backrooms.core.trip.MissionReportScreen;
-import dev.noclip.backrooms.frontrooms.Institute;
+import dev.noclip.backrooms.org.meg.Institute;
 import dev.noclip.backrooms.core.people.People;
 import dev.noclip.backrooms.core.people.Person;
 import dev.noclip.backrooms.core.quota.Quota;

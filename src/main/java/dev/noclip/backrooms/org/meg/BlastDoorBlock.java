@@ -1,4 +1,4 @@
-package dev.noclip.backrooms.frontrooms;
+package dev.noclip.backrooms.org.meg;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;

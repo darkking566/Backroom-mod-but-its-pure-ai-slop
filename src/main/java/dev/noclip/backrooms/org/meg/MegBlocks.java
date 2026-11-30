@@ -1,4 +1,4 @@
-package dev.noclip.backrooms.frontrooms;
+package dev.noclip.backrooms.org.meg;
 
 import dev.noclip.backrooms.BackroomsMod;
 import java.util.ArrayList;
@@ -25,7 +25,7 @@ import net.minecraft.world.level.material.PushReaction;
  * The Frontrooms' blocks: the institute's (which nothing breaks: it is M.E.G.'s, see {@link Institute}) and the
  * quarantine wall's around the grounds. Textures and models come from tools/make_frontrooms.py.
  */
-public final class FrontroomsBlocks {
+public final class MegBlocks {
 	static final List<Block> ALL = new ArrayList<>();
 
 	public static final Block INSTITUTE_WALL = register("institute_wall", building(MapColor.SNOW));
@@ -87,7 +87,7 @@ public final class FrontroomsBlocks {
 	public static final Block STEEL_POLE = register("steel_pole", building(MapColor.COLOR_GRAY).sound(SoundType.METAL).noOcclusion(),
 			InstituteBlocks.Pole::new);
 
-	private FrontroomsBlocks() {
+	private MegBlocks() {
 	}
 
 	static void register() {
