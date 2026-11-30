@@ -1,5 +1,9 @@
 # Noclip: Backrooms
 
+## 🗺️ [後室調查路線圖](https://darkking566.github.io/Backroom-mod-but-its-pure-ai-slop/roadmap/)
+
+各樓層做到哪裡（以維基原文為基準的完成度）與接下來的工作。網頁原始檔在 [roadmap/index.html](roadmap/index.html)。
+
 Fabric 模組，Minecraft 26.2、Java 25，模組代號 `noclip_backrooms`。在主世界卡進牆裡就會掉進後室，一層一層往下走。
 
 - 開遊戲試玩：雙擊 `play.bat`
