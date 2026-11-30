@@ -78,6 +78,10 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 		if (y == ZONE_MARKER_Y) {
 			return (zone.isBoiler() ? Level5Blocks.BOILER_CEILING_SLAB : Level5Blocks.HOTEL_WOOD_PANEL).defaultBlockState();
 		}
+		// Doors only fill the lower two blocks; everything above them is that zone's wall.
+		if ((tile.kind() == Kind.DOOR || tile.kind() == Kind.IRON_DOOR) && y > FLOOR_Y + 2) {
+			tile = new Tile(Kind.WALL, zone, tile.variant(), tile.cell(), tile.lx(), tile.lz(), -1, null);
+		}
 
 		BlockState base = switch (zone) {
 			case BOILER_PIT -> boilerPitColumn(seed, x, y, z, plan, tile);

@@ -108,6 +108,15 @@ public final class Level5ClientTest implements FabricClientGameTest {
 						"expected wardrobe in Guest Room");
 				BlockPos doorPos = findNearestLockedDoor(l5, new BlockPos(guest[0], STAND, guest[1]), 48);
 				check(doorPos != null, "expected at least one locked guestroom door in region 0,0");
+				// Every doorway in one map: wall (not a gap) above the two door blocks.
+				for (int x = 0; x < Level5Plan.SIZE; x++) {
+					for (int z = 0; z < Level5Plan.SIZE; z++) {
+						Level5Layout.Kind kind = Level5Layout.tile(seed, x, z).kind();
+						if (kind == Level5Layout.Kind.DOOR || kind == Level5Layout.Kind.IRON_DOOR) {
+							check(!Level5ChunkGenerator.blockAt(seed, x, STAND + 2, z).isAir(), "gap above the doorway at " + x + ", " + z);
+						}
+					}
+				}
 				ServerPlayer p = player(s);
 				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Level5Items.HOTEL_ROOM_KEY, 2));
 				var hit = new BlockHitResult(Vec3.atCenterOf(doorPos), Direction.NORTH, doorPos, false);
