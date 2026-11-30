@@ -179,6 +179,120 @@ All files in `src/main/resources/assets/noclip_backrooms/sounds/level1/` are der
   - URL: https://freesound.org/people/courter/sounds/448673/
   - License: CC0 1.0 (Public Domain)
 
+### Level 4 audio (`sounds/level4/`)
+
+All files in `src/main/resources/assets/noclip_backrooms/sounds/level4/` are derived from real recordings licensed under **CC0 1.0 Universal (Public Domain)** on Freesound.org, trimmed and converted to mono Ogg Vorbis (44.1 kHz) for Minecraft 3D positional audio:
+
+- `rain_1.ogg`
+  - Source: *Rain_Hitting_Window_9* by **SignatureSoundsOrg**
+  - URL: https://freesound.org/people/SignatureSoundsOrg/sounds/869851/
+  - License: CC0 1.0 (Public Domain)
+
+- `rain_2.ogg`
+  - Source: *Open Windows, Rain 01.wav* by **LilMati**
+  - URL: https://freesound.org/people/LilMati/sounds/515942/
+  - License: CC0 1.0 (Public Domain)
+
+- `rain_3.ogg`
+  - Source: *rain medium steady splatty thin hard surface.flac* by **kyles**
+  - URL: https://freesound.org/people/kyles/sounds/637781/
+  - License: CC0 1.0 (Public Domain)
+
+- `hum.ogg`
+  - Source: *Air Conditioner Fan Hum.wav* by **LilMati**
+  - URL: https://freesound.org/people/LilMati/sounds/515859/
+  - License: CC0 1.0 (Public Domain)
+
+- `water_fill.ogg`
+  - Source: *pour tap water.wav* by **samchitto**
+  - URL: https://freesound.org/people/samchitto/sounds/695965/
+  - License: CC0 1.0 (Public Domain)
+
+- `water_drink.ogg`
+  - Source: *Gulping Water.* by **Koolwhip**
+  - URL: https://freesound.org/people/Koolwhip/sounds/328010/
+  - License: CC0 1.0 (Public Domain)
+
+- `vending.ogg`
+  - Source: *Managing Money in a Pop Vending Machine.MP3* by **emilyzitek**
+  - URL: https://freesound.org/people/emilyzitek/sounds/673304/
+  - License: CC0 1.0 (Public Domain)
+
+- `window_knock_1.ogg`
+  - Source: *Knocking On Screen, 01.wav* by **LilMati**
+  - URL: https://freesound.org/people/LilMati/sounds/368680/
+  - License: CC0 1.0 (Public Domain)
+
+- `window_knock_2.ogg`
+  - Source: *Knocking On Screen, 02.wav* by **LilMati**
+  - URL: https://freesound.org/people/LilMati/sounds/368682/
+  - License: CC0 1.0 (Public Domain)
+
+- `photocopier.ogg`
+  - Source: *Laser Printer.wav* by **Primitv094**
+  - URL: https://freesound.org/people/Primitv094/sounds/639711/
+  - License: CC0 1.0 (Public Domain)
+
+- `phone_ring_1.ogg`
+  - Source: *phone telephone ring office nice iconic close to speaker.wav* by **kyles**
+  - URL: https://freesound.org/people/kyles/sounds/450042/
+  - License: CC0 1.0 (Public Domain)
+
+- `phone_ring_2.ogg`
+  - Source: *Old Rotary Phone Ringing - Western Electric Bell 500 phone* by **mycompasstv**
+  - URL: https://freesound.org/people/mycompasstv/sounds/456433/
+  - License: CC0 1.0 (Public Domain)
+
+- `vanish.ogg`
+  - Source: *Whoosh* by **qubodup**
+  - URL: https://freesound.org/people/qubodup/sounds/60013/
+  - License: CC0 1.0 (Public Domain)
+
+- `elevator.ogg`
+  - Source: *Opening an elevator door sample.wav* by **Rshai**
+  - URL: https://freesound.org/people/Rshai/sounds/202604/
+  - License: CC0 1.0 (Public Domain)
+
+- `waterfall_1.ogg`
+  - Source: *At the Top of a Large Waterfall* by **ProductionNow**
+  - URL: https://freesound.org/people/ProductionNow/sounds/352902/
+  - License: CC0 1.0 (Public Domain)
+
+- `waterfall_2.ogg`
+  - Source: *NIAGARA WATERS ROARING.mp3* by **KevinT1001**
+  - URL: https://freesound.org/people/KevinT1001/sounds/379905/
+  - License: CC0 1.0 (Public Domain)
+
+- `chair_scrape.ogg`
+  - Source: *plastic chair scrape on plastic 1.WAV* by **SizEffects**
+  - URL: https://freesound.org/people/SizEffects/sounds/571295/
+  - License: CC0 1.0 (Public Domain)
+
+- `thunder_1.ogg`
+  - Source: *thunder.rumble.ogg* by **xUMR**
+  - URL: https://freesound.org/people/xUMR/sounds/486557/
+  - License: CC0 1.0 (Public Domain)
+
+- `thunder_2.ogg`
+  - Source: *Distant Thunder* by **richwise**
+  - URL: https://freesound.org/people/richwise/sounds/361401/
+  - License: CC0 1.0 (Public Domain)
+
+- `breaker.ogg`
+  - Source: *Kill Switch (Large Breaker Switch) .WAV* by **EchoCinematics**
+  - URL: https://freesound.org/people/EchoCinematics/sounds/131599/
+  - License: CC0 1.0 (Public Domain)
+
+- `drip_1.ogg`
+  - Source: *Water dripping into a plastic bucket* by **iggy1345**
+  - URL: https://freesound.org/people/iggy1345/sounds/786112/
+  - License: CC0 1.0 (Public Domain)
+
+- `drip_2.ogg`
+  - Source: *mop_dripping_in_water_bucket.wav* by **daboy291**
+  - URL: https://freesound.org/people/daboy291/sounds/138073/
+  - License: CC0 1.0 (Public Domain)
+
 ## Realistic textures (built-in resource pack)
 
 The photo-based textures in `src/main/resources/resourcepacks/realistic/` are made by `tools/make_level0_realistic.py` from these ambientCG materials, all licensed **CC0 1.0 Universal (Public Domain)** (https://ambientcg.com): Carpet016 and Fabric028 (carpet), Wallpaper001A (paper grain), Wallpaper002A, Wallpaper002B and Wallpaper002C (water stains and mould). The wallpaper print, ceiling tiles, light panels, baseboard and painted metal are drawn by that tool. The camcorder filter (`shaders/post/camcorder.fsh`) is original.

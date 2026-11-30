@@ -129,7 +129,7 @@ final class Level4Windows {
 			if (now >= NEXT_WARN.getOrDefault(player.getUUID(), 0)) {
 				NEXT_WARN.put(player.getUUID(), now + WARN_COOLDOWN);
 				player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level4.window_lure"));
-				level.playSound(null, window, Level4Sounds.WINDOW_KNOCK, SoundSource.HOSTILE, 0.75F, 0.75F);
+				level.playSound(null, window, Level4Sounds.WINDOW_KNOCK, SoundSource.HOSTILE, 0.75F, 0.95F);
 				PlayerRpg.drainSanity(player, 2.5F);
 				level.sendParticles(ParticleTypes.ASH, center.x, center.y, center.z, 6, 0.35, 0.5, 0.35, 0.01);
 				Vec3 lurePull = center.subtract(player.position()).multiply(1, 0, 1);
@@ -158,7 +158,7 @@ final class Level4Windows {
 			player.hurtMarked = true;
 		}
 		level.sendParticles(ParticleTypes.SMOKE, center.x, center.y, center.z, 12, 0.3, 0.4, 0.3, 0.02);
-		level.playSound(null, window, Level4Sounds.WINDOW_KNOCK, SoundSource.HOSTILE, 1.0F, 0.45F);
+		level.playSound(null, window, Level4Sounds.WINDOW_KNOCK, SoundSource.HOSTILE, 1.0F, 0.75F);
 		level.playSound(null, window, SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 0.55F, 0.65F);
 		for (WindowEntity we : level.getEntitiesOfClass(WindowEntity.class, new AABB(window).inflate(4.5))) {
 			we.triggerLunge();
