@@ -812,6 +812,13 @@ public final class Level2Layout {
 		return roomKindAt(seed, x, z) == RoomKind.EL3A;
 	}
 
+	/** Where nothing is spawned: the office, and the old terminus. */
+	static boolean noSpawn(long seed, int x, int z) {
+		if (isSafeZone(seed, x, z)) return true;
+		Level2PoiPlan.Site site = Level2PoiPlan.site(seed, x, z);
+		return site != null && site.poi() == Level2PoiPlan.Poi.TRAM_TERMINUS;
+	}
+
 	/** Straight tunnel cells in an EL3A region that form a run of >= 2 straight cells carry B.N.T.G. narrow-gauge rails. */
 	static boolean isRailCell(Level2Plan plan, int i, int j) {
 		if (!plan.hasEl3a) return false;

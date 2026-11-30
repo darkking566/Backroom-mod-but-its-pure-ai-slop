@@ -77,6 +77,25 @@ class Level2PoiPlanTest {
 		}
 	}
 
+	/** Nothing is spawned in the old terminus. */
+	@Test
+	void theTerminusIsQuiet() {
+		int checked = 0;
+		for (long seed : SEEDS) {
+			for (int rx = -6; rx < 6; rx++) {
+				for (int rz = -6; rz < 6; rz++) {
+					for (Level2PoiPlan.Site site : Level2PoiPlan.of(seed, rx, rz).sites) {
+						if (site.poi() != Level2PoiPlan.Poi.TRAM_TERMINUS) continue;
+						assertTrue(Level2Layout.noSpawn(seed, rx * SIZE + site.cell() % N * CELL + 7, rz * SIZE + site.cell() / N * CELL + 7),
+								site.toString());
+						checked++;
+					}
+				}
+			}
+		}
+		assertTrue(checked > 0);
+	}
+
 	/** The burnt-out battery's circuit has no working lamp but the violet one over the battery. */
 	@Test
 	void theDeadBatteryTakesItsCircuitDown() {
