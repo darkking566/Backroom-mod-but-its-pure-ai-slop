@@ -32,8 +32,6 @@ public final class Frontrooms {
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("frontrooms"), FrontroomsChunkGenerator.CODEC);
 		Institute.register();
 		Later.register();
-		Briefing.register();
-		Debrief.register();
 		Containment.register();
 	}
 }

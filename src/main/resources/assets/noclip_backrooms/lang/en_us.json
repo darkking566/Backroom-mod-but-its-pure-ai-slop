@@ -2685,10 +2685,10 @@
   "block.noclip_backrooms.inst_whiteboard": "Whiteboard",
   "title.noclip_backrooms.death.downed": "YOU ARE DOWN",
   "subtitle.noclip_backrooms.death.spectating": "Spectating teammates — revive on the next level",
-  "message.noclip_backrooms.death.downed_chat": "You went down (items kept). Spectating teammates until they reach the next level (fireworks revive!) or extract to M.E.G. Use /meg spectate to switch camera.",
+  "message.noclip_backrooms.death.downed_chat": "You are down (your gear is kept). You are spectating; when a teammate reaches the next level you revive with fireworks. /meg spectate switches teammates.",
   "message.noclip_backrooms.death.teammate_downed": "Teammate %s is down! Reach the next level or extract to M.E.G. to revive them.",
-  "message.noclip_backrooms.death.team_wipe": "TEAM WIPE! Unprotected gear was lost. Returning to the M.E.G. institute.",
-  "message.noclip_backrooms.death.solo_wipe": "You died in the Backrooms! Unprotected gear was lost. Returning to the M.E.G. institute.",
+  "message.noclip_backrooms.death.team_wipe": "The whole team is down! Unprotected gear was lost.",
+  "message.noclip_backrooms.death.solo_wipe": "You died in the Backrooms! Unprotected gear was lost.",
   "title.noclip_backrooms.death.revived": "REVIVED!",
   "subtitle.noclip_backrooms.death.revived_level": "Rejoined the team on Level %s",
   "message.noclip_backrooms.death.revived_chat": "Your team reached Level %s — you revived with fireworks and all your gear intact!",
@@ -2872,5 +2872,9 @@
   "message.noclip_backrooms.level2.poi.way4": "south",
   "message.noclip_backrooms.level2.poi.way5": "south-west",
   "message.noclip_backrooms.level2.poi.way6": "west",
-  "message.noclip_backrooms.level2.poi.way7": "north-west"
+  "message.noclip_backrooms.level2.poi.way7": "north-west",
+  "message.noclip_backrooms.first_trip.door_locked": "It will not open. Look for another way out.",
+  "message.noclip_backrooms.extraction.no_answer": "No answer.",
+  "message.noclip_backrooms.death.woke_same_level": "You wake up on this level again. Everything you carried is gone.",
+  "message.noclip_backrooms.commander.trade_only": "\"Assignments? Not any more. If you want to trade, see the counters.\""
 }

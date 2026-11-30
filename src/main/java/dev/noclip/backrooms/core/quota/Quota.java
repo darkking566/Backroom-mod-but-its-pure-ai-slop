@@ -43,7 +43,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 /**
- * The M.E.G. quota cycle (docs/1-遊戲玩法/README.md): the Wretch countdown of the body and the quota of the
+ * The quota was taken out of the game on 2026-11-30 (the user; docs/1-遊戲玩法/README.md, "遊戲進程：一切都在地圖裡"):
+ * nothing starts a cycle any more, and a cycle left running in an old save ends when the server starts. What stays is
+ * the team's records kept here (levels visited and mapped, clearance) that other systems read.
+ *
+ * What it was: the M.E.G. quota cycle (docs/1-遊戲玩法/README.md): the Wretch countdown of the body and the quota of the
  * employer, on one clock that runs only while someone of the team is out of the Backrooms (the Backrooms have no time):
  * at the institute in the Frontrooms, or in the Overworld. The team is everyone who has been in the Backrooms.
  *
@@ -86,7 +90,17 @@ public final class Quota {
 
 	public static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(QuotaStatusPayload.TYPE, QuotaStatusPayload.STREAM_CODEC);
-		ServerLifecycleEvents.SERVER_STARTED.register(server -> lastClock = -1);
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+			lastClock = -1;
+			// The quota is gone (2026-11-30): a cycle or a debt left over in an old save ends here.
+			QuotaData d = data(server);
+			if (d.active || d.debt > 0 || d.redeployAt >= 0) {
+				d.active = false;
+				d.debt = 0;
+				d.redeployAt = -1;
+				d.changed();
+			}
+		});
 		ServerTickEvents.END_SERVER_TICK.register(Quota::tick);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> send(handler.player, data(server)));
 		Floors.onArrive((player, level, run, newLevel) -> {
@@ -164,46 +178,14 @@ public final class Quota {
 	public static void onHome(ServerPlayer player) {
 	}
 
-	/**
-	 * The Lethal Company quota, back (the user, 2026-11-29): once the team has brought its first assignment home, M.E.G.'s
-	 * exchanger (the buyer) wants Backrooms common currency every five days at home. Coins handed in count; selling
-	 * anything else to M.E.G. pays credits but not the quota.
-	 */
-	public static void startFirstCycle(MinecraftServer server) {
+	/** Sets how much of the institute is open to the team (for tests and, later, the institute's redesign). */
+	public static void setClearance(MinecraftServer server, int clearance) {
 		QuotaData d = data(server);
-		if (d.active) return;
-		d.active = true;
-		d.cycle = 1;
-		startCycle(server, d);
-		d.lastDay = 1;
+		if (clearance == d.paid) return;
+		d.paid = Math.max(0, clearance);
 		d.changed();
-		broadcast(server, Component.translatable("message.noclip_backrooms.quota.started", d.required).withStyle(ChatFormatting.GOLD));
+		for (var listener : CLEARANCE) listener.accept(server, d.paid);
 		sendAll(server, d);
-	}
-
-	private static void startManualCycle(ServerPlayer player) {
-		MinecraftServer server = player.level().getServer();
-		QuotaData d = data(server);
-		if (d.active) return;
-		d.active = true;
-		d.cycle = 1;
-		startCycle(server, d);
-		d.lastDay = 1;
-		d.changed();
-		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.quota.started", d.required).withStyle(ChatFormatting.GOLD));
-		sendAll(server, d);
-	}
-
-	/** Synchronizes Institute wing clearance with the team's completed mission count. */
-	public static void syncMissionClearance(MinecraftServer server, int completedCount) {
-		QuotaData d = data(server);
-		int target = Math.max(d.paid, Math.max(0, completedCount));
-		if (target != d.paid) {
-			d.paid = target;
-			d.changed();
-			for (var listener : CLEARANCE) listener.accept(server, d.paid);
-			sendAll(server, d);
-		}
 	}
 
 	/** A fresh cycle: day 1, a quota sized to the team and the cycles paid so far, new required items. */
@@ -517,15 +499,12 @@ public final class Quota {
 	}
 
 	/**
-	 * Levels M.E.G. can send the team to: Level 0, and open levels they have been to or that M.E.G. has assigned them
-	 * (core.story.MainQuest), deep ones from B1 only.
+	 * Levels M.E.G. can send the team to: Level 0, and open levels they have been to, deep ones from B1 only.
 	 */
 	static List<String> deployable(QuotaData d, MinecraftServer server) {
 		List<String> list = new ArrayList<>();
 		if (LevelExits.isOpen("0")) list.add("0");
 		java.util.Set<String> known = new java.util.HashSet<>(d.visited);
-		known.addAll(dev.noclip.backrooms.core.story.MainQuest.assigned(server));
-		known.addAll(dev.noclip.backrooms.core.story.Missions.unlockedLevels(server));
 		List<String> been = new ArrayList<>(known);
 		Collections.sort(been);
 		for (String level : been) {
@@ -581,43 +560,7 @@ public final class Quota {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> {
 			dispatcher.register(Commands.literal("meg")
 					.then(Commands.literal("deploy").then(Commands.argument("level", StringArgumentType.word())
-							.executes(ctx -> deploy(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "level"), true) ? 1 : 0)))
-					.then(Commands.literal("quota")
-							.executes(ctx -> {
-								talk(ctx.getSource().getPlayerOrException());
-								return 1;
-							})
-							.then(Commands.literal("paydebt").executes(ctx -> {
-								ServerPlayer player = ctx.getSource().getPlayerOrException();
-								if (!nearCommander(player)) {
-									player.sendSystemMessage(Component.translatable("message.noclip_backrooms.quota.deploy_no_commander"));
-									return 0;
-								}
-								return payDebt(player) ? 1 : 0;
-							}))));
-			dispatcher.register(Commands.literal("backrooms").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-					.then(Commands.literal("quota")
-							.then(Commands.literal("start").executes(ctx -> {
-								startManualCycle(ctx.getSource().getPlayerOrException());
-								return 1;
-							}))
-							.then(Commands.literal("day").then(Commands.argument("day", IntegerArgumentType.integer(1, QuotaMath.CYCLE_DAYS))
-									.executes(ctx -> {
-										QuotaData d = data(ctx.getSource().getServer());
-										d.homeTicks = (IntegerArgumentType.getInteger(ctx, "day") - 1) * QuotaMath.DAY;
-										d.changed();
-										return 1;
-									})))
-							.then(Commands.literal("reset").executes(ctx -> {
-								QuotaData d = data(ctx.getSource().getServer());
-								d.active = false;
-								d.debt = 0;
-								d.paid = 0;
-								d.redeployAt = -1;
-								d.changed();
-								sendAll(ctx.getSource().getServer(), d);
-								return 1;
-							}))));
+							.executes(ctx -> deploy(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "level"), true) ? 1 : 0))));
 		});
 	}
 

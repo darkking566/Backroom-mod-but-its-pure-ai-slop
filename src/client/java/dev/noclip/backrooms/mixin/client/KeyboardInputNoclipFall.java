@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class KeyboardInputNoclipFall extends ClientInput {
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void noclip_backrooms$lockMovementDuringFall(CallbackInfo ci) {
-		if (!NoclipFallClient.isLocked() && !dev.noclip.backrooms.frontrooms.BriefingClient.isLocked()) return;
+		if (!NoclipFallClient.isLocked()) return;
 		this.keyPresses = Input.EMPTY;
 		this.moveVector = Vec2.ZERO;
 	}

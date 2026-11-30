@@ -10,7 +10,6 @@ import dev.noclip.backrooms.core.floors.FloorRun;
 import dev.noclip.backrooms.core.floors.Floors;
 import dev.noclip.backrooms.core.locker.Lockers;
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
-import dev.noclip.backrooms.core.story.FirstTrip;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -110,14 +109,14 @@ public final class Trips {
 				player.removeAttached(Relics.AT);
 				Floors.endTrip(old);
 				Floors.endTrip(player);
-				boolean hadInstitute = FirstTrip.done(old);
+				// They wake in the level they died in (the user, 2026-11-30: no way to the institute for now).
+				String level = Floors.key(old.level());
+				String stretch = old.level().dimension().identifier().getPath();
 				MinecraftServer server = player.level().getServer();
 				server.schedule(new TickTask(server.getTickCount(), () -> {
 					if (player.isRemoved() || player.hasDisconnected() || !player.isAlive()) return;
 					Floors.endTrip(player);
-					if (hadInstitute) Home.send(player);
-					// Died before ever reaching the institute: M.E.G.'s search team brings them in (2026-11-29).
-					else FirstTrip.rescue(player);
+					BackroomsDeath.wakeIn(player, level, stretch);
 				}));
 			} else if (Home.entered(old) && !(dev.noclip.backrooms.core.ending.Endings.isFree(old) && old.level().dimension() == Level.OVERWORLD)) {
 				player.sendSystemMessage(Component.translatable("message.noclip_backrooms.trip.fell_back").withStyle(ChatFormatting.DARK_RED));

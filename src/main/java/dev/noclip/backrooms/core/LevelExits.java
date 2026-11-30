@@ -62,8 +62,6 @@ public final class LevelExits {
 
 	/** Takes the player through an exit to the given level, or tells them nothing is there yet. */
 	public static void use(ServerPlayer player, String level) {
-		// A newcomer's first trip: only the glowing door at the end of the cable opens (core.story.FirstTrip).
-		if (dev.noclip.backrooms.core.story.FirstTrip.refuse(player)) return;
 		MinecraftServer server = player.level().getServer();
 		for (var listener : LISTENERS) listener.accept(player, level);
 		Integer lockedUntil = LOCKED_UNTIL.get(player.getUUID());

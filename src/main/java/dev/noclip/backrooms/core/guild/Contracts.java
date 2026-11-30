@@ -252,10 +252,6 @@ public final class Contracts {
 	/** What the commander says when spoken to: quota/clearance, safebox & insurance, and open contracts. */
 	public static void talk(ServerPlayer player) {
 		for (int i = 1; i <= 3; i++) player.sendSystemMessage(Component.translatable("guild.noclip_backrooms.master." + i));
-		// The main quest first; the contracts below are the optional jobs.
-		dev.noclip.backrooms.core.story.MainQuest.talk(player);
-		dev.noclip.backrooms.core.quota.Quota.talk(player);
-		if (dev.noclip.backrooms.core.quota.Quota.locked(player.level().getServer())) return;
 		Safebox.talk(player);
 		RelayService.talk(player);
 		Active active = player.getAttached(ACTIVE);

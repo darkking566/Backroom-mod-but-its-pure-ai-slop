@@ -2685,10 +2685,10 @@
   "block.noclip_backrooms.inst_whiteboard": "白板",
   "title.noclip_backrooms.death.downed": "你倒下了",
   "subtitle.noclip_backrooms.death.spectating": "觀戰隊友中——抵達下一層時復活",
-  "message.noclip_backrooms.death.downed_chat": "你已倒下（身上的物品保留）。目前為觀戰模式，隊友走到下一層時你會放煙火復活，或一起撤離回 M.E.G.；輸入 /meg spectate 可切換隊友視角。",
+  "message.noclip_backrooms.death.downed_chat": "你已倒下（身上的物品保留）。目前為觀戰模式，隊友走到下一層時你會放煙火復活；輸入 /meg spectate 可切換隊友視角。",
   "message.noclip_backrooms.death.teammate_downed": "隊友 %s 倒下了！抵達下一層或撤離回 M.E.G. 就能讓他復活。",
-  "message.noclip_backrooms.death.team_wipe": "整隊全滅！身上未受保護的物品已遺失，退回 M.E.G. 研究所。",
-  "message.noclip_backrooms.death.solo_wipe": "你在後室陣亡了！身上未受保護的物品已遺失，直接送回 M.E.G. 研究所。",
+  "message.noclip_backrooms.death.team_wipe": "整隊全滅！身上未受保護的物品已遺失。",
+  "message.noclip_backrooms.death.solo_wipe": "你在後室陣亡了！身上未受保護的物品已遺失。",
   "title.noclip_backrooms.death.revived": "已復活！",
   "subtitle.noclip_backrooms.death.revived_level": "與隊友會合於 Level %s",
   "message.noclip_backrooms.death.revived_chat": "隊友抵達 Level %s，你伴隨煙火復活並保留了所有裝備！",
@@ -2872,5 +2872,9 @@
   "message.noclip_backrooms.level2.poi.way4": "南",
   "message.noclip_backrooms.level2.poi.way5": "西南",
   "message.noclip_backrooms.level2.poi.way6": "西",
-  "message.noclip_backrooms.level2.poi.way7": "西北"
+  "message.noclip_backrooms.level2.poi.way7": "西北",
+  "message.noclip_backrooms.first_trip.door_locked": "無法開啟，請尋找其他出口。",
+  "message.noclip_backrooms.extraction.no_answer": "沒有任何回應。",
+  "message.noclip_backrooms.death.woke_same_level": "你又在這一層醒了過來。身上的東西都不見了。",
+  "message.noclip_backrooms.commander.trade_only": "「任務？沒有了。要交易的話，去找櫃台。」"
 }

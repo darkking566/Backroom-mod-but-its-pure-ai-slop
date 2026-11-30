@@ -44,6 +44,8 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		// Nobody answers a pickup in the game for now (2026-11-30); the pickup itself is still tested here.
+		dev.noclip.backrooms.core.trip.Extraction.ANSWERED = true;
 		try (TestSingleplayerContext game = context.worldBuilder().create()) {
 			var server = game.getServer();
 			// Not a newcomer: the first trip's cable (core.story.FirstTrip) belongs to the story test.
@@ -247,7 +249,6 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 			});
 
 			// Quotas open the wings: one the medical wing, three the armoury, five B1.
-			server.runCommand("execute as @a run backrooms quota start");
 			meet(server);
 			check(open(server, medical) && !open(server, armoury), "one quota did not open just the medical wing");
 			stand(server, medic.x(), medic.z() - 2);
@@ -394,6 +395,8 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 			server.runCommand("time set day");
 			server.runCommand("execute as @a in noclip_backrooms:frontrooms run tp @s -70.5 %d 80.5".formatted(FrontroomsTown.G + 1));
 			server.waitFor(s -> !Nights398.active(level(s)) && nightThings(s, net.minecraft.world.entity.Entity.class) == 0, 200);
+		} finally {
+			dev.noclip.backrooms.core.trip.Extraction.ANSWERED = false;
 		}
 	}
 
@@ -417,17 +420,10 @@ public final class FrontroomsClientTest implements FabricClientGameTest {
 		context.runOnClient(client -> { if (client.gui.hud.isHidden()) client.gui.hud.toggle(); });
 	}
 
-	/** Hands in what this cycle wants, as if sold, and waits for the doors to follow. */
+	/** One more step of clearance (the quotas that opened the wings are gone, 2026-11-30), and waits for the doors. */
 	private static void meet(TestServerContext server) {
 		int before = server.computeOnServer(s -> Quota.clearance(s));
-		server.runOnServer(s -> {
-			var d = Quota.data(s);
-			for (var e : d.items().entrySet()) {
-				var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(e.getKey()));
-				Quota.onSold(player(s), item, e.getValue(), 0);
-			}
-			Quota.addPoints(player(s), d.required() + d.debt());
-		});
+		server.runOnServer(s -> Quota.setClearance(s, before + 1));
 		server.waitFor(s -> Quota.clearance(s) == before + 1, 40);
 	}
 

@@ -1,7 +1,6 @@
 package dev.noclip.backrooms.frontrooms;
 
 import dev.noclip.backrooms.core.Home;
-import dev.noclip.backrooms.core.story.MainQuest;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -17,8 +16,8 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
 
 /**
- * B1's containment cells (docs/1-遊戲玩法/README.md, "M.E.G. 的秘密"): empty at first; each M.E.G. assignment
- * that brought something back (core.story.MainQuest) puts one of it in a cell, beside the cell's specimen tank, behind
+ * B1's containment cells (docs/1-遊戲玩法/README.md, "M.E.G. 的秘密"): empty for now (the assignments that filled them
+ * were taken out on 2026-11-30; what fills them comes with the institute's redesign). A specimen stands in a cell, beside the cell's specimen tank, behind
  * the observation glass. They stand still and take no harm: specimens, not monsters on the loose.
  */
 public final class Containment {
@@ -39,7 +38,7 @@ public final class Containment {
 	public static void refresh(MinecraftServer server) {
 		ServerLevel level = server.getLevel(Home.FRONTROOMS);
 		if (level == null) return;
-		List<EntityType<?>> specimens = MainQuest.specimens(server);
+		List<EntityType<?>> specimens = List.of();
 		List<BlockPos> cells = cells();
 		for (int i = 0; i < cells.size(); i++) {
 			BlockPos at = cells.get(i);
