@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.level2;
 
+import dev.noclip.backrooms.monsters.Monsters;
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
 import dev.noclip.backrooms.core.LevelExits;
 import dev.noclip.backrooms.core.people.Person;
@@ -370,6 +371,7 @@ public final class Level2ClientTest implements FabricClientGameTest {
 			return count;
 		});
 		check(spawned == Level2Monsters.POOL.size(), "only " + spawned + "/" + Level2Monsters.POOL.size() + " Level 2 monsters spawned");
+		check(server.computeOnServer(s -> Level2Monsters.spawnOne(player(s), Monsters.SHEPHERD_SNAKE) != null), "no room for a shepherd snake");
 		server.runCommand("kill @e[tag=" + Level2Monsters.TAG + "]");
 		server.runCommand("gamemode spectator @a");
 	}

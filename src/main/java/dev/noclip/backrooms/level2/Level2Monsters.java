@@ -16,13 +16,15 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.AABB;
 
 /**
  * Spawns the rest of Level 2's documented entities alongside {@link Level2Hounds}:
  * Smilers in the dark (most common after the blackout), Crawlers near tunnels/pipes,
- * Deathmoths, Clumps, Facelings, Wretches, and Skin-Stealers.
+ * Deathmoths, Clumps, Facelings, Wretches, Skin-Stealers, Shrieks, and Nguithr'xurhs in the dark.
+ * The Shepherd Snake is boss-grade and has its own slow timer.
  */
 final class Level2Monsters {
 	static final String TAG = "noclip_backrooms_level2_monster";
@@ -30,6 +32,7 @@ final class Level2Monsters {
 	private static final int DARK = 4;
 	private static final int NEAR = 44, MIN_DIST = 14, MAX_DIST = 30;
 	private static final int MAX_MONSTERS_NEAR = 5;
+	private static final int SNAKE_INTERVAL = 20 * 140, SNAKE_CHANCE = 14, SNAKE_NEAR = 96;
 	private static int heldOffUntil;
 
 	record Entry(EntityType<? extends Mob> type, int weight, boolean darkOnly, boolean allowPeaceful) {
@@ -43,7 +46,10 @@ final class Level2Monsters {
 			new Entry(Monsters.CLUMP, 12, true, false),
 			new Entry(Monsters.WRETCH, 10, false, false),
 			new Entry(Monsters.SKIN_STEALER, 8, false, false),
-			new Entry(Monsters.FACELING, 10, false, true)
+			new Entry(Monsters.FACELING, 10, false, true),
+			// Shrieks start small and common here; Nguithr'xurhs are few and wait in the dark.
+			new Entry(Monsters.SHRIEK, 10, false, false),
+			new Entry(Monsters.NGUITHRXURH, 5, true, false)
 	);
 
 	private Level2Monsters() {
@@ -51,6 +57,7 @@ final class Level2Monsters {
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(Level2Monsters::tick);
+		ServerTickEvents.END_SERVER_TICK.register(Level2Monsters::tickSnake);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> heldOffUntil = 0);
 	}
 
@@ -74,6 +81,19 @@ final class Level2Monsters {
 			if (random.nextInt(100) >= chance) continue;
 			Entry picked = pick(random, inDark, peaceful);
 			if (picked != null) spawnOne(player, picked.type());
+		}
+	}
+
+	private static void tickSnake(MinecraftServer server) {
+		int now = server.getTickCount();
+		if (now % SNAKE_INTERVAL != 0 || now < heldOffUntil) return;
+		ServerLevel level = Level2.active(server);
+		if (level == null || level.getDifficulty() == Difficulty.PEACEFUL) return;
+		for (ServerPlayer player : level.players()) {
+			if (player.isCreative() || player.isSpectator()) continue;
+			if (level.getRandom().nextInt(100) >= FloorDifficulty.scaledChance(player, SNAKE_CHANCE)) continue;
+			AABB near = player.getBoundingBox().inflate(SNAKE_NEAR, 24, SNAKE_NEAR);
+			if (level.getEntities(Monsters.SHEPHERD_SNAKE, near, Entity::isAlive).isEmpty()) spawnOne(player, Monsters.SHEPHERD_SNAKE);
 		}
 	}
 
@@ -111,6 +131,9 @@ final class Level2Monsters {
 		RandomSource random = level.getRandom();
 		T mob = type.create(level, EntitySpawnReason.NATURAL);
 		if (mob == null) return null;
+		// The snake only fits these tunnels stooped; check the room it needs that way.
+		if (type == Monsters.SHEPHERD_SNAKE) mob.setPose(Pose.CROUCHING);
+		mob.refreshDimensions();
 		for (int attempt = 0; attempt < 40; attempt++) {
 			double angle = random.nextDouble() * Math.PI * 2;
 			double distance = MIN_DIST + random.nextDouble() * (MAX_DIST - MIN_DIST);
