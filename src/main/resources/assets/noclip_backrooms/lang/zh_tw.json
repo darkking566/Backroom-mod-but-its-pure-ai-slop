@@ -3233,5 +3233,6 @@
   "subtitles.noclip_backrooms.ant_colony.death": "\u87fb\u7fa4\u6f70\u6563",
   "message.noclip_backrooms.level5.faction.originals_leave": "原住民們互看一眼，一句話也沒說就起身離開了。",
   "message.noclip_backrooms.level5.moth_swarm": "暗房的方向傳來大片翅膀拍動聲……",
-  "message.noclip_backrooms.level5.poi.beast_note": "腳邊滑出一張紙條：「到我的辦公室坐坐。」箭頭指向 %s 約 %s 格。"
+  "message.noclip_backrooms.level5.poi.beast_note": "腳邊滑出一張紙條：「到我的辦公室坐坐。」箭頭指向 %s 約 %s 格。",
+  "message.noclip_backrooms.level5.poi.vestibule_door": "這塊護牆板是空心的——它向內滑開了。"
 }

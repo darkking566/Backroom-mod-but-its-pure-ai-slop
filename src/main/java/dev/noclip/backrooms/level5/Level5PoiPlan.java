@@ -236,6 +236,8 @@ final class Level5PoiPlan {
 				int c = list.get((start + k) % list.size());
 				// The gallery's portrait hangs on the west wall: without one it would float in the doorway.
 				if (!blocked.contains(c)
+						// The vestibule is walled in, so it may only close off a dead end.
+						&& (kind != PoiKind.VESTIBULE || isDeadEnd(plan, c))
 						&& (kind != PoiKind.STARING_GALLERY || plan.edge(c, Level5Plan.WEST) == Level5Plan.Edge.WALL)) {
 					place(kind, c, blocked);
 					return true;
@@ -243,6 +245,15 @@ final class Level5PoiPlan {
 			}
 		}
 		return false;
+	}
+
+	private static boolean isDeadEnd(Level5Plan plan, int c) {
+		int open = 0, other = 0;
+		for (int d = 0; d < 4; d++) {
+			if (plan.edge(c, d) == Level5Plan.Edge.OPEN) open++;
+			else if (plan.edge(c, d) != Level5Plan.Edge.WALL) other++;
+		}
+		return plan.zones[c] == ZoneKind.MAIN_CORRIDOR && open == 1 && other == 0;
 	}
 
 	private void place(PoiKind kind, int cell, Set<Integer> blocked) {

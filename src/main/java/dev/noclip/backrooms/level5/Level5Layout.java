@@ -50,7 +50,7 @@ final class Level5Layout {
 			case BEVERLY -> BEVERLY_HEIGHT;
 			case CATWALK -> CATWALK_HEIGHT;
 			case COLUMN_LOBBY, DINING, LIBRARY, GRAND_STAIR, PALM_COURT, BANQUET -> COLUMN_HEIGHT;
-			case BOILER_MACHINERY, BOILER_PIT, FURNACE_ROOM, HIVE -> BOILER_MACH_HEIGHT;
+			case BOILER_MACHINERY, BOILER_PIT, BOILER_ROW, FURNACE_ROOM, HIVE -> BOILER_MACH_HEIGHT;
 			case BOILER_WALKWAY, DESCENT -> BOILER_WALK_HEIGHT;
 			default -> CORRIDOR_HEIGHT;
 		};
@@ -188,7 +188,7 @@ final class Level5Layout {
 		return plainStraight(seed, cellX, cellZ, dx != 0) && plainStraight(seed, cellX - dx, cellZ - dz, dx != 0);
 	}
 
-	private static boolean plainStraight(long seed, int cellX, int cellZ, boolean eastWest) {
+	static boolean plainStraight(long seed, int cellX, int cellZ, boolean eastWest) {
 		int x = cellX * Level5Plan.CELL, z = cellZ * Level5Plan.CELL;
 		Level5Plan plan = plan(seed, x, z);
 		int c = Level5Plan.cell(Math.floorMod(cellX, Level5Plan.N), Math.floorMod(cellZ, Level5Plan.N));

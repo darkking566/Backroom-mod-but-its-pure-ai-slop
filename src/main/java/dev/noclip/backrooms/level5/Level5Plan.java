@@ -40,6 +40,7 @@ final class Level5Plan {
 		BOILER_WALKWAY,
 		BOILER_MACHINERY,
 		BOILER_PIT,
+		BOILER_ROW,
 		FURNACE_ROOM,
 		CATWALK,
 		HIVE,
@@ -47,7 +48,7 @@ final class Level5Plan {
 
 		boolean isBoiler() {
 			return switch (this) {
-				case BOILER_WALKWAY, BOILER_MACHINERY, BOILER_PIT, FURNACE_ROOM, CATWALK, HIVE, DESCENT -> true;
+				case BOILER_WALKWAY, BOILER_MACHINERY, BOILER_PIT, BOILER_ROW, FURNACE_ROOM, CATWALK, HIVE, DESCENT -> true;
 				default -> false;
 			};
 		}
@@ -82,6 +83,8 @@ final class Level5Plan {
 	final CorridorVariant[] variants = new CorridorVariant[N * N];
 	final int[] roomId = new int[N * N];
 	final int[] brickedDoorDir = new int[N * N];
+	/** Cells of a long guest hall: room doors down both sides. */
+	final boolean[] guestHall = new boolean[N * N];
 	final Edge[] edges = new Edge[N * N * 4];
 	final List<PlacedExit> exits = new ArrayList<>();
 	final boolean hundredDoorsBeverly;
@@ -169,6 +172,9 @@ final class Level5Plan {
 		int machI = flipBoiler ? 6 : 8;
 		assignRect(machI, 12, 2, 2, ZoneKind.BOILER_MACHINERY, nextRoom++);
 
+		// A long row of horizontal boilers, with the maintenance lift in one of its walls
+		assignRect(5, 14, 4, 1, ZoneKind.BOILER_ROW, nextRoom++);
+
 		int specialI = flipBoiler ? 3 : 11;
 		boolean isFurnace = rng.nextBoolean();
 		assignRect(specialI, 12, 2, 2, isFurnace ? ZoneKind.FURNACE_ROOM : ZoneKind.HIVE, nextRoom++);
@@ -202,6 +208,11 @@ final class Level5Plan {
 		openEdge(cell(7, 10), SOUTH, Edge.IRON_DOOR);
 		openEdge(cell(2, 10), SOUTH, Edge.IRON_DOOR);
 		openEdge(cell(13, 10), SOUTH, Edge.IRON_DOOR);
+
+		// 11b. Long guest halls: straight runs with a room behind every door
+		carveGuestHall(1, 5, 9);
+		carveGuestHall(BOILER_START_J - 1, 3, 4);
+		carveGuestHall(BOILER_START_J - 1, 10, 11);
 
 		// 12. Convert eligible leaf corridor cells into Guest Rooms, 2-cell Suites & Adjoining Doors
 		carveGuestRoomsAndSuites(rng, nextRoom);
@@ -334,7 +345,7 @@ final class Level5Plan {
 		for (int j = 1; j < BOILER_START_J - 1; j++) {
 			for (int i = 1; i < N - 1; i++) {
 				int c = cell(i, j);
-				if (zones[c] != ZoneKind.MAIN_CORRIDOR || isProtectedVestibule(i, j)) continue;
+				if (zones[c] != ZoneKind.MAIN_CORRIDOR || guestHall[c] || isProtectedVestibule(i, j)) continue;
 
 				int openCount = 0;
 				int openDir = -1;
@@ -358,7 +369,7 @@ final class Level5Plan {
 			for (int j = 1; j < BOILER_START_J - 1 && converted < 6; j++) {
 				for (int i = 1; i < N - 1 && converted < 6; i++) {
 					int c = cell(i, j);
-					if (zones[c] != ZoneKind.MAIN_CORRIDOR || isProtectedVestibule(i, j)) continue;
+					if (zones[c] != ZoneKind.MAIN_CORRIDOR || guestHall[c] || isProtectedVestibule(i, j)) continue;
 					int openCount = 0;
 					int openDir = -1;
 					for (int d = 0; d < 4; d++) {
@@ -397,6 +408,29 @@ final class Level5Plan {
 					}
 					break;
 				}
+			}
+		}
+	}
+
+	/** Cells i0..i1 of row j become a hall; every plain corridor cell above or below becomes a room off it. */
+	private void carveGuestHall(int j, int i0, int i1) {
+		for (int i = i0; i <= i1; i++) {
+			if (zones[cell(i, j)] != ZoneKind.MAIN_CORRIDOR) return;
+		}
+		for (int i = i0; i <= i1; i++) {
+			int c = cell(i, j);
+			guestHall[c] = true;
+			if (i > i0 || zones[cell(i - 1, j)] == ZoneKind.MAIN_CORRIDOR) openEdge(c, WEST, Edge.OPEN);
+			if (i < i1 || zones[cell(i + 1, j)] == ZoneKind.MAIN_CORRIDOR) openEdge(c, EAST, Edge.OPEN);
+			for (int d : new int[] {NORTH, SOUTH}) {
+				int nj = j + DZ[d];
+				if (nj < 0 || nj >= BOILER_START_J) continue;
+				int room = cell(i, nj);
+				if ((zones[room] != ZoneKind.MAIN_CORRIDOR && zones[room] != ZoneKind.GUEST_ROOM)
+						|| guestHall[room] || isProtectedVestibule(i, nj)) continue;
+				zones[room] = ZoneKind.GUEST_ROOM;
+				for (int side = 0; side < 4; side++) openEdge(room, side, Edge.WALL);
+				openEdge(c, d, Edge.DOOR);
 			}
 		}
 	}
@@ -483,12 +517,13 @@ final class Level5Plan {
 		}
 		if (liftDir < 0) liftDir = NORTH;
 		exits.add(new PlacedExit(liftCell, liftDir, Level5Exit.ELEVATOR_3));
+		addMaintenanceLift();
 
 		List<PlacedExit> stairCandidates = new ArrayList<>();
 		for (int j = 1; j < BOILER_START_J - 1; j++) {
 			for (int i = 1; i < N - 1; i++) {
 				int c = cell(i, j);
-				if (zones[c] != ZoneKind.MAIN_CORRIDOR) continue;
+				if (zones[c] != ZoneKind.MAIN_CORRIDOR || guestHall[c]) continue;
 				for (int d = 0; d < 4; d++) {
 					if (edge(c, d) == Edge.WALL) {
 						stairCandidates.add(new PlacedExit(c, d, Level5Exit.STAIRS_4));
@@ -515,6 +550,17 @@ final class Level5Plan {
 		}
 	}
 
+	private void addMaintenanceLift() {
+		for (int i = 5; i <= 8; i++) {
+			for (int d : new int[] {SOUTH, NORTH}) {
+				if (edge(cell(i, 14), d) == Edge.WALL) {
+					exits.add(new PlacedExit(cell(i, 14), d, Level5Exit.ELEVATOR_3));
+					return;
+				}
+			}
+		}
+	}
+
 	private void assignCorridorVariantsAndAnomalies(SplittableRandom rng) {
 		boolean[] hasExit = new boolean[N * N];
 		for (PlacedExit pe : exits) hasExit[pe.cell()] = true;
@@ -522,7 +568,7 @@ final class Level5Plan {
 		for (int j = 1; j < N - 1; j++) {
 			for (int i = 1; i < N - 1; i++) {
 				int c = cell(i, j);
-				if (hasExit[c]) continue;
+				if (hasExit[c] || guestHall[c]) continue;
 				ZoneKind z = zones[c];
 				if (z == ZoneKind.MAIN_CORRIDOR) {
 					if (isProtectedVestibule(i, j)) continue;

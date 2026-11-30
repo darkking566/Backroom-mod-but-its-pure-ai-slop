@@ -86,7 +86,7 @@ public final class Level5ClientTest implements FabricClientGameTest {
 				ServerLevel l5 = level5(s);
 				check(!Level5.inBoilerRoom(l5, lobby[0], lobby[1]), "Column Lobby must not report as Boiler Room");
 				check(l5.getBlockState(new BlockPos(lobby[0] - 2, STAND, lobby[1] - 2)).is(Level5Blocks.HOTEL_GRANDFATHER_CLOCK),
-						"expected grandfather clock in Column Lobby");
+						"expected grandfather clock in Column Lobby, seed=" + seed + " lobby=" + lobby[0] + "," + lobby[1] + " found=" + l5.getBlockState(new BlockPos(lobby[0] - 2, STAND, lobby[1] - 2)) + " poi=" + Level5PoiPlan.atCell(seed, lobby[0], lobby[1]));
 				check(l5.getBlockState(new BlockPos(lobby[0] + 6, STAND, lobby[1] + 7)).is(Level5Blocks.HOTEL_CHESTERFIELD),
 						"expected Chesterfield sofa in Column Lobby center");
 				check(l5.getBlockState(new BlockPos(lobby[0] - 2, STAND, lobby[1] + 16)).is(Level5Blocks.HOTEL_FRONT_DESK),
@@ -96,7 +96,7 @@ public final class Level5ClientTest implements FabricClientGameTest {
 			});
 
 			// 3. Guest Room furnishings & locked door key interaction
-			int[] guest = findZoneCenter(seed, ZoneKind.GUEST_ROOM);
+			int[] guest = findFurnishedRoom(seed);
 			check(guest != null, "expected GUEST_ROOM in region 0,0");
 			shoot(context, game, guest[0] - 1.0, STAND, guest[1] - 1.0, 315, 10, "level5_guest_room");
 			server.runCommand("gamemode survival @a");
@@ -419,6 +419,45 @@ public final class Level5ClientTest implements FabricClientGameTest {
 			});
 			server.runCommand("gamemode spectator @a");
 
+			// Guest hall and boiler row, for the eye
+			Level5Plan hallPlan = Level5Plan.of(seed, 0, 0);
+			for (int c = 0; c < Level5Plan.N * Level5Plan.N; c++) {
+				if (!hallPlan.guestHall[c]) continue;
+				shoot(context, game, c % Level5Plan.N * Level5Plan.CELL + 1.5, STAND,
+						c / Level5Plan.N * Level5Plan.CELL + 3.5, 270, 4, "level5_guest_hall");
+				break;
+			}
+			shoot(context, game, 5 * Level5Plan.CELL + 3.5, STAND, 14 * Level5Plan.CELL + 3.5, 270, 4, "level5_boiler_row");
+
+			// The vestibule is walled in; its wood panel is the way in
+			BlockPos[] found = {null};
+			for (int rx = -4; rx <= 4 && found[0] == null; rx++) {
+				for (int rz = -4; rz <= 4 && found[0] == null; rz++) {
+					for (var poi : Level5PoiPlan.of(seed, rx, rz).pois) {
+						if (poi.kind() != PoiKind.VESTIBULE) continue;
+						int baseX = rx * Level5Plan.SIZE + poi.cellI() * Level5Plan.CELL;
+						int baseZ = rz * Level5Plan.SIZE + poi.cellJ() * Level5Plan.CELL;
+						for (int[] p : new int[][] {{3, 0}, {3, 6}, {0, 3}, {6, 3}}) {
+							BlockPos at = new BlockPos(baseX + p[0], STAND, baseZ + p[1]);
+							if (Level5ChunkGenerator.blockAt(seed, at.getX(), STAND, at.getZ()).is(Level5Blocks.HOTEL_WOOD_PANEL)) found[0] = at;
+						}
+					}
+				}
+			}
+			check(found[0] != null, "expected a walled-in vestibule within 81 regions");
+			BlockPos panel = found[0];
+			server.runOnServer(s -> player(s).teleportTo(level5(s), (Math.floorDiv(panel.getX(), 7) * 7) + 3.5, STAND,
+					(Math.floorDiv(panel.getZ(), 7) * 7) + 3.5, java.util.Set.of(), 0, 0, true));
+			game.getConnection().waitForChunksDownload();
+			context.waitTicks(10);
+			server.runOnServer(s -> {
+				ServerLevel l5 = level5(s);
+				check(l5.getBlockState(panel).is(Level5Blocks.HOTEL_WOOD_PANEL), "vestibule hidden panel missing at " + panel);
+				Level5PoiEvents.usePoiContainerForTest(l5, player(s), panel);
+				check(l5.getBlockState(panel).isAir() && l5.getBlockState(panel.above()).isAir(),
+						"vestibule panel should slide open");
+			});
+
 			// 6. Verify STAIRS_4 returns to Level 4
 			useExit(context, game, seed, Level5Exit.STAIRS_4);
 			server.waitFor(s -> Level4.is(player(s).level()), 100);
@@ -550,6 +589,18 @@ public final class Level5ClientTest implements FabricClientGameTest {
 						return new int[] {cx, cz, yaw};
 					}
 				}
+			}
+		}
+		return null;
+	}
+
+	private static int[] findFurnishedRoom(long seed) {
+		Level5Plan plan = Level5Plan.of(seed, 0, 0);
+		for (int c = 0; c < Level5Plan.N * Level5Plan.N; c++) {
+			int ci = c % Level5Plan.N, cj = c / Level5Plan.N;
+			if (plan.zones[c] == ZoneKind.GUEST_ROOM && Level5PoiPlan.of(seed, 0, 0).atCellIndex(c) == null
+					&& Level5ChunkGenerator.roomStyle(seed, ci, cj) == Level5ChunkGenerator.ROOM_FURNISHED) {
+				return new int[] {ci * Level5Plan.CELL + 3, cj * Level5Plan.CELL + 3};
 			}
 		}
 		return null;

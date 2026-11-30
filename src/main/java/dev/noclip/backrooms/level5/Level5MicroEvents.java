@@ -129,7 +129,8 @@ final class Level5MicroEvents {
 		if (block == Level5Blocks.HOTEL_PHONOGRAPH) {
 			if (now < PHONO_NEXT.getOrDefault(sp.getUUID(), 0)) return InteractionResult.SUCCESS;
 			PHONO_NEXT.put(sp.getUUID(), now + 20 * 45);
-			if (generated && Level5PoiEvents.claimOnce(sl, pos)) {
+			if (generated && Level5Layout.tile(seed, pos.getX(), pos.getZ()).zone() != ZoneKind.MAIN_CORRIDOR
+					&& Level5PoiEvents.claimOnce(sl, pos)) {
 				sl.playSound(null, pos, Level5Sounds.JAZZ_SKIP, SoundSource.BLOCKS, 0.75F, 1.0F);
 				giveOrDrop(sp, new ItemStack(BackroomsItems.COPPER_WIRE));
 				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.micro.needle_found"));

@@ -24,10 +24,12 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -87,7 +89,7 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 			case BOILER_PIT -> boilerPitColumn(seed, x, y, z, plan, tile);
 			case CATWALK -> catwalkColumn(seed, x, y, z, plan, tile);
 			case DESCENT -> descentColumn(x, y, z, plan, tile);
-			case FURNACE_ROOM, HIVE, BOILER_WALKWAY, BOILER_MACHINERY -> boilerColumn(seed, x, y, z, plan, tile);
+			case FURNACE_ROOM, HIVE, BOILER_WALKWAY, BOILER_MACHINERY, BOILER_ROW -> boilerColumn(seed, x, y, z, plan, tile);
 			case BEVERLY -> beverlyColumn(seed, x, y, z, plan, tile);
 			case COLUMN_LOBBY -> columnLobbyColumn(seed, x, y, z, plan, tile);
 			case LIFT_LOBBY -> liftLobbyColumn(seed, x, y, z, plan, tile);
@@ -253,6 +255,12 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 		if (y == ceilY) {
 			return hotelCeiling(tile);
 		}
+		PlacedPoi here = Level5PoiPlan.atCell(seed, x, z);
+		if (here != null && here.kind() == Level5PoiPlan.PoiKind.VESTIBULE && isSealedEntrance(plan, tile)) {
+			// The one way in is walled up; the dark wood panel in the middle of it is the hidden door.
+			if (y <= FLOOR_Y + 2 && (tile.lx() == 3 || tile.lz() == 3)) return Level5Blocks.HOTEL_WOOD_PANEL.defaultBlockState();
+			return hotelWall(tile, y, ceilY);
+		}
 
 		// Bricked-up Door anomaly: replace the backing solid wall with BOILER_BRICK behind an inset door
 		int brickDir = plan.brickedDoorDir[tile.cell()];
@@ -293,6 +301,14 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 			}
 		}
 
+		if (tile.zone() == ZoneKind.MAIN_CORRIDOR && here == null && y >= FLOOR_Y + 1 && y <= FLOOR_Y + 2) {
+			BlockState furn = corridorFurniture(seed, x, y, z, plan, tile);
+			if (furn != null) return furn;
+		}
+		if (plan.guestHall[tile.cell()] && y == FLOOR_Y + 3 && (tile.lx() == 1 || tile.lx() == 5) && (tile.lz() == 1 || tile.lz() == 5)) {
+			return Level5Blocks.HOTEL_SCONCE_LIT.defaultBlockState()
+					.setValue(Level5FacingBlock.FACING, tile.lz() == 1 ? Direction.SOUTH : Direction.NORTH);
+		}
 		if (tile.zone() == ZoneKind.GUEST_ROOM && y == FLOOR_Y + 1) {
 			BlockState furn = guestRoomFurniture(seed, x, z, tile);
 			if (furn != null) return furn;
@@ -310,6 +326,52 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 			if (sconce != null) return sconce;
 		}
 		return Blocks.AIR.defaultBlockState();
+	}
+
+	private static boolean isSealedEntrance(Level5Plan plan, Tile tile) {
+		int c = tile.cell(), lx = tile.lx(), lz = tile.lz();
+		return lz == 0 && lx >= 2 && lx <= 4 && plan.edge(c, Level5Plan.NORTH) == Edge.OPEN
+				|| lz == 6 && lx >= 2 && lx <= 4 && plan.edge(c, Level5Plan.SOUTH) == Edge.OPEN
+				|| lx == 0 && lz >= 2 && lz <= 4 && plan.edge(c, Level5Plan.WEST) == Edge.OPEN
+				|| lx == 6 && lz >= 2 && lz <= 4 && plan.edge(c, Level5Plan.EAST) == Edge.OPEN;
+	}
+
+	/**
+	 * Bookcases, sofas and cabinets against a corridor's first solid wall, off the walking lane. Stretches the
+	 * room-number loop can use all get the same set, so being moved back a cell does not show.
+	 */
+	private static BlockState corridorFurniture(long seed, int x, int y, int z, Level5Plan plan, Tile tile) {
+		int c = tile.cell();
+		if (tile.variant() != CorridorVariant.NONE || plan.brickedDoorDir[c] >= 0) return null;
+		for (Level5Plan.PlacedExit pe : plan.exits) {
+			if (pe.cell() == c) return null;
+		}
+		Direction face = firstWallDir(plan, c);
+		if (plan.edge(c, face.getOpposite() == Direction.NORTH ? Level5Plan.NORTH
+				: face.getOpposite() == Direction.SOUTH ? Level5Plan.SOUTH
+				: face.getOpposite() == Direction.WEST ? Level5Plan.WEST : Level5Plan.EAST) != Edge.WALL) {
+			return null;
+		}
+		boolean northSouth = face.getAxis() == Direction.Axis.Z;
+		int depth = northSouth ? tile.lz() : tile.lx();
+		int along = northSouth ? tile.lx() : tile.lz();
+		if (depth != (face == Direction.SOUTH || face == Direction.EAST ? 1 : 5) || along == 3 || along < 1 || along > 5) return null;
+
+		int cellX = Math.floorDiv(x, Level5Plan.CELL), cellZ = Math.floorDiv(z, Level5Plan.CELL);
+		int style = Level5Layout.plainStraight(seed, cellX, cellZ, northSouth) ? 0
+				: 1 + Math.floorMod(Level5Layout.hash(seed, cellX, cellZ, 601), 5);
+		Block block = switch (style) {
+			case 0 -> along == 2 ? Level5Blocks.HOTEL_PEDESTAL_TABLE : along == 4 ? Level5Blocks.HOTEL_POTTED_PALM : null;
+			case 1 -> along <= 2 ? Level5Blocks.HOTEL_BOOKCASE : null;
+			case 2 -> along == 1 ? Level5Blocks.HOTEL_CHESTERFIELD : along == 4 ? Level5Blocks.HOTEL_PEDESTAL_TABLE : null;
+			case 3 -> along == 1 ? Level5Blocks.HOTEL_GRANDFATHER_CLOCK : along == 5 ? Level5Blocks.HOTEL_POTTED_PALM : null;
+			case 4 -> along == 4 ? Level5Blocks.HOTEL_PHONOGRAPH : along == 5 ? Level5Blocks.HOTEL_CHESTERFIELD : null;
+			default -> null;
+		};
+		// Only the bookcases stand two high.
+		if (block == null || y == FLOOR_Y + 2 && block != Level5Blocks.HOTEL_BOOKCASE) return null;
+		BlockState state = block.defaultBlockState();
+		return state.getBlock() instanceof Level5FacingBlock ? state.setValue(Level5FacingBlock.FACING, face) : state;
 	}
 
 	private static BlockState columnLobbyColumn(long seed, int x, int y, int z, Level5Plan plan, Tile tile) {
@@ -365,7 +427,7 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 			if (y == ceilY - 1) return Level5Blocks.HOTEL_GILDED_MOLDING.defaultBlockState();
 			// Flanking fake brass elevator bays inside the 2x1 Lift Lobby (read as a 3-elevator bank)
 			if (y >= FLOOR_Y + 1 && y <= FLOOR_Y + 2 && tile.kind() == Kind.WALL
-					&& isWallCenterOnClosedEdge(plan, tile)) {
+					&& (isWallCenterOnClosedEdge(plan, tile) || isBesideLift(plan, tile))) {
 				return Level5Blocks.HOTEL_BRASS_GATE.defaultBlockState();
 			}
 			return Level5Blocks.HOTEL_MARBLE_WHITE_WALL.defaultBlockState();
@@ -393,6 +455,12 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 		int bz = (cj - 5) * Level5Plan.CELL + tile.lz();
 		int dx = bx - 17, dz = bz - 17;
 
+		// The Hundred-Doors anomaly puts doors in the floor and ceiling too.
+		boolean hatch = plan.hundredDoorsBeverly && bx >= 6 && bx <= 28 && bz >= 6 && bz <= 28
+				&& bx % 4 == 2 && bz % 4 == 2 && dx * dx + dz * dz > 64;
+		if (hatch && (y == FLOOR_Y || y == ceilY)) {
+			return Blocks.DARK_OAK_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.HALF, y == FLOOR_Y ? Half.TOP : Half.BOTTOM);
+		}
 		if (y == FLOOR_Y) {
 			return (dx * dx + dz * dz <= 64 ? Level5Blocks.BEVERLY_DANCEFLOOR : Level5Blocks.HOTEL_WALNUT_FLOOR)
 					.defaultBlockState();
@@ -411,6 +479,17 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 				return Level5Blocks.HOTEL_ROOM_DOOR.defaultBlockState()
 						.setValue(DoorBlock.FACING, f)
 						.setValue(DoorBlock.HALF, y == FLOOR_Y + 8 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER)
+						.setValue(DoorBlock.HINGE, DoorHingeSide.LEFT)
+						.setValue(DoorBlock.OPEN, false)
+						.setValue(Level5RoomDoorBlock.LOCKED, true);
+			}
+			// Doors all the way round the ballroom, leading nowhere unless unlocked.
+			boolean sideX = bx == 0 || bx == 34, sideZ = bz == 0 || bz == 34;
+			if ((y == FLOOR_Y + 1 || y == FLOOR_Y + 2) && sideX != sideZ && Math.floorMod(bx + bz, 4) == 2) {
+				Direction f = bx == 0 ? Direction.EAST : bx == 34 ? Direction.WEST : bz == 0 ? Direction.SOUTH : Direction.NORTH;
+				return Level5Blocks.HOTEL_ROOM_DOOR.defaultBlockState()
+						.setValue(DoorBlock.FACING, f)
+						.setValue(DoorBlock.HALF, y == FLOOR_Y + 1 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER)
 						.setValue(DoorBlock.HINGE, DoorHingeSide.LEFT)
 						.setValue(DoorBlock.OPEN, false)
 						.setValue(Level5RoomDoorBlock.LOCKED, true);
@@ -440,6 +519,11 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 		}
 		if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1 && !(dx == 0 && dz == 0) && y == ceilY - 3) {
 			return Level5Blocks.HOTEL_CHANDELIER_IRON_LIT.defaultBlockState();
+		}
+		// Outer tier of the chandelier: eight lamps on short brass drops.
+		if ((Math.abs(dx) == 3 || dx == 0) && (Math.abs(dz) == 3 || dz == 0) && !(dx == 0 && dz == 0)) {
+			if (y == ceilY - 2) return Level5Blocks.HOTEL_CHANDELIER_IRON_LIT.defaultBlockState();
+			if (y == ceilY - 1) return Level5Blocks.HOTEL_BRASS_GATE.defaultBlockState();
 		}
 		if (dx == 0 && dz == 0 && y == FLOOR_Y + 1) {
 			return Level5Blocks.BEVERLY_MAHJONG_TABLE.defaultBlockState();
@@ -827,7 +911,8 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 			return Level5Blocks.BOILER_CONCRETE.defaultBlockState();
 		}
 		if (y == ceilY) return Level5Blocks.BOILER_CEILING_SLAB.defaultBlockState();
-		if (tile.kind() == Kind.WALL) {
+		if (tile.kind() == Kind.EXIT && y <= FLOOR_Y + 2) return exitBlock(tile, y);
+		if (tile.kind() == Kind.WALL || tile.kind() == Kind.EXIT) {
 			if ((zone == ZoneKind.BOILER_MACHINERY || zone == ZoneKind.FURNACE_ROOM)
 					&& (tile.lx() == 0 || tile.lx() == 6) && (tile.lz() == 0 || tile.lz() == 6)) {
 				return Level5Blocks.BOILER_RIVETED_PLATE.defaultBlockState();
@@ -878,6 +963,25 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 				return Level5Blocks.BOILER_CAGE_LAMP_DIM.defaultBlockState();
 			}
 			return Blocks.AIR.defaultBlockState();
+		}
+
+		if (zone == ZoneKind.BOILER_ROW) {
+			// Boilers in the corners only, so every doorway lane stays clear.
+			boolean corner = (tile.lx() == 1 || tile.lx() == 5) && (tile.lz() == 1 || tile.lz() == 5);
+			if (corner && y == FLOOR_Y + 1) {
+				return Level5Blocks.BOILER_HORIZONTAL.defaultBlockState()
+						.setValue(Level5FacingBlock.FACING, tile.lz() == 1 ? Direction.SOUTH : Direction.NORTH);
+			}
+			if (corner && tile.lz() == 1 && y == FLOOR_Y + 2) {
+				return Level5Blocks.BOILER_HANDWHEEL.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.SOUTH);
+			}
+			if (y == ceilY - 2 && (tile.lz() == 1 || tile.lz() == 5)) {
+				return Level5Blocks.BOILER_PIPE_LAGGED.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
+			}
+			// Hung low and always lit, or the row of boilers is lost in the dark.
+			if (y == FLOOR_Y + 4 && tile.lx() == 3 && tile.lz() == 3) {
+				return Level5Blocks.BOILER_CAGE_LAMP_LIT.defaultBlockState();
+			}
 		}
 
 		if (zone == ZoneKind.BOILER_MACHINERY) {
@@ -1052,10 +1156,28 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 		return null;
 	}
 
+	static final int ROOM_FURNISHED = 0, ROOM_EMPTY = 1, ROOM_MESSY = 2;
+
+	static int roomStyle(long seed, int cellX, int cellZ) {
+		int roll = Math.floorMod(Level5Layout.hash(seed, cellX, cellZ, 599), 10);
+		return roll < 6 ? ROOM_FURNISHED : roll < 8 ? ROOM_EMPTY : ROOM_MESSY;
+	}
+
 	private static BlockState guestRoomFurniture(long seed, int x, int z, Tile tile) {
 		int lx = tile.lx(), lz = tile.lz();
+		int style = roomStyle(seed, Math.floorDiv(x, Level5Plan.CELL), Math.floorDiv(z, Level5Plan.CELL));
+		if (style == ROOM_EMPTY) {
+			return lx == 1 && lz == 5 ? Level5Blocks.HOTEL_DINING_CHAIR.defaultBlockState()
+					.setValue(Level5FacingBlock.FACING, Direction.EAST) : null;
+		}
 		BlockState bed = bedAt(seed, x, z, tile);
 		if (bed != null) return bed;
+		if (style == ROOM_MESSY) {
+			if (lx == 1 && lz == 1) return Level5Blocks.HOTEL_SUITCASE.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.EAST);
+			if (lx == 5 && lz == 1) return Level5Blocks.HOTEL_BREAKFAST_CART.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.WEST);
+			if (lx == 1 && lz == 5) return Level5Blocks.HOTEL_DINING_CHAIR.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.NORTH);
+			return null;
+		}
 		if (lx == 1 && lz == 1) return Level5Blocks.HOTEL_WARDROBE.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.SOUTH);
 		if (lx == 5 && lz == 1) return Level5Blocks.HOTEL_WRITING_DESK.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.WEST);
 		if (lx == 1 && lz == 5 && Math.floorMod(Level5Layout.hash(seed, tile.cell(), 0, 547), 10) < 4) {
@@ -1242,6 +1364,19 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 			case Level5Plan.EAST -> lx == 5 && (lz == 2 || lz == 4);
 			default -> false;
 		};
+	}
+
+	/** The wall tiles either side of the working lift, so there are always three in a row. */
+	private static boolean isBesideLift(Level5Plan plan, Tile tile) {
+		for (Level5Plan.PlacedExit pe : plan.exits) {
+			if (pe.cell() != tile.cell() || pe.exit() != Level5Exit.ELEVATOR_3) continue;
+			boolean northSouth = pe.dir() == Level5Plan.NORTH || pe.dir() == Level5Plan.SOUTH;
+			int along = northSouth ? tile.lx() : tile.lz();
+			int depth = northSouth ? tile.lz() : tile.lx();
+			return depth == (pe.dir() == Level5Plan.NORTH || pe.dir() == Level5Plan.WEST ? 0 : Level5Plan.CELL - 1)
+					&& (along == 1 || along == 5);
+		}
+		return false;
 	}
 
 	private static boolean isWallCenterOnClosedEdge(Level5Plan plan, Tile tile) {

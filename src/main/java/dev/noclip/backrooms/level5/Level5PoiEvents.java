@@ -362,6 +362,15 @@ final class Level5PoiEvents {
 				}
 			}
 			case VESTIBULE -> {
+				if (state.is(Level5Blocks.HOTEL_WOOD_PANEL) && pos.getY() <= Level5ChunkGenerator.FLOOR_Y + 2
+						&& pos.getY() > Level5ChunkGenerator.FLOOR_Y) {
+					int y = Level5ChunkGenerator.FLOOR_Y;
+					sl.setBlock(pos.atY(y + 1), Blocks.AIR.defaultBlockState(), 3);
+					sl.setBlock(pos.atY(y + 2), Blocks.AIR.defaultBlockState(), 3);
+					sl.playSound(null, pos, SoundEvents.WOODEN_DOOR_OPEN, SoundSource.BLOCKS, 0.8F, 0.7F);
+					sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.poi.vestibule_door"));
+					return InteractionResult.SUCCESS;
+				}
 				if (state.is(Level5Blocks.HOTEL_ROOM_SAFE)) {
 					return openSafe(sl, sp, pos, data, false,
 							new ItemStack(Economy.LOST_COIN, 4), new ItemStack(BackroomsItems.THERMAL_CORE));

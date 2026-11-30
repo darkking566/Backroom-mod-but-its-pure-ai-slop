@@ -154,6 +154,29 @@ final class Level5LayoutTest {
 	}
 
 	@Test
+	void guestHallsGiveEveryRegionPlentyOfRooms() {
+		for (long seed = 1; seed <= 40; seed++) {
+			Level5Plan plan = Level5Plan.of(seed, 0, 0);
+			int rooms = 0, halls = 0;
+			for (int c = 0; c < Level5Plan.N * Level5Plan.N; c++) {
+				if (plan.zones[c].isRoomLike()) rooms++;
+				if (plan.guestHall[c]) halls++;
+			}
+			assertTrue(halls >= 5, "expected guest halls in seed=" + seed + ", got " + halls);
+			assertTrue(rooms >= 10, "expected many guest rooms in seed=" + seed + ", got " + rooms);
+		}
+	}
+
+	@Test
+	void everyRegionHasAMaintenanceLiftInTheBoilerRow() {
+		for (long seed = 1; seed <= 40; seed++) {
+			Level5Plan plan = Level5Plan.of(seed, 0, 0);
+			assertTrue(plan.exits.stream().anyMatch(pe -> plan.zones[pe.cell()] == ZoneKind.BOILER_ROW
+					&& pe.exit() == Level5Exit.ELEVATOR_3), "no maintenance lift in seed=" + seed);
+		}
+	}
+
+	@Test
 	void guestRoomCornersNeverOverlapDoorways() {
 		for (long seed = 1; seed <= 12; seed++) {
 			Level5Plan plan = Level5Plan.of(seed, 0, 0);
