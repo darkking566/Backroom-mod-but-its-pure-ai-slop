@@ -1,4 +1,4 @@
-# Level 5 物件與材質（企劃，尚未實作）
+# Level 5 物件與材質（企劃，部分已實作）
 
 回到 [Level 5](011-Level5-恐怖旅館.md)。ID 是暫定，一律 `hotel_`／`beverly_`／`boiler_` 開頭。
 

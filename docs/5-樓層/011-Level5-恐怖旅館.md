@@ -1,7 +1,7 @@
 # Level 5：恐怖旅館（Terror Hotel）
 
 - **分類**：主樓層（核心）
-- **目前狀態**：第一～五批實作完成並通過自動測試與雙模式光影驗證（2026-11-30：維度／82 方塊＋9 道具／1–382 電梯與鎖門／24 結構變化＋3 異常／24 興趣點＋4 團體＋Boss／13 組 Freesound CC0 實錄音軌／`Level5Monsters` 自然生態／12 種微小事件全部上線，尚未進遊戲親手試玩；未建專屬 Blender 新模型的雄幼蛾、類人、汲碌焰靈與薩曼莎暫沿用既有怪物或原版黑貓模型）
+- **目前狀態**：部分內容尚未做到企劃與原文的程度（缺漏清單在 `tasks/todo.md`）；第一～五批實作完成並通過自動測試與雙模式光影驗證（2026-11-30：維度／82 方塊＋9 道具／1–382 電梯與鎖門／24 結構變化＋3 異常／24 興趣點＋4 團體＋Boss／13 組 Freesound CC0 實錄音軌／`Level5Monsters` 自然生態／12 種微小事件全部上線，尚未進遊戲親手試玩；未建專屬 Blender 新模型的雄幼蛾、類人、汲碌焰靈與薩曼莎暫沿用既有怪物或原版黑貓模型）
 - **資料夾與 Java 套件**：`dev.noclip.backrooms.level5`
 - **維度 ID**：`noclip_backrooms:level_5`；出口登記鍵 `"5"`（Level 4 樓梯、Level 3 電梯已經接到這個鍵）
 - **參考來源**：[Backrooms 中文維基 Level 5](https://backrooms-wiki-cn.wikidot.com/level-5)（生存難度 2）。頁面授權 CC BY-SA 3.0，開工時要把作者寫進 `CREDITS.md`：原作 Discord13（Fandom）、重寫 Stretchsterz、構想與 Entity 18 ratscrapz、中譯 JLhze
