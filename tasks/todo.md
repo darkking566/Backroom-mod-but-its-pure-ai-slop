@@ -32,7 +32,7 @@
 
 - **遊戲進程改版【已做 2026-11-30，Claude】**（`docs/1-遊戲玩法/README.md`「遊戲進程」）：拿掉任務、配額；纜線門鎖住、門旁騙人的字；撤離「沒有回應」；死掉醒在同一層；落點的手電筒與對講機（`StartKit`）；Level 0 流浪商人（`Wanderer`）；Level 0 出口旁提示字（`level0/ExitHints`）；三種事件警告（`Omens`）與聊天欄低語（`Whispers`）。都還沒親手玩過（商人走路、好不好找、提示頻率）
 - **組織與總部維度（2026-11-30 定案，`docs/1-遊戲玩法/組織與總部維度.md`）——分批，可分給不同對話框**。開工前在批次後面標「進行中（對話框名）」，做完改「已做」；只動自己批次列的檔案，共用檔（語言檔、`BackroomsMod`、`Shops`/`ShopRole`）只追加：
-  - **A｜Level 1 落點紙條【已做 2026-11-30（backroom-5b）】**：`level1/LandingNotes`、`LandingNoteBlock`，落地掛在 `Level1Travel`；落點旁兩張紙條（往 Level 2 的樓梯或管線區、最近據點的傳聞，方向是真的），細節見 `docs/1-遊戲玩法/README.md`。還沒親手看過（擺放位置、文字長度、聊天欄好不好讀）
+  - **A｜Level 1 落點紙條【已做 2026-11-30（backroom-5b）】**：`level1/LandingNotes`、`LandingNoteBlock`，落地掛在 `Level1Travel`；落點旁兩張紙條（往 Level 2 的樓梯或管線區、最近據點的傳聞，方向是真的），細節見 `docs/1-遊戲玩法/README.md`。`-Plevels=1 -Psections=landingNotes` 通過（截圖 `level1_landing_note`）；還沒親手看過（擺放位置、文字長度、聊天欄好不好讀）
   - **B｜拆 M.E.G. 壞劇本**：結局（`core/ending/`）、收容格（`frontrooms/Containment`）、398 之夜（`Nights398`）、前室小鎮與家信（`TownLife`、`FrontroomsTown`）、相關語言與測試（story、frontrooms）、企劃裡的舊段落。無依賴；跟 C 都動 `frontrooms/`，B 要先做完
   - **C｜總部維度骨架＋M.E.G. 總部**：新維度（各區相隔約 5000 格、虛空＋屏障）、建築不可破壞與可建造空地、前哨站的門（Level 1 Alpha、2 EL3A、3 Gamma、4 Omega）、出發畫面（只列後室樓層與隊友開的空間）、研究所物件搬到 M.E.G. 總部、拿掉前室維度與 `core/Home` 的前室部分、撤離改送到該據點組織的總部（屆時打開 `Extraction.ANSWERED`）。等 B
   - **D｜組織系統本體**：`core/org/`，組織資料放 `data/noclip_backrooms/organizations/*.json`；加入（可多個、敵對不行）、好感度（只有做事會加）、公告欄工作（可選、不指派）、通用貨幣商店（接 `core/trade`）、情報、敵對與叛逃、執照（跟 `core/rpg/Badges` 專精徽章合併）。可跟 C 同時做，先定好給 C、E 用的介面
