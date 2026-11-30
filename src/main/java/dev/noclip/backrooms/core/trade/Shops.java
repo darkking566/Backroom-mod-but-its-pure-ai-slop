@@ -84,7 +84,7 @@ public final class Shops {
 			} else if (role == ShopRole.WANDERER && dev.noclip.backrooms.core.story.Wanderer.talk(serverPlayer, (Person) entity)) {
 				return InteractionResult.SUCCESS;
 			} else if (role == ShopRole.MARTIAL_MASTER) {
-				dev.noclip.backrooms.core.rpg.Badges.talk(serverPlayer);
+				dev.noclip.backrooms.core.org.Licenses.martialMasterTalk(serverPlayer);
 			} else {
 				if (role == ShopRole.MEDIC) Treatment.offer(serverPlayer);
 				if ((role == ShopRole.BUYER || role == ShopRole.BLACK_MARKET) && Appraisal.hasAppraisable(serverPlayer)) {

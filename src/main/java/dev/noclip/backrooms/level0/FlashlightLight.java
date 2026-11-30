@@ -93,7 +93,7 @@ final class FlashlightLight {
 
 		ServerLevel level = player.level();
 		boolean infinite = FlashlightItem.isInfinite(stack);
-		if (drainBattery && !infinite && !player.isCreative()) {
+		if (drainBattery && !infinite && !player.isCreative() && !dev.noclip.backrooms.core.org.Licenses.saveBattery(player, level.getGameTime())) {
 			boolean emptied = FlashlightItem.drain(stack, 1);
 			if (emptied) {
 				level.playSound(null, player.getX(), player.getY(), player.getZ(),

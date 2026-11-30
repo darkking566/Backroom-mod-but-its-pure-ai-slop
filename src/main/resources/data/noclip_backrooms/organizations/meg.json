@@ -1,0 +1,40 @@
+{
+  "_note": "D 批的骨架資料；E 批（M.E.G.）照 Wikidot 原文改專長、商品、工作、情報與執照",
+  "joinable": true,
+  "enemies": [],
+  "look": "meg_patrol",
+  "outposts": ["1", "3", "4"],
+  "license": "surveyor",
+  "license_favor": 30,
+  "sells": [
+    {"item": "noclip_backrooms:bandage", "count": 2, "price": 3},
+    {"item": "noclip_backrooms:almond_water", "count": 1, "price": 3},
+    {"item": "noclip_backrooms:chalk", "count": 1, "price": 1},
+    {"item": "noclip_backrooms:glow_stick", "count": 4, "price": 3},
+    {"item": "noclip_backrooms:flashlight_battery_pack", "count": 1, "price": 3},
+    {"item": "noclip_backrooms:flashlight", "count": 1, "price": 10, "min_favor": 10},
+    {"item": "noclip_backrooms:guide_line", "count": 1, "price": 5, "min_favor": 10},
+    {"item": "noclip_backrooms:meg_radio", "count": 1, "price": 7, "min_favor": 15},
+    {"item": "noclip_backrooms:meg_camera", "count": 1, "price": 15, "min_favor": 15},
+    {"item": "noclip_backrooms:mapping_beacon", "count": 1, "price": 18, "min_favor": 30},
+    {"item": "noclip_backrooms:meg_camcorder", "count": 1, "price": 30, "min_favor": 60}
+  ],
+  "buys": [
+    {"item": "minecraft:paper", "count": 8, "price": 1},
+    {"item": "minecraft:iron_ingot", "count": 4, "price": 3}
+  ],
+  "jobs": [
+    {"id": "almond_water", "type": "deliver", "target": "noclip_backrooms:almond_water", "count": 4, "favor": 4, "pay": 2, "cooldown_minutes": 30},
+    {"id": "photo_smiler", "type": "photo", "target": "smiler", "favor": 8, "pay": 4},
+    {"id": "photo_hound", "type": "photo", "target": "hound", "favor": 8, "pay": 4, "min_favor": 10},
+    {"id": "survey_2", "type": "explore", "target": "2", "favor": 10, "pay": 4, "repeat": false},
+    {"id": "survey_3", "type": "explore", "target": "3", "favor": 12, "pay": 6, "repeat": false, "min_favor": 15},
+    {"id": "survey_4", "type": "explore", "target": "4", "favor": 15, "pay": 8, "repeat": false, "min_favor": 30}
+  ],
+  "intel": [
+    {"id": "level0_exit", "kind": "level"},
+    {"id": "level1_exit", "kind": "level", "min_favor": 10},
+    {"id": "level2_exit", "kind": "level", "min_favor": 20},
+    {"id": "level4_windows", "kind": "level", "min_favor": 30}
+  ]
+}

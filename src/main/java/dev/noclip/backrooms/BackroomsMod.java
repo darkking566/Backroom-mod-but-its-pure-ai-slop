@@ -40,7 +40,7 @@ public final class BackroomsMod implements ModInitializer {
 	public void onInitialize() {
 		dev.noclip.backrooms.core.BackroomsDimensions.register();
 		PlayerRpg.register();
-		dev.noclip.backrooms.core.rpg.Badges.register();
+		dev.noclip.backrooms.core.org.Orgs.register();
 		Floors.register();
 		dev.noclip.backrooms.core.floors.FloorDifficulty.register();
 		dev.noclip.backrooms.core.LevelGates.register();

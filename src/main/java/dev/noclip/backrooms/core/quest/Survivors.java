@@ -10,7 +10,7 @@ import dev.noclip.backrooms.core.economy.Wallet;
 import dev.noclip.backrooms.core.floors.Floors;
 import dev.noclip.backrooms.core.people.People;
 import dev.noclip.backrooms.core.people.Person;
-import dev.noclip.backrooms.core.rpg.Badges;
+import dev.noclip.backrooms.core.org.Licenses;
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
 import dev.noclip.backrooms.core.trade.ShopRole;
 import dev.noclip.backrooms.items.BackroomsItems;
@@ -523,7 +523,7 @@ public final class Survivors {
 	public static boolean isAtSafePoint(Person survivor, ServerPlayer rescuer) {
 		if (survivor == null || rescuer == null || survivor.level() != rescuer.level()) return false;
 		if (Home.inBackrooms(survivor.level().dimension())) {
-			if (Badges.inSafeZone(rescuer) && survivor.distanceTo(rescuer) <= 12.0) return true;
+			if (Licenses.inSafeZone(rescuer) && survivor.distanceTo(rescuer) <= 12.0) return true;
 			BlockPos center = survivor.blockPosition();
 			for (BlockPos p : BlockPos.betweenClosed(center.offset(-10, -4, -10), center.offset(10, 4, 10))) {
 				if (survivor.level().getBlockState(p).is(BackroomsProps.RELAY_DROPOFF_BOX)) return true;

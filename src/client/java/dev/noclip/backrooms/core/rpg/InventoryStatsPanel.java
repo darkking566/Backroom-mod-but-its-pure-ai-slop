@@ -1,6 +1,10 @@
 package dev.noclip.backrooms.core.rpg;
 
 import dev.noclip.backrooms.core.Home;
+import dev.noclip.backrooms.core.org.LicenseActionPayload;
+import dev.noclip.backrooms.core.org.Licenses;
+import dev.noclip.backrooms.core.org.OrgStanding;
+import dev.noclip.backrooms.core.org.Orgs;
 import dev.noclip.backrooms.mixin.client.AbstractContainerScreenAccess;
 import java.util.EnumMap;
 import java.util.List;
@@ -212,14 +216,12 @@ public final class InventoryStatsPanel {
 			}
 			int boxY = py + BADGE_BOX_Y;
 			if (mouseY >= boxY && mouseY <= boxY + 19) {
-				Badges.BadgeData bData = Badges.get(client.player);
-				Badges.Badge active = bData.activeBadge();
+				Licenses.License active = Licenses.active(client.player);
 				List<Component> lines;
 				if (active != null) {
 					lines = List.of(
 							active.title().copy().withStyle(ChatFormatting.GOLD),
 							active.perkText().copy().withStyle(ChatFormatting.GREEN),
-							active.drawbackText().copy().withStyle(ChatFormatting.RED),
 							Component.translatable("ui.noclip_backrooms.badge.switch_hint").withStyle(ChatFormatting.GRAY)
 					);
 				} else {
@@ -344,15 +346,15 @@ public final class InventoryStatsPanel {
 			Minecraft client = Minecraft.getInstance();
 			if (client.player == null) return;
 			if (!cycleNext) {
-				ClientPlayNetworking.send(new BadgeActionPayload("equip", ""));
+				ClientPlayNetworking.send(new LicenseActionPayload("equip", ""));
 				return;
 			}
-			Badges.BadgeData data = Badges.get(client.player);
-			if (data.unlocked().isEmpty()) return;
-			String cur = data.activeId();
-			int idx = cur.isEmpty() ? -1 : data.unlocked().indexOf(cur);
-			String nextId = data.unlocked().get((idx + 1) % data.unlocked().size());
-			ClientPlayNetworking.send(new BadgeActionPayload("equip", nextId));
+			OrgStanding data = Orgs.standing(client.player);
+			if (data.licenses().isEmpty()) return;
+			String cur = data.activeLicense();
+			int idx = cur.isEmpty() ? -1 : data.licenses().indexOf(cur);
+			String nextId = data.licenses().get((idx + 1) % data.licenses().size());
+			ClientPlayNetworking.send(new LicenseActionPayload("equip", nextId));
 		}
 
 		@Override
@@ -464,13 +466,13 @@ public final class InventoryStatsPanel {
 				btn.setPosition(px + PANEL_W - 22, py + TAB1_ROW_Y + i * TAB1_STEP_Y + 2);
 			}
 
-			Badges.BadgeData bData = client.player != null ? Badges.get(client.player) : Badges.BadgeData.initial();
+			OrgStanding bData = client.player != null ? Orgs.standing(client.player) : OrgStanding.NONE;
 			switchBtn.visible = activeTab == 1;
-			switchBtn.active = activeTab == 1 && !bData.unlocked().isEmpty();
+			switchBtn.active = activeTab == 1 && !bData.licenses().isEmpty();
 			switchBtn.setPosition(px + 7, py + 145);
 
 			clearBtn.visible = activeTab == 1;
-			clearBtn.active = activeTab == 1 && bData.activeBadge() != null;
+			clearBtn.active = activeTab == 1 && !bData.activeLicense().isEmpty();
 			clearBtn.setPosition(px + 76, py + 145);
 		}
 
@@ -618,11 +620,10 @@ public final class InventoryStatsPanel {
 			g.fill(px + 7, py + 111, px + PANEL_W - 7, py + 112, MC_SHADOW);
 			g.fill(px + 7, py + 112, px + PANEL_W - 7, py + 113, MC_HIGHLIGHT);
 
-			Badges.BadgeData bData = Badges.get(client.player);
-			Badges.Badge active = bData.activeBadge();
+			Licenses.License active = Licenses.active(client.player);
 			drawSmallText(g, font, Component.translatable("ui.noclip_backrooms.badge.header").getString(),
 					px + 8, py + 115, MC_TEXT, 0.72F);
-			String countTxt = bData.unlocked().size() + "/" + Badges.Badge.values().length;
+			String countTxt = Licenses.held(client.player).size() + "/" + Licenses.License.values().length;
 			drawSmallText(g, font, countTxt, px + PANEL_W - 24, py + 115, MC_TEXT_MUTED, 0.72F);
 
 			int bx = px + 7;

@@ -1,7 +1,6 @@
 package dev.noclip.backrooms.weapons;
 
 import dev.noclip.backrooms.BackroomsMod;
-import dev.noclip.backrooms.core.rpg.Badges;
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
 import dev.noclip.backrooms.core.rpg.PlayerStats;
 import java.util.List;
@@ -355,7 +354,7 @@ public final class BackroomsMeleeItem extends Item {
 	}
 
 	private boolean tryPayHealthCost(ServerPlayer sp, ServerLevel level) {
-		float effCost = healthCost * Badges.meleeHealthCostMultiplier(sp);
+		float effCost = healthCost;
 		if (effCost <= 0.01F || sp.isCreative()) return true;
 		if (sp.getHealth() <= effCost + 1.0F) {
 			sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.melee.low_health")

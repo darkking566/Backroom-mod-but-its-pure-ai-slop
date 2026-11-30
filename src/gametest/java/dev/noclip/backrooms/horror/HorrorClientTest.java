@@ -11,7 +11,8 @@ import dev.noclip.backrooms.core.locker.Lockers;
 import dev.noclip.backrooms.core.locker.RelayService;
 import dev.noclip.backrooms.core.locker.Safebox;
 import dev.noclip.backrooms.core.quest.Survivors;
-import dev.noclip.backrooms.core.rpg.Badges;
+import dev.noclip.backrooms.core.org.Licenses;
+import dev.noclip.backrooms.core.org.Orgs;
 import dev.noclip.backrooms.core.rpg.InventoryStatsPanel;
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
 import dev.noclip.backrooms.core.rpg.PlayerStats;
@@ -448,32 +449,20 @@ public final class HorrorClientTest implements FabricClientGameTest {
 						"high-risk weapon did not deduct 2.5 HP: " + p.getHealth());
 			});
 
-			// 11c. Martial Master badge unlock with Backrooms common currency, safe-zone toggle & Vanguard Breaker 50% toll cut.
+			// 11c. Licenses (core.org, they replaced the badges): M.E.G. issues its license at enough favor; it is switched in a safe zone.
 			server.runOnServer(s -> {
 				ServerPlayer p = player(s);
-				Badges.spawnVendor(p.level(), p.getX() + 1.5, p.getY(), p.getZ());
-				p.getInventory().add(new ItemStack(dev.noclip.backrooms.core.economy.Economy.LOST_COIN, 12));
-				check(Badges.unlock(p, Badges.Badge.VANGUARD_BREAKER, true), "failed to unlock Vanguard Breaker");
-				check(Badges.unlock(p, Badges.Badge.ANOMALY_SCHOLAR, true), "failed to unlock Anomaly Scholar");
-				check(Badges.countCoins(p.getInventory()) == 0, "coins were not deducted cleanly on badge unlock");
-				check(Badges.equip(p, Badges.Badge.VANGUARD_BREAKER, true), "failed to equip badge inside safe zone");
-			});
-			context.waitTicks(45); // Wait out VOID_GREATSWORD 40-tick cooldown
-			server.runOnServer(s -> {
-				ServerPlayer p = player(s);
-				p.setHealth(10.0F);
-				InteractionResult res = ((BackroomsMeleeItem) p.getMainHandItem().getItem())
-						.use(p.level(), p, InteractionHand.MAIN_HAND);
-				check(res != InteractionResult.FAIL && Math.abs(p.getHealth() - 8.75F) < 0.05F,
-						"Vanguard Breaker did not halve high-risk weapon health cost: " + p.getHealth());
+				Orgs.update(p, st -> st.join(Orgs.book(), "meg").setFavor(Orgs.book(), "meg", 30));
+				check(Licenses.held(p).contains(Licenses.License.SURVEYOR), "M.E.G. did not issue its license at 30 favor");
+				check(Licenses.equip(p, Licenses.License.SURVEYOR, true), "failed to put the license in use inside a safe zone");
 			});
 			toLevel0(server);
 			game.getConnection().waitForChunksRender();
 			context.waitTicks(10);
-			check(server.computeOnServer(s -> !Badges.inSafeZone(player(s))
-					&& !Badges.equip(player(s), Badges.Badge.ANOMALY_SCHOLAR, true)
-					&& Badges.active(player(s)) == Badges.Badge.VANGUARD_BREAKER),
-					"badge swap should be blocked outside safe zones");
+			check(server.computeOnServer(s -> !Licenses.inSafeZone(player(s))
+					&& !Licenses.equip(player(s), null, true)
+					&& Licenses.active(player(s)) == Licenses.License.SURVEYOR),
+					"license swap should be blocked outside safe zones");
 
 			server.runOnServer(s -> Institute.receive(player(s)));
 			server.waitFor(s -> player(s).level().dimension() == Home.FRONTROOMS, 200);
