@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
@@ -16,6 +17,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -40,10 +43,27 @@ final class Level5Elevator {
 		PayloadTypeRegistry.clientboundPlay().register(Level5ElevatorPayload.Open.TYPE, Level5ElevatorPayload.Open.STREAM_CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Level5ElevatorPayload.Select.TYPE, Level5ElevatorPayload.Select.STREAM_CODEC);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> WARNED_UNTIL.clear());
+		UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+			if (hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp) || !(world instanceof ServerLevel level)
+					|| !Level5.is(level) || !level.getBlockState(hit.getBlockPos()).is(Level5Blocks.HOTEL_BRASS_GATE)) {
+				return InteractionResult.PASS;
+			}
+			long seed = Level5ChunkGenerator.planSeed(level.getChunkSource().randomState());
+			if (!isLiftBay(seed, hit.getBlockPos())) return InteractionResult.PASS;
+			openPanel(sp, hit.getBlockPos());
+			return InteractionResult.SUCCESS;
+		});
 		ServerPlayNetworking.registerGlobalReceiver(Level5ElevatorPayload.Select.TYPE, (payload, ctx) -> {
 			ServerPlayer player = ctx.player();
 			ctx.server().execute(() -> handleSelect(player, payload.pos(), payload.floor()));
 		});
+	}
+
+	/** A brass grille set into a lift lobby wall (not one of the many brass railings elsewhere). */
+	static boolean isLiftBay(long seed, BlockPos pos) {
+		Level5Layout.Tile tile = Level5Layout.tile(seed, pos.getX(), pos.getZ());
+		return tile.zone() == ZoneKind.LIFT_LOBBY && tile.kind() == Level5Layout.Kind.WALL
+				&& Level5ChunkGenerator.blockAt(seed, pos.getX(), pos.getY(), pos.getZ()).is(Level5Blocks.HOTEL_BRASS_GATE);
 	}
 
 	static boolean isWarned(ServerPlayer player) {

@@ -15,9 +15,11 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
@@ -34,11 +36,16 @@ import org.jspecify.annotations.Nullable;
  * - Boiler Room: moth larvae too, and in the hive at most one praetor, leashed like the rest
  * - Boiler Room: Deathmoth colonies with a ~22-block nest-leash (guards hives without roaming into the hotel),
  *   Death Rats, rare Hounds, and ultra-rare Shepherd Snakes in deep wide machinery/catwalk bays
+ * - Main Hall: now and then a swarm of moths out of the dark, or Samantha passing through
  * - Main Hall: low-density dark-wing predators (Hound, Skin-Stealer, Nguithr'xurh, Death Rat) + neutral Faceling guests
  */
 final class Level5Monsters {
 	static final String TAG = "noclip_backrooms_level5_monster";
 	static final String MOTH_TAG = "noclip_backrooms_level5_nest_moth";
+	/** Not MOTH_TAG: swarm moths have no nest to be leashed back to. */
+	static final String SWARM_TAG = "noclip_backrooms_level5_swarm_moth";
+	static final String STRAY_CAT_TAG = "noclip_backrooms_level5_stray_cat";
+	private static final int STRAY_CAT_TICKS = 20 * 150;
 
 	private static final int SPAWN_INTERVAL = 140;
 	private static final int LEASH_INTERVAL = 40;
@@ -60,6 +67,7 @@ final class Level5Monsters {
 			tickMothLeashes(server);
 		}
 		if (now % SPAWN_INTERVAL != 0) return;
+		for (ServerLevel level : Level5.activeLevels(server)) dismissStrayCats(level);
 
 		for (ServerLevel level : Level5.activeLevels(server)) {
 			if (level.getDifficulty() == Difficulty.PEACEFUL) continue;
@@ -82,6 +90,8 @@ final class Level5Monsters {
 					if (rng.nextInt(100) >= FloorDifficulty.scaledChance(player, 42)) continue;
 					trySpawnBoiler(level, seed, player, rng);
 				} else {
+					if (rng.nextInt(100) < FloorDifficulty.scaledChance(player, 4)) trySpawnSwarm(level, seed, player);
+					if (rng.nextInt(100) < 3) trySpawnStrayCat(level, seed, player);
 					if (countMainHostiles(level, player.blockPosition()) >= FloorDifficulty.scaledCap(player, 3)) continue;
 					if (rng.nextInt(100) >= FloorDifficulty.scaledChance(player, 22)) continue;
 					trySpawnMainHall(level, seed, player, rng);
@@ -214,6 +224,43 @@ final class Level5Monsters {
 		return null;
 	}
 
+	/** Three moths out of the dark rooms; no second swarm while one is still about. */
+	static int trySpawnSwarm(ServerLevel level, long seed, ServerPlayer player) {
+		if (!level.getEntities(Monsters.DEATHMOTH, new AABB(player.blockPosition()).inflate(48),
+				moth -> moth.isAlive() && moth.entityTags().contains(SWARM_TAG)).isEmpty()) return 0;
+		int spawned = 0;
+		for (int i = 0; i < 3; i++) {
+			Mob moth = spawnCandidate(level, seed, player, Monsters.DEATHMOTH, false, 8, 20, 18, false);
+			if (moth == null) continue;
+			moth.addTag(SWARM_TAG);
+			spawned++;
+		}
+		if (spawned > 0) {
+			level.playSound(null, player.blockPosition(), Level5Sounds.MOTH_WINGS, SoundSource.HOSTILE, 1.0F, 1.0F);
+			player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.moth_swarm"));
+		}
+		return spawned;
+	}
+
+	/** Samantha strolling the hall, away from her nook: one at a time, and gone again after a while. */
+	static boolean trySpawnStrayCat(ServerLevel level, long seed, ServerPlayer player) {
+		if (!level.getEntities(Monsters.SAMANTHA, new AABB(player.blockPosition()).inflate(80), Entity::isAlive).isEmpty()) {
+			return false;
+		}
+		Mob cat = spawnCandidate(level, seed, player, Monsters.SAMANTHA, false, 8, 20, 18, false);
+		if (cat == null) return false;
+		cat.setCustomName(Component.literal("Samantha"));
+		cat.addTag(STRAY_CAT_TAG);
+		return true;
+	}
+
+	private static void dismissStrayCats(ServerLevel level) {
+		for (Entity cat : level.getEntities(Monsters.SAMANTHA, c -> c.entityTags().contains(STRAY_CAT_TAG)
+				&& c.tickCount > STRAY_CAT_TICKS)) {
+			if (level.players().stream().noneMatch(p -> p.distanceToSqr(cat) < 8 * 8)) cat.discard();
+		}
+	}
+
 	/** Moths stay near where they hatched. */
 	private static boolean nested(@Nullable Mob moth) {
 		if (moth == null) return false;
@@ -274,7 +321,7 @@ final class Level5Monsters {
 			if (!level.getBlockState(pos.below()).isSolidRender() && !level.getBlockState(pos.below()).is(Blocks.IRON_BARS)) continue;
 			if (requireTallBay && (!level.getBlockState(pos.above(2)).isAir() || !level.getBlockState(pos.above(3)).isAir())) continue;
 
-			if (!inBoiler && type != Monsters.FACELING && level.getMaxLocalRawBrightness(pos) > 10 && rng.nextFloat() >= 0.25F) {
+			if (!inBoiler && type != Monsters.FACELING && type != Monsters.SAMANTHA && level.getMaxLocalRawBrightness(pos) > 10 && rng.nextFloat() >= 0.25F) {
 				continue;
 			}
 

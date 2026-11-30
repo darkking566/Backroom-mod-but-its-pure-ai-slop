@@ -341,14 +341,35 @@ public final class Level5ClientTest implements FabricClientGameTest {
 				Level5Factions.populateNear(l5, seed, sp);
 				List<Person> originals = l5.getEntitiesOfClass(Person.class, sp.getBoundingBox().inflate(12),
 						p -> p.entityTags().contains(Level5Factions.ORIGINALS_TAG));
-				check(originals.size() >= 3, "expected 3 historical Originals guests in Beverly Room");
+				check(originals.size() >= 6, "expected a table full of historical Originals in Beverly Room");
 				sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Level5Items.HOTEL_SILVERWARE, 1));
 				Level5Factions.interactOriginalsForTest(l5, sp, originals.getFirst());
 				check(sp.getInventory().countItem(Level5Items.HOTEL_SILVERWARE) == 0,
 						"Originals trade should consume offered silverware");
+				sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Level5Items.HOTEL_SILVERWARE, 1));
+				Level5Factions.interactOriginalsForTest(l5, sp, originals.getFirst());
+				check(sp.getInventory().countItem(Level5Items.HOTEL_SILVERWARE) == 1,
+						"Originals only trade now and then");
+				sp.getInventory().clearContent();
+				int bays = 0;
+				for (int x = 0; x < Level5Plan.SIZE; x++) {
+					for (int z = 0; z < Level5Plan.SIZE; z++) {
+						if (Level5Elevator.isLiftBay(seed, new BlockPos(x, STAND, z))) bays++;
+					}
+				}
+				check(bays >= 2, "expected the flanking lift bays to be usable, got " + bays);
 			});
 			server.runCommand("gamemode spectator @a");
 			shoot(context, game, origBaseX + 5.5, STAND + 0.3, origBaseZ + 5.5, 135, 14, "level5_phase4_originals");
+			server.runOnServer(s -> {
+				ServerLevel l5 = level5(s);
+				ServerPlayer sp = player(s);
+				List<Person> table = l5.getEntitiesOfClass(Person.class, new AABB(new BlockPos(origBaseX + 3, STAND, origBaseZ + 3)).inflate(12),
+						p -> p.entityTags().contains(Level5Factions.ORIGINALS_TAG));
+				check(!table.isEmpty(), "Originals should still be there before being disturbed");
+				Level5Factions.disturbOriginals(l5, sp, table.getFirst());
+				check(table.stream().allMatch(Entity::isRemoved), "struck Originals should all leave");
+			});
 
 			PlacedPoi samplePoi = poiPlan0.pois.stream()
 					.filter(p -> p.kind() != PoiKind.MEG_HOUSEKEEPING && p.kind() != PoiKind.ORIGINALS_TABLE)
@@ -381,7 +402,8 @@ public final class Level5ClientTest implements FabricClientGameTest {
 				check(!Level5MicroEvents.triggerSoloWhisperForTest(l5, sp),
 						"Hotel ear plugs should block solo behind-shoulder whisper");
 
-				sp.teleportTo(l5, boilerSpot[0] + 0.5, STAND, boilerSpot[1] + 0.5, java.util.Set.of(), 0, 0, true);
+				// The machine room has a solid floor: some walkway stretches have nowhere a mob can stand.
+				sp.teleportTo(l5, mach[0] + 0.5, STAND, mach[1] + 0.5, java.util.Set.of(), 0, 0, true);
 			});
 			context.waitTicks(4);
 			game.getConnection().waitForChunksDownload();

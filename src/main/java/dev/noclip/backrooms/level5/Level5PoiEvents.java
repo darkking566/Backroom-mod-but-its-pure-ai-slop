@@ -161,6 +161,7 @@ final class Level5PoiEvents {
 			long seed = Level5ChunkGenerator.planSeed(level.getChunkSource().randomState());
 			for (ServerPlayer sp : level.players()) {
 				if (sp.isSpectator()) continue;
+				inviteToOffice(level, seed, sp);
 				PlacedPoi poi = Level5PoiPlan.atCell(seed, sp.getBlockX(), sp.getBlockZ());
 				boolean nowInVestibule = poi != null && poi.kind() == PoiKind.VESTIBULE;
 				if (nowInVestibule) {
@@ -172,6 +173,26 @@ final class Level5PoiEvents {
 				}
 			}
 		}
+	}
+
+	/** The first time someone comes near this region's office, a note slides out: "come and sit in my office". */
+	static boolean inviteToOffice(ServerLevel level, long seed, ServerPlayer player) {
+		int rx = Math.floorDiv(player.getBlockX(), Level5Plan.SIZE);
+		int rz = Math.floorDiv(player.getBlockZ(), Level5Plan.SIZE);
+		for (PlacedPoi poi : Level5PoiPlan.of(seed, rx, rz).pois) {
+			if (poi.kind() != PoiKind.BEAST_OFFICE) continue;
+			int dx = rx * Level5Plan.SIZE + poi.cellI() * Level5Plan.CELL + 3 - player.getBlockX();
+			int dz = rz * Level5Plan.SIZE + poi.cellJ() * Level5Plan.CELL + 3 - player.getBlockZ();
+			if (Math.hypot(dx, dz) > 32) return false;
+			// One note per player per office: y -4 marker keyed by region, offset by the player.
+			BlockPos marker = new BlockPos(rx * 4096 + (player.getUUID().hashCode() & 4095), -4, rz);
+			if (!claimOnce(level, marker)) return false;
+			level.playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 0.8F, 0.7F);
+			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.level5.poi.beast_note",
+					compass(dx, dz), (int) Math.round(Math.hypot(dx, dz))));
+			return true;
+		}
+		return false;
 	}
 
 	private static InteractionResult handlePoiInteract(ServerLevel sl, ServerPlayer sp, long seed,

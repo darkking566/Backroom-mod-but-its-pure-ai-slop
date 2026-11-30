@@ -7,6 +7,7 @@ import dev.noclip.backrooms.core.people.Person;
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
 import dev.noclip.backrooms.core.trade.ShopRole;
 import dev.noclip.backrooms.items.BackroomsItems;
+import dev.noclip.backrooms.level1.Walkers;
 import dev.noclip.backrooms.level1.Level1Items;
 import dev.noclip.backrooms.level5.Level5Layout.Kind;
 import dev.noclip.backrooms.level5.Level5PoiPlan.PlacedPoi;
@@ -19,6 +20,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -36,13 +38,14 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Populates and handles interactions for Level 5's communities and special NPCs:
  * - M.E.G. "Housekeeping" Outpost (scout, medic, quartermaster supplier)
  * - Hotel Home Receptionist (registration, paid rest/food/keys without overriding respawn)
  * - Lost Hallways Society Archivist (trades paper/records for exit bearings)
- * - "The Originals" in the Beverly Room (Amelia Earhart, John Jacob Astor IV, Captain Edward Smith)
+ * - "The Originals" in the Beverly Room: historical guests who stroll, trade only now and then and leave if struck
  * - Samantha the talking cat (spawns at #18 fireplace nook; AI & readings handled by Samantha entity)
  */
 public final class Level5Factions {
@@ -56,13 +59,37 @@ public final class Level5Factions {
 	private static final int POPULATE_INTERVAL = 20 * 8;
 	private static final int MEDIC_COOLDOWN = 20 * 60;
 	private static final int WORK_INTERVAL = 10;
+	private static final int ORIGINALS_TRADE_COOLDOWN = 20 * 300;
+	private static final double ORIGINALS_STROLL = 4.0;
+	private static final String[][] ORIGINALS = {
+			{"aiko", "Amelia Earhart"}, {"tom", "John Jacob Astor IV"}, {"colonist", "Captain Edward Smith"},
+			{"tom", "Benjamin Guggenheim"}, {"aiko", "Agatha Christie"}, {"colonist", "Ambrose Bierce"},
+			{"tom", "Percy Fawcett"}, {"aiko", "Dorothy Arnold"},
+	};
+	private static final int[][] ORIGINALS_SPOTS = {
+			{-1, -2}, {1, -1}, {-1, 1}, {2, 1}, {0, -3}, {-3, 0}, {3, -2}, {1, 3},
+	};
+	private static final Map<UUID, Integer> ORIGINALS_NEXT = new HashMap<>();
+	private static final Map<UUID, Vec3> STROLL_TARGET = new HashMap<>();
 	private static final Map<UUID, Integer> MEDIC_NEXT = new HashMap<>();
 
 	private Level5Factions() {
 	}
 
 	static void register() {
-		ServerLifecycleEvents.SERVER_STARTED.register(server -> MEDIC_NEXT.clear());
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+			MEDIC_NEXT.clear();
+			ORIGINALS_NEXT.clear();
+			STROLL_TARGET.clear();
+		});
+		AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+			if (world instanceof ServerLevel sl && Level5.is(sl) && player instanceof ServerPlayer sp
+					&& !sp.isSpectator() && entity.entityTags().contains(ORIGINALS_TAG)) {
+				disturbOriginals(sl, sp, entity);
+				return InteractionResult.SUCCESS;
+			}
+			return InteractionResult.PASS;
+		});
 		ServerTickEvents.END_SERVER_TICK.register(Level5Factions::tick);
 
 		UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
@@ -146,11 +173,17 @@ public final class Level5Factions {
 
 	private static InteractionResult interactOriginals(ServerLevel sl, ServerPlayer sp, Person person) {
 		ItemStack held = sp.getMainHandItem();
+		int now = sl.getServer().getTickCount();
+		if (now < ORIGINALS_NEXT.getOrDefault(sp.getUUID(), 0)) {
+			sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.faction.originals_aloof"));
+			return InteractionResult.SUCCESS;
+		}
 		if (held.is(Level5Items.HOTEL_SILVERWARE)
 				|| held.is(Level5Items.BEVERLY_MAHJONG_TILE)
 				|| held.is(Level5Items.HOTEL_BRASS_TOKEN)
 				|| held.is(Level5Blocks.HOTEL_PORTRAIT.asItem())) {
 			if (!sp.isCreative()) held.shrink(1);
+			ORIGINALS_NEXT.put(sp.getUUID(), now + ORIGINALS_TRADE_COOLDOWN);
 			ItemStack reward = switch (sl.getRandom().nextInt(3)) {
 				case 0 -> new ItemStack(Level5Items.HOTEL_MASTER_KEY);
 				case 1 -> new ItemStack(Economy.LOST_COIN, 3);
@@ -165,6 +198,46 @@ public final class Level5Factions {
 		return InteractionResult.SUCCESS;
 	}
 
+	/** Struck at, the whole table gets up and leaves, and does not come back on this trip. */
+	static void disturbOriginals(ServerLevel level, ServerPlayer player, Entity struck) {
+		Level5PoiEvents.claimOnce(level, originalsMarker(struck.getBlockX(), struck.getBlockZ()));
+		for (Person person : level.getEntitiesOfClass(Person.class, struck.getBoundingBox().inflate(24),
+				p -> p.entityTags().contains(ORIGINALS_TAG))) {
+			level.sendParticles(ParticleTypes.SMOKE, person.getX(), person.getY() + 1.0, person.getZ(), 10, 0.2, 0.5, 0.2, 0.01);
+			STROLL_TARGET.remove(person.getUUID());
+			person.discard();
+		}
+		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.level5.faction.originals_leave"));
+	}
+
+	/** y -3 is a saved-state marker no block uses. */
+	private static BlockPos originalsMarker(int x, int z) {
+		return new BlockPos(Math.floorDiv(x, Level5Plan.SIZE), -3, Math.floorDiv(z, Level5Plan.SIZE));
+	}
+
+	/** Each guest drifts around the card table, stopping while someone is close enough to talk. */
+	private static void tickOriginals(ServerLevel level) {
+		for (ServerPlayer player : level.players()) {
+			if (player.isSpectator()) continue;
+			for (Person person : level.getEntitiesOfClass(Person.class, player.getBoundingBox().inflate(28),
+					p -> p.entityTags().contains(ORIGINALS_TAG))) {
+				if (level.players().stream().anyMatch(p -> !p.isSpectator() && p.distanceToSqr(person) <= 3.5 * 3.5)) continue;
+				Vec3 target = STROLL_TARGET.get(person.getUUID());
+				if (target != null) {
+					if (Walkers.step(person, target, 0.08) < 0.4) STROLL_TARGET.remove(person.getUUID());
+				} else if (level.getRandom().nextInt(120) == 0) {
+					// The table of the person's own region: cell (5, 5).
+					int base = 5 * Level5Plan.CELL + 3;
+					double cx = Math.floorDiv(person.getBlockX(), Level5Plan.SIZE) * Level5Plan.SIZE + base + 0.5;
+					double cz = Math.floorDiv(person.getBlockZ(), Level5Plan.SIZE) * Level5Plan.SIZE + base + 0.5;
+					STROLL_TARGET.put(person.getUUID(), new Vec3(
+							cx + (level.getRandom().nextDouble() * 2 - 1) * ORIGINALS_STROLL, person.getY(),
+							cz + (level.getRandom().nextDouble() * 2 - 1) * ORIGINALS_STROLL));
+				}
+			}
+		}
+	}
+
 	public static String[] samanthaClearHint(ServerLevel sl, BlockPos pos) {
 		long seed = Level5ChunkGenerator.planSeed(sl.getChunkSource().randomState());
 		int[] exit = Level5PoiEvents.nearestExit(seed, pos.getX(), pos.getZ());
@@ -176,6 +249,7 @@ public final class Level5Factions {
 	}
 
 	private static void tick(MinecraftServer server) {
+		for (ServerLevel level : Level5.activeLevels(server)) tickOriginals(level);
 		if (server.getTickCount() % WORK_INTERVAL == 0) {
 			for (ServerLevel level : Level5.activeLevels(server)) tickWork(level);
 		}
@@ -231,6 +305,7 @@ public final class Level5Factions {
 					AABB box = new AABB(cx - 8.5, Level5ChunkGenerator.FLOOR_Y, cz - 8.5,
 							cx + 9.5, Level5ChunkGenerator.FLOOR_Y + 6, cz + 9.5);
 					if (alreadyPopulated(level, poi.kind(), box)) continue;
+					if (poi.kind() == PoiKind.ORIGINALS_TABLE && Level5PoiEvents.isClaimed(level, originalsMarker(cx, cz))) continue;
 
 					spawned += spawnForPoi(level, seed, poi.kind(), cx, cz);
 				}
@@ -273,9 +348,10 @@ public final class Level5Factions {
 			case LOST_HALLWAYS_STUDY -> spawnPerson(level, seed, cx, cz, "colonist", "Lost Hallways Archivist", ARCHIVIST_TAG);
 			case ORIGINALS_TABLE -> {
 				int count = 0;
-				count += spawnPerson(level, seed, cx - 1, cz - 2, "aiko", "Amelia Earhart", ORIGINALS_TAG);
-				count += spawnPerson(level, seed, cx + 1, cz - 1, "tom", "John Jacob Astor IV", ORIGINALS_TAG);
-				count += spawnPerson(level, seed, cx - 1, cz + 1, "colonist", "Captain Edward Smith", ORIGINALS_TAG);
+				for (int i = 0; i < ORIGINALS.length; i++) {
+					count += spawnPerson(level, seed, cx + ORIGINALS_SPOTS[i][0], cz + ORIGINALS_SPOTS[i][1],
+							ORIGINALS[i][0], ORIGINALS[i][1], ORIGINALS_TAG);
+				}
 				yield count;
 			}
 			case SAMANTHA_NOOK -> {

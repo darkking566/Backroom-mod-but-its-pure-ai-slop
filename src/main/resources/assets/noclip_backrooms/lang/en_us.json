@@ -3230,5 +3230,8 @@
   "subtitles.noclip_backrooms.ant_colony.swarm": "Ants swarm",
   "subtitles.noclip_backrooms.ant_colony.bite": "Ants bite",
   "subtitles.noclip_backrooms.ant_colony.hurt": "Ants scatter",
-  "subtitles.noclip_backrooms.ant_colony.death": "Ant colony breaks up"
+  "subtitles.noclip_backrooms.ant_colony.death": "Ant colony breaks up",
+  "message.noclip_backrooms.level5.faction.originals_leave": "The Originals exchange a glance and walk out without a word.",
+  "message.noclip_backrooms.level5.moth_swarm": "A great rustle of wings comes from the dark rooms...",
+  "message.noclip_backrooms.level5.poi.beast_note": "A note slides to your feet: \"Come and sit in my office.\" An arrow points %s, about %s blocks."
 }

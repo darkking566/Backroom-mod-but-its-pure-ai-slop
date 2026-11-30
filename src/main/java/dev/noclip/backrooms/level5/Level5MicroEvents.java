@@ -261,12 +261,25 @@ final class Level5MicroEvents {
 		}
 		int roll = rng.nextInt(100);
 		if (roll < 42) {
+			BlockPos phonograph = nearestPhonograph(level, sp.blockPosition());
+			if (phonograph != null) src = phonograph;
 			level.playSound(null, src, Level5Sounds.JAZZ, SoundSource.AMBIENT, 0.42F, 0.97F + rng.nextFloat() * 0.06F);
 		} else if (roll < 74) {
 			level.playSound(null, src, Level5Sounds.SCONCE_HUM, SoundSource.AMBIENT, 0.35F, 0.95F + rng.nextFloat() * 0.10F);
 		} else {
 			level.playSound(null, src, Level5Sounds.PARTY, SoundSource.AMBIENT, 0.38F, 0.95F + rng.nextFloat() * 0.10F);
 		}
+	}
+
+	private static BlockPos nearestPhonograph(ServerLevel level, BlockPos center) {
+		BlockPos best = null;
+		for (BlockPos p : BlockPos.betweenClosed(center.offset(-14, 0, -14), center.offset(14, 1, 14))) {
+			if (level.getBlockState(p).is(Level5Blocks.HOTEL_PHONOGRAPH)
+					&& (best == null || p.distSqr(center) < best.distSqr(center))) {
+				best = p.immutable();
+			}
+		}
+		return best;
 	}
 
 	private static void tickPeriodicMicroEvent(ServerLevel level, long seed, ServerPlayer sp, int now) {
