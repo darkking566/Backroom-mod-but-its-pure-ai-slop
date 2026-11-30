@@ -110,7 +110,7 @@ public final class Level2Blocks {
 
 	/** The Zero Boiler's windows: dark until it is lit. */
 	public static final Block FURNACE_WINDOW = register("furnace_window",
-			machine().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0), FurnaceWindow::new);
+			machine().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 15 : 0), FurnaceWindow::new);
 
 	private static final class FurnaceWindow extends Block {
 		FurnaceWindow(Properties properties) {

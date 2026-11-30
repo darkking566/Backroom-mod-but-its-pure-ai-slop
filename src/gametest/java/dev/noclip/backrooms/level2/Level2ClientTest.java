@@ -7,6 +7,7 @@ import dev.noclip.backrooms.core.people.Person;
 import dev.noclip.backrooms.level1.Level1;
 import dev.noclip.backrooms.level2.Level2Layout.Kind;
 import dev.noclip.backrooms.level2.Level2Layout.Tile;
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -22,6 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
@@ -63,30 +65,38 @@ public final class Level2ClientTest implements FabricClientGameTest {
 			});
 
 			server.runCommand("gamemode spectator @a");
-			for (int yaw = 0; yaw < 360; yaw += 90) {
+			// -Psections=boiler skips straight to the boiler.
+			boolean rest = dev.noclip.backrooms.TestFilter.section("rest");
+			for (int yaw = 0; rest && yaw < 360; yaw += 90) {
 				shoot(context, game, arrival.getX() + 0.5, STAND, arrival.getZ() + 0.5, yaw, 5, "level2_arrival_yaw_" + yaw);
 			}
-			views(context, game, seed, arrival);
-			profiles(context, game, seed, arrival);
-			halls(context, game, seed, arrival);
-			doors(context, game, seed, arrival);
-			exits(context, game, seed, arrival);
+			if (rest) {
+				views(context, game, seed, arrival);
+				profiles(context, game, seed, arrival);
+				halls(context, game, seed, arrival);
+				doors(context, game, seed, arrival);
+				exits(context, game, seed, arrival);
+			}
 			// Going to other levels and back can leave a freshly made Level 2 with its own seed: let the empty ones
 			// close, then carry on from where the player actually is.
 			context.waitTicks(120);
 			long now = server.computeOnServer(s -> Level2ChunkGenerator.planSeed(player(s).level().getChunkSource().randomState()));
 			BlockPos here = server.computeOnServer(s -> player(s).blockPosition());
-			circuit(context, game, now, here);
-			heat(context, game, now, here);
-			anomalies(context, game, now, here);
-			window(context, game, now, here);
-			hounds(context, game, now, here);
-			monsters(context, game, now, here);
-			facilities(context, game, now, here);
-			depths(context, game, now, here);
-			boiler(context, game, now, here);
-			pois(context, game, now, here);
-			checkBlocks(game);
+			if (rest) {
+				circuit(context, game, now, here);
+				heat(context, game, now, here);
+				anomalies(context, game, now, here);
+				window(context, game, now, here);
+				hounds(context, game, now, here);
+				monsters(context, game, now, here);
+				facilities(context, game, now, here);
+				depths(context, game, now, here);
+			}
+			if (dev.noclip.backrooms.TestFilter.section("boiler")) boiler(context, game, now, here);
+			if (rest) {
+				pois(context, game, now, here);
+				checkBlocks(game);
+			}
 		}
 	}
 
@@ -605,6 +615,7 @@ public final class Level2ClientTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		server.runOnServer(s -> check(!net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.invoker()
 				.beforeBlockBreak(level2(s), player(s), door.east(3), level2(s).getBlockState(door.east(3)), null), "the boiler's shell can be broken"));
+		int[] cold = server.computeOnServer(s -> brightness(level2(s), x0, z0));
 		walkAtDoor(context, game, x0, z0);
 		server.runOnServer(s -> check(player(s).getZ() < z0 + 17, "walked through the shut furnace door"));
 		// The safe stays shut while the boiler is cold, however you got to it.
@@ -613,6 +624,7 @@ public final class Level2ClientTest implements FabricClientGameTest {
 		press(context, game, new BlockPos(x0 + 29, Level2Boiler.CONTROL + 1, z0 + 1), 1, 3);
 		press(context, game, new BlockPos(x0 + 22, Level2Boiler.GALLERY + 1, z0 + 16), -1, 3);
 		press(context, game, new BlockPos(x0 + 22, Level2Boiler.STOKER + 1, z0 + 16), -1, 3);
+		steam(context, game, x0, z0);
 		// Out of the way of the steam while it blows.
 		server.runCommand("gamemode spectator @a");
 		shoot(context, game, x0 + 4.5, STAND + 7, z0 + 4.5, -45, 35, "level2_boiler_steaming");
@@ -624,6 +636,14 @@ public final class Level2ClientTest implements FabricClientGameTest {
 					.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT), "the windows are dark");
 		});
 		server.runCommand("effect clear @a minecraft:night_vision");
+		context.waitTicks(20);
+		int[] lit = server.computeOnServer(s -> brightness(level2(s), x0, z0));
+		System.out.println("[Level2ClientTest] boiler block light cold " + Arrays.toString(cold) + " lit " + Arrays.toString(lit));
+		for (int i = 0; i < lit.length; i++) {
+			check(lit[i] >= 7, "dim after ignition at " + Arrays.toString(WALKS[i]) + ": " + lit[i]);
+		}
+		shoot(context, game, x0 + 2.5, STAND, z0 + 25, -90, 5, "level2_boiler_rim_lit");
+		shoot(context, game, x0 + 6.5, Level2Boiler.STOKER + 1, z0 + 6.5, -45, -30, "level2_boiler_from_below_lit");
 		shoot(context, game, x0 + 4.5, STAND + 7, z0 + 4.5, -45, 35, "level2_boiler_lit");
 		// Straight at the north face: the windows level with the control room, and the ones under the bridges.
 		shoot(context, game, x0 + 25.0, Level2Boiler.CONTROL + 1, z0 + 6.5, 0, 0, "level2_boiler_windows_top");
@@ -637,6 +657,46 @@ public final class Level2ClientTest implements FabricClientGameTest {
 		press(context, game, safe, -1, 1);
 		server.runOnServer(s -> check(coins(player(s)) == 15, "the safe gave twice"));
 		server.runOnServer(s -> player(s).getInventory().clearContent());
+	}
+
+	/** Points on the walks, {u, y, v}: the rim, the four bridges, both ring walks and the control room. */
+	private static final int[][] WALKS = {{2, 33, 2}, {47, 33, 47}, {10, 33, 24}, {39, 33, 25}, {24, 33, 10}, {24, 33, 43},
+			{15, 23, 15}, {34, 23, 34}, {25, 23, 15}, {25, 23, 34}, {15, 13, 15}, {34, 13, 34}, {25, 13, 15}, {25, 13, 34}, {25, 41, 5}};
+
+	private static int[] brightness(ServerLevel level, int x0, int z0) {
+		return Arrays.stream(WALKS).mapToInt(at -> level.getBrightness(LightLayer.BLOCK, new BlockPos(x0 + at[0], at[1], z0 + at[2]))).toArray();
+	}
+
+	/**
+	 * Straight after the third valve: a survival player on a vent is scalded once by its blast and pushed; one clinging
+	 * to something climbable at another vent is not.
+	 */
+	private static void steam(ClientGameTestContext context, TestSingleplayerContext game, int x0, int z0) {
+		var server = game.getServer();
+		server.runOnServer(s -> player(s).setHealth(player(s).getMaxHealth()));
+		float full = server.computeOnServer(s -> player(s).getHealth());
+		server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_2 run tp @s %.2f 33 %.2f", x0 + 10.9, z0 + 24.5));
+		server.runCommand("gamemode survival @a");
+		server.waitFor(s -> player(s).getHealth() < full, 400);
+		context.waitTicks(40);
+		server.runOnServer(s -> {
+			float lost = full - player(s).getHealth();
+			check(lost > 1 && lost <= 2, "one blast took " + lost);
+			check(Math.abs(player(s).getX() - (x0 + 10.9)) > 0.1, "the steam did not push");
+		});
+		// The next vent of the same group, with scaffolding to cling to.
+		BlockPos vent = new BlockPos(x0 + 24, 33, z0 + 10);
+		server.runOnServer(s -> level2(s).setBlockAndUpdate(vent, Blocks.SCAFFOLDING.defaultBlockState()));
+		server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_2 run tp @s %.2f 33 %.2f", x0 + 24.5, z0 + 10.5));
+		context.waitTicks(5);
+		float before = server.computeOnServer(s -> player(s).getHealth());
+		context.waitTicks(200);
+		server.runOnServer(s -> {
+			check(player(s).onClimbable(), "not on the scaffolding");
+			check(player(s).getHealth() >= before, "scalded while climbing: " + (before - player(s).getHealth()));
+			level2(s).removeBlock(vent, false);
+			player(s).setHealth(player(s).getMaxHealth());
+		});
 	}
 
 	/** In survival, walks south at the furnace door from the stoker floor. */

@@ -250,6 +250,7 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 			case HATCH_LOW, HATCH_HIGH -> Level2Blocks.EXITS.get(Level2Exit.BOILER_HATCH).defaultBlockState()
 					.setValue(Level2ExitBlock.PART, fixture == Level2Boiler.Fixture.HATCH_LOW ? 0 : 1);
 			case STOCK -> state(Level2Blocks.WOODEN_CRATE);
+			case LAMP -> state(Level2Blocks.BROKEN_CAGED_BULB);
 		};
 	}
 

@@ -7,7 +7,9 @@ import static dev.noclip.backrooms.level2.Level2Plan.WEST;
 
 import dev.noclip.backrooms.level2.Level2Layout.Part;
 import dev.noclip.backrooms.level2.Level2Layout.PartKind;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * The Zero Boiler (docs/5-樓層, Level 2): one region in 36 has a 50x50 well in the middle with a dead boiler standing in
@@ -35,13 +37,19 @@ final class Level2Boiler {
 
 	/** Heights of the furnace windows, from the bed up: they light in this order. */
 	static final int[] WINDOW_Y = {9, 10, 19, 20, 29, 30, 42, 43};
+	/**
+	 * Heights of the lamps that stay dark until the boiler is lit, and of the glow that fills the well then: two above each
+	 * walk, six apart, so nowhere on a walk is further than eight from one.
+	 */
+	private static final int[] LAMP_Y = {9, 19, 29, 39, 44}, GLOW_Y = {10, 15, 25, 35, 43};
+	private static final int[] GLOW_ACROSS = {4, 10, 16, 22, 27, 33, 39, 45};
 	/** The storeroom inside the boiler, behind the furnace door on the north face of the stoker floor. */
 	static final int ROOM0 = 19, ROOM1 = 30;
 
 	/** The things of the boiler that are more than structure. */
 	enum Fixture {
 		WINDOW, VALVE_A, VALVE_B, VALVE_C, TERMINAL, DESK_CRATE, DOOR_LEFT_LOW, DOOR_LEFT_HIGH, DOOR_RIGHT_LOW, DOOR_RIGHT_HIGH,
-		SUPPLY, MATERIAL, HOPPER, SAFE, HATCH_LOW, HATCH_HIGH, STOCK
+		SUPPLY, MATERIAL, HOPPER, SAFE, HATCH_LOW, HATCH_HIGH, STOCK, LAMP
 	}
 
 	private Level2Boiler() {
@@ -59,6 +67,53 @@ final class Level2Boiler {
 		boolean height = false;
 		for (int each : WINDOW_Y) height |= each == y;
 		return height && ((u == 24 || u == 25) && (v == BODY0 || v == BODY1) || (v == 24 || v == 25) && (u == BODY0 || u == BODY1));
+	}
+
+	/** A lamp on a face of the boiler or on a wall of the well, dark while it is cold. */
+	private static boolean lampSpot(int u, int v, int y) {
+		boolean height = false;
+		for (int each : LAMP_Y) height |= each == y;
+		if (!height) return false;
+		if ((u == 16 || u == 33) && (v == 19 || v == 30) || (v == 16 || v == 33) && (u == 19 || u == 30)) return true;
+		return (u == 1 || u == LAST - 1) && (v == 11 || v == 25 || v == 38) || (v == 1 || v == LAST - 1) && (u == 11 || u == 38);
+	}
+
+	/**
+	 * What lights up at step i of the ignition, as {u, y, v, kind}: 0 a window, 1 a lamp, 2 a spot for the unseen glow
+	 * (only if it is still air). Step i takes the lamps and glow above the window height before it, up to its own.
+	 */
+	static List<int[]> ignition(int i) {
+		return IGNITION.get(i);
+	}
+
+	private static final List<List<int[]>> IGNITION = ignitionSteps();
+
+	private static List<List<int[]>> ignitionSteps() {
+		List<List<int[]>> steps = new ArrayList<>();
+		int below = BED;
+		for (int i = 0; i < WINDOW_Y.length; i++) {
+			int top = i == WINDOW_Y.length - 1 ? ROOF - 1 : WINDOW_Y[i];
+			List<int[]> step = new ArrayList<>();
+			for (int y = below + 1; y <= top; y++) {
+				for (int u = 1; u < LAST; u++) {
+					for (int v = 1; v < LAST; v++) {
+						if (window(u, v, y)) step.add(new int[] {u, y, v, 0});
+						if (lampSpot(u, v, y)) step.add(new int[] {u, y, v, 1});
+					}
+				}
+				for (int glow : GLOW_Y) {
+					if (glow != y) continue;
+					for (int u : GLOW_ACROSS) {
+						for (int v : GLOW_ACROSS) {
+							if (!body(u, v) && !(u >= BODY0 && u <= BODY1 && v >= BODY0 && v <= BODY1)) step.add(new int[] {u, y, v, 2});
+						}
+					}
+				}
+			}
+			steps.add(List.copyOf(step));
+			below = top;
+		}
+		return List.copyOf(steps);
 	}
 
 	private static Part fixture(Fixture fixture) {
@@ -232,6 +287,9 @@ final class Level2Boiler {
 			}
 		}
 		furnish(parts, u, v);
+		for (int y : LAMP_Y) {
+			if (lampSpot(u, v, y) && parts[y].kind() == PartKind.AIR) parts[y] = fixture(Fixture.LAMP);
+		}
 		for (int[] ladder : LADDERS) {
 			if (u != ladder[0] || v != ladder[1]) continue;
 			for (int y = ladder[2]; y <= ladder[3]; y++) {

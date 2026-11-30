@@ -31,17 +31,21 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Lighting the Zero Boiler: three valves, then the windows light from the bed up, a minute of steam over the walks, and
  * the furnace door opens on the storeroom.
  */
 final class Level2BoilerEvents {
+	private static final Logger LOGGER = LoggerFactory.getLogger(BackroomsMod.MOD_ID);
 	static final int TURNS = 3;
 	/** Ticks from the last valve to the first steam, and how long the steam lasts. */
 	static final int WARM_UP = 40, PRESSURE = 60 * 20;
@@ -99,7 +103,7 @@ final class Level2BoilerEvents {
 		switch (fixture) {
 			case VALVE_A, VALVE_B, VALVE_C -> turn(level, player, pos, state, key, fixture);
 			case TERMINAL -> {
-				player.sendSystemMessage(message("log"));
+				for (int page = 1; page <= 3; page++) player.sendSystemMessage(message("log." + page));
 				sound(level, pos, SoundEvents.BOOK_PAGE_TURN, 0.7F);
 			}
 			case SUPPLY, MATERIAL, HOPPER, SAFE, DESK_CRATE -> {
@@ -188,6 +192,7 @@ final class Level2BoilerEvents {
 			if (level.players().isEmpty()) continue;
 			State state = level.getDataStorage().computeIfAbsent(State.TYPE);
 			long seed = seed(level);
+			if (level.getGameTime() % 60 == 0) drone(level, seed, state);
 			for (String entry : state.values.keySet().toArray(String[]::new)) {
 				if (!entry.startsWith(seed + ":") || !entry.endsWith(":lit")) continue;
 				String key = entry.substring(0, entry.length() - 4);
@@ -206,33 +211,57 @@ final class Level2BoilerEvents {
 
 	private static void run(ServerLevel level, long seed, State state, String key, long since) {
 		BlockPos corner = corner(key);
-		// The windows, one height after another from the bed up.
+		// The windows and lamps, one height after another from the bed up.
 		for (int i = 0; i < Level2Boiler.WINDOW_Y.length; i++) {
 			if (since == i * 5L + 1) {
-				light(level, corner, Level2Boiler.WINDOW_Y[i]);
+				long from = System.nanoTime();
+				light(level, corner, i);
+				LOGGER.info("Zero Boiler ignition step {} set in {} ms", i, (System.nanoTime() - from) / 1_000_000.0);
 				sound(level, corner.offset(25, Level2Boiler.WINDOW_Y[i], 25), SoundEvents.FIRECHARGE_USE, 3.0F);
 			}
 		}
 		long steaming = since - WARM_UP;
 		if (steaming >= PRESSURE) {
-			for (int y : Level2Boiler.WINDOW_Y) light(level, corner, y);
+			for (int i = 0; i < Level2Boiler.WINDOW_Y.length; i++) light(level, corner, i);
 			openDoor(level, corner);
 			state.put(key + ":open", 1);
 			tell(level, key, "steady");
 			sound(level, corner.offset(24, Level2Boiler.STOKER + 1, 17), SoundEvents.IRON_DOOR_OPEN, 3.0F);
 		} else if (steaming >= 0) {
 			vent(level, corner, (int) (steaming % CYCLE), (int) (steaming / CYCLE % 2));
-			if (steaming % 100 == 0) sound(level, corner.offset(25, Level2Boiler.MAIN, 25), SoundEvents.FURNACE_FIRE_CRACKLE, 4.0F);
 		}
 	}
 
-	private static void light(ServerLevel level, BlockPos corner, int y) {
-		for (int u = 0; u <= Level2Boiler.LAST; u++) {
-			for (int v = 0; v <= Level2Boiler.LAST; v++) {
-				if (!Level2Boiler.window(u, v, y)) continue;
-				BlockPos pos = corner.offset(u, y, v);
-				BlockState now = level.getBlockState(pos);
-				if (now.is(Level2Blocks.FURNACE_WINDOW)) level.setBlock(pos, now.setValue(BlockStateProperties.LIT, true), Block.UPDATE_ALL);
+	/** Lights step i; whatever is already lit, or has had something put in its place, is left alone. */
+	private static void light(ServerLevel level, BlockPos corner, int i) {
+		for (int[] spot : Level2Boiler.ignition(i)) {
+			BlockPos pos = corner.offset(spot[0], spot[1], spot[2]);
+			BlockState now = level.getBlockState(pos);
+			if (spot[3] == 0 && now.is(Level2Blocks.FURNACE_WINDOW)) {
+				level.setBlock(pos, now.setValue(BlockStateProperties.LIT, true), Block.UPDATE_ALL);
+			} else if (spot[3] == 1 && now.is(Level2Blocks.BROKEN_CAGED_BULB)) {
+				level.setBlock(pos, Level2Blocks.CAGED_BULB.defaultBlockState().setValue(Level2AxisBlock.AXIS, now.getValue(Level2AxisBlock.AXIS)), Block.UPDATE_ALL);
+			} else if (spot[3] == 2 && now.isAir()) {
+				level.setBlock(pos, Blocks.LIGHT.defaultBlockState(), Block.UPDATE_ALL);
+			}
+		}
+	}
+
+	/** Each boiler with someone in its well: a low hum while cold, a roar once it is lit. */
+	private static void drone(ServerLevel level, long seed, State state) {
+		Set<String> heard = new HashSet<>();
+		for (ServerPlayer player : level.players()) {
+			int[] at = Level2Boiler.well(seed, player.getBlockX(), player.getBlockZ());
+			if (at == null) continue;
+			String key = seed + ":" + at[2] + ":" + at[3];
+			if (!heard.add(key)) continue;
+			// From the middle of the boiler, loud enough for the whole well.
+			BlockPos heart = corner(key).offset(25, Level2Boiler.GALLERY, 25);
+			if (state.has(key + ":lit")) {
+				sound(level, heart, Level2Sounds.MACHINE, 3.0F);
+				sound(level, heart, SoundEvents.FURNACE_FIRE_CRACKLE, 3.0F);
+			} else {
+				sound(level, heart, Level2Sounds.HUM, 2.5F);
 			}
 		}
 	}
@@ -253,12 +282,18 @@ final class Level2BoilerEvents {
 		for (int i = group; i < VENTS.length; i += 2) {
 			BlockPos at = corner.offset(VENTS[i][0], VENTS[i][1], VENTS[i][2]);
 			double x = at.getX() + 0.5, y = at.getY() + 0.2, z = at.getZ() + 0.5;
-			if (cycle == 0) {
-				sound(level, at, SoundEvents.FIRE_EXTINGUISH, 0.6F);
-				level.sendParticles(ParticleTypes.SMOKE, x, y, z, 6, 0.2, 0.1, 0.2, 0.01);
-			}
+			if (cycle == 0) sound(level, at, Level2Sounds.STEAM, 0.7F);
+			// The warning: little puffs off the floor, thickening.
+			if (cycle < BLOW_FROM && cycle % 6 == 0) level.sendParticles(ParticleTypes.CLOUD, x, y, z, 1 + cycle / 8, 0.2, 0.05, 0.2, 0.01);
+			if (cycle == BLOW_FROM) sound(level, at, Level2Sounds.STEAM, 2.0F);
 			if (cycle < BLOW_FROM || cycle >= BLOW_TO) continue;
-			if (cycle % 4 == 0) level.sendParticles(ParticleTypes.CLOUD, x, y + 0.6, z, 14, 0.35, 0.7, 0.35, 0.04);
+			if (cycle % 2 == 0) {
+				// Count 0: the offsets are the particle's velocity, so this goes straight up.
+				for (int jet = 0; jet < 4; jet++) {
+					level.sendParticles(ParticleTypes.CLOUD, x + (level.getRandom().nextDouble() - 0.5) * 0.5, y, z + (level.getRandom().nextDouble() - 0.5) * 0.5, 0, 0.0, 1.0, 0.0, 0.25 + jet * 0.12);
+				}
+				level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y + 1.2, z, 0, 0.0, 1.0, 0.0, 0.08);
+			}
 			for (ServerPlayer player : level.players()) {
 				if (player.isCreative() || player.isSpectator() || player.onClimbable() || SCALDED.contains(player.getUUID())) continue;
 				double dx = player.getX() - x, dz = player.getZ() - z;

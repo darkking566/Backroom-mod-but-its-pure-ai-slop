@@ -450,6 +450,31 @@ class Level2LayoutTest {
 				assertEquals(1, fixtures.get(Level2Boiler.Fixture.HOPPER));
 				assertEquals(1, fixtures.get(Level2Boiler.Fixture.SAFE));
 				assertEquals(64, fixtures.get(Level2Boiler.Fixture.WINDOW));
+				// Every dark lamp the ignition will look for is really there, and each window is lit by one step.
+				int lamps = 0, windows = 0;
+				for (int i = 0; i < Level2Boiler.WINDOW_Y.length; i++) {
+					for (int[] spot : Level2Boiler.ignition(i)) {
+						if (spot[3] == 0) windows++;
+						if (spot[3] != 1) continue;
+						Level2Layout.Part part = Level2Layout.parts(SEED, x0 + spot[0], z0 + spot[2])[spot[1]];
+						if (part.kind() == Level2Layout.PartKind.FIXTURE && part.data() == Level2Boiler.Fixture.LAMP.ordinal()) lamps++;
+					}
+				}
+				assertEquals(64, windows);
+				assertEquals(fixtures.get(Level2Boiler.Fixture.LAMP), lamps);
+				assertTrue(lamps >= 60, "only " + lamps + " lamps light up");
+				// Not a threshold, only a note for the log: what the well costs to lay out beside plain tunnels.
+				for (int round = 0; round < 3; round++) {
+					long well = System.nanoTime();
+					for (int u = 0; u <= Level2Boiler.LAST; u++) {
+						for (int v = 0; v <= Level2Boiler.LAST; v++) Level2Layout.parts(SEED, x0 + u, z0 + v);
+					}
+					long plain = System.nanoTime();
+					for (int u = 0; u <= Level2Boiler.LAST; u++) {
+						for (int v = 0; v <= Level2Boiler.LAST; v++) Level2Layout.parts(SEED, x0 + u + Level2Plan.SIZE, z0 + v);
+					}
+					System.out.printf("boiler well 2500 columns %.1f ms, next region %.1f ms%n", (plain - well) / 1e6, (System.nanoTime() - plain) / 1e6);
+				}
 				// Arriving there puts you in a tunnel, not in the well.
 				int[] spot = Level2Layout.landing(SEED, x0 + 25, z0 + 25);
 				assertTrue(Level2Layout.roomKindAt(SEED, spot[0], spot[1]) == null, "landed in the well");
