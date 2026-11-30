@@ -77,6 +77,7 @@ public final class Level1 {
 		// How you arrive here through an exit from another level (see core.LevelExits).
 		LevelExits.open("1", Level1Travel::enter);
 		FlickeringWalls.register();
+		Level1ExitSigns.register();
 		// The settlements' two-block furniture (sofas, tables, gurneys): each part block learns its master (BasePlan).
 		dev.noclip.backrooms.props.PropParts.linkOnLoad(Level1::is, (level, pos) -> {
 			long seed = Level1ChunkGenerator.planSeed(level.getChunkSource().randomState());

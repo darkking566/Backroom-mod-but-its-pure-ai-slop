@@ -20,7 +20,7 @@ final class Level2Plan {
 	static final int COLD_RADIUS = 12;
 	static final int GAS_RADIUS = 10;
 	private static final int EDGE_OPENINGS = 3;
-	private static final int PLAN = 201, EDGE = 202, HALLS = 212, DEEP = 213;
+	private static final int PLAN = 201, EDGE = 202, HALLS = 212, DEEP = 213, LATE = 214, FOLD = 215;
 	private static final int MAX_HALLS = 2;
 	private static final ConcurrentHashMap<Key, Level2Plan> CACHE = new ConcurrentHashMap<>();
 
@@ -114,6 +114,8 @@ final class Level2Plan {
 	 */
 	int underCell = -1, underAxis, underLength;
 	int shaftCell = -1;
+	/** The cell of tunnel folded into Level 38, or -1; and the wall (a direction) its warning is written on. */
+	int foldCell = -1, foldWall;
 
 	static Level2Plan of(long seed, int rx, int rz) {
 		// Chunks are generated on several threads; plans are cheap, so a full cache is simply dropped.
@@ -138,6 +140,8 @@ final class Level2Plan {
 		placeExits(random);
 		placeWindows(random);
 		placeMarks();
+		placeLateExits(new SplittableRandom(Level2Layout.hash(seed, rx, rz, LATE)));
+		placeFold(new SplittableRandom(Level2Layout.hash(seed, rx, rz, FOLD)));
 		placeColdZone(random);
 		placeGasZone(random);
 		SplittableRandom deep = new SplittableRandom(Level2Layout.hash(seed, rx, rz, DEEP));
@@ -517,8 +521,42 @@ final class Level2Plan {
 
 	private void placeExits(SplittableRandom random) {
 		for (Level2Exit exit : Level2Exit.values()) {
-			if (random.nextDouble() >= exit.chance) continue;
-			if (exit.place == Level2Exit.Place.HOT && hotX < 0) continue;
+			if (!exit.late()) placeExit(random, exit);
+		}
+	}
+
+	/** The exits added later draw from their own stream, so the older exits, windows and marks stay where they were. */
+	private void placeLateExits(SplittableRandom random) {
+		for (Level2Exit exit : Level2Exit.values()) {
+			if (exit.late()) placeExit(random, exit);
+		}
+	}
+
+	/**
+	 * Level 38 (Wikidot: wanderers may "suddenly and seamlessly" find themselves there while walking Level 2): in about
+	 * a third of regions one plain stretch of straight tunnel is folded into it. Walk through its middle and you are
+	 * gone (Level2Wanders); a warning is written on its wall (Level2ExitSigns).
+	 */
+	private void placeFold(SplittableRandom random) {
+		if (random.nextDouble() >= Level2Exit.findability(38)) return;
+		for (int attempt = 0; attempt < 40; attempt++) {
+			int c = random.nextInt(N * N);
+			int axis = straightAxis(c);
+			if (roomOf[c] >= 0 || axis < 0 || c == underCell || c == shaftCell || manhole(c)) continue;
+			// Both of its walls plain, so the warning has somewhere to go and nothing else is set there.
+			int left = axis == 0 ? NORTH : EAST;
+			if (features[c * 4 + left] != Feature.NONE || features[c * 4 + opposite(left)] != Feature.NONE) continue;
+			if (facesTrunk(c, left) || facesTrunk(c, opposite(left))) continue;
+			foldCell = c;
+			foldWall = random.nextBoolean() ? left : opposite(left);
+			return;
+		}
+	}
+
+	private void placeExit(SplittableRandom random, Level2Exit exit) {
+		if (random.nextDouble() >= exit.chance) return;
+		if (exit.place == Level2Exit.Place.HOT && hotX < 0) return;
+		{
 			for (int attempt = 0; attempt < 60; attempt++) {
 				int c = random.nextInt(N * N);
 				int axis = straightAxis(c);

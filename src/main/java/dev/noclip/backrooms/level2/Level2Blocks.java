@@ -155,6 +155,10 @@ public final class Level2Blocks {
 	public static final Block BROKEN_KNOB_DOOR = exit("broken_knob_door", Level2Exit.BROKEN_KNOB, SoundType.WOOD, 0);
 	public static final Block PINK_DOOR = exit("pink_door", Level2Exit.PINK, SoundType.WOOD, 0);
 	public static final Block ELEVATOR_DOOR = exit("level2_elevator_door", Level2Exit.ELEVATOR, SoundType.METAL, 2);
+	/** Ways out added 2026-11-30: a door with sand under it (101), a door with a piano behind it (126), a dugout (902). */
+	public static final Block DAWN_DOOR = exit("dawn_door", Level2Exit.DAWN, SoundType.METAL, 3);
+	public static final Block PIANO_DOOR = exit("piano_door", Level2Exit.PIANO, SoundType.WOOD, 0);
+	public static final Block DUGOUT = exit("dugout_passage", Level2Exit.DUGOUT, SoundType.GRAVEL, 0);
 
 	public static final Block BREAKER_BOX = register("breaker_box", wallDetail(),
 			p -> new Level2WallDetailBlock(p, 3, 2, 13, 13, 14, 16));
