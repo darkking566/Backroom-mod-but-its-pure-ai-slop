@@ -42,7 +42,9 @@ final class GammaLayout {
 		AIR, BEDROCK, BRICK, TITANIUM, WALL, FLOOR, MALL_FLOOR, CEILING, LIGHT, BULB, DAYLIGHT, RAIL, STAIRS, GLASS, WATER, RIM,
 		CHECKPOINT, LOCKER, COT, TABLE, SUPPLY_CRATE, CRATE, CAMERA, MEG_SIGN, LECTERN, IRON_DOOR, SIDE_DOOR, CAGE_GATE, EXIT_DOOR,
 		ELEVATOR, PLANKS, PATCH, COBWEB, CANOPY_RED, CANOPY_YELLOW, CANOPY_BLUE, SERVER, ARCADE, SCREEN, JUKEBOX, SMOKER,
-		BARBED_WIRE, ELECTRIC_FENCE, RELAY_BOX;
+		BARBED_WIRE, ELECTRIC_FENCE, RELAY_BOX,
+		/** The door to M.E.G.'s headquarters (headquarters.OutpostDoorBlock). */
+		HQ_DOOR;
 
 		/** Whether a player can stand in it (or climb through it). */
 		boolean open() {
@@ -195,6 +197,8 @@ final class GammaLayout {
 		set(1, MALL_1 + 3, 24, Thing.MEG_SIGN);
 		// Relay drop-off box beside the mall shops.
 		set(13, MALL_1 + 1, 5, Thing.RELAY_BOX, SOUTH, 0);
+		// And beside it the door to M.E.G.'s headquarters.
+		tall(11, MALL_1 + 1, 5, Thing.HQ_DOOR, SOUTH);
 
 		// First floor: the old wooden quarter in the north-west corner, food carts, the haunted house, a busker.
 		box(2, 12, MALL_2, MALL_2, 2, 12, Thing.PLANKS);

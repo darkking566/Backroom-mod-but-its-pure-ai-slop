@@ -38,6 +38,9 @@ final class Level1Bases {
 			case TENT_WALL -> y > FLOOR && y <= TENT_ROOF ? state(Level1Blocks.TARP) : null;
 			case TENT_FLOOR -> y == TENT_ROOF ? state(Level1Blocks.TARP) : null;
 			case ALPHA_FRAME -> y == FLOOR + 1 ? state(Level1Blocks.DOOR_FRAME) : y == FLOOR + 2 ? state(Level1Blocks.DOOR_FRAME_TOP) : null;
+			// First Light is M.E.G.'s; the Trader's Keep is B.N.T.G.'s.
+			case HQ_DOOR -> y == FLOOR + 1 || y == FLOOR + 2 ? dev.noclip.backrooms.headquarters.OutpostDoorBlock.of(
+					base == Base.TRADERS_KEEP ? "bntg" : "meg", y == FLOOR + 2, Direction.Axis.X) : null;
 			case COUNTER_TRADE -> y == FLOOR + 1 ? state(Level1Blocks.TRADE_COUNTER) : null;
 			case COUNTER_TOM -> y == FLOOR + 1 ? state(Level1Blocks.TOM_COUNTER) : null;
 			case CLINIC_BED -> y == FLOOR + 1 ? state(Level1Blocks.CLINIC_BED) : null;

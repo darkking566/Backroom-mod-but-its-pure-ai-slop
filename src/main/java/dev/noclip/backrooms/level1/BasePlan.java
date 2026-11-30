@@ -21,6 +21,8 @@ final class BasePlan {
 		COUNTER_TRADE, COUNTER_TOM, CLINIC_BED, SIGNUP_BOOTH, RELAY_BOX,
 		/** A lone door frame at the south end of Alpha Base: the way into Level 1.1. */
 		ALPHA_FRAME,
+		/** The door to the organisation's headquarters (headquarters.OutpostDoorBlock), beside the relay box. */
+		HQ_DOOR,
 		/**
 		 * Old furniture the Wikidot page names in Level 1 (docs/3-合成/各層收集.md section 11): a sofa slept on in the
 		 * camps, a table, a hospital bed in the clinic. Each is a two-block prop: the master and its part beside it
@@ -77,6 +79,7 @@ final class BasePlan {
 		if (lz == 23 && lx == 38) return Piece.COMPUTER_DESK;
 		if (lz == 23 && lx == 40) return Piece.DESK;
 		if (lz == 23 && lx == 42) return Piece.RELAY_BOX;
+		if (lz == 23 && lx == 44) return Piece.HQ_DOOR;
 		if (lz == 45 && lx == 24) return Piece.ALPHA_FRAME;
 		return null;
 	}
@@ -89,6 +92,7 @@ final class BasePlan {
 		if (lz == 23 && lx == 38) return Piece.COMPUTER_DESK;
 		if (lz == 23 && lx == 40) return Piece.DESK;
 		if (lz == 23 && lx == 42) return Piece.RELAY_BOX;
+		if (lz == 23 && lx == 44) return Piece.HQ_DOOR;
 		return null;
 	}
 

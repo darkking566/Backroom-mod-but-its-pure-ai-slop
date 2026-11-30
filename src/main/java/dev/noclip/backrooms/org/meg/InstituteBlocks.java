@@ -1,7 +1,6 @@
 package dev.noclip.backrooms.org.meg;
 
 import dev.noclip.backrooms.core.locker.Lockers;
-import dev.noclip.backrooms.core.quota.Quota;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -189,13 +188,9 @@ final class InstituteBlocks {
 		}
 	}
 
-	/**
-	 * A transport pad: on the ground-floor lobby it directly returns anyone to Level 0 (free, open from quota 0);
-	 * in B1 M.E.G. uses it to send teams down to any visited/deep level.
-	 */
+	/** A transport pad: where people set out from (headquarters.Departure lists where to). */
 	static final class Pad extends Block {
 		private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 2, 16);
-		private static final java.util.Map<java.util.UUID, Integer> LOBBY_CONFIRM = new java.util.HashMap<>();
 
 		Pad(Properties properties) {
 			super(properties);
@@ -209,22 +204,8 @@ final class InstituteBlocks {
 		@Override
 		protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 			if (player instanceof ServerPlayer serverPlayer) {
-				if (pos.getY() >= InstituteLayout.FLOOR) {
-					int now = serverPlayer.level().getServer().getTickCount();
-					int until = LOBBY_CONFIRM.getOrDefault(serverPlayer.getUUID(), -1);
-					if (now <= until) {
-						LOBBY_CONFIRM.remove(serverPlayer.getUUID());
-						level.playSound(null, pos, SoundEvents.PORTAL_TRIGGER, SoundSource.BLOCKS, 0.7F, 1.15F);
-						Quota.deploy(serverPlayer, "0", false);
-					} else {
-						LOBBY_CONFIRM.put(serverPlayer.getUUID(), now + 100);
-						level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.7F, 1.1F);
-						serverPlayer.sendOverlayMessage(Component.translatable("message.noclip_backrooms.institute.lobby_pad_confirm")
-								.withStyle(ChatFormatting.AQUA));
-					}
-				} else {
-					Quota.deployOptions(serverPlayer);
-				}
+				level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.7F, 1.1F);
+				dev.noclip.backrooms.headquarters.Departure.show(serverPlayer, pos);
 			}
 			return InteractionResult.SUCCESS;
 		}

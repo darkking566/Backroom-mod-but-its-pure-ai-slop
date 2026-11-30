@@ -338,6 +338,10 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 			if (lx == cx + 1 && lz == cz && h == 1) {
 				return Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.from2DDataValue(Level2Layout.chestTurn(seed, x, z, room)));
 			}
+			// The door to B.N.T.G.'s headquarters (headquarters.OutpostDoorBlock), two steps south of the workbench.
+			if (lx == cx && lz == cz + 2 && (h == 1 || h == 2)) {
+				return dev.noclip.backrooms.headquarters.OutpostDoorBlock.of("bntg", h == 2, Direction.Axis.X);
+			}
 		} else if (room.kind() == RoomKind.MACCHINA) {
 			if (h == 4) return light(seed, x, z);
 			if (lx == cx && lz == cz) return h == 1 ? Level2Blocks.MACHINE_CABINET.defaultBlockState().setValue(Level2FacingBlock.FACING, face)

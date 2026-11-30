@@ -293,6 +293,8 @@ final class Level3ChunkGenerator extends ChunkGenerator {
 				case BARBED_WIRE -> state(Level3Blocks.BARBED_WIRE);
 				case ELECTRIC_FENCE -> Level3Blocks.ELECTRIC_FENCE.defaultBlockState().setValue(Level3AxisBlock.AXIS, along);
 				case RELAY_BOX -> BackroomsProps.RELAY_DROPOFF_BOX.defaultBlockState().trySetValue(BlockStateProperties.HORIZONTAL_FACING, facing);
+				case HQ_DOOR -> dev.noclip.backrooms.headquarters.OutpostDoorBlock.of("meg", bit.part() == 1,
+						facing.getAxis() == net.minecraft.core.Direction.Axis.Z ? net.minecraft.core.Direction.Axis.X : net.minecraft.core.Direction.Axis.Z);
 			};
 		}
 
