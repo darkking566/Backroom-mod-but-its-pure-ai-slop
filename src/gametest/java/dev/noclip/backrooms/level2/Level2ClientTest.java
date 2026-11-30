@@ -18,6 +18,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
@@ -80,6 +82,7 @@ public final class Level2ClientTest implements FabricClientGameTest {
 			monsters(context, game, now, here);
 			facilities(context, game, now, here);
 			depths(context, game, now, here);
+			pois(context, game, now, here);
 			checkBlocks(game);
 		}
 	}
@@ -492,6 +495,8 @@ public final class Level2ClientTest implements FabricClientGameTest {
 			for (int z = around.getZ() - 24; z < around.getZ() + 24; z++) {
 				for (int y : new int[] {0, Level2ChunkGenerator.FLOOR_Y, STAND, STAND + 1, STAND + 2, Level2ChunkGenerator.TOP, Level2ChunkGenerator.CEILING_Y}) {
 					BlockState expected = Level2ChunkGenerator.blockAt(seed, x, y, z);
+					// The circuit check puts a run of lamps out, which may reach what is looked at later.
+					if (expected.getBlock() instanceof Level2LightBlock lamp && level.getBlockState(new BlockPos(x, y, z)).is(lamp.broken())) continue;
 					check(level.getBlockState(new BlockPos(x, y, z)).is(expected.getBlock()), "world differs from generator at " + x + ", " + y + ", " + z + ": " + level.getBlockState(new BlockPos(x, y, z)) + " not " + expected);
 				}
 			}
@@ -551,6 +556,98 @@ public final class Level2ClientTest implements FabricClientGameTest {
 		climb(context, game, fx, STAND, fz, yaw(Level2Plan.WEST), Level2Layout.DECK_Y + 1, "up to the catwalk", yaw(Level2Plan.EAST));
 		shoot(context, game, fx + 1, Level2Layout.DECK_Y + 1, fz + 0.5, yaw(Level2Plan.EAST), 20, "level2_catwalk");
 		server.runCommand("effect clear @a minecraft:night_vision");
+	}
+
+	/** Each common point of interest: a picture, and its right-click once, then once more for nothing. */
+	private static void pois(ClientGameTestContext context, TestSingleplayerContext game, long seed, BlockPos from) {
+		var server = game.getServer();
+		server.runCommand("effect give @a minecraft:night_vision 600 0 true");
+		for (Level2PoiPlan.Poi poi : Level2PoiPlan.Poi.values()) {
+			Level2PoiPlan.Thing wanted = switch (poi) {
+				case PARTS_TROLLEY -> Level2PoiPlan.Thing.TROLLEY;
+				case STRIPPED_WIRING -> Level2PoiPlan.Thing.WIRING;
+				case REPAIR_LADDER -> Level2PoiPlan.Thing.TOOLBOX;
+				case FOLDING_REST -> Level2PoiPlan.Thing.PAPERS;
+				case FLASHLIGHT_CRATE -> Level2PoiPlan.Thing.CRATE;
+				case LIQUID_DRUMS -> Level2PoiPlan.Thing.DRUM;
+			};
+			int[] at = nearest(seed, from, tile -> true, 0, (x, z) -> {
+				Level2PoiPlan.Spot spot = Level2PoiPlan.at(seed, x, z);
+				// the middle drum, so all three are in the picture
+				return spot != null && spot.poi() == poi && spot.thing() == wanted
+						&& (poi != Level2PoiPlan.Poi.LIQUID_DRUMS || Math.floorMod(x, Level2Plan.CELL) == 2 || Math.floorMod(z, Level2Plan.CELL) == 2);
+			});
+			Level2PoiPlan.Spot spot = Level2PoiPlan.at(seed, at[0], at[1]);
+			int out = spot.facing();
+			double x = at[0] + 0.5 + Level2Plan.DX[out] * 1.7, z = at[1] + 0.5 + Level2Plan.DZ[out] * 1.7;
+			String name = "level2_poi_" + poi.name().toLowerCase(Locale.ROOT);
+			server.runCommand("gamemode spectator @a");
+			shoot(context, game, x, STAND, z, yaw(Level2Plan.opposite(out)), 32, name);
+			int side = (out + 1) & 3;
+			shoot(context, game, x + Level2Plan.DX[side] * 1.6 - Level2Plan.DX[out] * 0.3, STAND, z + Level2Plan.DZ[side] * 1.6 - Level2Plan.DZ[out] * 0.3,
+					yaw(Level2Plan.opposite(out)) - 40, 30, name + "_side");
+			server.runOnServer(s -> {
+				BlockPos pos = new BlockPos(at[0], wanted == Level2PoiPlan.Thing.WIRING ? STAND + 1 : STAND, at[1]);
+				check(level2(s).getBlockState(pos).is(Level2ChunkGenerator.poi(spot).getBlock()), poi + " is not in the world: " + level2(s).getBlockState(pos));
+				checkGenerated(level2(s), seed, pos);
+				player(s).getInventory().clearContent();
+				player(s).setHealth(player(s).getMaxHealth());
+			});
+			// Aim at the thing itself: the wiring hangs flat on the wall, the rest sit low on the floor.
+			boolean wall = wanted == Level2PoiPlan.Thing.WIRING;
+			double tx = at[0] + 0.5 - (wall ? Level2Plan.DX[out] * 0.4 : 0), tz = at[1] + 0.5 - (wall ? Level2Plan.DZ[out] * 0.4 : 0);
+			double ty = Level2ChunkGenerator.FLOOR_Y + (wall ? 2.5 : wanted == Level2PoiPlan.Thing.PAPERS ? 1.03 : 1.35);
+			double ax = at[0] + 0.5 + Level2Plan.DX[out] * 1.3, az = at[1] + 0.5 + Level2Plan.DZ[out] * 1.3;
+			double dx = tx - ax, dz = tz - az, dy = ty - (STAND + 1.62);
+			float aimYaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+			float aimPitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+			server.runCommand("gamemode survival @a");
+			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_2 run tp @s %.2f %d %.2f %.1f %.1f", ax, STAND, az, aimYaw, aimPitch));
+			game.getConnection().waitForChunksDownload();
+			context.waitTicks(10);
+			context.getInput().lookAt(aimYaw, aimPitch);
+			context.waitTicks(3);
+			if (poi == Level2PoiPlan.Poi.LIQUID_DRUMS) {
+				context.getInput().pressMouse(1);
+				context.waitTicks(8);
+				server.runOnServer(s -> check(carried(player(s)) == 0, "a drum gave something without a bottle"));
+				server.runCommand("item replace entity @a weapon.mainhand with minecraft:glass_bottle");
+				context.waitTicks(5);
+			}
+			context.getInput().pressMouse(1);
+			context.waitTicks(10);
+			int first = server.computeOnServer(s -> carried(player(s)));
+			context.takeScreenshot(name + "_used");
+			if (poi == Level2PoiPlan.Poi.FOLDING_REST) {
+				System.out.println("[Level2ClientTest] " + poi + " found " + first);
+				continue;
+			}
+			server.runOnServer(s -> {
+				check(first > 0, poi + " gave nothing");
+				check(poi != Level2PoiPlan.Poi.LIQUID_DRUMS || !player(s).getInventory().contains(new ItemStack(Items.GLASS_BOTTLE)),
+						"the bottle was not used up");
+			});
+			if (poi == Level2PoiPlan.Poi.LIQUID_DRUMS) server.runCommand("item replace entity @a weapon.mainhand with minecraft:glass_bottle");
+			context.waitTicks(5);
+			int before = server.computeOnServer(s -> carried(player(s)));
+			context.getInput().pressMouse(1);
+			context.waitTicks(10);
+			int after = server.computeOnServer(s -> carried(player(s)));
+			check(after == before, poi + " gave twice: " + before + " then " + after);
+			System.out.println("[Level2ClientTest] " + poi + " at " + at[0] + ", " + at[1] + " gave " + first);
+		}
+		server.runCommand("effect clear @a minecraft:night_vision");
+		server.runCommand("gamemode spectator @a");
+	}
+
+	/** How many things the player has, empty bottles aside. */
+	private static int carried(ServerPlayer player) {
+		int count = 0;
+		for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+			ItemStack stack = player.getInventory().getItem(slot);
+			if (!stack.is(Items.GLASS_BOTTLE)) count += stack.getCount();
+		}
+		return count;
 	}
 
 	private static Level2Plan.Room hall(long seed, int[] at) {

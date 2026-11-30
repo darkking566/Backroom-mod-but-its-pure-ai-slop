@@ -281,6 +281,11 @@
     "noclip_backrooms:inst_weapon_rack",
     "noclip_backrooms:inst_ammo_crates",
     "noclip_backrooms:inst_coffee_station",
-    "noclip_backrooms:inst_deployment_gate"
+    "noclip_backrooms:inst_deployment_gate",
+    "noclip_backrooms:parts_trolley",
+    "noclip_backrooms:folding_ladder",
+    "noclip_backrooms:flashlight_crate",
+    "noclip_backrooms:labelled_drum",
+    "noclip_backrooms:stripped_wiring"
   ]
 }

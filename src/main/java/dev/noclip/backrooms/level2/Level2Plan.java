@@ -80,7 +80,7 @@ final class Level2Plan {
 		}
 	}
 
-	private record Key(long seed, int rx, int rz) {
+	record Key(long seed, int rx, int rz) {
 	}
 
 	/** Open sides of each cell, as bits 1 << direction. */
@@ -146,7 +146,7 @@ final class Level2Plan {
 	}
 
 	/** Whether a manhole or shaft would trip over a cell's floor, walls or air. */
-	private boolean quiet(long seed, int rx, int rz, int c) {
+	boolean quiet(long seed, int rx, int rz, int c) {
 		for (int d = 0; d < 4; d++) {
 			if (features[c * 4 + d] != Feature.NONE) return false;
 		}
@@ -160,7 +160,7 @@ final class Level2Plan {
 	 * Out of reach of heat, cold and gas, which are felt by x and z alone. Three cells in from the edge, so the
 	 * zones of the next region cannot reach either.
 	 */
-	private boolean calm(int c) {
+	boolean calm(int c) {
 		int i = c % N, j = c / N;
 		if (roomOf[c] >= 0 || i < 3 || j < 3 || i > N - 4 || j > N - 4) return false;
 		int x = i * CELL + 2, z = j * CELL + 2;

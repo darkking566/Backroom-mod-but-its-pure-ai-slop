@@ -2781,5 +2781,19 @@
   "ui.noclip_backrooms.mission.deploy_new": "開新的一片（自己先進去）",
   "ui.noclip_backrooms.mission.deploy_open": "隊友已經開著的：",
   "ui.noclip_backrooms.mission.deploy_none": "目前沒有人在這一層裡。",
-  "ui.noclip_backrooms.mission.deploy_join": "加入第 %s 片（%s）"
+  "ui.noclip_backrooms.mission.deploy_join": "加入第 %s 片（%s）",
+  "block.noclip_backrooms.parts_trolley": "零件推車",
+  "block.noclip_backrooms.folding_ladder": "折疊梯",
+  "block.noclip_backrooms.flashlight_crate": "手電筒箱",
+  "block.noclip_backrooms.labelled_drum": "標籤亂掉的液體桶",
+  "block.noclip_backrooms.stripped_wiring": "被扒光的線路",
+  "message.noclip_backrooms.level2.poi.empty": "這裡已經翻不出東西了。",
+  "message.noclip_backrooms.level2.poi.shock": "線頭還帶著電！",
+  "message.noclip_backrooms.level2.poi.acid": "瓶子裡冒出白煙——是酸液！",
+  "message.noclip_backrooms.level2.poi.need_bottle": "要拿空瓶才能抽。",
+  "message.noclip_backrooms.level2.poi.note0": "紙屑上寫著：「椅子留給下一班。我們沒有下一班了。」",
+  "message.noclip_backrooms.level2.poi.note1": "紙屑上寫著：「燈熄了第三天，別往有紫光的地方走。」",
+  "message.noclip_backrooms.level2.poi.note2": "紙屑上寫著：「鐵路那邊的人說會回來接我們。」",
+  "message.noclip_backrooms.level2.poi.note3": "紙屑上寫著：「桶子上的標籤不是我寫的，喝之前先聞。」",
+  "message.noclip_backrooms.level2.poi.note4": "紙屑上寫著：「休息十分鐘就走。管子在敲的時候別睡。」"
 }

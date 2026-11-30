@@ -32,7 +32,9 @@ public final class Level2Layout {
 		/** In halls: part of a column of pipes, the face of the great machine, a low pipe, pipes with bars over them. */
 		PILLAR, BOILER, LOW_PIPE, RAILING,
 		/** Columns that are not "stand at floor height": a pit, the railing round it, a ladder to a catwalk, a manhole, a shaft. */
-		PIT, RIM, LADDER, HATCH, SHAFT;
+		PIT, RIM, LADDER, HATCH, SHAFT,
+		/** Something a point of interest stands on the floor; {@link Level2PoiPlan#at} says what. */
+		POI;
 
 		/** Whether a player can stand here. Doors count: they open. */
 		public boolean walkable() {
@@ -132,12 +134,18 @@ public final class Level2Layout {
 				case NONE -> Tile.WALL;
 			};
 		}
+		// A point of interest takes its columns before the pipes and the debris get them.
+		Level2PoiPlan.Spot poi = Level2PoiPlan.at(seed, x, z);
+		if (poi != null) {
+			if (poi.thing().solid()) return new Tile(Kind.POI, poi.facing(), null);
+			if (poi.poi().place == Level2PoiPlan.Place.NICHE) return Tile.FLOOR;
+		}
 		int banks = banks(seed, plan, rx, rz, i, j);
 		for (int d = 0; d < 4; d++) {
 			if ((banks & 1 << d) != 0 && bankColumn(d, ox, oz)) return new Tile(Kind.BANK, Level2Plan.opposite(d), null);
 		}
 		if (outerCorner(plan.open[cell], ox, oz)) return Tile.WALL;
-		Tile debris = deadEndDebris(seed, plan, i, j, ox, oz, x, z);
+		Tile debris = Level2PoiPlan.site(seed, x, z) == null ? deadEndDebris(seed, plan, i, j, ox, oz, x, z) : null;
 		if (debris != null) return debris;
 		return Tile.FLOOR;
 	}
@@ -173,7 +181,7 @@ public final class Level2Layout {
 		};
 	}
 
-	private static Profile profile(long seed, Level2Plan plan, int rx, int rz, int i, int j) {
+	static Profile profile(long seed, Level2Plan plan, int rx, int rz, int i, int j) {
 		int cell = Level2Plan.cell(i, j);
 		if (plan.roomOf[cell] >= 0 || plan.straightAxis(cell) < 0) return Profile.PLAIN;
 		int x = rx * SIZE + i * CELL, z = rz * SIZE + j * CELL;
@@ -231,7 +239,7 @@ public final class Level2Layout {
 		return Math.floorMod(hash(seed, x, z, NOCLIP), NOCLIP_ONE_IN) == 0;
 	}
 
-	private static boolean bankColumn(int bank, int ox, int oz) {
+	static boolean bankColumn(int bank, int ox, int oz) {
 		return switch (bank) {
 			case NORTH -> oz == 1;
 			case SOUTH -> oz == 3;

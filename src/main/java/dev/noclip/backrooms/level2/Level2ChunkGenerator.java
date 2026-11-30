@@ -1,6 +1,8 @@
 package dev.noclip.backrooms.level2;
 
 import com.mojang.serialization.MapCodec;
+import dev.noclip.backrooms.frontrooms.InstituteProps;
+import dev.noclip.backrooms.level0p1.ZenithBlocks;
 import dev.noclip.backrooms.level2.Level2Layout.Kind;
 import dev.noclip.backrooms.level2.Level2Layout.Tile;
 import dev.noclip.backrooms.level2.Level2Plan.Room;
@@ -19,17 +21,18 @@ import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
-import net.minecraft.world.level.block.LanternBlock;
-import net.minecraft.world.level.block.LecternBlock;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.PoweredRailBlock;
 import net.minecraft.world.level.block.RailBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.RailShape;
@@ -118,6 +121,24 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 					? Level2Blocks.EXITS.get(tile.exit()).defaultBlockState().setValue(Level2ExitBlock.PART, h - 1) : wall(seed, x, z);
 			case WINDOW -> h == 2 ? state(Level2Blocks.TUNNEL_WINDOW) : wall(seed, x, z);
 			case PIT, RIM, LADDER, HATCH, SHAFT -> roomAir(seed, x, z, h);
+			case POI -> h == 1 ? poi(Level2PoiPlan.at(seed, x, z)) : h == 2 ? air() : floorBlock(seed, x, z, h);
+		};
+	}
+
+	/** The block a point of interest puts there. */
+	static BlockState poi(Level2PoiPlan.Spot spot) {
+		return switch (spot.thing()) {
+			case TROLLEY -> facing(Level2Blocks.PARTS_TROLLEY, spot.facing());
+			case LADDER -> facing(Level2Blocks.FOLDING_LADDER, spot.facing());
+			case TOOLBOX -> Level2Blocks.TOOLBOX.defaultBlockState();
+			// The M.E.G. stacking chair doubles as the folding chair; its mesh is drawn by a block entity added on chunk load.
+			case CHAIR -> InstituteProps.all().get("inst_stacking_chair").defaultBlockState()
+					.trySetValue(BlockStateProperties.HORIZONTAL_FACING, Direction.from2DDataValue(horizontal(spot.facing())));
+			case PAPERS -> ZenithBlocks.RESEARCH_NOTES.defaultBlockState();
+			case CRATE -> facing(Level2Blocks.FLASHLIGHT_CRATE, spot.facing());
+			case DRUM -> facing(Level2Blocks.LABELLED_DRUM, spot.facing());
+			case WIRING -> facing(Level2Blocks.STRIPPED_WIRING, spot.facing());
+			case SPACE -> air();
 		};
 	}
 
@@ -212,6 +233,8 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 			return air();
 		}
 		if (h == 2) {
+			Level2PoiPlan.Spot poi = Level2PoiPlan.at(seed, x, z);
+			if (poi != null && poi.thing() == Level2PoiPlan.Thing.WIRING) return poi(poi);
 			BlockState m = mark(seed, x, z);
 			if (!m.isAir()) return m;
 			Level2Layout.WallDetail detail = Level2Layout.wallDetail(seed, x, z);

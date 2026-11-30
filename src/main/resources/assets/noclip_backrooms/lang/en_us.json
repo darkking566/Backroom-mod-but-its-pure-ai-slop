@@ -2781,5 +2781,19 @@
   "ui.noclip_backrooms.mission.deploy_new": "Open a new stretch (go in first)",
   "ui.noclip_backrooms.mission.deploy_open": "Already open:",
   "ui.noclip_backrooms.mission.deploy_none": "Nobody is in this level right now.",
-  "ui.noclip_backrooms.mission.deploy_join": "Join stretch %s (%s)"
+  "ui.noclip_backrooms.mission.deploy_join": "Join stretch %s (%s)",
+  "block.noclip_backrooms.parts_trolley": "Parts Trolley",
+  "block.noclip_backrooms.folding_ladder": "Folding Ladder",
+  "block.noclip_backrooms.flashlight_crate": "Flashlight Crate",
+  "block.noclip_backrooms.labelled_drum": "Mislabelled Drum",
+  "block.noclip_backrooms.stripped_wiring": "Stripped Wiring",
+  "message.noclip_backrooms.level2.poi.empty": "Nothing left here.",
+  "message.noclip_backrooms.level2.poi.shock": "The wire was still live!",
+  "message.noclip_backrooms.level2.poi.acid": "The bottle smokes: acid!",
+  "message.noclip_backrooms.level2.poi.need_bottle": "You need an empty bottle to draw from it.",
+  "message.noclip_backrooms.level2.poi.note0": "A scrap reads: \"Chairs are for the next shift. There is no next shift.\"",
+  "message.noclip_backrooms.level2.poi.note1": "A scrap reads: \"Third day without light. Stay away from the violet glow.\"",
+  "message.noclip_backrooms.level2.poi.note2": "A scrap reads: \"The rail crew said they would come back for us.\"",
+  "message.noclip_backrooms.level2.poi.note3": "A scrap reads: \"I did not write those drum labels. Smell before you drink.\"",
+  "message.noclip_backrooms.level2.poi.note4": "A scrap reads: \"Ten minutes, then move. Never sleep while the pipes knock.\""
 }

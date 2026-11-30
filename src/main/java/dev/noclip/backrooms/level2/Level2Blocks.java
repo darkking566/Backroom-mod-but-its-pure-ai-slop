@@ -158,6 +158,21 @@ public final class Level2Blocks {
 
 	public static final Block BREAKER_BOX = register("breaker_box", wallDetail(),
 			p -> new Level2WallDetailBlock(p, 3, 2, 13, 13, 14, 16));
+	// What the points of interest stand about (Level2PoiPlan); one use each, remembered by Level2PoiEvents.
+	public static final Block PARTS_TROLLEY = register("parts_trolley",
+			Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion(),
+			p -> new Level2WallDetailBlock(p, 1, 0, 3, 15, 13, 16));
+	public static final Block FOLDING_LADDER = register("folding_ladder",
+			Properties.of().mapColor(MapColor.METAL).strength(1.5F).sound(SoundType.METAL).noOcclusion(),
+			p -> new Level2WallDetailBlock(p, 2, 0, 2, 14, 16, 16));
+	public static final Block FLASHLIGHT_CRATE = register("flashlight_crate",
+			Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD).noOcclusion(),
+			p -> new Level2WallDetailBlock(p, 2, 0, 3, 14, 11, 15));
+	public static final Block LABELLED_DRUM = register("labelled_drum",
+			Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.5F).sound(SoundType.METAL).noOcclusion(),
+			p -> new Level2WallDetailBlock(p, 3, 0, 3, 13, 14, 13));
+	public static final Block STRIPPED_WIRING = register("stripped_wiring", wallDetail(),
+			p -> new Level2WallDetailBlock(p, 3, 2, 13, 13, 14, 16));
 	public static final Block PRESSURE_GAUGE = register("pressure_gauge", wallDetail(),
 			p -> new Level2WallDetailBlock(p, 4, 0, 14, 12, 12, 16));
 	public static final Block HAZARD_SIGN = register("hazard_sign", wallDetail(),

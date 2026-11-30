@@ -46,6 +46,8 @@ def d(item, lo=1, hi=1, chance=1.0):
 GLASS_LIGHT = [d("glass_tube_shard", 1, 2), d("copper_wire", 1, 1, 0.3)]
 RULES = [
     (r"abandoned_(car|van)", [d("scrap_metal", 2, 4), d("tire", 1, 1, 0.5), d("auto_safety_glass", 1, 1, 0.5)]),
+    # before the light rule, which would take "flashlight"
+    (r"flashlight_crate", [d("rotten_wood_strip", 1, 2), d("rusty_nail", 1, 1, 0.3)]),
     (r"wallpaper_baseboard", [d("damp_paper_scrap", 1, 2), d("rotten_wood_strip", 1, 1, 0.5)]),
     (r"wallpaper", [d("damp_paper_scrap", 1, 2)]),
     (r"carpet|gym_mat|mat_stack|tarp", [d("damp_carpet_fiber", 1, 2), d("rags", 1, 1, 0.3)]),
@@ -76,6 +78,7 @@ RULES = [
      [d("plastic_casing", 1, 1), d("scrap_metal", 1, 1, 0.3)]),
     (r"lab_coat", [d("worn_suit_cloth", 1, 1), d("rags", 1, 1)]),
     (r"research_notes", [d("damp_paper_scrap", 2, 3)]),
+    (r"trolley|folding_ladder|stripped_wiring", [d("scrap_metal", 1, 2), d("thin_wire", 1, 1, 0.3)]),
     (r"mirror", [d("broken_mirror_shard", 1, 2)]),
     (r"cubicle_panel", [d("synthetic_fabric", 1, 1), d("scrap_metal", 1, 1, 0.5)]),
     (r"booth_roof", [d("rotten_wood_strip", 1, 2)]),
