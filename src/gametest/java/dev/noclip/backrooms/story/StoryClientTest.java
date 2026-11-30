@@ -131,6 +131,22 @@ public final class StoryClientTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			context.takeScreenshot("story_door_lie");
 
+			// Warnings come three ways (core.story.Omens, 2026-11-30): on a wall nearby, over the level's broadcast, and by
+			// walkie-talkie (the player still carries the one picked up at the landing); and thoughts in the chat.
+			check(server.computeOnServer(s -> dev.noclip.backrooms.core.story.Omens.warn(player(s), "ceiling",
+					dev.noclip.backrooms.core.story.Omens.Source.BROADCAST)), "no broadcast");
+			check(server.computeOnServer(s -> dev.noclip.backrooms.core.story.Omens.warn(player(s), "ceiling",
+					dev.noclip.backrooms.core.story.Omens.Source.RADIO)), "no walkie-talkie warning, though the player carries one");
+			server.runOnServer(s -> dev.noclip.backrooms.core.story.Whispers.whisper(player(s)));
+			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_0 run tp @s %.2f %d %.2f %.1f 0",
+					words[1].x, STAND_Y, words[1].z, yaw(words[1], words[0])));
+			context.waitTicks(5);
+			check(server.computeOnServer(s -> dev.noclip.backrooms.core.story.Omens.warn(player(s), "ceiling",
+					dev.noclip.backrooms.core.story.Omens.Source.WALL)), "nowhere to write a warning, beside a wall");
+			game.getConnection().waitForChunksRender();
+			context.waitTicks(20);
+			context.takeScreenshot("story_omens");
+
 			// Every way out of Level 0 has a few words written beside it (level0.ExitHints, 2026-11-30).
 			Vec3 hint = server.computeOnServer(s -> dev.noclip.backrooms.level0.ExitHints.nearest(level0(s), BlockPos.containing(landing), 30));
 			check(hint != null, "no exit within 300 blocks of the landing");

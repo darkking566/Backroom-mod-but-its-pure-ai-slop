@@ -272,6 +272,8 @@ public final class Level0MicroEvents {
 				tickMirrorAndWindowGaze(level, seed, player);
 			}
 
+			if (now % 40 == 13 && !player.isCreative()) tickCeilingOmen(level, player);
+
 			if (now % 20 == 0 && !player.isCreative()) {
 				tickDampCarpetAndDrips(level, seed, player, random);
 				tickAmbientMicroEventRolls(level, seed, player, now, random);
@@ -760,6 +762,7 @@ public final class Level0MicroEvents {
 				BlockState st = level.getBlockState(p);
 				if (isPhoneBlock(st)) {
 					RINGING_PHONES.put(id, new RingingPhone(p.immutable(), now + 400));
+					dev.noclip.backrooms.core.story.Omens.warn(player, "phone");
 					AMBIENT_COOLDOWN.put(id, now + AMBIENT_COOLDOWN_MIN + rng.nextInt(AMBIENT_COOLDOWN_RANGE));
 					player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level0.event.phone_ringing")
 							.withStyle(ChatFormatting.YELLOW));
@@ -783,6 +786,7 @@ public final class Level0MicroEvents {
 		if ((zone == Maze.Zone.CORRIDORS || (zone == Maze.Zone.CLASSIC && distSqFromOrigin > 3600))
 				&& !ACTIVE_DOMINO.containsKey(id) && rng.nextInt(260) == 0) {
 			if (startDominoBlackout(level, player, now)) {
+				dev.noclip.backrooms.core.story.Omens.warn(player, "blackout");
 				AMBIENT_COOLDOWN.put(id, now + AMBIENT_COOLDOWN_MIN + rng.nextInt(AMBIENT_COOLDOWN_RANGE));
 				return;
 			}
@@ -796,6 +800,20 @@ public final class Level0MicroEvents {
 					: LureKind.GREEN_FIGURE_14;
 			spawnDynamicLure(level, player, kind, now);
 			AMBIENT_COOLDOWN.put(id, now + AMBIENT_COOLDOWN_MIN + rng.nextInt(AMBIENT_COOLDOWN_RANGE));
+		}
+	}
+
+	/**
+	 * Under or near a loose ceiling tile, the first time in a while: a warning that something is up there, on a wall,
+	 * over the broadcast or by walkie-talkie (core.story.Omens, 2026-11-30).
+	 */
+	private static void tickCeilingOmen(ServerLevel level, ServerPlayer player) {
+		BlockPos feet = player.blockPosition();
+		for (BlockPos p : BlockPos.betweenClosed(feet.offset(-5, 2, -5), feet.offset(5, 6, 5))) {
+			if (level.getBlockState(p).is(ModBlocks.LOOSE_CEILING_TILE)) {
+				dev.noclip.backrooms.core.story.Omens.warn(player, "ceiling");
+				return;
+			}
 		}
 	}
 
@@ -824,6 +842,7 @@ public final class Level0MicroEvents {
 			if (Maze.isWall(seed, bx, bz, false) || Maze.isPit(seed, bx, bz)) continue;
 			BlockPos pos = new BlockPos(bx, player.getBlockY(), bz);
 			ACTIVE_LURES.put(player.getUUID(), new DynamicLure(pos, kind, now + 320));
+			dev.noclip.backrooms.core.story.Omens.warn(player, "lure");
 			player.sendOverlayMessage(Component.translatable(kind.cueKey).withStyle(ChatFormatting.GREEN));
 			level.playSound(null, pos, ModSounds.DISTANT_WHISPER, SoundSource.AMBIENT, 0.45F, 1.15F);
 			return;

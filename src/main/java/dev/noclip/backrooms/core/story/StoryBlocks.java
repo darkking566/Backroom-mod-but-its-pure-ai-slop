@@ -59,6 +59,7 @@ public final class StoryBlocks {
 	static void register() {
 		StartKit.register();
 		Wanderer.register();
+		Whispers.register();
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> {
 			output.accept(GUIDE_CABLE);
 			output.accept(GUIDE_DOOR);
