@@ -65,50 +65,26 @@ button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .mons img{display:block;width:100%;height:auto;aspect-ratio:1}
 .mons figcaption{font-size:13px;padding-top:4px;overflow-wrap:anywhere}
 .mons small{display:block}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 20px}
+nav a{font-weight:500;font-size:14px;text-decoration:none;background:var(--paper);border:1px solid var(--ink);padding:5px 14px}
+nav a[aria-current="page"]{background:var(--ink);color:var(--paper)}
+section>h2:first-child{margin-top:0}
+section>h2~h2{margin-top:40px}
 pre{margin:4px 0 12px;padding:8px 10px;border:1px dashed var(--line);font:13px var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 <main>
 <div class="lamp" aria-hidden="true"></div>
 <h1>後室調查路線圖</h1>
+<nav aria-label="分頁">
+  <a href="#overview">總覽</a><a href="#floors">樓層進度</a><a href="#shots">實機畫面</a><a href="#entities">實體圖鑑</a><a href="#play">怎麼玩到</a>
+</nav>
+
+<section data-page="overview">
 <div class="sheet">
   <p>M.E.G. 研究所檔案。Minecraft 模組《後室》各樓層做到哪裡，以維基原文逐項比對。</p>
   <p><small>完成度＝（已做 ＋ 部分 × ½）÷ 計分項目。「改動」是專案刻意跟原文不同，不計分。只存在於其他樓層頁面的入口不列。出口以本層做得出那個出口為準，目的地樓層未開放也算已做。</small></p>
   <p><small>這是「程式裡有沒有」，不是試玩通過；細項由閱讀原文與程式後人工判定。評定日期 2026-11-30。</small></p>
   <div class="sum" id="sum"></div>
-</div>
-
-<h2>實機畫面</h2>
-<div class="shots">
-  <figure><img src="img/level0.jpg" alt="Level 0 大廳遊戲截圖" loading="lazy"><figcaption>Level 0　大廳</figcaption></figure>
-  <figure><img src="img/level0p1.jpg" alt="Level 0.1 天頂站遊戲截圖" loading="lazy"><figcaption>Level 0.1　天頂站</figcaption></figure>
-  <figure><img src="img/level1.jpg" alt="Level 1 宜居地帶遊戲截圖" loading="lazy"><figcaption>Level 1　宜居地帶</figcaption></figure>
-  <figure><img src="img/level2.jpg" alt="Level 2 廢棄維修通道遊戲截圖" loading="lazy"><figcaption>Level 2　廢棄維修通道</figcaption></figure>
-  <figure><img src="img/level3.jpg" alt="Level 3 發電站遊戲截圖" loading="lazy"><figcaption>Level 3　發電站</figcaption></figure>
-  <figure><img src="img/level4.jpg" alt="Level 4 廢棄辦公室遊戲截圖" loading="lazy"><figcaption>Level 4　廢棄辦公室</figcaption></figure>
-  <figure><img src="img/level5.jpg" alt="Level 5 恐怖旅館遊戲截圖" loading="lazy"><figcaption>Level 5　恐怖旅館</figcaption></figure>
-</div>
-
-<h2>已製作樓層</h2>
-<div class="filter" role="group" aria-label="篩選清單項目">
-  <button data-f="all" aria-pressed="true">全部項目</button>
-  <button data-f="todo" aria-pressed="false">只看還缺的</button>
-</div>
-<div id="levels"></div>
-
-<h2>實體圖鑑</h2>
-<div class="sheet">
-  <p><small>圖片是在遊戲裡的空白平台上擺拍的模型。「出現樓層」依程式裡的生成與事件判定，不代表出現頻率，也未逐一試玩確認。</small></p>
-  <div class="mons" id="bestiary"></div>
-</div>
-
-<h2>怎麼玩到</h2>
-<div class="sheet">
-  <p>目前沒有發布下載檔，要從原始碼編譯。需要 Java 25；模組對應 Minecraft 26.2（Fabric Loader 0.20.1 以上、Fabric API）。</p>
-  <p>1. 下載原始碼</p>
-  <pre>git clone https://github.com/darkking566/Backroom-mod-but-its-pure-ai-slop.git</pre>
-  <p>2. 在資料夾裡雙擊 <code>play.bat</code>（Windows），它會編譯模組並打開遊戲。第一次要下載很多東西，需要等一陣子。</p>
-  <p>3. 進後室：在主世界卡進牆裡。想直接看某一層，在開啟作弊的世界輸入：</p>
-  <pre>/backrooms tp 2</pre>
 </div>
 
 <h2>接下來</h2>
@@ -120,9 +96,54 @@ pre{margin:4px 0 12px;padding:8px 10px;border:1px dashed var(--line);font:13px v
     <li class="s5"><em>試玩</em><span>結構變化、興趣點、過場與音效多數只有自動測試與截圖，待親手走過調整。</span></li>
   </ul>
 </div>
+</section>
+
+<section data-page="shots">
+<h2>實機畫面</h2>
+<div class="shots">
+  <figure><img src="img/level0.jpg" alt="Level 0 大廳遊戲截圖" loading="lazy"><figcaption>Level 0　大廳</figcaption></figure>
+  <figure><img src="img/level0p1.jpg" alt="Level 0.1 天頂站遊戲截圖" loading="lazy"><figcaption>Level 0.1　天頂站</figcaption></figure>
+  <figure><img src="img/level1.jpg" alt="Level 1 宜居地帶遊戲截圖" loading="lazy"><figcaption>Level 1　宜居地帶</figcaption></figure>
+  <figure><img src="img/level2.jpg" alt="Level 2 廢棄維修通道遊戲截圖" loading="lazy"><figcaption>Level 2　廢棄維修通道</figcaption></figure>
+  <figure><img src="img/level3.jpg" alt="Level 3 發電站遊戲截圖" loading="lazy"><figcaption>Level 3　發電站</figcaption></figure>
+  <figure><img src="img/level4.jpg" alt="Level 4 廢棄辦公室遊戲截圖" loading="lazy"><figcaption>Level 4　廢棄辦公室</figcaption></figure>
+  <figure><img src="img/level5.jpg" alt="Level 5 恐怖旅館遊戲截圖" loading="lazy"><figcaption>Level 5　恐怖旅館</figcaption></figure>
+</div>
+
+</section>
+
+<section data-page="floors">
+<h2>已製作樓層</h2>
+<div class="filter" role="group" aria-label="篩選清單項目">
+  <button data-f="all" aria-pressed="true">全部項目</button>
+  <button data-f="todo" aria-pressed="false">只看還缺的</button>
+</div>
+<div id="levels"></div>
 
 <h2>尚未開放的樓層檔案</h2>
 <div class="grid" id="locked"></div>
+</section>
+
+<section data-page="entities">
+<h2>實體圖鑑</h2>
+<div class="sheet">
+  <p><small>圖片是在遊戲裡的空白平台上擺拍的模型。「出現樓層」依程式裡的生成與事件判定，不代表出現頻率，也未逐一試玩確認。</small></p>
+  <div class="mons" id="bestiary"></div>
+</div>
+
+</section>
+
+<section data-page="play">
+<h2>怎麼玩到</h2>
+<div class="sheet">
+  <p>目前沒有發布下載檔，要從原始碼編譯。需要 Java 25；模組對應 Minecraft 26.2（Fabric Loader 0.20.1 以上、Fabric API）。</p>
+  <p>1. 下載原始碼</p>
+  <pre>git clone https://github.com/darkking566/Backroom-mod-but-its-pure-ai-slop.git</pre>
+  <p>2. 在資料夾裡雙擊 <code>play.bat</code>（Windows），它會編譯模組並打開遊戲。第一次要下載很多東西，需要等一陣子。</p>
+  <p>3. 進後室：在主世界卡進牆裡。想直接看某一層，在開啟作弊的世界輸入：</p>
+  <pre>/backrooms tp 2</pre>
+</div>
+</section>
 
 <p><small>原文出自 The Backrooms 維基（CC BY-SA 3.0），連結在各樓層清單末尾；本頁項目是用自己的話整理的摘要。</small></p>
 </main>
@@ -218,4 +239,15 @@ const locked=LOCKED.split(',');
 document.getElementById('sum').innerHTML=[[total.pct+'%','已製作樓層整體'],[LEVELS.length,'已製作樓層'],[locked.length,'尚未開放']]
   .map(([v,k])=>`<span><b>${v}</b>${k}</span>`).join('');
 document.getElementById('locked').innerHTML=locked.map(s=>{const i=s.indexOf(' ');return `<div><b>${s.slice(0,i)}</b>${s.slice(i+1)}</div>`}).join('');
+
+// 分頁：網址的 #名稱 決定顯示哪一段，認不得就回總覽
+const pages=[...document.querySelectorAll('main>section')];
+function show(){
+  const id=pages.some(p=>'#'+p.dataset.page===location.hash)?location.hash:'#overview';
+  pages.forEach(p=>p.hidden='#'+p.dataset.page!==id);
+  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')===id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  scrollTo(0,0);
+}
+addEventListener('hashchange',show);
+show();
 </script>
