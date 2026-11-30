@@ -412,7 +412,7 @@ public final class Level2Layout {
 			return switch (r.kind()) {
 				case SUMP -> sumpParts(seed, x, z, lx - r.x0(), lz - r.z0());
 				case CATWALK_HALL -> catwalkParts(lx - r.x0(), lz - r.z0());
-				default -> null;
+				default -> Level2PoiPlan.hollow(seed, x, z) ? hollowParts(lx - r.x0(), lz - r.z0()) : null;
 			};
 		}
 		Part[] parts = null;
@@ -461,6 +461,29 @@ public final class Level2Layout {
 			fill(parts, PIT_Y + 2, PIT_Y + 2, PartKind.PANEL, facing);
 		}
 		return parts;
+	}
+
+	/** The emptied warehouse: the catwalk hall's height, with one lamp let down over the middle and four in the corners. */
+	private static Part[] hollowParts(int u, int v) {
+		int last = 3 * CELL - 1;
+		Part[] parts = new Part[HEIGHT];
+		fill(parts, CATWALK_CEILING, CATWALK_CEILING, PartKind.CEILING, 0);
+		if (u == 0 || v == 0 || u == last || v == last) {
+			fill(parts, Level2ChunkGenerator.CEILING_Y, CATWALK_CEILING - 1, PartKind.WALL, 0);
+			return parts;
+		}
+		fill(parts, Level2ChunkGenerator.TOP, CATWALK_CEILING - 1, PartKind.AIR, 0);
+		if (hollowLamp(u, v)) {
+			fill(parts, Level2ChunkGenerator.CEILING_Y, Level2ChunkGenerator.CEILING_Y, PartKind.LAMP, 0);
+			// the cord it hangs by
+			fill(parts, Level2ChunkGenerator.CEILING_Y + 1, CATWALK_CEILING - 1, PartKind.BARS, 0);
+		}
+		return parts;
+	}
+
+	private static boolean hollowLamp(int u, int v) {
+		int mid = (3 * CELL - 1) / 2;
+		return u == mid && v == mid || (u == 3 || u == 11) && (v == 1 || v == 13);
 	}
 
 	private static Part[] catwalkParts(int u, int v) {
@@ -587,6 +610,15 @@ public final class Level2Layout {
 			case MUDDY_BRICK, BLACK_BRICK -> true;
 			default -> false;
 		};
+		if (room >= 0 && Level2PoiPlan.hollow(seed, x, z)) {
+			// Only the middle is lit; the corners hold the emergency lamps.
+			Room r = plan.rooms.get(room);
+			int u = lx - r.x0(), v = lz - r.z0();
+			if (!hollowLamp(u, v)) return Light.NONE;
+			if (u != 7 || v != 7) return Light.VIOLET;
+			if (Level2PoiPlan.deadBattery(seed, x, z) >= 0) return Light.DEAD;
+			return brick ? Light.BULB : Light.WHITE;
+		}
 		if (room >= 0 && !plan.rooms.get(room).kind().hall()) {
 			Room r = plan.rooms.get(room);
 			int cx = (r.x0() + r.x1()) / 2, cz = (r.z0() + r.z1()) / 2;

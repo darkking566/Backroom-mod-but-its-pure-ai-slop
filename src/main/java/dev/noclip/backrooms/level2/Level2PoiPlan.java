@@ -27,6 +27,7 @@ final class Level2PoiPlan {
 	private static final long SALT = 0x504F49L;
 	private static final long UNCOMMON_SALT = 0x504F4932L;
 	private static final long RARE_SALT = 0x504F4933L;
+	private static final long VERY_RARE_SALT = 0x504F4934L;
 	/** Chance in a hundred that a region has a rare one. */
 	private static final int RARE_CHANCE = 35;
 	private static final Map<Level2Plan.Key, Level2PoiPlan> CACHE = new ConcurrentHashMap<>();
@@ -52,7 +53,10 @@ final class Level2PoiPlan {
 		LOCO_CAB(true, 1), LOCO_NOSE(true, 1), HOPPER(true, 1), SCRAP(true, 1), BIG_BATTERY(true, 1), MELTED(false, 1),
 		BURST(true, 1), VALVE(true, 1), VALVE_CABINET(true, 1), MAT(false, 1), BOARD(false, 2), TIPPED_TABLE(true, 1),
 		SCRATCHES(false, 2), LOOSE_BOARDS(false, 1), BARRICADE(true, 1), SATCHEL(true, 1), LANTERN_OUT(true, 1), WIRE(false, 1),
-		ACID(false, 1);
+		ACID(false, 1),
+		// very rare
+		TRAM_CAB(true, 1), TRAM_NOSE(true, 1), TRAM_HOPPER(true, 1), CABLE_CART(true, 1), TIMETABLE(false, 2),
+		ARMOR_RACK(true, 1), WORK_NOTES(false, 2), PALLET(false, 1), BIG_CRATE(true, 1);
 
 		private final boolean solid;
 		final int height;
@@ -88,7 +92,11 @@ final class Level2PoiPlan {
 		DEAD_BATTERY(Place.DEAD_END, Thing.MELTED, Thing.BIG_BATTERY, Thing.MELTED),
 		BURST_MAIN(Place.NICHE, Thing.BURST, Thing.VALVE, Thing.VALVE_CABINET),
 		STRAGGLERS_HALL(Place.ROOM),
-		SURVIVORS_BARRICADE(Place.ROOM);
+		SURVIVORS_BARRICADE(Place.ROOM),
+		// very rare from here on
+		TRAM_TERMINUS(Place.ROOM),
+		MACCHINA_HOME(Place.ROOM),
+		HOLLOW_WAREHOUSE(Place.ROOM);
 
 		final Place place;
 		private final Thing[] things;
@@ -103,7 +111,24 @@ final class Level2PoiPlan {
 		}
 
 		boolean rare() {
-			return ordinal() >= DERAILED_TRAIN.ordinal();
+			return ordinal() >= DERAILED_TRAIN.ordinal() && !veryRare();
+		}
+
+		boolean veryRare() {
+			return ordinal() >= TRAM_TERMINUS.ordinal();
+		}
+
+		/**
+		 * Chance in a hundred that a region tries for this very rare one. The two that need a three by three room find one
+		 * in well under half the regions, so they try more often.
+		 */
+		private int chance() {
+			return this == MACCHINA_HOME ? 11 : 15;
+		}
+
+		/** Laid out over the whole floor of a three by three room, not only round its walls. */
+		boolean wide() {
+			return this == TRAM_TERMINUS || this == HOLLOW_WAREHOUSE;
 		}
 	}
 
@@ -154,6 +179,13 @@ final class Level2PoiPlan {
 		while (!types.isEmpty() && sites.size() < want) {
 			place(seed, plan, rx, rz, types.remove(random.nextInt(types.size())), random);
 		}
+		// The very rare ones first of all the rooms: each has its own roll.
+		SplittableRandom fourth = new SplittableRandom(seed ^ rx * 0x9E3779B97F4A7C15L ^ rz * 0xC2B2AE3D27D4EB4FL ^ VERY_RARE_SALT);
+		List<Poi> finds = new ArrayList<>(Arrays.stream(Poi.values()).filter(Poi::veryRare).toList());
+		while (!finds.isEmpty()) {
+			Poi poi = finds.remove(fourth.nextInt(finds.size()));
+			if (fourth.nextInt(100) < poi.chance() && place(seed, plan, rx, rz, poi, fourth)) break;
+		}
 		// Now and then a rare one, before the uncommon so that a rare room is not always taken already.
 		SplittableRandom third = new SplittableRandom(seed ^ rx * 0x9E3779B97F4A7C15L ^ rz * 0xC2B2AE3D27D4EB4FL ^ RARE_SALT);
 		if (third.nextInt(100) < RARE_CHANCE) {
@@ -164,7 +196,7 @@ final class Level2PoiPlan {
 		}
 		// About one uncommon one, from a stream of its own so the common ones stay where they are.
 		SplittableRandom second = new SplittableRandom(seed ^ rx * 0x9E3779B97F4A7C15L ^ rz * 0xC2B2AE3D27D4EB4FL ^ UNCOMMON_SALT);
-		List<Poi> uncommon = new ArrayList<>(Arrays.stream(Poi.values()).filter(poi -> !poi.common() && !poi.rare()).toList());
+		List<Poi> uncommon = new ArrayList<>(Arrays.stream(Poi.values()).filter(poi -> !poi.common() && !poi.rare() && !poi.veryRare()).toList());
 		while (!uncommon.isEmpty()) {
 			if (place(seed, plan, rx, rz, uncommon.remove(second.nextInt(uncommon.size())), second)) break;
 		}
@@ -269,7 +301,8 @@ final class Level2PoiPlan {
 				case EMPTY, STORAGE, MACHINES -> {
 					// The train wants one of the three-cell rooms.
 					if (!inZone(plan, (room.x0() + room.x1()) / 2, (room.z0() + room.z1()) / 2) && opens(plan, room)
-							&& (poi != Poi.DERAILED_TRAIN || Math.max(room.w(), room.h()) == 3)) {
+							&& (poi != Poi.DERAILED_TRAIN || Math.max(room.w(), room.h()) == 3)
+							&& (!poi.wide() || room.w() == 3 && room.h() == 3)) {
 						candidates.add(room);
 					}
 				}
@@ -280,6 +313,11 @@ final class Level2PoiPlan {
 		if (candidates.isEmpty()) return false;
 		Level2Plan.Room room = candidates.get(random.nextInt(candidates.size()));
 		int pick = random.nextInt(3);
+		if (poi.wide()) {
+			layOut(plan, room, poi);
+			claim(poi, room, pick);
+			return true;
+		}
 		// The columns against the walls, clockwise, doorways left out: {x, z, facing into the room}. Each wall starts one
 		// column late, so a corner is never shut in between two pieces.
 		List<int[]> slots = new ArrayList<>();
@@ -308,11 +346,55 @@ final class Level2PoiPlan {
 						new Spot(poi, piece.front(), slot[2], null, piece.variant()));
 			}
 		}
+		claim(poi, room, pick);
+		return true;
+	}
+
+	private void claim(Poi poi, Level2Plan.Room room, int pick) {
 		Site site = new Site(poi, Level2Plan.cell(room.i(), room.j()), NORTH, pick);
 		sites.add(site);
 		for (int i = room.i(); i < room.i() + room.w(); i++) {
 			for (int j = room.j(); j < room.j() + room.h(); j++) byCell[Level2Plan.cell(i, j)] = site;
 		}
+	}
+
+	/**
+	 * The two big ones, laid out by where things are in the 15 by 15 room (u east, v south, 0 and 14 the walls). What
+	 * stands out in the middle is clear of the doorways by its place; what is by a wall is dropped if a door is there.
+	 */
+	private void layOut(Level2Plan plan, Level2Plan.Room room, Poi poi) {
+		if (poi == Poi.TRAM_TERMINUS) {
+			// Three tracks across, a car or two left on each.
+			for (int v = 4; v <= 10; v += 3) {
+				for (int u = 3; u <= 11; u++) put(plan, room, poi, u, v, Thing.RAIL, null, SOUTH);
+			}
+			put(plan, room, poi, 4, 4, Thing.TRAM_CAB, null, SOUTH);
+			put(plan, room, poi, 5, 4, Thing.TRAM_NOSE, null, SOUTH);
+			put(plan, room, poi, 9, 10, Thing.TRAM_CAB, null, SOUTH);
+			put(plan, room, poi, 10, 10, Thing.TRAM_NOSE, null, SOUTH);
+			put(plan, room, poi, 9, 4, Thing.TRAM_HOPPER, null, SOUTH);
+			put(plan, room, poi, 6, 7, Thing.CABLE_CART, null, SOUTH);
+			// The timetable by the north wall, in whichever place has no door beside it.
+			for (int u : new int[] {7, 4, 10, 3, 11}) {
+				if (put(plan, room, poi, u, 1, Thing.SPACE, Thing.TIMETABLE, SOUTH)) break;
+			}
+			put(plan, room, poi, 1, 4, Thing.REEL, null, EAST);
+			put(plan, room, poi, 13, 10, Thing.SCRAP, null, WEST);
+		} else {
+			put(plan, room, poi, 7, 7, Thing.BIG_CRATE, null, SOUTH);
+			for (int v = 3; v <= 11; v += 8) {
+				for (int u = 3; u <= 11; u++) {
+					if (u != 7 && u != 6 && u != 8) put(plan, room, poi, u, v, Thing.SHELF, null, SOUTH);
+				}
+			}
+			for (int u = 3; u <= 11; u += 2) put(plan, room, poi, u, u % 4 == 3 ? 6 : 9, Thing.PALLET, null, SOUTH);
+		}
+	}
+
+	private boolean put(Level2Plan plan, Level2Plan.Room room, Poi poi, int u, int v, Thing thing, @Nullable Thing above, int facing) {
+		int x = room.x0() + u, z = room.z0() + v;
+		if (Level2Layout.nearDoorway(plan, x, z)) return false;
+		spots.put(z * SIZE + x, new Spot(poi, thing, facing, above, 0));
 		return true;
 	}
 
@@ -366,6 +448,8 @@ final class Level2PoiPlan {
 			case SURVIVORS_BARRICADE -> new Piece[] {Piece.of(Thing.BARRICADE), new Piece(Thing.SATCHEL, null, 0, Thing.BARRICADE),
 					Piece.of(Thing.BARRICADE), GAP, Piece.of(Thing.LANTERN_OUT), Piece.of(Thing.WIRE), GAP, Piece.of(Thing.ACID),
 					Piece.of(Thing.WIRE)};
+			case MACCHINA_HOME -> new Piece[] {Piece.of(Thing.COT), GAP, new Piece(Thing.TABLE, Thing.WORK_NOTES, 0), Piece.of(Thing.TOOLBOX),
+					GAP, Piece.of(Thing.ARMOR_RACK), GAP, Piece.of(Thing.REEL), Piece.of(Thing.SCRAP)};
 			default -> throw new IllegalStateException(poi + " is not a room");
 		};
 	}
@@ -373,6 +457,12 @@ final class Level2PoiPlan {
 	static Level2PoiPlan of(long seed, int rx, int rz) {
 		if (CACHE.size() > 512) CACHE.clear();
 		return CACHE.computeIfAbsent(new Level2Plan.Key(seed, rx, rz), key -> new Level2PoiPlan(seed, rx, rz));
+	}
+
+	/** Whether this column is in the room fitted out as the tall, empty warehouse. */
+	static boolean hollow(long seed, int x, int z) {
+		Site site = site(seed, x, z);
+		return site != null && site.poi() == Poi.HOLLOW_WAREHOUSE;
 	}
 
 	/** The cell of the burnt-out battery on this column's lighting circuit, or -1. */

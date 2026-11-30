@@ -1,4 +1,4 @@
-"""Level 2's points of interest (docs/5-樓層/007-Level2-廢棄維修通道（興趣點）.md, batches 1 to 3).
+"""Level 2's points of interest (docs/5-樓層/007-Level2-廢棄維修通道（興趣點）.md, batches 1 to 4).
 
 Writes the textures, block models, blockstates, item definitions, self-drop loot tables and pickaxe tag entries of
 the blocks in BLOCKS. Models face north: the wall they
@@ -23,7 +23,9 @@ BLOCKS = ["parts_trolley", "folding_ladder", "flashlight_crate", "labelled_drum"
           "void_rope", "chalk_tally",
           "loco_cab", "loco_nose", "hopper_car", "burnt_battery", "melted_cables", "burst_main", "burst_main_closed",
           "shutoff_wheel", "valve_cabinet", "sleeping_mat", "lesson_blackboard", "tipped_table", "claw_scratches",
-          "loose_boards", "plank_barricade", "survivor_satchel", "dead_lantern", "barbed_coil", "acid_stain"]
+          "loose_boards", "plank_barricade", "survivor_satchel", "dead_lantern", "barbed_coil", "acid_stain",
+          "tram_cab", "tram_nose", "tram_hopper", "cable_cart", "station_timetable", "armor_rack", "work_notes_sheet",
+          "pallet_mark", "hollow_crate"]
 # Blocks drawn with one of several models, picked by position.
 VARIANTS = {"labelled_drum": 3, "tunnel_map": 3}
 FONT = "C:/Windows/Fonts/msjhbd.ttc"
@@ -462,6 +464,82 @@ def blocks3():
     model("acid_stain", {"sheet": "poi_acid"}, [flat_top(0.1)])
 
 
+# ---- batch 4 ----
+
+def upright(source, name):
+    """The wrecked car's model standing straight on the track: the same boxes without the lean."""
+    with open(os.path.join(MODELS, source + ".json"), encoding="utf-8") as f:
+        data = json.load(f)
+    for element in data["elements"]:
+        if element.get("rotation", {}).get("axis") == "x":
+            del element["rotation"]
+    # the load the wreck spilled stays out of it
+    data["elements"] = [e for e in data["elements"] if e["from"][2] >= 3]
+    write(os.path.join(MODELS, name + ".json"), data)
+
+
+def textures4():
+    ink, red = (34, 30, 28), (150, 30, 24)
+
+    def timetable(draw):
+        draw.rectangle((1, 1, 62, 62), outline=(240, 236, 220), width=2)
+        text(draw, "B.N.T.G.", 11, 5, (240, 236, 220))
+        text(draw, "EL3A 線", 13, 20, (240, 210, 90))
+        for k, y in enumerate((40, 47, 54)):
+            draw.line((8, y, 56, y), fill=(240, 236, 220))
+            draw.line((8, y - 3, 20 + k * 4, y - 3), fill=(240, 236, 220), width=2)
+
+    drawn("poi_timetable", (30, 52, 96), timetable)
+
+    def notes(draw):
+        text(draw, "左臂 v3", 12, 2, ink)
+        draw.line((18, 22, 30, 38, 46, 44), fill=ink, width=3)
+        for x, y in ((18, 22), (30, 38), (46, 44)):
+            draw.ellipse((x - 4, y - 4, x + 4, y + 4), outline=red, width=2)
+        for y in (52, 58):
+            draw.line((8, y, 52, y), fill=ink)
+
+    drawn("poi_work_notes", (214, 204, 170), notes)
+
+    def pallet(draw):
+        for y in (6, 22, 38, 54):
+            draw.rectangle((4, y, 59, y + 5), fill=(62, 54, 44, 150))
+        for x in (4, 54):
+            draw.rectangle((x, 6, x + 5, 59), fill=(62, 54, 44, 110))
+
+    drawn("poi_pallet", None, pallet)
+
+
+def blocks4():
+    upright("loco_cab", "tram_cab")
+    upright("loco_nose", "tram_nose")
+    upright("hopper_car", "tram_hopper")
+    # a flat car with three drums of cable on it
+    cart = [e for x in (4, 12) for e in wheel(x, 5)] + [box((0, 3, 3), (16, 5, 13), "frame")]
+    for x in (0.5, 5.9, 11.3):
+        cart += [box((x, 5, 4), (x + 0.8, 11, 12), "wood"), box((x + 3.4, 5, 4), (x + 4.2, 11, 12), "wood"),
+                 box((x + 0.8, 6, 5), (x + 3.4, 10, 11), "cable")]
+    model("cable_cart", {"frame": "toolbox_metal", "wheel": "toolbox_metal", "wood": "reel_wood", "cable": "reel_cable"}, cart)
+    panel("station_timetable", "poi_timetable", (2, 1, 15.8), (14, 15, 16))
+    panel("work_notes_sheet", "poi_work_notes", (3, 2, 15.8), (13, 14, 16))
+    # a rack with half-finished plating hung on it: chest plate, and two arm pieces with their joints
+    rack = [box((x, 0, 12), (x + 1, 16, 13), "frame") for x in (2, 13)] + [box((2, 15, 12), (14, 16, 13), "frame"),
+            box((1, 0, 9), (4, 1, 15), "frame"), box((12, 0, 9), (15, 1, 15), "frame"),
+            box((5, 7, 10), (11, 14, 12), "plate"), box((6, 8, 9.4), (10, 11, 10), "copper"),
+            box((3, 8, 10), (4.6, 14, 11.6), "plate"), box((11.4, 8, 10), (13, 14, 11.6), "plate"),
+            box((2.8, 6.6, 9.8), (4.8, 8, 11.8), "copper"), box((11.2, 6.6, 9.8), (13.2, 8, 11.8), "copper"),
+            box((3.2, 3, 10.2), (4.4, 6.6, 11.4), "plate")]
+    model("armor_rack", {"frame": "toolbox_metal", "plate": "pipe_steel", "copper": "pipe_copper"}, rack)
+    model("pallet_mark", {"sheet": "poi_pallet"}, [flat_top(0.1)])
+    e = [box((1, 0, 1), (15, 1, 15), "wood"),
+         box((1, 1, 1), (15, 10, 2), "wood"), box((1, 1, 14), (15, 10, 15), "wood"),
+         box((1, 1, 2), (2, 10, 14), "wood"), box((14, 1, 2), (15, 10, 14), "wood"),
+         box((2, 1, 2), (14, 6, 14), "straw"), box((4, 6, 5), (8, 9, 9), "tin"), box((9, 6, 8), (12, 8, 12), "tin"),
+         # the lid leaning on its side
+         box((15, 0, 2), (16, 12, 14), "lid")]
+    model("hollow_crate", {"wood": "crate_side", "lid": "crate_top", "straw": "poi_canvas", "tin": "drum_side"}, e)
+
+
 def block_files():
     turns = (("north", 0), ("east", 90), ("south", 180), ("west", 270))
     for name in BLOCKS:
@@ -503,5 +581,7 @@ if __name__ == "__main__":
     blocks2()
     textures3()
     blocks3()
+    textures4()
+    blocks4()
     block_files()
     print("ok")

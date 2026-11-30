@@ -357,7 +357,9 @@ class Level2LayoutTest {
 			for (int z = -3 * SIZE; z < 3 * SIZE; z++) {
 				Tile tile = Level2Layout.tile(SEED, x, z);
 				if (Level2Layout.roomKindAt(SEED, x, z) != null && Level2Layout.light(SEED, x, z) != Level2Layout.Light.NONE) {
-					assertTrue(tile.kind().walkable() || tile.kind() == Kind.PIT, "a lamp buried at " + x + ", " + z);
+					// The emptied warehouse hangs its one lamp over its crate.
+					assertTrue(tile.kind().walkable() || tile.kind() == Kind.PIT || tile.kind() == Kind.POI && Level2PoiPlan.hollow(SEED, x, z),
+							"a lamp buried at " + x + ", " + z);
 				}
 				if (Level2Layout.isNoclipWall(SEED, x, z)) {
 					for (int d = 0; d < 4; d++) {

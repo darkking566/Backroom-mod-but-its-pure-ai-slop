@@ -587,6 +587,9 @@ public final class Level2ClientTest implements FabricClientGameTest {
 				case BURST_MAIN -> Level2PoiPlan.Thing.VALVE;
 				case STRAGGLERS_HALL -> Level2PoiPlan.Thing.LOOSE_BOARDS;
 				case SURVIVORS_BARRICADE -> Level2PoiPlan.Thing.SATCHEL;
+				case TRAM_TERMINUS -> Level2PoiPlan.Thing.CABLE_CART;
+				case MACCHINA_HOME -> Level2PoiPlan.Thing.ARMOR_RACK;
+				case HOLLOW_WAREHOUSE -> Level2PoiPlan.Thing.BIG_CRATE;
 			};
 			int h = wanted.height;
 			int[] at = nearest(seed, from, tile -> true, 0, (x, z) -> {
@@ -655,6 +658,16 @@ public final class Level2ClientTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			int first = server.computeOnServer(s -> carried(player(s)));
 			context.takeScreenshot(name + "_used");
+			// The warehouse's lamp goes out when its crate is opened, and comes back.
+			if (poi == Level2PoiPlan.Poi.HOLLOW_WAREHOUSE) {
+				BlockPos lamp = new BlockPos(at[0], Level2ChunkGenerator.CEILING_Y, at[1]);
+				server.runOnServer(s -> {
+					BlockState now = level2(s).getBlockState(lamp);
+					check(now.getBlock() instanceof Level2AxisBlock && !(now.getBlock() instanceof Level2LightBlock), "the lamp stayed lit: " + now);
+				});
+				context.waitTicks(220);
+				server.runOnServer(s -> check(level2(s).getBlockState(lamp).getBlock() instanceof Level2LightBlock, "the lamp never came back"));
+			}
 			boolean talks = poi == Level2PoiPlan.Poi.JERRY_MAP || poi == Level2PoiPlan.Poi.MEG_SUBBASE;
 			if (poi == Level2PoiPlan.Poi.FOLDING_REST || talks) {
 				check(!talks || first == 0, poi + " handed out something");

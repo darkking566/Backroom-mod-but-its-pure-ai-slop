@@ -319,6 +319,15 @@
     "noclip_backrooms:survivor_satchel",
     "noclip_backrooms:dead_lantern",
     "noclip_backrooms:barbed_coil",
-    "noclip_backrooms:acid_stain"
+    "noclip_backrooms:acid_stain",
+    "noclip_backrooms:tram_cab",
+    "noclip_backrooms:tram_nose",
+    "noclip_backrooms:tram_hopper",
+    "noclip_backrooms:cable_cart",
+    "noclip_backrooms:station_timetable",
+    "noclip_backrooms:armor_rack",
+    "noclip_backrooms:work_notes_sheet",
+    "noclip_backrooms:pallet_mark",
+    "noclip_backrooms:hollow_crate"
   ]
 }

@@ -228,6 +228,18 @@ public final class Level2Blocks {
 	public static final Block DEAD_LANTERN = registerStanding("dead_lantern", MapColor.METAL, SoundType.METAL, 5, 0, 5, 11, 9, 11);
 	public static final Block BARBED_COIL = registerFlat("barbed_coil", SoundType.CHAIN, 7);
 	public static final Block ACID_STAIN = registerFlat("acid_stain", SoundType.STONE, 1);
+	// The very rare ones: the old terminus, the machine child's home and the emptied warehouse.
+	public static final Block TRAM_CAB = registerStanding("tram_cab", MapColor.COLOR_YELLOW, SoundType.METAL, 0, 0, 3, 16, 16, 13);
+	public static final Block TRAM_NOSE = registerStanding("tram_nose", MapColor.COLOR_YELLOW, SoundType.METAL, 0, 0, 3, 16, 11, 13);
+	public static final Block TRAM_HOPPER = registerStanding("tram_hopper", MapColor.METAL, SoundType.METAL, 0, 0, 3, 16, 12, 13);
+	public static final Block CABLE_CART = registerStanding("cable_cart", MapColor.METAL, SoundType.METAL, 0, 0, 2, 16, 12, 14);
+	public static final Block STATION_TIMETABLE = register("station_timetable", wallDetail(),
+			p -> new Level2WallDetailBlock(p, 2, 1, 15, 14, 15, 16));
+	public static final Block ARMOR_RACK = registerStanding("armor_rack", MapColor.METAL, SoundType.METAL, 2, 0, 7, 14, 16, 15);
+	public static final Block WORK_NOTES_SHEET = register("work_notes_sheet", wallDetail(),
+			p -> new Level2WallDetailBlock(p, 3, 2, 15, 13, 14, 16));
+	public static final Block PALLET_MARK = registerFlat("pallet_mark", SoundType.STONE, 1);
+	public static final Block HOLLOW_CRATE = registerStanding("hollow_crate", MapColor.WOOD, SoundType.WOOD, 1, 0, 1, 15, 12, 15);
 	public static final Block PRESSURE_GAUGE = register("pressure_gauge", wallDetail(),
 			p -> new Level2WallDetailBlock(p, 4, 0, 14, 12, 12, 16));
 	public static final Block HAZARD_SIGN = register("hazard_sign", wallDetail(),

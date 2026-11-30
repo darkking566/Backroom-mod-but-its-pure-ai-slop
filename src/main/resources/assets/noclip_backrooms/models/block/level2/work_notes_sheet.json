@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "sheet": "noclip_backrooms:block/level2/poi_work_notes",
+    "particle": "noclip_backrooms:block/level2/poi_work_notes"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        2,
+        15.8
+      ],
+      "to": [
+        13,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sheet",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

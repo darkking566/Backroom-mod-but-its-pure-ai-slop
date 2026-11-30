@@ -59,6 +59,10 @@ RULES = [
     (r"claw_scratches|acid_stain", [d("plaster_dust", 1, 1)]),
     (r"dead_lantern", [d("glass_tube_shard", 1, 1), d("scrap_metal", 1, 1, 0.5)]),
     (r"melted_cables", [d("copper_wire", 1, 1, 0.5), d("thin_wire", 1, 1)]),
+    (r"tram_|cable_cart|armor_rack", [d("scrap_metal", 1, 3)]),
+    (r"station_timetable|work_notes_sheet", [d("damp_paper_scrap", 1, 2)]),
+    (r"pallet_mark", [d("plaster_dust", 1, 1)]),
+    (r"hollow_crate", [d("rotten_wood_strip", 1, 2), d("rusty_nail", 1, 1, 0.5)]),
     # before the light rule, which would take "flashlight"
     (r"flashlight_crate", [d("rotten_wood_strip", 1, 2), d("rusty_nail", 1, 1, 0.3)]),
     (r"wallpaper_baseboard", [d("damp_paper_scrap", 1, 2), d("rotten_wood_strip", 1, 1, 0.5)]),

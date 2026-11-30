@@ -22,15 +22,17 @@ class Level2PoiPlanTest {
 	@Test
 	void sameSeedSameSpotsAndEveryKindTurnsUp() {
 		Map<Level2PoiPlan.Poi, Integer> seen = new EnumMap<>(Level2PoiPlan.Poi.class);
-		int regions = 0, common = 0, uncommon = 0, rare = 0;
+		int regions = 0, common = 0, uncommon = 0, rare = 0, veryRare = 0;
 		for (long seed : SEEDS) {
 			for (int rx = -6; rx < 6; rx++) {
 				for (int rz = -6; rz < 6; rz++) {
 					Level2PoiPlan plan = Level2PoiPlan.of(seed, rx, rz);
 					long here = plan.sites.stream().filter(site -> site.poi().common()).count();
 					long rareHere = plan.sites.stream().filter(site -> site.poi().rare()).count();
-					long uncommonHere = plan.sites.size() - here - rareHere;
-					assertTrue(here <= 3 && uncommonHere <= 1 && rareHere <= 1, plan.sites.toString());
+					long veryRareHere = plan.sites.stream().filter(site -> site.poi().veryRare()).count();
+					long uncommonHere = plan.sites.size() - here - rareHere - veryRareHere;
+					assertTrue(here <= 3 && uncommonHere <= 1 && rareHere <= 1 && veryRareHere <= 1, plan.sites.toString());
+					veryRare += (int) veryRareHere;
 					assertTrue(plan.sites.stream().filter(site -> site.poi().place == Level2PoiPlan.Place.ROOM).count() <= 1,
 							plan.sites.toString());
 					for (Level2PoiPlan.Site site : plan.sites) seen.merge(site.poi(), 1, Integer::sum);
@@ -43,6 +45,12 @@ class Level2PoiPlanTest {
 			}
 		}
 		System.out.println("Level 2 POIs over " + regions + " regions: " + seen);
+		// Each very rare one should turn up in something like one region in twenty-five.
+		for (Level2PoiPlan.Poi poi : Level2PoiPlan.Poi.values()) {
+			if (!poi.veryRare()) continue;
+			int count = seen.getOrDefault(poi, 0);
+			assertTrue(count >= regions * 2 / 100 && count <= regions * 7 / 100, poi + " " + count + " in " + regions + " regions");
+		}
 		assertEquals(Level2PoiPlan.Poi.values().length, seen.size(), seen.toString());
 		assertTrue(common >= regions * 18 / 10, common + " common ones in " + regions + " regions");
 		assertTrue(uncommon >= regions * 8 / 10, uncommon + " uncommon ones in " + regions + " regions");
@@ -176,10 +184,18 @@ class Level2PoiPlanTest {
 				}
 				things++;
 				assertEquals(spot.thing().solid(), kind == Level2Layout.Kind.POI, at);
-				// Nothing tall under the lamp.
-				assertTrue(x != (room.x0() + room.x1()) / 2 || z != (room.z0() + room.z1()) / 2, at);
+				// Nothing tall under the lamp, except the crate the warehouse's one lamp is there to show.
+				assertTrue(x != (room.x0() + room.x1()) / 2 || z != (room.z0() + room.z1()) / 2
+						|| spot.thing() == Level2PoiPlan.Thing.BIG_CRATE || spot.thing() == Level2PoiPlan.Thing.RAIL, at);
 				// Floor in front of it, and its back to the wall.
 				int front = spot.facing(), back = Level2Plan.opposite(front);
+				// The two wide ones stand out on the floor: it is enough that each solid thing can be walked up to.
+				if (site.poi().wide()) {
+					boolean beside = !spot.thing().solid();
+					for (int d = 0; d < 4; d++) beside |= reached.contains(key(x + Level2Plan.DX[d], z + Level2Plan.DZ[d]));
+					assertTrue(beside, at + ": walled in " + spot);
+					continue;
+				}
 				// The satchel is walled in on purpose: take the planks down to reach it.
 				if (spot.thing() == Level2PoiPlan.Thing.SATCHEL) {
 					for (int d = 0; d < 4; d++) {

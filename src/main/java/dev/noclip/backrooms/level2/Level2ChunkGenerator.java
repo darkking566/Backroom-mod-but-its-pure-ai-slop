@@ -170,6 +170,15 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 			case ROPE -> facing(Level2Blocks.VOID_ROPE, dir);
 			case CHALK -> facing(Level2Blocks.CHALK_TALLY, dir);
 			case SCRAP -> state(Level2Blocks.SCRAP_HEAP);
+			case TRAM_CAB -> facing(Level2Blocks.TRAM_CAB, dir);
+			case TRAM_NOSE -> facing(Level2Blocks.TRAM_NOSE, dir);
+			case TRAM_HOPPER -> facing(Level2Blocks.TRAM_HOPPER, dir);
+			case CABLE_CART -> facing(Level2Blocks.CABLE_CART, dir);
+			case TIMETABLE -> facing(Level2Blocks.STATION_TIMETABLE, dir);
+			case ARMOR_RACK -> facing(Level2Blocks.ARMOR_RACK, dir);
+			case WORK_NOTES -> facing(Level2Blocks.WORK_NOTES_SHEET, dir);
+			case PALLET -> facing(Level2Blocks.PALLET_MARK, dir);
+			case BIG_CRATE -> facing(Level2Blocks.HOLLOW_CRATE, dir);
 			case LOCO_CAB -> facing(Level2Blocks.LOCO_CAB, dir);
 			case LOCO_NOSE -> facing(Level2Blocks.LOCO_NOSE, dir);
 			case HOPPER -> facing(Level2Blocks.HOPPER_CAR, dir);
