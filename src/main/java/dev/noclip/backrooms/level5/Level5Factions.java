@@ -1,6 +1,7 @@
 package dev.noclip.backrooms.level5;
 
 import dev.noclip.backrooms.core.economy.Economy;
+import dev.noclip.backrooms.core.people.Activity;
 import dev.noclip.backrooms.core.people.People;
 import dev.noclip.backrooms.core.people.Person;
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
@@ -29,6 +30,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
@@ -53,6 +55,7 @@ public final class Level5Factions {
 
 	private static final int POPULATE_INTERVAL = 20 * 8;
 	private static final int MEDIC_COOLDOWN = 20 * 60;
+	private static final int WORK_INTERVAL = 10;
 	private static final Map<UUID, Integer> MEDIC_NEXT = new HashMap<>();
 
 	private Level5Factions() {
@@ -173,6 +176,9 @@ public final class Level5Factions {
 	}
 
 	private static void tick(MinecraftServer server) {
+		if (server.getTickCount() % WORK_INTERVAL == 0) {
+			for (ServerLevel level : Level5.activeLevels(server)) tickWork(level);
+		}
 		if (server.getTickCount() % POPULATE_INTERVAL != 0) return;
 		for (ServerLevel level : Level5.activeLevels(server)) {
 			long seed = Level5ChunkGenerator.planSeed(level.getChunkSource().randomState());
@@ -180,6 +186,30 @@ public final class Level5Factions {
 				if (!sp.isSpectator()) populateNear(level, seed, sp);
 			}
 		}
+	}
+
+	/**
+	 * The outpost staff work at their post and break off when someone walks up. Re-applied on a loop because
+	 * an activity is not saved with the entity.
+	 */
+	private static void tickWork(ServerLevel level) {
+		for (ServerPlayer player : level.players()) {
+			if (player.isSpectator()) continue;
+			for (Person person : level.getEntitiesOfClass(Person.class, player.getBoundingBox().inflate(28))) {
+				Activity job = jobOf(person);
+				if (job == Activity.NONE) continue;
+				boolean visited = level.players().stream()
+						.anyMatch(p -> !p.isSpectator() && p.distanceToSqr(person) <= 5.5 * 5.5);
+				if (visited) person.stopActivity();
+				else if (person.activity() != job) person.startActivity(job);
+			}
+		}
+	}
+
+	private static Activity jobOf(Person person) {
+		if (person.entityTags().contains(MEG_SCOUT_TAG) || person.entityTags().contains(MEG_MEDIC_TAG)) return Activity.READ;
+		// The only supplier on Level 5 is the Housekeeping quartermaster.
+		return ShopRole.of(person) == ShopRole.SUPPLIER ? Activity.COUNT : Activity.NONE;
 	}
 
 	static int populateNear(ServerLevel level, long seed, ServerPlayer player) {
@@ -196,7 +226,8 @@ public final class Level5Factions {
 					int cz = rz * Level5Plan.SIZE + poi.cellJ() * Level5Plan.CELL + 3;
 					if (player.distanceToSqr(cx + 0.5, Level5ChunkGenerator.FLOOR_Y + 1, cz + 0.5) > 48 * 48) continue;
 					BlockPos center = new BlockPos(cx, Level5ChunkGenerator.FLOOR_Y + 1, cz);
-					if (!level.isLoaded(center)) continue;
+					// Saved people load after their blocks: spawning before that doubles the group.
+					if (!level.isLoaded(center) || !level.areEntitiesLoaded(ChunkPos.pack(center))) continue;
 					AABB box = new AABB(cx - 8.5, Level5ChunkGenerator.FLOOR_Y, cz - 8.5,
 							cx + 9.5, Level5ChunkGenerator.FLOOR_Y + 6, cz + 9.5);
 					if (alreadyPopulated(level, poi.kind(), box)) continue;
@@ -233,9 +264,9 @@ public final class Level5Factions {
 		return switch (kind) {
 			case MEG_HOUSEKEEPING -> {
 				int count = 0;
-				count += spawnPerson(level, seed, cx - 1, cz, "meg_patrol", "M.E.G. Housekeeping Officer", MEG_SCOUT_TAG);
-				count += spawnPerson(level, seed, cx + 1, cz, "medic", "M.E.G. Field Medic", MEG_MEDIC_TAG);
-				count += spawnPerson(level, seed, cx, cz + 1, ShopRole.SUPPLIER.look(), "M.E.G. Quartermaster", ShopRole.SUPPLIER.tag());
+				count += spawnPerson(level, seed, cx - 1, cz, "meg_patrol", "M.E.G. Housekeeping Officer", MEG_SCOUT_TAG, cx + 2, cz - 2);
+				count += spawnPerson(level, seed, cx + 1, cz, "medic", "M.E.G. Field Medic", MEG_MEDIC_TAG, cx - 2, cz - 2);
+				count += spawnPerson(level, seed, cx, cz + 1, ShopRole.SUPPLIER.look(), "M.E.G. Quartermaster", ShopRole.SUPPLIER.tag(), cx - 2, cz + 2);
 				yield count;
 			}
 			case HOTEL_HOME -> spawnPerson(level, seed, cx, cz, "aiko", "Hotel Home Receptionist", HOTEL_HOME_TAG);
@@ -267,12 +298,27 @@ public final class Level5Factions {
 		};
 	}
 
+	/** As below, turned toward the prop at (faceX, faceZ). */
+	private static int spawnPerson(ServerLevel level, long seed, int prefX, int prefZ, String look, String name, String tag,
+			int faceX, int faceZ) {
+		BlockPos spot = freeSpotNear(level, seed, prefX, prefZ);
+		if (spot == null) return 0;
+		float yaw = (float) Math.toDegrees(Math.atan2(spot.getX() - faceX, faceZ - spot.getZ()));
+		return spawnAt(level, spot, yaw, look, name, tag);
+	}
+
 	private static int spawnPerson(ServerLevel level, long seed, int prefX, int prefZ, String look, String name, String tag) {
 		BlockPos spot = freeSpotNear(level, seed, prefX, prefZ);
 		if (spot == null) return 0;
+		return spawnAt(level, spot, level.getRandom().nextFloat() * 360, look, name, tag);
+	}
+
+	private static int spawnAt(ServerLevel level, BlockPos spot, float yaw, String look, String name, String tag) {
 		Person person = People.type(look).create(level, EntitySpawnReason.NATURAL);
 		if (person == null) return 0;
-		person.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, level.getRandom().nextFloat() * 360, 0);
+		person.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, yaw, 0);
+		person.setYHeadRot(yaw);
+		person.setYBodyRot(yaw);
 		person.setPersistenceRequired();
 		person.setNoAi(true);
 		person.setInvulnerable(true);

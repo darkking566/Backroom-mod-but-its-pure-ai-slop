@@ -1,6 +1,7 @@
 package dev.noclip.backrooms.level5;
 
 import dev.noclip.backrooms.core.LevelExits;
+import dev.noclip.backrooms.core.people.Activity;
 import dev.noclip.backrooms.core.people.Person;
 import dev.noclip.backrooms.level1.Level1Items;
 import dev.noclip.backrooms.level3.Level3;
@@ -237,6 +238,7 @@ public final class Level5ClientTest implements FabricClientGameTest {
 				List<Person> megStaff = l5.getEntitiesOfClass(Person.class, sp.getBoundingBox().inflate(14),
 						p -> p.entityTags().contains(Level5Factions.MEG_SCOUT_TAG));
 				check(!megStaff.isEmpty(), "expected M.E.G. Housekeeping NPCs to spawn");
+				check(megStaff.getFirst().activity() == Activity.NONE, "a fresh officer has not started working yet");
 				BlockPos lockerPos = new BlockPos(megBaseX + 1, STAND, megBaseZ + 5);
 				sp.getInventory().clearContent();
 				Level5PoiEvents.usePoiContainerForTest(l5, sp, lockerPos);
@@ -244,8 +246,22 @@ public final class Level5ClientTest implements FabricClientGameTest {
 				check(sp.getInventory().countItem(Level1Items.ALMOND_WATER) >= 1,
 						"MEG Housekeeping locker should grant Almond Water");
 			});
+			// Standing among them: they stay off work. Gone (spectators do not count): they stay as they were.
+			context.waitTicks(25);
+			server.runOnServer(s -> check(megStaff(s).stream().allMatch(p -> p.activity() == Activity.NONE),
+					"M.E.G. staff must not work while a player is beside them"));
+			server.runOnServer(s -> player(s).teleportTo(level5(s), megBaseX + 14.5, STAND, megBaseZ + 3.5, java.util.Set.of(), 90, 10, true));
+			server.runCommand("gamemode creative @a");
+			context.waitTicks(25);
+			server.runOnServer(s -> {
+				List<Person> staff = megStaff(s);
+				check(staff.stream().filter(p -> p.activity() == Activity.READ).count() == 2
+						&& staff.stream().filter(p -> p.activity() == Activity.COUNT).count() == 1,
+						"expected officer and medic reading, quartermaster counting, got "
+								+ staff.stream().map(p -> p.getName().getString() + " " + p.activity() + " " + p.blockPosition().toShortString()).toList());
+			});
 			server.runCommand("gamemode spectator @a");
-			shoot(context, game, megBaseX + 3.5, STAND + 0.3, megBaseZ + 5.3, 180, 14, "level5_phase4_meg_outpost");
+			shoot(context, game, megBaseX + 3.5, STAND + 1.0, megBaseZ + 6.8, 180, 28, "level5_phase4_meg_outpost");
 
 			int origBaseX = 5 * Level5Plan.CELL;
 			int origBaseZ = 5 * Level5Plan.CELL;
@@ -501,6 +517,11 @@ public final class Level5ClientTest implements FabricClientGameTest {
 		context.waitTicks(12);
 		game.getConnection().waitForChunksRender();
 		context.takeScreenshot(name);
+	}
+
+	private static List<Person> megStaff(MinecraftServer server) {
+		return level5(server).getEntitiesOfClass(Person.class, player(server).getBoundingBox().inflate(28),
+				p -> p.getName().getString().startsWith("M.E.G."));
 	}
 
 	private static ServerLevel level5(MinecraftServer server) {

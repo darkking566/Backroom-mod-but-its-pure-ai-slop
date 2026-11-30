@@ -160,7 +160,8 @@ public final class NpcLife {
 			return;
 		}
 
-		boolean stationed = person.entityTags().contains(INSTITUTE_TAG)
+		boolean stationed = person.activity() != Activity.NONE
+				|| person.entityTags().contains(INSTITUTE_TAG)
 				|| (Home.isHome(level.dimension()) && ShopRole.of(person) != null);
 		if (stationed) {
 			float glance = (float) Math.sin((now + Math.abs(person.getUUID().hashCode() % 200)) * 0.045) * 14.0F;
