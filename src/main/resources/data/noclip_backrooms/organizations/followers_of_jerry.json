@@ -1,0 +1,31 @@
+{
+  "_note": "E 批資料（2026-12-01，照 Wikidot 該組織頁）；總部建築、人物外觀另做",
+  "joinable": true,
+  "enemies": ["meg", "iron_fist", "eternal_repository"],
+  "look": "colonist",
+  "outposts": ["2"],
+  "license": "psychic",
+  "license_favor": 30,
+  "sells": [
+    {"item": "noclip_backrooms:improvised_calming_tea", "count": 1, "price": 3},
+    {"item": "noclip_backrooms:almond_water", "count": 1, "price": 3},
+    {"item": "noclip_backrooms:dry_soil_herbs", "count": 2, "price": 2},
+    {"item": "noclip_backrooms:luck_token", "count": 1, "price": 8, "min_favor": 15},
+    {"item": "noclip_backrooms:pastel_charm", "count": 1, "price": 10, "min_favor": 30}
+  ],
+  "buys": [
+    {"item": "noclip_backrooms:almond_water", "count": 2, "price": 2},
+    {"item": "minecraft:wheat_seeds", "count": 16, "price": 1},
+    {"item": "noclip_backrooms:moth_wing_scale", "count": 2, "price": 2}
+  ],
+  "jobs": [
+    {"id": "photo_jerry", "type": "photo", "target": "jerry", "favor": 12, "pay": 4},
+    {"id": "offering", "type": "deliver", "target": "noclip_backrooms:almond_water", "count": 4, "favor": 4, "pay": 2, "cooldown_minutes": 30},
+    {"id": "seeds", "type": "deliver", "target": "minecraft:wheat_seeds", "count": 32, "favor": 4, "pay": 2, "cooldown_minutes": 30},
+    {"id": "pilgrimage_3", "type": "explore", "target": "3", "favor": 10, "pay": 4, "min_favor": 10, "repeat": false}
+  ],
+  "intel": [
+    {"id": "jerry", "kind": "level"},
+    {"id": "level3_blue_salvation", "kind": "level", "min_favor": 15}
+  ]
+}

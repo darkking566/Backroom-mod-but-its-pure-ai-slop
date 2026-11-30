@@ -1,0 +1,32 @@
+{
+  "_note": "E 批資料（2026-12-01，照 Wikidot 該組織頁）；總部建築、人物外觀另做",
+  "joinable": true,
+  "enemies": ["eyes_of_argos", "followers_of_jerry"],
+  "look": "colonist",
+  "outposts": [],
+  "license": "anomaly_engineer",
+  "license_favor": 30,
+  "sells": [
+    {"item": "noclip_backrooms:forged_iron_blank", "count": 1, "price": 4},
+    {"item": "noclip_backrooms:weapon_parts_scrap", "count": 2, "price": 3},
+    {"item": "minecraft:iron_axe", "count": 1, "price": 8, "min_favor": 10},
+    {"item": "minecraft:shield", "count": 1, "price": 8, "min_favor": 15},
+    {"item": "minecraft:iron_sword", "count": 1, "price": 10, "min_favor": 30},
+    {"item": "noclip_backrooms:scrap_tactical_helmet", "count": 1, "price": 18, "min_favor": 60}
+  ],
+  "buys": [
+    {"item": "minecraft:iron_ingot", "count": 4, "price": 3},
+    {"item": "noclip_backrooms:brass_crucifix", "count": 1, "price": 4},
+    {"item": "noclip_backrooms:faded_icon_frame", "count": 1, "price": 3}
+  ],
+  "jobs": [
+    {"id": "photo_jerry", "type": "photo", "target": "jerry", "favor": 12, "pay": 6},
+    {"id": "relics", "type": "deliver", "target": "noclip_backrooms:brass_crucifix", "count": 1, "favor": 6, "pay": 3, "cooldown_minutes": 40},
+    {"id": "iron", "type": "deliver", "target": "minecraft:iron_ingot", "count": 8, "favor": 5, "pay": 3, "cooldown_minutes": 30},
+    {"id": "hunt_2", "type": "explore", "target": "2", "favor": 10, "pay": 5, "min_favor": 10, "repeat": false}
+  ],
+  "intel": [
+    {"id": "followers", "kind": "level"},
+    {"id": "pantheon", "kind": "level", "min_favor": 30}
+  ]
+}

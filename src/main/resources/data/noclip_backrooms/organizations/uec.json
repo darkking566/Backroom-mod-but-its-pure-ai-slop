@@ -1,7 +1,7 @@
 {
-  "_note": "D 批的骨架資料；E 批（U.E.C.）照 Wikidot 原文改專長、敵對、商品、工作、情報與執照",
+  "_note": "E 批資料（2026-12-01，照 Wikidot 該組織頁）；總部建築、人物外觀另做",
   "joinable": true,
-  "enemies": ["meg"],
+  "enemies": ["meg", "eyes_of_argos"],
   "look": "colonist",
   "outposts": ["3"],
   "license": "anomaly_engineer",
@@ -9,20 +9,27 @@
   "sells": [
     {"item": "minecraft:arrow", "count": 16, "price": 2},
     {"item": "noclip_backrooms:barricade_planks", "count": 4, "price": 4},
+    {"item": "noclip_backrooms:barbed_wire", "count": 4, "price": 4},
     {"item": "noclip_backrooms:tripwire_alarm", "count": 2, "price": 4, "min_favor": 10},
     {"item": "minecraft:crossbow", "count": 1, "price": 8, "min_favor": 15},
-    {"item": "minecraft:iron_sword", "count": 1, "price": 10, "min_favor": 30}
+    {"item": "minecraft:shield", "count": 1, "price": 8, "min_favor": 15},
+    {"item": "minecraft:iron_sword", "count": 1, "price": 10, "min_favor": 30},
+    {"item": "noclip_backrooms:tripwire_shrapnel_mine", "count": 2, "price": 12, "min_favor": 45}
   ],
   "buys": [
     {"item": "minecraft:iron_ingot", "count": 4, "price": 3},
-    {"item": "minecraft:gunpowder", "count": 4, "price": 2}
+    {"item": "minecraft:gunpowder", "count": 4, "price": 2},
+    {"item": "noclip_backrooms:scrap_metal", "count": 8, "price": 1},
+    {"item": "noclip_backrooms:hound_fang", "count": 2, "price": 3}
   ],
   "jobs": [
     {"id": "photo_hound", "type": "photo", "target": "hound", "favor": 8, "pay": 4},
     {"id": "gunpowder", "type": "deliver", "target": "minecraft:gunpowder", "count": 8, "favor": 5, "pay": 3, "cooldown_minutes": 30},
-    {"id": "scout_3", "type": "explore", "target": "3", "favor": 10, "pay": 5, "repeat": false}
+    {"id": "scout_3", "type": "explore", "target": "3", "favor": 10, "pay": 5, "repeat": false},
+    {"id": "hound_fangs", "type": "deliver", "target": "noclip_backrooms:hound_fang", "count": 3, "favor": 7, "pay": 4, "min_favor": 10, "cooldown_minutes": 40}
   ],
   "intel": [
-    {"id": "level3_steam", "kind": "level"}
+    {"id": "level3_steam", "kind": "level"},
+    {"id": "level3_heat", "kind": "level", "min_favor": 15}
   ]
 }

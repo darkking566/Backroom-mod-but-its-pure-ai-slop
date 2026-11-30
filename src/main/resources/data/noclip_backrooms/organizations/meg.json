@@ -1,7 +1,7 @@
 {
-  "_note": "D 批的骨架資料；E 批（M.E.G.）照 Wikidot 原文改專長、商品、工作、情報與執照",
+  "_note": "E 批資料（2026-12-01，照 Wikidot 該組織頁）；總部建築、人物外觀另做",
   "joinable": true,
-  "enemies": [],
+  "enemies": ["uec", "followers_of_jerry", "masked_maidens"],
   "look": "meg_patrol",
   "outposts": ["1", "3", "4"],
   "license": "surveyor",
@@ -12,6 +12,7 @@
     {"item": "noclip_backrooms:chalk", "count": 1, "price": 1},
     {"item": "noclip_backrooms:glow_stick", "count": 4, "price": 3},
     {"item": "noclip_backrooms:flashlight_battery_pack", "count": 1, "price": 3},
+    {"item": "noclip_backrooms:ration_biscuit", "count": 2, "price": 2},
     {"item": "noclip_backrooms:flashlight", "count": 1, "price": 10, "min_favor": 10},
     {"item": "noclip_backrooms:guide_line", "count": 1, "price": 5, "min_favor": 10},
     {"item": "noclip_backrooms:meg_radio", "count": 1, "price": 7, "min_favor": 15},
@@ -21,20 +22,25 @@
   ],
   "buys": [
     {"item": "minecraft:paper", "count": 8, "price": 1},
-    {"item": "minecraft:iron_ingot", "count": 4, "price": 3}
+    {"item": "minecraft:iron_ingot", "count": 4, "price": 3},
+    {"item": "noclip_backrooms:frantic_note", "count": 1, "price": 1},
+    {"item": "noclip_backrooms:meg_squad_report", "count": 1, "price": 4}
   ],
   "jobs": [
     {"id": "almond_water", "type": "deliver", "target": "noclip_backrooms:almond_water", "count": 4, "favor": 4, "pay": 2, "cooldown_minutes": 30},
     {"id": "photo_smiler", "type": "photo", "target": "smiler", "favor": 8, "pay": 4},
     {"id": "photo_hound", "type": "photo", "target": "hound", "favor": 8, "pay": 4, "min_favor": 10},
+    {"id": "squad_report", "type": "deliver", "target": "noclip_backrooms:meg_squad_report", "count": 1, "favor": 6, "pay": 3, "cooldown_minutes": 30},
     {"id": "survey_2", "type": "explore", "target": "2", "favor": 10, "pay": 4, "repeat": false},
-    {"id": "survey_3", "type": "explore", "target": "3", "favor": 12, "pay": 6, "repeat": false, "min_favor": 15},
-    {"id": "survey_4", "type": "explore", "target": "4", "favor": 15, "pay": 8, "repeat": false, "min_favor": 30}
+    {"id": "survey_3", "type": "explore", "target": "3", "favor": 12, "pay": 6, "min_favor": 15, "repeat": false},
+    {"id": "survey_4", "type": "explore", "target": "4", "favor": 15, "pay": 8, "min_favor": 30, "repeat": false},
+    {"id": "survey_5", "type": "explore", "target": "5", "favor": 18, "pay": 10, "min_favor": 45, "repeat": false}
   ],
   "intel": [
     {"id": "level0_exit", "kind": "level"},
     {"id": "level1_exit", "kind": "level", "min_favor": 10},
     {"id": "level2_exit", "kind": "level", "min_favor": 20},
-    {"id": "level4_windows", "kind": "level", "min_favor": 30}
+    {"id": "level4_windows", "kind": "level", "min_favor": 30},
+    {"id": "level5_housekeeping", "kind": "level", "min_favor": 40}
   ]
 }
