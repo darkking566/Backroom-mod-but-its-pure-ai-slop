@@ -1,45 +1,80 @@
 package dev.noclip.backrooms.level2;
 
 import static dev.noclip.backrooms.level2.Level2Plan.CELL;
+import static dev.noclip.backrooms.level2.Level2Plan.EAST;
 import static dev.noclip.backrooms.level2.Level2Plan.N;
+import static dev.noclip.backrooms.level2.Level2Plan.NORTH;
 import static dev.noclip.backrooms.level2.Level2Plan.SIZE;
+import static dev.noclip.backrooms.level2.Level2Plan.SOUTH;
+import static dev.noclip.backrooms.level2.Level2Plan.WEST;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.SplittableRandom;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Where the points of interest of one region stand (docs/5-樓層/007-Level2-廢棄維修通道（興趣點）.md). A pure function of
  * seed and region, laid over a finished {@link Level2Plan}: it only takes places the structure left free, and draws
- * from its own random stream so adding one never moves a tunnel.
+ * from its own random streams so adding one never moves a tunnel.
  */
 final class Level2PoiPlan {
 	private static final long SALT = 0x504F49L;
+	private static final long UNCOMMON_SALT = 0x504F4932L;
 	private static final Map<Level2Plan.Key, Level2PoiPlan> CACHE = new ConcurrentHashMap<>();
 
-	/** The back row of a dead end; a stretch cut out of a pipe bank; the bare wall across from one. */
-	enum Place { DEAD_END, NICHE, WALL }
+	/**
+	 * The back row of a dead end; a stretch cut out of a pipe bank; the bare wall across from one; a cut stretch with
+	 * track laid beside it; the floor before the door of a void room; a room fitted out.
+	 */
+	enum Place { DEAD_END, NICHE, WALL, STRIP, DOORSTEP, ROOM }
 
+	/** What stands (solid) or lies or hangs (not) at one height of a column; height 1 is on the floor. */
 	enum Thing {
-		SPACE, TROLLEY, LADDER, TOOLBOX, CHAIR, PAPERS, CRATE, DRUM, WIRING;
+		SPACE(false, 1), TROLLEY(true, 1), LADDER(true, 1), TOOLBOX(true, 1), CHAIR(true, 1), PAPERS(true, 1), CRATE(true, 1),
+		DRUM(true, 1), WIRING(false, 2),
+		MAP(false, 2), MAP_FEATHER(false, 2), MAP_TOP(false, 3),
+		COT(true, 1), SHELF(true, 1), CHEST(true, 1), NOTICE(false, 2),
+		PILE(true, 1), RAIL(false, 1), SLEEPERS(false, 1),
+		/** Crates piled to the lamps: the same thing at heights 1 to 3. */
+		STACK(true, 1), NUMBERED_CRATE(true, 1), TABLE(true, 1), LIST(false, 2),
+		DESK(true, 1), TERMINAL(false, 2), TERMINAL_LIT(false, 2), REEL(true, 1),
+		ROPE(false, 1), CHALK(false, 2);
 
-		/** Whether it takes the column (wiring hangs on the wall above floor you can still walk on). */
+		private final boolean solid;
+		final int height;
+
+		Thing(boolean solid, int height) {
+			this.solid = solid;
+			this.height = height;
+		}
+
+		/** Whether it takes the column (what hangs on a wall or lies flat leaves floor you can still walk on). */
 		boolean solid() {
-			return this != SPACE && this != WIRING;
+			return solid;
 		}
 	}
 
-	/** The three things are the three columns along the wall. */
+	/** For the places along one wall, the three things are the three columns. */
 	enum Poi {
 		PARTS_TROLLEY(Place.NICHE, Thing.SPACE, Thing.TROLLEY, Thing.SPACE),
 		STRIPPED_WIRING(Place.WALL, Thing.SPACE, Thing.WIRING, Thing.SPACE),
 		REPAIR_LADDER(Place.NICHE, Thing.LADDER, Thing.TOOLBOX, Thing.SPACE),
 		FOLDING_REST(Place.DEAD_END, Thing.CHAIR, Thing.PAPERS, Thing.CHAIR),
 		FLASHLIGHT_CRATE(Place.DEAD_END, Thing.SPACE, Thing.CRATE, Thing.SPACE),
-		LIQUID_DRUMS(Place.NICHE, Thing.DRUM, Thing.DRUM, Thing.DRUM);
+		LIQUID_DRUMS(Place.NICHE, Thing.DRUM, Thing.DRUM, Thing.DRUM),
+		// uncommon from here on
+		JERRY_MAP(Place.WALL, Thing.MAP, Thing.MAP, Thing.MAP_FEATHER),
+		MEG_SUBBASE(Place.ROOM),
+		RAIL_PREP(Place.STRIP, Thing.PILE, Thing.SPACE, Thing.SPACE),
+		PACKING_ROOM(Place.ROOM),
+		PC_NOOK(Place.ROOM),
+		VOID_ROPE(Place.DOORSTEP, Thing.CHALK, Thing.ROPE, Thing.SPACE);
 
 		final Place place;
 		private final Thing[] things;
@@ -48,54 +83,210 @@ final class Level2PoiPlan {
 			this.place = place;
 			this.things = things;
 		}
+
+		boolean common() {
+			return ordinal() < JERRY_MAP.ordinal();
+		}
 	}
 
-	/** side is the wall the things stand against. */
-	record Site(Poi poi, int cell, int side) {
+	/**
+	 * side is the wall the things stand against (for a room, unused; cell is then its first cell). pick is the crate
+	 * number the packing room's shipping list names.
+	 */
+	record Site(Poi poi, int cell, int side, int pick) {
 	}
 
-	/** facing is away from that wall, towards where you stand. */
-	record Spot(Poi poi, Thing thing, int facing) {
+	/**
+	 * facing is away from the wall, towards where you stand. above is a second thing higher in the same column, or null.
+	 * variant tells like things apart: which computer, which crate number.
+	 */
+	record Spot(Poi poi, Thing thing, int facing, @Nullable Thing above, int variant) {
+		/** What is at this height of the column (1 to 3), or null. */
+		@Nullable Thing at(int h) {
+			if (thing != Thing.SPACE && (h == thing.height || thing == Thing.STACK && h >= 1 && h <= 3)) return thing;
+			return above != null && h == above.height ? above : null;
+		}
 	}
+
+	/** One entry of a room's furniture, going round the walls; null leaves a gap. */
+	private record Piece(Thing thing, @Nullable Thing above, int variant) {
+	}
+
+	private static final Piece GAP = new Piece(Thing.SPACE, null, 0);
 
 	private final Site[] byCell = new Site[N * N];
+	private final Map<Integer, Spot> spots = new HashMap<>();
 	final List<Site> sites = new ArrayList<>();
 
 	private Level2PoiPlan(long seed, int rx, int rz) {
 		Level2Plan plan = Level2Plan.of(seed, rx, rz);
 		SplittableRandom random = new SplittableRandom(seed ^ rx * 0x9E3779B97F4A7C15L ^ rz * 0xC2B2AE3D27D4EB4FL ^ SALT);
 		int want = 2 + random.nextInt(2);
-		List<Poi> types = new ArrayList<>(Arrays.asList(Poi.values()));
+		List<Poi> types = new ArrayList<>(Arrays.stream(Poi.values()).filter(Poi::common).toList());
 		while (!types.isEmpty() && sites.size() < want) {
-			Poi poi = types.remove(random.nextInt(types.size()));
-			List<Site> candidates = new ArrayList<>();
-			for (int cell = 0; cell < N * N; cell++) {
-				int side = byCell[cell] == null ? side(seed, plan, rx, rz, cell, poi.place) : -1;
-				if (side >= 0) candidates.add(new Site(poi, cell, side));
-			}
-			if (candidates.isEmpty()) continue;
-			Site site = candidates.get(random.nextInt(candidates.size()));
-			byCell[site.cell()] = site;
-			sites.add(site);
+			place(seed, plan, rx, rz, types.remove(random.nextInt(types.size())), random);
 		}
+		// About one uncommon one, from a stream of its own so the common ones stay where they are.
+		SplittableRandom second = new SplittableRandom(seed ^ rx * 0x9E3779B97F4A7C15L ^ rz * 0xC2B2AE3D27D4EB4FL ^ UNCOMMON_SALT);
+		List<Poi> uncommon = new ArrayList<>(Arrays.stream(Poi.values()).filter(poi -> !poi.common()).toList());
+		while (!uncommon.isEmpty()) {
+			if (place(seed, plan, rx, rz, uncommon.remove(second.nextInt(uncommon.size())), second)) break;
+		}
+	}
+
+	private boolean place(long seed, Level2Plan plan, int rx, int rz, Poi poi, SplittableRandom random) {
+		if (poi.place == Place.ROOM) return furnish(seed, plan, rx, rz, poi, random);
+		List<Site> candidates = new ArrayList<>();
+		for (int cell = 0; cell < N * N; cell++) {
+			if (byCell[cell] != null) continue;
+			int side = poi.place == Place.DOORSTEP ? voidDoor(seed, plan, rx, rz, cell) : side(seed, plan, rx, rz, cell, poi.place);
+			if (side >= 0) candidates.add(new Site(poi, cell, side, 0));
+		}
+		if (candidates.isEmpty()) return false;
+		Site site = candidates.get(random.nextInt(candidates.size()));
+		byCell[site.cell()] = site;
+		sites.add(site);
+		int i = site.cell() % N, j = site.cell() / N, side = site.side();
+		boolean alongX = side == NORTH || side == SOUTH;
+		for (int ox = 1; ox <= 3; ox++) {
+			for (int oz = 1; oz <= 3; oz++) {
+				int along = alongX ? ox : oz;
+				int out = side == NORTH ? oz - 1 : side == SOUTH ? 3 - oz : side == WEST ? ox - 1 : 3 - ox;
+				Thing thing;
+				if (out == 0) thing = poi.things[along - 1];
+				// The track lies in the row beside the cut stretch: two lengths of rail, then sleepers still bare.
+				else if (out == 1 && poi.place == Place.STRIP) thing = along == 3 ? Thing.SLEEPERS : Thing.RAIL;
+				else continue;
+				Thing above = poi == Poi.JERRY_MAP ? Thing.MAP_TOP : null;
+				spots.put((j * CELL + oz) * SIZE + i * CELL + ox, new Spot(poi, thing, Level2Plan.opposite(side), above, along - 1));
+			}
+		}
+		return true;
+	}
+
+	/** The cell checks every corridor POI shares: nothing under or through its floor, not flooded. */
+	private static boolean dry(long seed, Level2Plan plan, int rx, int rz, int cell) {
+		if (plan.manhole(cell) || cell == plan.shaftCell) return false;
+		for (int k = 0; k < plan.underLength && plan.underCell >= 0; k++) {
+			if (cell == plan.underCell + k * (plan.underAxis == 0 ? 1 : N)) return false;
+		}
+		return Level2Layout.floodedStage(seed, rx * SIZE + cell % N * CELL + 2, rz * SIZE + cell / N * CELL + 2) == 0;
 	}
 
 	/** The wall of this cell the POI would stand against, or -1 if it cannot go here. */
 	private static int side(long seed, Level2Plan plan, int rx, int rz, int cell, Place place) {
 		int i = cell % N, j = cell / N;
 		// quiet: no door, window or exit, no red mark, rail or office; calm: no room, hot, cold or gas, not by the edge.
-		if (!plan.quiet(seed, rx, rz, cell) || !plan.calm(cell) || cell == plan.shaftCell) return -1;
-		for (int k = 0; k < plan.underLength && plan.underCell >= 0; k++) {
-			if (cell == plan.underCell + k * (plan.underAxis == 0 ? 1 : N)) return -1;
-		}
-		if (Level2Layout.floodedStage(seed, rx * SIZE + i * CELL + 2, rz * SIZE + j * CELL + 2) > 0) return -1;
+		if (!plan.quiet(seed, rx, rz, cell) || !plan.calm(cell) || !dry(seed, plan, rx, rz, cell)) return -1;
 		if (place == Place.DEAD_END) {
 			return plan.openings(cell) == 1 ? Level2Plan.opposite(Integer.numberOfTrailingZeros(plan.open[cell] & 0xF)) : -1;
 		}
 		if (plan.straightAxis(cell) < 0 || Level2Layout.profile(seed, plan, rx, rz, i, j) != Level2Layout.Profile.PLAIN) return -1;
 		int bank = Level2Layout.bankSide(seed, plan, rx, rz, i, j);
 		if (bank < 0) return -1;
-		return place == Place.NICHE ? bank : Level2Plan.opposite(bank);
+		return place == Place.WALL ? Level2Plan.opposite(bank) : bank;
+	}
+
+	/** The side of this tunnel cell that has a door into a void room, or -1. */
+	private static int voidDoor(long seed, Level2Plan plan, int rx, int rz, int cell) {
+		int i = cell % N, j = cell / N;
+		if (plan.roomOf[cell] >= 0 || plan.markTo[cell] >= 0 || Level2Layout.isRailCell(plan, i, j) || !dry(seed, plan, rx, rz, cell)) {
+			return -1;
+		}
+		if (Level2Layout.profile(seed, plan, rx, rz, i, j) != Level2Layout.Profile.PLAIN) return -1;
+		int x = i * CELL + 2, z = j * CELL + 2;
+		if (inZone(plan, x, z)) return -1;
+		int door = -1;
+		for (int d = 0; d < 4; d++) {
+			Level2Plan.Feature feature = plan.feature(cell, d);
+			if (feature == Level2Plan.Feature.EXIT || feature == Level2Plan.Feature.WINDOW) return -1;
+			if (feature == Level2Plan.Feature.NONE) continue;
+			int a = i + Level2Plan.DX[d], b = j + Level2Plan.DZ[d];
+			if (a < 0 || b < 0 || a >= N || b >= N) continue;
+			int room = plan.roomOf[Level2Plan.cell(a, b)];
+			if (room >= 0 && plan.rooms.get(room).kind() == Level2Plan.RoomKind.VOID) door = d;
+		}
+		if (door < 0 || Level2Layout.bankSide(seed, plan, rx, rz, i, j) == door) return -1;
+		// None of the three columns, nor the floor in front of them, may be a corner walled off in a bend.
+		for (int along = 1; along <= 3; along++) {
+			for (int out = 0; out <= 1; out++) {
+				int ox = door == WEST ? 1 + out : door == EAST ? 3 - out : along, oz = door == NORTH ? 1 + out : door == SOUTH ? 3 - out : along;
+				if (Level2Layout.outerCorner(plan.open[cell], ox, oz)) return -1;
+			}
+		}
+		return door;
+	}
+
+	private static boolean inZone(Level2Plan plan, int x, int z) {
+		return Level2Plan.within(x, z, plan.hotX, plan.hotZ, Level2Plan.HOT_RADIUS)
+				|| Level2Plan.within(x, z, plan.coldX, plan.coldZ, Level2Plan.COLD_RADIUS)
+				|| Level2Plan.within(x, z, plan.gasX, plan.gasZ, Level2Plan.GAS_RADIUS);
+	}
+
+	/** Fits out one bare, storage or machine room that has a door that opens. */
+	private boolean furnish(long seed, Level2Plan plan, int rx, int rz, Poi poi, SplittableRandom random) {
+		List<Level2Plan.Room> candidates = new ArrayList<>();
+		for (Level2Plan.Room room : plan.rooms) {
+			switch (room.kind()) {
+				case EMPTY, STORAGE, MACHINES -> {
+					if (!inZone(plan, (room.x0() + room.x1()) / 2, (room.z0() + room.z1()) / 2) && opens(plan, room)) candidates.add(room);
+				}
+				default -> {
+				}
+			}
+		}
+		if (candidates.isEmpty()) return false;
+		Level2Plan.Room room = candidates.get(random.nextInt(candidates.size()));
+		int pick = random.nextInt(3);
+		// The columns against the walls, clockwise, doorways left out: {x, z, facing into the room}. Each wall starts one
+		// column late, so a corner is never shut in between two pieces.
+		List<int[]> slots = new ArrayList<>();
+		for (int x = room.x0() + 3; x <= room.x1() - 2; x++) slots.add(new int[] {x, room.z0() + 1, SOUTH});
+		for (int z = room.z0() + 3; z <= room.z1() - 2; z++) slots.add(new int[] {room.x1() - 1, z, WEST});
+		for (int x = room.x1() - 3; x >= room.x0() + 2; x--) slots.add(new int[] {x, room.z1() - 1, NORTH});
+		for (int z = room.z1() - 3; z >= room.z0() + 2; z--) slots.add(new int[] {room.x0() + 1, z, EAST});
+		slots.removeIf(slot -> Level2Layout.nearDoorway(plan, slot[0], slot[1]));
+		Piece[] pieces = pieces(poi, pick);
+		if (slots.size() < pieces.length) return false;
+		int start = random.nextInt(slots.size());
+		for (int n = 0; n < pieces.length; n++) {
+			Piece piece = pieces[n];
+			if (piece == GAP) continue;
+			int[] slot = slots.get((start + n) % slots.size());
+			spots.put(slot[1] * SIZE + slot[0], new Spot(poi, piece.thing(), slot[2], piece.above(), piece.variant()));
+		}
+		Site site = new Site(poi, Level2Plan.cell(room.i(), room.j()), NORTH, pick);
+		sites.add(site);
+		for (int i = room.i(); i < room.i() + room.w(); i++) {
+			for (int j = room.j(); j < room.j() + room.h(); j++) byCell[Level2Plan.cell(i, j)] = site;
+		}
+		return true;
+	}
+
+	/** Whether some door into the room is not locked. */
+	private static boolean opens(Level2Plan plan, Level2Plan.Room room) {
+		for (int cell = 0; cell < N * N; cell++) {
+			for (int d = 0; d < 4; d++) {
+				if (plan.feature(cell, d) != Level2Plan.Feature.DOOR) continue;
+				int a = cell % N + Level2Plan.DX[d] - room.i(), b = cell / N + Level2Plan.DZ[d] - room.j();
+				if (a >= 0 && b >= 0 && a < room.w() && b < room.h()) return true;
+			}
+		}
+		return false;
+	}
+
+	private static Piece[] pieces(Poi poi, int pick) {
+		Piece cot = new Piece(Thing.COT, null, 0), shelf = new Piece(Thing.SHELF, null, 0), stack = new Piece(Thing.STACK, null, 0);
+		return switch (poi) {
+			case MEG_SUBBASE -> new Piece[] {cot, GAP, cot, GAP, cot, GAP, shelf, shelf, GAP, new Piece(Thing.CHEST, null, 0), GAP,
+					new Piece(Thing.SPACE, Thing.NOTICE, 0)};
+			case PACKING_ROOM -> new Piece[] {stack, stack, shelf, GAP, new Piece(Thing.NUMBERED_CRATE, null, 0), GAP,
+					new Piece(Thing.NUMBERED_CRATE, null, 1), GAP, new Piece(Thing.NUMBERED_CRATE, null, 2), GAP,
+					new Piece(Thing.TABLE, Thing.LIST, pick), stack};
+			case PC_NOOK -> new Piece[] {new Piece(Thing.DESK, Thing.TERMINAL, 0), new Piece(Thing.DESK, Thing.TERMINAL_LIT, 1),
+					new Piece(Thing.DESK, Thing.TERMINAL, 2), new Piece(Thing.REEL, null, 0), GAP, shelf};
+			default -> throw new IllegalStateException(poi + " is not a room");
+		};
 	}
 
 	static Level2PoiPlan of(long seed, int rx, int rz) {
@@ -103,19 +294,15 @@ final class Level2PoiPlan {
 		return CACHE.computeIfAbsent(new Level2Plan.Key(seed, rx, rz), key -> new Level2PoiPlan(seed, rx, rz));
 	}
 
-	/** The POI whose cell this column is in, or null. */
-	static Site site(long seed, int x, int z) {
+	/** The POI whose cell (or room) this column is in, or null. */
+	static @Nullable Site site(long seed, int x, int z) {
 		return of(seed, Math.floorDiv(x, SIZE), Math.floorDiv(z, SIZE))
 				.byCell[Level2Plan.cell(Math.floorMod(x, SIZE) / CELL, Math.floorMod(z, SIZE) / CELL)];
 	}
 
-	/** What a POI puts in this column, or null if the column is none of its three. */
-	static Spot at(long seed, int x, int z) {
-		Site site = site(seed, x, z);
-		if (site == null) return null;
-		int ox = Math.floorMod(x, CELL), oz = Math.floorMod(z, CELL);
-		int along = site.side() == Level2Plan.NORTH || site.side() == Level2Plan.SOUTH ? ox : oz;
-		if (along < 1 || along > 3 || !Level2Layout.bankColumn(site.side(), ox, oz)) return null;
-		return new Spot(site.poi(), site.poi().things[along - 1], Level2Plan.opposite(site.side()));
+	/** What a POI puts in this column, or null if it leaves the column alone. */
+	static @Nullable Spot at(long seed, int x, int z) {
+		return of(seed, Math.floorDiv(x, SIZE), Math.floorDiv(z, SIZE))
+				.spots.get(Math.floorMod(z, SIZE) * SIZE + Math.floorMod(x, SIZE));
 	}
 }

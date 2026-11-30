@@ -46,6 +46,12 @@ def d(item, lo=1, hi=1, chance=1.0):
 GLASS_LIGHT = [d("glass_tube_shard", 1, 2), d("copper_wire", 1, 1, 0.3)]
 RULES = [
     (r"abandoned_(car|van)", [d("scrap_metal", 2, 4), d("tire", 1, 1, 0.5), d("auto_safety_glass", 1, 1, 0.5)]),
+    (r"tunnel_map|supply_notice|shipping_list", [d("damp_paper_scrap", 1, 2)]),
+    (r"chalk_tally", [d("plaster_dust", 1, 1)]),
+    (r"cot_frame", [d("scrap_metal", 1, 2)]),
+    (r"nook_terminal", [d("old_circuit_board", 1, 1, 0.2), d("plastic_casing", 1, 1), d("scrap_metal", 1, 1)]),
+    (r"void_rope", [d("rags", 1, 2)]),
+    (r"rail_sleepers", [d("rotten_wood_strip", 1, 2), d("rusty_nail", 1, 2)]),
     # before the light rule, which would take "flashlight"
     (r"flashlight_crate", [d("rotten_wood_strip", 1, 2), d("rusty_nail", 1, 1, 0.3)]),
     (r"wallpaper_baseboard", [d("damp_paper_scrap", 1, 2), d("rotten_wood_strip", 1, 1, 0.5)]),

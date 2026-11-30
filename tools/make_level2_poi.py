@@ -1,7 +1,7 @@
-"""Level 2's common points of interest (docs/5-樓層/007-Level2-廢棄維修通道（興趣點）.md, batch 1).
+"""Level 2's points of interest (docs/5-樓層/007-Level2-廢棄維修通道（興趣點）.md, batches 1 and 2).
 
 Writes the textures, block models, blockstates, item definitions, self-drop loot tables and pickaxe tag entries of
-parts_trolley, folding_ladder, flashlight_crate, labelled_drum and stripped_wiring. Models face north: the wall they
+the blocks in BLOCKS. Models face north: the wall they
 stand against is at z=16. Run from the repository root:  py -I tools/make_level2_poi.py
 Then:  py -I tools/make_level_block_drops.py
 """
@@ -17,7 +17,12 @@ DATA = os.path.join(ROOT, "src", "main", "resources", "data")
 TEX = os.path.join(ASSETS, "textures", "block", "level2")
 MODELS = os.path.join(ASSETS, "models", "block", "level2")
 NS = "noclip_backrooms:block/level2/"
-BLOCKS = ["parts_trolley", "folding_ladder", "flashlight_crate", "labelled_drum", "stripped_wiring"]
+BLOCKS = ["parts_trolley", "folding_ladder", "flashlight_crate", "labelled_drum", "stripped_wiring",
+          "tunnel_map", "tunnel_map_feather", "cot_frame", "supply_notice", "pipe_pile", "rail_sleepers",
+          "packing_crate_07", "packing_crate_12", "packing_crate_31", "shipping_list", "nook_terminal", "nook_terminal_lit",
+          "void_rope", "chalk_tally"]
+# Blocks drawn with one of several models, picked by position.
+VARIANTS = {"labelled_drum": 3, "tunnel_map": 3}
 FONT = "C:/Windows/Fonts/msjhbd.ttc"
 
 
@@ -184,10 +189,147 @@ def wiring():
                               "copper": "pipe_copper", "lead": "pipe_wrap"}, e)
 
 
+# ---- batch 2 ----
+
+def drawn(name, background, paint, smooth=20, metal=10):
+    img = paper(background, len(name) * 7 + sum(map(ord, name))) if background else Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    paint(ImageDraw.Draw(img))
+    save(img, name, smooth, metal)
+
+
+def text(draw, words, size, y, colour):
+    font = ImageFont.truetype(FONT, size)
+    draw.text(((64 - draw.textlength(words, font=font)) / 2, y), words, font=font, fill=colour)
+
+
+def textures2():
+    ink, red, blue = (44, 36, 30), (150, 30, 24), (30, 92, 176)
+
+    def tunnels(seed, feather):
+        def paint(draw):
+            rng = random.Random(seed)
+            # runs of tunnel on a grid, meeting the edges at the same places so panels join into one wall
+            for line in (8, 24, 40, 56):
+                draw.line((0, line, 63, line), fill=ink, width=1)
+                draw.line((line, 0, line, 63), fill=ink, width=1)
+            for _ in range(14):
+                x, y = rng.randrange(8, 57, 16), rng.randrange(8, 57, 16)
+                if rng.random() < 0.5:
+                    draw.rectangle((x - 3, y - 3, x + 3, y + 3), outline=ink)
+                else:
+                    draw.line((x, y, min(63, x + 16), y), fill=ink, width=3)
+            for _ in range(3):
+                x, y = rng.randrange(8, 57, 16), rng.randrange(8, 57, 16)
+                draw.line((x - 3, y - 3, x + 3, y + 3), fill=red, width=2)
+                draw.line((x - 3, y + 3, x + 3, y - 3), fill=red, width=2)
+            if feather:
+                draw.line((38, 60, 58, 30), fill=blue, width=2)
+                for k in range(8):
+                    x, y = 40 + k * 2.2, 57 - k * 3.3
+                    draw.line((x, y, x - 8 + k * 0.4, y - 5), fill=blue, width=2)
+                    draw.line((x, y, x + 6, y + 2 - k * 0.2), fill=blue, width=2)
+        return paint
+
+    for i in range(3):
+        drawn("poi_map_%d" % i, (192, 182, 158), tunnels(100 + i, False))
+    drawn("poi_map_feather", (192, 182, 158), tunnels(103, True))
+
+    def notice(draw):
+        draw.rectangle((3, 3, 60, 60), outline=ink)
+        text(draw, "M.E.G.", 13, 6, blue)
+        text(draw, "物資線中止", 11, 24, red)
+        text(draw, "全員移往", 10, 38, ink)
+        text(draw, "Level 3", 10, 49, ink)
+
+    drawn("poi_notice", (214, 208, 188), notice)
+
+    def shipping(draw):
+        text(draw, "出貨清單", 12, 3, ink)
+        for y in (22, 30, 38, 46, 54):
+            draw.line((8, y, 44, y), fill=ink)
+            draw.rectangle((48, y - 4, 54, y), outline=ink)
+        draw.line((48, 34, 51, 38, 58, 28), fill=red, width=2)
+
+    drawn("poi_list", (216, 206, 172), shipping)
+    for number in ("07", "12", "31"):
+        drawn("poi_number_" + number, (170, 134, 86), lambda d, n=number: text(d, n, 38, 8, (40, 26, 16)))
+
+    def chalk(draw):
+        white = (226, 226, 218, 255)
+        text(draw, "進去的", 12, 2, white)
+        for group in range(2):
+            x = 8 + group * 28
+            for k in range(4 if group == 0 else 3):
+                draw.line((x + k * 5, 22, x + k * 5 - 1, 42), fill=white, width=2)
+            if group == 0:
+                draw.line((x - 3, 38, x + 19, 26), fill=white, width=2)
+        text(draw, "出來 0", 12, 46, white)
+
+    drawn("poi_chalk", None, chalk)
+
+    def screen(draw):
+        for k, width in enumerate((40, 28, 46, 18, 36, 8)):
+            draw.line((8, 10 + k * 8, 8 + width, 10 + k * 8), fill=(88, 232, 112), width=3)
+
+    drawn("poi_screen_on", (10, 34, 18), screen, 200)
+
+    def rope(draw):
+        for k in range(-64, 64, 8):
+            draw.line((k, 0, k + 32, 64), fill=(112, 88, 54), width=3)
+
+    drawn("poi_rope", (164, 134, 88), rope)
+
+
+def panel(name, texture, a=(0, 0, 15.9), b=(16, 16, 16)):
+    """Something flat on the wall behind, seen from the front."""
+    face = {"texture": "#sheet", "uv": [0, 0, 16, 16]}
+    model(name, {"sheet": texture}, [{"from": list(a), "to": list(b), "faces": {"north": face}}])
+
+
+def blocks2():
+    for i in range(3):
+        panel("tunnel_map_%d" % i, "poi_map_%d" % i)
+    panel("tunnel_map_feather", "poi_map_feather")
+    panel("supply_notice", "poi_notice", (2, 1, 15.8), (14, 15, 16))
+    panel("chalk_tally", "poi_chalk", (1, 2, 15.9), (15, 14, 16))
+    model("shipping_list", {"sheet": "poi_list", "board": "lumber", "clip": "toolbox_metal"},
+          [box((3, 1, 15.4), (13, 15, 16), "board"), box((3.5, 1.5, 15.3), (12.5, 14, 15.4), "sheet", faces=("north",)),
+           box((6, 13.5, 15), (10, 15, 15.4), "clip")])
+    # a bed frame with nothing on it: legs, side rails, slats and the ends
+    e = [box((x, 0, z), (x + 1, 4 if z < 8 else 7, z + 1), "metal") for x in (0, 15) for z in (3, 15)]
+    e += [box((0, 3, 3), (16, 4, 4), "metal"), box((0, 3, 15), (16, 4, 16), "metal"), box((0, 6, 15), (16, 7, 16), "metal")]
+    e += [box((x, 3.2, 4), (x + 1.4, 3.8, 15), "slat") for x in (2, 5.5, 9, 12.5)]
+    model("cot_frame", {"metal": "pipe_steel", "slat": "toolbox_metal"}, e)
+    # pipes taken down and stacked
+    e = []
+    for y, zs in ((0, (3, 6.4, 9.8, 13)), (2.7, (4.7, 8.1, 11.4)), (5.4, (6.4, 9.8))):
+        for k, z in enumerate(zs):
+            e.append(box((0.3 * k, y, z), (16 - 0.4 * (len(zs) - k), y + 2.7, z + 2.7), ("a", "b", "c")[(k + int(y)) % 3]))
+    model("pipe_pile", {"a": "pipe_steel", "b": "pipe_copper", "c": "pipe_grey"}, e)
+    model("rail_sleepers", {"wood": "lumber"}, [box((x, 0, 1), (x + 2.5, 1.2, 15), "wood") for x in (0.7, 4.8, 8.9, 13)])
+    for number in ("07", "12", "31"):
+        e = [box((1, 0, 1), (15, 14, 15), "wood"), box((4, 3, 0.9), (12, 11, 1), "label", faces=("north",)),
+             box((0.8, 12.5, 0.8), (15.2, 14.2, 15.2), "lid")]
+        model("packing_crate_" + number, {"wood": "crate_side", "lid": "crate_top", "label": "poi_number_" + number}, e)
+    # the Level 1 computer's shape, with this level's screen
+    with open(os.path.join(ASSETS, "models", "block", "level1", "old_computer.json"), encoding="utf-8") as f:
+        computer = json.load(f)
+    write(os.path.join(MODELS, "nook_terminal.json"), computer)
+    lit = json.loads(json.dumps(computer))
+    lit["textures"]["screen"] = NS + "poi_screen_on"
+    write(os.path.join(MODELS, "nook_terminal_lit.json"), lit)
+    # a rope from a peg by the door, snaking along the floor into the room (south)
+    e = [box((7, 0, 3), (9, 4, 5), "peg"), box((7.4, 2, 5), (8.6, 3, 7), "rope"), box((7.4, 0, 6.5), (8.6, 3, 7.7), "rope"),
+         box((7.4, 0, 7.7), (8.6, 1.2, 11), "rope"), box((5.4, 0, 10), (8.6, 1.2, 11.2), "rope"),
+         box((5.4, 0, 11.2), (6.6, 1.2, 16), "rope")]
+    e += [box((x, 0, 1), (x + 0.9, 0.9, 3), "rope") for x in (4.5, 11)] + [box((4.5, 0, 1), (11.9, 0.9, 1.9), "rope")]
+    model("void_rope", {"rope": "poi_rope", "peg": "toolbox_metal"}, e)
+
+
 def block_files():
     turns = (("north", 0), ("east", 90), ("south", 180), ("west", 270))
     for name in BLOCKS:
-        names = ["labelled_drum_%d" % i for i in range(3)] if name == "labelled_drum" else [name]
+        names = ["%s_%d" % (name, i) for i in range(VARIANTS[name])] if name in VARIANTS else [name]
         variants = {}
         for facing, y in turns:
             list_ = [dict({"model": NS + n}, **({"y": y} if y else {})) for n in names]
@@ -221,5 +363,7 @@ if __name__ == "__main__":
     crate()
     drum()
     wiring()
+    textures2()
+    blocks2()
     block_files()
     print("ok")

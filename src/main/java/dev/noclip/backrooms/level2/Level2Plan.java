@@ -167,7 +167,7 @@ final class Level2Plan {
 		return !within(x, z, hotX, hotZ, HOT_RADIUS) && !within(x, z, coldX, coldZ, COLD_RADIUS) && !within(x, z, gasX, gasZ, GAS_RADIUS);
 	}
 
-	private static boolean within(int x, int z, int zx, int zz, int radius) {
+	static boolean within(int x, int z, int zx, int zz, int radius) {
 		return zx >= 0 && Math.abs(x - zx) + Math.abs(z - zz) <= radius + 3;
 	}
 

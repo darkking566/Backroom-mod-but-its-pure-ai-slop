@@ -97,7 +97,16 @@
     "block/level0/hub_frame"
   ],
   "level_2": [
-    "block/level0p1/lab_notes"
+    "block/level0p1/lab_notes",
+    "block/level1/cardboard",
+    "block/level1/computer_case",
+    "block/level1/computer_screen",
+    "block/level1/desk_leg",
+    "block/level1/desk_top",
+    "block/level1/door_jamb",
+    "block/level1/shelf_board",
+    "block/level1/shelf_frame",
+    "block/level3/table_top"
   ],
   "level_3": [],
   "level_4": [
@@ -301,6 +310,9 @@
     "block/level2/plain_metal_door_top",
     "block/level2/plywood_door_bottom",
     "block/level2/plywood_door_top",
+    "block/level2/poi_number_07",
+    "block/level2/poi_number_12",
+    "block/level2/poi_number_31",
     "block/level2/rainbow_giant_door_0",
     "block/level2/rainbow_giant_door_1",
     "block/level2/rainbow_giant_door_2",

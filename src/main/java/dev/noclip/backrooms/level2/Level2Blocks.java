@@ -173,6 +173,37 @@ public final class Level2Blocks {
 			p -> new Level2WallDetailBlock(p, 3, 0, 3, 13, 14, 13));
 	public static final Block STRIPPED_WIRING = register("stripped_wiring", wallDetail(),
 			p -> new Level2WallDetailBlock(p, 3, 2, 13, 13, 14, 16));
+	public static final Block TUNNEL_MAP = register("tunnel_map", wallDetail(),
+			p -> new Level2WallDetailBlock(p, 0, 0, 15, 16, 16, 16));
+	public static final Block TUNNEL_MAP_FEATHER = register("tunnel_map_feather", wallDetail(),
+			p -> new Level2WallDetailBlock(p, 0, 0, 15, 16, 16, 16));
+	public static final Block COT_FRAME = register("cot_frame",
+			Properties.of().mapColor(MapColor.METAL).strength(1.2F).sound(SoundType.METAL).noOcclusion(),
+			p -> new Level2WallDetailBlock(p, 0, 0, 2, 16, 7, 16));
+	public static final Block SUPPLY_NOTICE = register("supply_notice", wallDetail(),
+			p -> new Level2WallDetailBlock(p, 2, 1, 15, 14, 15, 16));
+	public static final Block PIPE_PILE = register("pipe_pile",
+			Properties.of().mapColor(MapColor.METAL).strength(2.5F).sound(SoundType.METAL).noOcclusion(),
+			p -> new Level2WallDetailBlock(p, 0, 0, 3, 16, 8, 16));
+	public static final Block RAIL_SLEEPERS = register("rail_sleepers",
+			Properties.of().mapColor(MapColor.WOOD).strength(1.0F).sound(SoundType.WOOD).noOcclusion().noCollision(),
+			p -> new Level2WallDetailBlock(p, 0, 0, 0, 16, 2, 16));
+	/** The packing room's numbered crates, 07, 12 and 31. */
+	public static final List<Block> PACKING_CRATES = List.of(packingCrate("packing_crate_07"), packingCrate("packing_crate_12"),
+			packingCrate("packing_crate_31"));
+	public static final Block SHIPPING_LIST = register("shipping_list", wallDetail(),
+			p -> new Level2WallDetailBlock(p, 3, 1, 15, 13, 15, 16));
+	public static final Block NOOK_TERMINAL = register("nook_terminal",
+			Properties.of().mapColor(MapColor.SAND).strength(1.0F).sound(SoundType.METAL).noOcclusion(),
+			p -> new Level2WallDetailBlock(p, 1.5, 0, 0.5, 14.5, 13, 14.5));
+	public static final Block NOOK_TERMINAL_LIT = register("nook_terminal_lit",
+			Properties.of().mapColor(MapColor.SAND).strength(1.0F).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 7),
+			p -> new Level2WallDetailBlock(p, 1.5, 0, 0.5, 14.5, 13, 14.5));
+	public static final Block VOID_ROPE = register("void_rope",
+			Properties.of().mapColor(MapColor.WOOD).strength(0.5F).sound(SoundType.WOOL).noOcclusion().noCollision(),
+			p -> new Level2WallDetailBlock(p, 4, 0, 0, 12, 4, 16));
+	public static final Block CHALK_TALLY = register("chalk_tally", wallDetail(),
+			p -> new Level2WallDetailBlock(p, 1, 2, 15, 15, 14, 16));
 	public static final Block PRESSURE_GAUGE = register("pressure_gauge", wallDetail(),
 			p -> new Level2WallDetailBlock(p, 4, 0, 14, 12, 12, 16));
 	public static final Block HAZARD_SIGN = register("hazard_sign", wallDetail(),
@@ -231,6 +262,11 @@ public final class Level2Blocks {
 	private static Properties fixture(int light) {
 		return Properties.of().mapColor(MapColor.METAL).strength(0.5F).sound(SoundType.GLASS).noOcclusion().noCollision()
 				.lightLevel(state -> light);
+	}
+
+	private static Block packingCrate(String name) {
+		return register(name, Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD).noOcclusion(),
+				p -> new Level2WallDetailBlock(p, 1, 0, 1, 15, 14, 15));
 	}
 
 	private static Properties wallDetail() {

@@ -286,6 +286,20 @@
     "noclip_backrooms:folding_ladder",
     "noclip_backrooms:flashlight_crate",
     "noclip_backrooms:labelled_drum",
-    "noclip_backrooms:stripped_wiring"
+    "noclip_backrooms:stripped_wiring",
+    "noclip_backrooms:tunnel_map",
+    "noclip_backrooms:tunnel_map_feather",
+    "noclip_backrooms:cot_frame",
+    "noclip_backrooms:supply_notice",
+    "noclip_backrooms:pipe_pile",
+    "noclip_backrooms:rail_sleepers",
+    "noclip_backrooms:packing_crate_07",
+    "noclip_backrooms:packing_crate_12",
+    "noclip_backrooms:packing_crate_31",
+    "noclip_backrooms:shipping_list",
+    "noclip_backrooms:nook_terminal",
+    "noclip_backrooms:nook_terminal_lit",
+    "noclip_backrooms:void_rope",
+    "noclip_backrooms:chalk_tally"
   ]
 }

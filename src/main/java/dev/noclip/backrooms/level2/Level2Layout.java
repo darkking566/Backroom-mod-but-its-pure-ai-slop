@@ -138,7 +138,7 @@ public final class Level2Layout {
 		Level2PoiPlan.Spot poi = Level2PoiPlan.at(seed, x, z);
 		if (poi != null) {
 			if (poi.thing().solid()) return new Tile(Kind.POI, poi.facing(), null);
-			if (poi.poi().place == Level2PoiPlan.Place.NICHE) return Tile.FLOOR;
+			if (poi.poi().place == Level2PoiPlan.Place.NICHE || poi.poi().place == Level2PoiPlan.Place.STRIP) return Tile.FLOOR;
 		}
 		int banks = banks(seed, plan, rx, rz, i, j);
 		for (int d = 0; d < 4; d++) {
@@ -265,7 +265,7 @@ public final class Level2Layout {
 	}
 
 	/** In a turn, the inside corner farthest from both openings is walled off, so the bend reads as a diagonal. */
-	private static boolean outerCorner(int open, int ox, int oz) {
+	static boolean outerCorner(int open, int ox, int oz) {
 		if (Integer.bitCount(open) != 2) return false;
 		boolean n = (open & (1 << NORTH)) != 0, e = (open & (1 << EAST)) != 0, s = (open & (1 << SOUTH)) != 0, w = (open & (1 << WEST)) != 0;
 		if (n == s || e == w) return false;
@@ -283,6 +283,11 @@ public final class Level2Layout {
 		}
 		if (dark) return Tile.VOID;
 		if (nearDoorway(plan, lx, lz)) return Tile.ROOM;
+		// A room fitted out as a point of interest has its furniture instead of what its kind would put there.
+		if (Level2PoiPlan.site(seed, x, z) != null) {
+			Level2PoiPlan.Spot poi = Level2PoiPlan.at(seed, x, z);
+			return poi != null && poi.thing().solid() ? new Tile(Kind.POI, poi.facing(), null) : Tile.ROOM;
+		}
 		boolean byWall = lx == room.x0() + 1 || lx == room.x1() - 1 || lz == room.z0() + 1 || lz == room.z1() - 1;
 		int roll = (int) Math.floorMod(hash(seed, x, z, ROOM_PROPS), 100);
 		return switch (room.kind()) {
@@ -556,7 +561,7 @@ public final class Level2Layout {
 	}
 
 	/** Two blocks in from a doorway stay clear, so nothing blocks the way in. */
-	private static boolean nearDoorway(Level2Plan plan, int lx, int lz) {
+	static boolean nearDoorway(Level2Plan plan, int lx, int lz) {
 		for (int doorway : plan.doorways) {
 			if (Math.abs(doorway % SIZE - lx) + Math.abs(doorway / SIZE - lz) <= 2) return true;
 		}

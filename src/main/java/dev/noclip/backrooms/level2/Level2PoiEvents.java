@@ -1,12 +1,16 @@
 package dev.noclip.backrooms.level2;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.noclip.backrooms.BackroomsMod;
+import dev.noclip.backrooms.core.rpg.PlayerRpg;
 import dev.noclip.backrooms.items.BackroomsItems;
 import dev.noclip.backrooms.level0.ModItems;
 import dev.noclip.backrooms.level1.Level1Items;
@@ -36,6 +40,10 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 final class Level2PoiEvents {
 	/** Lines left on the scraps of paper (message.noclip_backrooms.level2.poi.note0..4). */
 	private static final int NOTES = 5;
+	private static final String[] NUMBERS = {"07", "12", "31"};
+	private static final int MAP_COOLDOWN = 20 * 60;
+	/** Game time each player last read a map; a time later than now is from another world and does not count. */
+	private static final Map<UUID, Long> MAP_READ = new HashMap<>();
 
 	private Level2PoiEvents() {
 	}
@@ -49,33 +57,38 @@ final class Level2PoiEvents {
 			if (world.isClientSide()) {
 				// Without this the client goes on to use what is in the hand. It cannot ask the plan, so only for the blocks
 				// nothing but a POI sets out (the toolbox and the notes are also found elsewhere and keep that quirk).
-				Block block = world.getBlockState(pos).getBlock();
-				return block == Level2Blocks.PARTS_TROLLEY || block == Level2Blocks.FLASHLIGHT_CRATE
-						|| block == Level2Blocks.LABELLED_DRUM || block == Level2Blocks.STRIPPED_WIRING
-						? InteractionResult.SUCCESS : InteractionResult.PASS;
+				return ownBlock(world.getBlockState(pos).getBlock()) ? InteractionResult.SUCCESS : InteractionResult.PASS;
 			}
 			if (!(world instanceof ServerLevel level) || !(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
 			long seed = Level2ChunkGenerator.planSeed(level.getChunkSource().randomState());
 			Level2PoiPlan.Spot spot = Level2PoiPlan.at(seed, pos.getX(), pos.getZ());
-			if (spot == null || spot.thing() == Level2PoiPlan.Thing.SPACE || spot.thing() == Level2PoiPlan.Thing.CHAIR) {
-				return InteractionResult.PASS;
-			}
-			int y = Level2ChunkGenerator.FLOOR_Y + (spot.thing() == Level2PoiPlan.Thing.WIRING ? 2 : 1);
-			if (pos.getY() != y || !level.getBlockState(pos).is(Level2ChunkGenerator.poi(spot).getBlock())) {
+			int h = pos.getY() - Level2ChunkGenerator.FLOOR_Y;
+			Level2PoiPlan.Thing thing = spot == null || h < 1 || h > 3 ? null : spot.at(h);
+			if (thing == null || !level.getBlockState(pos).is(Level2ChunkGenerator.poi(spot, thing).getBlock())) {
 				return InteractionResult.PASS;
 			}
 			// The three drums stand together and give one draw between them.
-			String key = spot.thing() == Level2PoiPlan.Thing.DRUM
+			String key = thing == Level2PoiPlan.Thing.DRUM
 					? seed + ":drums:" + Math.floorDiv(pos.getX(), Level2Plan.CELL) + "," + Math.floorDiv(pos.getZ(), Level2Plan.CELL)
 					: seed + ":" + pos.asLong();
-			return use(level, sp, pos, spot.thing(), key) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+			return use(level, sp, pos, seed, spot, thing, key) ? InteractionResult.SUCCESS : InteractionResult.PASS;
 		});
 	}
 
-	private static boolean use(ServerLevel level, ServerPlayer player, BlockPos pos, Level2PoiPlan.Thing thing, String key) {
+	private static boolean ownBlock(Block block) {
+		return block == Level2Blocks.PARTS_TROLLEY || block == Level2Blocks.FLASHLIGHT_CRATE || block == Level2Blocks.LABELLED_DRUM
+				|| block == Level2Blocks.STRIPPED_WIRING || block == Level2Blocks.TUNNEL_MAP || block == Level2Blocks.TUNNEL_MAP_FEATHER
+				|| block == Level2Blocks.SUPPLY_NOTICE || block == Level2Blocks.SHIPPING_LIST || block == Level2Blocks.NOOK_TERMINAL
+				|| block == Level2Blocks.NOOK_TERMINAL_LIT || block == Level2Blocks.VOID_ROPE || block == Level2Blocks.CHALK_TALLY
+				|| Level2Blocks.PACKING_CRATES.contains(block);
+	}
+
+	private static boolean use(ServerLevel level, ServerPlayer player, BlockPos pos, long seed, Level2PoiPlan.Spot spot,
+			Level2PoiPlan.Thing thing, String key) {
 		State state = level.getDataStorage().computeIfAbsent(State.TYPE);
 		boolean taken = state.claimed.contains(key);
 		RandomSource random = level.getRandom();
+		// What can be read again and again.
 		switch (thing) {
 			case PAPERS -> {
 				// The note can be read again; what lies under it is found, or not, only the first time.
@@ -85,10 +98,37 @@ final class Level2PoiEvents {
 				state.claim(key);
 				return true;
 			}
-			case LADDER -> {
-				return false;
+			case TERMINAL, TERMINAL_LIT -> {
+				// Each machine has its own log; its board comes out the first time.
+				player.sendSystemMessage(message("log" + spot.variant()));
+				sound(level, pos, SoundEvents.LEVER_CLICK);
+				if (!taken) give(player, random.nextBoolean() ? BackroomsItems.OLD_CIRCUIT_BOARD : BackroomsItems.CAPACITOR, 1);
+				state.claim(key);
+				return true;
+			}
+			case MAP, MAP_TOP, MAP_FEATHER -> {
+				readMap(level, player, pos, seed);
+				return true;
+			}
+			case NOTICE -> {
+				player.sendSystemMessage(message("notice"));
+				sound(level, pos, SoundEvents.BOOK_PAGE_TURN);
+				return true;
+			}
+			case LIST -> {
+				player.sendSystemMessage(Component.translatable("message.noclip_backrooms.level2.poi.list", NUMBERS[spot.variant()]));
+				sound(level, pos, SoundEvents.BOOK_PAGE_TURN);
+				return true;
+			}
+			case CHALK -> {
+				player.sendSystemMessage(message("chalk"));
+				return true;
+			}
+			case TROLLEY, TOOLBOX, CRATE, DRUM, WIRING, NUMBERED_CRATE, ROPE -> {
 			}
 			default -> {
+				// Furniture: whatever the block itself does.
+				return false;
 			}
 		}
 		if (taken) {
@@ -141,12 +181,78 @@ final class Level2PoiEvents {
 				}
 				sound(level, pos, SoundEvents.BOTTLE_FILL);
 			}
+			case NUMBERED_CRATE -> {
+				int roll = random.nextInt(4);
+				if (roll == 0) give(player, BackroomsItems.IRON_PIPE, 1 + random.nextInt(2));
+				else if (roll == 1) give(player, BackroomsItems.STEEL_GEAR, 1);
+				else if (roll == 2) give(player, BackroomsItems.CAPACITOR, 1);
+				else give(player, BackroomsItems.RAGS, 1 + random.nextInt(3));
+				// The one the shipping list names was packed with a part to spare.
+				Level2PoiPlan.Site site = Level2PoiPlan.site(seed, pos.getX(), pos.getZ());
+				if (site != null && site.pick() == spot.variant()) give(player, BackroomsItems.STEEL_GEAR, 1);
+				sound(level, pos, SoundEvents.BARREL_OPEN);
+			}
+			case ROPE -> {
+				// A pack comes back on the end of it.
+				give(player, Level1Items.ALMOND_WATER, 1);
+				give(player, Level1Items.BANDAGE, 1);
+				give(player, random.nextBoolean() ? BackroomsItems.FLASHLIGHT_BATTERY_PACK : Items.BREAD, 1);
+				PlayerRpg.drainSanity(player, 8.0F);
+				sound(level, pos, SoundEvents.WOOL_BREAK);
+				player.sendOverlayMessage(message("rope"));
+			}
 			default -> {
 				return false;
 			}
 		}
 		state.claim(key);
 		return true;
+	}
+
+	/** Which way, and how far, the nearest way out of this level is; once a minute each. */
+	private static void readMap(ServerLevel level, ServerPlayer player, BlockPos pos, long seed) {
+		long now = level.getGameTime();
+		Long last = MAP_READ.get(player.getUUID());
+		if (last != null && now >= last && now - last < MAP_COOLDOWN) {
+			player.sendOverlayMessage(message("map_wait"));
+			return;
+		}
+		MAP_READ.put(player.getUUID(), now);
+		sound(level, pos, SoundEvents.BOOK_PAGE_TURN);
+		int[] exit = nearestExit(seed, pos.getX(), pos.getZ());
+		if (exit == null) {
+			player.sendSystemMessage(message("map_blank"));
+			return;
+		}
+		int dx = exit[0] - pos.getX(), dz = exit[1] - pos.getZ();
+		// Eighths of a turn clockwise from north (-z).
+		int way = Math.floorMod((int) Math.round(Math.atan2(dx, -dz) / (Math.PI / 4)), 8);
+		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.level2.poi.map",
+				message("way" + way), (int) Math.round(Math.hypot(dx, dz))));
+	}
+
+	/** The column of the nearest exit door in this region and the eight round it, or null. */
+	static int[] nearestExit(long seed, int x, int z) {
+		int[] best = null;
+		double bestAway = Double.MAX_VALUE;
+		for (int rx = Math.floorDiv(x, Level2Plan.SIZE) - 1; rx <= Math.floorDiv(x, Level2Plan.SIZE) + 1; rx++) {
+			for (int rz = Math.floorDiv(z, Level2Plan.SIZE) - 1; rz <= Math.floorDiv(z, Level2Plan.SIZE) + 1; rz++) {
+				Level2Plan plan = Level2Plan.of(seed, rx, rz);
+				for (int cell = 0; cell < Level2Plan.N * Level2Plan.N; cell++) {
+					for (int d = 0; d < 4; d++) {
+						if (plan.feature(cell, d) != Level2Plan.Feature.EXIT) continue;
+						int ex = rx * Level2Plan.SIZE + cell % Level2Plan.N * Level2Plan.CELL + 2;
+						int ez = rz * Level2Plan.SIZE + cell / Level2Plan.N * Level2Plan.CELL + 2;
+						double away = Math.hypot(ex - x, ez - z);
+						if (away < bestAway) {
+							bestAway = away;
+							best = new int[] {ex, ez};
+						}
+					}
+				}
+			}
+		}
+		return best;
 	}
 
 	private static Component message(String key) {

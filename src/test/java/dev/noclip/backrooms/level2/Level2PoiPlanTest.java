@@ -4,12 +4,14 @@ import static dev.noclip.backrooms.level2.Level2Plan.CELL;
 import static dev.noclip.backrooms.level2.Level2Plan.N;
 import static dev.noclip.backrooms.level2.Level2Plan.SIZE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.EnumSet;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
@@ -19,22 +21,26 @@ class Level2PoiPlanTest {
 
 	@Test
 	void sameSeedSameSpotsAndEveryKindTurnsUp() {
-		Set<Level2PoiPlan.Poi> seen = EnumSet.noneOf(Level2PoiPlan.Poi.class);
-		int regions = 0, spots = 0;
+		Map<Level2PoiPlan.Poi, Integer> seen = new EnumMap<>(Level2PoiPlan.Poi.class);
+		int regions = 0, common = 0, uncommon = 0;
 		for (long seed : SEEDS) {
-			for (int rx = -3; rx < 3; rx++) {
-				for (int rz = -3; rz < 3; rz++) {
+			for (int rx = -6; rx < 6; rx++) {
+				for (int rz = -6; rz < 6; rz++) {
 					Level2PoiPlan plan = Level2PoiPlan.of(seed, rx, rz);
-					assertTrue(plan.sites.size() <= 3);
-					for (Level2PoiPlan.Site site : plan.sites) seen.add(site.poi());
+					long here = plan.sites.stream().filter(site -> site.poi().common()).count();
+					assertTrue(here <= 3 && plan.sites.size() - here <= 1, plan.sites.toString());
+					for (Level2PoiPlan.Site site : plan.sites) seen.merge(site.poi(), 1, Integer::sum);
 					assertEquals(plan.sites.size(), new HashSet<>(plan.sites.stream().map(Level2PoiPlan.Site::cell).toList()).size());
 					regions++;
-					spots += plan.sites.size();
+					common += (int) here;
+					uncommon += plan.sites.size() - (int) here;
 				}
 			}
 		}
-		assertEquals(EnumSet.allOf(Level2PoiPlan.Poi.class), seen);
-		assertTrue(spots >= regions * 18 / 10, spots + " points of interest in " + regions + " regions");
+		System.out.println("Level 2 POIs over " + regions + " regions: " + seen);
+		assertEquals(Level2PoiPlan.Poi.values().length, seen.size(), seen.toString());
+		assertTrue(common >= regions * 18 / 10, common + " common ones in " + regions + " regions");
+		assertTrue(uncommon >= regions * 8 / 10, uncommon + " uncommon ones in " + regions + " regions");
 		Level2PoiPlan once = Level2PoiPlan.of(42L, 0, 0);
 		for (int i = 0; i < 600; i++) Level2PoiPlan.of(42L, i, 99);
 		assertEquals(once.sites, Level2PoiPlan.of(42L, 0, 0).sites);
@@ -44,22 +50,30 @@ class Level2PoiPlanTest {
 	@Test
 	void nothingIsBlockedOrCovered() {
 		for (long seed : SEEDS) {
-			for (int rx = -2; rx < 2; rx++) {
-				for (int rz = -2; rz < 2; rz++) {
+			for (int rx = -4; rx < 4; rx++) {
+				for (int rz = -4; rz < 4; rz++) {
 					Level2Plan plan = Level2Plan.of(seed, rx, rz);
 					for (Level2PoiPlan.Site site : Level2PoiPlan.of(seed, rx, rz).sites) {
-						check(seed, plan, rx, rz, site);
+						String at = site + " seed " + seed + " region " + rx + "," + rz;
+						if (site.poi().place == Level2PoiPlan.Place.ROOM) checkRoom(seed, plan, rx, rz, site, at);
+						else checkCell(seed, plan, rx, rz, site, at);
 					}
 				}
 			}
 		}
 	}
 
-	private static void check(long seed, Level2Plan plan, int rx, int rz, Level2PoiPlan.Site site) {
+	private static void checkCell(long seed, Level2Plan plan, int rx, int rz, Level2PoiPlan.Site site, String at) {
 		int cell = site.cell(), i = cell % N, j = cell / N;
-		String at = site + " seed " + seed + " region " + rx + "," + rz;
 		assertTrue(plan.roomOf[cell] < 0 && !plan.manhole(cell) && cell != plan.shaftCell, at);
-		for (int d = 0; d < 4; d++) assertEquals(Level2Plan.Feature.NONE, plan.feature(cell, d), at);
+		for (int d = 0; d < 4; d++) {
+			Level2Plan.Feature feature = plan.feature(cell, d);
+			if (site.poi().place == Level2PoiPlan.Place.DOORSTEP) {
+				assertTrue(feature != Level2Plan.Feature.EXIT && feature != Level2Plan.Feature.WINDOW, at);
+			} else {
+				assertEquals(Level2Plan.Feature.NONE, feature, at);
+			}
+		}
 		assertTrue(plan.markTo[cell] < 0, at);
 
 		int baseX = rx * SIZE + i * CELL, baseZ = rz * SIZE + j * CELL;
@@ -77,17 +91,71 @@ class Level2PoiPlanTest {
 				columns++;
 				assertEquals(spot.thing().solid(), kind == Level2Layout.Kind.POI, at);
 				if (!spot.thing().solid()) assertTrue(kind.walkable(), at + " " + kind);
-				// The column stands against a wall, and in front of it there is floor to stand on.
+				// The track's second row lies out on the walkway; everything else stands against a wall.
+				if (spot.thing() == Level2PoiPlan.Thing.RAIL || spot.thing() == Level2PoiPlan.Thing.SLEEPERS) continue;
 				int back = site.side(), front = Level2Plan.opposite(back);
-				assertEquals(Level2Layout.Kind.WALL,
-						Level2Layout.tile(seed, x + Level2Plan.DX[back], z + Level2Plan.DZ[back]).kind(), at);
+				Level2Layout.Kind behind = Level2Layout.tile(seed, x + Level2Plan.DX[back], z + Level2Plan.DZ[back]).kind();
+				if (spot.thing() == Level2PoiPlan.Thing.ROPE) {
+					assertTrue(behind == Level2Layout.Kind.DOOR || behind == Level2Layout.Kind.LOCKED_DOOR, at + " " + behind);
+				} else {
+					assertEquals(Level2Layout.Kind.WALL, behind, at);
+				}
 				for (int step = 1; step <= (site.poi().place == Level2PoiPlan.Place.NICHE ? 2 : 1); step++) {
 					Level2Layout.Kind ahead = Level2Layout.tile(seed, x + Level2Plan.DX[front] * step, z + Level2Plan.DZ[front] * step).kind();
 					assertTrue(ahead.walkable(), at + " " + ahead + " " + step + " ahead");
 				}
 			}
 		}
-		assertEquals(3, columns, at);
-		assertNotNull(site.poi());
+		assertEquals(site.poi().place == Level2PoiPlan.Place.STRIP ? 6 : 3, columns, at);
+	}
+
+	/** A fitted room: an eligible one, and from its open doors every bit of floor and every thing in it can be reached. */
+	private static void checkRoom(long seed, Level2Plan plan, int rx, int rz, Level2PoiPlan.Site site, String at) {
+		Level2Plan.Room room = plan.rooms.get(plan.roomOf[site.cell()]);
+		assertTrue(room.kind() == Level2Plan.RoomKind.EMPTY || room.kind() == Level2Plan.RoomKind.STORAGE
+				|| room.kind() == Level2Plan.RoomKind.MACHINES, at + " " + room.kind());
+		int baseX = rx * SIZE, baseZ = rz * SIZE;
+		Set<Long> reached = new HashSet<>();
+		Deque<int[]> open = new ArrayDeque<>();
+		for (int doorway : plan.doorways) {
+			int lx = doorway % SIZE, lz = doorway / SIZE;
+			if (lx >= room.x0() && lx <= room.x1() && lz >= room.z0() && lz <= room.z1()) open.add(new int[] {lx, lz});
+		}
+		assertTrue(!open.isEmpty(), at + ": no way in");
+		open.forEach(from -> reached.add(key(from[0], from[1])));
+		while (!open.isEmpty()) {
+			int[] from = open.pop();
+			for (int d = 0; d < 4; d++) {
+				int x = from[0] + Level2Plan.DX[d], z = from[1] + Level2Plan.DZ[d];
+				if (x < room.x0() || x > room.x1() || z < room.z0() || z > room.z1()) continue;
+				if (Level2Layout.tile(seed, baseX + x, baseZ + z).kind().walkable() && reached.add(key(x, z))) open.add(new int[] {x, z});
+			}
+		}
+		int things = 0;
+		for (int x = room.x0() + 1; x < room.x1(); x++) {
+			for (int z = room.z0() + 1; z < room.z1(); z++) {
+				Level2Layout.Kind kind = Level2Layout.tile(seed, baseX + x, baseZ + z).kind();
+				Level2PoiPlan.Spot spot = Level2PoiPlan.at(seed, baseX + x, baseZ + z);
+				if (kind.walkable()) assertTrue(reached.contains(key(x, z)), at + ": cut off floor at " + x + "," + z);
+				if (spot == null) {
+					assertTrue(kind != Level2Layout.Kind.POI, at);
+					continue;
+				}
+				things++;
+				assertEquals(spot.thing().solid(), kind == Level2Layout.Kind.POI, at);
+				// Floor in front of it, and its back to the wall.
+				int front = spot.facing(), back = Level2Plan.opposite(front);
+				assertTrue(reached.contains(key(x + Level2Plan.DX[front], z + Level2Plan.DZ[front])), at + ": nowhere to stand at " + spot);
+				assertEquals(Level2Layout.Kind.WALL,
+						Level2Layout.tile(seed, baseX + x + Level2Plan.DX[back], baseZ + z + Level2Plan.DZ[back]).kind(), at + " " + spot);
+				// Nothing tall under the lamp.
+				assertTrue(x != (room.x0() + room.x1()) / 2 || z != (room.z0() + room.z1()) / 2, at);
+			}
+		}
+		assertTrue(things >= 5, at + ": only " + things + " things");
+	}
+
+	private static long key(int x, int z) {
+		return (long) x << 32 | z & 0xFFFFFFFFL;
 	}
 }
