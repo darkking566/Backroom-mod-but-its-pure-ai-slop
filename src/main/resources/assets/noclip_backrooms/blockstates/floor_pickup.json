@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,kind=flashlight": {
+      "model": "noclip_backrooms:block/story/floor_pickup_flashlight"
+    },
+    "facing=east,kind=flashlight": {
+      "model": "noclip_backrooms:block/story/floor_pickup_flashlight",
+      "y": 90
+    },
+    "facing=south,kind=flashlight": {
+      "model": "noclip_backrooms:block/story/floor_pickup_flashlight",
+      "y": 180
+    },
+    "facing=west,kind=flashlight": {
+      "model": "noclip_backrooms:block/story/floor_pickup_flashlight",
+      "y": 270
+    },
+    "facing=north,kind=walkie_talkie": {
+      "model": "noclip_backrooms:block/story/floor_pickup_walkie_talkie"
+    },
+    "facing=east,kind=walkie_talkie": {
+      "model": "noclip_backrooms:block/story/floor_pickup_walkie_talkie",
+      "y": 90
+    },
+    "facing=south,kind=walkie_talkie": {
+      "model": "noclip_backrooms:block/story/floor_pickup_walkie_talkie",
+      "y": 180
+    },
+    "facing=west,kind=walkie_talkie": {
+      "model": "noclip_backrooms:block/story/floor_pickup_walkie_talkie",
+      "y": 270
+    }
+  }
+}

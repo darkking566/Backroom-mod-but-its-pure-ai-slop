@@ -385,10 +385,7 @@ public final class Level0ClientTest implements FabricClientGameTest {
 		var server = game.getServer();
 		double originC = Maze.CENTER + 0.5;
 		server.runCommand("execute as @a in noclip_backrooms:level_0 run tp @s " + originC + " " + standY + " " + originC + " 0 0");
-		// Every player starts with a limited-battery flashlight on join (custom 5-bar battery, no vanilla durability).
-		check(server.computeOnServer(s -> player(s).entityTags().contains(FlashlightItem.STARTER_TAG)),
-				"starter flashlight tag not granted on join");
-
+		// Nobody is handed a flashlight on joining (2026-11-30, core.story.StartKit): it is given here.
 		server.runCommand("item replace entity @a weapon.mainhand with noclip_backrooms:flashlight");
 		context.waitTicks(3);
 		check(server.computeOnServer(s -> {

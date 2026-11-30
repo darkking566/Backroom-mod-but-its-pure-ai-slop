@@ -1651,6 +1651,46 @@
       ]
     },
     {
+      "id": "noclip_backrooms:ws_walkie_talkie",
+      "station": "workshop_bench",
+      "category": "gear",
+      "xp": 12,
+      "pattern": [
+        " A ",
+        "ECE",
+        "EBE",
+        " D "
+      ],
+      "key": {
+        "A": {
+          "item": "noclip_backrooms:thin_wire",
+          "count": 2
+        },
+        "B": {
+          "item": "noclip_backrooms:battery_cell",
+          "count": 1
+        },
+        "C": {
+          "item": "noclip_backrooms:old_circuit_board",
+          "count": 1
+        },
+        "D": {
+          "item": "noclip_backrooms:copper_wire",
+          "count": 1
+        },
+        "E": {
+          "item": "noclip_backrooms:plastic_casing",
+          "count": 1
+        }
+      },
+      "outputs": [
+        {
+          "item": "noclip_backrooms:meg_radio",
+          "count": 1
+        }
+      ]
+    },
+    {
       "id": "noclip_backrooms:ws_battery_pack",
       "station": "workshop_bench",
       "category": "gear",

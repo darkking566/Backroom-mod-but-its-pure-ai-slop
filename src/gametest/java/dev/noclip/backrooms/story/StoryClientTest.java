@@ -59,11 +59,36 @@ public final class StoryClientTest implements FabricClientGameTest {
 			int cable = server.computeOnServer(s -> count(level0(s), BlockPos.containing(landing), 6));
 			check(cable > 0, "no cable by the landing");
 			Level0Guide.Laid laid = Level0Guide.last();
-			check(laid.cable() >= 120 && laid.writing() >= 8 && laid.relics() == 5, "the cable laid: " + laid);
+			check(laid.cable() >= 120 && laid.writing() >= 8 && laid.relics() == 4, "the cable laid: " + laid);
 
 			game.getConnection().waitForChunksRender();
 			context.waitTicks(20);
 			context.takeScreenshot("story_first_trip_landing");
+
+			// What lies on the floor near the landing (StartKit): for a player alone, one flashlight and one walkie-talkie.
+			BlockPos lamp = server.computeOnServer(s -> pickup(level0(s), BlockPos.containing(landing), StoryBlocks.Kind.FLASHLIGHT));
+			BlockPos walkie = server.computeOnServer(s -> pickup(level0(s), BlockPos.containing(landing), StoryBlocks.Kind.WALKIE_TALKIE));
+			check(lamp != null && walkie != null, "nothing lying near the landing: " + lamp + ", " + walkie);
+			check(server.computeOnServer(s -> count(level0(s), BlockPos.containing(landing), 8, StoryBlocks.FLOOR_PICKUP)) == 2,
+					"more than one of each lying near a player alone");
+			context.waitFor(client -> !dev.noclip.backrooms.level0.NoclipFallClient.isLocked(), 400);
+			Vec3 lampAt = Vec3.atBottomCenterOf(lamp);
+			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_0 run tp @s %.2f %.2f %.2f %.1f 55",
+					landing.x, landing.y, landing.z, yaw(landing, lampAt)));
+			context.runOnClient(client -> { if (!client.gui.hud.isHidden()) client.gui.hud.toggle(); });
+			context.waitTicks(10);
+			context.takeScreenshot("story_start_kit");
+			context.runOnClient(client -> { if (client.gui.hud.isHidden()) client.gui.hud.toggle(); });
+			// A right click picks one up, a left click the other.
+			server.runOnServer(s -> player(s).gameMode.useItemOn(player(s), level0(s), net.minecraft.world.item.ItemStack.EMPTY,
+					net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(lamp),
+							net.minecraft.core.Direction.UP, lamp, false)));
+			server.runOnServer(s -> player(s).gameMode.destroyBlock(walkie));
+			check(server.computeOnServer(s -> player(s).getInventory().countItem(dev.noclip.backrooms.level0.ModItems.FLASHLIGHT) == 1
+					&& player(s).getInventory().countItem(dev.noclip.backrooms.core.economy.Economy.MEG_RADIO) == 1),
+					"picking them up did not put a flashlight and a walkie-talkie in the inventory");
+			check(server.computeOnServer(s -> level0(s).getBlockState(lamp).isAir() && level0(s).getBlockState(walkie).isAir()),
+					"what was picked up is still on the floor");
 
 			// The writing nearest the landing, read from in front of it.
 			Vec3[] words = server.computeOnServer(s -> nearestWriting(level0(s), landing));
@@ -253,11 +278,26 @@ public final class StoryClientTest implements FabricClientGameTest {
 	}
 
 	private static int count(ServerLevel level, BlockPos around, int r) {
+		return count(level, around, r, StoryBlocks.GUIDE_CABLE);
+	}
+
+	private static int count(ServerLevel level, BlockPos around, int r, net.minecraft.world.level.block.Block block) {
 		int n = 0;
 		for (BlockPos p : BlockPos.betweenClosed(around.offset(-r, -1, -r), around.offset(r, 1, r))) {
-			if (level.getBlockState(p).is(StoryBlocks.GUIDE_CABLE)) n++;
+			if (level.getBlockState(p).is(block)) n++;
 		}
 		return n;
+	}
+
+	/** The nearest thing of this kind lying on the floor round {@code around}, or null. */
+	private static BlockPos pickup(ServerLevel level, BlockPos around, StoryBlocks.Kind kind) {
+		BlockPos best = null;
+		for (BlockPos p : BlockPos.betweenClosed(around.offset(-8, -1, -8), around.offset(8, 1, 8))) {
+			var state = level.getBlockState(p);
+			if (state.is(StoryBlocks.FLOOR_PICKUP) && state.getValue(StoryBlocks.FloorPickup.KIND) == kind
+					&& (best == null || p.distSqr(around) < best.distSqr(around))) best = p.immutable();
+		}
+		return best;
 	}
 
 	private static ServerLevel level0(MinecraftServer server) {

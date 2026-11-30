@@ -51,7 +51,6 @@ final class FlashlightLight {
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(FlashlightLight::tick);
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> grantStarterFlashlight(handler.player));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
 				clearBeam(server, handler.player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
@@ -61,19 +60,8 @@ final class FlashlightLight {
 		});
 	}
 
-	/** Every player receives one limited-battery starter flashlight upon entering a world for the first time. */
-	private static void grantStarterFlashlight(ServerPlayer player) {
-		if (player.entityTags().contains(FlashlightItem.STARTER_TAG)) return;
-		player.addTag(FlashlightItem.STARTER_TAG);
-		for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-			if (FlashlightItem.isFlashlight(player.getInventory().getItem(i))) return;
-		}
-		ItemStack starter = new ItemStack(ModItems.FLASHLIGHT);
-		FlashlightItem.setBattery(starter, FlashlightItem.MAX_BATTERY);
-		if (!player.getInventory().add(starter)) {
-			player.drop(starter, false);
-		}
-	}
+	// No flashlight is handed out on joining any more (the user, 2026-11-30): one lies on the floor near the landing
+	// for every three players (core.story.StartKit); the rest come from crafting or the wandering trader.
 
 	static boolean hasActiveBeam(ServerPlayer player) {
 		return ACTIVE.containsKey(player.getUUID());

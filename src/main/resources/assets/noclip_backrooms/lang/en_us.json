@@ -1487,7 +1487,7 @@
   "block.noclip_backrooms.quarantine_floodlight": "Floodlight",
   "block.noclip_backrooms.electric_fence": "Electric Fence",
   "block.noclip_backrooms.warning_sign": "High Voltage Sign",
-  "item.noclip_backrooms.meg_radio": "M.E.G. Radio",
+  "item.noclip_backrooms.meg_radio": "Walkie-Talkie",
   "container.noclip_backrooms.meg_locker": "M.E.G. Locker",
   "institute.noclip_backrooms.wing.1": "the medical isolation wing",
   "institute.noclip_backrooms.wing.3": "the armoury and workshop",
@@ -1543,7 +1543,7 @@
   "message.noclip_backrooms.treat.no_medic": "You need to be beside the medic.",
   "message.noclip_backrooms.treat.done": "The medic dresses your wounds and hands you something warm. (%s pts)",
   "message.noclip_backrooms.radio.issued": "M.E.G. issues you a radio. Carry it into the Backrooms and you will now and then pick up headquarters.",
-  "radio.noclip_backrooms.prefix": "[M.E.G. Radio]",
+  "radio.noclip_backrooms.prefix": "[Walkie-Talkie]",
   "radio.noclip_backrooms.someone": "a familiar voice",
   "radio.noclip_backrooms.wants": "...headquarters... this cycle wants... %1$s... %2$s of them... hsss...",
   "radio.noclip_backrooms.days": "...you have... %1$s days... quota %2$s/%3$s...",
@@ -2876,5 +2876,6 @@
   "message.noclip_backrooms.first_trip.door_locked": "It will not open. Look for another way out.",
   "message.noclip_backrooms.extraction.no_answer": "No answer.",
   "message.noclip_backrooms.death.woke_same_level": "You wake up on this level again. Everything you carried is gone.",
-  "message.noclip_backrooms.commander.trade_only": "\"Assignments? Not any more. If you want to trade, see the counters.\""
+  "message.noclip_backrooms.commander.trade_only": "\"Assignments? Not any more. If you want to trade, see the counters.\"",
+  "block.noclip_backrooms.floor_pickup": "Something on the Floor"
 }
