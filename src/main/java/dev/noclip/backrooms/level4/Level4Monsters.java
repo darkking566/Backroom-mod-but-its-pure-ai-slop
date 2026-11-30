@@ -4,6 +4,7 @@ import dev.noclip.backrooms.core.floors.FloorDifficulty;
 import dev.noclip.backrooms.level4.Level4Layout.Kind;
 import dev.noclip.backrooms.level4.Level4Plan.ZoneKind;
 import dev.noclip.backrooms.monsters.Monsters;
+import dev.noclip.backrooms.monsters.photoshop.Photoshop;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
@@ -62,10 +63,18 @@ final class Level4Monsters {
 			int chance = FloorDifficulty.scaledChance(player, light < 4 ? 14 : 3);
 			if (rng.nextInt(100) >= chance) continue;
 
-			if (rng.nextInt(100) < 55) {
+			int roll = rng.nextInt(100);
+			if (roll < 42) {
 				spawnEntity(level, seed, player, Monsters.DULLER);
-			} else {
+			} else if (roll < 78) {
 				spawnEntity(level, seed, player, Monsters.HOUND);
+			} else if (roll < 90) {
+				spawnEntity(level, seed, player, Monsters.DEATH_RAT);
+			} else {
+				AABB psNear = player.getBoundingBox().inflate(112, 24, 112);
+				if (level.getEntities(Monsters.PHOTOSHOP, psNear, Entity::isAlive).isEmpty()) {
+					spawnEntity(level, seed, player, Monsters.PHOTOSHOP);
+				}
 			}
 		}
 	}
@@ -75,6 +84,8 @@ final class Level4Monsters {
 		int count = 0;
 		count += level.getEntities(Monsters.HOUND, box, Entity::isAlive).size();
 		count += level.getEntities(Monsters.DULLER, box, Entity::isAlive).size();
+		count += level.getEntities(Monsters.DEATH_RAT, box, Entity::isAlive).size();
+		count += level.getEntities(Monsters.PHOTOSHOP, box, Entity::isAlive).size();
 		return count;
 	}
 
@@ -93,11 +104,13 @@ final class Level4Monsters {
 			BlockPos pos = new BlockPos(x, Level4ChunkGenerator.FLOOR_Y + 1, z);
 			if (!level.isLoaded(pos) || !level.getBlockState(pos).isAir()) continue;
 			if (level.getBrightness(LightLayer.BLOCK, pos) > 7 && tile.zone() != ZoneKind.DARK_WING) continue;
-			mob.snapTo(x + 0.5, pos.getY(), z + 0.5, rng.nextFloat() * 360, 0);
+			float yaw = mob instanceof Photoshop ? rng.nextInt(4) * 90.0F : rng.nextFloat() * 360;
+			mob.snapTo(x + 0.5, pos.getY(), z + 0.5, yaw, 0);
+			if (mob instanceof Photoshop ps) ps.snapToCardinalYaw(yaw);
 			if (!level.noCollision(mob)) continue;
 			mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.NATURAL, null);
-			mob.addTag(TAG);
 			level.addFreshEntity(mob);
+			mob.addTag(TAG);
 			return mob;
 		}
 		mob.discard();

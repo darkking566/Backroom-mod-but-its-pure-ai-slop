@@ -5,15 +5,21 @@ import dev.noclip.backrooms.monsters.arms.Arms;
 import dev.noclip.backrooms.monsters.bacteria.Bacteria;
 import dev.noclip.backrooms.monsters.beastlevel5.BeastOfLevel5;
 import dev.noclip.backrooms.monsters.bonethief.BoneThief;
+import dev.noclip.backrooms.monsters.cannibalcuisine.CannibalAddiction;
+import dev.noclip.backrooms.monsters.cannibalcuisine.CannibalCuisine;
+import dev.noclip.backrooms.monsters.cannibalcuisine.CannibalFoodItem;
 import dev.noclip.backrooms.monsters.clump.Clump;
 import dev.noclip.backrooms.monsters.crawler.Crawler;
 import dev.noclip.backrooms.monsters.deathmoth.Deathmoth;
+import dev.noclip.backrooms.monsters.deathrat.DeathRat;
 import dev.noclip.backrooms.monsters.duller.Duller;
 import dev.noclip.backrooms.monsters.faceling.Faceling;
 import dev.noclip.backrooms.monsters.hound.Hound;
+import dev.noclip.backrooms.monsters.jerry.Jerry;
 import dev.noclip.backrooms.monsters.nguithrxurh.Nguithrxurh;
 import dev.noclip.backrooms.monsters.partygoer.Partygoer;
 import dev.noclip.backrooms.monsters.partypooper.Partypooper;
+import dev.noclip.backrooms.monsters.photoshop.Photoshop;
 import dev.noclip.backrooms.monsters.shepherdsnake.ShepherdSnake;
 import dev.noclip.backrooms.monsters.shriek.Shriek;
 import dev.noclip.backrooms.monsters.skinstealer.SkinStealer;
@@ -30,9 +36,12 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.Consumables;
 
 /**
  * Monsters can turn up on more than one level, so they live here, one package each (monsters/hound, ...).
@@ -97,11 +106,75 @@ public final class Monsters {
 	public static final EntityType<WindowEntity> WINDOW_ENTITY = register("window_entity",
 			EntityType.Builder.of(WindowEntity::new, MobCategory.MONSTER).sized(0.75F, 2.15F).eyeHeight(1.88F).clientTrackingRange(12));
 	public static final Item WINDOW_ENTITY_SPAWN_EGG = registerEgg("window_entity_spawn_egg", WINDOW_ENTITY);
+	public static final EntityType<Jerry> JERRY = register("jerry",
+			EntityType.Builder.of(Jerry::new, MobCategory.CREATURE).sized(0.65F, 0.92F).eyeHeight(0.72F).clientTrackingRange(12));
+	public static final Item JERRY_SPAWN_EGG = registerEgg("jerry_spawn_egg", JERRY);
+	public static final EntityType<DeathRat> DEATH_RAT = register("death_rat",
+			EntityType.Builder.of(DeathRat::new, MobCategory.MONSTER).sized(0.65F, 0.45F).eyeHeight(0.30F).clientTrackingRange(10));
+	public static final Item DEATH_RAT_SPAWN_EGG = registerEgg("death_rat_spawn_egg", DEATH_RAT);
+	public static final EntityType<CannibalCuisine> CANNIBAL_CUISINE = register("cannibal_cuisine",
+			EntityType.Builder.of(CannibalCuisine::new, MobCategory.MONSTER).sized(1.22F, 1.95F).eyeHeight(1.45F).clientTrackingRange(14));
+	public static final Item CANNIBAL_CUISINE_SPAWN_EGG = registerEgg("cannibal_cuisine_spawn_egg", CANNIBAL_CUISINE);
+	public static final EntityType<Photoshop> PHOTOSHOP = register("photoshop",
+			EntityType.Builder.of(Photoshop::new, MobCategory.MONSTER).sized(1.28F, 2.30F).eyeHeight(1.65F).clientTrackingRange(14));
+	public static final Item PHOTOSHOP_SPAWN_EGG = registerEgg("photoshop_spawn_egg", PHOTOSHOP);
+	public static final Item CANNIBAL_CUISINE_SNACK = registerItem("cannibal_cuisine_snack",
+			new Item.Properties().stacksTo(16).food(
+					new FoodProperties.Builder().nutrition(6).saturationModifier(0.4F).alwaysEdible().build(),
+					Consumables.defaultFood().build()),
+			props -> new CannibalFoodItem(props, "item.noclip_backrooms.cannibal_cuisine_snack.desc"));
+	public static final Item CANNIBAL_CUISINE_DRINK = registerItem("cannibal_cuisine_drink",
+			new Item.Properties().stacksTo(16).food(
+					new FoodProperties.Builder().nutrition(4).saturationModifier(0.5F).alwaysEdible().build(),
+					Consumables.defaultDrink().build())
+					.usingConvertsTo(Items.GLASS_BOTTLE),
+			props -> new CannibalFoodItem(props, "item.noclip_backrooms.cannibal_cuisine_drink.desc"));
 
 	public static final SoundEvent HOUND_GROWL = sound("hound.growl");
 	public static final SoundEvent HOUND_ROAR = sound("hound.roar");
 	public static final SoundEvent HOUND_HURT = sound("hound.hurt");
 	public static final SoundEvent HOUND_DEATH = sound("hound.death");
+
+	public static final SoundEvent JERRY_AMBIENT = sound("jerry.ambient");
+	public static final SoundEvent JERRY_FLAP = sound("jerry.flap");
+	public static final SoundEvent JERRY_SCREECH = sound("jerry.screech");
+	public static final SoundEvent JERRY_INDOCTRINATE = sound("jerry.indoctrinate");
+	public static final SoundEvent JERRY_TAME = sound("jerry.tame");
+	public static final SoundEvent JERRY_HURT = sound("jerry.hurt");
+	public static final SoundEvent JERRY_DEATH = sound("jerry.death");
+
+	public static final SoundEvent DEATH_RAT_AMBIENT = sound("death_rat.ambient");
+	public static final SoundEvent DEATH_RAT_SCURRY = sound("death_rat.scurry");
+	public static final SoundEvent DEATH_RAT_HISS = sound("death_rat.hiss");
+	public static final SoundEvent DEATH_RAT_SCREECH = sound("death_rat.screech");
+	public static final SoundEvent DEATH_RAT_TRAP_SET = sound("death_rat.trap_set");
+	public static final SoundEvent DEATH_RAT_TRAP_SNAP = sound("death_rat.trap_snap");
+	public static final SoundEvent DEATH_RAT_HURT = sound("death_rat.hurt");
+	public static final SoundEvent DEATH_RAT_DEATH = sound("death_rat.death");
+
+	public static final SoundEvent CANNIBAL_CUISINE_HUM = sound("cannibal_cuisine.hum");
+	public static final SoundEvent CANNIBAL_CUISINE_BUTTON = sound("cannibal_cuisine.button");
+	public static final SoundEvent CANNIBAL_CUISINE_DISPENSE = sound("cannibal_cuisine.dispense");
+	public static final SoundEvent CANNIBAL_CUISINE_WHISPER = sound("cannibal_cuisine.whisper");
+	public static final SoundEvent CANNIBAL_CUISINE_SCREAM = sound("cannibal_cuisine.scream");
+	public static final SoundEvent CANNIBAL_CUISINE_HATCH_OPEN = sound("cannibal_cuisine.hatch_open");
+	public static final SoundEvent CANNIBAL_CUISINE_STEP = sound("cannibal_cuisine.step");
+	public static final SoundEvent CANNIBAL_CUISINE_SLASH = sound("cannibal_cuisine.slash");
+	public static final SoundEvent CANNIBAL_CUISINE_SHOCK = sound("cannibal_cuisine.shock");
+	public static final SoundEvent CANNIBAL_CUISINE_HURT = sound("cannibal_cuisine.hurt");
+	public static final SoundEvent CANNIBAL_CUISINE_DEATH = sound("cannibal_cuisine.death");
+
+	public static final SoundEvent PHOTOSHOP_HUM = sound("photoshop.hum");
+	public static final SoundEvent PHOTOSHOP_EM_GLITCH = sound("photoshop.em_glitch");
+	public static final SoundEvent PHOTOSHOP_CROP_DEPLOY = sound("photoshop.crop_deploy");
+	public static final SoundEvent PHOTOSHOP_CROP_SHRINK = sound("photoshop.crop_shrink");
+	public static final SoundEvent PHOTOSHOP_CROP_SEVER = sound("photoshop.crop_sever");
+	public static final SoundEvent PHOTOSHOP_CAMERA_FLATTER = sound("photoshop.camera_flatter");
+	public static final SoundEvent PHOTOSHOP_ARM_GRAB = sound("photoshop.arm_grab");
+	public static final SoundEvent PHOTOSHOP_LEGS_EXTRUDE = sound("photoshop.legs_extrude");
+	public static final SoundEvent PHOTOSHOP_STEP = sound("photoshop.step");
+	public static final SoundEvent PHOTOSHOP_HURT = sound("photoshop.hurt");
+	public static final SoundEvent PHOTOSHOP_DEATH = sound("photoshop.death");
 
 	private Monsters() {
 	}
@@ -126,6 +199,12 @@ public final class Monsters {
 		FabricDefaultAttributeRegistry.register(PARTYPOOPER, Partypooper.createAttributes());
 		FabricDefaultAttributeRegistry.register(BEAST_LEVEL5, BeastOfLevel5.createAttributes());
 		FabricDefaultAttributeRegistry.register(WINDOW_ENTITY, WindowEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(JERRY, Jerry.createAttributes());
+		FabricDefaultAttributeRegistry.register(DEATH_RAT, DeathRat.createAttributes());
+		FabricDefaultAttributeRegistry.register(CANNIBAL_CUISINE, CannibalCuisine.createAttributes());
+		FabricDefaultAttributeRegistry.register(PHOTOSHOP, Photoshop.createAttributes());
+		CannibalCuisine.registerEvents();
+		CannibalAddiction.register();
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(output -> {
 			output.accept(HOUND_SPAWN_EGG);
 			output.accept(SMILER_SPAWN_EGG);
@@ -146,6 +225,14 @@ public final class Monsters {
 			output.accept(PARTYPOOPER_SPAWN_EGG);
 			output.accept(BEAST_LEVEL5_SPAWN_EGG);
 			output.accept(WINDOW_ENTITY_SPAWN_EGG);
+			output.accept(JERRY_SPAWN_EGG);
+			output.accept(DEATH_RAT_SPAWN_EGG);
+			output.accept(CANNIBAL_CUISINE_SPAWN_EGG);
+			output.accept(PHOTOSHOP_SPAWN_EGG);
+		});
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FOOD_AND_DRINKS).register(output -> {
+			output.accept(CANNIBAL_CUISINE_SNACK);
+			output.accept(CANNIBAL_CUISINE_DRINK);
 		});
 	}
 
@@ -157,6 +244,11 @@ public final class Monsters {
 	private static Item registerEgg(String name, EntityType<?> type) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, BackroomsMod.id(name));
 		return Registry.register(BuiltInRegistries.ITEM, key, new SpawnEggItem(new Item.Properties().spawnEgg(type).setId(key)));
+	}
+
+	private static Item registerItem(String name, Item.Properties props, java.util.function.Function<Item.Properties, Item> factory) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, BackroomsMod.id(name));
+		return Registry.register(BuiltInRegistries.ITEM, key, factory.apply(props.setId(key)));
 	}
 
 	private static SoundEvent sound(String path) {

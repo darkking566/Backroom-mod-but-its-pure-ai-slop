@@ -77,7 +77,7 @@ final class Level2BankBlock extends Block {
 					level.addParticle(ParticleTypes.DRIPPING_WATER, x + out.getStepZ() * along, pos.getY() + 0.15, z + out.getStepX() * along, 0, 0, 0);
 				}
 				if (random.nextInt(60) == 0) {
-					level.playLocalSound(x, pos.getY(), z, Level2Sounds.DRIP, SoundSource.BLOCKS, 0.5F, 0.8F + random.nextFloat() * 0.3F, false);
+					level.playLocalSound(x, pos.getY(), z, Level2Sounds.DRIP, SoundSource.BLOCKS, 0.5F, 0.88F + random.nextFloat() * 0.22F, false);
 				}
 			}
 			case STEAM -> {
@@ -86,7 +86,7 @@ final class Level2BankBlock extends Block {
 							out.getStepX() * 0.03, 0.02, out.getStepZ() * 0.03);
 				}
 				if (random.nextInt(40) == 0) {
-					level.playLocalSound(x, pos.getY(), z, Level2Sounds.STEAM, SoundSource.BLOCKS, 0.4F, 0.6F + random.nextFloat() * 0.2F, false);
+					level.playLocalSound(x, pos.getY(), z, Level2Sounds.STEAM, SoundSource.BLOCKS, 0.5F, 0.9F + random.nextFloat() * 0.18F, false);
 				}
 			}
 			case FROST -> {
@@ -105,7 +105,7 @@ final class Level2BankBlock extends Block {
 							z + out.getStepX() * along, out.getStepX() * 0.02, 0.005, out.getStepZ() * 0.02);
 				}
 				if (random.nextInt(35) == 0) {
-					level.playLocalSound(x, pos.getY(), z, Level2Sounds.STEAM, SoundSource.BLOCKS, 0.45F, 0.35F + random.nextFloat() * 0.15F, false);
+					level.playLocalSound(x, pos.getY(), z, Level2Sounds.GAS_LEAK, SoundSource.BLOCKS, 0.55F, 0.88F + random.nextFloat() * 0.2F, false);
 				}
 			}
 			case NONE -> {

@@ -75,7 +75,8 @@ public final class Evidence {
 	/** What a photo of each creature is worth; anything else hostile 25; a photo of nothing 5. */
 	static final Map<String, Integer> SUBJECTS = Map.ofEntries(Map.entry("smiler", 60), Map.entry("hound", 40), Map.entry("skin_stealer", 80),
 			Map.entry("deathmoth", 45), Map.entry("clump", 50), Map.entry("faceling", 35), Map.entry("duller", 70), Map.entry("wretch", 55),
-			Map.entry("partygoer", 90), Map.entry("bacteria", 75), Map.entry("shepherd_snake", 85), Map.entry("bone_thief", 80));
+			Map.entry("partygoer", 90), Map.entry("bacteria", 75), Map.entry("shepherd_snake", 85), Map.entry("bone_thief", 80),
+			Map.entry("photoshop", 95));
 	/** Scene photos: special Backrooms events and anomalous landmarks in frame. */
 	static final Set<String> SCENE_IDS = Set.of(
 			"blackout_moment", "red_room_altar", "anomaly_vault", "electrical_hazard",
@@ -208,6 +209,10 @@ public final class Evidence {
 		return new Shot(id, value, name);
 	}
 
+	static LivingEntity subjectInFrame(ServerPlayer player, float zoom) {
+		return Camera.subject(player, zoom);
+	}
+
 	/** The camera: held up to the eye; the shutter ({@link #shoot}) takes what is in the frame, with a flash that is seen. */
 	static final class Camera extends Item {
 		Camera(Properties properties) {
@@ -252,6 +257,9 @@ public final class Evidence {
 			dev.noclip.backrooms.core.guild.Contracts.onPhoto(serverPlayer, id, where == null ? "" : where);
 			dev.noclip.backrooms.core.story.MainQuest.onPhoto(serverPlayer, id, where == null ? "" : where);
 			dev.noclip.backrooms.core.story.Missions.onPhoto(serverPlayer, id, where == null ? "" : where);
+			if (subject(player, zoom) instanceof dev.noclip.backrooms.monsters.photoshop.Photoshop ps) {
+				ps.onPhotographedBy(serverPlayer);
+			}
 			flash(server, serverPlayer);
 			camera.hurtAndBreak(1, player, hand);
 			player.getCooldowns().addCooldown(camera, 40);

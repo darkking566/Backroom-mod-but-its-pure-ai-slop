@@ -4,7 +4,6 @@ import dev.noclip.backrooms.core.LevelExits;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
@@ -33,7 +32,7 @@ final class Level2DoorBlock extends DoorBlock {
 				boolean bottle = sp.getMainHandItem().is(Items.GLASS_BOTTLE);
 				boolean urge = sp.getFoodData().getFoodLevel() >= 18 && (sp.getFoodData().getSaturationLevel() > 0 || sp.hasEffect(MobEffects.NAUSEA));
 				if (bottle || (urge && level.getRandom().nextInt(100) < 8)) {
-					level.playSound(null, pos, SoundEvents.WATER_AMBIENT, SoundSource.BLOCKS, 0.7F, 0.9F);
+					level.playSound(null, pos, Level2Sounds.RESTROOM_EXIT, SoundSource.BLOCKS, 0.85F, 1.0F);
 					sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level2.restroom_exit"));
 					LevelExits.use(sp, "189");
 					return InteractionResult.SUCCESS;

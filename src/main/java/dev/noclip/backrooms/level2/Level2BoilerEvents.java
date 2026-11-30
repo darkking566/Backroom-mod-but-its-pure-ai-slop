@@ -22,7 +22,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.InteractionHand;
@@ -104,7 +103,7 @@ final class Level2BoilerEvents {
 			case VALVE_A, VALVE_B, VALVE_C -> turn(level, player, pos, state, key, fixture);
 			case TERMINAL -> {
 				for (int page = 1; page <= 3; page++) player.sendSystemMessage(message("log." + page));
-				sound(level, pos, SoundEvents.BOOK_PAGE_TURN, 0.7F);
+				sound(level, pos, Level2Sounds.TERMINAL, 0.75F);
 			}
 			case SUPPLY, MATERIAL, HOPPER, SAFE, DESK_CRATE -> {
 				if (fixture != Level2Boiler.Fixture.DESK_CRATE && !state.has(key + ":open")) {
@@ -118,7 +117,7 @@ final class Level2BoilerEvents {
 				}
 				fill(player, fixture, at[0], at[1]);
 				state.put(claim, 1);
-				sound(level, pos, SoundEvents.BARREL_OPEN, 0.9F);
+				sound(level, pos, Level2Sounds.CRATE_OPEN, 0.9F);
 			}
 			// The hatch to 127 and the furnace door answer for themselves.
 			default -> {
@@ -170,7 +169,7 @@ final class Level2BoilerEvents {
 			return;
 		}
 		state.put(mine, ++turns);
-		sound(level, pos, SoundEvents.IRON_TRAPDOOR_OPEN, 0.9F);
+		sound(level, pos, Level2Sounds.VALVE_TURN, 0.9F);
 		int open = 0;
 		for (Level2Boiler.Fixture each : new Level2Boiler.Fixture[] {Level2Boiler.Fixture.VALVE_A, Level2Boiler.Fixture.VALVE_B, Level2Boiler.Fixture.VALVE_C}) {
 			if (state.get(key + ":" + each.name()) >= TURNS) open++;
@@ -183,7 +182,7 @@ final class Level2BoilerEvents {
 		if (open == 3) {
 			state.put(key + ":lit", level.getGameTime());
 			tell(level, key, "lit");
-			sound(level, pos, SoundEvents.BLAZE_SHOOT, 3.0F);
+			sound(level, pos, Level2Sounds.BOILER_IGNITE, 3.0F);
 		}
 	}
 
@@ -217,7 +216,7 @@ final class Level2BoilerEvents {
 				long from = System.nanoTime();
 				light(level, corner, i);
 				LOGGER.info("Zero Boiler ignition step {} set in {} ms", i, (System.nanoTime() - from) / 1_000_000.0);
-				sound(level, corner.offset(25, Level2Boiler.WINDOW_Y[i], 25), SoundEvents.FIRECHARGE_USE, 3.0F);
+				sound(level, corner.offset(25, Level2Boiler.WINDOW_Y[i], 25), Level2Sounds.BOILER_STEP, 3.0F);
 			}
 		}
 		long steaming = since - WARM_UP;
@@ -226,7 +225,7 @@ final class Level2BoilerEvents {
 			openDoor(level, corner);
 			state.put(key + ":open", 1);
 			tell(level, key, "steady");
-			sound(level, corner.offset(24, Level2Boiler.STOKER + 1, 17), SoundEvents.IRON_DOOR_OPEN, 3.0F);
+			sound(level, corner.offset(24, Level2Boiler.STOKER + 1, 17), Level2Sounds.BOILER_DOOR, 3.0F);
 		} else if (steaming >= 0) {
 			vent(level, corner, (int) (steaming % CYCLE), (int) (steaming / CYCLE % 2));
 		}
@@ -259,7 +258,7 @@ final class Level2BoilerEvents {
 			BlockPos heart = corner(key).offset(25, Level2Boiler.GALLERY, 25);
 			if (state.has(key + ":lit")) {
 				sound(level, heart, Level2Sounds.MACHINE, 3.0F);
-				sound(level, heart, SoundEvents.FURNACE_FIRE_CRACKLE, 3.0F);
+				sound(level, heart, Level2Sounds.BOILER_ROAR, 3.0F);
 			} else {
 				sound(level, heart, Level2Sounds.HUM, 2.5F);
 			}
@@ -285,7 +284,7 @@ final class Level2BoilerEvents {
 			if (cycle == 0) sound(level, at, Level2Sounds.STEAM, 0.7F);
 			// The warning: little puffs off the floor, thickening.
 			if (cycle < BLOW_FROM && cycle % 6 == 0) level.sendParticles(ParticleTypes.CLOUD, x, y, z, 1 + cycle / 8, 0.2, 0.05, 0.2, 0.01);
-			if (cycle == BLOW_FROM) sound(level, at, Level2Sounds.STEAM, 2.0F);
+			if (cycle == BLOW_FROM) sound(level, at, Level2Sounds.STEAM_BLAST, 2.0F);
 			if (cycle < BLOW_FROM || cycle >= BLOW_TO) continue;
 			if (cycle % 2 == 0) {
 				// Count 0: the offsets are the particle's velocity, so this goes straight up.
@@ -319,7 +318,7 @@ final class Level2BoilerEvents {
 	}
 
 	private static void sound(ServerLevel level, BlockPos pos, SoundEvent sound, float volume) {
-		level.playSound(null, pos, sound, SoundSource.BLOCKS, volume, 0.8F);
+		level.playSound(null, pos, sound, SoundSource.BLOCKS, volume, 1.0F);
 	}
 
 	private static void give(ServerPlayer player, Item item, int count) {

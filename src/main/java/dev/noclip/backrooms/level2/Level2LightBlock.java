@@ -52,7 +52,7 @@ final class Level2LightBlock extends Level2AxisBlock {
 			}
 		}
 		if (out > 0) {
-			level.playSound(null, pos, Level2Sounds.CIRCUIT_DOWN, SoundSource.BLOCKS, 1.0F, 0.8F);
+			level.playSound(null, pos, Level2Sounds.CIRCUIT_DOWN, SoundSource.BLOCKS, 1.0F, 0.95F);
 		}
 		return out;
 	}

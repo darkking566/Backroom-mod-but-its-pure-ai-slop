@@ -27,7 +27,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.datafix.DataFixTypes;
@@ -110,7 +109,7 @@ final class Level2PoiEvents {
 			case PAPERS -> {
 				// The note can be read again; what lies under it is found, or not, only the first time.
 				player.sendSystemMessage(message("note" + Math.floorMod(pos.getX() * 31 + pos.getZ(), NOTES)));
-				sound(level, pos, SoundEvents.BOOK_PAGE_TURN);
+				sound(level, pos, Level2Sounds.PAPER);
 				if (!taken && random.nextInt(100) < 15) give(player, Level1Items.ALMOND_WATER, 1);
 				state.claim(key);
 				return true;
@@ -118,7 +117,7 @@ final class Level2PoiEvents {
 			case TERMINAL, TERMINAL_LIT -> {
 				// Each machine has its own log; its board comes out the first time.
 				player.sendSystemMessage(message("log" + spot.variant()));
-				sound(level, pos, SoundEvents.LEVER_CLICK);
+				sound(level, pos, Level2Sounds.TERMINAL);
 				if (!taken) give(player, random.nextBoolean() ? BackroomsItems.OLD_CIRCUIT_BOARD : BackroomsItems.CAPACITOR, 1);
 				state.claim(key);
 				return true;
@@ -129,12 +128,12 @@ final class Level2PoiEvents {
 			}
 			case NOTICE -> {
 				player.sendSystemMessage(message("notice"));
-				sound(level, pos, SoundEvents.BOOK_PAGE_TURN);
+				sound(level, pos, Level2Sounds.PAPER);
 				return true;
 			}
 			case LIST -> {
 				player.sendSystemMessage(Component.translatable("message.noclip_backrooms.level2.poi.list", NUMBERS[spot.variant()]));
-				sound(level, pos, SoundEvents.BOOK_PAGE_TURN);
+				sound(level, pos, Level2Sounds.PAPER);
 				return true;
 			}
 			case CHALK -> {
@@ -143,7 +142,7 @@ final class Level2PoiEvents {
 			}
 			case BOARD -> {
 				player.sendSystemMessage(message("lesson" + Math.floorMod(pos.getX() * 31 + pos.getZ(), LESSONS)));
-				sound(level, pos, SoundEvents.BOOK_PAGE_TURN);
+				sound(level, pos, Level2Sounds.PAPER);
 				return true;
 			}
 			case SCRATCHES -> {
@@ -153,7 +152,7 @@ final class Level2PoiEvents {
 			case SATCHEL -> {
 				// The page can be read again; the dressings are there once.
 				player.sendSystemMessage(message("diary"));
-				sound(level, pos, SoundEvents.BOOK_PAGE_TURN);
+				sound(level, pos, Level2Sounds.PAPER);
 				if (!taken) give(player, BackroomsItems.FIELD_BANDAGE, 2);
 				state.claim(key);
 				return true;
@@ -164,7 +163,7 @@ final class Level2PoiEvents {
 			}
 			case WORK_NOTES -> {
 				player.sendSystemMessage(message("work_notes"));
-				sound(level, pos, SoundEvents.BOOK_PAGE_TURN);
+				sound(level, pos, Level2Sounds.PAPER);
 				return true;
 			}
 			case VALVE -> {
@@ -195,14 +194,14 @@ final class Level2PoiEvents {
 				if (roll == 0) give(player, BackroomsItems.STEEL_GEAR, 1);
 				else if (roll == 1) give(player, BackroomsItems.IRON_PIPE, 1);
 				else give(player, BackroomsItems.RUSTY_SCREWS, 1 + random.nextInt(3));
-				sound(level, pos, SoundEvents.CHAIN_BREAK);
+				sound(level, pos, Level2Sounds.SCRAP_RUMMAGE);
 			}
 			case WIRING -> {
 				give(player, BackroomsItems.COPPER_WIRE, 1 + random.nextInt(2));
-				sound(level, pos, SoundEvents.CHAIN_BREAK);
+				sound(level, pos, Level2Sounds.SCRAP_RUMMAGE);
 				if (random.nextInt(100) < 25) {
 					player.hurtServer(level, level.damageSources().magic(), 2.0F);
-					sound(level, pos, SoundEvents.LIGHTNING_BOLT_IMPACT);
+					sound(level, pos, Level2Sounds.ELECTRIC_SHOCK);
 					player.sendOverlayMessage(message("shock"));
 				}
 			}
@@ -210,11 +209,11 @@ final class Level2PoiEvents {
 				if (random.nextInt(100) < 15) give(player, Level1Items.CROWBAR, 1);
 				else if (random.nextBoolean()) give(player, BackroomsItems.RUSTY_SCREWS, 2 + random.nextInt(3));
 				else give(player, BackroomsItems.THIN_WIRE, 1 + random.nextInt(3));
-				sound(level, pos, SoundEvents.IRON_TRAPDOOR_OPEN);
+				sound(level, pos, Level2Sounds.METAL_LATCH);
 			}
 			case CRATE -> {
 				give(player, random.nextInt(100) < 10 ? ModItems.FLASHLIGHT : BackroomsItems.FLASHLIGHT_BATTERY_PACK, 1);
-				sound(level, pos, SoundEvents.BARREL_OPEN);
+				sound(level, pos, Level2Sounds.CRATE_OPEN);
 			}
 			case DRUM -> {
 				ItemStack held = player.getMainHandItem();
@@ -233,7 +232,7 @@ final class Level2PoiEvents {
 					player.hurtServer(level, level.damageSources().magic(), 2.0F);
 					player.sendOverlayMessage(message("acid"));
 				}
-				sound(level, pos, SoundEvents.BOTTLE_FILL);
+				sound(level, pos, Level2Sounds.DRUM_FILL);
 			}
 			case NUMBERED_CRATE -> {
 				int roll = random.nextInt(4);
@@ -244,7 +243,7 @@ final class Level2PoiEvents {
 				// The one the shipping list names was packed with a part to spare.
 				Level2PoiPlan.Site site = Level2PoiPlan.site(seed, pos.getX(), pos.getZ());
 				if (site != null && site.pick() == spot.variant()) give(player, BackroomsItems.STEEL_GEAR, 1);
-				sound(level, pos, SoundEvents.BARREL_OPEN);
+				sound(level, pos, Level2Sounds.CRATE_OPEN);
 			}
 			case ROPE -> {
 				// A pack comes back on the end of it.
@@ -252,32 +251,32 @@ final class Level2PoiEvents {
 				give(player, Level1Items.BANDAGE, 1);
 				give(player, random.nextBoolean() ? BackroomsItems.FLASHLIGHT_BATTERY_PACK : Items.BREAD, 1);
 				PlayerRpg.drainSanity(player, 8.0F);
-				sound(level, pos, SoundEvents.WOOL_BREAK);
+				sound(level, pos, Level2Sounds.ROPE_PULL);
 				player.sendOverlayMessage(message("rope"));
 			}
 			case VALVE_CABINET -> {
 				give(player, BackroomsItems.PIPE_VALVE, 1);
 				give(player, BackroomsItems.STEEL_GEAR, 1);
 				give(player, Level1Items.ALMOND_WATER, 1);
-				sound(level, pos, SoundEvents.IRON_TRAPDOOR_OPEN);
+				sound(level, pos, Level2Sounds.METAL_LATCH);
 			}
 			case HOPPER -> {
 				give(player, BackroomsItems.STEEL_WHEEL, 2);
 				give(player, BackroomsItems.BATTERY_CELL, 1);
 				give(player, BackroomsItems.SCRAP_METAL, 4 + random.nextInt(4));
 				give(player, BackroomsItems.IRON_PIPE, 2);
-				sound(level, pos, SoundEvents.CHAIN_BREAK);
+				sound(level, pos, Level2Sounds.SCRAP_RUMMAGE);
 			}
 			case BIG_BATTERY -> {
 				give(player, BackroomsItems.HIGH_VOLTAGE_COIL, 1);
-				sound(level, pos, SoundEvents.CHAIN_BREAK);
+				sound(level, pos, Level2Sounds.SCRAP_RUMMAGE);
 				if (random.nextInt(100) < 40) discharge(level, player, pos);
 			}
 			case LOOSE_BOARDS -> {
 				give(player, Level1Items.ALMOND_WATER, 2);
 				give(player, BackroomsItems.FLASHLIGHT_BATTERY_PACK, 1);
 				give(player, BackroomsItems.FIELD_BANDAGE, 1);
-				sound(level, pos, SoundEvents.BARREL_OPEN);
+				sound(level, pos, Level2Sounds.CRATE_OPEN);
 				// Something heard the boards come up.
 				if (random.nextInt(100) < 25 && !Level2Hounds.heldOff(level.getServer()) && Level2Hounds.spawnPack(player) > 0) {
 					player.sendOverlayMessage(message("heard"));
@@ -287,17 +286,17 @@ final class Level2PoiEvents {
 				give(player, BackroomsItems.STEEL_WHEEL, 2);
 				give(player, BackroomsItems.STEEL_GEAR, 2);
 				give(player, BackroomsItems.SHEET_METAL, 3 + random.nextInt(3));
-				sound(level, pos, SoundEvents.CHAIN_BREAK);
+				sound(level, pos, Level2Sounds.SCRAP_RUMMAGE);
 			}
 			case CABLE_CART -> {
 				give(player, BackroomsItems.COPPER_WIRE, 16 + random.nextInt(9));
-				sound(level, pos, SoundEvents.CHAIN_BREAK);
+				sound(level, pos, Level2Sounds.SCRAP_RUMMAGE);
 			}
 			case ARMOR_RACK -> {
 				give(player, BackroomsItems.TUNGSTEN_ALLOY, 1);
 				give(player, BackroomsItems.HEAVY_STEEL_PLATE, 2);
 				give(player, BackroomsItems.MICROCHIP, 1);
-				sound(level, pos, SoundEvents.CHAIN_BREAK);
+				sound(level, pos, Level2Sounds.SCRAP_RUMMAGE);
 			}
 			case BIG_CRATE -> {
 				give(player, Level1Items.ALMOND_WATER, 3);
@@ -306,7 +305,7 @@ final class Level2PoiEvents {
 				give(player, BackroomsItems.MICROCHIP, 2);
 				give(player, BackroomsItems.HIGH_VOLTAGE_COIL, 1);
 				give(player, BackroomsItems.TUNGSTEN_ALLOY, 2);
-				sound(level, pos, SoundEvents.BARREL_OPEN);
+				sound(level, pos, Level2Sounds.CRATE_OPEN);
 				blackOut(level, pos);
 				player.sendOverlayMessage(message("blackout"));
 			}
@@ -327,7 +326,7 @@ final class Level2PoiEvents {
 			return;
 		}
 		state.claim(key + ":turn" + turn);
-		sound(level, pos, SoundEvents.IRON_TRAPDOOR_CLOSE);
+		sound(level, pos, Level2Sounds.VALVE_TURN);
 		player.sendOverlayMessage(message("valve" + turn));
 		if (turn < 3) return;
 		for (Direction side : Direction.Plane.HORIZONTAL) {
@@ -335,7 +334,7 @@ final class Level2PoiEvents {
 			BlockState main = level.getBlockState(at);
 			if (main.is(Level2Blocks.BURST_MAIN)) {
 				level.setBlock(at, Level2Blocks.BURST_MAIN_CLOSED.withPropertiesOf(main), Block.UPDATE_ALL);
-				sound(level, at, SoundEvents.FIRE_EXTINGUISH);
+				sound(level, at, Level2Sounds.STEAM);
 			}
 		}
 	}
@@ -352,7 +351,7 @@ final class Level2PoiEvents {
 	/** What charge is left in the battery: a jolt, and the next circuit over goes dark. */
 	private static void discharge(ServerLevel level, ServerPlayer player, BlockPos pos) {
 		player.hurtServer(level, level.damageSources().magic(), 4.0F);
-		sound(level, pos, SoundEvents.LIGHTNING_BOLT_IMPACT);
+		sound(level, pos, Level2Sounds.ELECTRIC_SHOCK);
 		player.sendOverlayMessage(message("discharge"));
 		int span = Level2Plan.CELL * Level2Layout.CIRCUIT;
 		for (Direction side : Direction.Plane.HORIZONTAL) {
@@ -403,7 +402,7 @@ final class Level2PoiEvents {
 
 	/** Where the line used to run to: the way to the nearest Office Area EL3A in the regions round about. */
 	private static void readTimetable(ServerLevel level, ServerPlayer player, BlockPos pos, long seed) {
-		sound(level, pos, SoundEvents.BOOK_PAGE_TURN);
+		sound(level, pos, Level2Sounds.PAPER);
 		int[] best = null;
 		double bestAway = Double.MAX_VALUE;
 		int rx0 = Math.floorDiv(pos.getX(), Level2Plan.SIZE), rz0 = Math.floorDiv(pos.getZ(), Level2Plan.SIZE);
@@ -442,7 +441,7 @@ final class Level2PoiEvents {
 			return;
 		}
 		MAP_READ.put(player.getUUID(), now);
-		sound(level, pos, SoundEvents.BOOK_PAGE_TURN);
+		sound(level, pos, Level2Sounds.PAPER);
 		int[] exit = nearestExit(seed, pos.getX(), pos.getZ());
 		if (exit == null) {
 			player.sendSystemMessage(message("map_blank"));
