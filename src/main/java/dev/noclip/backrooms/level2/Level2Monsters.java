@@ -3,6 +3,8 @@ package dev.noclip.backrooms.level2;
 import dev.noclip.backrooms.core.floors.FloorDifficulty;
 import dev.noclip.backrooms.level2.Level2Layout.Kind;
 import dev.noclip.backrooms.monsters.Monsters;
+import dev.noclip.backrooms.monsters.cannibalcuisine.CannibalCuisine;
+import dev.noclip.backrooms.monsters.photoshop.Photoshop;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -49,7 +51,11 @@ final class Level2Monsters {
 			new Entry(Monsters.FACELING, 10, false, true),
 			// Shrieks start small and common here; Nguithr'xurhs are few and wait in the dark.
 			new Entry(Monsters.SHRIEK, 10, false, false),
-			new Entry(Monsters.NGUITHRXURH, 5, true, false)
+			new Entry(Monsters.NGUITHRXURH, 5, true, false),
+			new Entry(Monsters.JERRY, 3, false, true),
+			new Entry(Monsters.DEATH_RAT, 14, false, true),
+			new Entry(Monsters.CANNIBAL_CUISINE, 3, false, true),
+			new Entry(Monsters.PHOTOSHOP, 3, false, true)
 	);
 
 	private Level2Monsters() {
@@ -80,7 +86,21 @@ final class Level2Monsters {
 			int chance = FloorDifficulty.scaledChance(player, inDark ? 45 : 22);
 			if (random.nextInt(100) >= chance) continue;
 			Entry picked = pick(random, inDark, peaceful);
-			if (picked != null) spawnOne(player, picked.type());
+			if (picked != null) {
+				if (picked.type() == Monsters.JERRY) {
+					AABB jerryNear = player.getBoundingBox().inflate(80, 24, 80);
+					if (!level.getEntities(Monsters.JERRY, jerryNear, Entity::isAlive).isEmpty()) continue;
+				}
+				if (picked.type() == Monsters.CANNIBAL_CUISINE) {
+					AABB machineNear = player.getBoundingBox().inflate(96, 24, 96);
+					if (!level.getEntities(Monsters.CANNIBAL_CUISINE, machineNear, Entity::isAlive).isEmpty()) continue;
+				}
+				if (picked.type() == Monsters.PHOTOSHOP) {
+					AABB psNear = player.getBoundingBox().inflate(96, 24, 96);
+					if (!level.getEntities(Monsters.PHOTOSHOP, psNear, Entity::isAlive).isEmpty()) continue;
+				}
+				spawnOne(player, picked.type());
+			}
 		}
 	}
 
@@ -143,11 +163,14 @@ final class Level2Monsters {
 			if ((kind != Kind.FLOOR && kind != Kind.ROOM) || Level2Layout.noSpawn(seed, x, z)) continue;
 			BlockPos spot = new BlockPos(x, Level2ChunkGenerator.FLOOR_Y + 1, z);
 			if (!level.isLoaded(spot) || !level.getBlockState(spot).isAir() || !level.getBlockState(spot.above()).isAir()) continue;
-			mob.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, random.nextFloat() * 360, 0);
+			float yaw = (mob instanceof CannibalCuisine || mob instanceof Photoshop) ? random.nextInt(4) * 90.0F : random.nextFloat() * 360;
+			mob.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, yaw, 0);
+			if (mob instanceof CannibalCuisine cc) cc.snapToCardinalYaw(yaw);
+			if (mob instanceof Photoshop ps) ps.snapToCardinalYaw(yaw);
 			if (!level.noCollision(mob)) continue;
 			mob.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), EntitySpawnReason.NATURAL, null);
-			mob.addTag(TAG);
 			level.addFreshEntity(mob);
+			mob.addTag(TAG);
 			return mob;
 		}
 		mob.discard();

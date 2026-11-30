@@ -11,7 +11,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 
@@ -112,7 +111,7 @@ final class Level2Wanders {
 		}
 		if (!inFold(seed, player.getBlockX(), player.getBlockZ())) return;
 		FOLD_WAIT.put(id, FOLD_COOLDOWN);
-		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PORTAL_TRAVEL, SoundSource.AMBIENT, 0.15F, 1.6F);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), Level2Sounds.SPATIAL_LOOP, SoundSource.AMBIENT, 0.4F, 1.2F);
 		player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level2.fold"));
 		LevelExits.use(player, "38");
 	}
@@ -145,11 +144,11 @@ final class Level2Wanders {
 		int heard = HEARD.merge(id, 1, Integer::sum);
 		if (heard == 1) player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level2.train_far"));
 		if (heard % 25 == 1) {
-			level.playSound(null, player.getX(), player.getY() - 6, player.getZ(), SoundEvents.MINECART_RIDING, SoundSource.AMBIENT, 0.5F, 0.5F);
+			level.playSound(null, player.getX(), player.getY() - 6, player.getZ(), Level2Sounds.MACHINE, SoundSource.AMBIENT, 0.5F, 0.6F);
 		}
 		if (walked < TRAIN_COMES) return;
 		player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level2.train_arrive"));
-		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.MINECART_RIDING, SoundSource.AMBIENT, 0.9F, 0.7F);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), Level2Sounds.STEAM_BLAST, SoundSource.AMBIENT, 0.9F, 0.7F);
 		// If the way is not open yet, it comes round again after a while longer.
 		WALKED.put(id, TRAIN_HEARD);
 		HEARD.remove(id);

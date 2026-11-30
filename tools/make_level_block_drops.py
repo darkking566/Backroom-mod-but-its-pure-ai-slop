@@ -20,7 +20,8 @@ DATA = ROOT / "src/main/resources/data/noclip_backrooms"
 ITEMS = ROOT / "src/main/resources/assets/noclip_backrooms/items"
 BLOCKSTATES = ROOT / "src/main/resources/assets/noclip_backrooms/blockstates"
 HOLDERS = ["level0/ModBlocks.java", "level0/Level0EventBlocks.java", "level0p1/ZenithBlocks.java", "level1/Level1Blocks.java",
-           "level2/Level2Blocks.java", "level3/Level3Blocks.java", "level3/Level3HazardBlocks.java", "level4/Level4Blocks.java"]
+           "level2/Level2Blocks.java", "level3/Level3Blocks.java", "level3/Level3HazardBlocks.java", "level4/Level4Blocks.java",
+           "level5/Level5Blocks.java"]
 
 # Beds, chests, workbenches and furniture a player may carry home: they keep dropping themselves, and their textures
 # stay in every level's block atlas (LevelAtlasClientTest counts them as shared).
@@ -32,6 +33,11 @@ KEEP = {
     "meg_cot", "meg_table", "meg_supply_crate", "parts_crate",
     "camp_sleeping_bag", "industrial_toolbox", "omega_cot", "omega_locker", "office_steel_safe", "office_supply_crate",
     "tbd_curio_shelf", "tbd_hoard_crate",
+    # Level 5 carryable hotel furniture
+    "hotel_chesterfield", "hotel_pedestal_table", "hotel_brass_bed",
+    "hotel_writing_desk", "hotel_wardrobe", "hotel_phonograph",
+    "hotel_dining_table", "hotel_dining_chair", "hotel_potted_palm",
+    "hotel_suitcase", "hotel_rotary_phone", "hotel_banker_lamp", "boiler_locker",
     # electrical appliances (user, 2026-11-28): carried home like furniture
     "fridge", "stove", "old_computer", "office_photocopier", "office_vending", "vending_machine",
     "office_water_cooler", "water_dispenser", "office_desk_phone", "executive_red_phone", "treadmill", "generator",
@@ -52,7 +58,7 @@ RULES = [
     (r"nook_terminal", [d("old_circuit_board", 1, 1, 0.2), d("plastic_casing", 1, 1), d("scrap_metal", 1, 1)]),
     (r"void_rope", [d("rags", 1, 2)]),
     (r"rail_sleepers", [d("rotten_wood_strip", 1, 2), d("rusty_nail", 1, 2)]),
-    (r"loco_|hopper_car|burnt_battery|barbed_coil|valve_cabinet", [d("scrap_metal", 1, 3)]),
+    (r"loco_|hopper_car|burnt_battery|barbed_coil|valve_cabinet|furnace_window", [d("scrap_metal", 1, 3)]),
     (r"burst_main|shutoff_wheel", [d("iron_pipe", 1, 1), d("rusty_screws", 1, 1, 0.3)]),
     (r"sleeping_mat|survivor_satchel", [d("rags", 1, 2)]),
     (r"lesson_blackboard|tipped_table|loose_boards|plank_barricade", [d("rotten_wood_strip", 1, 2), d("rusty_nail", 1, 1, 0.5)]),
@@ -70,6 +76,25 @@ RULES = [
     (r"carpet|gym_mat|mat_stack|tarp", [d("damp_carpet_fiber", 1, 2), d("rags", 1, 1, 0.3)]),
     (r"ceiling_tile|acoustic_ceiling", [d("mineral_wool", 1, 2)]),
     (r"neon_|glitch_", [d("neon_tube", 1, 1, 0.3), d("glass_tube_shard", 1, 1)]),
+    (r"boiler_horizontal", [d("scrap_metal", 1, 3), d("thermal_core", 1, 1, 0.25)]),
+    (r"boiler_furnace", [d("scrap_metal", 2, 3), d("cracked_brick", 1, 2)]),
+    (r"boiler_handwheel", [d("iron_pipe", 1, 1), d("pipe_valve", 1, 1, 0.4)]),
+    (r"hotel_front_desk|hotel_grandfather_clock|hotel_bar_counter", [d("rotten_wood_strip", 1, 2), d("brass_ingot", 1, 1, 0.35)]),
+    (r"hotel_luggage_cart|hotel_service_bell|beverly_silver_plaque|hotel_breakfast_cart", [d("brass_ingot", 1, 1, 0.4), d("scrap_metal", 1, 1)]),
+    (r"hotel_portrait|hotel_bookcase|hotel_map_table", [d("rotten_wood_strip", 1, 1), d("damp_paper_scrap", 1, 2)]),
+    (r"boiler_toolbench", [d("scrap_metal", 1, 2), d("rusty_screws", 1, 2), d("iron_pipe", 1, 1, 0.4)]),
+    (r"boiler_moth_nest", [d("moth_chitin", 1, 2)]),
+    (r"beverly_skylight", [d("office_glass", 1, 1), d("prism_glass", 1, 1, 0.3)]),
+    (r"hotel_coffer", [d("rotten_wood_strip", 1, 2), d("gilded_steel_scrap", 1, 1, 0.25)]),
+    (r"hotel_parquet", [d("rotten_wood_strip", 1, 2), d("rusty_nail", 1, 1, 0.3)]),
+    (r"chandelier", [d("brass_ingot", 1, 1, 0.5), d("prism_glass", 1, 1, 0.35), d("copper_wire", 1, 1, 0.4)]),
+    (r"sconce", [d("brass_ingot", 1, 1, 0.35), d("glass_tube_shard", 1, 2)]),
+    (r"damask", [d("damp_paper_scrap", 1, 2)]),
+    (r"marble", [d("concrete_rubble", 1, 2)]),
+    (r"walnut|beam|dancefloor", [d("rotten_wood_strip", 1, 2), d("rusty_nail", 1, 1, 0.3)]),
+    (r"molding", [d("gilded_steel_scrap", 1, 1, 0.35), d("plaster_dust", 1, 2)]),
+    (r"beverly_wall|beverly_ceiling_gold|ceiling_ochre", [d("plaster_dust", 1, 2)]),
+    (r"walkway|riveted_plate|grate|railing|gate", [d("scrap_metal", 1, 2), d("rusty_screws", 1, 1, 0.3)]),
     (r"fluorescent|troffer|bulb|lamp|light|glow_orb|daylight_panel|floodlight", GLASS_LIGHT),
     (r"sign|screen|blink", [d("plastic_casing", 1, 1), d("thin_wire", 1, 1, 0.3)]),
     (r"cable|wire|tether|conduit|tray|duct", [d("thin_wire", 1, 2), d("copper_wire", 1, 1, 0.3)]),

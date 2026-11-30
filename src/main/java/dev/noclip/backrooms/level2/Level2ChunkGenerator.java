@@ -127,7 +127,7 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 			case EXIT -> h <= tile.exit().height
 					? Level2Blocks.EXITS.get(tile.exit()).defaultBlockState().setValue(Level2ExitBlock.PART, h - 1) : wall(seed, x, z);
 			case WINDOW -> h == 2 ? state(Level2Blocks.TUNNEL_WINDOW) : wall(seed, x, z);
-			case PIT, RIM, LADDER, HATCH, SHAFT -> roomAir(seed, x, z, h);
+			case PIT, RIM, LADDER, HATCH, SHAFT, WELL -> roomAir(seed, x, z, h);
 			// Above what stands there: only the lamps, a room's or the tunnel's.
 			case POI -> h < 4 ? air() : Level2Layout.roomKindAt(seed, x, z) != null ? roomBlock(seed, x, z, h) : floorBlock(seed, x, z, h);
 		};
@@ -222,6 +222,36 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 			case CABINET -> facing(Level2Blocks.MACHINE_CABINET, data);
 			case PANEL -> facing(Level2Blocks.MACHINE_PANEL, data);
 			case LAMP -> light(seed, x, z);
+			case DARK -> state(Level2Blocks.BLACK_BRICK_WALL);
+			case PIPE -> Level2Blocks.OVERHEAD_PIPE_BRIDGE.defaultBlockState().setValue(Level2AxisBlock.AXIS, Direction.Axis.X);
+			case BULB -> state(Level2Blocks.CAGED_BULB);
+			case FIXTURE -> fixture(Level2Boiler.Fixture.values()[data]);
+		};
+	}
+
+	/** The block for one of the boiler's fittings, as it is before anyone lights it. */
+	static BlockState fixture(Level2Boiler.Fixture fixture) {
+		return switch (fixture) {
+			case WINDOW -> state(Level2Blocks.FURNACE_WINDOW);
+			case VALVE_A -> facing(Level2Blocks.SHUTOFF_WHEEL, Level2Plan.SOUTH);
+			case VALVE_B, VALVE_C -> facing(Level2Blocks.SHUTOFF_WHEEL, Level2Plan.NORTH);
+			case TERMINAL -> facing(Level2Blocks.NOOK_TERMINAL, Level2Plan.SOUTH);
+			case DESK_CRATE -> facing(Level2Blocks.PACKING_CRATES.get(2), Level2Plan.SOUTH);
+			case DOOR_LEFT_LOW, DOOR_LEFT_HIGH, DOOR_RIGHT_LOW, DOOR_RIGHT_HIGH -> Level2Blocks.LOCKED_STEEL_DOOR.defaultBlockState()
+					.setValue(DoorBlock.FACING, Direction.SOUTH)
+					.setValue(DoorBlock.HALF, fixture == Level2Boiler.Fixture.DOOR_LEFT_LOW || fixture == Level2Boiler.Fixture.DOOR_RIGHT_LOW
+							? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER)
+					// Seen from outside looking south, the lower u is on the right hand.
+					.setValue(DoorBlock.HINGE, fixture == Level2Boiler.Fixture.DOOR_LEFT_LOW || fixture == Level2Boiler.Fixture.DOOR_LEFT_HIGH
+							? DoorHingeSide.RIGHT : DoorHingeSide.LEFT);
+			case SUPPLY -> facing(Level2Blocks.PACKING_CRATES.get(0), Level2Plan.EAST);
+			case MATERIAL -> facing(Level2Blocks.PACKING_CRATES.get(1), Level2Plan.WEST);
+			case HOPPER -> facing(Level2Blocks.HOPPER_CAR, Level2Plan.NORTH);
+			case SAFE -> facing(Level2Blocks.VALVE_CABINET, Level2Plan.NORTH);
+			case HATCH_LOW, HATCH_HIGH -> Level2Blocks.EXITS.get(Level2Exit.BOILER_HATCH).defaultBlockState()
+					.setValue(Level2ExitBlock.PART, fixture == Level2Boiler.Fixture.HATCH_LOW ? 0 : 1);
+			case STOCK -> state(Level2Blocks.WOODEN_CRATE);
+			case LAMP -> state(Level2Blocks.BROKEN_CAGED_BULB);
 		};
 	}
 

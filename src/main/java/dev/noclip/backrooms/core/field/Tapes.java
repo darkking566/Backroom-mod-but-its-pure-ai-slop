@@ -117,6 +117,9 @@ public final class Tapes {
 			if (age % 20 == 10) {
 				Evidence.Shot shot = Evidence.frame(player, 1);
 				if (!shot.id().equals("scene")) session.seen.putIfAbsent(shot.id(), shot);
+				if (Evidence.subjectInFrame(player, 1) instanceof dev.noclip.backrooms.monsters.photoshop.Photoshop ps) {
+					ps.onFilmedBy(player);
+				}
 			}
 		}
 	}

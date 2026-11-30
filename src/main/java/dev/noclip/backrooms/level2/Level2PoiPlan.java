@@ -175,6 +175,8 @@ final class Level2PoiPlan {
 
 	private Level2PoiPlan(long seed, int rx, int rz) {
 		Level2Plan plan = Level2Plan.of(seed, rx, rz);
+		// The boiler's region has the boiler and nothing else.
+		if (Level2Boiler.at(seed, rx, rz)) return;
 		SplittableRandom random = new SplittableRandom(seed ^ rx * 0x9E3779B97F4A7C15L ^ rz * 0xC2B2AE3D27D4EB4FL ^ SALT);
 		int want = 2 + random.nextInt(2);
 		List<Poi> types = new ArrayList<>(Arrays.stream(Poi.values()).filter(Poi::common).toList());

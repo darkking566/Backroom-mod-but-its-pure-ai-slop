@@ -56,10 +56,30 @@ button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .grid div{border:1px dashed var(--line);background:var(--paper);padding:6px 9px;font-size:13px;color:var(--muted)}
 .grid b{display:block;color:var(--ink);font-family:var(--mono);overflow-wrap:anywhere}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.shots figure{margin:0;background:var(--paper);border:1px solid var(--line);padding:6px}
+.shots img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.shots figcaption{font-size:13px;padding-top:4px}
+.mons{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.mons figure{margin:0;border:1px solid var(--line);padding:4px}
+.mons img{display:block;width:100%;height:auto;aspect-ratio:1}
+.mons figcaption{font-size:13px;padding-top:4px;overflow-wrap:anywhere}
+.mons small{display:block}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 20px}
+nav a{font-weight:500;font-size:14px;text-decoration:none;background:var(--paper);border:1px solid var(--ink);padding:5px 14px}
+nav a[aria-current="page"]{background:var(--ink);color:var(--paper)}
+section>h2:first-child{margin-top:0}
+section>h2~h2{margin-top:40px}
+pre{margin:4px 0 12px;padding:8px 10px;border:1px dashed var(--line);font:13px var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 <main>
 <div class="lamp" aria-hidden="true"></div>
 <h1>後室調查路線圖</h1>
+<nav aria-label="分頁">
+  <a href="#overview">總覽</a><a href="#floors">樓層進度</a><a href="#shots">實機畫面</a><a href="#entities">實體圖鑑</a><a href="#play">怎麼玩到</a>
+</nav>
+
+<section data-page="overview">
 <div class="sheet">
   <p>M.E.G. 研究所檔案。Minecraft 模組《後室》各樓層做到哪裡，以維基原文逐項比對。</p>
   <p><small>完成度＝（已做 ＋ 部分 × ½）÷ 計分項目。「改動」是專案刻意跟原文不同，不計分。只存在於其他樓層頁面的入口不列。出口以本層做得出那個出口為準，目的地樓層未開放也算已做。</small></p>
@@ -67,6 +87,32 @@ button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
   <div class="sum" id="sum"></div>
 </div>
 
+<h2>接下來</h2>
+<div class="sheet">
+  <ul>
+    <li class="s5"><em>試玩</em><span>Level 5 恐怖旅館第一至五批功能與音效已完成實機自動驗收，待親手進遊戲試玩與調整手感、音量。</span></li>
+    <li class="s5"><em>內容</em><span>Level 0 電影版家具擺進地圖、穿模、倒放、地毯吞沒、藍色膠帶門框。</span></li>
+    <li class="s5"><em>劇情</em><span>M.E.G. 指派任務目前 10 個，主樓層做完後再追加。</span></li>
+    <li class="s5"><em>試玩</em><span>結構變化、興趣點、過場與音效多數只有自動測試與截圖，待親手走過調整。</span></li>
+  </ul>
+</div>
+</section>
+
+<section data-page="shots">
+<h2>實機畫面</h2>
+<div class="shots">
+  <figure><img src="img/level0.jpg" alt="Level 0 大廳遊戲截圖" loading="lazy"><figcaption>Level 0　大廳</figcaption></figure>
+  <figure><img src="img/level0p1.jpg" alt="Level 0.1 天頂站遊戲截圖" loading="lazy"><figcaption>Level 0.1　天頂站</figcaption></figure>
+  <figure><img src="img/level1.jpg" alt="Level 1 宜居地帶遊戲截圖" loading="lazy"><figcaption>Level 1　宜居地帶</figcaption></figure>
+  <figure><img src="img/level2.jpg" alt="Level 2 廢棄維修通道遊戲截圖" loading="lazy"><figcaption>Level 2　廢棄維修通道</figcaption></figure>
+  <figure><img src="img/level3.jpg" alt="Level 3 發電站遊戲截圖" loading="lazy"><figcaption>Level 3　發電站</figcaption></figure>
+  <figure><img src="img/level4.jpg" alt="Level 4 廢棄辦公室遊戲截圖" loading="lazy"><figcaption>Level 4　廢棄辦公室</figcaption></figure>
+  <figure><img src="img/level5.jpg" alt="Level 5 恐怖旅館遊戲截圖" loading="lazy"><figcaption>Level 5　恐怖旅館</figcaption></figure>
+</div>
+
+</section>
+
+<section data-page="floors">
 <h2>已製作樓層</h2>
 <div class="filter" role="group" aria-label="篩選清單項目">
   <button data-f="all" aria-pressed="true">全部項目</button>
@@ -74,18 +120,30 @@ button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 </div>
 <div id="levels"></div>
 
-<h2>接下來</h2>
-<div class="sheet">
-  <ul>
-    <li class="s5"><em>企劃中</em><span>Level 5 恐怖旅館：五份企劃已寫，尚無程式。</span></li>
-    <li class="s5"><em>內容</em><span>Level 0 電影版家具擺進地圖、穿模、倒放、地毯吞沒、藍色膠帶門框。</span></li>
-    <li class="s5"><em>劇情</em><span>M.E.G. 指派任務目前 10 個，主樓層做完後再追加。</span></li>
-    <li class="s5"><em>試玩</em><span>結構變化、興趣點、過場與音效多數只有自動測試與截圖，待親手走過調整。</span></li>
-  </ul>
-</div>
-
 <h2>尚未開放的樓層檔案</h2>
 <div class="grid" id="locked"></div>
+</section>
+
+<section data-page="entities">
+<h2>實體圖鑑</h2>
+<div class="sheet">
+  <p><small>圖片是在遊戲裡的空白平台上擺拍的模型。「出現樓層」依程式裡的生成與事件判定，不代表出現頻率，也未逐一試玩確認。</small></p>
+  <div class="mons" id="bestiary"></div>
+</div>
+
+</section>
+
+<section data-page="play">
+<h2>怎麼玩到</h2>
+<div class="sheet">
+  <p>目前沒有發布下載檔，要從原始碼編譯。需要 Java 25；模組對應 Minecraft 26.2（Fabric Loader 0.20.1 以上、Fabric API）。</p>
+  <p>1. 下載原始碼</p>
+  <pre>git clone https://github.com/darkking566/Backroom-mod-but-its-pure-ai-slop.git</pre>
+  <p>2. 在資料夾裡雙擊 <code>play.bat</code>（Windows），它會編譯模組並打開遊戲。第一次要下載很多東西，需要等一陣子。</p>
+  <p>3. 進後室：在主世界卡進牆裡。想直接看某一層，在開啟作弊的世界輸入：</p>
+  <pre>/backrooms tp 2</pre>
+</div>
+</section>
 
 <p><small>原文出自 The Backrooms 維基（CC BY-SA 3.0），連結在各樓層清單末尾；本頁項目是用自己的話整理的摘要。</small></p>
 </main>
@@ -106,28 +164,42 @@ const LEVELS=[
  '環境':[[1,'水泥停車場、水坑、滴水、撞擊聲'],[1,'安全穩定、有異常資源'],[1,'非歐幾何導航'],[1,'六個區段'],[1,'定居點地標與緊急出口紙條'],[1,'停電與綠色應急燈']],
  '小徑與營地':[[1,'小徑裡的各種房間'],[1,'在小徑建立營地']],
  '板條箱':[[1,'背後出現、移開視線就消失'],[.5,'物品指南裡的各類物品','手機充電器沒做']],
- '實體':[[1,'獵犬、笑魘'],[1,'手臂、肢團、爬菌、鈍人、啼物'],[1,"Nguithr'xurh、竊皮者、牧蛇、悲屍"]],
+ '實體':[[1,'獵犬、笑魘'],[1,'手臂、肢團、爬菌、鈍人、啼物'],[1,"Nguithr'xurh、竊皮者、牧蛇、悲屍"],[1,'蟻群 Entity 89']],
  '據點':[[1,'M.E.G.、B.N.T.G. 等社群據點'],[.5,'Alpha 基地','放在大廳，原文位於小徑'],[1,'C.L.I.P.P. 協議']],
  '出入口':[[1,'閃爍牆入口（Level 0 → 1）'],[1,'通往 Level 2'],[1,'各編號的門'],[1,'平滑閾界出口與樞紐路線'],[1,'子層級 1.1、1.2、√2、1.5 的入口']]}},
 {n:'2',name:'廢棄維修通道',en:'Abandoned Utility Halls',url:W+'level-2',badge:['開光影的實機測試常失敗',1],groups:{
  '環境':[[.5,'45 度轉折、長度約 5 的倍數','斜角以切角呈現'],[1,'狹窄、粉塵混凝土與泥褐磚'],[1,'塞滿牆面的機器與管線'],[1,'平板車、工具與散落雜物'],[1,'稀疏的白橘日光燈'],[1,'串聯線路，壞一盞整區熄'],[1,'大停電後的紫色應急燈'],[1,'罕見的危險窗戶']],
  '門後房間':[[1,'各色鋼門，多數上鎖'],[1,'設備間、倉庫與電腦室'],[1,'回環的辦公室長廊'],[1,'空無一物的單間'],[1,'全黑的虛空房']],
  '團體':[[1,'機巧子民遺跡'],[.5,'協濟迷失者與倖存者營地','只有路障場景'],[.5,'傑瑞的信眾','只有興趣點，沒有拐人行為'],[1,'B.N.T.G. 辦公區 EL3A'],[1,'B.N.T.G. 窄軌鐵路']],
- '實體':[[1,'笑魘'],[1,'死亡飛蛾'],[1,'肢團'],[1,'獵犬'],[1,'無面靈'],[1,'竊皮者'],[1,'悲屍'],[0,'傑瑞本體'],[1,"Nguithr'xurh"],[0,'屍鼠'],[0,'人製品售貨機'],[1,'牧蛇'],[0,'Photoshop 實體'],[1,'啼物']],
+ '實體':[[1,'笑魘'],[1,'死亡飛蛾'],[1,'肢團'],[1,'獵犬'],[1,'無面靈'],[1,'竊皮者'],[1,'悲屍'],[1,'傑瑞本體'],[1,"Nguithr'xurh"],[1,'屍鼠'],[1,'人製品售貨機'],[1,'牧蛇'],[1,'Photoshop 實體'],[1,'啼物']],
  '出入口':[[1,'從 Level 1 進入'],[1,'通往 1、3、4 的記號門'],[1,'31、127、137、70、283 的門'],[1,'141、175、997、811、998 的門'],[1,'樞紐、64、189'],[1,'通往 101、126 的門'],[1,'通往 38、158、902']]}},
 {n:'3',name:'發電站',en:'Electrical Station',url:W+'latest:level-3',badge:['自動測試與截圖'],groups:{
  '環境':[[1,'各色磚牆、積塵地面、昏暗燈光'],[1,'寬窄高矮不一，有些要爬行'],[1,'超大開闊區域'],[0,'悶熱高溫'],[1,'配線、配電箱與電流雜音'],[1,'掉落電線、爆燈、發電機爆炸']],
  '房間':[[1,'發電室'],[1,'裝配線'],[1,'鍋爐房'],[1,'聖所，實體不敢靠近'],[1,'聖所基座的古文字']],
  '異常':[[1,'打不壞的鐵柵與可撬的柵門'],[0,'鐵柵後的景象與失聯無人機'],[1,'有毒的滾燙黑泥'],[.5,'紫化','只有紫化磚，沒有實體殘骸'],[1,'恐視症熱點'],[.5,'物資異常豐富','缺裝配線出貨事件'],[0,'牆上的神祕藝術品'],[1,'八頁狂亂筆記']],
- '實體':[[.5,'成編隊伏擊的高智能行為','有獵犬群伏擊與武裝無面靈'],[1,'獵犬、無面靈、悲屍'],[1,'死亡飛蛾、竊皮者、笑魘、肢團'],[0,'屍鼠']],
+ '實體':[[.5,'成編隊伏擊的高智能行為','有獵犬群伏擊與武裝無面靈'],[1,'獵犬、無面靈、悲屍'],[1,'死亡飛蛾、竊皮者、笑魘、肢團'],[1,'屍鼠']],
  '據點':[[1,'Gamma 基地（公共、住宅、行政部）'],[0,'Gamma 基地突破事件'],[1,'B.N.T.G. 存儲設施'],[.5,'傑瑞信眾「藍色救贖」','加料內容未做'],[.5,'U.E.C. 錫拉殖民地','綁架事件未做']],
  '出入口':[[1,'從 Level 2 的門進入'],[1,'電梯通往 4 或 5'],[1,'Gamma 門通往 11'],[1,'汽車通往 69']]}},
-{n:'4',name:'廢棄辦公室',en:'Abandoned Office',url:W+'level-4',badge:['自動測試'],groups:{
+{n:'4',name:'廢棄辦公室',en:'Abandoned Office',url:W+'level-4',badge:['自動測試：流浪者交易一項失敗',1],groups:{
  '環境':[[1,'幾乎沒有家具的空辦公樓'],[1,'多數窗戶塗黑，沒塗黑的是陷阱'],[1,'只有獵犬與鈍人，笑魘僅是傳聞'],[.5,'很多流浪者在此活動','有流浪者，但程式設定為稀少'],[1,'飲水機、販賣機、杏仁水噴泉'],[1,'杏仁水主要產地']],
  '據點':[[1,'M.E.G. Omega 基地'],[1,'神愛之繁生'],[1,'懸而未決（T.B.D.）']],
  '出入口':[[1,'從 Level 3 電梯、Level 2 的門進入'],[1,'辦公室樓梯通往 5、6'],[1,'電梯通往 3'],[1,'地下室樓梯通往 71'],[1,'移開視線後出口消失']]}},
+{n:'5',name:'恐怖旅館',en:'Terror Hotel',url:W+'level-5',badge:['自動測試；本層清單由另一工作階段整理，尚未對照原文覆核',1],groups:{
+ '三＋一區環境':[[1,'主廳 1920–30 年代不自然乾淨飯店走廊與大廳'],[1,'主廳 4 態燭台／吊燈、污漬自淨、牆壁 3 分鐘暗中復原'],[1,'貝弗莉室挑高舞廳、巨大吊燈與打不完的麻將力場'],[1,'鍋爐房高熱蒸汽走廊、保溫管與深層管井（最低 y=10）'],[1,'大堂房間（Vestibule）極稀少與離開失憶規則'],[1,'Freesound CC0 爵士唱片／派對／低語／鍋爐等 13 組音效與環境聲景']],
+ '機關、空間異常與微事件':[[1,'客房鎖門／鑰匙／服務鈴解鎖與走廊門序關／自解鎖'],[1,'黃銅電梯 1–382 層（0 回 Level 3、1–12 本層移動、13+ 兩段式必死）'],[1,'漏水杏仁水管線與石棉手套轉閥門'],[1,'百門／砌磚死牆門／直走房號迴圈三種空間異常'],[1,'12 種微小事件（獨處拍肩低語、耳塞阻擋、跳針寂靜、鏡像、敲牆等）']],
+ '興趣點與團體':[[1,'24 種分四階稀有度興趣點（含 SavedData 持久化搜刮）'],[1,'M.E.G.「家政服務」哨所、家常酒店、失落的大廳協會'],[1,'貝弗莉室「原住民」歷史名人交易（Amelia Earhart 等）']],
+ '實體':[[1,'鍋爐房死亡飛蛾殖民巢穴（含離巢上限）與深處極稀少牧蛇'],[1,'主廳暗翼獵犬、竊皮者、Nguithr\'xurh、屍鼠與中立無面靈'],[1,'Boss：第五層野獸（辦公室邀約）與焦熱母蛾女皇（爆裂鍋爐，專屬模型與招式）'],[1,'幼蛾與禁衛蛾（專屬模型、AI、音效）'],[1,'蟻群 Entity 89（暗角、爬身啃咬、可撥掉）'],[.5,'薩曼莎黑貓互動與指路','沿用原版黑貓外觀模型'],[0,'雄蛾、類人、汲碌焰靈專屬新模型','實體機制以現有怪與微事件呈現，尚未建新模型']],
+ '出入口':[[1,'從 Level 4 舊樓梯、Level 3 黃銅電梯進入'],[1,'電梯 0 層回 Level 3、舊樓梯回 Level 4'],[0,'深處通往 6、9、40、63、78、84、98、171、427 出口','目標樓層未開放，Level 6 鐵柵已擺封鎖機關']]}}
 ];
 const LOCKED='0.2 翻修爛攤子,1.01 地下室,1.1 腐敗的走廊,4.3 無盡辦公室,6 熄燈,6.1 零食間,7 深海恐懼症,8 洞穴系統,9 黑暗郊區,10 豐裕麥田,11 無盡城市,12 矩陣,14 天堂,18 回憶,20 倉庫,33 無盡購物中心,37 泳池房,37.1 深暗泳池,39 魔法森林,40 搖滾披薩遊樂場,52 學校長廊,54 螺旋樓梯間,69 苦難公路之旅,94 動畫,97 燈塔,143 粉紅大理石宮殿,154 雷射遊戲館,188 百窗庭院,197 打烊超市,283 遊樂場,389 遊戲大廳,399 霓虹天堂,404 遺忘之境,906 天鵝座檔案館,960 混凝土迷宮,974 Kitty的家,998 天頂,999 虛空之島,3999 真實結局,9223372036854775807 真結局,-0 零之反面,-1 黑白長廊,-2 溢出管廊,-33 寂靜飯店,LX 盡力補償,Hub 樞紐,Manila 馬尼拉房間（獨立層）,! 快逃命,Fun 享樂層,End 終點,Shady 陰影灰域,Void 虛空,Blue 藍色頻道,Promised 應許之地';
+
+// [名稱, 出現樓層, 圖片檔名（img/mon/）]
+const MONSTERS=[
+ ['無盡之菌','0','bacteria'],['獵犬','1・2・3・4・5','hound'],['微笑者','1・2・3','smiler'],['竊皮者','1・2・3・5','skin_stealer'],['肢叢','1・2・3','clump'],['鈍人','1・4','duller'],['手臂','1','arms'],['悲屍','1・2・3','wretch'],
+ ['啼物','1・2','shriek'],['爬菌','1・2','crawler'],['牧蛇','1・2・5','shepherd_snake'],["Nguithr'xurh",'1・2・5','nguithrxurh'],['死亡飛蛾','2・3・5','deathmoth'],['無面靈','2・3・5','faceling'],['屍鼠','1・2・3・4・5','death_rat'],
+ ['傑瑞','1・2','jerry'],['人製品售貨機','1・2・3','cannibal_cuisine'],['Photoshop','2・3・4','photoshop'],['蟻群','1・5','ant_colony'],['窗戶','4','window_entity'],['第五層野獸紳士','5','beast_level5'],['薩曼莎','5','samantha'],
+ ['幼蛾','5','moth_larva'],['禁衛蛾','5','praetor_moth'],['焦熱母蛾女皇','5','moth_queen'],['派對客','尚未放進樓層','partygoer'],['竊骨者','尚未放進樓層','bone_thief'],['派對掃興客','僅由魔法道具召喚','partypooper']];
+document.getElementById('bestiary').innerHTML=MONSTERS.map(([n,l,id])=>`<figure><img src="img/mon/${id}.jpg" alt="${n}的模型" loading="lazy" width="320" height="320"><figcaption>${n}<small>${/^[0-9]/.test(l)?'Level ':''}${l}</small></figcaption></figure>`).join('');
 
 const LABEL={1:['s1','已做'],0.5:['s5','部分'],0:['s0','未做'],x:['sx','改動']};
 function score(items){
@@ -164,7 +236,18 @@ document.querySelector('.filter').addEventListener('click',e=>{
 });
 const total=score(LEVELS.flatMap(l=>Object.values(l.groups).flat()));
 const locked=LOCKED.split(',');
-document.getElementById('sum').innerHTML=[[total.pct+'%','已製作樓層整體'],[LEVELS.length,'已製作樓層'],[1,'企劃中'],[locked.length,'尚未開放']]
+document.getElementById('sum').innerHTML=[[total.pct+'%','已製作樓層整體'],[LEVELS.length,'已製作樓層'],[locked.length,'尚未開放']]
   .map(([v,k])=>`<span><b>${v}</b>${k}</span>`).join('');
 document.getElementById('locked').innerHTML=locked.map(s=>{const i=s.indexOf(' ');return `<div><b>${s.slice(0,i)}</b>${s.slice(i+1)}</div>`}).join('');
+
+// 分頁：網址的 #名稱 決定顯示哪一段，認不得就回總覽
+const pages=[...document.querySelectorAll('main>section')];
+function show(){
+  const id=pages.some(p=>'#'+p.dataset.page===location.hash)?location.hash:'#overview';
+  pages.forEach(p=>p.hidden='#'+p.dataset.page!==id);
+  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')===id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  scrollTo(0,0);
+}
+addEventListener('hashchange',show);
+show();
 </script>

@@ -112,6 +112,10 @@ public final class Level1 {
 		ShepherdSnakes.register();
 		Nguithrxurhs.register();
 		Hounds.register();
+		Jerrys.register();
+		DeathRats.register();
+		AntColonies.register();
+		CannibalCuisines.register();
 		Level1Ambience.register();
 	}
 }

@@ -1,0 +1,8679 @@
+{
+  "entity_id": "noclip_backrooms:photoshop",
+  "display_name_zh_tw": "Photoshop",
+  "display_name_en_us": "Photoshop",
+  "texture_atlas": {
+    "file": "photoshop.png",
+    "width": 512,
+    "height": 512,
+    "regions": {
+      "muscle_cube": {
+        "u": 4,
+        "v": 4,
+        "w": 80,
+        "h": 40
+      },
+      "eye_photo_l": {
+        "u": 92,
+        "v": 4,
+        "w": 16,
+        "h": 6
+      },
+      "eye_photo_r": {
+        "u": 116,
+        "v": 4,
+        "w": 16,
+        "h": 6
+      },
+      "mouth_photo": {
+        "u": 140,
+        "v": 4,
+        "w": 26,
+        "h": 9
+      },
+      "transform_handle": {
+        "u": 176,
+        "v": 4,
+        "w": 8,
+        "h": 4
+      },
+      "frame_bar_h": {
+        "u": 192,
+        "v": 4,
+        "w": 46,
+        "h": 2
+      },
+      "frame_bar_v": {
+        "u": 248,
+        "v": 4,
+        "w": 4,
+        "h": 23
+      },
+      "screen_portal": {
+        "u": 260,
+        "v": 4,
+        "w": 28,
+        "h": 24
+      },
+      "screen_bezel": {
+        "u": 296,
+        "v": 4,
+        "w": 34,
+        "h": 28
+      },
+      "arm_upper": {
+        "u": 340,
+        "v": 4,
+        "w": 16,
+        "h": 13
+      },
+      "arm_fore": {
+        "u": 364,
+        "v": 4,
+        "w": 16,
+        "h": 13
+      },
+      "arm_hand": {
+        "u": 388,
+        "v": 4,
+        "w": 14,
+        "h": 7
+      },
+      "arm_finger": {
+        "u": 410,
+        "v": 4,
+        "w": 4,
+        "h": 5
+      },
+      "leg_thigh": {
+        "u": 4,
+        "v": 60,
+        "w": 18,
+        "h": 13
+      },
+      "leg_shin": {
+        "u": 32,
+        "v": 60,
+        "w": 14,
+        "h": 12
+      },
+      "leg_foot": {
+        "u": 56,
+        "v": 60,
+        "w": 22,
+        "h": 9
+      },
+      "leg_scrap_a": {
+        "u": 88,
+        "v": 60,
+        "w": 16,
+        "h": 7
+      },
+      "leg_scrap_b": {
+        "u": 112,
+        "v": 60,
+        "w": 12,
+        "h": 8
+      }
+    }
+  },
+  "parts": [
+    {
+      "name": "Chassis",
+      "parent": "root",
+      "pivot_mc": [
+        0.0,
+        14.0,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": []
+    },
+    {
+      "name": "BodyCube",
+      "parent": "Chassis",
+      "pivot_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -10.0,
+            -10.0,
+            -10.0
+          ],
+          "size_mc": [
+            20.0,
+            20.0,
+            20.0
+          ],
+          "uv_region": [
+            4,
+            4
+          ]
+        },
+        {
+          "origin_mc": [
+            -11.2,
+            -11.2,
+            -11.2
+          ],
+          "size_mc": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "uv_region": [
+            176,
+            4
+          ]
+        },
+        {
+          "origin_mc": [
+            9.2,
+            -11.2,
+            -11.2
+          ],
+          "size_mc": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "uv_region": [
+            176,
+            4
+          ]
+        },
+        {
+          "origin_mc": [
+            -11.2,
+            9.2,
+            -11.2
+          ],
+          "size_mc": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "uv_region": [
+            176,
+            4
+          ]
+        },
+        {
+          "origin_mc": [
+            9.2,
+            9.2,
+            -11.2
+          ],
+          "size_mc": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "uv_region": [
+            176,
+            4
+          ]
+        },
+        {
+          "origin_mc": [
+            -11.2,
+            -11.2,
+            9.2
+          ],
+          "size_mc": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "uv_region": [
+            176,
+            4
+          ]
+        },
+        {
+          "origin_mc": [
+            9.2,
+            -11.2,
+            9.2
+          ],
+          "size_mc": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "uv_region": [
+            176,
+            4
+          ]
+        },
+        {
+          "origin_mc": [
+            -11.2,
+            9.2,
+            9.2
+          ],
+          "size_mc": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "uv_region": [
+            176,
+            4
+          ]
+        },
+        {
+          "origin_mc": [
+            9.2,
+            9.2,
+            9.2
+          ],
+          "size_mc": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "uv_region": [
+            176,
+            4
+          ]
+        },
+        {
+          "origin_mc": [
+            -11.0,
+            -11.0,
+            -10.8
+          ],
+          "size_mc": [
+            22.0,
+            1.0,
+            1.0
+          ],
+          "uv_region": [
+            192,
+            4
+          ]
+        },
+        {
+          "origin_mc": [
+            -11.0,
+            10.0,
+            -10.8
+          ],
+          "size_mc": [
+            22.0,
+            1.0,
+            1.0
+          ],
+          "uv_region": [
+            192,
+            4
+          ]
+        },
+        {
+          "origin_mc": [
+            -11.0,
+            -11.0,
+            -10.8
+          ],
+          "size_mc": [
+            1.0,
+            22.0,
+            1.0
+          ],
+          "uv_region": [
+            248,
+            4
+          ]
+        },
+        {
+          "origin_mc": [
+            10.0,
+            -11.0,
+            -10.8
+          ],
+          "size_mc": [
+            1.0,
+            22.0,
+            1.0
+          ],
+          "uv_region": [
+            248,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "name": "FacePlate",
+      "parent": "BodyCube",
+      "pivot_mc": [
+        0.0,
+        0.0,
+        -10.1
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": []
+    },
+    {
+      "name": "EyePhotoL",
+      "parent": "FacePlate",
+      "pivot_mc": [
+        -4.8,
+        -4.0,
+        -0.5
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        -0.05
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -3.5,
+            -2.5,
+            -0.5
+          ],
+          "size_mc": [
+            7.0,
+            5.0,
+            1.0
+          ],
+          "uv_region": [
+            92,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "name": "EyePhotoR",
+      "parent": "FacePlate",
+      "pivot_mc": [
+        4.8,
+        -3.6,
+        -0.5
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.06
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -3.5,
+            -2.5,
+            -0.5
+          ],
+          "size_mc": [
+            7.0,
+            5.0,
+            1.0
+          ],
+          "uv_region": [
+            116,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "name": "MouthPhoto",
+      "parent": "FacePlate",
+      "pivot_mc": [
+        0.0,
+        4.2,
+        -0.6
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        -0.02
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -6.0,
+            -4.0,
+            -0.5
+          ],
+          "size_mc": [
+            12.0,
+            8.0,
+            1.0
+          ],
+          "uv_region": [
+            140,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ScreenPortal",
+      "parent": "Chassis",
+      "pivot_mc": [
+        8.0,
+        1.0,
+        -2.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.5,
+            -7.0,
+            -7.0
+          ],
+          "size_mc": [
+            3.0,
+            14.0,
+            14.0
+          ],
+          "uv_region": [
+            296,
+            4
+          ]
+        },
+        {
+          "origin_mc": [
+            -1.0,
+            -6.0,
+            -6.0
+          ],
+          "size_mc": [
+            2.0,
+            12.0,
+            12.0
+          ],
+          "uv_region": [
+            260,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ArmUpper",
+      "parent": "ScreenPortal",
+      "pivot_mc": [
+        1.2,
+        0.0,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -2.0,
+            -1.5,
+            -2.0
+          ],
+          "size_mc": [
+            4.0,
+            9.0,
+            4.0
+          ],
+          "uv_region": [
+            340,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ArmFore",
+      "parent": "ArmUpper",
+      "pivot_mc": [
+        0.0,
+        7.5,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -2.0,
+            -0.5,
+            -2.0
+          ],
+          "size_mc": [
+            4.0,
+            9.0,
+            4.0
+          ],
+          "uv_region": [
+            364,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ArmHand",
+      "parent": "ArmFore",
+      "pivot_mc": [
+        0.0,
+        8.2,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -2.0,
+            0.0,
+            -1.5
+          ],
+          "size_mc": [
+            4.0,
+            4.0,
+            3.0
+          ],
+          "uv_region": [
+            388,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ArmThumb",
+      "parent": "ArmHand",
+      "pivot_mc": [
+        -1.8,
+        2.0,
+        -1.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.5,
+            0.0,
+            -0.5
+          ],
+          "size_mc": [
+            1.0,
+            4.0,
+            1.0
+          ],
+          "uv_region": [
+            410,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ArmFingers",
+      "parent": "ArmHand",
+      "pivot_mc": [
+        0.8,
+        3.8,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.8,
+            0.0,
+            -0.8
+          ],
+          "size_mc": [
+            1.0,
+            4.0,
+            1.0
+          ],
+          "uv_region": [
+            410,
+            4
+          ]
+        },
+        {
+          "origin_mc": [
+            -0.5,
+            0.0,
+            -0.8
+          ],
+          "size_mc": [
+            1.0,
+            4.0,
+            1.0
+          ],
+          "uv_region": [
+            410,
+            4
+          ]
+        },
+        {
+          "origin_mc": [
+            0.8,
+            0.0,
+            -0.8
+          ],
+          "size_mc": [
+            1.0,
+            4.0,
+            1.0
+          ],
+          "uv_region": [
+            410,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "name": "LegRoot",
+      "parent": "Chassis",
+      "pivot_mc": [
+        0.0,
+        9.0,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": []
+    },
+    {
+      "name": "LegFL_Upper",
+      "parent": "LegRoot",
+      "pivot_mc": [
+        -7.5,
+        0.0,
+        -6.5
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        -0.18
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -2.0,
+            0.0,
+            -2.5
+          ],
+          "size_mc": [
+            4.0,
+            8.0,
+            5.0
+          ],
+          "uv_region": [
+            4,
+            60
+          ]
+        },
+        {
+          "origin_mc": [
+            -2.4,
+            2.2,
+            -2.0
+          ],
+          "size_mc": [
+            4.0,
+            3.0,
+            4.0
+          ],
+          "uv_region": [
+            88,
+            60
+          ],
+          "needs_subpart": true,
+          "subpart_offset_mc": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "subpart_rot_rad_mc": [
+            0.15,
+            0.25,
+            -0.12
+          ]
+        }
+      ]
+    },
+    {
+      "name": "LegFL_Lower",
+      "parent": "LegFL_Upper",
+      "pivot_mc": [
+        0.0,
+        7.6,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.5,
+            0.0,
+            -2.0
+          ],
+          "size_mc": [
+            3.0,
+            8.0,
+            4.0
+          ],
+          "uv_region": [
+            32,
+            60
+          ]
+        },
+        {
+          "origin_mc": [
+            -1.6,
+            2.5,
+            -1.8
+          ],
+          "size_mc": [
+            3.0,
+            5.0,
+            3.0
+          ],
+          "uv_region": [
+            112,
+            60
+          ],
+          "needs_subpart": true,
+          "subpart_offset_mc": [
+            -0.4,
+            0.0,
+            0.2
+          ],
+          "subpart_rot_rad_mc": [
+            -0.18,
+            0.1,
+            0.22
+          ]
+        },
+        {
+          "origin_mc": [
+            -2.5,
+            6.8,
+            -3.5
+          ],
+          "size_mc": [
+            5.0,
+            3.0,
+            6.0
+          ],
+          "uv_region": [
+            56,
+            60
+          ]
+        }
+      ]
+    },
+    {
+      "name": "LegFR_Upper",
+      "parent": "LegRoot",
+      "pivot_mc": [
+        7.5,
+        0.0,
+        -6.5
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.18
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -2.0,
+            0.0,
+            -2.5
+          ],
+          "size_mc": [
+            4.0,
+            8.0,
+            5.0
+          ],
+          "uv_region": [
+            4,
+            60
+          ]
+        },
+        {
+          "origin_mc": [
+            -2.4,
+            2.2,
+            -2.0
+          ],
+          "size_mc": [
+            4.0,
+            3.0,
+            4.0
+          ],
+          "uv_region": [
+            88,
+            60
+          ],
+          "needs_subpart": true,
+          "subpart_offset_mc": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "subpart_rot_rad_mc": [
+            0.15,
+            0.25,
+            -0.12
+          ]
+        }
+      ]
+    },
+    {
+      "name": "LegFR_Lower",
+      "parent": "LegFR_Upper",
+      "pivot_mc": [
+        0.0,
+        7.6,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.5,
+            0.0,
+            -2.0
+          ],
+          "size_mc": [
+            3.0,
+            8.0,
+            4.0
+          ],
+          "uv_region": [
+            32,
+            60
+          ]
+        },
+        {
+          "origin_mc": [
+            -1.6,
+            2.5,
+            -1.8
+          ],
+          "size_mc": [
+            3.0,
+            5.0,
+            3.0
+          ],
+          "uv_region": [
+            112,
+            60
+          ],
+          "needs_subpart": true,
+          "subpart_offset_mc": [
+            -0.4,
+            0.0,
+            0.2
+          ],
+          "subpart_rot_rad_mc": [
+            -0.18,
+            0.1,
+            0.22
+          ]
+        },
+        {
+          "origin_mc": [
+            -2.5,
+            6.8,
+            -3.5
+          ],
+          "size_mc": [
+            5.0,
+            3.0,
+            6.0
+          ],
+          "uv_region": [
+            56,
+            60
+          ]
+        }
+      ]
+    },
+    {
+      "name": "LegBL_Upper",
+      "parent": "LegRoot",
+      "pivot_mc": [
+        -7.5,
+        0.0,
+        6.5
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        -0.18
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -2.0,
+            0.0,
+            -2.5
+          ],
+          "size_mc": [
+            4.0,
+            8.0,
+            5.0
+          ],
+          "uv_region": [
+            4,
+            60
+          ]
+        },
+        {
+          "origin_mc": [
+            -2.4,
+            2.2,
+            -2.0
+          ],
+          "size_mc": [
+            4.0,
+            3.0,
+            4.0
+          ],
+          "uv_region": [
+            88,
+            60
+          ],
+          "needs_subpart": true,
+          "subpart_offset_mc": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "subpart_rot_rad_mc": [
+            0.15,
+            0.25,
+            -0.12
+          ]
+        }
+      ]
+    },
+    {
+      "name": "LegBL_Lower",
+      "parent": "LegBL_Upper",
+      "pivot_mc": [
+        0.0,
+        7.6,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.5,
+            0.0,
+            -2.0
+          ],
+          "size_mc": [
+            3.0,
+            8.0,
+            4.0
+          ],
+          "uv_region": [
+            32,
+            60
+          ]
+        },
+        {
+          "origin_mc": [
+            -1.6,
+            2.5,
+            -1.8
+          ],
+          "size_mc": [
+            3.0,
+            5.0,
+            3.0
+          ],
+          "uv_region": [
+            112,
+            60
+          ],
+          "needs_subpart": true,
+          "subpart_offset_mc": [
+            -0.4,
+            0.0,
+            0.2
+          ],
+          "subpart_rot_rad_mc": [
+            -0.18,
+            0.1,
+            0.22
+          ]
+        },
+        {
+          "origin_mc": [
+            -2.5,
+            6.8,
+            -3.5
+          ],
+          "size_mc": [
+            5.0,
+            3.0,
+            6.0
+          ],
+          "uv_region": [
+            56,
+            60
+          ]
+        }
+      ]
+    },
+    {
+      "name": "LegBR_Upper",
+      "parent": "LegRoot",
+      "pivot_mc": [
+        7.5,
+        0.0,
+        6.5
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.18
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -2.0,
+            0.0,
+            -2.5
+          ],
+          "size_mc": [
+            4.0,
+            8.0,
+            5.0
+          ],
+          "uv_region": [
+            4,
+            60
+          ]
+        },
+        {
+          "origin_mc": [
+            -2.4,
+            2.2,
+            -2.0
+          ],
+          "size_mc": [
+            4.0,
+            3.0,
+            4.0
+          ],
+          "uv_region": [
+            88,
+            60
+          ],
+          "needs_subpart": true,
+          "subpart_offset_mc": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "subpart_rot_rad_mc": [
+            0.15,
+            0.25,
+            -0.12
+          ]
+        }
+      ]
+    },
+    {
+      "name": "LegBR_Lower",
+      "parent": "LegBR_Upper",
+      "pivot_mc": [
+        0.0,
+        7.6,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.5,
+            0.0,
+            -2.0
+          ],
+          "size_mc": [
+            3.0,
+            8.0,
+            4.0
+          ],
+          "uv_region": [
+            32,
+            60
+          ]
+        },
+        {
+          "origin_mc": [
+            -1.6,
+            2.5,
+            -1.8
+          ],
+          "size_mc": [
+            3.0,
+            5.0,
+            3.0
+          ],
+          "uv_region": [
+            112,
+            60
+          ],
+          "needs_subpart": true,
+          "subpart_offset_mc": [
+            -0.4,
+            0.0,
+            0.2
+          ],
+          "subpart_rot_rad_mc": [
+            -0.18,
+            0.1,
+            0.22
+          ]
+        },
+        {
+          "origin_mc": [
+            -2.5,
+            6.8,
+            -3.5
+          ],
+          "size_mc": [
+            5.0,
+            3.0,
+            6.0
+          ],
+          "uv_region": [
+            56,
+            60
+          ]
+        }
+      ]
+    }
+  ],
+  "animations": {
+    "statue_idle": {
+      "loop": true,
+      "keyframes": [
+        {
+          "time_sec": 0.0,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                14.0,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                0.0,
+                0.02,
+                0.0
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.05
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.06
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.02
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.375,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                14.0,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                0.010606601717798213,
+                0.014142135623730952,
+                0.0
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.020000000000000004
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.03
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.005857864376269048
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.75,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                14.0,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                0.015,
+                1.2246467991473532e-18,
+                0.0
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.049999999999999996
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.05999999999999999
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.125,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                14.0,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                0.010606601717798213,
+                -0.014142135623730949,
+                0.0
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.08
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.09
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.005857864376269048
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.5,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                14.0,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                1.8369701987210296e-18,
+                -0.02,
+                0.0
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.05000000000000001
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.060000000000000005
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.019999999999999997
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.875,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                14.0,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -0.010606601717798212,
+                -0.014142135623730954,
+                0.0
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.020000000000000004
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.03
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.034142135623730946
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 2.25,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                14.0,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -0.015,
+                -3.673940397442059e-18,
+                0.0
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.04999999999999999
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.059999999999999984
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.04
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 2.625,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                14.0,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -0.010606601717798215,
+                0.014142135623730947,
+                0.0
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.08
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.09
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.03414213562373095
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 3.0,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                14.0,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -3.673940397442059e-18,
+                0.02,
+                0.0
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.05000000000000002
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.06000000000000001
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.020000000000000004
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "pose_flattered": {
+      "loop": true,
+      "keyframes": [
+        {
+          "time_sec": 0.0,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                13.4,
+                0.0
+              ],
+              "rot_rad_mc": [
+                -0.08,
+                0.0,
+                0.1
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -0.019999999999999997,
+                0.0,
+                0.08
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                -0.06,
+                0.0,
+                -0.14
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                -0.06,
+                0.0,
+                0.16
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.05
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.25,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                13.187867965644037,
+                0.0
+              ],
+              "rot_rad_mc": [
+                -0.08,
+                0.15556349186104046,
+                0.07071067811865477
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -0.03171572875253809,
+                0.09899494936611666,
+                0.08
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                -0.06,
+                0.0,
+                -0.09757359312880716
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                -0.06,
+                0.0,
+                0.20242640687119284
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.028284271247461905,
+                0.0,
+                0.03535533905932738
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.5,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                13.1,
+                0.0
+              ],
+              "rot_rad_mc": [
+                -0.08,
+                0.22,
+                6.123233995736766e-18
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -0.06,
+                0.14,
+                0.08
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                -0.06,
+                0.0,
+                -0.08000000000000002
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                -0.06,
+                0.0,
+                0.22
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                3.061616997868383e-18
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.75,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                13.187867965644037,
+                0.0
+              ],
+              "rot_rad_mc": [
+                -0.08,
+                0.15556349186104046,
+                -0.07071067811865475
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -0.0882842712474619,
+                0.09899494936611666,
+                0.08
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                -0.06,
+                0.0,
+                -0.09757359312880716
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                -0.06,
+                0.0,
+                0.20242640687119284
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.028284271247461905,
+                0.0,
+                -0.035355339059327376
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.0,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                13.4,
+                0.0
+              ],
+              "rot_rad_mc": [
+                -0.08,
+                2.694222958124177e-17,
+                -0.1
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -0.1,
+                1.7145055188062947e-17,
+                0.08
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                -0.06,
+                0.0,
+                -0.14
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                -0.06,
+                0.0,
+                0.16
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                4.898587196589413e-18,
+                0.0,
+                -0.05
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.25,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                13.187867965644037,
+                0.0
+              ],
+              "rot_rad_mc": [
+                -0.08,
+                -0.15556349186104043,
+                -0.07071067811865477
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -0.08828427124746191,
+                -0.09899494936611665,
+                0.08
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                -0.06,
+                0.0,
+                -0.18242640687119285
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                -0.06,
+                0.0,
+                0.11757359312880716
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                -0.028284271247461898,
+                0.0,
+                -0.03535533905932738
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.5,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                13.1,
+                0.0
+              ],
+              "rot_rad_mc": [
+                -0.08,
+                -0.22,
+                -1.8369701987210297e-17
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -0.060000000000000005,
+                -0.14,
+                0.08
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                -0.06,
+                0.0,
+                -0.2
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                -0.06,
+                0.0,
+                0.1
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                -0.04,
+                0.0,
+                -9.184850993605149e-18
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.75,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                13.187867965644037,
+                0.0
+              ],
+              "rot_rad_mc": [
+                -0.08,
+                -0.1555634918610405,
+                0.07071067811865474
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -0.0317157287525381,
+                -0.09899494936611669,
+                0.08
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                -0.06,
+                0.0,
+                -0.18242640687119288
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                -0.06,
+                0.0,
+                0.11757359312880714
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                -0.02828427124746191,
+                0.0,
+                0.03535533905932737
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 2.0,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                13.4,
+                0.0
+              ],
+              "rot_rad_mc": [
+                -0.08,
+                -5.388445916248354e-17,
+                0.1
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -0.019999999999999997,
+                -3.4290110376125894e-17,
+                0.08
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                -0.06,
+                0.0,
+                -0.14000000000000004
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                -0.06,
+                0.0,
+                0.15999999999999998
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                -9.797174393178826e-18,
+                0.0,
+                0.05
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "crop_deploy": {
+      "loop": false,
+      "keyframes": [
+        {
+          "time_sec": 0.0,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                14.0,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.05
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.06
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.02
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.18,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.35,
+                13.2,
+                -0.25
+              ],
+              "rot_rad_mc": [
+                0.06,
+                -0.08,
+                0.06
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -0.05,
+                0.08,
+                -0.04
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.14
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.14
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.12,
+                0.0,
+                0.04
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.45,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                -0.4,
+                12.9,
+                0.2
+              ],
+              "rot_rad_mc": [
+                -0.04,
+                0.07,
+                -0.07
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                0.04,
+                -0.06,
+                0.05
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.02
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.02
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                -0.08,
+                0.0,
+                -0.06
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.85,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.2,
+                13.5,
+                -0.15
+              ],
+              "rot_rad_mc": [
+                0.03,
+                -0.04,
+                0.03
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                0.02,
+                0.03,
+                -0.02
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.05
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.06
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.1,
+                0.0,
+                0.02
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.5,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                14.0,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.05
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.06
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.02
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "crop_betrayal": {
+      "loop": false,
+      "keyframes": [
+        {
+          "time_sec": 0.0,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                14.0,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.05
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.06
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.02
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.12,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                11.8,
+                -1.0
+              ],
+              "rot_rad_mc": [
+                -0.18,
+                0.25,
+                -0.15
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -0.1,
+                -0.22,
+                0.12
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.35
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.35
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.2,
+                0.0,
+                0.16
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.32,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.6,
+                12.5,
+                0.5
+              ],
+              "rot_rad_mc": [
+                0.16,
+                -0.28,
+                0.18
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                0.14,
+                0.24,
+                -0.14
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.24
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.24
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                -0.14
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.65,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                -0.4,
+                13.1,
+                -0.3
+              ],
+              "rot_rad_mc": [
+                -0.08,
+                0.12,
+                -0.08
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.05
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.06
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.12,
+                0.0,
+                0.08
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.4,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                14.0,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.05
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.06
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.02
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "arm_grab": {
+      "loop": false,
+      "keyframes": [
+        {
+          "time_sec": 0.0,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                14.0,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.05
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.06
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.02
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.28,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                14.0,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.0,
+                -0.12,
+                0.0
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.05
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.06
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.02
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                -0.45,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -0.85,
+                0.0,
+                0.15
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                0.95,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.25,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.75,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                14.3,
+                -0.5
+              ],
+              "rot_rad_mc": [
+                0.05,
+                -0.2,
+                0.0
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.05
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.06
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.02
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                -1.05,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.35,
+                -0.15,
+                0.25
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                -0.18,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                -0.55,
+                0.0,
+                -0.35
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.15,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                14.3,
+                -0.4
+              ],
+              "rot_rad_mc": [
+                0.04,
+                -0.18,
+                0.0
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.05
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.06
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.02
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                -1.05,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.2,
+                -0.1,
+                0.2
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.75,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                1.05,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.75,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                14.0,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.0,
+                -0.06,
+                0.0
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.05
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.06
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.02
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                -0.35,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.3,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                1.65,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.55,
+                0.0,
+                0.2
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.85,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 2.2,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                14.0,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.05
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.06
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.02
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "legs_extrude": {
+      "loop": false,
+      "keyframes": [
+        {
+          "time_sec": 0.0,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                14.0,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.05
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.06
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.02
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                -0.2
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -1.55,
+                0.0,
+                0.2
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                2.6,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.35,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                11.0,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.14,
+                0.12,
+                -0.08
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -0.1,
+                -0.1,
+                0.08
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.05
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.06
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.02
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -0.95,
+                0.0,
+                -0.32
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -0.95,
+                0.0,
+                0.32
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                0.75,
+                0.0,
+                -0.32
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                -1.25,
+                0.0,
+                0.0
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                0.75,
+                0.0,
+                0.32
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                -1.25,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.95,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                -3.5,
+                0.0
+              ],
+              "rot_rad_mc": [
+                -0.06,
+                -0.08,
+                0.06
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.05
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.06
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.02
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -0.28,
+                0.0,
+                -0.22
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                0.34,
+                0.0,
+                0.15
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -0.28,
+                0.0,
+                0.22
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                0.34,
+                0.0,
+                -0.15
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                -0.22
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                -0.34,
+                0.0,
+                0.15
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.22
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                -0.34,
+                0.0,
+                -0.15
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.8,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                -2.0,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.05
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.06
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.02
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -0.18,
+                0.0,
+                -0.18
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                0.153,
+                0.0,
+                0.12
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -0.18,
+                0.0,
+                0.18
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                0.153,
+                0.0,
+                -0.12
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                0.18,
+                0.0,
+                -0.18
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                -0.153,
+                0.0,
+                0.12
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                0.18,
+                0.0,
+                0.18
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                -0.153,
+                0.0,
+                -0.12
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "prowl_walk": {
+      "loop": true,
+      "keyframes": [
+        {
+          "time_sec": 0.0,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                -2.0,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.07,
+                0.0,
+                0.0
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -0.03,
+                -0.0,
+                -0.0
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.019999999999999997
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.019999999999999997
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.02
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -0.2,
+                0.0,
+                -0.18
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                0.24,
+                0.0,
+                0.12
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -0.2,
+                0.0,
+                0.18
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                0.24,
+                0.0,
+                -0.12
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                0.2,
+                0.0,
+                -0.18
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                -0.24,
+                0.0,
+                0.12
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                0.2,
+                0.0,
+                0.18
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                -0.24,
+                0.0,
+                -0.12
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.15,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                -2.636396103067893,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.06121320343559643,
+                0.05656854249492381,
+                0.042426406871192854
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -0.03,
+                -0.042426406871192854,
+                -0.028284271247461905
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.03171572875253809
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.03171572875253809
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.042426406871192854,
+                0.0,
+                0.008284271247461904
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                0.11819805153394641,
+                0.0,
+                -0.18
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                0.24,
+                0.0,
+                0.12
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -0.5181980515339464,
+                0.0,
+                0.18
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                0.48748737341529164,
+                0.0,
+                -0.12
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -0.11819805153394641,
+                0.0,
+                -0.18
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                -0.24,
+                0.0,
+                0.12
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                0.5181980515339464,
+                0.0,
+                0.18
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                -0.48748737341529164,
+                0.0,
+                -0.12
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.3,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                -2.9,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.04,
+                0.08,
+                0.06
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -0.03,
+                -0.06,
+                -0.04
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.06
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.06
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.06,
+                0.0,
+                0.02
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                0.25,
+                0.0,
+                -0.18
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                0.24,
+                0.0,
+                0.12
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -0.65,
+                0.0,
+                0.18
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                0.59,
+                0.0,
+                -0.12
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                -0.18
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                -0.24,
+                0.0,
+                0.12
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                0.65,
+                0.0,
+                0.18
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                -0.59,
+                0.0,
+                -0.12
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.45,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                -2.636396103067893,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.018786796564403577,
+                0.05656854249492381,
+                0.042426406871192854
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -0.03,
+                -0.042426406871192854,
+                -0.028284271247461905
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.0882842712474619
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0882842712474619
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.042426406871192854,
+                0.0,
+                0.008284271247461904
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                0.11819805153394641,
+                0.0,
+                -0.18
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                0.24,
+                0.0,
+                0.12
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -0.5181980515339464,
+                0.0,
+                0.18
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                0.48748737341529164,
+                0.0,
+                -0.12
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                -0.11819805153394641,
+                0.0,
+                -0.18
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                -0.24,
+                0.0,
+                0.12
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                0.5181980515339464,
+                0.0,
+                0.18
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                -0.48748737341529164,
+                0.0,
+                -0.12
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.6,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                -2.0,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.010000000000000002,
+                9.797174393178826e-18,
+                7.347880794884118e-18
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -0.03,
+                -7.347880794884118e-18,
+                -4.898587196589413e-18
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.1
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.1
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                7.347880794884118e-18,
+                0.0,
+                -0.019999999999999997
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -0.19999999999999996,
+                0.0,
+                -0.18
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                0.24,
+                0.0,
+                0.12
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -0.20000000000000007,
+                0.0,
+                0.18
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                0.24000000000000005,
+                0.0,
+                -0.12
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                0.19999999999999996,
+                0.0,
+                -0.18
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                -0.24,
+                0.0,
+                0.12
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                0.20000000000000007,
+                0.0,
+                0.18
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                -0.24000000000000005,
+                0.0,
+                -0.12
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.75,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                -2.636396103067893,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.01878679656440357,
+                -0.056568542494923796,
+                -0.04242640687119285
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -0.03,
+                0.04242640687119285,
+                0.028284271247461898
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.08828427124746191
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.08828427124746191
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.04242640687119285,
+                0.0,
+                -0.0482842712474619
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -0.5181980515339464,
+                0.0,
+                -0.18
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                0.4874873734152916,
+                0.0,
+                0.12
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                0.11819805153394636,
+                0.0,
+                0.18
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                0.24,
+                0.0,
+                -0.12
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                0.5181980515339464,
+                0.0,
+                -0.18
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                -0.4874873734152916,
+                0.0,
+                0.12
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -0.11819805153394636,
+                0.0,
+                0.18
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                -0.24,
+                0.0,
+                -0.12
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.9,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                -2.9,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.039999999999999994,
+                -0.08,
+                -0.06
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -0.03,
+                0.06,
+                0.04
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.060000000000000005
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.060000000000000005
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.06,
+                0.0,
+                -0.06
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -0.65,
+                0.0,
+                -0.18
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                0.59,
+                0.0,
+                0.12
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                0.24,
+                0.0,
+                -0.12
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                0.65,
+                0.0,
+                -0.18
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                -0.59,
+                0.0,
+                0.12
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                -0.24,
+                0.0,
+                -0.12
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.05,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                -2.636396103067893,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.06121320343559642,
+                -0.05656854249492382,
+                -0.04242640687119286
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -0.03,
+                0.04242640687119286,
+                0.02828427124746191
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.0317157287525381
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0317157287525381
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                0.04242640687119286,
+                0.0,
+                -0.04828427124746191
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -0.5181980515339465,
+                0.0,
+                -0.18
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                0.4874873734152917,
+                0.0,
+                0.12
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                0.11819805153394647,
+                0.0,
+                0.18
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                0.24,
+                0.0,
+                -0.12
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                0.5181980515339465,
+                0.0,
+                -0.18
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                -0.4874873734152917,
+                0.0,
+                0.12
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                -0.11819805153394647,
+                0.0,
+                0.18
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                -0.24,
+                0.0,
+                -0.12
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.2,
+          "joints": {
+            "Chassis": {
+              "pos_mc": [
+                0.0,
+                -2.0,
+                0.0
+              ],
+              "rot_rad_mc": [
+                0.07,
+                -1.959434878635765e-17,
+                -1.4695761589768237e-17
+              ]
+            },
+            "BodyCube": {
+              "rot_rad_mc": [
+                -0.03,
+                1.4695761589768237e-17,
+                9.797174393178826e-18
+              ]
+            },
+            "FacePlate": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "EyePhotoL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.019999999999999997
+              ]
+            },
+            "EyePhotoR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.019999999999999997
+              ]
+            },
+            "MouthPhoto": {
+              "rot_rad_mc": [
+                1.4695761589768237e-17,
+                0.0,
+                -0.02000000000000001
+              ]
+            },
+            "ScreenPortal": {
+              "rot_rad_mc": [
+                0.0,
+                1.57,
+                0.0
+              ]
+            },
+            "ArmUpper": {
+              "rot_rad_mc": [
+                -1.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFore": {
+              "rot_rad_mc": [
+                2.2,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmHand": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmThumb": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmFingers": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegFL_Upper": {
+              "rot_rad_mc": [
+                -0.20000000000000012,
+                0.0,
+                -0.18
+              ]
+            },
+            "LegFL_Lower": {
+              "rot_rad_mc": [
+                0.24000000000000007,
+                0.0,
+                0.12
+              ]
+            },
+            "LegFR_Upper": {
+              "rot_rad_mc": [
+                -0.1999999999999999,
+                0.0,
+                0.18
+              ]
+            },
+            "LegFR_Lower": {
+              "rot_rad_mc": [
+                0.24,
+                0.0,
+                -0.12
+              ]
+            },
+            "LegBL_Upper": {
+              "rot_rad_mc": [
+                0.20000000000000012,
+                0.0,
+                -0.18
+              ]
+            },
+            "LegBL_Lower": {
+              "rot_rad_mc": [
+                -0.24000000000000007,
+                0.0,
+                0.12
+              ]
+            },
+            "LegBR_Upper": {
+              "rot_rad_mc": [
+                0.1999999999999999,
+                0.0,
+                0.18
+              ]
+            },
+            "LegBR_Lower": {
+              "rot_rad_mc": [
+                -0.24,
+                0.0,
+                -0.12
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

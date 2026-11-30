@@ -33,7 +33,7 @@
 - `gradlew build`：單元測試；`runClientGameTest -Plevels=0,1,0.1,2,3,4,look,horror,floors,field,frontrooms,film,props,story,atlas,tape`（依套件挑測試類別）
 - 實機測試預設 854×480、30 fps（省電腦效能）；要看畫面品質的截圖加 `-Pfullres` 回到 1920×1080
 - `-PwriteAtlas`：`-Plevels=atlas` 把重算的各層借用貼圖寫回 `level_atlas.json`（新樓層或新借方塊後跑一次；平常只檢查，漏了就失敗）
-- `-Psections=a,b`：只跑某層的指定段落（Level 0.1、1、3 有分段）；`-Pshaders`：測試時複製 `run/` 的 Iris、Sodium、光影包並套推薦設定
+- `-Psections=a,b`：只跑某層的指定段落（Level 0.1、1、3 有分段；Level 2 有 `boiler`）；`-Pshaders`：測試時複製 `run/` 的 Iris、Sodium、光影包並套推薦設定
 - 舊的環境變數 `NOCLIP_TEST`、`NOCLIP_ONLY` 仍可用
 - 已知偶發：Level 0 隨機事件檢查（黑影時有怪物、卡住的落點）、Level 1 `hounds`／`secrets` 段、Level 1 開頭閃爍牆、Level 0 Edge Shift 段（原點後方那 15 格全都不准移動時必定逾時：約兩成的地圖光看區域、出口、興趣點、鄰格拱門就不行，再加上距離、視線、新手纜線更多；家具房間沒有影響）；重跑通常會過
 

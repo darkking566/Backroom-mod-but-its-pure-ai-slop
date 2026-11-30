@@ -27,7 +27,7 @@ final class Level2FacingBlock extends Block {
 	public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
 		if (whirs && random.nextInt(140) == 0) {
 			level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, Level2Sounds.MACHINE,
-					SoundSource.BLOCKS, 0.35F, 0.5F + random.nextFloat() * 0.2F, false);
+					SoundSource.BLOCKS, 0.45F, 0.9F + random.nextFloat() * 0.16F, false);
 		}
 	}
 

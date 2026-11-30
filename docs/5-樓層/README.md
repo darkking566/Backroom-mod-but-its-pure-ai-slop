@@ -11,7 +11,7 @@
 | 0 | 大廳（The Lobby） | 朋友（2026-11-26 改版企劃已定案） | [001-Level0-大廳.md](001-Level0-大廳.md) |
 | 0.1 | 天頂站（Zenith Station） | Claude，之後 Gemini 修 | [002-Level0.1-天頂站.md](002-Level0.1-天頂站.md) |
 | 1 | 宜居地帶／停車場（Habitable Zone） | Claude，之後朋友和 Gemini 加內容 | [004-Level1-宜居地帶.md](004-Level1-宜居地帶.md) |
-| 2 | 廢棄維修通道（Abandoned Utility Halls） | Claude，之後 Gemini 加內容 | [007-Level2-廢棄維修通道.md](007-Level2-廢棄維修通道.md)、[興趣點](007-Level2-廢棄維修通道（興趣點）.md)、[結構變化](007-Level2-廢棄維修通道（結構變化）.md) |
+| 2 | 廢棄維修通道（Abandoned Utility Halls） | Claude，之後 Gemini 加內容 | [007-Level2-廢棄維修通道.md](007-Level2-廢棄維修通道.md)、[興趣點](007-Level2-廢棄維修通道（興趣點）.md)、[結構變化](007-Level2-廢棄維修通道（結構變化）.md)、[零號鍋爐](007-Level2-廢棄維修通道（零號鍋爐）.md) |
 | 3 | 電力站（Electrical Station） | Claude，之後朋友和 Gemini 加內容 | [008-Level3-發電站.md](008-Level3-發電站.md) |
 | 4 | 廢棄辦公室（Abandoned Office） | 朋友 | [009-Level4-廢棄辦公室.md](009-Level4-廢棄辦公室.md) |
 

@@ -3,7 +3,6 @@ package dev.noclip.backrooms.level2;
 import dev.noclip.backrooms.core.LevelExits;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.server.level.ServerPlayer;
@@ -39,20 +38,17 @@ final class Level2ExitBlock extends Block {
 		return InteractionResult.SUCCESS;
 	}
 
-	/** A minor pentatonic, two octaves: note block pitches (0.5 is F#3, each semitone 2^(1/12)). */
-	private static final int[] PIANO = {3, 6, 8, 10, 13, 15, 18, 20, 22};
-
 	@Override
 	public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
 		if (state.getValue(PART) != 0) return;
 		double x = pos.getX() + 0.5, y = pos.getY() + 0.5, z = pos.getZ() + 0.5;
 		switch (exit) {
 			case PIANO -> {
-				if (random.nextInt(3) != 0) return;
-				float pitch = (float) Math.pow(2, (PIANO[random.nextInt(PIANO.length)] - 12) / 12.0);
-				// Muffled by the door and far off down a hall: soft, with a fainter copy an octave down for the room.
-				level.playLocalSound(x, y, z, SoundEvents.NOTE_BLOCK_HARP.value(), SoundSource.BLOCKS, 0.45F, pitch, true);
-				level.playLocalSound(x, y + 1, z, SoundEvents.NOTE_BLOCK_HARP.value(), SoundSource.BLOCKS, 0.15F, pitch / 2, true);
+				// Someone playing behind the door, muffled and slightly slow: the CC0 piano recording (CREDITS.md), now
+				// and then, so one take does not pile on another.
+				if (random.nextInt(240) != 0) return;
+				level.playLocalSound(x, y, z, dev.noclip.backrooms.level0.ModSounds.MANILA_PIANO, SoundSource.BLOCKS, 0.35F,
+						0.85F + random.nextFloat() * 0.1F, true);
 			}
 			case DAWN -> {
 				for (int i = 0; i < 2; i++) {
@@ -62,7 +58,7 @@ final class Level2ExitBlock extends Block {
 			}
 			case DUGOUT -> {
 				if (random.nextInt(6) == 0) {
-					level.playLocalSound(x, y, z, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 0.5F, 0.5F + random.nextFloat() * 0.1F, true);
+					level.playLocalSound(x, y, z, Level2Sounds.HUM, SoundSource.BLOCKS, 0.5F, 0.5F + random.nextFloat() * 0.1F, true);
 				}
 			}
 			default -> {

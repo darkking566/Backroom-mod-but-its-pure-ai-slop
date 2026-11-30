@@ -398,6 +398,91 @@ class Level2LayoutTest {
 		}
 	}
 
+	/** The Zero Boiler: one region in 36, everything reachable has a way back, the break in the bridge drops into water. */
+	@Test
+	void theBoilerWellCanBeClimbedOutOf() {
+		int found = 0;
+		for (int rx = 0; rx < 12; rx++) {
+			for (int rz = 0; rz < 12; rz++) {
+				if (!Level2Boiler.at(SEED, rx, rz)) continue;
+				if (found++ > 0) continue;
+				// Standing height on each floor, and swimming at the surface.
+				for (int far : new int[] {Level2Boiler.STOKER + 1, Level2Boiler.GALLERY + 1, Level2Boiler.CONTROL + 1, Level2Boiler.WATER_TOP}) {
+					thereAndBack(rx, rz, far, "boiler height " + far + " in region " + rx + ", " + rz);
+				}
+				int x0 = rx * SIZE + Level2Boiler.CELL0 * Level2Plan.CELL, z0 = rz * SIZE + Level2Boiler.CELL0 * Level2Plan.CELL;
+				for (int u = Level2Boiler.GAP_U0; u <= Level2Boiler.GAP_U1; u++) {
+					for (int v = Level2Boiler.GAP_V0; v <= Level2Boiler.GAP_V1; v++) {
+						Level2Layout.Part[] parts = Level2Layout.parts(SEED, x0 + u, z0 + v);
+						for (int y = Level2Boiler.WATER_TOP + 1; y <= Level2Boiler.MAIN + 2; y++) {
+							assertTrue(parts[y].kind() == Level2Layout.PartKind.AIR, "something under the break at y " + y);
+						}
+						assertTrue(parts[Level2Boiler.WATER_TOP].kind() == Level2Layout.PartKind.WATER, "no water under the break");
+					}
+				}
+				for (int x = x0; x <= x0 + Level2Boiler.LAST; x++) {
+					for (int z = z0; z <= z0 + Level2Boiler.LAST; z++) {
+						assertFalse(Level2Layout.hot(SEED, x, z) || Level2Layout.cold(SEED, x, z) || Level2Layout.gas(SEED, x, z), "a zone reaches the well");
+						assertTrue(Level2Layout.noSpawn(SEED, x, z), "things spawn in the well");
+					}
+				}
+				// Three valves, each with room to stand before it, and the storeroom's ten containers.
+				java.util.Map<Level2Boiler.Fixture, Integer> fixtures = new java.util.EnumMap<>(Level2Boiler.Fixture.class);
+				for (int u = 0; u <= Level2Boiler.LAST; u++) {
+					for (int v = 0; v <= Level2Boiler.LAST; v++) {
+						Level2Layout.Part[] parts = Level2Layout.parts(SEED, x0 + u, z0 + v);
+						for (int y = 0; y < Level2ChunkGenerator.HEIGHT; y++) {
+							if (parts[y] == null || parts[y].kind() != Level2Layout.PartKind.FIXTURE) continue;
+							Level2Boiler.Fixture fixture = Level2Boiler.Fixture.values()[parts[y].data()];
+							fixtures.merge(fixture, 1, Integer::sum);
+							int out = fixture == Level2Boiler.Fixture.VALVE_A ? 1 : -1;
+							if (fixture.name().startsWith("VALVE")) {
+								assertTrue(Level2Layout.parts(SEED, x0 + u, z0 + v + out)[y].open(), "no room before " + fixture);
+							}
+						}
+					}
+				}
+				assertEquals(1, fixtures.get(Level2Boiler.Fixture.VALVE_A));
+				assertEquals(1, fixtures.get(Level2Boiler.Fixture.VALVE_B));
+				assertEquals(1, fixtures.get(Level2Boiler.Fixture.VALVE_C));
+				assertEquals(4, fixtures.get(Level2Boiler.Fixture.SUPPLY));
+				assertEquals(4, fixtures.get(Level2Boiler.Fixture.MATERIAL));
+				assertEquals(1, fixtures.get(Level2Boiler.Fixture.HOPPER));
+				assertEquals(1, fixtures.get(Level2Boiler.Fixture.SAFE));
+				assertEquals(64, fixtures.get(Level2Boiler.Fixture.WINDOW));
+				// Every dark lamp the ignition will look for is really there, and each window is lit by one step.
+				int lamps = 0, windows = 0;
+				for (int i = 0; i < Level2Boiler.WINDOW_Y.length; i++) {
+					for (int[] spot : Level2Boiler.ignition(i)) {
+						if (spot[3] == 0) windows++;
+						if (spot[3] != 1) continue;
+						Level2Layout.Part part = Level2Layout.parts(SEED, x0 + spot[0], z0 + spot[2])[spot[1]];
+						if (part.kind() == Level2Layout.PartKind.FIXTURE && part.data() == Level2Boiler.Fixture.LAMP.ordinal()) lamps++;
+					}
+				}
+				assertEquals(64, windows);
+				assertEquals(fixtures.get(Level2Boiler.Fixture.LAMP), lamps);
+				assertTrue(lamps >= 60, "only " + lamps + " lamps light up");
+				// Not a threshold, only a note for the log: what the well costs to lay out beside plain tunnels.
+				for (int round = 0; round < 3; round++) {
+					long well = System.nanoTime();
+					for (int u = 0; u <= Level2Boiler.LAST; u++) {
+						for (int v = 0; v <= Level2Boiler.LAST; v++) Level2Layout.parts(SEED, x0 + u, z0 + v);
+					}
+					long plain = System.nanoTime();
+					for (int u = 0; u <= Level2Boiler.LAST; u++) {
+						for (int v = 0; v <= Level2Boiler.LAST; v++) Level2Layout.parts(SEED, x0 + u + Level2Plan.SIZE, z0 + v);
+					}
+					System.out.printf("boiler well 2500 columns %.1f ms, next region %.1f ms%n", (plain - well) / 1e6, (System.nanoTime() - plain) / 1e6);
+				}
+				// Arriving there puts you in a tunnel, not in the well.
+				int[] spot = Level2Layout.landing(SEED, x0 + 25, z0 + 25);
+				assertTrue(Level2Layout.roomKindAt(SEED, spot[0], spot[1]) == null, "landed in the well");
+			}
+		}
+		assertTrue(found == 4, found + " boilers in 12x12 regions");
+	}
+
 	private static boolean has(Level2Plan plan, int kind) {
 		return switch (kind) {
 			case 1 -> plan.underCell >= 0;
@@ -407,7 +492,7 @@ class Level2LayoutTest {
 	}
 
 	private static final int SOLID = 0, OPEN = 1, LADDER = 2, STAIR = 3, WATER = 4;
-	private static final int SPAN = 3 * SIZE, LOW = 16, HIGH = 46;
+	private static final int SPAN = 3 * SIZE, LOW = 3, HIGH = 47;
 
 	private static int index(int x, int y, int z) {
 		return (x * SPAN + z) * (HIGH - LOW) + y - LOW;

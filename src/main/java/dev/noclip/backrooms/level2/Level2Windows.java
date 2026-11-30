@@ -52,7 +52,7 @@ final class Level2Windows {
 			if (now >= NEXT_WARNING.getOrDefault(player.getUUID(), 0)) {
 				NEXT_WARNING.put(player.getUUID(), now + WARN_COOLDOWN);
 				player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level2.window"));
-				level.playSound(null, window, Level2Sounds.WINDOW, SoundSource.HOSTILE, 0.7F, 0.6F);
+				level.playSound(null, window, Level2Sounds.WINDOW, SoundSource.HOSTILE, 0.7F, 0.95F);
 			}
 			if (distance > GRAB || now < NEXT_GRAB.getOrDefault(player.getUUID(), 0)) continue;
 			NEXT_GRAB.put(player.getUUID(), now + GRAB_COOLDOWN);
@@ -61,7 +61,7 @@ final class Level2Windows {
 			Vec3 pull = centre.subtract(player.position()).multiply(1, 0, 1).normalize().scale(0.45);
 			player.push(pull.x, 0.05, pull.z);
 			player.hurtMarked = true;
-			level.playSound(null, window, Level2Sounds.WINDOW, SoundSource.HOSTILE, 1.0F, 0.45F);
+			level.playSound(null, window, Level2Sounds.WINDOW_GRAB, SoundSource.HOSTILE, 1.0F, 0.9F);
 		}
 	}
 

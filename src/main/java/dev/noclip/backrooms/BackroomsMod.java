@@ -14,6 +14,7 @@ import dev.noclip.backrooms.level1.Level1;
 import dev.noclip.backrooms.level2.Level2;
 import dev.noclip.backrooms.level3.Level3;
 import dev.noclip.backrooms.level4.Level4;
+import dev.noclip.backrooms.level5.Level5;
 import dev.noclip.backrooms.monsters.Monsters;
 import dev.noclip.backrooms.core.guild.Contracts;
 import dev.noclip.backrooms.core.rpg.SurvivalXp;
@@ -88,6 +89,7 @@ public final class BackroomsMod implements ModInitializer {
 		Level2.register();
 		Level3.register();
 		Level4.register();
+		Level5.register();
 		// Discover and register any separately downloaded level packs (core.pack.LevelPacks).
 		dev.noclip.backrooms.core.pack.LevelPacks.register();
 	}

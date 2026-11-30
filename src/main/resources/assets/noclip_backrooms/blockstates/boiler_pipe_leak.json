@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "axis=y,uses=0": {
+      "model": "noclip_backrooms:block/level5/boiler_pipe_leak"
+    },
+    "axis=z,uses=0": {
+      "model": "noclip_backrooms:block/level5/boiler_pipe_leak",
+      "x": 90
+    },
+    "axis=x,uses=0": {
+      "model": "noclip_backrooms:block/level5/boiler_pipe_leak",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y,uses=1": {
+      "model": "noclip_backrooms:block/level5/boiler_pipe_leak"
+    },
+    "axis=z,uses=1": {
+      "model": "noclip_backrooms:block/level5/boiler_pipe_leak",
+      "x": 90
+    },
+    "axis=x,uses=1": {
+      "model": "noclip_backrooms:block/level5/boiler_pipe_leak",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y,uses=2": {
+      "model": "noclip_backrooms:block/level5/boiler_pipe_leak"
+    },
+    "axis=z,uses=2": {
+      "model": "noclip_backrooms:block/level5/boiler_pipe_leak",
+      "x": 90
+    },
+    "axis=x,uses=2": {
+      "model": "noclip_backrooms:block/level5/boiler_pipe_leak",
+      "x": 90,
+      "y": 90
+    }
+  }
+}
