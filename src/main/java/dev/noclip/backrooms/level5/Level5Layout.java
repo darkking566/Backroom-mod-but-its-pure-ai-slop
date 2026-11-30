@@ -182,7 +182,7 @@ final class Level5Layout {
 
 	/**
 	 * Whether the room-number loop can catch someone walking (dx, dz) into this cell: it and the one behind must
-	 * be the same plain straight corridor, so that being moved back a cell cannot be seen or put anyone in a wall.
+	 * be the same plain straight corridor, so that being moved back a cell is hard to notice and never puts anyone in a wall.
 	 */
 	static boolean loopSpot(long seed, int cellX, int cellZ, int dx, int dz) {
 		return plainStraight(seed, cellX, cellZ, dx != 0) && plainStraight(seed, cellX - dx, cellZ - dz, dx != 0);

@@ -99,9 +99,11 @@ final class Level5MicroEvents {
 			ServerLevel sl, ServerPlayer sp, long seed, BlockPos pos, BlockState state) {
 		int now = sl.getServer().getTickCount();
 		Block block = state.getBlock();
+		// Loot only from where the hotel put it: wardrobes and phonographs drop themselves and can be set down again.
+		boolean generated = Level5ChunkGenerator.blockAt(seed, pos.getX(), pos.getY(), pos.getZ()).is(block);
 
 		if (block == Level5Blocks.HOTEL_WARDROBE) {
-			if (!Level5PoiEvents.claimOnce(sl, pos)) {
+			if (!generated || !Level5PoiEvents.claimOnce(sl, pos)) {
 				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.micro.wardrobe_empty"));
 				return InteractionResult.SUCCESS;
 			}
@@ -127,7 +129,7 @@ final class Level5MicroEvents {
 		if (block == Level5Blocks.HOTEL_PHONOGRAPH) {
 			if (now < PHONO_NEXT.getOrDefault(sp.getUUID(), 0)) return InteractionResult.SUCCESS;
 			PHONO_NEXT.put(sp.getUUID(), now + 20 * 45);
-			if (Level5PoiEvents.claimOnce(sl, pos)) {
+			if (generated && Level5PoiEvents.claimOnce(sl, pos)) {
 				sl.playSound(null, pos, Level5Sounds.JAZZ_SKIP, SoundSource.BLOCKS, 0.75F, 1.0F);
 				giveOrDrop(sp, new ItemStack(BackroomsItems.COPPER_WIRE));
 				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.micro.needle_found"));
@@ -154,7 +156,7 @@ final class Level5MicroEvents {
 		}
 
 		// The reception desk keeps one hand bell in its drawer.
-		if (block == Level5Blocks.HOTEL_FRONT_DESK && Level5PoiEvents.claimOnce(sl, pos)) {
+		if (block == Level5Blocks.HOTEL_FRONT_DESK && generated && Level5PoiEvents.claimOnce(sl, pos)) {
 			giveOrDrop(sp, new ItemStack(Level5Items.HOTEL_HAND_BELL));
 			sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.micro.desk_bell"));
 			return InteractionResult.SUCCESS;

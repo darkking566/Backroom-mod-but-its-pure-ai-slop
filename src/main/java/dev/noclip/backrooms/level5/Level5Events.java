@@ -212,7 +212,7 @@ final class Level5Events {
 				player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.room_loop"));
 			}
 			if (again) {
-				// One cell back, into an identical stretch: view and momentum are kept, so it does not read as a jump.
+				// One cell back, into an identical stretch: view and momentum are kept, to hide the jump as far as possible (wall lamps and portraits can still differ).
 				player.teleportTo(level, player.getX() - dx * Level5Plan.CELL, player.getY(),
 						player.getZ() - dz * Level5Plan.CELL,
 						Set.of(Relative.DELTA_X, Relative.DELTA_Y, Relative.DELTA_Z, Relative.Y_ROT, Relative.X_ROT),
