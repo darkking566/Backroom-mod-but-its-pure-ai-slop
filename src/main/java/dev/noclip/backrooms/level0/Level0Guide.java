@@ -29,16 +29,17 @@ import org.slf4j.LoggerFactory;
 /**
  * Lays the first trip's cable in Level 0 (docs/1-遊戲玩法/README.md, "第一趟：跟著纜線走"): along the route
  * GuidePlan finds from where a newcomer landed, with writing on the walls beside it, reels of cable now and then, what
- * three of the four researchers left behind, and the glowing door at the end. Laid in the world as it is, after
+ * three of the four researchers left behind (their notes and a helmet; no radio: walkie-talkies are one for every
+ * three players, core.story.StartKit), and the glowing door at the end. Laid in the world as it is, after
  * generation: Level 0's generator does not change, and Level0Mirror copies every block of it into the Stage's copies.
  */
 public final class Level0Guide {
 	private static final Logger LOGGER = LoggerFactory.getLogger(Level0Guide.class);
 	public static final String WRITING_TAG = "noclip_guide_writing", RELIC_TAG = "noclip_guide_relic";
 	private static final int FLOOR_Y = Level0ChunkGenerator.FLOOR_Y, STAND_Y = FLOOR_Y + 1;
-	/** Where along the cable (fraction of its length) the researchers' things lie: notes 1 to 3, the helmet, the radio. */
+	/** Where along the cable (fraction of its length) the researchers' things lie: notes 1 to 3, the helmet. */
 	private static final double[] NOTES_AT = {0.22, 0.5, 0.78};
-	private static final double HELMET_AT = 0.38, RADIO_AT = 0.64;
+	private static final double HELMET_AT = 0.38;
 	/** Tries at a route if the world turns out to differ from the plan (the maze shifted, something was built). */
 	private static final int TRIES = 3;
 	private static final Direction[] SIDE_DIRECTION = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
@@ -153,8 +154,7 @@ public final class Level0Guide {
 
 		for (int n = 0; n < NOTES_AT.length; n++) drop(level, along(path, NOTES_AT[n]), note(n));
 		drop(level, along(path, HELMET_AT), helmet());
-		drop(level, along(path, RADIO_AT), new ItemStack(dev.noclip.backrooms.core.economy.Economy.MEG_RADIO));
-		last = new Laid(path.size(), lines.size(), NOTES_AT.length + 2);
+		last = new Laid(path.size(), lines.size(), NOTES_AT.length + 1);
 	}
 
 	public static Laid last() {

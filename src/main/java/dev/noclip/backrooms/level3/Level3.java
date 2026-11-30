@@ -64,6 +64,7 @@ public final class Level3 {
 		Level3Events.register();
 		Level3Monsters.register();
 		Level3Bases.register();
+		Level3ExitSigns.register();
 	}
 
 	/**

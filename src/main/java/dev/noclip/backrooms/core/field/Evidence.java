@@ -255,8 +255,6 @@ public final class Evidence {
 					where == null ? "?" : where, value).withStyle(style -> style.withItalic(false)));
 			if (!player.getInventory().add(photo)) player.drop(photo, false);
 			dev.noclip.backrooms.core.guild.Contracts.onPhoto(serverPlayer, id, where == null ? "" : where);
-			dev.noclip.backrooms.core.story.MainQuest.onPhoto(serverPlayer, id, where == null ? "" : where);
-			dev.noclip.backrooms.core.story.Missions.onPhoto(serverPlayer, id, where == null ? "" : where);
 			if (subject(player, zoom) instanceof dev.noclip.backrooms.monsters.photoshop.Photoshop ps) {
 				ps.onPhotographedBy(serverPlayer);
 			}
@@ -477,7 +475,7 @@ public final class Evidence {
 			if (result.consumesAction()) {
 				SCANS.put(GlobalPos.of(level.dimension(), at.immutable()), new Scan(player.getUUID(), level.getServer().getTickCount(), where,
 						Math.max(1, Floors.of(player).floor())));
-				player.sendSystemMessage(Component.translatable("message.noclip_backrooms.field.beacon_started", SCAN_TICKS / 20).withStyle(ChatFormatting.AQUA));
+				player.sendSystemMessage(Component.translatable("message.noclip_backrooms.field.beacon_started", dev.noclip.backrooms.core.org.Licenses.beaconScanTicks(player, SCAN_TICKS) / 20).withStyle(ChatFormatting.AQUA));
 			}
 			return result;
 		}
@@ -504,7 +502,7 @@ public final class Evidence {
 				if (near != null) monster.setTarget(near);
 				else monster.getNavigation().moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 1.0);
 			}
-			if (now - scan.start() < SCAN_TICKS) continue;
+			if (now - scan.start() < dev.noclip.backrooms.core.org.Licenses.beaconScanTicks(owner, SCAN_TICKS)) continue;
 			it.remove();
 			level.removeBlock(pos, false);
 			CompoundTag tag = new CompoundTag();
@@ -520,7 +518,6 @@ public final class Evidence {
 			if (owner != null) {
 				owner.sendSystemMessage(Component.translatable("message.noclip_backrooms.field.beacon_done", scan.level()).withStyle(ChatFormatting.AQUA));
 				dev.noclip.backrooms.core.guild.Contracts.onTape(owner, scan.level());
-				dev.noclip.backrooms.core.story.MainQuest.onTape(owner, scan.level());
 			}
 		}
 	}

@@ -6,7 +6,8 @@ package dev.noclip.backrooms.level2;
  * earlier wanderers marked with spray paint; the rest are odd doors that have no business being down here.
  *
  * As in Level 1, the lower the level a door leads to, the harder it is to find. Levels that do not exist yet
- * are still placed; their doors say so and stay shut (see core.LevelExits).
+ * are still placed; their doors say so and stay shut (see core.LevelExits). Levels 38 and 158 have no door: the
+ * tunnels fold into 38 at a few spots, and 158 is where you end up after walking long enough (Level2Wanders).
  */
 public enum Level2Exit {
 	// Ordered by level, so also from hardest to easiest to find.
@@ -34,7 +35,19 @@ public enum Level2Exit {
 	/** Pink doors. */
 	PINK("997", 2, Place.WALL),
 	/** Elevator-like doors. */
-	ELEVATOR("998", 2, Place.WALL);
+	ELEVATOR("998", 2, Place.WALL),
+	// Added 2026-11-30 (placed from a stream of their own, after the rest, so the older exits stay where they were).
+	/** "Some unlocked doors go to Level 101, instead of the random rooms": a tunnel door with sand under it. */
+	DAWN("101", 2, Place.WALL),
+	/** An unlocked door with an echoing piano on the other side. */
+	PIANO("126", 2, Place.WALL),
+	/** A small dugout passage off to the side, at a right angle to the tunnel: towards Level 902. */
+	DUGOUT("902", 1, Place.WALL);
+
+	/** Whether this one is placed after the older exits, from its own stream (see Level2Plan.placeLateExits). */
+	boolean late() {
+		return ordinal() >= DAWN.ordinal();
+	}
 
 	enum Place {
 		/** Any straight stretch of tunnel. */

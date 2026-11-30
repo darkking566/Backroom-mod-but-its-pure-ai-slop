@@ -26,7 +26,7 @@ src/main/java/dev/noclip/backrooms/
 │  └─ floors/               第幾層（狐霖式層數）、換 Level 時的標題、走出口落在全新的一片；見 docs/1-遊戲玩法/README.md
 │     （客戶端的 src/client/.../core/look/ 是畫面風格與換層只載當層貼圖 LevelAtlas，見 docs/6-畫面規範/README.md）
 ├─ core/people/             人物（居民、巡邏隊、施工影子）：Person、People 登記八種造型；模型 `monsters/people.json`、貼圖 `textures/entity/people/`、Blender 原檔 `art/people/`，由 `tools/make_people.py` 與 `tools/blender_people.py` 產生
-├─ frontrooms/              前室維度（M.E.G. 研究所、眷舍小鎮、398 的夜晚）
+├─ frontrooms/              前室維度（M.E.G. 研究所，之後搬進總部維度）
 ├─ level0/                  Level 0「大廳」（入口檔 Level0.java）
 ├─ level0p1/                Level 0.1「天頂站」（入口檔 Level0p1.java）
 ├─ level1/                  Level 1「停車場」（入口檔 Level1.java）

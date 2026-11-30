@@ -1,0 +1,37 @@
+{
+  "_note": "E 批資料（2026-12-01，照 Wikidot 該組織頁）；總部建築、人物外觀另做",
+  "joinable": true,
+  "enemies": [],
+  "look": "medic",
+  "outposts": [],
+  "license": "field_medic",
+  "license_favor": 30,
+  "sells": [
+    {"item": "noclip_backrooms:bandage", "count": 2, "price": 3},
+    {"item": "noclip_backrooms:rubbing_alcohol", "count": 1, "price": 3},
+    {"item": "noclip_backrooms:sterile_gauze", "count": 2, "price": 4, "min_favor": 10},
+    {"item": "noclip_backrooms:sterile_bandage", "count": 1, "price": 5, "min_favor": 15},
+    {"item": "noclip_backrooms:backrooms_compendium", "count": 1, "price": 5},
+    {"item": "noclip_backrooms:bio_scanner", "count": 1, "price": 20, "min_favor": 45}
+  ],
+  "buys": [
+    {"item": "noclip_backrooms:lost_old_coin", "count": 1, "price": 4},
+    {"item": "noclip_backrooms:lost_coin", "count": 1, "price": 2},
+    {"item": "noclip_backrooms:faded_icon_frame", "count": 1, "price": 3},
+    {"item": "noclip_backrooms:calendar_1998", "count": 1, "price": 3},
+    {"item": "noclip_backrooms:ceramic_shard", "count": 4, "price": 1},
+    {"item": "noclip_backrooms:sanctum_rubbing", "count": 1, "price": 5}
+  ],
+  "jobs": [
+    {"id": "old_coins", "type": "deliver", "target": "noclip_backrooms:lost_old_coin", "count": 2, "favor": 6, "pay": 3, "cooldown_minutes": 40},
+    {"id": "calendar", "type": "deliver", "target": "noclip_backrooms:calendar_1998", "count": 1, "favor": 6, "pay": 3, "cooldown_minutes": 40},
+    {"id": "photo_deathmoth", "type": "photo", "target": "deathmoth", "favor": 8, "pay": 4, "min_favor": 10},
+    {"id": "dig_0_1", "type": "explore", "target": "0.1", "favor": 10, "pay": 5, "repeat": false},
+    {"id": "dig_5", "type": "explore", "target": "5", "favor": 14, "pay": 8, "min_favor": 30, "repeat": false}
+  ],
+  "intel": [
+    {"id": "level0_manila", "kind": "level"},
+    {"id": "level2_boiler", "kind": "level", "min_favor": 20},
+    {"id": "level0_lost", "kind": "level", "min_favor": 10}
+  ]
+}

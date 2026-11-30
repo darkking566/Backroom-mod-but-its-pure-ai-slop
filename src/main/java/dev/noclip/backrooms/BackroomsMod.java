@@ -41,7 +41,7 @@ public final class BackroomsMod implements ModInitializer {
 	public void onInitialize() {
 		dev.noclip.backrooms.core.BackroomsDimensions.register();
 		PlayerRpg.register();
-		dev.noclip.backrooms.core.rpg.Badges.register();
+		dev.noclip.backrooms.core.org.Orgs.register();
 		Floors.register();
 		dev.noclip.backrooms.core.floors.FloorDifficulty.register();
 		dev.noclip.backrooms.core.LevelGates.register();
@@ -80,11 +80,11 @@ public final class BackroomsMod implements ModInitializer {
 		dev.noclip.backrooms.core.ending.Endings.register();
 		dev.noclip.backrooms.core.radio.Radio.register();
 		dev.noclip.backrooms.core.story.FirstTrip.register();
-		dev.noclip.backrooms.core.story.MainQuest.register();
-		dev.noclip.backrooms.core.story.Missions.register();
 		dev.noclip.backrooms.core.trade.Treatment.register();
 		dev.noclip.backrooms.core.guild.GuildRemoval.register();
-		dev.noclip.backrooms.frontrooms.Frontrooms.register();
+		dev.noclip.backrooms.headquarters.Headquarters.register();
+		dev.noclip.backrooms.org.meg.MegHeadquarters.register();
+		dev.noclip.backrooms.org.OrgCompounds.register();
 		Level0.register();
 		Level0p1.register();
 		Level1.register();

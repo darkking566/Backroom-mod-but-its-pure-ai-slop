@@ -18,6 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -39,22 +40,30 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * What the first trip leaves in Level 0 for a newcomer (docs/1-遊戲玩法/README.md, "第一趟：跟著纜線走"): the
- * researchers' cable along the floor and the glowing door at its end. Nothing breaks them,
- * like Level 0's exits. Textures and models come from tools/make_story.py.
+ * researchers' cable along the floor and the glowing door at its end (nothing breaks them, like Level 0's exits),
+ * and the flashlight and walkie-talkie lying near the landing (StartKit), picked up with either mouse button. Textures and models come from tools/make_story.py.
  */
 public final class StoryBlocks {
 	public static final Block GUIDE_CABLE = register("guide_cable",
 			fixed(MapColor.COLOR_YELLOW).sound(SoundType.WOOL).noCollision().noOcclusion(), Cable::new);
 	public static final Block GUIDE_DOOR = register("guide_door",
 			fixed(MapColor.SNOW).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 15), Door::new);
+	/** A flashlight or a walkie-talkie lying on the floor near where newcomers wake (StartKit). */
+	public static final Block FLOOR_PICKUP = register("floor_pickup",
+			Properties.of().mapColor(MapColor.METAL).sound(SoundType.LANTERN).instabreak().noCollision().noOcclusion()
+					.noLootTable().pushReaction(PushReaction.DESTROY), FloorPickup::new);
 
 	private StoryBlocks() {
 	}
 
 	static void register() {
+		StartKit.register();
+		Wanderer.register();
+		Whispers.register();
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> {
 			output.accept(GUIDE_CABLE);
 			output.accept(GUIDE_DOOR);
+			output.accept(FLOOR_PICKUP);
 		});
 	}
 
@@ -129,8 +138,8 @@ public final class StoryBlocks {
 	}
 
 	/**
-	 * The door at the end of the cable: lit from behind, the only door in Level 0 that opens on a newcomer's first
-	 * trip, and only for them (FirstTrip). FACING is the way its face looks; its back is against the wall.
+	 * The door at the end of the cable: lit from behind, and locked (FirstTrip, 2026-11-30). FACING is the way its face
+	 * looks; its back is against the wall.
 	 */
 	public static final class Door extends HorizontalDirectionalBlock {
 		public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
@@ -172,16 +181,75 @@ public final class StoryBlocks {
 			if (player instanceof ServerPlayer serverPlayer) {
 				var server = serverPlayer.level().getServer();
 				// Not in the middle of the interaction: going through changes the player's dimension.
-				// In the Frontrooms it is the door at the end of 398's street; in Level 0, the end of the cable.
-				server.schedule(new TickTask(server.getTickCount(), () -> {
-					if (serverPlayer.level().dimension() == dev.noclip.backrooms.core.Home.FRONTROOMS) {
-						dev.noclip.backrooms.frontrooms.Nights398.throughDoor(serverPlayer);
-					} else {
-						FirstTrip.throughDoor(serverPlayer);
-					}
-				}));
+				server.schedule(new TickTask(server.getTickCount(), () -> FirstTrip.throughDoor(serverPlayer)));
 			}
 			return InteractionResult.SUCCESS;
+		}
+	}
+	/** What lies on the floor for newcomers (StartKit). */
+	public enum Kind implements StringRepresentable {
+		FLASHLIGHT("flashlight"), WALKIE_TALKIE("walkie_talkie");
+
+		private final String name;
+
+		Kind(String name) {
+			this.name = name;
+		}
+
+		@Override
+		public String getSerializedName() {
+			return name;
+		}
+
+		public ItemStack stack() {
+			return new ItemStack(this == FLASHLIGHT ? dev.noclip.backrooms.level0.ModItems.FLASHLIGHT
+					: dev.noclip.backrooms.core.economy.Economy.MEG_RADIO);
+		}
+	}
+
+	/**
+	 * A flashlight or a walkie-talkie lying flat on the floor (StartKit). Either mouse button picks it up: a right
+	 * click, or a left click, which breaks it at once and hands the thing over instead of dropping it.
+	 */
+	public static final class FloorPickup extends Block {
+		public static final EnumProperty<Kind> KIND = EnumProperty.create("kind", Kind.class);
+		public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+		private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 2, 14);
+
+		FloorPickup(Properties properties) {
+			super(properties);
+			registerDefaultState(stateDefinition.any().setValue(KIND, Kind.FLASHLIGHT).setValue(FACING, Direction.NORTH));
+		}
+
+		@Override
+		protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+			builder.add(KIND, FACING);
+		}
+
+		@Override
+		protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+			return SHAPE;
+		}
+
+		@Override
+		protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+			if (!level.isClientSide()) {
+				level.removeBlock(pos, false);
+				give(level, pos, state, player);
+			}
+			return InteractionResult.SUCCESS;
+		}
+
+		@Override
+		public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+			if (!level.isClientSide()) give(level, pos, state, player);
+			return super.playerWillDestroy(level, pos, state, player);
+		}
+
+		private static void give(Level level, BlockPos pos, BlockState state, Player player) {
+			ItemStack stack = state.getValue(KIND).stack();
+			if (!player.getInventory().add(stack)) player.drop(stack, false);
+			level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ITEM_PICKUP, net.minecraft.sounds.SoundSource.PLAYERS, 0.4F, 1.0F);
 		}
 	}
 }

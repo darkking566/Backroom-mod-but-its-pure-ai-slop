@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,kind=exit,variant=0": {
+      "model": "noclip_backrooms:block/level1/landing_note_exit"
+    },
+    "facing=east,kind=exit,variant=0": {
+      "model": "noclip_backrooms:block/level1/landing_note_exit",
+      "y": 90
+    },
+    "facing=south,kind=exit,variant=0": {
+      "model": "noclip_backrooms:block/level1/landing_note_exit",
+      "y": 180
+    },
+    "facing=west,kind=exit,variant=0": {
+      "model": "noclip_backrooms:block/level1/landing_note_exit",
+      "y": 270
+    },
+    "facing=north,kind=exit,variant=1": {
+      "model": "noclip_backrooms:block/level1/landing_note_exit_askew"
+    },
+    "facing=east,kind=exit,variant=1": {
+      "model": "noclip_backrooms:block/level1/landing_note_exit_askew",
+      "y": 90
+    },
+    "facing=south,kind=exit,variant=1": {
+      "model": "noclip_backrooms:block/level1/landing_note_exit_askew",
+      "y": 180
+    },
+    "facing=west,kind=exit,variant=1": {
+      "model": "noclip_backrooms:block/level1/landing_note_exit_askew",
+      "y": 270
+    },
+    "facing=north,kind=rumor,variant=0": {
+      "model": "noclip_backrooms:block/level1/landing_note_rumor"
+    },
+    "facing=east,kind=rumor,variant=0": {
+      "model": "noclip_backrooms:block/level1/landing_note_rumor",
+      "y": 90
+    },
+    "facing=south,kind=rumor,variant=0": {
+      "model": "noclip_backrooms:block/level1/landing_note_rumor",
+      "y": 180
+    },
+    "facing=west,kind=rumor,variant=0": {
+      "model": "noclip_backrooms:block/level1/landing_note_rumor",
+      "y": 270
+    },
+    "facing=north,kind=rumor,variant=1": {
+      "model": "noclip_backrooms:block/level1/landing_note_rumor_askew"
+    },
+    "facing=east,kind=rumor,variant=1": {
+      "model": "noclip_backrooms:block/level1/landing_note_rumor_askew",
+      "y": 90
+    },
+    "facing=south,kind=rumor,variant=1": {
+      "model": "noclip_backrooms:block/level1/landing_note_rumor_askew",
+      "y": 180
+    },
+    "facing=west,kind=rumor,variant=1": {
+      "model": "noclip_backrooms:block/level1/landing_note_rumor_askew",
+      "y": 270
+    }
+  }
+}

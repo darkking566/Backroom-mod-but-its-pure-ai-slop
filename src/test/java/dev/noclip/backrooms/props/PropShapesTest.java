@@ -14,8 +14,8 @@ import org.junit.jupiter.api.Test;
 
 final class PropShapesTest {
 	@Test
-	void all135PropsLoadedWithValidBounds() {
-		assertEquals(135, PropShapes.allIds().size(), "Expected all 67 BackroomsProps + 68 FilmProps");
+	void all118PropsLoadedWithValidBounds() {
+		assertEquals(118, PropShapes.allIds().size(), "Expected all 50 BackroomsProps + 68 FilmProps");
 
 		List<String> representatives = List.of(
 				"salvage_bench",

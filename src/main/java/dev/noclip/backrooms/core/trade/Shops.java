@@ -79,9 +79,12 @@ public final class Shops {
 			Long last = LAST_OPEN.put(serverPlayer.getUUID(), now);
 			if (last != null && now - last < 5 && now >= last) return InteractionResult.SUCCESS;
 			if (role == ShopRole.MASTER) {
-				dev.noclip.backrooms.core.story.Missions.interactCommander(serverPlayer);
+				// No assignments any more (the user, 2026-11-30): M.E.G.'s people only trade.
+				serverPlayer.sendSystemMessage(Component.translatable("message.noclip_backrooms.commander.trade_only"));
+			} else if (role == ShopRole.WANDERER && dev.noclip.backrooms.core.story.Wanderer.talk(serverPlayer, (Person) entity)) {
+				return InteractionResult.SUCCESS;
 			} else if (role == ShopRole.MARTIAL_MASTER) {
-				dev.noclip.backrooms.core.rpg.Badges.talk(serverPlayer);
+				dev.noclip.backrooms.core.org.Licenses.martialMasterTalk(serverPlayer);
 			} else {
 				if (role == ShopRole.MEDIC) Treatment.offer(serverPlayer);
 				if ((role == ShopRole.BUYER || role == ShopRole.BLACK_MARKET) && Appraisal.hasAppraisable(serverPlayer)) {

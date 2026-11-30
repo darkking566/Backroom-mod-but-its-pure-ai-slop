@@ -498,6 +498,8 @@ final class Maze {
 			// Keep 3-block wide perimeter corridors (ix,iz in 1..3 and 7..9) free of cramped slits!
 			if (ix < 4 || ix > 6 || iz < 4 || iz > 6) return false;
 			if (ix == CENTER && iz == CENTER) return false;
+			// The showroom sector's rooms are open floor for the display sets (FilmNests).
+			if (FilmNests.isShowroomCell(seed, cx, cz)) return false;
 			if (zone == Zone.PILLARS && epoch > 0 && isShiftedPillar(seed, cx, cz, ix, iz, epoch)) return true;
 			if ((cx == 0 && cz == 0) || isPitCell(seed, cx, cz) || isPuddleCell(seed, cx, cz)
 					|| isSunkenCell(seed, cx, cz) || zone == Zone.PITS) {

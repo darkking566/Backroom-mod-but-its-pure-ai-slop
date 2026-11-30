@@ -66,15 +66,7 @@ public final class BackroomsProps {
 	public static final Block ANOMALY_VAULT_CHEST = chest("anomaly_vault_chest", ChestLockTier.ANOMALY_VAULT, SoundType.AMETHYST, 5.0F, 6);
 	public static final Block BOSS_TROPHY_CHEST = chest("boss_trophy_chest", ChestLockTier.BOSS_TROPHY, SoundType.GILDED_BLACKSTONE, 4.0F, 10);
 
-	// 24 No-Clipped Props (P01..P24: large appliances/furniture are real multi-block structures!)
-	public static final Block NOCLIPPED_WOOD_CHAIR = blenderProp("noclipped_wood_chair", SoundType.WOOD, 1.4F, 0);
-	public static final Block NOCLIPPED_OFFICE_CHAIR = blenderProp("noclipped_office_chair", SoundType.WOOL, 1.4F, 0);
-	public static final Block NOCLIPPED_FOLDING_TABLE = multiProp("noclipped_folding_table", 2, 1, 1, SoundType.WOOD, 1.6F, 0);
-	public static final Block NOCLIPPED_FILE_CABINET = multiProp("noclipped_file_cabinet", 1, 2, 1, SoundType.METAL, 2.6F, 0);
-	public static final Block NOCLIPPED_CRT_TV = blenderProp("noclipped_crt_tv", SoundType.GLASS, 2.0F, 4);
-	public static final Block NOCLIPPED_WATER_COOLER = multiProp("noclipped_water_cooler", 1, 2, 1, SoundType.GLASS, 1.5F, 0);
-	public static final Block NOCLIPPED_VENDING_MACHINE = multiProp("noclipped_vending_machine", 2, 2, 1, SoundType.METAL, 3.2F, 6);
-	public static final Block NOCLIPPED_FRIDGE = multiProp("noclipped_fridge", 2, 3, 1, SoundType.METAL, 3.0F, 0);
+	// Other levels' props and the anomaly props (the noclipped furniture was deleted 2026-11-30)
 	public static final Block BOARDED_BARRICADE = multiProp("boarded_barricade", 2, 2, 1, SoundType.WOOD, 2.5F, 0);
 	public static final Block BARBED_WIRE_FENCE = multiProp("barbed_wire_fence", 2, 1, 1, SoundType.CHAIN, 2.5F, 0);
 	public static final Block INDUSTRIAL_FUSE_BOX = blenderProp("industrial_fuse_box", SoundType.METAL, 3.8F, 3);
@@ -92,21 +84,14 @@ public final class BackroomsProps {
 	public static final Block SEALED_VAULT_WALL = prop("sealed_vault_wall", SoundType.NETHERITE_BLOCK, 12.0F, 3);
 	public static final Block WANDERER_REMAINS = blenderProp("wanderer_remains", SoundType.BONE_BLOCK, 1.2F, 0);
 
-	// 20 Level 0 & MATERIALS.md Breakable 3D Furniture / Intact-Damaged-NoClipped Variants
+	// Gemini's old furniture, kept only where a level's Wikidot text names it (docs/3-合成/各層收集.md section 11)
 	public static final Block PROP_DESKTOP_COMPUTER = blenderProp("prop_desktop_computer", SoundType.METAL, 1.8F, 4);
 	public static final Block PROP_DESKTOP_COMPUTER_DAMAGED = blenderProp("prop_desktop_computer_damaged", SoundType.METAL, 1.5F, 1);
-	public static final Block PROP_DESKTOP_COMPUTER_NOCLIPPED = blenderProp("prop_desktop_computer_noclipped", SoundType.METAL, 2.2F, 5);
 	public static final Block PROP_PHONE = blenderProp("prop_phone", SoundType.GLASS, 0.9F, 3);
-	public static final Block PROP_PHONE_CRACKED = blenderProp("prop_phone_cracked", SoundType.GLASS, 0.8F, 1);
-	public static final Block PROP_PHONE_NOCLIPPED = blenderProp("prop_phone_noclipped", SoundType.GLASS, 1.4F, 4);
 	public static final Block PROP_OFFICE_CHAIR = blenderProp("prop_office_chair", SoundType.WOOL, 1.3F, 0);
 	public static final Block PROP_SOFA = multiProp("prop_sofa", 2, 1, 1, SoundType.WOOL, 1.6F, 0);
-	public static final Block PROP_SOFA_NOCLIPPED = multiProp("prop_sofa_noclipped", 2, 1, 1, SoundType.WOOL, 2.0F, 0);
 	public static final Block PROP_GLASS_PARTITION = multiProp("prop_glass_partition", 2, 2, 1, SoundType.GLASS, 1.4F, 0);
-	public static final Block PROP_GLASS_PARTITION_BROKEN = multiProp("prop_glass_partition_broken", 2, 2, 1, SoundType.GLASS, 1.0F, 0);
 	public static final Block PROP_FOLDING_CHAIR_PILE = multiProp("prop_folding_chair_pile", 2, 1, 2, SoundType.METAL, 1.7F, 0);
-	public static final Block PROP_CURTAIN_HEAP = multiProp("prop_curtain_heap", 2, 1, 1, SoundType.WOOL, 1.0F, 0);
-	public static final Block PROP_STANDING_MIRROR = multiProp("prop_standing_mirror", 1, 2, 1, SoundType.GLASS, 1.4F, 0);
 	public static final Block PROP_POTTED_PLANT_PLASTIC = blenderProp("prop_potted_plant_plastic", SoundType.GRASS, 0.9F, 0);
 	public static final Block PROP_ELECTRIC_FAN = blenderProp("prop_electric_fan", SoundType.METAL, 1.6F, 0);
 	public static final Block PROP_MICROWAVE = blenderProp("prop_microwave", SoundType.METAL, 2.0F, 2);
@@ -114,13 +99,11 @@ public final class BackroomsProps {
 	public static final Block PROP_WALL_FIRST_AID_KIT = blenderProp("prop_wall_first_aid_kit", SoundType.METAL, 1.5F, 0);
 	public static final Block PROP_CARDBOARD_PILE = multiProp("prop_cardboard_pile", 2, 2, 2, SoundType.WOOD, 1.0F, 0);
 
-	// 8 Intact Counterparts & Movie-Style Wood Chair Pile (so Level 0 clusters mix intact + half-sliced noclipped props!)
+	// More of the old furniture (Level 0 itself now places only the film props, level0.film)
 	public static final Block PROP_WOOD_CHAIR = blenderProp("prop_wood_chair", SoundType.WOOD, 1.2F, 0);
-	public static final Block PROP_WOOD_CHAIR_PILE = multiProp("prop_wood_chair_pile", 2, 2, 2, SoundType.WOOD, 1.8F, 0);
 	public static final Block PROP_FOLDING_TABLE = multiProp("prop_folding_table", 2, 1, 1, SoundType.WOOD, 1.5F, 0);
 	public static final Block PROP_FILE_CABINET = multiProp("prop_file_cabinet", 1, 2, 1, SoundType.METAL, 2.4F, 0);
 	public static final Block PROP_CRT_TV = blenderProp("prop_crt_tv", SoundType.GLASS, 1.8F, 4);
-	public static final Block PROP_WATER_COOLER = multiProp("prop_water_cooler", 1, 2, 1, SoundType.GLASS, 1.4F, 0);
 	public static final Block PROP_VENDING_MACHINE = multiProp("prop_vending_machine", 2, 2, 1, SoundType.METAL, 3.0F, 6);
 	public static final Block PROP_FRIDGE = multiProp("prop_fridge", 2, 3, 1, SoundType.METAL, 2.8F, 0);
 
@@ -135,7 +118,7 @@ public final class BackroomsProps {
 	}
 
 	public static void register() {
-		// Triggers static registration of all 59 blocks, BlockItems, PROP_PART, and PROP_BLOCK_ENTITY.
+		// Triggers static registration of all the props, BlockItems, PROP_PART, and PROP_BLOCK_ENTITY.
 		// A chunk generator sets block states only. Props draw through their block entity, so without one they are
 		// invisible; make any that are missing as the chunk loads (which also mends chunks already saved).
 		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {

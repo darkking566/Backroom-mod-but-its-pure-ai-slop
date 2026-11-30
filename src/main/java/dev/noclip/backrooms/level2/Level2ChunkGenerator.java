@@ -1,7 +1,7 @@
 package dev.noclip.backrooms.level2;
 
 import com.mojang.serialization.MapCodec;
-import dev.noclip.backrooms.frontrooms.InstituteProps;
+import dev.noclip.backrooms.org.meg.InstituteProps;
 import dev.noclip.backrooms.level0p1.ZenithBlocks;
 import dev.noclip.backrooms.level1.Level1Blocks;
 import dev.noclip.backrooms.level2.Level2Layout.Kind;
@@ -167,6 +167,7 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 			case TERMINAL -> facing(Level2Blocks.NOOK_TERMINAL, dir);
 			case TERMINAL_LIT -> facing(Level2Blocks.NOOK_TERMINAL_LIT, dir);
 			case REEL -> state(Level2Blocks.CABLE_REEL);
+			case OLD_PC -> facing(dev.noclip.backrooms.props.BackroomsProps.PROP_DESKTOP_COMPUTER_DAMAGED, dir);
 			case ROPE -> facing(Level2Blocks.VOID_ROPE, dir);
 			case CHALK -> facing(Level2Blocks.CHALK_TALLY, dir);
 			case SCRAP -> state(Level2Blocks.SCRAP_HEAP);
@@ -366,6 +367,10 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 			}
 			if (lx == cx + 1 && lz == cz && h == 1) {
 				return Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.from2DDataValue(Level2Layout.chestTurn(seed, x, z, room)));
+			}
+			// The door to B.N.T.G.'s headquarters (headquarters.OutpostDoorBlock), two steps south of the workbench.
+			if (lx == cx && lz == cz + 2 && (h == 1 || h == 2)) {
+				return dev.noclip.backrooms.headquarters.OutpostDoorBlock.of("bntg", h == 2, Direction.Axis.X);
 			}
 		} else if (room.kind() == RoomKind.MACCHINA) {
 			if (h == 4) return light(seed, x, z);

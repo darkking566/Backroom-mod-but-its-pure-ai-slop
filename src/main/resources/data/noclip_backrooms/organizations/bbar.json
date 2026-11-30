@@ -1,0 +1,36 @@
+{
+  "_note": "E 批資料（2026-12-01，照 Wikidot 該組織頁）；總部建築、人物外觀另做",
+  "joinable": true,
+  "enemies": [],
+  "look": "shadow_worker",
+  "outposts": [],
+  "license": "surveyor",
+  "license_favor": 30,
+  "sells": [
+    {"item": "minecraft:paper", "count": 8, "price": 1},
+    {"item": "noclip_backrooms:ballpoint_pen", "count": 1, "price": 1},
+    {"item": "noclip_backrooms:blank_stamp", "count": 1, "price": 2},
+    {"item": "noclip_backrooms:backrooms_compendium", "count": 1, "price": 6},
+    {"item": "noclip_backrooms:chalk", "count": 2, "price": 2, "min_favor": 10},
+    {"item": "noclip_backrooms:topology_tape", "count": 1, "price": 6, "min_favor": 15},
+    {"item": "noclip_backrooms:bio_scanner", "count": 1, "price": 20, "min_favor": 45}
+  ],
+  "buys": [
+    {"item": "noclip_backrooms:frantic_note", "count": 1, "price": 2},
+    {"item": "noclip_backrooms:damp_paper_scrap", "count": 4, "price": 1},
+    {"item": "noclip_backrooms:encrypted_hard_drive", "count": 1, "price": 6},
+    {"item": "noclip_backrooms:calendar_1998", "count": 1, "price": 3}
+  ],
+  "jobs": [
+    {"id": "field_notes", "type": "deliver", "target": "noclip_backrooms:frantic_note", "count": 2, "favor": 5, "pay": 3, "cooldown_minutes": 30},
+    {"id": "classify_smiler", "type": "photo", "target": "smiler", "favor": 8, "pay": 4},
+    {"id": "classify_faceling", "type": "photo", "target": "faceling", "favor": 8, "pay": 4, "min_favor": 10},
+    {"id": "field_section_2", "type": "explore", "target": "2", "favor": 10, "pay": 5, "repeat": false},
+    {"id": "dpc_contract", "type": "deliver", "target": "noclip_backrooms:hound_fang", "count": 3, "favor": 10, "pay": 8, "min_favor": 30, "cooldown_minutes": 60}
+  ],
+  "intel": [
+    {"id": "banned_goods", "kind": "level"},
+    {"id": "level0_faceling", "kind": "level", "min_favor": 10},
+    {"id": "level1_deep", "kind": "level", "min_favor": 25}
+  ]
+}

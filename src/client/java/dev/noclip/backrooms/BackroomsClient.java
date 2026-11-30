@@ -106,6 +106,7 @@ public final class BackroomsClient implements ClientModInitializer {
 		dev.noclip.backrooms.level5.Level5Client.register();
 		FloorsClient.register();
 		ShopClient.register();
+		dev.noclip.backrooms.core.org.OrgClient.register();
 		WalletClient.register();
 		dev.noclip.backrooms.core.locker.SafeboxClient.register();
 		RpgClient.register();
@@ -113,11 +114,9 @@ public final class BackroomsClient implements ClientModInitializer {
 		dev.noclip.backrooms.core.quota.QuotaClient.register();
 		dev.noclip.backrooms.core.trip.MissionReportScreen.register();
 		dev.noclip.backrooms.core.field.PhotoClient.register();
+		dev.noclip.backrooms.headquarters.DepartureScreen.register();
 		dev.noclip.backrooms.core.trip.AnomalyClient.register();
-		dev.noclip.backrooms.frontrooms.Night398Client.register();
-		dev.noclip.backrooms.frontrooms.BriefingClient.register();
 		dev.noclip.backrooms.core.locker.ResearchClient.register();
-		dev.noclip.backrooms.core.story.MissionClient.register();
 		for (StationType station : StationType.values()) {
 			MenuScreens.register(BackroomsCrafting.menuType(station), BackroomsStationScreen::new);
 		}

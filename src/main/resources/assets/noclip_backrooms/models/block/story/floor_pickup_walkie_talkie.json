@@ -1,0 +1,40 @@
+{
+  "textures": {
+    "0": "noclip_backrooms:block/story/floor_pickup_walkie_talkie",
+    "particle": "noclip_backrooms:block/story/floor_pickup_walkie_talkie"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        0.4,
+        15
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

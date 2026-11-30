@@ -40,6 +40,8 @@ final class Level1Travel {
 			player.teleportTo(level1, landing.x, landing.y, landing.z, Set.of(), player.getYRot(), 0, true);
 			player.setDeltaMovement(Vec3.ZERO);
 			player.resetFallDistance();
+			// Notes on the floor: what the way on looks like, and who else is down here.
+			LandingNotes.lay(level1, BlockPos.containing(landing));
 			return true;
 		}
 		LOGGER.warn("No free landing spot in Level 1 near {}, {}", spot[0], spot[1]);

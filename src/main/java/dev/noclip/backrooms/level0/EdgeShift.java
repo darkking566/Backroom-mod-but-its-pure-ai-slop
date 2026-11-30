@@ -291,6 +291,8 @@ final class EdgeShift {
 		if (ZonePoiPlan.isProtectedCell(seed, cx, cz)) return false;
 		if (StaircasePlan.isProtectedCell(seed, cx, cz)) return false;
 		if (Maze.isStairwellCell(seed, cx, cz)) return false;
+		// Rooms with film-store furniture keep their walls, or a moved wall would cut through a piece (FilmNests).
+		if (FilmNests.isNestCell(seed, cx, cz)) return false;
 		// The first trip's cable, the writing beside it and its door stay where they were laid (Level0Guide).
 		if (Level0Guide.cabled(level, rawCx * Maze.CELL, rawCz * Maze.CELL)) return false;
 

@@ -62,6 +62,7 @@ public final class AntColonyClientTest implements FabricClientGameTest {
 			});
 
 			// Crouching with the flashlight still in hand does nothing; an empty hand brushes them off.
+			server.runCommand("item replace entity @a weapon.mainhand with noclip_backrooms:flashlight");
 			context.getInput().holdKey(options -> options.keyShift);
 			context.waitTicks(60);
 			server.runOnServer(s -> check(ants.isClinging(), "brushed off with something in hand"));

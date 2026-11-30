@@ -895,6 +895,10 @@ The Manila Room follows the Backrooms wiki concept (https://backrooms-wiki-cn.wi
 
 Level 1 follows the "Level 1" page of the Backrooms Wikidot wiki (https://backrooms-wiki.wikidot.com/level-1, CC BY-SA 3.0, authors listed on that page) for general ideas only: a concrete parking structure, tight corridors, blackouts, supply crates, and a flickering wall out of Level 0. No text was copied. Level 1 custom audio files are credited under *Level 1 audio (`sounds/level1/`)* above; all Level 1 textures are drawn by `tools/make_level1.py`.
 
+## Level 2 exits and exit hints
+
+Level 2's ways out follow the "Level 2" page of the Backrooms Wikidot wiki (https://backrooms-wiki.wikidot.com/level-2, CC BY-SA 3.0, authors listed on that page) for general ideas only: which doors and walks lead where (including Levels 38, 101, 126, 158 and 902, added 2026-12-01), with the destinations' look taken loosely from their own pages (https://backrooms-wiki.wikidot.com/level-38, /level-101, /level-126, /level-158, /level-902, CC BY-SA 3.0). No text was copied: the hints written beside the exits of Levels 0.1 to 4 are our own words. The three new door textures are drawn by `tools/make_level2_new_exits.py` (the realistic pack's versions add CC0 ambientCG grain, credited above).
+
 ## Libraries
 
 - **Fantasy** (`xyz.nucleoid:fantasy`, bundled via Jar-in-Jar)

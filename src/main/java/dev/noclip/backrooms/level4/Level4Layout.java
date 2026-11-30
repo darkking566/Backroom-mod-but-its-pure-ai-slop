@@ -63,7 +63,9 @@ final class Level4Layout {
 		BREAKER,
 		PHOTOCOPIER,
 		DESK_PHONE,
-		RELAY_BOX
+		RELAY_BOX,
+		/** The door to M.E.G.'s headquarters (headquarters.OutpostDoorBlock), two blocks high. */
+		HQ_DOOR
 	}
 
 	record ExitStruct(Level4Exit exit, ZoneKind zone, int dir, int depth, int along) {
@@ -618,6 +620,7 @@ final class Level4Layout {
 				if (cx == 5 && cz == 2) return new Tile(Kind.VENDING, zone, Level4Plan.WEST, ceilH, null, false);
 				if (cx == 2 && cz == 5) return new Tile(Kind.DESK_PHONE, zone, Level4Plan.NORTH, ceilH, null, false);
 				if (cx == 5 && cz == 5) return new Tile(Kind.RELAY_BOX, zone, Level4Plan.NORTH, ceilH, null, false);
+				if (cx == 3 && cz == 5) return new Tile(Kind.HQ_DOOR, zone, Level4Plan.NORTH, ceilH, null, false);
 			}
 			// Interior glass partitions dividing barracks, armory/supply, and medical bay
 			if (!hasExitInCell(plan, c)) {

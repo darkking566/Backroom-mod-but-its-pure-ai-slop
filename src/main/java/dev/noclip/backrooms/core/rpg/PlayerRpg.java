@@ -161,12 +161,12 @@ public final class PlayerRpg {
 			String ns = table.unwrapKey().map(k -> k.identifier().getNamespace()).orElse("");
 			String path = table.unwrapKey().map(k -> k.identifier().getPath()).orElse("");
 			if (path.startsWith("blocks/") && BackroomsMod.MOD_ID.equals(ns) && Home.inBackrooms(level.dimension())) {
-				double bonus = stats.engSalvageBonusChance() + Badges.extraLootChance(player);
+				double bonus = stats.engSalvageBonusChance();
 				if (bonus > 0.0 && context.getRandom().nextDouble() < bonus) {
 					grantBonusDrop(drops, context.getRandom());
 				}
 			} else if (path.contains("chest") || path.contains("crate") || path.startsWith("entities/")) {
-				double luck = stats.luckLootChance() + Badges.extraLootChance(player);
+				double luck = stats.luckLootChance();
 				if (luck > 0.0 && context.getRandom().nextDouble() < luck) {
 					grantBonusDrop(drops, context.getRandom());
 					if ((path.contains("chest") || path.contains("crate")) && context.getRandom().nextFloat() < 0.25F) {
@@ -255,7 +255,7 @@ public final class PlayerRpg {
 	public static void applyAttributes(ServerPlayer player, PlayerStats stats) {
 		updateModifier(player, Attributes.ATTACK_DAMAGE, MOD_STR, stats.attackDamageBonus(), AttributeModifier.Operation.ADD_VALUE);
 		updateModifier(player, Attributes.ATTACK_KNOCKBACK, MOD_STR_KNOCKBACK,
-				stats.knockbackBonus() * Badges.knockbackMultiplier(player), AttributeModifier.Operation.ADD_VALUE);
+				stats.knockbackBonus(), AttributeModifier.Operation.ADD_VALUE);
 		updateModifier(player, Attributes.MOVEMENT_SPEED, MOD_AGI_MOVE, stats.moveSpeedBonus(), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		updateModifier(player, Attributes.ATTACK_SPEED, MOD_AGI_ATK, stats.attackSpeedBonus(), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		updateModifier(player, Attributes.MAX_HEALTH, MOD_VIT_HP, stats.maxHealthBonus(), AttributeModifier.Operation.ADD_VALUE);
@@ -276,9 +276,8 @@ public final class PlayerRpg {
 				? stats.heavySwingSpeedBonus() : 0.0;
 		updateModifier(player, Attributes.ATTACK_SPEED, MOD_STR_HEAVY_ATK, heavyBonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 
-		double adsBonus = (Badges.active(player) == Badges.Badge.TACTICAL_SCOUT
-				&& main.getItem() instanceof BackroomsFirearmItem && player.isUsingItem()) ? 0.85 : 0.0;
-		updateModifier(player, Attributes.MOVEMENT_SPEED, MOD_SCOUT_ADS, adsBonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+		// The tactical scout badge's aiming speed is gone with the badges (core.org.Licenses); cleared off old saves.
+		updateModifier(player, Attributes.MOVEMENT_SPEED, MOD_SCOUT_ADS, 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 	}
 
 	private static void tickDynamicAndEffects(MinecraftServer server) {
@@ -366,7 +365,7 @@ public final class PlayerRpg {
 			// Vitality passive health regeneration (0.5s tick step; not starving, and not hurt in the last 5s / 3.5s).
 			long sinceHurt = level.getGameTime() - LAST_HURT.getOrDefault(player.getUUID(), Long.MIN_VALUE / 2);
 			if (stats.vitality() > 0 && player.getHealth() < player.getMaxHealth() && player.getFoodData().getFoodLevel() >= 6
-					&& sinceHurt >= Badges.regenDelayTicks(player)) {
+					&& sinceHurt >= 100) {
 				player.heal(stats.healthRegenPerSec() * 0.5F);
 			}
 
@@ -394,10 +393,11 @@ public final class PlayerRpg {
 				List<Monster> nearby = level.getEntitiesOfClass(Monster.class, new AABB(eyePos).inflate(12.0));
 				boolean eventActive = isBackroomsEventActive(player, level);
 				float envDelta;
+				float darkness = dev.noclip.backrooms.core.org.Licenses.darknessDrain(player);
 				if (blockLight <= 4) {
-					envDelta = -0.26F * STEP_SECONDS;
+					envDelta = -0.26F * STEP_SECONDS * darkness;
 				} else if (blockLight <= 8) {
-					envDelta = -0.07F * STEP_SECONDS;
+					envDelta = -0.07F * STEP_SECONDS * darkness;
 				} else if (nearby.isEmpty() && !eventActive) {
 					// Calm recovery in lit Backrooms corridors when no monsters or horror events are active.
 					envDelta = (blockLight >= 11 ? 0.28F : 0.14F) * STEP_SECONDS;
@@ -408,12 +408,7 @@ public final class PlayerRpg {
 				float monsterDrain = Math.min(0.5F, nearby.size() * 0.15F) * STEP_SECONDS;
 				// SAN passive composure helps stabilize sanity whenever not in pitch darkness next to monsters or events.
 				float passiveCalm = (blockLight > 4 && nearby.isEmpty() && !eventActive) ? stats.passiveSanityRegenPerSec() * 0.5F : 0.0F;
-				float scholarBonus = 0.0F;
-				float scholarPerSec = Badges.passiveAnomalySanityPerSec(player);
-				if (scholarPerSec > 0.0F && nearby.stream().noneMatch(m -> m.getTarget() == player)) {
-					scholarBonus = scholarPerSec * 0.5F;
-				}
-				float raw = envDelta - monsterDrain + passiveCalm + scholarBonus;
+				float raw = envDelta - monsterDrain + passiveCalm;
 				delta = raw < 0.0F
 						? raw * (1.0F - stats.totalSanityDrainResistance())
 						: raw * stats.sanityRegenMultiplier();

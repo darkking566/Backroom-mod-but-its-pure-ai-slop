@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.level0;
 
+import dev.noclip.backrooms.level0.film.FilmProps;
 import dev.noclip.backrooms.level1.Level1Blocks;
 import dev.noclip.backrooms.level1.PipeBlock;
 import dev.noclip.backrooms.props.BackroomsLootChestBlock;
@@ -289,26 +290,12 @@ final class ZonePoiPlan {
 		}
 
 		if (y == floorY + 1) {
-			if (ix == c && iz == c) {
-				return BackroomsProps.NOCLIPPED_FOLDING_TABLE.defaultBlockState()
-						.setValue(NoClipPropBlock.FACING, Direction.SOUTH);
-			}
-			if (ix == c + 1 && iz == c) {
-				return BackroomsProps.NOCLIPPED_CRT_TV.defaultBlockState()
-						.setValue(NoClipPropBlock.FACING, Direction.WEST);
-			}
-			if (ix == c && iz == c + 1) {
-				return BackroomsProps.NOCLIPPED_OFFICE_CHAIR.defaultBlockState()
-						.setValue(NoClipPropBlock.FACING, Direction.NORTH);
-			}
-			if (ix == c + 1 && iz == c + 1) {
-				return BackroomsProps.NOCLIPPED_WOOD_CHAIR.defaultBlockState()
-						.setValue(NoClipPropBlock.FACING, Direction.NORTH);
-			}
-			if (ix == c - 1 && iz == c + 1) {
-				return BackroomsProps.NOCLIPPED_WATER_COOLER.defaultBlockState()
-						.setValue(NoClipPropBlock.FACING, Direction.EAST);
-			}
+			// The skylight lounge: a little film-store living room under the light well.
+			if (ix == c && iz == c) return film(FilmProps.COFFEE_TABLE_GLASS, Direction.SOUTH);
+			if (ix == c + 1 && iz == c) return film(FilmProps.TV_VCR, Direction.WEST);
+			if (ix == c && iz == c + 1) return film(FilmProps.RECLINER_TAN, Direction.NORTH);
+			if (ix == c + 1 && iz == c + 1) return film(FilmProps.LADDERBACK_CHAIR, Direction.NORTH);
+			if (ix == c - 1 && iz == c + 1) return film(FilmProps.BOX_STACK, Direction.EAST);
 			if (ix == c + 2 && iz == c) {
 				return Level1Blocks.SUPPLY_CRATE.defaultBlockState();
 			}
@@ -340,10 +327,8 @@ final class ZonePoiPlan {
 		}
 		if (zone == Maze.Zone.DARKENED && isDarkenedPoiCell(seed, cx, cz)) {
 			if (y == Level0ChunkGenerator.FLOOR_Y + 1) {
-				if (ix == c && iz == c) {
-					return BackroomsProps.NOCLIPPED_CRT_TV.defaultBlockState()
-							.setValue(NoClipPropBlock.FACING, Direction.SOUTH);
-				}
+				// The VHS corner: one television still lit in the dark, its tapes around it (Level 0 doc, section 8.4).
+				if (ix == c && iz == c) return film(FilmProps.TV_VCR, Direction.SOUTH);
 				if (ix == c + 1 && iz == c) {
 					return BackroomsProps.WANDERER_REMAINS.defaultBlockState()
 							.setValue(NoClipPropBlock.FACING, Direction.WEST);
@@ -351,6 +336,10 @@ final class ZonePoiPlan {
 				if (ix == c - 1 && iz == c + 1) {
 					return Level1Blocks.SUPPLY_CRATE.defaultBlockState();
 				}
+				if (ix == c - 1 && iz == c) return film(FilmProps.VHS_BOX, Direction.SOUTH);
+				if (ix == c + 1 && iz == c + 1) return film(FilmProps.VHS_PILE_SMALL, Direction.WEST);
+				if (ix == c && iz == c + 2) return film(FilmProps.VHS_SCATTER, Direction.SOUTH);
+				if (ix == c + 1 && iz == c + 2) return film(FilmProps.VHS_TAPE_ON_FLOOR, Direction.EAST);
 			}
 			return null;
 		}
@@ -410,14 +399,8 @@ final class ZonePoiPlan {
 						yield Level1Blocks.OFFICE_DESK.defaultBlockState()
 								.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH);
 					}
-					if (ix == c + 1 && iz == c) {
-						yield BackroomsProps.NOCLIPPED_FILE_CABINET.defaultBlockState()
-								.setValue(NoClipPropBlock.FACING, Direction.SOUTH);
-					}
-					if (ix == c && iz == c + 1) {
-						yield BackroomsProps.NOCLIPPED_OFFICE_CHAIR.defaultBlockState()
-								.setValue(NoClipPropBlock.FACING, Direction.NORTH);
-					}
+					if (ix == c + 1 && iz == c) yield film(FilmProps.FAX_MACHINE, Direction.SOUTH);
+					if (ix == c && iz == c + 1) yield film(FilmProps.SCHOOL_CHAIR, Direction.NORTH);
 					if (ix == c + 1 && iz == c + 1) {
 						yield Level1Blocks.WASTEBASKET.defaultBlockState();
 					}
@@ -445,10 +428,7 @@ final class ZonePoiPlan {
 						yield BackroomsProps.WANDERER_REMAINS.defaultBlockState()
 								.setValue(NoClipPropBlock.FACING, Direction.EAST);
 					}
-					if (ix == c + 1 && iz == c) {
-						yield BackroomsProps.NOCLIPPED_WOOD_CHAIR.defaultBlockState()
-								.setValue(NoClipPropBlock.FACING, Direction.WEST);
-					}
+					if (ix == c + 1 && iz == c) yield film(FilmProps.LADDERBACK_CHAIR, Direction.WEST);
 					if (ix == c - 1 && iz == c) {
 						yield Level1Blocks.SUPPLY_CRATE.defaultBlockState();
 					}
@@ -462,22 +442,11 @@ final class ZonePoiPlan {
 			}
 			case NOCLIP_ALCOVE -> {
 				if (y == fy + 1) {
-					if (ix == c && iz == c) {
-						yield BackroomsProps.NOCLIPPED_VENDING_MACHINE.defaultBlockState()
-								.setValue(NoClipPropBlock.FACING, Direction.SOUTH);
-					}
-					if (ix == c + 1 && iz == c) {
-						yield BackroomsProps.NOCLIPPED_WATER_COOLER.defaultBlockState()
-								.setValue(NoClipPropBlock.FACING, Direction.SOUTH);
-					}
-					if (ix == c - 1 && iz == c) {
-						yield BackroomsProps.NOCLIPPED_FILE_CABINET.defaultBlockState()
-								.setValue(NoClipPropBlock.FACING, Direction.SOUTH);
-					}
-					if (ix == c + 1 && iz == c + 1) {
-						yield BackroomsProps.NOCLIPPED_OFFICE_CHAIR.defaultBlockState()
-								.setValue(NoClipPropBlock.FACING, Direction.WEST);
-					}
+					// Once the noclipped appliances' corner; now a heap of the store's things that came through with you.
+					if (ix == c && iz == c) yield film(FilmProps.BOX_STACK, Direction.SOUTH);
+					if (ix == c + 1 && iz == c) yield film(FilmProps.LAUNDRY_BASKET, Direction.SOUTH);
+					if (ix == c - 1 && iz == c) yield film(FilmProps.VHS_BOX, Direction.SOUTH);
+					if (ix == c + 1 && iz == c + 1) yield film(FilmProps.SCHOOL_CHAIR, Direction.WEST);
 				}
 				yield null;
 			}
@@ -504,10 +473,7 @@ final class ZonePoiPlan {
 				if (y == fy + 1) {
 					if (sideWall) yield ModBlocks.PALE_WALLPAPER_BASEBOARD.defaultBlockState();
 					if (windowCol) yield Blocks.GLASS.defaultBlockState();
-					if (ix == c && iz == c) {
-						yield BackroomsProps.NOCLIPPED_WOOD_CHAIR.defaultBlockState()
-								.setValue(NoClipPropBlock.FACING, Direction.SOUTH);
-					}
+					if (ix == c && iz == c) yield film(FilmProps.LADDERBACK_CHAIR, Direction.SOUTH);
 				} else if (y == fy + 2 || y == fy + 3) {
 					if (sideWall) yield ModBlocks.PALE_WALLPAPER.defaultBlockState();
 					if (windowCol) yield Blocks.GLASS.defaultBlockState();
@@ -544,7 +510,7 @@ final class ZonePoiPlan {
 					yield Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH);
 				}
 				if (ix == 6 && iz == 4 && y == fy + 1) {
-					yield BackroomsProps.NOCLIPPED_WOOD_CHAIR.defaultBlockState().setValue(NoClipPropBlock.FACING, Direction.WEST);
+					yield film(FilmProps.FIVE_LEGGED_STOOL, Direction.WEST);
 				}
 				yield null;
 			}
@@ -700,6 +666,11 @@ final class ZonePoiPlan {
 			return new MysteryExit(cx, cz, kind);
 		}
 		return null;
+	}
+
+	/** A film prop (level0.film) standing with its front toward `facing`. */
+	private static BlockState film(Block block, Direction facing) {
+		return block.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
 	}
 
 	private static long hash(long seed, int x, int z, int salt) {

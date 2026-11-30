@@ -1,0 +1,39 @@
+{
+  "sells": [
+    {
+      "item": "noclip_backrooms:flashlight",
+      "count": 1,
+      "price": 80
+    },
+    {
+      "item": "noclip_backrooms:meg_radio",
+      "count": 1,
+      "price": 70
+    },
+    {
+      "item": "noclip_backrooms:battery_cell",
+      "count": 1,
+      "price": 20
+    },
+    {
+      "item": "noclip_backrooms:flashlight_battery_pack",
+      "count": 1,
+      "price": 25
+    },
+    {
+      "item": "noclip_backrooms:almond_water",
+      "count": 1,
+      "price": 20
+    },
+    {
+      "item": "noclip_backrooms:chalk",
+      "count": 1,
+      "price": 10
+    },
+    {
+      "item": "noclip_backrooms:meg_camera",
+      "count": 1,
+      "price": 120
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "core=true,site=0": {
+      "model": "noclip_backrooms:block/core/anchor_pedestal_zenith"
+    },
+    "core=false,site=0": {
+      "model": "noclip_backrooms:block/core/anchor_pedestal_empty"
+    },
+    "core=true,site=1": {
+      "model": "noclip_backrooms:block/core/anchor_pedestal_garage"
+    },
+    "core=false,site=1": {
+      "model": "noclip_backrooms:block/core/anchor_pedestal_empty"
+    },
+    "core=true,site=2": {
+      "model": "noclip_backrooms:block/core/anchor_pedestal_tunnels"
+    },
+    "core=false,site=2": {
+      "model": "noclip_backrooms:block/core/anchor_pedestal_empty"
+    }
+  }
+}

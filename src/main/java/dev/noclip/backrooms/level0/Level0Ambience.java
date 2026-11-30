@@ -1,7 +1,7 @@
 package dev.noclip.backrooms.level0;
 
 import dev.noclip.backrooms.core.people.Person;
-import dev.noclip.backrooms.core.rpg.Badges;
+import dev.noclip.backrooms.core.org.Licenses;
 import dev.noclip.backrooms.core.trade.ShopRole;
 import java.util.HashMap;
 import java.util.Map;
@@ -258,14 +258,14 @@ final class Level0Ambience {
 		}
 		BlockPos preferred = new BlockPos(room.centerX() - 3, y, room.centerZ());
 		if (canStandVendor(level, preferred)) {
-			Badges.spawnVendor(level, preferred.getX() + 0.5, preferred.getY(), preferred.getZ() + 0.5);
+			Licenses.spawnMartialMaster(level, preferred.getX() + 0.5, preferred.getY(), preferred.getZ() + 0.5);
 			return;
 		}
 		for (int dx = 4; dx <= ManilaRoomPlan.SPAN_BLOCKS - 5; dx++) {
 			for (int dz = 4; dz <= ManilaRoomPlan.SPAN_BLOCKS - 5; dz++) {
 				BlockPos candidate = new BlockPos(room.baseX() + dx, y, room.baseZ() + dz);
 				if (canStandVendor(level, candidate)) {
-					Badges.spawnVendor(level, candidate.getX() + 0.5, candidate.getY(), candidate.getZ() + 0.5);
+					Licenses.spawnMartialMaster(level, candidate.getX() + 0.5, candidate.getY(), candidate.getZ() + 0.5);
 					return;
 				}
 			}
