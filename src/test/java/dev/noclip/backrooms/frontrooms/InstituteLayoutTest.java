@@ -139,24 +139,7 @@ final class InstituteLayoutTest {
 		assertTrue(InstituteLayout.open(InstituteLayout.plan(B1, fx, fz)), "the stairs end in a wall");
 		Set<Long> b1 = walk(B1, fx, fz, 0);
 		for (InstituteLayout.Spot pad : InstituteLayout.pads()) assertTrue(b1.contains(key(pad.x(), pad.z())), "a pad is out of reach");
-		InstituteLayout.Spot hatch = InstituteLayout.hatch();
-		assertTrue(b1.contains(key(hatch.x(), hatch.z())), "B2's hatch is out of reach");
 		assertTrue(nearAny(b1, B1, 'U') && nearAny(b1, B1, 'Z'), "B1's machines are out of reach");
-	}
-
-	@Test
-	void b2IsOnlyUnderTheHatchAndItsFilesAreReachable() {
-		InstituteLayout.Spot hatch = InstituteLayout.hatch();
-		assertEquals('l', InstituteLayout.plan(B2, hatch.x(), hatch.z()), "the ladder is not under the hatch");
-		for (int y = InstituteLayout.B2_FLOOR + 1; y < InstituteLayout.B1_FLOOR; y++) {
-			assertEquals(Kind.LADDER, InstituteLayout.cell(hatch.x(), y, hatch.z()).kind(), "the ladder breaks at y " + y);
-		}
-		assertEquals(Kind.HATCH, InstituteLayout.cell(hatch.x(), InstituteLayout.B1_FLOOR, hatch.z()).kind());
-		// The ladder hangs on the block north of it.
-		assertEquals('#', InstituteLayout.plan(B2, hatch.x(), hatch.z() - 1), "nothing for the ladder to hang on");
-		Set<Long> b2 = walk(B2, hatch.x(), hatch.z(), 0);
-		assertFalse(InstituteLayout.files().isEmpty());
-		for (InstituteLayout.Spot file : InstituteLayout.files()) assertTrue(near(b2, file.x(), file.z()), "a file is out of reach");
 	}
 
 	@Test

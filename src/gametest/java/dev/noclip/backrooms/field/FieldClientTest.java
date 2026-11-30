@@ -407,7 +407,7 @@ public final class FieldClientTest implements FabricClientGameTest {
 
 			// The institute's machines: load the recycler + research terminal (yellow/gray/purple packs), take a trip two
 			// floors deep, verify dynamic Red Mist enclave + Red Room Altar photo + Mimic Figure Bio-Scanner expose + Level 1
-			// Blackout Moment photo + Research unlock + Dual Endings (A & B).
+			// Blackout Moment photo + Research unlock + the Wretch cure.
 			// 1. Dynamic Red Mist room infestation & Red Room Altar scene photo
 			server.runCommand("execute as @a run backrooms anomaly set red_mist");
 			BlockPos enclaveSpot = stand(server);
@@ -548,32 +548,7 @@ public final class FieldClientTest implements FabricClientGameTest {
 				check(Endings.isCured(p), "Wretch Cure did not mark player cured");
 				check(p.getHealth() >= p.getMaxHealth() - 0.01F && p.getMaxHealth() < 20.0F,
 						"Wretch Cure should heal to full and keep max health halved: " + p.getHealth() + " / " + p.getMaxHealth());
-
-				// Ending A: grant clearance 5 & call contract release -> real Overworld
-				while (Quota.clearance(s) < Quota.DEEP_CLEARANCE) {
-					Quota.data(s).items().forEach((id, need) -> Quota.data(s).handed().put(id, need));
-					Quota.addPoints(p, Quota.data(s).required() + Quota.data(s).debt() + 100);
-				}
-				check(Endings.tryContractEnding(p, false), "Ending A contract release failed");
 			});
-			server.waitFor(s -> player(s).level().dimension() == Level.OVERWORLD, 200);
-			check(server.computeOnServer(s -> Endings.isFree(player(s)) && Endings.ENDING_CONTRACT.equals(Endings.of(player(s)).ending())),
-					"Ending A did not grant freedom in Overworld");
-
-			// Ending B: reset ending, collect all 6 B2 archive files, override B1 transport pad with T3 hacker -> real Overworld
-			server.runCommand("execute as @a run backrooms ending reset");
-			server.runOnServer(s -> dev.noclip.backrooms.frontrooms.Institute.receive(player(s)));
-			server.waitFor(s -> player(s).level().dimension() == Home.FRONTROOMS, 200);
-			server.runOnServer(s -> {
-				ServerPlayer p = player(s);
-				for (int page = 0; page < Endings.TOTAL_ARCHIVE_FILES; page++) Endings.recordFile(p, page);
-				check(Endings.truthKnown(p), "reading all 6 archive files did not unlock truth");
-				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BackroomsItems.KEYPAD_HACKER_T3));
-				check(Endings.tryTrueEscape(p, true), "Ending B transport pad override failed");
-			});
-			server.waitFor(s -> player(s).level().dimension() == Level.OVERWORLD, 200);
-			check(server.computeOnServer(s -> Endings.isFree(player(s)) && Endings.ENDING_TRUE_ESCAPE.equals(Endings.of(player(s)).ending())),
-					"Ending B did not complete True Escape into Overworld");
 		}
 	}
 

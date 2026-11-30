@@ -1,15 +1,11 @@
 package dev.noclip.backrooms.story;
 
-import dev.noclip.backrooms.core.Home;
 import dev.noclip.backrooms.core.LevelExits;
 import dev.noclip.backrooms.core.ending.Endings;
 import dev.noclip.backrooms.core.story.FirstTrip;
 import dev.noclip.backrooms.core.story.StoryBlocks;
 import dev.noclip.backrooms.core.story.Wanderer;
 import dev.noclip.backrooms.core.people.Person;
-import dev.noclip.backrooms.frontrooms.FrontroomsTown;
-import dev.noclip.backrooms.frontrooms.Nights398;
-import dev.noclip.backrooms.frontrooms.TownLife;
 import dev.noclip.backrooms.level0.Level0;
 import dev.noclip.backrooms.level0.Level0Guide;
 import dev.noclip.backrooms.level0.Level0Space;
@@ -32,7 +28,7 @@ import org.lwjgl.glfw.GLFW;
  * The start of the game (docs/1-遊戲玩法/README.md, "遊戲進程：一切都在地圖裡"). A newcomer falls into Level 0 and finds
  * a cable from where they landed to a glowing door 120 to 150 blocks away, writing on the walls beside it and what the
  * researchers left; the door does not open, and nothing answers a call for a pickup; falling in again lays no cable;
- * dying alone wakes them in the level they died in. Also 398's good ending and Level 0's mirrored contents. Run alone
+ * dying alone wakes them in the level they died in. Also Level 0's mirrored contents. Run alone
  * with gradlew runClientGameTest -Plevels=story
  */
 public final class StoryClientTest implements FabricClientGameTest {
@@ -217,44 +213,9 @@ public final class StoryClientTest implements FabricClientGameTest {
 			check(!server.computeOnServer(s -> dev.noclip.backrooms.core.trip.Extraction.start(player(s), player(s).position(), 6)),
 					"a pickup is on its way");
 
-			// 398's good ending: someone who knows the truth and has had every letter from home walks past every person
-			// without a face on a night of 398; a lit door stands at the street's end; through it, home.
-			server.runOnServer(s -> {
-				ServerPlayer p = player(s);
-				p.setAttached(Endings.STATE, new Endings.State(false, "", Endings.FULL_FILES_MASK));
-				p.setAttached(TownLife.LETTERS_HAD, (1 << TownLife.LETTERS) - 1);
-			});
-			server.runCommand("gamemode creative @a");
-			int ground = Nights398.DOOR.getY();
-			server.runCommand("execute as @a in noclip_backrooms:frontrooms run tp @s -60 " + ground + " 80.5");
-			server.runCommand("time set midnight");
-			server.waitFor(s -> Nights398.active(s.getLevel(Home.FRONTROOMS)), 200);
-			int houses = FrontroomsTown.houses().size();
-			server.waitFor(s -> faceless(s).size() >= houses, 600);
-			check(!server.computeOnServer(s -> s.getLevel(Home.FRONTROOMS).getBlockState(Nights398.DOOR).is(StoryBlocks.GUIDE_DOOR)),
-					"the door at the street's end is lit before anyone has walked past the people without faces");
-			// They stroll about the lawns, so find each one where it stands now, just before walking past it.
-			for (int i = 0; i < houses; i++) {
-				int which = i;
-				Vec3 face = server.computeOnServer(s -> {
-					var all = faceless(s);
-					return which < all.size() ? all.get(which) : null;
-				});
-				if (face == null) continue;
-				server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:frontrooms run tp @s %.2f %.2f %.2f",
-						face.x + 1.2, face.y, face.z));
-				context.waitTicks(25);
-			}
-			server.waitFor(s -> s.getLevel(Home.FRONTROOMS).getBlockState(Nights398.DOOR).is(StoryBlocks.GUIDE_DOOR), 60);
-			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:frontrooms run tp @s %.1f %d %.1f 90 0",
-					Nights398.DOOR.getX() + 6.5, ground, Nights398.DOOR.getZ() + 0.5));
-			game.getConnection().waitForChunksRender();
-			context.waitTicks(20);
-			context.takeScreenshot("story_398_door");
-			server.runOnServer(s -> Nights398.throughDoor(player(s)));
-			server.waitFor(s -> player(s).level().dimension() == net.minecraft.world.level.Level.OVERWORLD && Endings.isFree(player(s)), 200);
-			context.waitTicks(10);
-			context.takeScreenshot("story_398_home");
+			// Out to the Overworld (398's good ending used to bring them here; it went with the evil M.E.G. on 2026-11-30).
+			server.runOnServer(s -> Endings.sendToRealOverworld(player(s)));
+			server.waitFor(s -> player(s).level().dimension() == net.minecraft.world.level.Level.OVERWORLD, 200);
 
 			mirroredContents(server);
 
@@ -365,15 +326,6 @@ public final class StoryClientTest implements FabricClientGameTest {
 			return level.getBlockEntity(signCopy) instanceof net.minecraft.world.level.block.entity.SignBlockEntity copy
 					&& copy.getFrontText().getMessage(0, false).getString().equals("LOOK UP");
 		}), "the sign's copy loaded later does not read what the sign says");
-	}
-
-	/** Where the people without faces of a night of 398 stand, in the order of their lawns. */
-	private static java.util.List<Vec3> faceless(MinecraftServer server) {
-		return server.getLevel(Home.FRONTROOMS).getEntitiesOfClass(dev.noclip.backrooms.monsters.faceling.Faceling.class,
-				new AABB(-130, 50, 40, 0, 90, 130), f -> f.entityTags().contains(Nights398.TAG)).stream()
-				.sorted(java.util.Comparator.comparing(f -> f.entityTags().stream().filter(t -> t.startsWith(Nights398.TAG + "_lawn_"))
-						.findFirst().orElse("")))
-				.map(Entity::position).toList();
 	}
 
 	private static int count(ServerLevel level, BlockPos around, int r) {

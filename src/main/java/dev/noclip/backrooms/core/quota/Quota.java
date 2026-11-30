@@ -1,8 +1,6 @@
 package dev.noclip.backrooms.core.quota;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import dev.noclip.backrooms.BackroomsMod;
 import dev.noclip.backrooms.core.Home;
 import dev.noclip.backrooms.core.LevelExits;
 import dev.noclip.backrooms.core.economy.Wallet;
@@ -39,7 +37,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 /**
@@ -468,12 +465,6 @@ public final class Quota {
 			var forecast = dev.noclip.backrooms.core.trip.Anomalies.next(player.level().getServer());
 			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.anomaly.forecast", forecast.title(),
 					Component.translatable("anomaly.noclip_backrooms." + forecast.id() + ".desc")).withStyle(ChatFormatting.LIGHT_PURPLE));
-		}
-		if (dev.noclip.backrooms.core.ending.Endings.isCured(player) && !dev.noclip.backrooms.core.ending.Endings.isFree(player)) {
-			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.ending.contract_offer").withStyle(ChatFormatting.GREEN)
-					.append(" ").append(button("message.noclip_backrooms.ending.contract_button", "/meg ending contract", ChatFormatting.GOLD)));
-		} else if (dev.noclip.backrooms.core.ending.Endings.truthKnown(player) && !dev.noclip.backrooms.core.ending.Endings.isFree(player)) {
-			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.ending.truth_hint").withStyle(ChatFormatting.DARK_PURPLE));
 		}
 		deployOptions(player);
 	}

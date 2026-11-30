@@ -23,8 +23,8 @@ import java.util.Map;
  * {@code 1 3 5} blast doors that open once the team has met that many quotas, {@code a} where people arrive,
  * {@code k y u n q} where the commander, buyer, supplier, medic and quartermaster stand, {@code B S C M Q} their
  * counters, {@code L} lockers, {@code r} weapon lockers, {@code b f} the head and foot of a bed, {@code D} B1 transport
- * pads, {@code d} the ground-floor pad back to Level 0, {@code h} the sealed hatch down to B2, {@code l} its ladder,
- * {@code H} archive shelves, {@code F} archive files, and workstations: {@code T} crafting table, {@code K} salvage
+ * pads, {@code d} the ground-floor pad back to Level 0, {@code h} where B2's hatch was (sealed floor since 2026-11-30), {@code l} its ladder,
+ * {@code H} archive shelves, {@code F} where the archive's files lay (shelves now), and workstations: {@code T} crafting table, {@code K} salvage
  * bench, {@code V} workshop bench, {@code A} almond distiller, {@code R} anomaly altar, {@code X} scrap recycler,
  * {@code N} spiderweb crafting table, {@code Y} distillery barrel, {@code U} research terminal, {@code Z} crystal
  * replicator.
@@ -49,8 +49,8 @@ public final class InstituteLayout {
 		/** Concrete that no one sees: under walls, between floors, around the basements. */
 		SOLID,
 		WALL, WAINSCOT, MINT_WALL, MINT_WAINSCOT, PILLAR, GLASS, OBSERVATION, FLOOR, LOBBY_FLOOR, WORK_FLOOR, CEILING, LIGHT,
-		EMERGENCY_LIGHT, ROOF, AIR, DOOR, DOOR_LAMP, STAIR, LADDER, HATCH, COUNTER, LOCKER, WEAPON_LOCKER, BED_HEAD, BED_FOOT,
-		STATION, PAD, SHELF, FILE, RAIL,
+		EMERGENCY_LIGHT, ROOF, AIR, DOOR, DOOR_LAMP, STAIR, LADDER, COUNTER, LOCKER, WEAPON_LOCKER, BED_HEAD, BED_FOOT,
+		STATION, PAD, SHELF, RAIL,
 		/** Outside: precast concrete, ribbon windows, dark steel, the lettering over the entrance. */
 		PRECAST, RIBBON, STEEL, SIGN,
 		/** The specimen chamber: wired glass, hazard bands, a piece of Level 0 hung inside, the field coils over it. */
@@ -193,8 +193,6 @@ public final class InstituteLayout {
 	private static final List<Door> DOORS = new ArrayList<>();
 	private static final List<Spot> PADS = new ArrayList<>();
 	private static final List<Spot> LOBBY_PADS = new ArrayList<>();
-	private static final List<Spot> FILES = new ArrayList<>();
-	private static Spot hatch;
 	/** Columns next to the medical wing, whose walls are mint. */
 	private static final boolean[][] MINT = new boolean[PLANS.length][WIDTH * DEPTH];
 
@@ -214,8 +212,6 @@ public final class InstituteLayout {
 				}
 				if (ch == 'd') LOBBY_PADS.add(new Spot(c + MIN_X, r + MIN_Z));
 				if (PLANS[1][r].charAt(c) == 'D') PADS.add(new Spot(c + MIN_X, r + MIN_Z));
-				if (PLANS[1][r].charAt(c) == 'h') hatch = new Spot(c + MIN_X, r + MIN_Z);
-				if (PLANS[0][r].charAt(c) == 'F') FILES.add(new Spot(c + MIN_X, r + MIN_Z));
 			}
 		}
 		for (int f = 0; f < PLANS.length; f++) {
@@ -343,18 +339,10 @@ public final class InstituteLayout {
 		return LOBBY_PADS;
 	}
 
-	public static List<Spot> files() {
-		return FILES;
-	}
-
 	public static List<Flight> flights() {
 		return FLIGHTS;
 	}
 
-	/** The sealed hatch in B1's floor. */
-	public static Spot hatch() {
-		return hatch;
-	}
 
 	/** Whether a player may build at this block: the air of a work area on the ground floor. */
 	public static boolean workArea(int x, int y, int z) {
@@ -401,7 +389,6 @@ public final class InstituteLayout {
 			return switch (ch) {
 				case '#', 'P' -> Cell.SOLID;
 				case ',' -> Cell.of(Kind.WORK_FLOOR);
-				case 'h' -> Cell.of(Kind.HATCH);
 				default -> Cell.of(wingFloor(floor, ch, x, z));
 			};
 		}
@@ -447,7 +434,7 @@ public final class InstituteLayout {
 			case 'r' -> h <= 2 ? new Cell(Kind.WEAPON_LOCKER, facingOpen(plan, c, r), 0, h == 2, ch) : Cell.AIR;
 			case 'b', 'f' -> h == 1 ? new Cell(ch == 'b' ? Kind.BED_HEAD : Kind.BED_FOOT, bedFacing(plan, c, r, ch), 0, false, ch) : Cell.AIR;
 			case 'H' -> h <= 3 ? Cell.of(Kind.SHELF) : Cell.AIR;
-			case 'F' -> h == 1 ? new Cell(Kind.FILE, 0, 0, false, ch) : Cell.AIR;
+			case 'F' -> h == 1 ? Cell.of(Kind.SHELF) : Cell.AIR;
 			case 'l' -> ladder();
 			default -> station(plan, c, r, ch, h);
 		};

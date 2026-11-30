@@ -878,18 +878,6 @@ MESSAGES = {
     "contract.noclip_backrooms.survey_level0p1": ("勘查天頂站：到 Level 0.1，再活著回來", "Survey the Zenith: reach Level 0.1 and return alive"),
     "contract.noclip_backrooms.photo_duller": ("無聲的灰影：在後室拍下一隻鈍人，再活著回來", "The Silent Grey: photograph a duller in the Backrooms and return alive"),
     "contract.noclip_backrooms.survey_level4": ("勘查辦公室：到 Level 4，再活著回來", "Survey the Offices: reach Level 4 and return alive"),
-    # The town and the nights of 398 (frontrooms/TownLife, frontrooms/Nights398).
-    "entity.noclip_backrooms.town_gunsmith": ("睡不好的槍店老闆", "The Gunsmith Who Can't Sleep"),
-    "message.noclip_backrooms.398.faceless_passed": ("沒有臉的人讓開了。（%s / %s）", "The people without faces step aside. (%s / %s)"),
-    "message.noclip_backrooms.398.faceless_struck": ("你碰了沒有臉的人。今晚它們不會再讓路了。",
-                                                     "You laid a hand on one of the people without faces. Tonight they will not step aside again."),
-    "message.noclip_backrooms.398.letters_missing": ("沒有臉的人都讓開了，路的盡頭還是黑的。好像還有家裡的信沒看完。",
-                                                     "The people without faces have all stepped aside, but the end of the street is still dark. Some letter from home is still unread."),
-    "message.noclip_backrooms.398.door_lit": ("路的盡頭，有一扇門亮了。", "At the end of the street, a door has lit up."),
-    "message.noclip_backrooms.398.door_shut": ("門打不開。", "The door won't open."),
-    "ending.noclip_backrooms.home.title": ("回家了", "Home At Last"),
-    "ending.noclip_backrooms.home.subtitle": ("門的另一邊是你家的玄關。燈是暖的，沒有嗡嗡聲。",
-                                              "On the other side of the door is your own front hall. The light is warm, and nothing hums."),
 }
 
 

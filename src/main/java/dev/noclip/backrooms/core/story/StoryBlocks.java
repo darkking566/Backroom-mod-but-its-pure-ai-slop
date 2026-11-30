@@ -138,8 +138,8 @@ public final class StoryBlocks {
 	}
 
 	/**
-	 * The door at the end of the cable: lit from behind, and locked (FirstTrip, 2026-11-30); in the Frontrooms, the door
-	 * at the end of 398's street. FACING is the way its face looks; its back is against the wall.
+	 * The door at the end of the cable: lit from behind, and locked (FirstTrip, 2026-11-30). FACING is the way its face
+	 * looks; its back is against the wall.
 	 */
 	public static final class Door extends HorizontalDirectionalBlock {
 		public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
@@ -181,14 +181,7 @@ public final class StoryBlocks {
 			if (player instanceof ServerPlayer serverPlayer) {
 				var server = serverPlayer.level().getServer();
 				// Not in the middle of the interaction: going through changes the player's dimension.
-				// In the Frontrooms it is the door at the end of 398's street; in Level 0, the end of the cable.
-				server.schedule(new TickTask(server.getTickCount(), () -> {
-					if (serverPlayer.level().dimension() == dev.noclip.backrooms.core.Home.FRONTROOMS) {
-						dev.noclip.backrooms.frontrooms.Nights398.throughDoor(serverPlayer);
-					} else {
-						FirstTrip.throughDoor(serverPlayer);
-					}
-				}));
+				server.schedule(new TickTask(server.getTickCount(), () -> FirstTrip.throughDoor(serverPlayer)));
 			}
 			return InteractionResult.SUCCESS;
 		}

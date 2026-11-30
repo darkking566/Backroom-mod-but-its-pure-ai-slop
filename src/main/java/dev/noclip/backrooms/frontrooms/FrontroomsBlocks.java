@@ -43,8 +43,6 @@ public final class FrontroomsBlocks {
 	public static final Block WEAPON_LOCKER = register("weapon_locker", building(MapColor.COLOR_GRAY).sound(SoundType.METAL), InstituteBlocks.Facing::new);
 	public static final Block TRANSPORT_PAD = register("transport_pad", building(MapColor.COLOR_CYAN).sound(SoundType.METAL).noOcclusion()
 			.lightLevel(s -> 9), InstituteBlocks.Pad::new);
-	public static final Block ARCHIVE_HATCH = register("archive_hatch", building(MapColor.METAL).sound(SoundType.METAL).noOcclusion(), InstituteBlocks.Hatch::new);
-	public static final Block ARCHIVE_FILE = register("archive_file", building(MapColor.WOOD).sound(SoundType.WOOD), InstituteBlocks.File::new);
 
 	// Around the grounds
 	public static final Block QUARANTINE_WALL = register("quarantine_wall", building(MapColor.STONE));
@@ -70,17 +68,6 @@ public final class FrontroomsBlocks {
 	public static final Block CAMPUS_SIDEWALK = register("campus_sidewalk", building(MapColor.STONE));
 	public static final Block SODIUM_LAMP = register("sodium_lamp", building(MapColor.COLOR_ORANGE).sound(SoundType.GLASS).lightLevel(s -> 15)
 			.noOcclusion(), InstituteBlocks.LampHead::new);
-	// The staff town's houses (2026-11-27)
-	public static final Block TOWN_SIDING_GRAY = register("town_siding_gray", building(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.WOOD));
-	public static final Block TOWN_SIDING_BLUE = register("town_siding_blue", building(MapColor.COLOR_LIGHT_BLUE).sound(SoundType.WOOD));
-	public static final Block TOWN_SIDING_CREAM = register("town_siding_cream", building(MapColor.SAND).sound(SoundType.WOOD));
-	public static final Block TOWN_TRIM = register("town_trim", building(MapColor.SNOW).sound(SoundType.WOOD));
-	public static final Block TOWN_SHINGLES = register("town_shingles", building(MapColor.COLOR_GRAY));
-	public static final Block TOWN_SHINGLE_STAIRS = register("town_shingle_stairs", building(MapColor.COLOR_GRAY).noOcclusion(),
-			p -> new InstituteBlocks.Stair(TOWN_SHINGLES.defaultBlockState(), p));
-	public static final Block TOWN_WINDOW = register("town_window", glass(MapColor.COLOR_GRAY), TransparentBlock::new);
-	public static final Block TOWN_GARAGE_DOOR = register("town_garage_door", building(MapColor.SNOW).sound(SoundType.METAL));
-	public static final Block TOWN_GARAGE_DOOR_TOP = register("town_garage_door_top", building(MapColor.SNOW).sound(SoundType.METAL));
 	// The front's raised lettering and the forecourt's flags (2026-11-29)
 	public static final Block FACADE_LETTER = register("facade_letter", building(MapColor.SNOW).sound(SoundType.METAL).noCollision().noOcclusion(),
 			InstituteBlocks.Letter::new);

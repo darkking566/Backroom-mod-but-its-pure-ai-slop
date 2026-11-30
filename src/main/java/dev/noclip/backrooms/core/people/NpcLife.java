@@ -38,10 +38,6 @@ public final class NpcLife {
 	private static final String INSTITUTE_TAG = "noclip_backrooms_institute";
 	private static final String MIMIC_TAG = "noclip_backrooms_mimic_figure";
 	private static final Set<String> DEDICATED_AI_TAGS = Set.of(
-			"noclip_backrooms_town",
-			"noclip_backrooms_town_picnic",
-			"noclip_backrooms_398",
-			"noclip_specimen",
 			"noclip_backrooms_patrol",
 			"noclip_backrooms_resident",
 			"noclip_backrooms_worker",

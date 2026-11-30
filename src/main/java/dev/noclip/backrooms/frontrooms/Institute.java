@@ -1,7 +1,5 @@
 package dev.noclip.backrooms.frontrooms;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.noclip.backrooms.core.Home;
 import dev.noclip.backrooms.core.guild.Guilds;
 import dev.noclip.backrooms.core.people.People;
@@ -22,7 +20,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
@@ -33,8 +30,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.portal.TeleportTransition;
-import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -42,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
  * The M.E.G. institute as it runs: it receives everyone who gets out of the Backrooms, opens its blast doors as the team
  * meets its quotas (1: the medical wing, 3: the armoury and workshop, 5: B1 and the transport pads), keeps its people at
  * their counters, cannot be broken into (only its work areas take building), and keeps everyone inside the quarantine
- * wall. B2's hatch opens only to a high-grade keypad hacker.
+ * wall.
  */
 public final class Institute {
 	static final String TAG = "noclip_backrooms_institute";
@@ -66,9 +61,6 @@ public final class Institute {
 			if (level.dimension() != Home.FRONTROOMS) return;
 			ChunkPos pos = chunk.getPos();
 			MinecraftServer server = level.getServer();
-			if (FrontroomsTown.busy(pos.getMinBlockX(), pos.getMinBlockZ(), pos.getMaxBlockX(), pos.getMaxBlockZ())) {
-				server.schedule(new TickTask(server.getTickCount(), () -> linkParts(level, pos)));
-			}
 			if (pos.getMaxBlockX() < InstituteLayout.MIN_X || pos.getMinBlockX() > InstituteLayout.MAX_X
 					|| pos.getMaxBlockZ() < InstituteLayout.MIN_Z || pos.getMinBlockZ() > InstituteLayout.MAX_Z) return;
 			server.schedule(new TickTask(server.getTickCount(), () -> syncDoors(level)));
@@ -125,30 +117,17 @@ public final class Institute {
 				}
 			}
 		}
-		// And the town's (its houses' furniture, its swings and tables).
-		for (FrontroomsTown.Place place : FrontroomsTown.places()) {
-			if (!FrontroomsTown.type(place.id()).mount().equals("multi")) continue;
-			BlockPos master = new BlockPos(place.x(), place.y(), place.z());
-			for (int[] cell : FrontroomsTown.cells(place)) {
-				if (cell[0] >> 4 != chunk.x() || cell[2] >> 4 != chunk.z()) continue;
-				BlockPos at = new BlockPos(cell[0], cell[1], cell[2]);
-				if (at.equals(master) || !level.isLoaded(at)) continue;
-				if (level.getBlockEntity(at) instanceof dev.noclip.backrooms.props.PropBlockEntity part && part.masterPos().equals(at)) {
-					part.setMasterPos(master);
-				}
-			}
-		}
 	}
 
 	/** The building and the grounds' works (towers, mast, roads, the gate): M.E.G.'s, not to be broken or built on. */
 	static boolean protectedBlock(int x, int y, int z) {
-		return InstituteLayout.building(x, y, z) || FrontroomsCampus.structure(x, y, z) || FrontroomsTown.structure(x, y, z);
+		return InstituteLayout.building(x, y, z) || FrontroomsCampus.structure(x, y, z);
 	}
 
 	/** The institute's walls, floors and fittings, which answer no click. */
 	private static boolean plain(Block block) {
 		return FrontroomsBlocks.ALL.contains(block) && block != FrontroomsBlocks.MEG_LOCKER && block != FrontroomsBlocks.TRANSPORT_PAD
-				&& block != FrontroomsBlocks.ARCHIVE_HATCH && block != FrontroomsBlocks.ARCHIVE_FILE && block != FrontroomsBlocks.BLAST_DOOR
+				&& block != FrontroomsBlocks.BLAST_DOOR
 				|| block == net.minecraft.world.level.block.Blocks.GLASS || block == net.minecraft.world.level.block.Blocks.BOOKSHELF
 				|| block == net.minecraft.world.level.block.Blocks.IRON_BARS;
 	}
@@ -185,7 +164,7 @@ public final class Institute {
 		}
 	}
 
-	/** Puts the blast doors, their lamps and the archive hatch in the state the team's quotas say. */
+	/** Puts the blast doors and their lamps in the state the team's quotas say. */
 	public static void syncDoors(ServerLevel level) {
 		int clearance = Quota.clearance(level.getServer());
 		for (InstituteLayout.Door door : InstituteLayout.doors()) {
@@ -206,25 +185,6 @@ public final class Institute {
 				if (level.getBlockState(lamp) != want) level.setBlock(lamp, want, Block.UPDATE_ALL);
 			}
 		}
-		InstituteLayout.Spot hatch = InstituteLayout.hatch();
-		BlockPos at = new BlockPos(hatch.x(), InstituteLayout.B1_FLOOR, hatch.z());
-		if (level.isLoaded(at) && State.get(level).archive && level.getBlockState(at).is(FrontroomsBlocks.ARCHIVE_HATCH)
-				&& !level.getBlockState(at).getValue(InstituteBlocks.Hatch.OPEN)) {
-			level.setBlock(at, level.getBlockState(at).setValue(InstituteBlocks.Hatch.OPEN, true), Block.UPDATE_ALL);
-		}
-	}
-
-	/** A high-grade hacker got B2's hatch open: it stays open, for everyone. */
-	static void openArchive(ServerLevel level) {
-		State state = State.get(level);
-		state.archive = true;
-		state.setDirty();
-		syncDoors(level);
-	}
-
-	public static boolean archiveOpen(MinecraftServer server) {
-		ServerLevel level = level(server);
-		return level != null && State.get(level).archive;
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -317,27 +277,6 @@ public final class Institute {
 	/** Whether an entity of the institute (as opposed to the same role somewhere in the Backrooms). */
 	public static boolean ofInstitute(net.minecraft.world.entity.Entity entity) {
 		return entity.level().dimension() == Home.FRONTROOMS && entity.entityTags().contains(TAG);
-	}
-
-	/** What the institute remembers: whether B2's archive has been broken into. */
-	static final class State extends SavedData {
-		static final Codec<State> CODEC = RecordCodecBuilder.create(i -> i.group(
-				Codec.BOOL.optionalFieldOf("archive", false).forGetter(s -> s.archive)).apply(i, State::new));
-		static final SavedDataType<State> TYPE = new SavedDataType<>(Frontrooms.id("institute"), State::new, CODEC,
-				DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
-		boolean archive;
-
-		State() {
-			this(false);
-		}
-
-		State(boolean archive) {
-			this.archive = archive;
-		}
-
-		static State get(ServerLevel level) {
-			return level.getDataStorage().computeIfAbsent(TYPE);
-		}
 	}
 
 	static boolean isFrontrooms(Level level) {
