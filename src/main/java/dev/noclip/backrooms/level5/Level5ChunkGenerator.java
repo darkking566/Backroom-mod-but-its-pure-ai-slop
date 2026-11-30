@@ -113,7 +113,7 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 		return switch (poi.kind()) {
 			case UNCOLLECTED_CART -> (y == FLOOR_Y + 1 && lx == 1 && lz == 1)
 					? Level5Blocks.HOTEL_BREAKFAST_CART.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.SOUTH) : null;
-			case HALF_PACKED_LUGGAGE -> (y == FLOOR_Y + 1 && lx == 1 && lz == 5)
+			case HALF_PACKED_LUGGAGE -> (y == FLOOR_Y + 1 && lx == 1 && lz == 2)
 					? Level5Blocks.HOTEL_SUITCASE.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.EAST) : null;
 			case SPINNING_PHONOGRAPH -> {
 				if (y == FLOOR_Y + 1 && lx == 1 && lz == 1) yield Level5Blocks.HOTEL_PHONOGRAPH.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.SOUTH);
@@ -175,7 +175,7 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 				yield null;
 			}
 			case LOCKED_LUXURY_SUITE -> {
-				if (y == FLOOR_Y + 1 && lx == 1 && lz == 5) yield Level5Blocks.HOTEL_ROOM_SAFE.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.EAST);
+				if (y == FLOOR_Y + 1 && lx == 1 && lz == 2) yield Level5Blocks.HOTEL_ROOM_SAFE.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.EAST);
 				if (y == FLOOR_Y + 2 && lx == 5 && lz == 1) yield Level5Blocks.HOTEL_BANKER_LAMP.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.WEST);
 				yield null;
 			}
