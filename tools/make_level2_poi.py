@@ -1,4 +1,4 @@
-"""Level 2's points of interest (docs/5-樓層/007-Level2-廢棄維修通道（興趣點）.md, batches 1 and 2).
+"""Level 2's points of interest (docs/5-樓層/007-Level2-廢棄維修通道（興趣點）.md, batches 1 to 3).
 
 Writes the textures, block models, blockstates, item definitions, self-drop loot tables and pickaxe tag entries of
 the blocks in BLOCKS. Models face north: the wall they
@@ -20,7 +20,10 @@ NS = "noclip_backrooms:block/level2/"
 BLOCKS = ["parts_trolley", "folding_ladder", "flashlight_crate", "labelled_drum", "stripped_wiring",
           "tunnel_map", "tunnel_map_feather", "cot_frame", "supply_notice", "pipe_pile", "rail_sleepers",
           "packing_crate_07", "packing_crate_12", "packing_crate_31", "shipping_list", "nook_terminal", "nook_terminal_lit",
-          "void_rope", "chalk_tally"]
+          "void_rope", "chalk_tally",
+          "loco_cab", "loco_nose", "hopper_car", "burnt_battery", "melted_cables", "burst_main", "burst_main_closed",
+          "shutoff_wheel", "valve_cabinet", "sleeping_mat", "lesson_blackboard", "tipped_table", "claw_scratches",
+          "loose_boards", "plank_barricade", "survivor_satchel", "dead_lantern", "barbed_coil", "acid_stain"]
 # Blocks drawn with one of several models, picked by position.
 VARIANTS = {"labelled_drum": 3, "tunnel_map": 3}
 FONT = "C:/Windows/Fonts/msjhbd.ttc"
@@ -326,6 +329,139 @@ def blocks2():
     model("void_rope", {"rope": "poi_rope", "peg": "toolbox_metal"}, e)
 
 
+# ---- batch 3 ----
+
+def textures3():
+    save(paper((198, 150, 40), 41), "poi_loco_paint", 90, 40)
+    save(paper((38, 34, 32), 42), "poi_burnt", 40)
+    save(paper((92, 98, 74), 43), "poi_canvas", 10)
+
+    def board(draw):
+        white = (222, 224, 214)
+        draw.rectangle((0, 0, 63, 63), outline=(96, 70, 44), width=3)
+        text(draw, "實體入門課", 11, 6, white)
+        for k, width in enumerate((44, 36, 48, 26)):
+            draw.line((8, 28 + k * 8, 8 + width, 28 + k * 8), fill=white, width=1)
+
+    drawn("poi_blackboard", (34, 54, 44), board)
+
+    def scratches(draw):
+        for k in range(4):
+            draw.line((14 + k * 10, 6 + k * 3, 6 + k * 11, 58 - k * 2), fill=(52, 30, 24, 255), width=3)
+            draw.line((15 + k * 10, 9 + k * 3, 9 + k * 11, 52 - k * 2), fill=(196, 180, 158, 255), width=1)
+
+    drawn("poi_scratches", None, scratches)
+
+    def acid(draw):
+        rng = random.Random(44)
+        for _ in range(18):
+            x, y, r = rng.randint(16, 48), rng.randint(16, 48), rng.randint(3, 13)
+            draw.ellipse((x - r, y - r, x + r, y + r), fill=(96, 112, 36, 255))
+        for _ in range(26):
+            x, y, r = rng.randint(14, 50), rng.randint(14, 50), rng.randint(1, 4)
+            draw.ellipse((x - r, y - r, x + r, y + r), fill=(40, 44, 22, 255))
+
+    drawn("poi_acid", None, acid, 190)
+
+
+def flat_top(y, a=(0, 0), b=(16, 16), texture="sheet"):
+    """Something painted on the floor, seen from above."""
+    return box((a[0], y, a[1]), (b[0], y + 0.01, b[1]), texture, faces=("up",))
+
+
+def wheel(x, z):
+    """A rail wheel under a car: a disc made of two squares an eighth apart, in the plane along the track."""
+    turn = {"origin": [x, 2.2, z], "axis": "z", "angle": 45}
+    return [box((x - 1.8, 0.4, z - 0.6), (x + 1.8, 4, z + 0.6), "wheel"),
+            box((x - 1.8, 0.4, z - 0.55), (x + 1.8, 4, z + 0.55), "wheel", turn)]
+
+
+def blocks3():
+    # The locomotive, leaning into the wall; cab (left as you face it) and nose meet at the block edge.
+    lean = {"origin": [8, 4, 13], "axis": "x", "angle": 22.5}
+    cab = [e for x in (4, 12) for e in wheel(x, 5)] + [
+        box((0, 3, 4), (16, 5, 12), "frame"), box((0, 5, 4), (15, 9, 11), "paint", lean),
+        box((1, 9, 4), (2.5, 14, 5.5), "paint", lean), box((12.5, 9, 4), (14, 14, 5.5), "paint", lean),
+        box((1, 9, 9.5), (14, 14, 11), "paint", lean), box((0.5, 14, 3.5), (15, 15.5, 11.5), "frame", lean),
+        box((5, 9, 7), (9, 11, 9), "dark", lean)]
+    model("loco_cab", {"paint": "poi_loco_paint", "frame": "machine_side", "wheel": "toolbox_metal", "dark": "poi_rubber"}, cab)
+    nose = [e for x in (4, 12) for e in wheel(x, 5)] + [
+        box((0, 3, 4), (16, 5, 12), "frame"), box((3, 5, 4), (16, 10, 11), "paint", lean),
+        box((2, 5, 4.5), (3, 9, 10.5), "paint", lean), box((0, 4, 5), (2, 6, 6.5), "dark"), box((0, 4, 10), (2, 6, 11.5), "dark"),
+        box((3.5, 7.5, 3.8), (6, 9.5, 4), "dark", lean), box((7, 10, 6), (13, 11, 9), "frame", lean)]
+    model("loco_nose", {"paint": "poi_loco_paint", "frame": "machine_side", "wheel": "toolbox_metal", "dark": "poi_rubber"}, nose)
+    # the hopper on its side-lean, its load of gears and pipe on the floor before it
+    tip = {"origin": [8, 3, 13], "axis": "x", "angle": 22.5}
+    hopper = [e for x in (4, 12) for e in wheel(x, 6)] + [
+        box((1, 3, 5), (15, 4.5, 12), "frame"),
+        box((1, 4.5, 5), (15, 11, 6), "side", tip), box((1, 4.5, 11), (15, 11, 12), "side", tip),
+        box((1, 4.5, 6), (2, 11, 11), "side", tip), box((14, 4.5, 6), (15, 11, 11), "side", tip),
+        box((2, 6, 6), (14, 7, 11), "load", tip),
+        box((2, 0, 0.5), (7, 1.2, 3), "load"), box((8, 0, 1), (14, 1.3, 2.3), "pipe"), box((5, 0, 2.5), (11, 2, 4), "load")]
+    model("hopper_car", {"side": "machine_side", "frame": "toolbox_metal", "wheel": "toolbox_metal", "load": "scrap",
+                         "pipe": "pipe_copper"}, hopper)
+    battery = [box((1, 0, 4), (15, 9, 15), "case"), box((2.5, 1, 2.8), (13.5, 8, 4), "case"),
+               box((2, 9, 5), (14, 10.5, 14), "case"), box((3, 10.5, 7), (5, 12.5, 9), "terminal"),
+               box((11, 10.5, 7), (13, 12.5, 9), "terminal"),
+               box((3.5, 12, 7.5), (10, 12.8, 8.3), "cable", {"origin": [8, 12, 8], "axis": "z", "angle": -22.5}),
+               box((12, 8, 3), (13, 12, 4), "cable"), box((12, 0, 2), (13, 8, 3), "cable"),
+               box((4, 3, 2.7), (9, 6, 2.8), "warn", faces=("north",))]
+    model("burnt_battery", {"case": "poi_burnt", "terminal": "scrap", "cable": "pipe_copper", "warn": "hazard_sign"}, battery)
+    model("melted_cables", {"cable": "poi_rubber", "slag": "poi_burnt", "copper": "pipe_copper"},
+          [box((1, 0, 3), (12, 0.8, 4), "cable"), box((11, 0, 4), (12, 0.8, 11), "cable"), box((3, 0, 10), (12, 0.8, 11), "cable"),
+           box((5, 0, 6), (9, 0.5, 9), "slag"), box((12, 0, 7), (16, 0.6, 7.8), "copper"), box((0, 0, 13), (7, 0.6, 14), "copper")])
+    # the main: two stubs with torn ends and dried muck between and below
+    stubs = [box((0, 5, 9), (6, 11, 15), "pipe"), box((10, 5, 9), (16, 11, 15), "pipe"),
+             box((6, 9.5, 9.5), (7.5, 11.5, 10.5), "torn"), box((8.5, 4, 13), (10, 6, 14.5), "torn"),
+             box((6, 4.5, 14), (6.8, 8, 15), "torn"), box((9, 10, 12), (10, 12.5, 13), "torn"),
+             box((7.5, 0, 15), (8.5, 16, 16), "frame"),
+             box((3, 0, 7), (13, 0.7, 15), "muck"), box((5, 0, 4), (11, 0.4, 8), "muck"), box((4, 0.7, 11), (11, 2, 15), "muck")]
+    for name in ("burst_main", "burst_main_closed"):
+        extra = [box((6, 5, 9), (10, 11, 15), "clamp")] if name.endswith("closed") else []
+        model(name, {"pipe": "pipe_grey", "torn": "scrap", "frame": "toolbox_metal", "muck": "poi_burnt", "clamp": "pipe_steel"},
+              stubs + extra)
+    model("shutoff_wheel", {"pipe": "pipe_grey", "wheel": "valve_red", "frame": "toolbox_metal"},
+          [box((0, 6, 12), (16, 10, 15), "pipe"), box((7, 7, 10), (9, 9, 12), "frame"),
+           box((4.4, 7.4, 9.2), (11.6, 8.6, 9.8), "wheel"), box((7.4, 4.4, 9.2), (8.6, 11.6, 9.8), "wheel"),
+           box((6.8, 6.8, 8.6), (9.2, 9.2, 10.2), "frame"),
+           box((6.5, 0, 13), (9.5, 6, 15), "frame")]
+          # the rim: four sides, and the same four turned an eighth, make eight
+          + [box(a, b, "wheel", turn) for turn in (None, {"origin": [8, 8, 9.5], "axis": "z", "angle": 45})
+             for a, b in (((5.9, 2.9, 9), (10.1, 4.1, 10)), ((5.9, 11.9, 9), (10.1, 13.1, 10)),
+                          ((2.9, 5.9, 9), (4.1, 10.1, 10)), ((11.9, 5.9, 9), (13.1, 10.1, 10)))])
+    model("valve_cabinet", {"case": "machine_side", "door": "breaker_box", "frame": "toolbox_metal"},
+          [box((2, 2, 10), (14, 13, 16), "case"), box((3, 3, 9.6), (13, 12, 10), "door"),
+           box((11, 6.5, 9), (12, 8.5, 9.6), "frame"), box((3, 0, 14), (4, 2, 16), "frame"), box((12, 0, 14), (13, 2, 16), "frame")])
+    model("sleeping_mat", {"cloth": "poi_canvas", "roll": "poi_burnt"},
+          [box((1, 0, 2), (16, 1.2, 15), "cloth"), box((1.5, 1.2, 3), (5, 2.8, 14), "roll")])
+    panel("lesson_blackboard", "poi_blackboard", (0, 1, 15.8), (16, 15, 16))
+    panel("claw_scratches", "poi_scratches", (1, 1, 15.9), (15, 15, 16))
+    # a long table on its edge, legs to the room
+    model("tipped_table", {"top": "lumber", "leg": "toolbox_metal"},
+          [box((0, 0, 9), (16, 12, 10.5), "top")] + [box((x, y, 4), (x + 1.2, y + 1.2, 9), "leg") for x in (1, 13.8) for y in (1, 9.5)])
+    model("loose_boards", {"wood": "lumber", "gap": "poi_rubber"},
+          [box((1, 0, 1), (15, 0.2, 15), "gap"), box((1, 0.2, 1), (5.2, 1, 15), "wood"), box((5.8, 0.2, 2), (10, 1, 14), "wood"),
+           box((10.6, 0.2, 1), (15, 1, 15), "wood", {"origin": [10.6, 0.6, 8], "axis": "z", "angle": 22.5})])
+    model("plank_barricade", {"wood": "lumber", "nail": "toolbox_metal"},
+          [box((x, 0, 7), (x + 1.5, 12, 9), "wood") for x in (0.5, 14)]
+          + [box((0, 1.5, 6), (16, 4.5, 7), "wood"), box((0, 5.5, 9), (16, 8.5, 10), "wood"), box((0, 8.5, 6), (16, 11.5, 7), "wood")]
+          + [box((x, y, 5.8), (x + 0.6, y + 0.6, 6), "nail") for x in (1, 14.5) for y in (2.7, 9.7)])
+    model("survivor_satchel", {"bag": "poi_canvas", "strap": "poi_burnt", "buckle": "toolbox_metal"},
+          [box((3, 0, 8), (13, 7, 13), "bag"), box((3, 7, 7.6), (13, 8.2, 13), "strap"), box((5, 3, 7.5), (6.4, 7, 8), "strap"),
+           box((9.6, 3, 7.5), (11, 7, 8), "strap"), box((5, 3, 7.2), (6.4, 4.4, 7.5), "buckle"),
+           box((9.6, 3, 7.2), (11, 4.4, 7.5), "buckle")])
+    model("dead_lantern", {"metal": "toolbox_metal", "glass": "poi_burnt"},
+          [box((5, 0, 5), (11, 1.5, 11), "metal"), box((6, 1.5, 6), (10, 6, 10), "glass"), box((5.5, 6, 5.5), (10.5, 7.2, 10.5), "metal"),
+           box((7.5, 7.2, 7.5), (8.5, 9, 8.5), "metal")])
+    coil = []
+    for k, x in enumerate((1, 5.5, 10, 14)):
+        coil += [box((x, 0, 4), (x + 0.5, 6, 4.5), "wire"), box((x, 0, 11.5), (x + 0.5, 6, 12), "wire"),
+                 box((x, 5.5, 4.5), (x + 0.5, 6, 11.5), "wire"), box((x - 0.4, 6, 6 + k), (x + 0.9, 6.5, 6.5 + k), "wire")]
+    coil += [box((0, 3, z), (16, 3.4, z + 0.4), "wire") for z in (4, 11.6)]
+    model("barbed_coil", {"wire": "pipe_steel"}, coil)
+    model("acid_stain", {"sheet": "poi_acid"}, [flat_top(0.1)])
+
+
 def block_files():
     turns = (("north", 0), ("east", 90), ("south", 180), ("west", 270))
     for name in BLOCKS:
@@ -365,5 +501,7 @@ if __name__ == "__main__":
     wiring()
     textures2()
     blocks2()
+    textures3()
+    blocks3()
     block_files()
     print("ok")

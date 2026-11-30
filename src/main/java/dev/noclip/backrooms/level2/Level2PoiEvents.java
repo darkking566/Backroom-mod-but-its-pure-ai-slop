@@ -16,6 +16,7 @@ import dev.noclip.backrooms.level0.ModItems;
 import dev.noclip.backrooms.level1.Level1Items;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,6 +31,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
@@ -40,6 +42,8 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 final class Level2PoiEvents {
 	/** Lines left on the scraps of paper (message.noclip_backrooms.level2.poi.note0..4). */
 	private static final int NOTES = 5;
+	/** Lessons chalked on the stragglers' blackboard (lesson0..3). */
+	private static final int LESSONS = 4;
 	private static final String[] NUMBERS = {"07", "12", "31"};
 	private static final int MAP_COOLDOWN = 20 * 60;
 	/** Game time each player last read a map; a time later than now is from another world and does not count. */
@@ -80,7 +84,9 @@ final class Level2PoiEvents {
 				|| block == Level2Blocks.STRIPPED_WIRING || block == Level2Blocks.TUNNEL_MAP || block == Level2Blocks.TUNNEL_MAP_FEATHER
 				|| block == Level2Blocks.SUPPLY_NOTICE || block == Level2Blocks.SHIPPING_LIST || block == Level2Blocks.NOOK_TERMINAL
 				|| block == Level2Blocks.NOOK_TERMINAL_LIT || block == Level2Blocks.VOID_ROPE || block == Level2Blocks.CHALK_TALLY
-				|| Level2Blocks.PACKING_CRATES.contains(block);
+				|| Level2Blocks.PACKING_CRATES.contains(block) || block == Level2Blocks.HOPPER_CAR || block == Level2Blocks.BURNT_BATTERY
+				|| block == Level2Blocks.SHUTOFF_WHEEL || block == Level2Blocks.VALVE_CABINET || block == Level2Blocks.LESSON_BLACKBOARD
+				|| block == Level2Blocks.CLAW_SCRATCHES || block == Level2Blocks.LOOSE_BOARDS || block == Level2Blocks.SURVIVOR_SATCHEL;
 	}
 
 	private static boolean use(ServerLevel level, ServerPlayer player, BlockPos pos, long seed, Level2PoiPlan.Spot spot,
@@ -124,7 +130,34 @@ final class Level2PoiEvents {
 				player.sendSystemMessage(message("chalk"));
 				return true;
 			}
-			case TROLLEY, TOOLBOX, CRATE, DRUM, WIRING, NUMBERED_CRATE, ROPE -> {
+			case BOARD -> {
+				player.sendSystemMessage(message("lesson" + Math.floorMod(pos.getX() * 31 + pos.getZ(), LESSONS)));
+				sound(level, pos, SoundEvents.BOOK_PAGE_TURN);
+				return true;
+			}
+			case SCRATCHES -> {
+				player.sendSystemMessage(message("scratches"));
+				return true;
+			}
+			case SATCHEL -> {
+				// The page can be read again; the dressings are there once.
+				player.sendSystemMessage(message("diary"));
+				sound(level, pos, SoundEvents.BOOK_PAGE_TURN);
+				if (!taken) give(player, BackroomsItems.FIELD_BANDAGE, 2);
+				state.claim(key);
+				return true;
+			}
+			case VALVE -> {
+				turnValve(level, player, pos, state, key);
+				return true;
+			}
+			case VALVE_CABINET -> {
+				if (!taken && !valveShut(level, pos, seed, state)) {
+					player.sendOverlayMessage(message("cabinet_blocked"));
+					return true;
+				}
+			}
+			case TROLLEY, TOOLBOX, CRATE, DRUM, WIRING, NUMBERED_CRATE, ROPE, HOPPER, BIG_BATTERY, LOOSE_BOARDS -> {
 			}
 			default -> {
 				// Furniture: whatever the block itself does.
@@ -201,12 +234,82 @@ final class Level2PoiEvents {
 				sound(level, pos, SoundEvents.WOOL_BREAK);
 				player.sendOverlayMessage(message("rope"));
 			}
+			case VALVE_CABINET -> {
+				give(player, BackroomsItems.PIPE_VALVE, 1);
+				give(player, BackroomsItems.STEEL_GEAR, 1);
+				give(player, Level1Items.ALMOND_WATER, 1);
+				sound(level, pos, SoundEvents.IRON_TRAPDOOR_OPEN);
+			}
+			case HOPPER -> {
+				give(player, BackroomsItems.STEEL_WHEEL, 2);
+				give(player, BackroomsItems.BATTERY_CELL, 1);
+				give(player, BackroomsItems.SCRAP_METAL, 4 + random.nextInt(4));
+				give(player, BackroomsItems.IRON_PIPE, 2);
+				sound(level, pos, SoundEvents.CHAIN_BREAK);
+			}
+			case BIG_BATTERY -> {
+				give(player, BackroomsItems.HIGH_VOLTAGE_COIL, 1);
+				sound(level, pos, SoundEvents.CHAIN_BREAK);
+				if (random.nextInt(100) < 40) discharge(level, player, pos);
+			}
+			case LOOSE_BOARDS -> {
+				give(player, Level1Items.ALMOND_WATER, 2);
+				give(player, BackroomsItems.FLASHLIGHT_BATTERY_PACK, 1);
+				give(player, BackroomsItems.FIELD_BANDAGE, 1);
+				sound(level, pos, SoundEvents.BARREL_OPEN);
+				// Something heard the boards come up.
+				if (random.nextInt(100) < 25 && !Level2Hounds.heldOff(level.getServer()) && Level2Hounds.spawnPack(player) > 0) {
+					player.sendOverlayMessage(message("heard"));
+				}
+			}
 			default -> {
 				return false;
 			}
 		}
 		state.claim(key);
 		return true;
+	}
+
+	/** Three turns shut the main: the steam stops and the cabinet behind it can be opened. */
+	private static void turnValve(ServerLevel level, ServerPlayer player, BlockPos pos, State state, String key) {
+		int turn = 1;
+		while (turn <= 3 && state.claimed.contains(key + ":turn" + turn)) turn++;
+		if (turn > 3) {
+			player.sendOverlayMessage(message("valve_closed"));
+			return;
+		}
+		state.claim(key + ":turn" + turn);
+		sound(level, pos, SoundEvents.IRON_TRAPDOOR_CLOSE);
+		player.sendOverlayMessage(message("valve" + turn));
+		if (turn < 3) return;
+		for (Direction side : Direction.Plane.HORIZONTAL) {
+			BlockPos at = pos.relative(side);
+			BlockState main = level.getBlockState(at);
+			if (main.is(Level2Blocks.BURST_MAIN)) {
+				level.setBlock(at, Level2Blocks.BURST_MAIN_CLOSED.withPropertiesOf(main), Block.UPDATE_ALL);
+				sound(level, at, SoundEvents.FIRE_EXTINGUISH);
+			}
+		}
+	}
+
+	/** Whether the wheel beside this cabinet has had its three turns. */
+	private static boolean valveShut(ServerLevel level, BlockPos pos, long seed, State state) {
+		for (Direction side : Direction.Plane.HORIZONTAL) {
+			BlockPos at = pos.relative(side);
+			if (level.getBlockState(at).is(Level2Blocks.SHUTOFF_WHEEL) && state.claimed.contains(seed + ":" + at.asLong() + ":turn3")) return true;
+		}
+		return false;
+	}
+
+	/** What charge is left in the battery: a jolt, and the next circuit over goes dark. */
+	private static void discharge(ServerLevel level, ServerPlayer player, BlockPos pos) {
+		player.hurtServer(level, level.damageSources().magic(), 4.0F);
+		sound(level, pos, SoundEvents.LIGHTNING_BOLT_IMPACT);
+		player.sendOverlayMessage(message("discharge"));
+		int span = Level2Plan.CELL * Level2Layout.CIRCUIT;
+		for (Direction side : Direction.Plane.HORIZONTAL) {
+			if (Level2LightBlock.cut(level, pos.relative(side, span)) > 0) return;
+		}
 	}
 
 	/** Which way, and how far, the nearest way out of this level is; once a minute each. */

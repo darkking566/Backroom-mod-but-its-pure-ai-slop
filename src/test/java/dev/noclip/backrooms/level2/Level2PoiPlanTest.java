@@ -22,18 +22,23 @@ class Level2PoiPlanTest {
 	@Test
 	void sameSeedSameSpotsAndEveryKindTurnsUp() {
 		Map<Level2PoiPlan.Poi, Integer> seen = new EnumMap<>(Level2PoiPlan.Poi.class);
-		int regions = 0, common = 0, uncommon = 0;
+		int regions = 0, common = 0, uncommon = 0, rare = 0;
 		for (long seed : SEEDS) {
 			for (int rx = -6; rx < 6; rx++) {
 				for (int rz = -6; rz < 6; rz++) {
 					Level2PoiPlan plan = Level2PoiPlan.of(seed, rx, rz);
 					long here = plan.sites.stream().filter(site -> site.poi().common()).count();
-					assertTrue(here <= 3 && plan.sites.size() - here <= 1, plan.sites.toString());
+					long rareHere = plan.sites.stream().filter(site -> site.poi().rare()).count();
+					long uncommonHere = plan.sites.size() - here - rareHere;
+					assertTrue(here <= 3 && uncommonHere <= 1 && rareHere <= 1, plan.sites.toString());
+					assertTrue(plan.sites.stream().filter(site -> site.poi().place == Level2PoiPlan.Place.ROOM).count() <= 1,
+							plan.sites.toString());
 					for (Level2PoiPlan.Site site : plan.sites) seen.merge(site.poi(), 1, Integer::sum);
 					assertEquals(plan.sites.size(), new HashSet<>(plan.sites.stream().map(Level2PoiPlan.Site::cell).toList()).size());
 					regions++;
 					common += (int) here;
-					uncommon += plan.sites.size() - (int) here;
+					uncommon += (int) uncommonHere;
+					rare += (int) rareHere;
 				}
 			}
 		}
@@ -41,6 +46,7 @@ class Level2PoiPlanTest {
 		assertEquals(Level2PoiPlan.Poi.values().length, seen.size(), seen.toString());
 		assertTrue(common >= regions * 18 / 10, common + " common ones in " + regions + " regions");
 		assertTrue(uncommon >= regions * 8 / 10, uncommon + " uncommon ones in " + regions + " regions");
+		assertTrue(rare >= regions * 25 / 100 && rare <= regions * 45 / 100, rare + " rare ones in " + regions + " regions");
 		Level2PoiPlan once = Level2PoiPlan.of(42L, 0, 0);
 		for (int i = 0; i < 600; i++) Level2PoiPlan.of(42L, i, 99);
 		assertEquals(once.sites, Level2PoiPlan.of(42L, 0, 0).sites);
@@ -61,6 +67,33 @@ class Level2PoiPlanTest {
 				}
 			}
 		}
+	}
+
+	/** The burnt-out battery's circuit has no working lamp but the violet one over the battery. */
+	@Test
+	void theDeadBatteryTakesItsCircuitDown() {
+		int checked = 0;
+		for (long seed : SEEDS) {
+			for (int rx = -6; rx < 6; rx++) {
+				for (int rz = -6; rz < 6; rz++) {
+					for (Level2PoiPlan.Site site : Level2PoiPlan.of(seed, rx, rz).sites) {
+						if (site.poi() != Level2PoiPlan.Poi.DEAD_BATTERY) continue;
+						int x = rx * SIZE + site.cell() % N * CELL + 2, z = rz * SIZE + site.cell() / N * CELL + 2;
+						assertEquals(Level2Layout.Light.VIOLET, Level2Layout.light(seed, x, z), site.toString());
+						int[] box = Level2Layout.circuit(x, z);
+						for (int a = box[0]; a <= box[2]; a++) {
+							for (int b = box[1]; b <= box[3]; b++) {
+								Level2Layout.Light lamp = Level2Layout.light(seed, a, b);
+								assertTrue(a == x && b == z || lamp == Level2Layout.Light.NONE || lamp == Level2Layout.Light.DEAD
+										|| lamp == Level2Layout.Light.DEAD_BULB, site + " " + lamp + " at " + a + "," + b);
+							}
+						}
+						checked++;
+					}
+				}
+			}
+		}
+		assertTrue(checked > 0);
 	}
 
 	private static void checkCell(long seed, Level2Plan plan, int rx, int rz, Level2PoiPlan.Site site, String at) {
@@ -143,13 +176,27 @@ class Level2PoiPlanTest {
 				}
 				things++;
 				assertEquals(spot.thing().solid(), kind == Level2Layout.Kind.POI, at);
-				// Floor in front of it, and its back to the wall.
-				int front = spot.facing(), back = Level2Plan.opposite(front);
-				assertTrue(reached.contains(key(x + Level2Plan.DX[front], z + Level2Plan.DZ[front])), at + ": nowhere to stand at " + spot);
-				assertEquals(Level2Layout.Kind.WALL,
-						Level2Layout.tile(seed, baseX + x + Level2Plan.DX[back], baseZ + z + Level2Plan.DZ[back]).kind(), at + " " + spot);
 				// Nothing tall under the lamp.
 				assertTrue(x != (room.x0() + room.x1()) / 2 || z != (room.z0() + room.z1()) / 2, at);
+				// Floor in front of it, and its back to the wall.
+				int front = spot.facing(), back = Level2Plan.opposite(front);
+				// The satchel is walled in on purpose: take the planks down to reach it.
+				if (spot.thing() == Level2PoiPlan.Thing.SATCHEL) {
+					for (int d = 0; d < 4; d++) {
+						if (d == back) continue;
+						Level2PoiPlan.Spot planks = Level2PoiPlan.at(seed, baseX + x + Level2Plan.DX[d], baseZ + z + Level2Plan.DZ[d]);
+						assertTrue(planks != null && planks.thing() == Level2PoiPlan.Thing.BARRICADE, at + ": open side of the barricade");
+					}
+				} else {
+					assertTrue(reached.contains(key(x + Level2Plan.DX[front], z + Level2Plan.DZ[front])), at + ": nowhere to stand at " + spot);
+				}
+				Level2Layout.Kind behind = Level2Layout.tile(seed, baseX + x + Level2Plan.DX[back], baseZ + z + Level2Plan.DZ[back]).kind();
+				// What lies one step in from the wall: the track before the wreck, the planks before the satchel.
+				if (behind != Level2Layout.Kind.WALL) {
+					Level2PoiPlan.Spot other = Level2PoiPlan.at(seed, baseX + x + Level2Plan.DX[back], baseZ + z + Level2Plan.DZ[back]);
+					assertTrue(other != null && (spot.thing() == Level2PoiPlan.Thing.RAIL
+							|| spot.thing() == Level2PoiPlan.Thing.BARRICADE && other.thing() == Level2PoiPlan.Thing.SATCHEL), at + " " + spot);
+				}
 			}
 		}
 		assertTrue(things >= 5, at + ": only " + things + " things");

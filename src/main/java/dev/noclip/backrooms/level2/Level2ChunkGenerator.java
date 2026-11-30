@@ -169,6 +169,25 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 			case REEL -> state(Level2Blocks.CABLE_REEL);
 			case ROPE -> facing(Level2Blocks.VOID_ROPE, dir);
 			case CHALK -> facing(Level2Blocks.CHALK_TALLY, dir);
+			case SCRAP -> state(Level2Blocks.SCRAP_HEAP);
+			case LOCO_CAB -> facing(Level2Blocks.LOCO_CAB, dir);
+			case LOCO_NOSE -> facing(Level2Blocks.LOCO_NOSE, dir);
+			case HOPPER -> facing(Level2Blocks.HOPPER_CAR, dir);
+			case BIG_BATTERY -> facing(Level2Blocks.BURNT_BATTERY, dir);
+			case MELTED -> facing(Level2Blocks.MELTED_CABLES, dir);
+			case BURST -> facing(Level2Blocks.BURST_MAIN, dir);
+			case VALVE -> facing(Level2Blocks.SHUTOFF_WHEEL, dir);
+			case VALVE_CABINET -> facing(Level2Blocks.VALVE_CABINET, dir);
+			case MAT -> facing(Level2Blocks.SLEEPING_MAT, dir);
+			case BOARD -> facing(Level2Blocks.LESSON_BLACKBOARD, dir);
+			case TIPPED_TABLE -> facing(Level2Blocks.TIPPED_TABLE, dir);
+			case SCRATCHES -> facing(Level2Blocks.CLAW_SCRATCHES, dir);
+			case LOOSE_BOARDS -> facing(Level2Blocks.LOOSE_BOARDS, dir);
+			case BARRICADE -> facing(Level2Blocks.PLANK_BARRICADE, dir);
+			case SATCHEL -> facing(Level2Blocks.SURVIVOR_SATCHEL, dir);
+			case LANTERN_OUT -> facing(Level2Blocks.DEAD_LANTERN, dir);
+			case WIRE -> facing(Level2Blocks.BARBED_COIL, dir);
+			case ACID -> facing(Level2Blocks.ACID_STAIN, dir);
 			case SPACE -> air();
 		};
 	}

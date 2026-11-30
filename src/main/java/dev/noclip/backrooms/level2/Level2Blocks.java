@@ -189,8 +189,8 @@ public final class Level2Blocks {
 			Properties.of().mapColor(MapColor.WOOD).strength(1.0F).sound(SoundType.WOOD).noOcclusion().noCollision(),
 			p -> new Level2WallDetailBlock(p, 0, 0, 0, 16, 2, 16));
 	/** The packing room's numbered crates, 07, 12 and 31. */
-	public static final List<Block> PACKING_CRATES = List.of(packingCrate("packing_crate_07"), packingCrate("packing_crate_12"),
-			packingCrate("packing_crate_31"));
+	public static final List<Block> PACKING_CRATES = List.of(registerPackingCrate("packing_crate_07"), registerPackingCrate("packing_crate_12"),
+			registerPackingCrate("packing_crate_31"));
 	public static final Block SHIPPING_LIST = register("shipping_list", wallDetail(),
 			p -> new Level2WallDetailBlock(p, 3, 1, 15, 13, 15, 16));
 	public static final Block NOOK_TERMINAL = register("nook_terminal",
@@ -204,6 +204,30 @@ public final class Level2Blocks {
 			p -> new Level2WallDetailBlock(p, 4, 0, 0, 12, 4, 16));
 	public static final Block CHALK_TALLY = register("chalk_tally", wallDetail(),
 			p -> new Level2WallDetailBlock(p, 1, 2, 15, 15, 14, 16));
+	// The rare ones: the wrecked train, the battery, the burst main, the stragglers' hall and the barricade.
+	public static final Block LOCO_CAB = registerStanding("loco_cab", MapColor.COLOR_YELLOW, SoundType.METAL, 0, 0, 2, 16, 16, 14);
+	public static final Block LOCO_NOSE = registerStanding("loco_nose", MapColor.COLOR_YELLOW, SoundType.METAL, 0, 0, 2, 16, 12, 14);
+	public static final Block HOPPER_CAR = registerStanding("hopper_car", MapColor.METAL, SoundType.METAL, 0, 0, 2, 16, 13, 14);
+	public static final Block BURNT_BATTERY = registerStanding("burnt_battery", MapColor.COLOR_BLACK, SoundType.METAL, 1, 0, 3, 15, 13, 15);
+	public static final Block MELTED_CABLES = registerFlat("melted_cables", SoundType.METAL, 2);
+	/** The burst main hisses and sheds grit and moths until its valve is shut; then it is swapped for the closed one. */
+	public static final Block BURST_MAIN = register("burst_main",
+			Properties.of().mapColor(MapColor.METAL).strength(2.5F).sound(SoundType.METAL).noOcclusion(), Level2BurstBlock::new);
+	public static final Block BURST_MAIN_CLOSED = registerStanding("burst_main_closed", MapColor.METAL, SoundType.METAL, 0, 0, 6, 16, 16, 16);
+	public static final Block SHUTOFF_WHEEL = registerStanding("shutoff_wheel", MapColor.COLOR_RED, SoundType.METAL, 3, 0, 8, 13, 15, 16);
+	public static final Block VALVE_CABINET = registerStanding("valve_cabinet", MapColor.METAL, SoundType.METAL, 2, 0, 8, 14, 13, 16);
+	public static final Block SLEEPING_MAT = registerFlat("sleeping_mat", SoundType.WOOL, 2);
+	public static final Block LESSON_BLACKBOARD = register("lesson_blackboard", wallDetail(),
+			p -> new Level2WallDetailBlock(p, 0, 1, 15, 16, 15, 16));
+	public static final Block TIPPED_TABLE = registerStanding("tipped_table", MapColor.WOOD, SoundType.WOOD, 0, 0, 5, 16, 14, 12);
+	public static final Block CLAW_SCRATCHES = register("claw_scratches", wallDetail(),
+			p -> new Level2WallDetailBlock(p, 1, 1, 15, 15, 15, 16));
+	public static final Block LOOSE_BOARDS = registerFlat("loose_boards", SoundType.WOOD, 2);
+	public static final Block PLANK_BARRICADE = registerStanding("plank_barricade", MapColor.WOOD, SoundType.WOOD, 0, 0, 5, 16, 12, 11);
+	public static final Block SURVIVOR_SATCHEL = registerStanding("survivor_satchel", MapColor.COLOR_BROWN, SoundType.WOOL, 3, 0, 6, 13, 9, 14);
+	public static final Block DEAD_LANTERN = registerStanding("dead_lantern", MapColor.METAL, SoundType.METAL, 5, 0, 5, 11, 9, 11);
+	public static final Block BARBED_COIL = registerFlat("barbed_coil", SoundType.CHAIN, 7);
+	public static final Block ACID_STAIN = registerFlat("acid_stain", SoundType.STONE, 1);
 	public static final Block PRESSURE_GAUGE = register("pressure_gauge", wallDetail(),
 			p -> new Level2WallDetailBlock(p, 4, 0, 14, 12, 12, 16));
 	public static final Block HAZARD_SIGN = register("hazard_sign", wallDetail(),
@@ -264,9 +288,22 @@ public final class Level2Blocks {
 				.lightLevel(state -> light);
 	}
 
-	private static Block packingCrate(String name) {
+	private static Block registerPackingCrate(String name) {
 		return register(name, Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD).noOcclusion(),
 				p -> new Level2WallDetailBlock(p, 1, 0, 1, 15, 14, 15));
+	}
+
+	/** Something solid standing about, with the box it fills when facing north. */
+	private static Block registerStanding(String name, MapColor color, SoundType sound, double minX, double minY, double minZ,
+			double maxX, double maxY, double maxZ) {
+		return register(name, Properties.of().mapColor(color).strength(2.0F).sound(sound).noOcclusion(),
+				p -> new Level2WallDetailBlock(p, minX, minY, minZ, maxX, maxY, maxZ));
+	}
+
+	/** Something lying on the floor that you walk over. */
+	private static Block registerFlat(String name, SoundType sound, double height) {
+		return register(name, Properties.of().mapColor(MapColor.COLOR_GRAY).strength(0.6F).sound(sound).noOcclusion().noCollision(),
+				p -> new Level2WallDetailBlock(p, 0, 0, 0, 16, height, 16));
 	}
 
 	private static Properties wallDetail() {

@@ -52,6 +52,13 @@ RULES = [
     (r"nook_terminal", [d("old_circuit_board", 1, 1, 0.2), d("plastic_casing", 1, 1), d("scrap_metal", 1, 1)]),
     (r"void_rope", [d("rags", 1, 2)]),
     (r"rail_sleepers", [d("rotten_wood_strip", 1, 2), d("rusty_nail", 1, 2)]),
+    (r"loco_|hopper_car|burnt_battery|barbed_coil|valve_cabinet", [d("scrap_metal", 1, 3)]),
+    (r"burst_main|shutoff_wheel", [d("iron_pipe", 1, 1), d("rusty_screws", 1, 1, 0.3)]),
+    (r"sleeping_mat|survivor_satchel", [d("rags", 1, 2)]),
+    (r"lesson_blackboard|tipped_table|loose_boards|plank_barricade", [d("rotten_wood_strip", 1, 2), d("rusty_nail", 1, 1, 0.5)]),
+    (r"claw_scratches|acid_stain", [d("plaster_dust", 1, 1)]),
+    (r"dead_lantern", [d("glass_tube_shard", 1, 1), d("scrap_metal", 1, 1, 0.5)]),
+    (r"melted_cables", [d("copper_wire", 1, 1, 0.5), d("thin_wire", 1, 1)]),
     # before the light rule, which would take "flashlight"
     (r"flashlight_crate", [d("rotten_wood_strip", 1, 2), d("rusty_nail", 1, 1, 0.3)]),
     (r"wallpaper_baseboard", [d("damp_paper_scrap", 1, 2), d("rotten_wood_strip", 1, 1, 0.5)]),

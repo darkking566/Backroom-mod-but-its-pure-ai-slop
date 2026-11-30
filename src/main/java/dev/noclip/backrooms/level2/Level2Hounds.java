@@ -39,6 +39,10 @@ final class Level2Hounds {
 		heldOffUntil = server.getTickCount() + ticks;
 	}
 
+	static boolean heldOff(MinecraftServer server) {
+		return server.getTickCount() < heldOffUntil;
+	}
+
 	private static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
 		if (now % INTERVAL != 0 || now < heldOffUntil) return;

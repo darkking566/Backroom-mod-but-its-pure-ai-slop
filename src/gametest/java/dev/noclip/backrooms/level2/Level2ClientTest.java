@@ -567,6 +567,7 @@ public final class Level2ClientTest implements FabricClientGameTest {
 	private static void pois(ClientGameTestContext context, TestSingleplayerContext game, long seed, BlockPos from) {
 		var server = game.getServer();
 		server.runCommand("effect give @a minecraft:night_vision 900 0 true");
+		server.runOnServer(s -> Level2Hounds.holdOff(s, 20 * 900));
 		for (Level2PoiPlan.Poi poi : Level2PoiPlan.Poi.values()) {
 			Level2PoiPlan.Thing wanted = switch (poi) {
 				case PARTS_TROLLEY -> Level2PoiPlan.Thing.TROLLEY;
@@ -581,6 +582,11 @@ public final class Level2ClientTest implements FabricClientGameTest {
 				case PACKING_ROOM -> Level2PoiPlan.Thing.NUMBERED_CRATE;
 				case PC_NOOK -> Level2PoiPlan.Thing.TERMINAL_LIT;
 				case VOID_ROPE -> Level2PoiPlan.Thing.ROPE;
+				case DERAILED_TRAIN -> Level2PoiPlan.Thing.HOPPER;
+				case DEAD_BATTERY -> Level2PoiPlan.Thing.BIG_BATTERY;
+				case BURST_MAIN -> Level2PoiPlan.Thing.VALVE;
+				case STRAGGLERS_HALL -> Level2PoiPlan.Thing.LOOSE_BOARDS;
+				case SURVIVORS_BARRICADE -> Level2PoiPlan.Thing.SATCHEL;
 			};
 			int h = wanted.height;
 			int[] at = nearest(seed, from, tile -> true, 0, (x, z) -> {
@@ -610,11 +616,23 @@ public final class Level2ClientTest implements FabricClientGameTest {
 			});
 			if (poi == Level2PoiPlan.Poi.MEG_SUBBASE) checkSupplyChest(game, seed, at);
 			if (poi == Level2PoiPlan.Poi.RAIL_PREP) continue;
+			// Take down the length of planks in front of the satchel.
+			if (poi == Level2PoiPlan.Poi.SURVIVORS_BARRICADE) {
+				BlockPos planks = new BlockPos(at[0] + Level2Plan.DX[out], STAND, at[1] + Level2Plan.DZ[out]);
+				server.runOnServer(s -> {
+					check(level2(s).getBlockState(planks).is(Level2Blocks.PLANK_BARRICADE), "no planks before the satchel");
+					level2(s).removeBlock(planks, false);
+				});
+			}
+			if (poi == Level2PoiPlan.Poi.BURST_MAIN) {
+				burstMain(context, game, seed, at, out);
+				continue;
+			}
 			// Aim at the thing itself: what hangs is flat on the wall, the rest sit low.
 			boolean hung = wanted == Level2PoiPlan.Thing.WIRING || wanted == Level2PoiPlan.Thing.MAP || wanted == Level2PoiPlan.Thing.NOTICE;
 			double tx = at[0] + 0.5 - (hung ? Level2Plan.DX[out] * 0.45 : 0), tz = at[1] + 0.5 - (hung ? Level2Plan.DZ[out] * 0.45 : 0);
 			double ty = Level2ChunkGenerator.FLOOR_Y + h + (hung ? 0.5
-					: wanted == Level2PoiPlan.Thing.PAPERS || wanted == Level2PoiPlan.Thing.ROPE ? 0.05 : 0.35);
+					: wanted == Level2PoiPlan.Thing.PAPERS || wanted == Level2PoiPlan.Thing.ROPE || wanted == Level2PoiPlan.Thing.LOOSE_BOARDS ? 0.05 : 0.35);
 			double ax = at[0] + 0.5 + Level2Plan.DX[out] * 1.3, az = at[1] + 0.5 + Level2Plan.DZ[out] * 1.3;
 			double dx = tx - ax, dz = tz - az, dy = ty - (STAND + 1.62);
 			float aimYaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
@@ -660,6 +678,45 @@ public final class Level2ClientTest implements FabricClientGameTest {
 		}
 		server.runCommand("effect clear @a minecraft:night_vision");
 		server.runCommand("gamemode spectator @a");
+	}
+
+	/** The cabinet behind the burst main stays shut until the wheel beside it has had three turns. */
+	private static void burstMain(ClientGameTestContext context, TestSingleplayerContext game, long seed, int[] valve, int out) {
+		var server = game.getServer();
+		int[] cabinet = nearest(seed, new BlockPos(valve[0], STAND, valve[1]), tile -> tile.kind() == Kind.POI, 0, (x, z) -> {
+			Level2PoiPlan.Spot spot = Level2PoiPlan.at(seed, x, z);
+			return spot != null && spot.thing() == Level2PoiPlan.Thing.VALVE_CABINET;
+		});
+		int[] main = {2 * valve[0] - cabinet[0], 2 * valve[1] - cabinet[1]};
+		lookAndClick(context, game, cabinet, out);
+		server.runOnServer(s -> check(carried(player(s)) == 0, "the cabinet opened with the steam on"));
+		for (int turn = 0; turn < 3; turn++) lookAndClick(context, game, valve, out);
+		server.runOnServer(s -> check(level2(s).getBlockState(new BlockPos(main[0], STAND, main[1])).is(Level2Blocks.BURST_MAIN_CLOSED),
+				"three turns did not shut the main"));
+		lookAndClick(context, game, cabinet, out);
+		int first = server.computeOnServer(s -> carried(player(s)));
+		check(first > 0, "the cabinet gave nothing");
+		context.takeScreenshot("level2_poi_burst_main_used");
+		lookAndClick(context, game, cabinet, out);
+		int after = server.computeOnServer(s -> carried(player(s)));
+		check(after == first, "the cabinet gave twice: " + first + " then " + after);
+		System.out.println("[Level2ClientTest] BURST_MAIN at " + valve[0] + ", " + valve[1] + " gave " + first);
+	}
+
+	/** Stands 1.3 out from the thing at this column, aims at it and right-clicks. */
+	private static void lookAndClick(ClientGameTestContext context, TestSingleplayerContext game, int[] at, int out) {
+		double ax = at[0] + 0.5 + Level2Plan.DX[out] * 1.3, az = at[1] + 0.5 + Level2Plan.DZ[out] * 1.3;
+		double dx = at[0] + 0.5 - ax, dz = at[1] + 0.5 - az, dy = Level2ChunkGenerator.FLOOR_Y + 1.35 - (STAND + 1.62);
+		float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+		float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+		game.getServer().runCommand("gamemode survival @a");
+		game.getServer().runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_2 run tp @s %.2f %d %.2f %.1f %.1f",
+				ax, STAND, az, yaw, pitch));
+		context.waitTicks(10);
+		context.getInput().lookAt(yaw, pitch);
+		context.waitTicks(3);
+		context.getInput().pressMouse(1);
+		context.waitTicks(10);
 	}
 
 	/** The sub-base's chest is within reach of its notice and holds the level's supplies. */

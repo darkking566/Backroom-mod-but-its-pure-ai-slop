@@ -300,6 +300,25 @@
     "noclip_backrooms:nook_terminal",
     "noclip_backrooms:nook_terminal_lit",
     "noclip_backrooms:void_rope",
-    "noclip_backrooms:chalk_tally"
+    "noclip_backrooms:chalk_tally",
+    "noclip_backrooms:loco_cab",
+    "noclip_backrooms:loco_nose",
+    "noclip_backrooms:hopper_car",
+    "noclip_backrooms:burnt_battery",
+    "noclip_backrooms:melted_cables",
+    "noclip_backrooms:burst_main",
+    "noclip_backrooms:burst_main_closed",
+    "noclip_backrooms:shutoff_wheel",
+    "noclip_backrooms:valve_cabinet",
+    "noclip_backrooms:sleeping_mat",
+    "noclip_backrooms:lesson_blackboard",
+    "noclip_backrooms:tipped_table",
+    "noclip_backrooms:claw_scratches",
+    "noclip_backrooms:loose_boards",
+    "noclip_backrooms:plank_barricade",
+    "noclip_backrooms:survivor_satchel",
+    "noclip_backrooms:dead_lantern",
+    "noclip_backrooms:barbed_coil",
+    "noclip_backrooms:acid_stain"
   ]
 }

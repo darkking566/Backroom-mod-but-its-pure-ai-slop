@@ -596,7 +596,7 @@ public final class Level2Layout {
 				cz = Level2Plan.cutAway(r, 3, 11) || Level2Plan.cutAway(r, 11, 11) ? r.z0() + 3 : r.z1() - 3;
 			}
 			if (lx != cx || lz != cz || r.kind() == RoomKind.VOID) return Light.NONE;
-			if (!r.lit()) return brick ? Light.DEAD_BULB : Light.DEAD;
+			if (!r.lit() || Level2PoiPlan.deadBattery(seed, x, z) >= 0) return brick ? Light.DEAD_BULB : Light.DEAD;
 			return brick ? Light.BULB : Light.WHITE;
 		}
 		// No lamp inside the great machine.
@@ -604,6 +604,12 @@ public final class Level2Layout {
 		if (room >= 0) {
 			Kind kind = tile(seed, x, z).kind();
 			if (!kind.walkable() && kind != Kind.PIT) return Light.NONE;
+		}
+		// The battery that took the level down: its whole circuit is dead but for the violet lamp over it.
+		int burnt = Level2PoiPlan.deadBattery(seed, x, z);
+		if (burnt >= 0) {
+			if (room < 0 && Level2Plan.cell(lx / CELL, lz / CELL) == burnt) return Light.VIOLET;
+			return brick ? Light.DEAD_BULB : Light.DEAD;
 		}
 		int gi = Math.floorDiv(x, CELL), gj = Math.floorDiv(z, CELL);
 		int ci = Math.floorDiv(gi, CIRCUIT), cj = Math.floorDiv(gj, CIRCUIT);
