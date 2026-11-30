@@ -101,13 +101,14 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 			default -> hotelStandardColumn(seed, x, y, z, plan, tile);
 		};
 		if (poi != null && tile.kind() == Kind.AIR && y >= FLOOR_Y && y <= FLOOR_Y + 3) {
-			BlockState override = poiBlock(poi, tile, y);
-			if (override != null) return override;
+			BlockState override = poiBlock(poi, tile, y, seed, x, z);
+			// The bed spans six tiles: nothing may punch a hole in it.
+			if (override != null && !base.is(Level5Blocks.HOTEL_BRASS_BED)) return override;
 		}
 		return base;
 	}
 
-	private static BlockState poiBlock(PlacedPoi poi, Tile tile, int y) {
+	private static BlockState poiBlock(PlacedPoi poi, Tile tile, int y, long seed, int x, int z) {
 		int lx = tile.lx(), lz = tile.lz();
 		return switch (poi.kind()) {
 			case UNCOLLECTED_CART -> (y == FLOOR_Y + 1 && lx == 1 && lz == 1)
@@ -147,8 +148,7 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 			case HOTEL_HOME -> {
 				if (lx == 1 && lz == 1 && y == FLOOR_Y + 1) yield Level5Blocks.HOTEL_FRONT_DESK.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.SOUTH);
 				if (lx == 1 && lz == 1 && y == FLOOR_Y + 2) yield Level5Blocks.HOTEL_BANKER_LAMP.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.SOUTH);
-				if (lx == 5 && lz == 5 && y == FLOOR_Y + 1) yield Level5Blocks.HOTEL_BRASS_BED.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.NORTH);
-				yield null;
+				yield y == FLOOR_Y + 1 ? bedAt(seed, x, z, tile) : null;
 			}
 			case MEG_HOUSEKEEPING -> {
 				if (lx == 1 && lz == 1 && y == FLOOR_Y + 1) yield BackroomsProps.RELAY_DROPOFF_BOX.defaultBlockState().trySetValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH);
@@ -294,11 +294,11 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 		}
 
 		if (tile.zone() == ZoneKind.GUEST_ROOM && y == FLOOR_Y + 1) {
-			BlockState furn = guestRoomFurniture(seed, tile);
+			BlockState furn = guestRoomFurniture(seed, x, z, tile);
 			if (furn != null) return furn;
 		}
 		if (tile.zone() == ZoneKind.SUITE_ROOM && y == FLOOR_Y + 1) {
-			BlockState furn = suiteRoomFurniture(plan, tile);
+			BlockState furn = suiteRoomFurniture(seed, x, z, plan, tile);
 			if (furn != null) return furn;
 		}
 		if (tile.zone() == ZoneKind.MAIN_CORRIDOR && y == FLOOR_Y + 2) {
@@ -1014,9 +1014,42 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 		};
 	}
 
-	private static BlockState guestRoomFurniture(long seed, Tile tile) {
+	/**
+	 * Where the 2x3 bed may stand in a 7x7 cell: part 0's lx/lz, the facing, and the one wall-middle tile
+	 * whose doorway it would block. The first one with a solid wall there wins.
+	 */
+	private static final int[][] BED_SPOTS = {
+			{4, 3, Direction.NORTH.get2DDataValue(), 6, 3}, // south-east corner, head south
+			{1, 3, Direction.NORTH.get2DDataValue(), 0, 3}, // south-west corner, head south
+			{3, 5, Direction.WEST.get2DDataValue(), 3, 6},  // south-east corner, head east
+			{3, 2, Direction.WEST.get2DDataValue(), 3, 0},  // north-east corner, head east
+	};
+
+	/** This column's part of its cell's bed, or null. Falls back to the first spot when every side is open. */
+	private static BlockState bedAt(long seed, int x, int z, Tile tile) {
+		int cx = x - tile.lx(), cz = z - tile.lz();
+		int[] spot = BED_SPOTS[0];
+		for (int[] s : BED_SPOTS) {
+			if (Level5Layout.tile(seed, cx + s[3], cz + s[4]).kind() == Kind.WALL) {
+				spot = s;
+				break;
+			}
+		}
+		Direction facing = Direction.from2DDataValue(spot[2]);
+		BlockPos here = new BlockPos(tile.lx(), 0, tile.lz());
+		for (int part = 0; part < Level5BedBlock.WIDTH * Level5BedBlock.LENGTH; part++) {
+			if (Level5BedBlock.cell(new BlockPos(spot[0], 0, spot[1]), facing, part).equals(here)) {
+				return Level5Blocks.HOTEL_BRASS_BED.defaultBlockState()
+						.setValue(Level5FacingBlock.FACING, facing).setValue(Level5BedBlock.PART, part);
+			}
+		}
+		return null;
+	}
+
+	private static BlockState guestRoomFurniture(long seed, int x, int z, Tile tile) {
 		int lx = tile.lx(), lz = tile.lz();
-		if (lx == 5 && lz == 5) return Level5Blocks.HOTEL_BRASS_BED.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.NORTH);
+		BlockState bed = bedAt(seed, x, z, tile);
+		if (bed != null) return bed;
 		if (lx == 1 && lz == 1) return Level5Blocks.HOTEL_WARDROBE.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.SOUTH);
 		if (lx == 5 && lz == 1) return Level5Blocks.HOTEL_WRITING_DESK.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.WEST);
 		if (lx == 1 && lz == 5 && Math.floorMod(Level5Layout.hash(seed, tile.cell(), 0, 547), 10) < 4) {
@@ -1025,7 +1058,7 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 		return null;
 	}
 
-	private static BlockState suiteRoomFurniture(Level5Plan plan, Tile tile) {
+	private static BlockState suiteRoomFurniture(long seed, int x, int z, Level5Plan plan, Tile tile) {
 		boolean livingCell = isFirstSuiteCell(plan, tile.cell());
 		int lx = tile.lx(), lz = tile.lz();
 		if (livingCell) {
@@ -1033,7 +1066,8 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 			if (lx == 5 && lz == 3) return Level5Blocks.HOTEL_PEDESTAL_TABLE.defaultBlockState();
 			if (lx == 1 && lz == 5) return Level5Blocks.HOTEL_PHONOGRAPH.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.EAST);
 		} else {
-			if (lx == 5 && lz == 5) return Level5Blocks.HOTEL_BRASS_BED.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.NORTH);
+			BlockState bed = bedAt(seed, x, z, tile);
+			if (bed != null) return bed;
 			if (lx == 1 && lz == 1) return Level5Blocks.HOTEL_WARDROBE.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.SOUTH);
 			if (lx == 5 && lz == 1) return Level5Blocks.HOTEL_WRITING_DESK.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.WEST);
 		}

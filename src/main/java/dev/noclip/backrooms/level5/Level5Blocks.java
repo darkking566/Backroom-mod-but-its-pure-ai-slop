@@ -156,7 +156,7 @@ public final class Level5Blocks {
 			p -> shaped(p, TABLE_SHAPE));
 	public static final Block HOTEL_BRASS_BED = register("hotel_brass_bed",
 			woodWall(MapColor.COLOR_RED).noOcclusion(),
-			p -> new Level5FacingBlock(p, Level5FacingBlock.northBox(1, 0, 0, 15, 14, 16)));
+			Level5BedBlock::new);
 	public static final Block HOTEL_WRITING_DESK = register("hotel_writing_desk",
 			woodWall(MapColor.COLOR_BROWN).noOcclusion(),
 			p -> new Level5FacingBlock(p, Level5FacingBlock.northBox(0, 0, 2, 16, 14, 14)));

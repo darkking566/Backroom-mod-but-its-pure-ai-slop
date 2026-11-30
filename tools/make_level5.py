@@ -746,6 +746,60 @@ def write_facing_model(name, elements, textures):
     write_json(ITEMS / f"{name}.json", {"model": {"type": "minecraft:model", "model": NS + name}})
 
 
+def write_brass_bed():
+    """2 wide x 3 long: one model per cell (part = z * 2 + x), head at +Z for facing=north, plus a whole-bed item model."""
+    boxes = [  # x0, y0, z0, x1, y1, z1 over the whole 32 x 48 footprint
+        (2, 3, 2, 30, 6, 46, "frame"),
+        (2, 6, 2, 30, 9, 46, "velvet"),
+        (4, 9, 35, 15, 11.5, 43, "pillow"),
+        (17, 9, 35, 28, 11.5, 43, "pillow"),
+        (1, 0, 46, 3, 19, 48, "brass"),  # headboard posts, rails and spindles
+        (29, 0, 46, 31, 19, 48, "brass"),
+        (3, 16.5, 46.4, 29, 18, 47.6, "brass"),
+        (3, 10, 46.4, 29, 11, 47.6, "brass"),
+        *[(x, 11, 46.6, x + 1, 16.5, 47.4, "brass") for x in (7, 12, 19, 24)],
+        (1, 0, 0, 3, 13, 2, "brass"),  # footboard
+        (29, 0, 0, 31, 13, 2, "brass"),
+        (3, 10.5, 0.4, 29, 12, 1.6, "brass"),
+        (3, 5, 0.4, 29, 6, 1.6, "brass"),
+        *[(x, 6, 0.6, x + 1, 10.5, 1.4, "brass") for x in (7, 12, 19, 24)],
+    ]
+    textures = {"particle": NS + "hotel_velvet_crimson", "velvet": NS + "hotel_velvet_crimson",
+                "pillow": NS + "beverly_wall", "brass": NS + "hotel_brass", "frame": NS + "hotel_mahogany"}
+    variants = {}
+    for part in range(6):
+        ox, oz = part % 2 * 16, part // 2 * 16
+        elements = [box_el(max(x0 - ox, 0), y0, max(z0 - oz, 0), min(x1 - ox, 16), y1, min(z1 - oz, 16), "#" + t)
+                    for x0, y0, z0, x1, y1, z1, t in boxes
+                    if x0 < ox + 16 and x1 > ox and z0 < oz + 16 and z1 > oz]
+        write_json(MODELS / f"hotel_brass_bed_{part}.json",
+                   {"parent": "minecraft:block/block", "textures": textures, "elements": elements})
+        for facing, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+            variants[f"facing={facing},part={part}"] = {"model": f"{NS}hotel_brass_bed_{part}", **({"y": y} if y else {})}
+    write_json(BLOCKSTATES / "hotel_brass_bed.json", {"variants": variants})
+    # Centred on the block for the item: model coordinates may run from -16 to 32.
+    write_json(MODELS / "hotel_brass_bed.json", {
+        "parent": "minecraft:block/block",
+        "textures": textures,
+        "elements": [box_el(x0 - 8, y0, z0 - 16, x1 - 8, y1, z1 - 16, "#" + t) for x0, y0, z0, x1, y1, z1, t in boxes],
+        "display": {
+            "gui": {"rotation": [30, 225, 0], "scale": [0.27, 0.27, 0.27]},
+            "ground": {"translation": [0, 3, 0], "scale": [0.15, 0.15, 0.15]},
+            "fixed": {"scale": [0.3, 0.3, 0.3]},
+            "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.18, 0.18, 0.18]},
+            "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.2, 0.2, 0.2]},
+        },
+    })
+    write_json(ITEMS / "hotel_brass_bed.json", {"model": {"type": "minecraft:model", "model": NS + "hotel_brass_bed"}})
+    write_json(LOOT / "hotel_brass_bed.json", {
+        "type": "minecraft:block",
+        "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "noclip_backrooms:hotel_brass_bed"}], "conditions": [
+            {"condition": "minecraft:survives_explosion"},
+            {"condition": "minecraft:block_state_property", "block": "noclip_backrooms:hotel_brass_bed", "properties": {"part": "0"}}]}],
+        "random_sequence": "noclip_backrooms:blocks/hotel_brass_bed",
+    })
+
+
 def write_simple_prop_model(name, elements, textures):
     tex = {"particle": next(iter(textures.values()))}
     tex.update(textures)
@@ -1286,16 +1340,7 @@ def main():
         box_el(6.5, 13, 6.5, 9.5, 15.5, 9.5, "#brass"),
     ], {"wood": NS + "hotel_mahogany", "brass": NS + "hotel_brass"})
 
-    write_facing_model("hotel_brass_bed", [
-        box_el(1, 2, 0, 15, 7, 16, "#velvet"),
-        box_el(1, 7, 11, 15, 8.5, 15, "#pillow"),
-        box_el(1, 0, 14.8, 2.2, 14, 16, "#brass"),
-        box_el(13.8, 0, 14.8, 15, 14, 16, "#brass"),
-        box_el(2.2, 8, 15, 13.8, 13, 15.8, "#brass"),
-        box_el(1, 0, 0, 2.2, 10, 1.2, "#brass"),
-        box_el(13.8, 0, 0, 15, 10, 1.2, "#brass"),
-        box_el(2.2, 6.5, 0.2, 13.8, 9, 1.0, "#brass"),
-    ], {"velvet": NS + "hotel_velvet_crimson", "pillow": NS + "beverly_wall", "brass": NS + "hotel_brass"})
+    write_brass_bed()
 
     write_facing_model("hotel_writing_desk", [
         box_el(0.5, 0, 2.5, 3.5, 11, 13.5, "#wood"),
@@ -1513,7 +1558,7 @@ def main():
         "beverly_ceiling_gold", "beverly_skylight", "boiler_ceiling_slab", "boiler_pipe_lagged", "boiler_pipe_rust",
         "boiler_pipe_gas", "boiler_pipe_leak", "boiler_railing", "boiler_floor_grate", "hotel_brass_gate", "hotel_arched_glass",
         "hotel_room_door", "boiler_iron_door",
-        "hotel_chesterfield", "hotel_pedestal_table", "hotel_brass_bed", "hotel_writing_desk",
+        "hotel_chesterfield", "hotel_pedestal_table", "hotel_writing_desk",
         "hotel_wardrobe", "hotel_phonograph", "hotel_dining_table", "hotel_dining_chair", "hotel_potted_palm",
         "hotel_suitcase", "hotel_rotary_phone", "hotel_banker_lamp", "boiler_locker",
         "hotel_front_desk", "hotel_service_bell", "hotel_luggage_cart", "hotel_grandfather_clock",
@@ -1526,7 +1571,7 @@ def main():
     for b in breakable:
         write_self_loot(b, door=b in ("hotel_room_door", "boiler_iron_door"))
 
-    print(f"Level 5 assets generated: {len(surfaces)} surface textures, {len(props)} prop textures, {len(breakable) + 4} blocks")
+    print(f"Level 5 assets generated: {len(surfaces)} surface textures, {len(props)} prop textures, {len(breakable) + 5} blocks")
 
 
 if __name__ == "__main__":

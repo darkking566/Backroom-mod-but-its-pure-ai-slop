@@ -102,12 +102,39 @@ public final class Level5ClientTest implements FabricClientGameTest {
 			context.waitTicks(2);
 			server.runOnServer(s -> {
 				ServerLevel l5 = level5(s);
-				check(l5.getBlockState(new BlockPos(guest[0] + 2, STAND, guest[1] + 2)).is(Level5Blocks.HOTEL_BRASS_BED),
-						"expected brass bed in Guest Room");
+				BlockPos room = new BlockPos(guest[0] - 3, STAND, guest[1] - 3);
+				check(bedParts(l5, room).size() == 6, "expected a 2x3 brass bed in Guest Room");
 				check(l5.getBlockState(new BlockPos(guest[0] - 2, STAND, guest[1] - 2)).is(Level5Blocks.HOTEL_WARDROBE),
 						"expected wardrobe in Guest Room");
 				BlockPos doorPos = findNearestLockedDoor(l5, new BlockPos(guest[0], STAND, guest[1]), 48);
 				check(doorPos != null, "expected at least one locked guestroom door in region 0,0");
+				// Every bed in one map is whole, and no doorway leads straight into one.
+				for (int x = 0; x < Level5Plan.SIZE; x++) {
+					for (int z = 0; z < Level5Plan.SIZE; z++) {
+						BlockState bed = Level5ChunkGenerator.blockAt(seed, x, STAND, z);
+						Level5Layout.Kind here = Level5Layout.tile(seed, x, z).kind();
+						if (here == Level5Layout.Kind.DOOR || here == Level5Layout.Kind.IRON_DOOR) {
+							for (Direction d : Direction.Plane.HORIZONTAL) {
+								check(!Level5ChunkGenerator.blockAt(seed, x + d.getStepX(), STAND, z + d.getStepZ()).is(Level5Blocks.HOTEL_BRASS_BED),
+										"bed blocks the doorway at " + x + ", " + z);
+							}
+						}
+						if (!bed.is(Level5Blocks.HOTEL_BRASS_BED)) continue;
+						Direction facing = bed.getValue(Level5FacingBlock.FACING);
+						BlockPos offset = Level5BedBlock.cell(BlockPos.ZERO, facing, bed.getValue(Level5BedBlock.PART));
+						for (int part = 0; part < 6; part++) {
+							BlockPos p = Level5BedBlock.cell(new BlockPos(x - offset.getX(), STAND, z - offset.getZ()), facing, part);
+							check(Level5ChunkGenerator.blockAt(seed, p.getX(), STAND, p.getZ()) == bed.setValue(Level5BedBlock.PART, part),
+									"broken bed at " + x + ", " + z);
+						}
+					}
+				}
+				// Breaking one part removes the whole bed (put it back for the screenshots that follow).
+				List<BlockPos> parts = bedParts(l5, room);
+				List<BlockState> states = parts.stream().map(l5::getBlockState).toList();
+				l5.destroyBlock(parts.get(parts.size() - 1), false);
+				check(bedParts(l5, room).isEmpty(), "bed should break as a whole");
+				for (int i = 0; i < parts.size(); i++) l5.setBlock(parts.get(i), states.get(i), 2 | 16);
 				// Every doorway in one map: wall (not a gap) above the two door blocks.
 				for (int x = 0; x < Level5Plan.SIZE; x++) {
 					for (int z = 0; z < Level5Plan.SIZE; z++) {
@@ -551,5 +578,12 @@ public final class Level5ClientTest implements FabricClientGameTest {
 
 	private static void check(boolean ok, String message) {
 		if (!ok) throw new AssertionError(message);
+	}
+
+	private static List<BlockPos> bedParts(ServerLevel level, BlockPos room) {
+		return BlockPos.betweenClosedStream(room.offset(1, 0, 1), room.offset(5, 0, 5))
+				.filter(p -> level.getBlockState(p).is(Level5Blocks.HOTEL_BRASS_BED))
+				.map(BlockPos::immutable)
+				.toList();
 	}
 }
