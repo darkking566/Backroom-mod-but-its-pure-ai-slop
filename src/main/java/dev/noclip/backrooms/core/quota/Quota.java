@@ -340,9 +340,12 @@ public final class Quota {
 
 	// ------------------------------------------------------------------ what the rest of the mod asks
 
-	/** How many quotas the team has met: what the institute has opened to them. */
+	/**
+	 * What the institute has opened to the team. Every wing, since 2026-12-01: M.E.G. is on the players' side and its
+	 * headquarters stands open (docs/1-遊戲玩法/組織與總部維度.md); the quotas that opened the wings one by one are gone.
+	 */
 	public static int clearance(MinecraftServer server) {
-		return data(server).paid;
+		return Math.max(DEEP_CLEARANCE, data(server).paid);
 	}
 
 	public static boolean hasVisited(MinecraftServer server, String level) {

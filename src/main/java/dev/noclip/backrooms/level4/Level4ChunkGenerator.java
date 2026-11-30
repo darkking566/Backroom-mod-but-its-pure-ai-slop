@@ -1037,6 +1037,10 @@ final class Level4ChunkGenerator extends ChunkGenerator {
 					? dev.noclip.backrooms.props.BackroomsProps.RELAY_DROPOFF_BOX.defaultBlockState()
 							.trySetValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, dir)
 					: Blocks.AIR.defaultBlockState();
+			case HQ_DOOR -> h == 1 || h == 2
+					? dev.noclip.backrooms.headquarters.OutpostDoorBlock.of("meg", h == 2,
+							dir.getAxis() == Direction.Axis.Z ? Direction.Axis.X : Direction.Axis.Z)
+					: Blocks.AIR.defaultBlockState();
 		};
 	}
 

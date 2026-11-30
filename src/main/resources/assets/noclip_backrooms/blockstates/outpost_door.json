@@ -1,0 +1,214 @@
+{
+  "variants": {
+    "axis=x,half=lower,org=0": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower"
+    },
+    "axis=z,half=lower,org=0": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower",
+      "y": 90
+    },
+    "axis=x,half=upper,org=0": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper"
+    },
+    "axis=z,half=upper,org=0": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper",
+      "y": 90
+    },
+    "axis=x,half=lower,org=1": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower"
+    },
+    "axis=z,half=lower,org=1": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower",
+      "y": 90
+    },
+    "axis=x,half=upper,org=1": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper"
+    },
+    "axis=z,half=upper,org=1": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper",
+      "y": 90
+    },
+    "axis=x,half=lower,org=2": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower"
+    },
+    "axis=z,half=lower,org=2": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower",
+      "y": 90
+    },
+    "axis=x,half=upper,org=2": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper"
+    },
+    "axis=z,half=upper,org=2": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper",
+      "y": 90
+    },
+    "axis=x,half=lower,org=3": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower"
+    },
+    "axis=z,half=lower,org=3": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower",
+      "y": 90
+    },
+    "axis=x,half=upper,org=3": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper"
+    },
+    "axis=z,half=upper,org=3": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper",
+      "y": 90
+    },
+    "axis=x,half=lower,org=4": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower"
+    },
+    "axis=z,half=lower,org=4": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower",
+      "y": 90
+    },
+    "axis=x,half=upper,org=4": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper"
+    },
+    "axis=z,half=upper,org=4": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper",
+      "y": 90
+    },
+    "axis=x,half=lower,org=5": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower"
+    },
+    "axis=z,half=lower,org=5": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower",
+      "y": 90
+    },
+    "axis=x,half=upper,org=5": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper"
+    },
+    "axis=z,half=upper,org=5": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper",
+      "y": 90
+    },
+    "axis=x,half=lower,org=6": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower"
+    },
+    "axis=z,half=lower,org=6": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower",
+      "y": 90
+    },
+    "axis=x,half=upper,org=6": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper"
+    },
+    "axis=z,half=upper,org=6": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper",
+      "y": 90
+    },
+    "axis=x,half=lower,org=7": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower"
+    },
+    "axis=z,half=lower,org=7": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower",
+      "y": 90
+    },
+    "axis=x,half=upper,org=7": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper"
+    },
+    "axis=z,half=upper,org=7": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper",
+      "y": 90
+    },
+    "axis=x,half=lower,org=8": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower"
+    },
+    "axis=z,half=lower,org=8": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower",
+      "y": 90
+    },
+    "axis=x,half=upper,org=8": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper"
+    },
+    "axis=z,half=upper,org=8": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper",
+      "y": 90
+    },
+    "axis=x,half=lower,org=9": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower"
+    },
+    "axis=z,half=lower,org=9": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower",
+      "y": 90
+    },
+    "axis=x,half=upper,org=9": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper"
+    },
+    "axis=z,half=upper,org=9": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper",
+      "y": 90
+    },
+    "axis=x,half=lower,org=10": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower"
+    },
+    "axis=z,half=lower,org=10": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower",
+      "y": 90
+    },
+    "axis=x,half=upper,org=10": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper"
+    },
+    "axis=z,half=upper,org=10": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper",
+      "y": 90
+    },
+    "axis=x,half=lower,org=11": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower"
+    },
+    "axis=z,half=lower,org=11": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower",
+      "y": 90
+    },
+    "axis=x,half=upper,org=11": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper"
+    },
+    "axis=z,half=upper,org=11": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper",
+      "y": 90
+    },
+    "axis=x,half=lower,org=12": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower"
+    },
+    "axis=z,half=lower,org=12": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower",
+      "y": 90
+    },
+    "axis=x,half=upper,org=12": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper"
+    },
+    "axis=z,half=upper,org=12": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper",
+      "y": 90
+    },
+    "axis=x,half=lower,org=13": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower"
+    },
+    "axis=z,half=lower,org=13": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower",
+      "y": 90
+    },
+    "axis=x,half=upper,org=13": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper"
+    },
+    "axis=z,half=upper,org=13": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper",
+      "y": 90
+    },
+    "axis=x,half=lower,org=14": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower"
+    },
+    "axis=z,half=lower,org=14": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_lower",
+      "y": 90
+    },
+    "axis=x,half=upper,org=14": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper"
+    },
+    "axis=z,half=upper,org=14": {
+      "model": "noclip_backrooms:block/headquarters/outpost_door_upper",
+      "y": 90
+    }
+  }
+}

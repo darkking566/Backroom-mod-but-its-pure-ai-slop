@@ -1,0 +1,10 @@
+{
+  "type": "noclip_backrooms:headquarters",
+  "generator": {
+    "type": "noclip_backrooms:headquarters",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "noclip_backrooms:headquarters"
+    }
+  }
+}

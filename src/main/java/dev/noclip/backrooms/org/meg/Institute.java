@@ -1,17 +1,15 @@
 package dev.noclip.backrooms.org.meg;
 
 import dev.noclip.backrooms.core.Home;
+import dev.noclip.backrooms.headquarters.Headquarters;
 import dev.noclip.backrooms.core.guild.Guilds;
 import dev.noclip.backrooms.core.people.People;
 import dev.noclip.backrooms.core.people.Activity;
 import dev.noclip.backrooms.core.people.Person;
-import dev.noclip.backrooms.core.quota.Quota;
 import dev.noclip.backrooms.core.trade.ShopRole;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,10 +32,10 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The M.E.G. institute as it runs: it receives everyone who gets out of the Backrooms, opens its blast doors as the team
- * meets its quotas (1: the medical wing, 3: the armoury and workshop, 5: B1 and the transport pads), keeps its people at
- * their counters, cannot be broken into (only its work areas take building), and keeps everyone inside the quarantine
- * wall.
+ * The M.E.G. institute as it runs, M.E.G.'s headquarters in the headquarters dimension (docs/1-遊戲玩法/組織與總部維度.md):
+ * its blast doors all stand open (M.E.G. is on the players' side now; the quotas that opened them one by one are gone),
+ * it keeps its people at their counters, and its transport pads are where people set out from (Departure). Receiving
+ * people, keeping its building whole and keeping everyone inside the wall are the headquarters' (Headquarters, MegZone).
  */
 public final class Institute {
 	static final String TAG = "noclip_backrooms_institute";
@@ -55,10 +53,8 @@ public final class Institute {
 	}
 
 	static void register() {
-		Home.setReceiver(Institute::receive);
-		Quota.setPads(Institute::onPad);
 		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
-			if (level.dimension() != Home.FRONTROOMS) return;
+			if (!Headquarters.is(level)) return;
 			ChunkPos pos = chunk.getPos();
 			MinecraftServer server = level.getServer();
 			if (pos.getMaxBlockX() < InstituteLayout.MIN_X || pos.getMinBlockX() > InstituteLayout.MAX_X
@@ -66,7 +62,6 @@ public final class Institute {
 			server.schedule(new TickTask(server.getTickCount(), () -> syncDoors(level)));
 			server.schedule(new TickTask(server.getTickCount(), () -> linkParts(level, pos)));
 		});
-		Quota.onClearance(Institute::clearanceRose);
 		// Someone touched by the Backrooms does not stay in the Overworld (older worlds, from before the institute).
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
 			ServerPlayer player = handler.player;
@@ -80,23 +75,6 @@ public final class Institute {
 			}));
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Institute::tick);
-		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) ->
-				level.dimension() != Home.FRONTROOMS || player.isCreative() || !protectedBlock(pos.getX(), pos.getY(), pos.getZ()));
-		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
-			if (level.dimension() != Home.FRONTROOMS || player.isCreative() || !(player.getItemInHand(hand).getItem() instanceof BlockItem)) {
-				return InteractionResult.PASS;
-			}
-			BlockPos clicked = hit.getBlockPos();
-			BlockPos target = level.getBlockState(clicked).canBeReplaced() ? clicked : clicked.relative(hit.getDirection());
-			if (!protectedBlock(target.getX(), target.getY(), target.getZ())) return InteractionResult.PASS;
-			// Lockers, pads, doors and workstations still answer a click; only building onto the institute is refused.
-			Block block = level.getBlockState(clicked).getBlock();
-			if (!plain(block)) return InteractionResult.PASS;
-			if (player instanceof ServerPlayer serverPlayer) {
-				serverPlayer.sendOverlayMessage(Component.translatable("message.noclip_backrooms.institute.no_building").withStyle(ChatFormatting.GRAY));
-			}
-			return InteractionResult.FAIL;
-		});
 	}
 
 	/**
@@ -125,7 +103,7 @@ public final class Institute {
 	}
 
 	/** The institute's walls, floors and fittings, which answer no click. */
-	private static boolean plain(Block block) {
+	static boolean plain(Block block) {
 		return MegBlocks.ALL.contains(block) && block != MegBlocks.MEG_LOCKER && block != MegBlocks.TRANSPORT_PAD
 				&& block != MegBlocks.BLAST_DOOR
 				|| block == net.minecraft.world.level.block.Blocks.GLASS || block == net.minecraft.world.level.block.Blocks.BOOKSHELF
@@ -133,7 +111,7 @@ public final class Institute {
 	}
 
 	static ServerLevel level(MinecraftServer server) {
-		return server.getLevel(Home.FRONTROOMS);
+		return Headquarters.level(server);
 	}
 
 	/** Where people arrive: on the lobby's floor, facing the commander's desk. */
@@ -142,33 +120,15 @@ public final class Institute {
 		return new Vec3(a.x() + 0.5, InstituteLayout.FLOOR + 1, a.z() + 0.5);
 	}
 
-	/** Someone got out: M.E.G. takes them in, to the quarantine lobby. */
+	/** Someone got out: M.E.G. takes them in, to the lobby. */
 	public static void receive(ServerPlayer player) {
-		ServerLevel level = level(player.level().getServer());
-		if (level == null) return;
-		Vec3 at = arrival();
-		level.getChunk(BlockPos.containing(at));
-		player.stopRiding();
-		player.resetFallDistance();
-		player.teleport(new TeleportTransition(level, at, Vec3.ZERO, 180, 0, TeleportTransition.PLAY_PORTAL_SOUND));
+		Headquarters.send(player, "meg");
 	}
 
-	private static void clearanceRose(MinecraftServer server, int clearance) {
-		ServerLevel level = level(server);
-		if (level != null) syncDoors(level);
-		if (clearance == 1 || clearance == 3 || clearance == 5) {
-			Component wing = Component.translatable("institute.noclip_backrooms.wing." + clearance);
-			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-				player.sendSystemMessage(Component.translatable("message.noclip_backrooms.institute.wing_opened", wing).withStyle(ChatFormatting.AQUA));
-			}
-		}
-	}
-
-	/** Puts the blast doors and their lamps in the state the team's quotas say. */
+	/** Opens the blast doors and turns their lamps green (they stood shut until the team met its quotas, before 2026-12-01). */
 	public static void syncDoors(ServerLevel level) {
-		int clearance = Quota.clearance(level.getServer());
 		for (InstituteLayout.Door door : InstituteLayout.doors()) {
-			boolean open = clearance >= door.requires();
+			boolean open = true;
 			Direction.Axis axis = door.alongX() ? Direction.Axis.X : Direction.Axis.Z;
 			for (int part = 0; part < 2; part++) {
 				BlockPos pos = new BlockPos(door.x(), door.y() + part, door.z());
@@ -190,19 +150,9 @@ public final class Institute {
 	private static void tick(MinecraftServer server) {
 		ServerLevel level = level(server);
 		if (level == null) return;
-		if (server.getTickCount() % 10 == 0) {
-			// Past the quarantine wall there is nothing; whoever gets out there is brought back in.
-			for (ServerPlayer player : level.players()) {
-				if (player.isSpectator() || player.isCreative()) continue;
-				int x = player.getBlockX(), z = player.getBlockZ();
-				if (MegGrounds.radius(x, z) > MegGrounds.WALL_OUT + 2 || player.getY() < 1) {
-					player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.institute.boundary").withStyle(ChatFormatting.RED));
-					receive(player);
-				}
-			}
-		}
 		if (server.getTickCount() % 40 == 0) {
 			staff(level);
+			liaison(level);
 			workers(level);
 		}
 	}
@@ -230,6 +180,33 @@ public final class Institute {
 			person.setCustomNameVisible(true);
 			level.addFreshEntity(person);
 		}
+	}
+
+	/**
+	 * M.E.G.'s own person in the lobby, a few steps from where people arrive: talking to them opens the organisation's
+	 * screen (core.org: joining, the board of jobs, the shop, intel).
+	 */
+	static void liaison(ServerLevel level) {
+		BlockPos at = liaisonSpot();
+		if (at == null || !level.isLoaded(at) || !level.areEntitiesLoaded(ChunkPos.pack(at))) return;
+		if (!level.getEntities((net.minecraft.world.entity.Entity) null, new AABB(at).inflate(6),
+				e -> "meg".equals(dev.noclip.backrooms.core.org.Orgs.orgOf(e))).isEmpty()) return;
+		dev.noclip.backrooms.core.org.Orgs.spawnPerson(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 90, "meg");
+	}
+
+	/** The first open floor three to five steps east or west of the arrival, with headroom; null if none. */
+	static BlockPos liaisonSpot() {
+		Vec3 a = arrival();
+		int ax = (int) Math.floor(a.x), az = (int) Math.floor(a.z), y = InstituteLayout.FLOOR + 1;
+		for (int d = 3; d <= 5; d++) {
+			for (int side : new int[] {1, -1}) {
+				int x = ax + side * d;
+				if (InstituteLayout.cell(x, y, az).kind() == InstituteLayout.Kind.AIR
+						&& InstituteLayout.cell(x, y + 1, az).kind() == InstituteLayout.Kind.AIR
+						&& InstituteLayout.cell(x, y - 1, az).kind() != InstituteLayout.Kind.AIR) return new BlockPos(x, y, az);
+			}
+		}
+		return null;
 	}
 
 	/** The same for the people at work in the wings; what they are doing is not saved, so it is started again. */
@@ -262,7 +239,7 @@ public final class Institute {
 
 	/** Whether the player stands on or right beside one of the institute's transport pads (B1 or 1F lobby). */
 	public static boolean onPad(Player player) {
-		if (player.level().dimension() != Home.FRONTROOMS) return false;
+		if (!Headquarters.is(player.level())) return false;
 		for (InstituteLayout.Spot pad : InstituteLayout.pads()) {
 			if (Math.abs(player.getX() - (pad.x() + 0.5)) < 2.5 && Math.abs(player.getZ() - (pad.z() + 0.5)) < 2.5
 					&& Math.abs(player.getY() - (InstituteLayout.B1_FLOOR + 1)) < 2) return true;
@@ -276,10 +253,10 @@ public final class Institute {
 
 	/** Whether an entity of the institute (as opposed to the same role somewhere in the Backrooms). */
 	public static boolean ofInstitute(net.minecraft.world.entity.Entity entity) {
-		return entity.level().dimension() == Home.FRONTROOMS && entity.entityTags().contains(TAG);
+		return Headquarters.is(entity.level()) && entity.entityTags().contains(TAG);
 	}
 
 	static boolean isFrontrooms(Level level) {
-		return level.dimension() == Home.FRONTROOMS;
+		return Headquarters.is(level);
 	}
 }

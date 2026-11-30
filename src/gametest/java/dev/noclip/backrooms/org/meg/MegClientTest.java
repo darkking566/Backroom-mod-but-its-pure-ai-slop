@@ -29,20 +29,19 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Frontrooms and M.E.G.'s institute (docs/1-遊戲玩法/README.md, "前室"), in a real game: getting out of
- * Level 0 lands in the lobby with a report; its people are at their posts; the building cannot be broken but its work
- * area can be built in; the quarantine wall keeps everyone in; the locker; the medic and the blast doors open as quotas
- * are met (1: medical wing, 3: armoury, 5: B1 and its transport pads, which send people in); a tier 3 keypad hacker opens
- * B2. Screenshots of the lobby, the building from outside, the grounds and the wall, the wings, B1 and B2.
- * Run alone with gradlew runClientGameTest -Plevels=frontrooms
+ * M.E.G.'s headquarters in the headquarters dimension (docs/1-遊戲玩法/組織與總部維度.md), in a real game: a call for a
+ * pickup is answered only near an outpost's door and lands in the lobby with a report; the door itself takes one in and
+ * remembers the level; an unbuilt organisation's door stays shut; its people are at their posts; the building cannot be
+ * broken but the open ground and the work area can be built on; the wall and the barrier ring keep everyone in; the
+ * locker; every wing is open and the medic serves; a transport pad shows where to set out to and sends people in.
+ * Screenshots of the lobby, the building from outside, the grounds and the wall, the wings and B1.
+ * Run alone with gradlew runClientGameTest -Plevels=meg
  */
 public final class MegClientTest implements FabricClientGameTest {
 	private static final int STAND_Y = 33;
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
-		// Nobody answers a pickup in the game for now (2026-11-30); the pickup itself is still tested here.
-		dev.noclip.backrooms.core.trip.Extraction.ANSWERED = true;
 		try (TestSingleplayerContext game = context.worldBuilder().create()) {
 			var server = game.getServer();
 			// Not a newcomer: the first trip's cable (core.story.FirstTrip) belongs to the story test.
@@ -58,14 +57,22 @@ public final class MegClientTest implements FabricClientGameTest {
 			server.runCommand("execute as @a in noclip_backrooms:level_0 run tp @s 3.5 " + STAND_Y + " 3.5");
 			server.waitFor(s -> Level0.is(player(s).level()), 200);
 			server.runOnServer(s -> Trips.settle(player(s), LevelData.RespawnData.of(player(s).level().dimension(), player(s).blockPosition(), 0, 0)));
-			check(server.computeOnServer(s -> Trips.extract(player(s))), "no pickup");
+			check(!server.computeOnServer(s -> Trips.extract(player(s))), "a pickup was answered with no outpost near");
+			// With an outpost's door a few steps away (as in First Light, EL3A, Gamma, Omega), M.E.G. answers.
+			BlockPos doorAt = server.computeOnServer(s -> player(s).blockPosition().east(3));
+			server.runOnServer(s -> {
+				ServerLevel l0 = player(s).level();
+				l0.setBlockAndUpdate(doorAt, dev.noclip.backrooms.headquarters.OutpostDoorBlock.of("meg", false, Direction.Axis.Z));
+				l0.setBlockAndUpdate(doorAt.above(), dev.noclip.backrooms.headquarters.OutpostDoorBlock.of("meg", true, Direction.Axis.Z));
+			});
+			check(server.computeOnServer(s -> Trips.extract(player(s))), "no pickup at an outpost");
 			server.runCommand("execute as @a run backrooms extract now");
-			server.waitFor(s -> player(s).level().dimension() == Home.FRONTROOMS, 200);
+			server.waitFor(s -> player(s).level().dimension() == Home.HEADQUARTERS, 200);
 			context.waitFor(client -> client.gui.screen() instanceof MissionReportScreen, 200);
 			context.runOnClient(client -> client.gui.screen().onClose());
 			game.getConnection().waitForChunksRender();
 			context.waitTicks(40);
-			context.takeScreenshot("frontrooms_lobby");
+			context.takeScreenshot("meg_lobby");
 
 			// The objects stand where the plans put them, and a multi-block one's other blocks know the one that draws it.
 			InstituteFurnishing.Place table = InstituteFurnishing.places().stream()
@@ -98,14 +105,20 @@ public final class MegClientTest implements FabricClientGameTest {
 			for (ShopRole role : new ShopRole[] {ShopRole.MASTER, ShopRole.BUYER, ShopRole.SUPPLIER, ShopRole.MEDIC, ShopRole.QUARTERMASTER}) {
 				check(server.computeOnServer(s -> count(s, role)) == 1, "not exactly one " + role.id() + " at the institute");
 			}
+			// And M.E.G.'s own person by the arrival, for joining, the board, the shop and intel (core.org).
+			check(Institute.liaisonSpot() != null, "no open floor by the arrival for M.E.G.'s person");
+			server.waitFor(s -> !level(s).getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(Institute.liaisonSpot()).inflate(2),
+					e -> "meg".equals(dev.noclip.backrooms.core.org.Orgs.orgOf(e))).isEmpty(), 200);
 
-			// Closed wings at first: doors shut and red, the medic will not serve.
-			InstituteLayout.Door medical = door(1), armoury = door(3), deep = door(5);
-			check(!open(server, medical) && !open(server, armoury) && !open(server, deep), "a wing is open before any quota");
+			// Every wing stands open from the start, and the medic serves.
+			for (InstituteLayout.Door d : InstituteLayout.doors()) check(open(server, d), "a blast door is shut: " + d);
 			InstituteLayout.Spot medic = InstituteLayout.spot('n');
 			server.runOnServer(s -> Wallet.set(player(s), 1000));
 			stand(server, medic.x(), medic.z() - 2);
-			check(server.computeOnServer(s -> Shops.trade(player(s), ShopRole.MEDIC, 0, 1)) == Shops.Outcome.WING_LOCKED, "the medic serves before any quota");
+			check(server.computeOnServer(s -> Shops.trade(player(s), ShopRole.MEDIC, 0, 1)) == Shops.Outcome.DONE, "the medic does not serve");
+			server.runOnServer(s -> player(s).setHealth(4.0F));
+			check(server.computeOnServer(s -> Treatment.treat(player(s))), "no treatment");
+			check(server.computeOnServer(s -> player(s).getHealth() == player(s).getMaxHealth()), "the treatment did not heal");
 
 			// The building cannot be broken; its work area can be built in.
 			InstituteLayout.Spot a = InstituteLayout.spot('a');
@@ -118,80 +131,101 @@ public final class MegClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> level(s).setBlockAndUpdate(work, Blocks.CHEST.defaultBlockState()));
 			stand(server, work.getX(), work.getZ() + 2);
 			check(server.computeOnServer(s -> player(s).gameMode.destroyBlock(work)), "a chest in the work area could not be broken");
+			// Out on the open ground (where the research grounds stood) anyone may build; the building is M.E.G.'s.
+			check(!server.computeOnServer(s -> dev.noclip.backrooms.headquarters.Headquarters.fixed(new BlockPos(-100, InstituteLayout.FLOOR + 1, -60))), "the open ground is M.E.G.'s");
+			check(server.computeOnServer(s -> dev.noclip.backrooms.headquarters.Headquarters.fixed(lobbyFloor)), "the lobby floor is not M.E.G.'s");
 
 			// The locker keeps things for its owner.
 			stand(server, a.x(), a.z());
 			server.runOnServer(s -> Lockers.open(player(s)));
 			context.waitFor(client -> client.gui.screen() instanceof ContainerScreen, 100);
-			context.takeScreenshot("frontrooms_locker");
+			context.takeScreenshot("meg_locker");
 			context.runOnClient(client -> client.gui.screen().onClose());
 
-			// 1F lobby Level 0 return pad works even at 0 quotas: right-clicking twice sends the player straight back to Level 0.
+			// A transport pad shows where to set out to, and sends the player into a new stretch of the level they came from.
 			InstituteLayout.Spot lobbyPad = InstituteLayout.lobbyPads().getFirst();
 			BlockPos lobbyPadPos = new BlockPos(lobbyPad.x(), InstituteLayout.FLOOR + 1, lobbyPad.z());
-			check(server.computeOnServer(s -> level(s).getBlockState(lobbyPadPos).is(MegBlocks.TRANSPORT_PAD)), "no 1F lobby return pad block");
+			check(server.computeOnServer(s -> level(s).getBlockState(lobbyPadPos).is(MegBlocks.TRANSPORT_PAD)), "no lobby pad block");
 			stand(server, lobbyPad.x(), lobbyPad.z() + 2);
-			server.runOnServer(s -> {
-				ServerPlayer p = player(s);
-				BlockState st = level(s).getBlockState(lobbyPadPos);
-				BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(lobbyPadPos), Direction.UP, lobbyPadPos, false);
-				st.useWithoutItem(level(s), p, hit); // 1st click: confirmation prompt
-				check(p.level().dimension() == Home.FRONTROOMS, "1F lobby pad teleported on first accidental click");
-				st.useWithoutItem(level(s), p, hit); // 2nd click: confirmed deploy to Level 0
-			});
+			server.runOnServer(s -> level(s).getBlockState(lobbyPadPos).useWithoutItem(level(s), player(s),
+					new BlockHitResult(Vec3.atCenterOf(lobbyPadPos), Direction.UP, lobbyPadPos, false)));
+			context.waitFor(client -> client.gui.screen() instanceof dev.noclip.backrooms.headquarters.DepartureScreen, 100);
+			context.takeScreenshot("meg_departure");
+			context.runOnClient(client -> client.gui.screen().onClose());
+			check("0".equals(server.computeOnServer(s -> dev.noclip.backrooms.headquarters.Departure.home(player(s)))), "setting out does not go back to Level 0, where the door was");
+			check(!server.computeOnServer(s -> dev.noclip.backrooms.headquarters.Departure.go(player(s), "1", "")), "set out to a level the player did not come from");
+			check(server.computeOnServer(s -> dev.noclip.backrooms.headquarters.Departure.go(player(s), "0", "")), "the pad would not send the player in");
 			server.waitFor(s -> Level0.is(player(s).level()), 200);
-			// Return to institute lobby for the remaining Frontrooms checks
-			server.runOnServer(s -> Institute.receive(player(s)));
-			server.waitFor(s -> player(s).level().dimension() == Home.FRONTROOMS, 200);
+			// Through an outpost's door: it takes the player to M.E.G.'s lobby and remembers where they came from.
+			server.runOnServer(s -> {
+				ServerLevel l0 = player(s).level();
+				BlockPos at = player(s).blockPosition().east(2);
+				l0.setBlockAndUpdate(at, dev.noclip.backrooms.headquarters.OutpostDoorBlock.of("meg", false, Direction.Axis.Z));
+				l0.setBlockAndUpdate(at.above(), dev.noclip.backrooms.headquarters.OutpostDoorBlock.of("meg", true, Direction.Axis.Z));
+				// An organisation with no headquarters (the Black Knights, nobody joins them) keeps its door shut.
+				BlockPos shut = at.north(2);
+				l0.setBlockAndUpdate(shut, dev.noclip.backrooms.headquarters.OutpostDoorBlock.of("black_knights", false, Direction.Axis.Z));
+				l0.getBlockState(shut).useWithoutItem(l0, player(s), new BlockHitResult(Vec3.atCenterOf(shut), Direction.EAST, shut, false));
+				check(Level0.is(player(s).level()), "an unbuilt headquarters' door let the player through");
+				l0.getBlockState(at.above()).useWithoutItem(l0, player(s), new BlockHitResult(Vec3.atCenterOf(at.above()), Direction.EAST, at.above(), false));
+			});
+			server.waitFor(s -> player(s).level().dimension() == Home.HEADQUARTERS, 200);
 			context.waitFor(client -> client.gui.screen() instanceof MissionReportScreen, 200);
 			context.runOnClient(client -> client.gui.screen().onClose());
+			check(server.computeOnServer(s -> player(s).position().distanceTo(Institute.arrival()) < 3), "the door did not lead to the lobby");
+			check("0".equals(server.computeOnServer(s -> player(s).getAttached(dev.noclip.backrooms.headquarters.Headquarters.CAME_FROM))), "the door did not remember the level");
 
 			// The quarantine wall: whoever gets past it is walked back in.
 			server.runCommand("gamemode spectator @a");
-			server.runCommand("execute as @a in noclip_backrooms:frontrooms run tp @s 0.5 80 160.5 0 -5");
+			server.runCommand("execute as @a in noclip_backrooms:headquarters run tp @s 0.5 80 160.5 0 -5");
 			game.getConnection().waitForChunksRender();
 			context.waitTicks(60);
-			context.takeScreenshot("frontrooms_wall");
+			context.takeScreenshot("meg_wall");
 			server.runCommand("gamemode survival @a");
-			server.runCommand("execute as @a in noclip_backrooms:frontrooms run tp @s 0.5 70 230.5");
+			server.runCommand("execute as @a in noclip_backrooms:headquarters run tp @s 0.5 70 230.5");
 			server.waitFor(s -> player(s).position().distanceTo(Institute.arrival()) < 3, 100);
+			// Past the wall a ring of barrier blocks stands to the top of the world, then nothing.
+			server.runOnServer(s -> {
+				int r = MegGrounds.WALL_OUT + 1;
+				check(level(s).getBlockState(new BlockPos(0, 200, r + 1)).is(Blocks.BARRIER), "no barrier ring past the wall");
+				check(level(s).getBlockState(new BlockPos(0, InstituteLayout.FLOOR, r + 5)).isAir(), "something past the barrier ring");
+			});
 
 			// The building from its forecourt, and the grounds.
 			server.runCommand("gamemode spectator @a");
-			shoot(context, server, game, "frontrooms_institute_outside", 0.5, 67, 70.5, 180, -12);
-			shoot(context, server, game, "frontrooms_grounds", 75.5, 125, 125.5, 145, 28);
-			shoot(context, server, game, "frontrooms_towers", -40.5, 90, -20.5, 120, 10);
+			shoot(context, server, game, "meg_institute_outside", 0.5, 67, 70.5, 180, -12);
+			shoot(context, server, game, "meg_grounds", 75.5, 125, 125.5, 145, 28);
 			// Inside: the atrium with the specimen chamber, the balconies, the receiving room, the containment cells.
-			shoot(context, server, game, "frontrooms_atrium", 0.5, InstituteLayout.FLOOR + 1, 21.5, 180, -28);
-			shoot(context, server, game, "frontrooms_hall", -0.5, InstituteLayout.FLOOR + 1, 32.5, 180, -12);
-			shoot(context, server, game, "frontrooms_entrance_up", -6.5, InstituteLayout.FLOOR + 1, 33.5, 210, -30);
-			shoot(context, server, game, "frontrooms_entrance_back", 0.5, InstituteLayout.FLOOR + 1, 22.5, 0, -22);
-			shoot(context, server, game, "frontrooms_hall_side", 10.5, InstituteLayout.FLOOR + 1, 21.5, 115, -15);
-			shoot(context, server, game, "frontrooms_wing_quarters", -27.5, InstituteLayout.FLOOR + 1, 0.5, 90, 0);
-			shoot(context, server, game, "frontrooms_wing_east", 26.5, InstituteLayout.FLOOR + 1, 0.5, -90, 0);
-			shoot(context, server, game, "frontrooms_wing_armoury", 27.5, InstituteLayout.FLOOR + 1, -6.5, -140, 5);
-			shoot(context, server, game, "frontrooms_wing_signs", 14.5, InstituteLayout.FLOOR + 1, 0.5, -90, -8);
-			shoot(context, server, game, "frontrooms_room_armoury", 26.5, InstituteLayout.FLOOR + 2, -12.5, -115, 15);
-			shoot(context, server, game, "frontrooms_room_medical", 26.5, InstituteLayout.FLOOR + 2, 9.5, -40, 12);
-			shoot(context, server, game, "frontrooms_room_lounge", 12.5, InstituteLayout.FLOOR + 1, 33.5, -135, 8);
-			shoot(context, server, game, "frontrooms_room_dorm", -44.5, InstituteLayout.FLOOR + 1, -3.5, 180, 15);
-			shoot(context, server, game, "frontrooms_room_ops", -23.5, InstituteLayout.FLOOR + 2, -33.5, -65, 15);
-			shoot(context, server, game, "frontrooms_room_cells", -14.5, InstituteLayout.B1_FLOOR + 2, 3.5, -20, 12);
-			shoot(context, server, game, "frontrooms_south_office", -31.5, InstituteLayout.F2_FLOOR + 2, 19.5, -20, 18);
-			shoot(context, server, game, "frontrooms_south_samples", -31.5, InstituteLayout.F3_FLOOR + 2, 4.5, 0, 18);
-			shoot(context, server, game, "frontrooms_gallery_north", -22.5, InstituteLayout.F2_FLOOR + 2, -15.5, -125, 14);
-			shoot(context, server, game, "frontrooms_gallery_side", -17.5, InstituteLayout.F3_FLOOR + 2, -23.5, 0, 14);
-			shoot(context, server, game, "frontrooms_gallery_south", -22.5, InstituteLayout.F3_FLOOR + 2, 22.5, -115, 14);
-			shoot(context, server, game, "frontrooms_balcony", -19.5, InstituteLayout.F2_FLOOR + 1, 19.5, 225, 8);
-			shoot(context, server, game, "frontrooms_atrium_top", 9.5, InstituteLayout.F3_FLOOR + 1, 9.5, 135, 35);
-			shoot(context, server, game, "frontrooms_receiving", -28.5, InstituteLayout.FLOOR + 1, 31.5, 135, 5);
-			shoot(context, server, game, "frontrooms_cells", 0.5, InstituteLayout.B1_FLOOR + 1, 2.5, 0, 5);
-			shoot(context, server, game, "frontrooms_gate", 1.5, InstituteLayout.B1_FLOOR + 2, -10.5, 180, 5);
-			shoot(context, server, game, "frontrooms_observation", -46.5, InstituteLayout.FLOOR + 1, 23.5, -100, 5);
-			shoot(context, server, game, "frontrooms_lockers", -44.5, InstituteLayout.FLOOR + 1, 6.5, -75, 5);
-			shoot(context, server, game, "frontrooms_operations", 8.5, InstituteLayout.FLOOR + 1, -30.5, 140, 5);
-			shoot(context, server, game, "frontrooms_labs", -42.5, InstituteLayout.F2_FLOOR + 1, -8.5, 180, 0);
-			shoot(context, server, game, "frontrooms_tanks", -36.5, InstituteLayout.F3_FLOOR + 1, 4.5, 20, 0);
+			shoot(context, server, game, "meg_atrium", 0.5, InstituteLayout.FLOOR + 1, 21.5, 180, -28);
+			shoot(context, server, game, "meg_hall", -0.5, InstituteLayout.FLOOR + 1, 32.5, 180, -12);
+			shoot(context, server, game, "meg_entrance_up", -6.5, InstituteLayout.FLOOR + 1, 33.5, 210, -30);
+			shoot(context, server, game, "meg_entrance_back", 0.5, InstituteLayout.FLOOR + 1, 22.5, 0, -22);
+			shoot(context, server, game, "meg_hall_side", 10.5, InstituteLayout.FLOOR + 1, 21.5, 115, -15);
+			shoot(context, server, game, "meg_wing_quarters", -27.5, InstituteLayout.FLOOR + 1, 0.5, 90, 0);
+			shoot(context, server, game, "meg_wing_east", 26.5, InstituteLayout.FLOOR + 1, 0.5, -90, 0);
+			shoot(context, server, game, "meg_wing_armoury", 27.5, InstituteLayout.FLOOR + 1, -6.5, -140, 5);
+			shoot(context, server, game, "meg_wing_signs", 14.5, InstituteLayout.FLOOR + 1, 0.5, -90, -8);
+			shoot(context, server, game, "meg_room_armoury", 26.5, InstituteLayout.FLOOR + 2, -12.5, -115, 15);
+			shoot(context, server, game, "meg_room_medical", 26.5, InstituteLayout.FLOOR + 2, 9.5, -40, 12);
+			shoot(context, server, game, "meg_room_lounge", 12.5, InstituteLayout.FLOOR + 1, 33.5, -135, 8);
+			shoot(context, server, game, "meg_room_dorm", -44.5, InstituteLayout.FLOOR + 1, -3.5, 180, 15);
+			shoot(context, server, game, "meg_room_ops", -23.5, InstituteLayout.FLOOR + 2, -33.5, -65, 15);
+			shoot(context, server, game, "meg_room_cells", -14.5, InstituteLayout.B1_FLOOR + 2, 3.5, -20, 12);
+			shoot(context, server, game, "meg_south_office", -31.5, InstituteLayout.F2_FLOOR + 2, 19.5, -20, 18);
+			shoot(context, server, game, "meg_south_samples", -31.5, InstituteLayout.F3_FLOOR + 2, 4.5, 0, 18);
+			shoot(context, server, game, "meg_gallery_north", -22.5, InstituteLayout.F2_FLOOR + 2, -15.5, -125, 14);
+			shoot(context, server, game, "meg_gallery_side", -17.5, InstituteLayout.F3_FLOOR + 2, -23.5, 0, 14);
+			shoot(context, server, game, "meg_gallery_south", -22.5, InstituteLayout.F3_FLOOR + 2, 22.5, -115, 14);
+			shoot(context, server, game, "meg_balcony", -19.5, InstituteLayout.F2_FLOOR + 1, 19.5, 225, 8);
+			shoot(context, server, game, "meg_atrium_top", 9.5, InstituteLayout.F3_FLOOR + 1, 9.5, 135, 35);
+			shoot(context, server, game, "meg_receiving", -28.5, InstituteLayout.FLOOR + 1, 31.5, 135, 5);
+			shoot(context, server, game, "meg_cells", 0.5, InstituteLayout.B1_FLOOR + 1, 2.5, 0, 5);
+			shoot(context, server, game, "meg_gate", 1.5, InstituteLayout.B1_FLOOR + 2, -10.5, 180, 5);
+			shoot(context, server, game, "meg_observation", -46.5, InstituteLayout.FLOOR + 1, 23.5, -100, 5);
+			shoot(context, server, game, "meg_lockers", -44.5, InstituteLayout.FLOOR + 1, 6.5, -75, 5);
+			shoot(context, server, game, "meg_operations", 8.5, InstituteLayout.FLOOR + 1, -30.5, 140, 5);
+			shoot(context, server, game, "meg_labs", -42.5, InstituteLayout.F2_FLOOR + 1, -8.5, 180, 0);
+			shoot(context, server, game, "meg_tanks", -36.5, InstituteLayout.F3_FLOOR + 1, 4.5, 20, 0);
 			server.runCommand("gamemode survival @a");
 
 			// Staircases meet every upper landing cleanly (no full-block 1m bump at top step).
@@ -214,34 +248,17 @@ public final class MegClientTest implements FabricClientGameTest {
 				}
 			});
 
-			// Quotas open the wings: one the medical wing, three the armoury, five B1.
-			meet(server);
-			check(open(server, medical) && !open(server, armoury), "one quota did not open just the medical wing");
-			stand(server, medic.x(), medic.z() - 2);
-			check(server.computeOnServer(s -> Shops.trade(player(s), ShopRole.MEDIC, 0, 1)) == Shops.Outcome.DONE, "the medic does not serve after a quota");
-			server.runOnServer(s -> player(s).setHealth(4.0F));
-			check(server.computeOnServer(s -> Treatment.treat(player(s))), "no treatment");
-			check(server.computeOnServer(s -> player(s).getHealth() == player(s).getMaxHealth()), "the treatment did not heal");
-			look(server, medic.x() + 0.5, medic.z() - 4.5, 0);
-			context.waitTicks(20);
-			context.takeScreenshot("frontrooms_medical_wing");
-			meet(server);
-			meet(server);
-			check(open(server, armoury) && !open(server, deep), "three quotas did not open just the armoury");
 			InstituteLayout.Spot quartermaster = InstituteLayout.spot('q');
 			look(server, quartermaster.x() + 0.5, quartermaster.z() + 8.5, 180);
 			context.waitTicks(20);
-			context.takeScreenshot("frontrooms_armoury");
-			meet(server);
-			meet(server);
-			check(open(server, deep), "five quotas did not open B1");
+			context.takeScreenshot("meg_armoury");
 
 			// B1: the pads send people in.
 			InstituteLayout.Spot pad = InstituteLayout.pads().getFirst();
-			server.runCommand("execute as @a in noclip_backrooms:frontrooms run tp @s 1.5 %d -11.5 0 12".formatted(InstituteLayout.B1_FLOOR + 1));
+			server.runCommand("execute as @a in noclip_backrooms:headquarters run tp @s 1.5 %d -11.5 0 12".formatted(InstituteLayout.B1_FLOOR + 1));
 			game.getConnection().waitForChunksRender();
 			context.waitTicks(20);
-			context.takeScreenshot("frontrooms_b1");
+			context.takeScreenshot("meg_b1");
 
 			// The deep area is dim but never dark enough at eye height to hurry the Wretch rejection, and the wings' staff is at work.
 			server.runOnServer(s -> {
@@ -264,14 +281,14 @@ public final class MegClientTest implements FabricClientGameTest {
 				}
 			});
 			server.runCommand("effect clear @a night_vision");
-			shoot(context, server, game, "frontrooms_deep_dark", 1.5, InstituteLayout.B1_FLOOR + 2, -8.5, 180, 0);
+			shoot(context, server, game, "meg_deep_dark", 1.5, InstituteLayout.B1_FLOOR + 2, -8.5, 180, 0);
 			server.runCommand("effect give @a night_vision infinite 0 true");
-			shoot(context, server, game, "frontrooms_b1_west", -20.5, InstituteLayout.B1_FLOOR + 3, -32.5, -35, 18);
-			shoot(context, server, game, "frontrooms_b1_south", 19.5, InstituteLayout.B1_FLOOR + 3, 3.5, 125, 16);
-			shoot(context, server, game, "frontrooms_workers", -12.5, InstituteLayout.FLOOR + 2, -26.5, 130, 18);
+			shoot(context, server, game, "meg_b1_west", -20.5, InstituteLayout.B1_FLOOR + 3, -32.5, -35, 18);
+			shoot(context, server, game, "meg_b1_south", 19.5, InstituteLayout.B1_FLOOR + 3, 3.5, 125, 16);
+			shoot(context, server, game, "meg_workers", -12.5, InstituteLayout.FLOOR + 2, -26.5, 130, 18);
 			// A person's name shows through glass, not through a wall. Tried high above the building, where nothing is in the way.
 			server.runCommand("gamemode spectator @a");
-			server.runCommand("execute as @a in noclip_backrooms:frontrooms run tp @s 0.5 150 4.5 180 0");
+			server.runCommand("execute as @a in noclip_backrooms:headquarters run tp @s 0.5 150 4.5 180 0");
 			int named = server.computeOnServer(s -> {
 				var mob = dev.noclip.backrooms.core.people.People.type("colonist").create(level(s), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
 				mob.snapTo(0.5, 150, 0.5, 0, 0);
@@ -282,16 +299,16 @@ public final class MegClientTest implements FabricClientGameTest {
 				return mob.getId();
 			});
 			for (String between : new String[] {"air", "stone", "glass"}) {
-				server.runCommand("execute in noclip_backrooms:frontrooms run fill -1 149 2 1 153 2 " + between);
+				server.runCommand("execute in noclip_backrooms:headquarters run fill -1 149 2 1 153 2 " + between);
 				context.waitTicks(20);
 				boolean shown = context.computeOnClient(client -> client.getEntityRenderDispatcher()
 						.extractEntity(client.level.getEntity(named), 1.0F).nameTag != null);
 				check(shown != between.equals("stone"), "name tag shown with " + between + " in the way: " + shown);
 			}
-			server.runCommand("execute in noclip_backrooms:frontrooms run fill -1 149 2 1 153 2 air");
+			server.runCommand("execute in noclip_backrooms:headquarters run fill -1 149 2 1 153 2 air");
 			server.runOnServer(s -> level(s).getEntity(named).discard());
 			server.runCommand("gamemode survival @a");
-			shoot(context, server, game, "frontrooms_pad", -5.5, InstituteLayout.FLOOR + 3, 16.5, 40, 35);
+			shoot(context, server, game, "meg_pad", -5.5, InstituteLayout.FLOOR + 3, 16.5, 40, 35);
 			check(server.computeOnServer(s -> level(s).getEntitiesOfClass(Person.class,
 					new net.minecraft.world.phys.AABB(-48, 54, -36, 48, 76, 36), p -> p.entityTags().stream().anyMatch(t -> t.startsWith(Institute.TAG + "_worker_")))
 					.size()) >= 5, "the wings' staff is not at work");
@@ -303,33 +320,24 @@ public final class MegClientTest implements FabricClientGameTest {
 			}
 
 			// From a pad, M.E.G. sends people in without the commander.
-			server.runCommand("execute as @a in noclip_backrooms:frontrooms run tp @s %.1f %d %.1f".formatted(pad.x() + 0.5, InstituteLayout.B1_FLOOR + 1, pad.z() + 0.5));
+			server.runCommand("execute as @a in noclip_backrooms:headquarters run tp @s %.1f %d %.1f".formatted(pad.x() + 0.5, InstituteLayout.B1_FLOOR + 1, pad.z() + 0.5));
 			context.waitTicks(5);
-			check(server.computeOnServer(s -> Quota.deploy(player(s), "0", true)), "the pad would not send the player in");
+			check(server.computeOnServer(s -> dev.noclip.backrooms.headquarters.Departure.go(player(s), "0", "")), "the B1 pad would not send the player in");
 			server.waitFor(s -> Level0.is(player(s).level()), 200);
 			check(!server.computeOnServer(s -> Extraction.running(player(s))), "a pickup is still running");
 
-		} finally {
-			dev.noclip.backrooms.core.trip.Extraction.ANSWERED = false;
 		}
 	}
 
 	/** A spectator's picture from a place, looking a way. */
 	private static void shoot(ClientGameTestContext context, TestServerContext server, TestSingleplayerContext game, String name,
 			double x, double y, double z, float yaw, float pitch) {
-		server.runCommand("execute as @a in noclip_backrooms:frontrooms run tp @s %.1f %.1f %.1f %.1f %.1f".formatted(x, y, z, yaw, pitch));
+		server.runCommand("execute as @a in noclip_backrooms:headquarters run tp @s %.1f %.1f %.1f %.1f %.1f".formatted(x, y, z, yaw, pitch));
 		game.getConnection().waitForChunksRender();
 		context.runOnClient(client -> { if (!client.gui.hud.isHidden()) client.gui.hud.toggle(); });
 		context.waitTicks(30);
 		context.takeScreenshot(name);
 		context.runOnClient(client -> { if (client.gui.hud.isHidden()) client.gui.hud.toggle(); });
-	}
-
-	/** One more step of clearance (the quotas that opened the wings are gone, 2026-11-30), and waits for the doors. */
-	private static void meet(TestServerContext server) {
-		int before = server.computeOnServer(s -> Quota.clearance(s));
-		server.runOnServer(s -> Quota.setClearance(s, before + 1));
-		server.waitFor(s -> Quota.clearance(s) == before + 1, 40);
 	}
 
 	private static boolean open(TestServerContext server, InstituteLayout.Door door) {
@@ -349,7 +357,7 @@ public final class MegClientTest implements FabricClientGameTest {
 	}
 
 	private static void stand(TestServerContext server, int x, int z, int y) {
-		server.runCommand("execute as @a in noclip_backrooms:frontrooms run tp @s %.1f %d %.1f".formatted(x + 0.5, y, z + 0.5));
+		server.runCommand("execute as @a in noclip_backrooms:headquarters run tp @s %.1f %d %.1f".formatted(x + 0.5, y, z + 0.5));
 		try {
 			server.waitFor(s -> player(s).blockPosition().getX() == x && player(s).blockPosition().getZ() == z, 40);
 		} catch (AssertionError e) {
@@ -359,7 +367,7 @@ public final class MegClientTest implements FabricClientGameTest {
 	}
 
 	private static void look(TestServerContext server, double x, double z, float yaw) {
-		server.runCommand("execute as @a in noclip_backrooms:frontrooms run tp @s %.1f %d %.1f %.1f 10".formatted(x, InstituteLayout.FLOOR + 1, z, yaw));
+		server.runCommand("execute as @a in noclip_backrooms:headquarters run tp @s %.1f %d %.1f %.1f 10".formatted(x, InstituteLayout.FLOOR + 1, z, yaw));
 	}
 
 	private static int people(MinecraftServer server) {
@@ -374,7 +382,7 @@ public final class MegClientTest implements FabricClientGameTest {
 	}
 
 	private static ServerLevel level(MinecraftServer server) {
-		return server.getLevel(Home.FRONTROOMS);
+		return server.getLevel(Home.HEADQUARTERS);
 	}
 
 	private static ServerPlayer player(MinecraftServer server) {
