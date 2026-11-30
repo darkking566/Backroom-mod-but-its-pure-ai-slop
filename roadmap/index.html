@@ -60,9 +60,11 @@ button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .shots figure{margin:0;background:var(--paper);border:1px solid var(--line);padding:6px}
 .shots img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 .shots figcaption{font-size:13px;padding-top:4px}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{border-bottom:1px solid var(--line);padding:4px 8px 4px 0;text-align:left}
+.mons{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.mons figure{margin:0;border:1px solid var(--line);padding:4px}
+.mons img{display:block;width:100%;height:auto;aspect-ratio:1}
+.mons figcaption{font-size:13px;padding-top:4px;overflow-wrap:anywhere}
+.mons small{display:block}
 pre{margin:4px 0 12px;padding:8px 10px;border:1px dashed var(--line);font:13px var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 <main>
@@ -95,8 +97,8 @@ pre{margin:4px 0 12px;padding:8px 10px;border:1px dashed var(--line);font:13px v
 
 <h2>實體圖鑑</h2>
 <div class="sheet">
-  <p><small>「出現樓層」依程式裡的生成與事件判定，不代表出現頻率，也未逐一試玩確認。</small></p>
-  <div class="scroll"><table><thead><tr><th>實體</th><th>出現樓層</th></tr></thead><tbody id="bestiary"></tbody></table></div>
+  <p><small>圖片是在遊戲裡的空白平台上擺拍的模型。「出現樓層」依程式裡的生成與事件判定，不代表出現頻率，也未逐一試玩確認。</small></p>
+  <div class="mons" id="bestiary"></div>
 </div>
 
 <h2>怎麼玩到</h2>
@@ -170,13 +172,13 @@ const LEVELS=[
 ];
 const LOCKED='0.2 翻修爛攤子,1.01 地下室,1.1 腐敗的走廊,4.3 無盡辦公室,6 熄燈,6.1 零食間,7 深海恐懼症,8 洞穴系統,9 黑暗郊區,10 豐裕麥田,11 無盡城市,12 矩陣,14 天堂,18 回憶,20 倉庫,33 無盡購物中心,37 泳池房,37.1 深暗泳池,39 魔法森林,40 搖滾披薩遊樂場,52 學校長廊,54 螺旋樓梯間,69 苦難公路之旅,94 動畫,97 燈塔,143 粉紅大理石宮殿,154 雷射遊戲館,188 百窗庭院,197 打烊超市,283 遊樂場,389 遊戲大廳,399 霓虹天堂,404 遺忘之境,906 天鵝座檔案館,960 混凝土迷宮,974 Kitty的家,998 天頂,999 虛空之島,3999 真實結局,9223372036854775807 真結局,-0 零之反面,-1 黑白長廊,-2 溢出管廊,-33 寂靜飯店,LX 盡力補償,Hub 樞紐,Manila 馬尼拉房間（獨立層）,! 快逃命,Fun 享樂層,End 終點,Shady 陰影灰域,Void 虛空,Blue 藍色頻道,Promised 應許之地';
 
-// [名稱, 出現樓層]
+// [名稱, 出現樓層, 圖片檔名（img/mon/）]
 const MONSTERS=[
- ['無盡之菌','0'],['獵犬','1・2・3・4・5'],['微笑者','1・2・3'],['竊皮者','1・2・3・5'],['肢叢','1・2・3'],['鈍人','1・4'],['手臂','1'],['悲屍','1・2・3'],
- ['啼物','1・2'],['爬菌','1・2'],['牧蛇','1・2・5'],["Nguithr'xurh",'1・2・5'],['死亡飛蛾','2・3・5'],['無面靈','2・3・5'],['屍鼠','1・2・3・4・5'],
- ['傑瑞','1・2'],['人製品售貨機','1・2・3'],['Photoshop','2・3・4'],['蟻群','1・5'],['窗戶','4'],['第五層野獸紳士','5'],['薩曼莎','5'],
- ['幼蛾','5'],['禁衛蛾','5'],['焦熱母蛾女皇','5'],['派對客','尚未放進樓層'],['竊骨者','尚未放進樓層'],['派對掃興客','僅由魔法道具召喚']];
-document.getElementById('bestiary').innerHTML=MONSTERS.map(([n,l])=>`<tr><td>${n}</td><td>${l}</td></tr>`).join('');
+ ['無盡之菌','0','bacteria'],['獵犬','1・2・3・4・5','hound'],['微笑者','1・2・3','smiler'],['竊皮者','1・2・3・5','skin_stealer'],['肢叢','1・2・3','clump'],['鈍人','1・4','duller'],['手臂','1','arms'],['悲屍','1・2・3','wretch'],
+ ['啼物','1・2','shriek'],['爬菌','1・2','crawler'],['牧蛇','1・2・5','shepherd_snake'],["Nguithr'xurh",'1・2・5','nguithrxurh'],['死亡飛蛾','2・3・5','deathmoth'],['無面靈','2・3・5','faceling'],['屍鼠','1・2・3・4・5','death_rat'],
+ ['傑瑞','1・2','jerry'],['人製品售貨機','1・2・3','cannibal_cuisine'],['Photoshop','2・3・4','photoshop'],['蟻群','1・5','ant_colony'],['窗戶','4','window_entity'],['第五層野獸紳士','5','beast_level5'],['薩曼莎','5','samantha'],
+ ['幼蛾','5','moth_larva'],['禁衛蛾','5','praetor_moth'],['焦熱母蛾女皇','5','moth_queen'],['派對客','尚未放進樓層','partygoer'],['竊骨者','尚未放進樓層','bone_thief'],['派對掃興客','僅由魔法道具召喚','partypooper']];
+document.getElementById('bestiary').innerHTML=MONSTERS.map(([n,l,id])=>`<figure><img src="img/mon/${id}.jpg" alt="${n}的模型" loading="lazy" width="320" height="320"><figcaption>${n}<small>${/^[0-9]/.test(l)?'Level ':''}${l}</small></figcaption></figure>`).join('');
 
 const LABEL={1:['s1','已做'],0.5:['s5','部分'],0:['s0','未做'],x:['sx','改動']};
 function score(items){
