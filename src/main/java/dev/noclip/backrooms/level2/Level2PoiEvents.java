@@ -25,6 +25,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
@@ -41,11 +42,19 @@ final class Level2PoiEvents {
 
 	static void register() {
 		UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
-			if (hand != InteractionHand.MAIN_HAND || player.isSpectator() || player.isSecondaryUseActive()
-					|| !(world instanceof ServerLevel level) || !Level2.is(level) || !(player instanceof ServerPlayer sp)) {
+			if (hand != InteractionHand.MAIN_HAND || player.isSpectator() || player.isSecondaryUseActive() || !Level2.is(world)) {
 				return InteractionResult.PASS;
 			}
 			BlockPos pos = hit.getBlockPos();
+			if (world.isClientSide()) {
+				// Without this the client goes on to use what is in the hand. It cannot ask the plan, so only for the blocks
+				// nothing but a POI sets out (the toolbox and the notes are also found elsewhere and keep that quirk).
+				Block block = world.getBlockState(pos).getBlock();
+				return block == Level2Blocks.PARTS_TROLLEY || block == Level2Blocks.FLASHLIGHT_CRATE
+						|| block == Level2Blocks.LABELLED_DRUM || block == Level2Blocks.STRIPPED_WIRING
+						? InteractionResult.SUCCESS : InteractionResult.PASS;
+			}
+			if (!(world instanceof ServerLevel level) || !(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
 			long seed = Level2ChunkGenerator.planSeed(level.getChunkSource().randomState());
 			Level2PoiPlan.Spot spot = Level2PoiPlan.at(seed, pos.getX(), pos.getZ());
 			if (spot == null || spot.thing() == Level2PoiPlan.Thing.SPACE || spot.thing() == Level2PoiPlan.Thing.CHAIR) {
@@ -55,7 +64,11 @@ final class Level2PoiEvents {
 			if (pos.getY() != y || !level.getBlockState(pos).is(Level2ChunkGenerator.poi(spot).getBlock())) {
 				return InteractionResult.PASS;
 			}
-			return use(level, sp, pos, spot.thing(), seed + ":" + pos.asLong()) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+			// The three drums stand together and give one draw between them.
+			String key = spot.thing() == Level2PoiPlan.Thing.DRUM
+					? seed + ":drums:" + Math.floorDiv(pos.getX(), Level2Plan.CELL) + "," + Math.floorDiv(pos.getZ(), Level2Plan.CELL)
+					: seed + ":" + pos.asLong();
+			return use(level, sp, pos, spot.thing(), key) ? InteractionResult.SUCCESS : InteractionResult.PASS;
 		});
 	}
 

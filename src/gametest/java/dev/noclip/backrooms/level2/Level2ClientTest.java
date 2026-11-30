@@ -495,8 +495,9 @@ public final class Level2ClientTest implements FabricClientGameTest {
 			for (int z = around.getZ() - 24; z < around.getZ() + 24; z++) {
 				for (int y : new int[] {0, Level2ChunkGenerator.FLOOR_Y, STAND, STAND + 1, STAND + 2, Level2ChunkGenerator.TOP, Level2ChunkGenerator.CEILING_Y}) {
 					BlockState expected = Level2ChunkGenerator.blockAt(seed, x, y, z);
-					// The circuit check puts a run of lamps out, which may reach what is looked at later.
-					if (expected.getBlock() instanceof Level2LightBlock lamp && level.getBlockState(new BlockPos(x, y, z)).is(lamp.broken())) continue;
+					// The circuit check breaks one lamp and puts the rest of its run out, which may reach what is looked at later.
+					BlockState found = level.getBlockState(new BlockPos(x, y, z));
+					if (expected.getBlock() instanceof Level2LightBlock lamp && (found.isAir() || found.is(lamp.broken()))) continue;
 					check(level.getBlockState(new BlockPos(x, y, z)).is(expected.getBlock()), "world differs from generator at " + x + ", " + y + ", " + z + ": " + level.getBlockState(new BlockPos(x, y, z)) + " not " + expected);
 				}
 			}
