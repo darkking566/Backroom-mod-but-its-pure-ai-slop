@@ -167,7 +167,7 @@ public final class Level0MicroEvents {
 			if (isPhoneBlock(state)) {
 				return handlePhoneInteract(sl, sp, pos);
 			}
-			if (state.is(BackroomsProps.PROP_VENDING_MACHINE) || state.is(BackroomsProps.NOCLIPPED_VENDING_MACHINE)) {
+			if (state.is(BackroomsProps.PROP_VENDING_MACHINE)) {
 				return handleVendingSlap(sl, sp, pos);
 			}
 			if (state.is(ModBlocks.MANILA_DOOR) || state.is(ModBlocks.MANILA_DOOR_TOP)) {
@@ -486,7 +486,7 @@ public final class Level0MicroEvents {
 		BlockState state = level.getBlockState(hitPos);
 		boolean isGiantMirror = state.is(ModBlocks.GIANT_MIRROR_EXIT);
 		boolean isMirrorOrPeek = isGiantMirror
-				|| state.is(BackroomsProps.PROP_STANDING_MIRROR)
+				|| state.is(dev.noclip.backrooms.level0.film.FilmProps.DRESSER)
 				|| (state.is(Blocks.GLASS) && isPeekChamberCell(seed, hitPos));
 		if (!isMirrorOrPeek) {
 			MIRROR_GAZE_TICKS.remove(player.getUUID());
@@ -765,7 +765,7 @@ public final class Level0MicroEvents {
 							.withStyle(ChatFormatting.YELLOW));
 					return;
 				}
-				if ((st.is(BackroomsProps.PROP_CRT_TV) || st.is(BackroomsProps.NOCLIPPED_CRT_TV)) && rng.nextBoolean()) {
+				if ((st.is(BackroomsProps.PROP_CRT_TV) || st.is(dev.noclip.backrooms.level0.film.FilmProps.TV_VCR)) && rng.nextBoolean()) {
 					level.playSound(null, p, ModSounds.FLUORESCENT_HUM, SoundSource.BLOCKS, 0.65F, 1.55F);
 					level.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX() + 0.5, p.getY() + 0.7, p.getZ() + 0.5,
 							10, 0.25, 0.25, 0.25, 0.04);
@@ -851,9 +851,7 @@ public final class Level0MicroEvents {
 	}
 
 	private static boolean isPhoneBlock(BlockState state) {
-		return state.is(BackroomsProps.PROP_PHONE)
-				|| state.is(BackroomsProps.PROP_PHONE_CRACKED)
-				|| state.is(BackroomsProps.PROP_PHONE_NOCLIPPED);
+		return state.is(BackroomsProps.PROP_PHONE);
 	}
 
 	private static String compassDirection(int fromX, int fromZ, int toX, int toZ) {

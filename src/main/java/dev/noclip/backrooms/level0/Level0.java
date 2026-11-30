@@ -62,8 +62,7 @@ public final class Level0 {
 		FlashlightLight.register();
 		StaircaseBreaker.register();
 		FuseBoxEvents.register();
-		// Temporarily withdrawn until Claude finishes prop modeling and per-floor redistribution.
-		// Level0Props.register();
+		FilmNests.register();
 		StageLoop.register();
 		Level0Mirror.register();
 		Level0MicroEvents.register();

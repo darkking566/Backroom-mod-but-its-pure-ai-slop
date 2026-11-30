@@ -63,6 +63,17 @@ final class Level0ChunkGenerator extends ChunkGenerator {
 	}
 
 	static BlockState blockAt(long seed, int x, int y, int z, Maze.EpochSource epochs) {
+		BlockState base = baseBlockAt(seed, x, y, z, epochs);
+		// The film-store furniture stands only where the plan without it has air (FilmNests decides where).
+		if (base.isAir() && y > FLOOR_Y) {
+			BlockState prop = FilmNests.blockAt(seed, x, y, z);
+			if (prop != null) return prop;
+		}
+		return base;
+	}
+
+	/** Level 0 without its film-store furniture: what FilmNests checks a piece against before placing it. */
+	static BlockState baseBlockAt(long seed, int x, int y, int z, Maze.EpochSource epochs) {
 		if (y == MIN_Y) return Blocks.BEDROCK.defaultBlockState();
 		int cx = Math.floorDiv(x, Maze.CELL), cz = Math.floorDiv(z, Maze.CELL);
 		int ix = Math.floorMod(x, Maze.CELL), iz = Math.floorMod(z, Maze.CELL);

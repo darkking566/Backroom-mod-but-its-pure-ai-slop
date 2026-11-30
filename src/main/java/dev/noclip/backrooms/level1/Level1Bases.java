@@ -44,6 +44,11 @@ final class Level1Bases {
 			case SIGNUP_BOOTH -> y == FLOOR + 1 ? state(Level1Blocks.SIGNUP_BOOTH) : y == FLOOR + 2 ? state(Level1Blocks.SIGNUP_SIGN) : null;
 			case RELAY_BOX -> y == FLOOR + 1 ? BackroomsProps.RELAY_DROPOFF_BOX.defaultBlockState().trySetValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH) : null;
 			case TENT_BEDROLL -> y == FLOOR + 1 ? state(Level1Blocks.BEDROLL) : y == TENT_ROOF ? state(Level1Blocks.TARP) : null;
+			// Facing north, a sofa's or table's width runs east and a gurney's length south (MultiPartPropBlock).
+			case SOFA -> y == FLOOR + 1 ? prop(BackroomsProps.PROP_SOFA) : null;
+			case FOLDING_TABLE -> y == FLOOR + 1 ? prop(BackroomsProps.PROP_FOLDING_TABLE) : null;
+			case GURNEY -> y == FLOOR + 1 ? prop(BackroomsProps.HOSPITAL_GURNEY) : null;
+			case SOFA_PART, FOLDING_TABLE_PART, GURNEY_PART -> y == FLOOR + 1 ? state(BackroomsProps.PROP_PART) : null;
 		};
 	}
 
@@ -61,6 +66,10 @@ final class Level1Bases {
 
 	private static BlockState barrier(boolean alongX) {
 		return state(Level1Blocks.JERSEY_BARRIER).setValue(AxisShapedBlock.AXIS, alongX ? Direction.Axis.X : Direction.Axis.Z);
+	}
+
+	private static BlockState prop(Block block) {
+		return block.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH);
 	}
 
 	private static BlockState state(Block block) {

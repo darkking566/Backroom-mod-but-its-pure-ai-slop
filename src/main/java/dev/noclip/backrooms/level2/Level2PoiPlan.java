@@ -48,6 +48,8 @@ final class Level2PoiPlan {
 		/** Crates piled to the lamps: the same thing at heights 1 to 3. */
 		STACK(true, 1), NUMBERED_CRATE(true, 1), TABLE(true, 1), LIST(false, 2),
 		DESK(true, 1), TERMINAL(false, 2), TERMINAL_LIT(false, 2), REEL(true, 1),
+		/** An old desktop PC on a desk (the Wikidot page: "an abundance of large PC's"). */
+		OLD_PC(false, 2),
 		ROPE(false, 1), CHALK(false, 2),
 		// rare
 		LOCO_CAB(true, 1), LOCO_NOSE(true, 1), HOPPER(true, 1), SCRAP(true, 1), BIG_BATTERY(true, 1), MELTED(false, 1),
@@ -437,7 +439,7 @@ final class Level2PoiPlan {
 					new Piece(Thing.NUMBERED_CRATE, null, 1), GAP, new Piece(Thing.NUMBERED_CRATE, null, 2), GAP,
 					new Piece(Thing.TABLE, Thing.LIST, pick), stack};
 			case PC_NOOK -> new Piece[] {new Piece(Thing.DESK, Thing.TERMINAL, 0), new Piece(Thing.DESK, Thing.TERMINAL_LIT, 1),
-					new Piece(Thing.DESK, Thing.TERMINAL, 2), new Piece(Thing.REEL, null, 0), GAP, shelf};
+					new Piece(Thing.DESK, Thing.OLD_PC, 2), new Piece(Thing.REEL, null, 0), GAP, shelf};
 			// Cab, nose and hopper off the track, then what spilled.
 			case DERAILED_TRAIN -> new Piece[] {new Piece(Thing.LOCO_CAB, null, 0, Thing.RAIL), new Piece(Thing.LOCO_NOSE, null, 0, Thing.RAIL),
 					new Piece(Thing.HOPPER, null, 0, Thing.RAIL), Piece.of(Thing.SCRAP), GAP, Piece.of(Thing.REEL), Piece.of(Thing.SCRAP)};

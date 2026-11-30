@@ -20,7 +20,13 @@ final class BasePlan {
 		FIRE, BEDROLL, TENT_WALL, TENT_FLOOR, TENT_BEDROLL,
 		COUNTER_TRADE, COUNTER_TOM, CLINIC_BED, SIGNUP_BOOTH, RELAY_BOX,
 		/** A lone door frame at the south end of Alpha Base: the way into Level 1.1. */
-		ALPHA_FRAME
+		ALPHA_FRAME,
+		/**
+		 * Old furniture the Wikidot page names in Level 1 (docs/3-合成/各層收集.md section 11): a sofa slept on in the
+		 * camps, a table, a hospital bed in the clinic. Each is a two-block prop: the master and its part beside it
+		 * (east of a sofa or table, south of a gurney); the part learns its master as the chunk loads (Level1Bases).
+		 */
+		SOFA, SOFA_PART, FOLDING_TABLE, FOLDING_TABLE_PART, GURNEY, GURNEY_PART
 	}
 
 	private static final int[][] FLOODLIGHTS = {{16, 18}, {47, 18}, {16, 45}, {47, 45}, {24, 36}, {40, 26}};
@@ -28,6 +34,11 @@ final class BasePlan {
 	private static final int[][] BEDROLLS = {{22, 26}, {26, 26}, {24, 24}, {24, 28}, {38, 38}, {42, 38}, {40, 36}, {40, 40}};
 	private static final int[][] TENTS = {{18, 19}, {43, 42}};
 	private static final int[][] STASHES = {{34, 20}, {36, 20}};
+	// Rows never on a pillar line (lz % 16 of 0 or 1); every piece stands apart from the others.
+	private static final int[][] CAMP_SOFAS = {{28, 22}, {34, 42}};
+	private static final int[][] FORT_SOFAS = {{34, 42}};
+	private static final int[][] CAMP_TABLES = {{30, 36}};
+	private static final int[][] CLINIC_GURNEYS = {{34, 22}, {37, 22}};
 
 	private BasePlan() {
 	}
@@ -87,7 +98,7 @@ final class BasePlan {
 		if (lz == 22 && lx >= 20 && lx <= 28 && lx % 2 == 0) return Piece.CLINIC_BED;
 		if (lz == 26 && (lx == 20 || lx == 24 || lx == 28)) return Piece.DESK;
 		if (lz == 44 && (lx == 34 || lx == 36)) return Piece.LOCKER;
-		return null;
+		return twoBlock(lx, lz, CLINIC_GURNEYS, 0, 1, Piece.GURNEY, Piece.GURNEY_PART);
 	}
 
 	/** Tom's Restaurant: tables for the diners, a counter along the back, a stove. */
@@ -111,7 +122,9 @@ final class BasePlan {
 		if (at(FLOODLIGHTS, lx, lz) && lx != 24 && lx != 40) return Piece.FLOODLIGHT;
 		if (at(FIRES, lx, lz)) return Piece.FIRE;
 		if (at(STASHES, lx, lz)) return Piece.LOCKER;
-		return tents(lx, lz);
+		Piece furniture = twoBlock(lx, lz, FORT_SOFAS, 1, 0, Piece.SOFA, Piece.SOFA_PART);
+		if (furniture == null) furniture = twoBlock(lx, lz, CAMP_TABLES, 1, 0, Piece.FOLDING_TABLE, Piece.FOLDING_TABLE_PART);
+		return furniture != null ? furniture : tents(lx, lz);
 	}
 
 	private static Piece tents(int lx, int lz) {
@@ -136,7 +149,24 @@ final class BasePlan {
 			if (v == 0 || u != 1) return Piece.TENT_WALL;
 			return v == 1 ? Piece.TENT_BEDROLL : Piece.TENT_FLOOR;
 		}
+		Piece furniture = twoBlock(lx, lz, CAMP_SOFAS, 1, 0, Piece.SOFA, Piece.SOFA_PART);
+		return furniture != null ? furniture : twoBlock(lx, lz, CAMP_TABLES, 1, 0, Piece.FOLDING_TABLE, Piece.FOLDING_TABLE_PART);
+	}
+
+	/** A two-block piece whose master stands at one of the spots and its part one step (dx, dz) on. */
+	private static Piece twoBlock(int lx, int lz, int[][] spots, int dx, int dz, Piece master, Piece part) {
+		if (at(spots, lx, lz)) return master;
+		if (at(spots, lx - dx, lz - dz)) return part;
 		return null;
+	}
+
+	/** For a part piece, how far its master lies back (dx, dz); null for any other piece. */
+	static int[] partOffset(Piece piece) {
+		return switch (piece) {
+			case SOFA_PART, FOLDING_TABLE_PART -> new int[] {-1, 0};
+			case GURNEY_PART -> new int[] {0, -1};
+			default -> null;
+		};
 	}
 
 	private static boolean at(int[][] spots, int lx, int lz) {

@@ -46,7 +46,7 @@
 - 寫實貼圖規格：整格的面 128、道具 64（含 `_n`／`_s`）；朋友新加的 512 要用 `tools/resize_realistic.py` 縮
 - **新增各層方塊後跑 `py -I tools/make_level_block_drops.py`**（可重跑）：它把新方塊加進 `level_blocks` 標籤並寫材料掉落；床、櫃、桌椅、箱子、電器這類要讓玩家帶走的先加進工具裡的 `KEEP`。沒跑的話 `gradlew build` 的 `LevelBlocksTest` 會失敗；借了別層方塊再跑 `-Plevels=atlas -PwriteAtlas`
 - **後室樓層皆為動態維度（內嵌 Fantasy）**：不放靜態 `data/noclip_backrooms/dimension/level_*.json`（只留 `frontrooms.json` 與各層 `dimension_type/`、`worldgen/biome/`），新層用 `BackroomsDimensions.registerSpec(...)` 註冊；判斷或取得樓層一律用 `LevelN.is(...)`／`open(...)`／`active(...)`，禁止寫死 `server.getLevel(LevelN.LEVEL_N)` 或 `== LevelN.LEVEL_N`
-- 世界生成只放方塊狀態不建方塊實體：靠方塊實體畫的家具會隱形 → `BackroomsProps.register` 在區塊載入時補建
+- 世界生成只放方塊狀態不建方塊實體：靠方塊實體畫的家具會隱形 → `BackroomsProps.register` 在區塊載入時補建；生成器放的多格物件（主方塊＋`PROP_PART`）要用 `props/PropParts.linkOnLoad` 依企劃把零件連回主方塊，否則零件不會畫也不會一起打掉。Level 0 的家具由 `level0/FilmNests` 在範本座標決定，判斷某處能不能放東西要看 `Level0ChunkGenerator.baseBlockAt`（不含家具），有家具的房間不參加 Edge Shift
 - 重生事件裡新身體的附加資料可能還沒複製：判斷「進過後室」要看舊身體
 - Minecraft 26.2：彩色方塊 `Blocks.BED.yellow()`、創造分頁 `CreativeModeTabEvents`、開畫面 `client.gui.setScreen`；後製濾鏡讀不到深度（畫手前被清、且深度是反的），遠處變暗改用霧
 - 物品模型長度上限 3 格（超過就縮小再用 display 放大）；實體繪製一次吃四點，三角形要送成重複第三點的四邊形；第三人稱握法冷兵器 `[-90,0,0]`、槍 `[-90,180,0]`

@@ -167,6 +167,7 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 			case TERMINAL -> facing(Level2Blocks.NOOK_TERMINAL, dir);
 			case TERMINAL_LIT -> facing(Level2Blocks.NOOK_TERMINAL_LIT, dir);
 			case REEL -> state(Level2Blocks.CABLE_REEL);
+			case OLD_PC -> facing(dev.noclip.backrooms.props.BackroomsProps.PROP_DESKTOP_COMPUTER_DAMAGED, dir);
 			case ROPE -> facing(Level2Blocks.VOID_ROPE, dir);
 			case CHALK -> facing(Level2Blocks.CHALK_TALLY, dir);
 			case SCRAP -> state(Level2Blocks.SCRAP_HEAP);

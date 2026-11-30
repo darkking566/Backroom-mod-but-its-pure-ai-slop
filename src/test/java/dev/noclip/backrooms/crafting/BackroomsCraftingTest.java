@@ -23,7 +23,8 @@ final class BackroomsCraftingTest {
 	void stationRecipesLoadCleanlyAcrossAllSixStationsWithValidShapedDimensions() throws IOException {
 		BackroomsRecipeRegistry.reload();
 		List<StationRecipe> all = BackroomsRecipeRegistry.all();
-		assertTrue(all.size() >= 250, "Expected at least 250 workstation recipes, got " + all.size());
+		// 21 salvage recipes went with the 17 deleted old props (2026-11-30).
+		assertTrue(all.size() >= 240, "Expected at least 240 workstation recipes, got " + all.size());
 
 		Set<String> knownModItems = knownModItemIds();
 		Set<Identifier> seenIds = new HashSet<>();
@@ -147,7 +148,7 @@ final class BackroomsCraftingTest {
 		try (var stream = Files.list(blockTexDir)) {
 			blockTextures = stream.filter(p -> p.toString().endsWith(".png")).toList();
 		}
-		assertTrue(blockTextures.size() >= 68, "Expected all 68 3D block textures, got " + blockTextures.size());
+		assertTrue(blockTextures.size() >= 51, "Expected all 51 3D block textures, got " + blockTextures.size());
 		for (Path tex : blockTextures) {
 			String fn = tex.getFileName().toString();
 			String id = fn.substring(0, fn.length() - 4);
@@ -157,14 +158,14 @@ final class BackroomsCraftingTest {
 			assertTrue(obj.has("elements") && !obj.getAsJsonArray("elements").isEmpty(), "Empty 3D elements in block " + id);
 		}
 
-		// Verify all 47 Blender intact, multi-block & half-sliced noclipped prop OBJs exist and are non-empty
+		// Verify all 34 remaining Blender prop OBJs exist and are non-empty (the noclipped ones were deleted 2026-11-30)
 		Path propObjDir = Path.of("src/main/resources/assets/noclip_backrooms/models/blender_props");
 		assertTrue(Files.isDirectory(propObjDir), "Blender props dir missing");
 		List<Path> propObjs;
 		try (var stream = Files.list(propObjDir)) {
 			propObjs = stream.filter(p -> p.toString().endsWith(".obj")).toList();
 		}
-		assertTrue(propObjs.size() >= 47, "Expected at least 47 Blender prop OBJs, got " + propObjs.size());
+		assertTrue(propObjs.size() >= 34, "Expected at least 34 Blender prop OBJs, got " + propObjs.size());
 		for (Path obj : propObjs) {
 			assertTrue(Files.size(obj) > 400, "Empty Blender prop OBJ: " + obj.getFileName());
 		}
