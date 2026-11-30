@@ -71,6 +71,8 @@ import net.minecraft.world.phys.Vec3;
 public final class FieldClientTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		// Nobody answers a pickup in the game for now (2026-11-30); the pickups here still need an answer.
+		dev.noclip.backrooms.core.trip.Extraction.ANSWERED = true;
 		try (TestSingleplayerContext game = context.worldBuilder().create()) {
 			var server = game.getServer();
 			// Not a newcomer: the first trip's cable (core.story.FirstTrip) belongs to the story test.
@@ -549,6 +551,8 @@ public final class FieldClientTest implements FabricClientGameTest {
 				check(p.getHealth() >= p.getMaxHealth() - 0.01F && p.getMaxHealth() < 20.0F,
 						"Wretch Cure should heal to full and keep max health halved: " + p.getHealth() + " / " + p.getMaxHealth());
 			});
+		} finally {
+			dev.noclip.backrooms.core.trip.Extraction.ANSWERED = false;
 		}
 	}
 

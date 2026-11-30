@@ -216,6 +216,9 @@ public final class StoryClientTest implements FabricClientGameTest {
 			// Out to the Overworld (398's good ending used to bring them here; it went with the evil M.E.G. on 2026-11-30).
 			server.runOnServer(s -> Endings.sendToRealOverworld(player(s)));
 			server.waitFor(s -> player(s).level().dimension() == net.minecraft.world.level.Level.OVERWORLD, 200);
+			// Coming home shows the trip's report; close it (an open screen holds the next fall's animation).
+			context.waitFor(client -> client.gui.screen() instanceof dev.noclip.backrooms.core.trip.MissionReportScreen, 200);
+			context.runOnClient(client -> client.gui.screen().onClose());
 
 			mirroredContents(server);
 
@@ -248,6 +251,7 @@ public final class StoryClientTest implements FabricClientGameTest {
 					"woke in another stretch of Level 1");
 		}
 	}
+
 
 	/** The yaw that looks from {@code from} toward {@code to}. */
 	private static double yaw(Vec3 from, Vec3 to) {

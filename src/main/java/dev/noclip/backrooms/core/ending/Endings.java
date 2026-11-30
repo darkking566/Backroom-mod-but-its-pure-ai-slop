@@ -22,8 +22,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * What is left of the endgame after the evil-M.E.G. story was taken out (2026-11-30, docs/1-遊戲玩法/組織與總部維度.md):
  * the Wretch cure, and whether someone is out for good. The old dual ending (contract release, true escape, B2's
- * archive files, the deep override, 398's homecoming) is gone; the new ending, gathering the reality anchor cores,
- * comes later and will set {@link State#ending()}. Saves keep the attachment's old id, so the cured stay cured.
+ * archive files, the deep override, 398's homecoming) is gone; the new ending is gathering the reality anchor cores
+ * (core.anchor.AnchorCores), which sets {@link State#ending()}. Saves keep the attachment's old id, so the cured stay cured.
  */
 public final class Endings {
 	public record State(boolean cured, String ending) {
@@ -46,6 +46,7 @@ public final class Endings {
 
 	public static void register() {
 		registerCommands();
+		dev.noclip.backrooms.core.anchor.AnchorCores.register();
 	}
 
 	public static State of(ServerPlayer player) {
@@ -59,6 +60,12 @@ public final class Endings {
 	/** Whether this player is out of the Backrooms for good (an ending reached): the Overworld no longer pulls them back. */
 	public static boolean isFree(ServerPlayer player) {
 		return of(player).freed();
+	}
+
+	/** Marks this player out of the Backrooms for good, by the named ending (core.anchor.AnchorCores). */
+	public static void free(ServerPlayer player, String ending) {
+		player.setAttached(STATE, new State(of(player).cured(), ending));
+		PlayerRpg.applyAttributes(player, PlayerRpg.get(player));
 	}
 
 	/** Permanently cures the player's Wretch cycle, clearing rejection and healing to full (max health stays halved). */
