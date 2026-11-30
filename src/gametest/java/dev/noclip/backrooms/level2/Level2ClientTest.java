@@ -84,6 +84,7 @@ public final class Level2ClientTest implements FabricClientGameTest {
 			monsters(context, game, now, here);
 			facilities(context, game, now, here);
 			depths(context, game, now, here);
+			boiler(context, game, now, here);
 			pois(context, game, now, here);
 			checkBlocks(game);
 		}
@@ -501,7 +502,9 @@ public final class Level2ClientTest implements FabricClientGameTest {
 					// The circuit check breaks one lamp and puts the rest of its run out, which may reach what is looked at later.
 					BlockState found = level.getBlockState(new BlockPos(x, y, z));
 					if (expected.getBlock() instanceof Level2LightBlock lamp && (found.isAir() || found.is(lamp.broken()))) continue;
-					check(level.getBlockState(new BlockPos(x, y, z)).is(expected.getBlock()), "world differs from generator at " + x + ", " + y + ", " + z + ": " + level.getBlockState(new BlockPos(x, y, z)) + " not " + expected);
+					// Far enough in, "someone's old arrow" is sometimes chalked on a floor nearby (core.field.Drift).
+					if (expected.isAir() && found.is(dev.noclip.backrooms.core.field.FieldKit.CHALK_MARK)) continue;
+					check(level.getBlockState(new BlockPos(x, y, z)).is(expected.getBlock()),"world differs from generator at " + x + ", " + y + ", " + z + ": " + level.getBlockState(new BlockPos(x, y, z)) + " not " + expected);
 				}
 			}
 		}
@@ -559,6 +562,36 @@ public final class Level2ClientTest implements FabricClientGameTest {
 		// Up facing the wall, then a step back out onto the deck.
 		climb(context, game, fx, STAND, fz, yaw(Level2Plan.WEST), Level2Layout.DECK_Y + 1, "up to the catwalk", yaw(Level2Plan.EAST));
 		shoot(context, game, fx + 1, Level2Layout.DECK_Y + 1, fz + 0.5, yaw(Level2Plan.EAST), 20, "level2_catwalk");
+		server.runCommand("effect clear @a minecraft:night_vision");
+	}
+
+	/** The Zero Boiler: the well from the rim, from below and from the control room, and one ladder really climbed. */
+	private static void boiler(ClientGameTestContext context, TestSingleplayerContext game, long seed, BlockPos from) {
+		var server = game.getServer();
+		int[] best = null;
+		long closest = Long.MAX_VALUE;
+		int hx = Math.floorDiv(from.getX(), Level2Plan.SIZE), hz = Math.floorDiv(from.getZ(), Level2Plan.SIZE);
+		for (int rx = hx - 8; rx <= hx + 8; rx++) {
+			for (int rz = hz - 8; rz <= hz + 8; rz++) {
+				long far = (long) (rx - hx) * (rx - hx) + (long) (rz - hz) * (rz - hz);
+				if (far >= closest || !Level2Boiler.at(seed, rx, rz)) continue;
+				closest = far;
+				best = new int[] {rx, rz};
+			}
+		}
+		check(best != null, "no boiler nearby");
+		int x0 = best[0] * Level2Plan.SIZE + Level2Boiler.CELL0 * Level2Plan.CELL;
+		int z0 = best[1] * Level2Plan.SIZE + Level2Boiler.CELL0 * Level2Plan.CELL;
+		server.runCommand("gamemode spectator @a");
+		shoot(context, game, x0 + 2.5, STAND, z0 + 25, -90, 5, "level2_boiler_rim");
+		server.runOnServer(s -> checkGenerated(level2(s), seed, new BlockPos(x0 + 2, STAND, z0 + 25)));
+		shoot(context, game, x0 + 6.5, Level2Boiler.STOKER + 1, z0 + 6.5, -45, -30, "level2_boiler_from_below");
+		shoot(context, game, x0 + 25, Level2Boiler.CONTROL + 1, z0 + 6.5, 0, 40, "level2_boiler_control");
+		server.runCommand("effect give @a minecraft:night_vision 60 0 true");
+		shoot(context, game, x0 + 4.5, STAND + 7, z0 + 4.5, -45, 35, "level2_boiler_night_vision");
+		// Out of the water onto the stoker floor, up the ladder on the west face: a step to the side at the top.
+		climb(context, game, x0 + 16.5, Level2Boiler.WATER_TOP, z0 + 20.5, yaw(Level2Plan.EAST), Level2Boiler.STOKER + 1,
+				"out of the water", yaw(Level2Plan.SOUTH));
 		server.runCommand("effect clear @a minecraft:night_vision");
 	}
 

@@ -33,6 +33,8 @@ public final class Level2Layout {
 		PILLAR, BOILER, LOW_PIPE, RAILING,
 		/** Columns that are not "stand at floor height": a pit, the railing round it, a ladder to a catwalk, a manhole, a shaft. */
 		PIT, RIM, LADDER, HATCH, SHAFT,
+		/** Anywhere in the boiler's well that is not a walk on the main floor; not a PIT, which is a sump's. */
+		WELL,
 		/** Something a point of interest stands on the floor; {@link Level2PoiPlan#at} says what. */
 		POI;
 
@@ -314,6 +316,9 @@ public final class Level2Layout {
 	}
 
 	private static Tile hallTile(Level2Plan plan, Room room, int lx, int lz) {
+		if (room.kind() == RoomKind.BOILER_SHAFT) {
+			return Level2Boiler.tile(lx - room.x0(), lz - room.z0(), plan.doorways.contains(lz * SIZE + lx));
+		}
 		if (plan.doorways.contains(lz * SIZE + lx)) return Tile.ROOM;
 		int u = lx - room.x0(), v = lz - room.z0();
 		int width = room.x1() - room.x0() + 1, depth = room.z1() - room.z0() + 1;
@@ -385,14 +390,14 @@ public final class Level2Layout {
 
 	/** STAIR: data is the side it climbs to. LADDER and CABINET: data is the way they face. BARS: the sides they join. */
 	enum PartKind {
-		AIR, FLOOR, WALL, CEILING, STAIR, LADDER, WET_LADDER, WATER, SLAB_WATER, BARS, DECK, RISER, CABINET, PANEL, LAMP
+		AIR, FLOOR, WALL, CEILING, STAIR, LADDER, WET_LADDER, WATER, SLAB_WATER, BARS, DECK, RISER, CABINET, PANEL, LAMP, DARK, PIPE, BULB
 	}
 
 	record Part(PartKind kind, int data) {
 		/** Whether a body can be in this block. */
 		boolean open() {
 			return switch (kind) {
-				case AIR, LADDER, WET_LADDER, WATER, LAMP -> true;
+				case AIR, LADDER, WET_LADDER, WATER, LAMP, BULB -> true;
 				default -> false;
 			};
 		}
@@ -412,6 +417,7 @@ public final class Level2Layout {
 			return switch (r.kind()) {
 				case SUMP -> sumpParts(seed, x, z, lx - r.x0(), lz - r.z0());
 				case CATWALK_HALL -> catwalkParts(lx - r.x0(), lz - r.z0());
+				case BOILER_SHAFT -> Level2Boiler.parts(lx - r.x0(), lz - r.z0(), plan.doorways.contains(lz * SIZE + lx));
 				default -> Level2PoiPlan.hollow(seed, x, z) ? hollowParts(lx - r.x0(), lz - r.z0()) : null;
 			};
 		}
@@ -610,6 +616,8 @@ public final class Level2Layout {
 			case MUDDY_BRICK, BLACK_BRICK -> true;
 			default -> false;
 		};
+		// The boiler's well hangs its own lamps (Level2Boiler), off the circuits.
+		if (room >= 0 && plan.rooms.get(room).kind() == RoomKind.BOILER_SHAFT) return Light.NONE;
 		if (room >= 0 && Level2PoiPlan.hollow(seed, x, z)) {
 			// Only the middle is lit; the corners hold the emergency lamps.
 			Room r = plan.rooms.get(room);
@@ -767,6 +775,8 @@ public final class Level2Layout {
 
 	/** Office-style corridors: bare painted walls, plain floors, no industrial pipes or machinery. */
 	static boolean isOfficePatch(long seed, int x, int z) {
+		// Not by way of the plan: it asks this while it is being made.
+		if (Level2Boiler.at(seed, Math.floorDiv(x, SIZE), Math.floorDiv(z, SIZE))) return false;
 		int px = Math.floorDiv(x, CELL * 4), pz = Math.floorDiv(z, CELL * 4);
 		return Math.floorMod(hash(seed, px, pz, OFFICE), 100) < 14;
 	}
@@ -814,7 +824,7 @@ public final class Level2Layout {
 
 	/** Where nothing is spawned: the office, and the old terminus. */
 	static boolean noSpawn(long seed, int x, int z) {
-		if (isSafeZone(seed, x, z)) return true;
+		if (isSafeZone(seed, x, z) || roomKindAt(seed, x, z) == RoomKind.BOILER_SHAFT) return true;
 		Level2PoiPlan.Site site = Level2PoiPlan.site(seed, x, z);
 		return site != null && site.poi() == Level2PoiPlan.Poi.TRAM_TERMINUS;
 	}

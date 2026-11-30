@@ -127,7 +127,7 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 			case EXIT -> h <= tile.exit().height
 					? Level2Blocks.EXITS.get(tile.exit()).defaultBlockState().setValue(Level2ExitBlock.PART, h - 1) : wall(seed, x, z);
 			case WINDOW -> h == 2 ? state(Level2Blocks.TUNNEL_WINDOW) : wall(seed, x, z);
-			case PIT, RIM, LADDER, HATCH, SHAFT -> roomAir(seed, x, z, h);
+			case PIT, RIM, LADDER, HATCH, SHAFT, WELL -> roomAir(seed, x, z, h);
 			// Above what stands there: only the lamps, a room's or the tunnel's.
 			case POI -> h < 4 ? air() : Level2Layout.roomKindAt(seed, x, z) != null ? roomBlock(seed, x, z, h) : floorBlock(seed, x, z, h);
 		};
@@ -221,6 +221,9 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 			case CABINET -> facing(Level2Blocks.MACHINE_CABINET, data);
 			case PANEL -> facing(Level2Blocks.MACHINE_PANEL, data);
 			case LAMP -> light(seed, x, z);
+			case DARK -> state(Level2Blocks.BLACK_BRICK_WALL);
+			case PIPE -> Level2Blocks.OVERHEAD_PIPE_BRIDGE.defaultBlockState().setValue(Level2AxisBlock.AXIS, Direction.Axis.X);
+			case BULB -> state(Level2Blocks.CAGED_BULB);
 		};
 	}
 

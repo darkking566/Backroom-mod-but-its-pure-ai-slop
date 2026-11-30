@@ -50,11 +50,13 @@ final class Level2Plan {
 		/** Open on every side: a walkway round a pit three blocks down, pumps and standing water in it. */
 		SUMP,
 		/** Open on every side: the roof up at 44, crossed catwalks half way, a ladder to each. */
-		CATWALK_HALL;
+		CATWALK_HALL,
+		/** The Zero Boiler's well, the middle of its region; see {@link Level2Boiler}. */
+		BOILER_SHAFT;
 
 		/** Halls are part of the tunnels: no doors, lamps like a tunnel's. */
 		boolean hall() {
-			return this == PIPE_HALL || this == TWIN_RUN || this == BOILER_LOOP || this == TRUNK || this == SUMP || this == CATWALK_HALL;
+			return this == PIPE_HALL || this == TWIN_RUN || this == BOILER_LOOP || this == TRUNK || this == SUMP || this == CATWALK_HALL || this == BOILER_SHAFT;
 		}
 	}
 
@@ -125,6 +127,19 @@ final class Level2Plan {
 		SplittableRandom random = new SplittableRandom(Level2Layout.hash(seed, rx, rz, PLAN));
 		Arrays.fill(roomOf, -1);
 		Arrays.fill(features, Feature.NONE);
+		if (Level2Boiler.at(seed, rx, rz)) {
+			// The well is the whole middle: tunnels round it, and nothing else in the region.
+			rooms.add(new Room(Level2Boiler.CELL0, Level2Boiler.CELL0, Level2Boiler.CELLS, Level2Boiler.CELLS, RoomKind.BOILER_SHAFT, true));
+			for (int a = 0; a < Level2Boiler.CELLS; a++) {
+				for (int b = 0; b < Level2Boiler.CELLS; b++) roomOf[cell(Level2Boiler.CELL0 + a, Level2Boiler.CELL0 + b)] = 0;
+			}
+			carveMaze(random);
+			addLoops(random);
+			openEdges(seed, rx, rz);
+			openHalls(random);
+			placeMarks();
+			return;
+		}
 		placeRooms(random);
 		// Halls draw from their own stream, so the rooms stay where they were without them.
 		SplittableRandom halls = new SplittableRandom(Level2Layout.hash(seed, rx, rz, HALLS));
@@ -327,6 +342,15 @@ final class Level2Plan {
 						openHall(i, j + h - 1, SOUTH);
 						openHall(i, j + 3, WEST);
 						openHall(i, j + 6, EAST);
+					}
+				}
+				// Two ways in from each side.
+				case BOILER_SHAFT -> {
+					for (int k : new int[] {2, 7}) {
+						openHall(i + k, j, NORTH);
+						openHall(i + k, j + h - 1, SOUTH);
+						openHall(i, j + k, WEST);
+						openHall(i + w - 1, j + k, EAST);
 					}
 				}
 				default -> {

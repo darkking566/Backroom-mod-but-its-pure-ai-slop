@@ -1,0 +1,167 @@
+package dev.noclip.backrooms.level2;
+
+import static dev.noclip.backrooms.level2.Level2Plan.EAST;
+import static dev.noclip.backrooms.level2.Level2Plan.NORTH;
+import static dev.noclip.backrooms.level2.Level2Plan.SOUTH;
+import static dev.noclip.backrooms.level2.Level2Plan.WEST;
+
+import dev.noclip.backrooms.level2.Level2Layout.Part;
+import dev.noclip.backrooms.level2.Level2Layout.PartKind;
+import java.util.Arrays;
+
+/**
+ * The Zero Boiler (docs/5-樓層, Level 2): one region in 36 has a 50x50 well in the middle with a dead boiler standing in
+ * it. u and v are blocks from the well's north-west corner, 0..49; u 0 and 49, v 0 and 49 are its walls.
+ */
+final class Level2Boiler {
+	/** Cells 3..12 of the region. */
+	static final int CELL0 = 3, CELLS = 10, LAST = CELLS * Level2Plan.CELL - 1;
+	private static final int SPREAD = 6, SALT = 215;
+	static final int BED = 4, WATER_TOP = 7, STOKER = 12, GALLERY = 22, MAIN = 32, CONTROL = 40, ROOF = 46;
+	private static final int BODY0 = 17, BODY1 = 32;
+	/** The break in the south bridge: nothing but air down to the water. */
+	static final int GAP_U0 = 23, GAP_U1 = 24, GAP_V0 = 37, GAP_V1 = 38;
+
+	/** Ladders: u, v, lowest, highest, the way they face. Each tops out two above the floor you step off onto. */
+	private static final int[][] LADDERS = {
+			// out of the water to the stoker floor, on the west and south faces
+			{16, 20, BED + 1, STOKER + 2, WEST}, {24, 33, BED + 1, STOKER + 2, SOUTH},
+			// stoker floor to pipe gallery, west face
+			{16, 22, STOKER + 1, 19, WEST}, {16, 25, 18, GALLERY + 2, WEST},
+			// pipe gallery to the east bridge
+			{33, 22, GALLERY + 1, 29, EAST}, {33, 25, 28, MAIN + 2, EAST},
+			// rim to the control room, up the north wall
+			{14, 1, MAIN + 1, 38, SOUTH}, {17, 1, 37, CONTROL + 2, SOUTH}};
+
+	private Level2Boiler() {
+	}
+
+	/** One region in every SPREAD x SPREAD. */
+	static boolean at(long seed, int rx, int rz) {
+		int gx = Math.floorDiv(rx, SPREAD), gz = Math.floorDiv(rz, SPREAD);
+		int pick = Math.floorMod(Level2Layout.hash(seed, gx, gz, SALT), SPREAD * SPREAD);
+		return Math.floorMod(rx, SPREAD) == pick % SPREAD && Math.floorMod(rz, SPREAD) == pick / SPREAD;
+	}
+
+	private static int edge(int u, int v) {
+		return Math.min(Math.min(u, v), Math.min(LAST - u, LAST - v));
+	}
+
+	/** The boiler's body: 16x16 with the corners cut. */
+	static boolean body(int u, int v) {
+		int a = Math.min(u - BODY0, BODY1 - u), b = Math.min(v - BODY0, BODY1 - v);
+		return a >= 0 && b >= 0 && a + b >= 3;
+	}
+
+	/** Whether a column of a bridge: 0 not, 1 its deck, 2 its side, where the railing runs. */
+	private static int bridge(int u, int v) {
+		for (int turn = 0; turn < 2; turn++) {
+			int across = turn == 0 ? v : u, along = turn == 0 ? u : v;
+			if (across < 22 || across > 27 || body(u, v)) continue;
+			if (along >= 4 && along < BODY0 || along > BODY1 && along <= LAST - 4) return across == 22 || across == 27 ? 2 : 1;
+		}
+		return 0;
+	}
+
+	private static boolean gap(int u, int v) {
+		return u >= GAP_U0 && u <= GAP_U1 && v >= GAP_V0 && v <= GAP_V1;
+	}
+
+	/** How far out from the boiler's square, for the ring walks: 0 in its cut corners. */
+	private static int ring(int u, int v) {
+		return Math.max(Math.max(Math.max(BODY0 - u, u - BODY1), Math.max(BODY0 - v, v - BODY1)), 0);
+	}
+
+	/** What a column is in plan, for the main floor: the walks are ROOM, everything over the drop is not. */
+	static Level2Layout.Tile tile(int u, int v, boolean doorway) {
+		if (u == 0 || v == 0 || u == LAST || v == LAST) return doorway ? Level2Layout.Tile.ROOM : Level2Layout.Tile.WALL;
+		if (!railed(u, v, MAIN + 1) && (edge(u, v) < 4 || bridge(u, v) == 1 && !gap(u, v))) return Level2Layout.Tile.ROOM;
+		return new Level2Layout.Tile(Level2Layout.Kind.WELL, 0, null);
+	}
+
+	/** Whether iron bars stand at (u, y, v). Every walk off the ground is fenced two high. */
+	private static boolean railed(int u, int v, int y) {
+		if (u <= 0 || v <= 0 || u >= LAST || v >= LAST || body(u, v)) return false;
+		if (y == MAIN + 1 || y == MAIN + 2) {
+			int b = bridge(u, v);
+			if (b == 2 || edge(u, v) == 4 && b == 0) return true;
+		}
+		for (int floor : new int[] {STOKER, GALLERY}) {
+			if ((y == floor + 1 || y == floor + 2) && ring(u, v) == 3) return true;
+		}
+		// Rest platforms half way up the face ladders: west at 17, east at 27.
+		if ((y == 18 || y == 19) && (u == 14 && v >= 22 && v <= 25 || u == 15 && (v == 22 || v == 25))) return true;
+		if ((y == 28 || y == 29) && (u == 35 && v >= 22 && v <= 25 || u == 34 && (v == 22 || v == 25))) return true;
+		// And on the way up the north wall.
+		if ((y == 37 || y == 38) && (v == 3 && u >= 14 && u <= 17 || v == 2 && (u == 14 || u == 17))) return true;
+		// The control room: open only where its ladder comes up.
+		return (y == CONTROL + 1 || y == CONTROL + 2)
+				&& (v == 8 && u >= 18 && u <= 31 || u == 31 && v <= 8 || u == 18 && v >= 2 && v <= 8);
+	}
+
+	private static boolean floored(int u, int v, int y) {
+		if (y == MAIN) return edge(u, v) <= 4 || bridge(u, v) > 0 && !gap(u, v);
+		if (y == STOKER || y == GALLERY) return ring(u, v) <= 3;
+		if (y == 17) return u >= 14 && u <= 16 && v >= 22 && v <= 25;
+		if (y == 27) return u >= 33 && u <= 35 && v >= 22 && v <= 25;
+		if (y == 36) return u >= 14 && u <= 17 && v >= 1 && v <= 3;
+		if (y == CONTROL) return u >= 18 && u <= 31 && v <= 8;
+		return false;
+	}
+
+	private static boolean lamp(int u, int v, int y) {
+		if (y == 9 || y == STOKER + 3 || y == GALLERY + 3 || y == MAIN + 3) {
+			return v == 28 && (u == 16 || u == 33) || u == 28 && (v == 16 || v == 33);
+		}
+		if (y == MAIN + 4) {
+			return (u == 1 || u == LAST - 1) && (v == 10 || v == 38) || (v == 1 || v == LAST - 1) && (u == 10 || u == 38);
+		}
+		return y == ROOF - 1 && v == 4 && (u == 22 || u == 28);
+	}
+
+	/** The column at (u, v) by y, from the bed of the well to its roof; below and above are the usual rock. */
+	static Part[] parts(int u, int v, boolean doorway) {
+		Part[] parts = new Part[Level2ChunkGenerator.HEIGHT];
+		Arrays.fill(parts, BED, ROOF, new Part(PartKind.AIR, 0));
+		parts[BED] = new Part(PartKind.FLOOR, 0);
+		parts[ROOF] = new Part(PartKind.CEILING, 0);
+		if (u == 0 || v == 0 || u == LAST || v == LAST) {
+			Arrays.fill(parts, BED, ROOF, new Part(PartKind.WALL, 0));
+			if (doorway) {
+				parts[MAIN] = new Part(PartKind.FLOOR, 0);
+				Arrays.fill(parts, MAIN + 1, Level2ChunkGenerator.CEILING_Y, new Part(PartKind.AIR, 0));
+			}
+			return parts;
+		}
+		for (int y = BED + 1; y < ROOF; y++) {
+			if (body(u, v)) {
+				// Dark brick and bundled pipes, a steel hoop every eight.
+				parts[y] = new Part(y % 8 == 0 ? PartKind.DECK : (u + v) % 3 == 0 ? PartKind.RISER : PartKind.DARK, 0);
+				continue;
+			}
+			if (y <= WATER_TOP) parts[y] = new Part(PartKind.WATER, 0);
+			// The mains cross from the walls to the boiler.
+			if ((y == 18 || y == 38) && (v == 20 || v == 29) && (u < BODY0 || u > BODY1)) parts[y] = new Part(PartKind.PIPE, 0);
+			if (floored(u, v, y)) parts[y] = new Part(y == MAIN && edge(u, v) < 4 || y == CONTROL ? PartKind.FLOOR : PartKind.DECK, 0);
+			if (railed(u, v, y)) {
+				int joins = 0;
+				for (int d = 0; d < 4; d++) {
+					if (railed(u + Level2Plan.DX[d], v + Level2Plan.DZ[d], y)) joins |= 1 << d;
+				}
+				parts[y] = new Part(PartKind.BARS, joins);
+			}
+			if (lamp(u, v, y)) parts[y] = new Part(PartKind.BULB, 0);
+			if (v == 1 && u >= 22 && u <= 27) {
+				if (y == CONTROL + 1) parts[y] = new Part(PartKind.CABINET, SOUTH);
+				if (y == CONTROL + 2) parts[y] = new Part(PartKind.PANEL, SOUTH);
+			}
+		}
+		for (int[] ladder : LADDERS) {
+			if (u != ladder[0] || v != ladder[1]) continue;
+			for (int y = ladder[2]; y <= ladder[3]; y++) {
+				parts[y] = new Part(y <= WATER_TOP ? PartKind.WET_LADDER : PartKind.LADDER, ladder[4]);
+			}
+		}
+		return parts;
+	}
+}
