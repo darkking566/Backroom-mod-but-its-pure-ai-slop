@@ -28,7 +28,9 @@ public final class Level2Layout {
 	enum Kind {
 		WALL, FLOOR, BANK, MACHINE, DOOR, LOCKED_DOOR, EXIT, WINDOW, ROOM, VOID, VOID_WALL, CRATE, DRUM, SCRAP, CABINET, TOOLBOX, CABLE_REEL, LUMBER_STACK,
 		/** A niche one block deep in a tunnel wall. */
-		ALCOVE;
+		ALCOVE,
+		/** In halls: part of a column of pipes, the face of the great machine, a low pipe, pipes with bars over them. */
+		PILLAR, BOILER, LOW_PIPE, RAILING;
 
 		/** Whether a player can stand here. Doors count: they open. */
 		public boolean walkable() {
@@ -256,7 +258,9 @@ public final class Level2Layout {
 	}
 
 	private static Tile roomTile(long seed, Level2Plan plan, Room room, int lx, int lz, int x, int z) {
+		if (room.kind().hall()) return hallTile(plan, room, lx, lz);
 		boolean dark = room.kind() == RoomKind.VOID;
+		if (room.kind() == RoomKind.L_ROOM && Level2Plan.cutAway(room, lx - room.x0(), lz - room.z0())) return Tile.WALL;
 		boolean ring = lx == room.x0() || lx == room.x1() || lz == room.z0() || lz == room.z1();
 		if (ring) {
 			if (plan.doorways.contains(lz * SIZE + lx)) return dark ? Tile.VOID : Tile.ROOM;
@@ -287,6 +291,47 @@ public final class Level2Layout {
 					: roll < 50 ? new Tile(Kind.SCRAP, 0, null) : Tile.ROOM;
 			default -> Tile.ROOM;
 		};
+	}
+
+	private static Tile hallTile(Level2Plan plan, Room room, int lx, int lz) {
+		if (plan.doorways.contains(lz * SIZE + lx)) return Tile.ROOM;
+		int u = lx - room.x0(), v = lz - room.z0();
+		int width = room.x1() - room.x0() + 1, depth = room.z1() - room.z0() + 1;
+		boolean alongX = width > depth;
+		int along = alongX ? u : v, across = alongX ? v : u, length = Math.max(width, depth);
+		if (room.kind() == RoomKind.TRUNK) {
+			// No wall of its own down the sides: the tunnel cells next door provide it.
+			if (along == 0 || along == length - 1) return Tile.WALL;
+			if (across == 0) return new Tile(Kind.LOW_PIPE, alongX ? SOUTH : EAST, null);
+			if (across == CELL - 1) return new Tile(Kind.LOW_PIPE, alongX ? NORTH : WEST, null);
+			return Tile.ROOM;
+		}
+		if (u == 0 || v == 0 || u == width - 1 || v == depth - 1) return Tile.WALL;
+		switch (room.kind()) {
+			case PIPE_HALL -> {
+				// Four columns, two blocks square.
+				if ((u == 4 || u == 5 || u == 9 || u == 10) && (v == 4 || v == 5 || v == 9 || v == 10)) {
+					return new Tile(Kind.PILLAR, 0, null);
+				}
+			}
+			case BOILER_LOOP -> {
+				if (u >= 4 && u <= 10 && v >= 4 && v <= 10) {
+					if (u == 4) return new Tile(Kind.BOILER, WEST, null);
+					if (u == 10) return new Tile(Kind.BOILER, EAST, null);
+					if (v == 4) return new Tile(Kind.BOILER, NORTH, null);
+					if (v == 10) return new Tile(Kind.BOILER, SOUTH, null);
+					return Tile.WALL;
+				}
+			}
+			case TWIN_RUN -> {
+				if ((across == 4 || across == 5) && along >= 4 && along <= length - 5) {
+					return new Tile(Kind.RAILING, alongX ? (across == 4 ? NORTH : SOUTH) : (across == 4 ? WEST : EAST), null);
+				}
+			}
+			default -> {
+			}
+		}
+		return Tile.ROOM;
 	}
 
 	/** Occasional toolbox, cable reel, lumber stack, or scrap tucked into a bare dead-end corner. */
@@ -334,13 +379,20 @@ public final class Level2Layout {
 			case MUDDY_BRICK, BLACK_BRICK -> true;
 			default -> false;
 		};
-		if (room >= 0) {
+		if (room >= 0 && !plan.rooms.get(room).kind().hall()) {
 			Room r = plan.rooms.get(room);
-			if (lx != (r.x0() + r.x1()) / 2 || lz != (r.z0() + r.z1()) / 2 || r.kind() == RoomKind.VOID) return Light.NONE;
+			int cx = (r.x0() + r.x1()) / 2, cz = (r.z0() + r.z1()) / 2;
+			if (r.kind() == RoomKind.L_ROOM) {
+				// The middle is wall: the lamp hangs at the bend, in the quarter across from the missing one.
+				cx = Level2Plan.cutAway(r, 11, 3) || Level2Plan.cutAway(r, 11, 11) ? r.x0() + 3 : r.x1() - 3;
+				cz = Level2Plan.cutAway(r, 3, 11) || Level2Plan.cutAway(r, 11, 11) ? r.z0() + 3 : r.z1() - 3;
+			}
+			if (lx != cx || lz != cz || r.kind() == RoomKind.VOID) return Light.NONE;
 			if (!r.lit()) return brick ? Light.DEAD_BULB : Light.DEAD;
 			return brick ? Light.BULB : Light.WHITE;
 		}
-		if (lx % CELL != 2 || lz % CELL != 2) return Light.NONE;
+		// No lamp inside the great machine.
+		if (lx % CELL != 2 || lz % CELL != 2 || room >= 0 && !tile(seed, x, z).kind().walkable()) return Light.NONE;
 		int gi = Math.floorDiv(x, CELL), gj = Math.floorDiv(z, CELL);
 		int ci = Math.floorDiv(gi, CIRCUIT), cj = Math.floorDiv(gj, CIRCUIT);
 		int roll = Math.floorMod(hash(seed, ci, cj, LIGHTS), 100);
@@ -359,7 +411,9 @@ public final class Level2Layout {
 	static int lightAxis(long seed, int x, int z) {
 		Level2Plan plan = plan(seed, x, z);
 		int cell = Level2Plan.cell(Math.floorMod(x, SIZE) / CELL, Math.floorMod(z, SIZE) / CELL);
-		return plan.roomOf[cell] < 0 && plan.straightAxis(cell) == 1 ? 1 : 0;
+		int room = plan.roomOf[cell];
+		if (room >= 0) return plan.rooms.get(room).kind() == RoomKind.TRUNK && plan.rooms.get(room).w() == 1 ? 1 : 0;
+		return plan.straightAxis(cell) == 1 ? 1 : 0;
 	}
 
 	/** The block box (min x, min z, max x, max z) of the lighting circuit a column belongs to. */

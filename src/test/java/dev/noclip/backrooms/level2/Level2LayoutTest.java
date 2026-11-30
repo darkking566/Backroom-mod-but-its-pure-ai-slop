@@ -46,6 +46,8 @@ class Level2LayoutTest {
 				if (kind == Kind.FLOOR || kind == Kind.DOOR) {
 					assertTrue(seen[i][j], "unreachable tunnel at " + (min + i) + ", " + (min + j));
 				} else if ((kind == Kind.ROOM || kind == Kind.VOID) && !seen[i][j]) {
+					Level2Plan.RoomKind room = Level2Layout.roomKindAt(SEED, min + i, min + j);
+					assertTrue(room == null || !room.hall(), "unreachable corner of a hall at " + (min + i) + ", " + (min + j));
 					lockedRooms++;
 				}
 			}
@@ -316,6 +318,63 @@ class Level2LayoutTest {
 		assertTrue(alcoves > 50, "too few niches: " + alcoves);
 		int[] landing = Level2Layout.landing(SEED, 0, 0);
 		assertTrue(Level2Layout.profile(SEED, landing[0], landing[1]) == Level2Layout.Profile.PLAIN, "landed in a changed tunnel");
+	}
+
+	/** All five floor plans turn up, at most two to a region, and nothing set into a wall backs onto a trunk. */
+	@Test
+	void hallsTurnUpAndBackNothing() {
+		Set<Level2Plan.RoomKind> found = EnumSet.noneOf(Level2Plan.RoomKind.class);
+		for (int rx = -4; rx < 4; rx++) {
+			for (int rz = -4; rz < 4; rz++) {
+				int halls = 0;
+				for (Level2Plan.Room room : Level2Plan.of(SEED, rx, rz).rooms) {
+					found.add(room.kind());
+					if (room.kind().hall() || room.kind() == Level2Plan.RoomKind.L_ROOM) halls++;
+				}
+				assertTrue(halls <= 2, halls + " halls in region " + rx + ", " + rz);
+			}
+		}
+		assertTrue(found.containsAll(EnumSet.range(Level2Plan.RoomKind.PIPE_HALL, Level2Plan.RoomKind.L_ROOM)), "only " + found);
+		// Every L-shaped room has its lamp, whichever way it is turned.
+		Set<Integer> turns = new java.util.HashSet<>();
+		for (int rx = -6; rx < 6; rx++) {
+			for (int rz = -6; rz < 6; rz++) {
+				for (Level2Plan.Room room : Level2Plan.of(SEED, rx, rz).rooms) {
+					if (room.kind() != Level2Plan.RoomKind.L_ROOM) continue;
+					turns.add((room.i() + 2 * room.j()) & 3);
+					int lamps = 0;
+					for (int x = room.x0(); x <= room.x1(); x++) {
+						for (int z = room.z0(); z <= room.z1(); z++) {
+							if (Level2Layout.light(SEED, rx * SIZE + x, rz * SIZE + z) != Level2Layout.Light.NONE) lamps++;
+						}
+					}
+					assertTrue(lamps == 1, lamps + " lamps in the L room at region " + rx + ", " + rz);
+				}
+			}
+		}
+		assertTrue(turns.size() == 4, "L rooms only turned " + turns);
+		for (int x = -3 * SIZE; x < 3 * SIZE; x++) {
+			for (int z = -3 * SIZE; z < 3 * SIZE; z++) {
+				Tile tile = Level2Layout.tile(SEED, x, z);
+				if (Level2Layout.roomKindAt(SEED, x, z) != null && Level2Layout.light(SEED, x, z) != Level2Layout.Light.NONE) {
+					assertTrue(tile.kind().walkable(), "a lamp buried at " + x + ", " + z);
+				}
+				if (Level2Layout.isNoclipWall(SEED, x, z)) {
+					for (int d = 0; d < 4; d++) {
+						assertTrue(Level2Layout.roomKindAt(SEED, x + Level2Plan.DX[d], z + Level2Plan.DZ[d]) != Level2Plan.RoomKind.TRUNK,
+								"a thin wall you can slip into at " + x + ", " + z);
+					}
+				}
+				if (tile.kind() != Kind.EXIT && tile.kind() != Kind.WINDOW && tile.kind() != Kind.DOOR) continue;
+				int bx = x - Level2Plan.DX[tile.dir()], bz = z - Level2Plan.DZ[tile.dir()];
+				assertTrue(Level2Layout.roomKindAt(SEED, bx, bz) != Level2Plan.RoomKind.TRUNK, "backs onto a trunk at " + x + ", " + z);
+				if (tile.kind() == Kind.DOOR) {
+					Kind behind = Level2Layout.tile(SEED, bx, bz).kind();
+					Kind beyond = Level2Layout.tile(SEED, bx - Level2Plan.DX[tile.dir()], bz - Level2Plan.DZ[tile.dir()]).kind();
+					assertTrue(behind.walkable() && beyond.walkable(), "a door opens onto a wall at " + x + ", " + z);
+				}
+			}
+		}
 	}
 }
 

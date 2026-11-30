@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.PoweredRailBlock;
 import net.minecraft.world.level.block.RailBlock;
 import net.minecraft.world.level.block.SlabBlock;
@@ -95,6 +96,10 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 			case ROOM -> roomBlock(seed, x, z, h);
 			case VOID -> air();
 			case ALCOVE -> alcove(seed, tile, x, z, h);
+			case PILLAR -> Level2Blocks.PIPE_RISER.defaultBlockState();
+			case BOILER -> machine(seed, tile, x, y, z, h);
+			case LOW_PIPE -> h == 1 ? bank(seed, x, y, z, tile.dir()) : roomBlock(seed, x, z, h);
+			case RAILING -> h == 1 ? bank(seed, x, y, z, tile.dir()) : bars(seed, tile, x, z);
 			case BANK -> bank(seed, x, y, z, tile.dir());
 			case MACHINE -> machine(seed, tile, x, y, z, h);
 			case CABINET -> h == 1 ? facing(Level2Blocks.MACHINE_CABINET, tile.dir()) : h == 2 ? facing(Level2Blocks.MACHINE_PANEL, tile.dir())
@@ -119,6 +124,20 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 		return Level2Blocks.WANDERER_MARK.defaultBlockState()
 				.setValue(Level2MarkBlock.FACING, Direction.from2DDataValue(horizontal(mark.facing())))
 				.setValue(Level2MarkBlock.LEVEL, Level2MarkBlock.level(mark.exit())).setValue(Level2MarkBlock.RIGHT, mark.right());
+	}
+
+	/** Iron bars joined up along the run of a hall's divider (its tiles face across it). */
+	private static BlockState bars(long seed, Tile tile, int x, int z) {
+		boolean alongZ = tile.dir() == Level2Plan.WEST || tile.dir() == Level2Plan.EAST;
+		BlockState state = Blocks.IRON_BARS.defaultBlockState();
+		if (alongZ) {
+			return state.setValue(IronBarsBlock.NORTH, railing(seed, x, z - 1)).setValue(IronBarsBlock.SOUTH, railing(seed, x, z + 1));
+		}
+		return state.setValue(IronBarsBlock.WEST, railing(seed, x - 1, z)).setValue(IronBarsBlock.EAST, railing(seed, x + 1, z));
+	}
+
+	private static boolean railing(long seed, int x, int z) {
+		return Level2Layout.tile(seed, x, z).kind() == Kind.RAILING;
 	}
 
 	/** A niche two blocks high with a breaker box or a gauge on its back wall. */
@@ -212,6 +231,14 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 			if (lx == cx && lz == cz) return h == 1 ? Level2Blocks.MACHINE_CABINET.defaultBlockState().setValue(Level2FacingBlock.FACING, face)
 					: h == 2 ? Blocks.SOUL_LANTERN.defaultBlockState() : air();
 			if (lx == cx + 1 && lz == cz && h == 1) return Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, face);
+		}
+		if (h == 4 && room.kind() == RoomKind.TRUNK) {
+			// Pipes cross overhead where one cell meets the next.
+			boolean alongX = room.w() > 1;
+			if (Math.floorMod(alongX ? x : z, Level2Plan.CELL) == 0) {
+				return Level2Blocks.OVERHEAD_PIPE_BRIDGE.defaultBlockState()
+						.setValue(Level2AxisBlock.AXIS, alongX ? Direction.Axis.Z : Direction.Axis.X);
+			}
 		}
 		return h == 4 ? light(seed, x, z) : air();
 	}

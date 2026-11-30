@@ -64,6 +64,7 @@ public final class Level2ClientTest implements FabricClientGameTest {
 			}
 			views(context, game, seed, arrival);
 			profiles(context, game, seed, arrival);
+			halls(context, game, seed, arrival);
 			doors(context, game, seed, arrival);
 			exits(context, game, seed, arrival);
 			// Going to other levels and back can leave a freshly made Level 2 with its own seed: let the empty ones
@@ -139,6 +140,44 @@ public final class Level2ClientTest implements FabricClientGameTest {
 		int out = Level2Layout.tile(seed, niche[0], niche[1]).dir();
 		shoot(context, game, niche[0] + 0.5 + Level2Plan.DX[out] * 2.3, STAND, niche[1] + 0.5 + Level2Plan.DZ[out] * 2.3,
 				yaw(Level2Plan.opposite(out)), 8, "level2_niche");
+		server.runCommand("effect clear @a minecraft:night_vision");
+	}
+
+	/** Each floor plan from a corner of it, with night vision; and the world agrees with the generator. */
+	private static void halls(ClientGameTestContext context, TestSingleplayerContext game, long seed, BlockPos from) {
+		var server = game.getServer();
+		server.runCommand("effect give @a minecraft:night_vision 120 0 true");
+		for (Level2Plan.RoomKind kind : new Level2Plan.RoomKind[] {Level2Plan.RoomKind.PIPE_HALL, Level2Plan.RoomKind.TWIN_RUN,
+				Level2Plan.RoomKind.BOILER_LOOP, Level2Plan.RoomKind.TRUNK, Level2Plan.RoomKind.L_ROOM}) {
+			int[] at = nearest(seed, from, tile -> tile.kind() == Kind.ROOM, 0, (x, z) -> Level2Layout.roomKindAt(seed, x, z) == kind);
+			Level2Plan plan = Level2Layout.plan(seed, at[0], at[1]);
+			int baseX = Math.floorDiv(at[0], Level2Plan.SIZE) * Level2Plan.SIZE, baseZ = Math.floorDiv(at[1], Level2Plan.SIZE) * Level2Plan.SIZE;
+			Level2Plan.Room room = plan.rooms.get(plan.roomOf[Level2Plan.cell((at[0] - baseX) / Level2Plan.CELL, (at[1] - baseZ) / Level2Plan.CELL)]);
+			boolean alongX = room.w() > room.h();
+			// From (stand) towards (look), in blocks from the room's low corner: along and across for the long ones.
+			double[] stand, look;
+			if (kind == Level2Plan.RoomKind.TRUNK) {
+				stand = new double[] {2.5, 2.5};
+				look = alongX ? new double[] {20, 2.5} : new double[] {2.5, 20};
+			} else if (kind == Level2Plan.RoomKind.TWIN_RUN) {
+				stand = alongX ? new double[] {3.5, 2.5} : new double[] {2.5, 3.5};
+				look = alongX ? new double[] {12, 6} : new double[] {6, 12};
+			} else if (kind == Level2Plan.RoomKind.L_ROOM) {
+				// From the end of one arm along it, past the bend.
+				boolean cutRight = Level2Plan.cutAway(room, 13, 7) && !Level2Plan.cutAway(room, 1, 7);
+				boolean cutLow = Level2Plan.cutAway(room, 7, 13) && !Level2Plan.cutAway(room, 7, 1);
+				double v = cutLow ? 3.5 : 11.5;
+				stand = new double[] {cutRight ? 12.5 : 2.5, v};
+				look = new double[] {cutRight ? 2 : 13, cutLow ? 8 : 7};
+			} else {
+				stand = new double[] {1.5, 1.5};
+				look = new double[] {8, 8};
+			}
+			double x = baseX + room.x0() + stand[0], z = baseZ + room.z0() + stand[1];
+			float toward = (float) Math.toDegrees(Math.atan2(-(look[0] - stand[0]), look[1] - stand[1]));
+			shoot(context, game, x, STAND, z, toward, 8, "level2_hall_" + kind.name().toLowerCase(Locale.ROOT));
+			server.runOnServer(s -> checkGenerated(level2(s), seed, new BlockPos(at[0], STAND, at[1])));
+		}
 		server.runCommand("effect clear @a minecraft:night_vision");
 	}
 
