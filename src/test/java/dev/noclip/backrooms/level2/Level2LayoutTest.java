@@ -426,6 +426,30 @@ class Level2LayoutTest {
 						assertTrue(Level2Layout.noSpawn(SEED, x, z), "things spawn in the well");
 					}
 				}
+				// Three valves, each with room to stand before it, and the storeroom's ten containers.
+				java.util.Map<Level2Boiler.Fixture, Integer> fixtures = new java.util.EnumMap<>(Level2Boiler.Fixture.class);
+				for (int u = 0; u <= Level2Boiler.LAST; u++) {
+					for (int v = 0; v <= Level2Boiler.LAST; v++) {
+						Level2Layout.Part[] parts = Level2Layout.parts(SEED, x0 + u, z0 + v);
+						for (int y = 0; y < Level2ChunkGenerator.HEIGHT; y++) {
+							if (parts[y] == null || parts[y].kind() != Level2Layout.PartKind.FIXTURE) continue;
+							Level2Boiler.Fixture fixture = Level2Boiler.Fixture.values()[parts[y].data()];
+							fixtures.merge(fixture, 1, Integer::sum);
+							int out = fixture == Level2Boiler.Fixture.VALVE_A ? 1 : -1;
+							if (fixture.name().startsWith("VALVE")) {
+								assertTrue(Level2Layout.parts(SEED, x0 + u, z0 + v + out)[y].open(), "no room before " + fixture);
+							}
+						}
+					}
+				}
+				assertEquals(1, fixtures.get(Level2Boiler.Fixture.VALVE_A));
+				assertEquals(1, fixtures.get(Level2Boiler.Fixture.VALVE_B));
+				assertEquals(1, fixtures.get(Level2Boiler.Fixture.VALVE_C));
+				assertEquals(4, fixtures.get(Level2Boiler.Fixture.SUPPLY));
+				assertEquals(4, fixtures.get(Level2Boiler.Fixture.MATERIAL));
+				assertEquals(1, fixtures.get(Level2Boiler.Fixture.HOPPER));
+				assertEquals(1, fixtures.get(Level2Boiler.Fixture.SAFE));
+				assertEquals(64, fixtures.get(Level2Boiler.Fixture.WINDOW));
 				// Arriving there puts you in a tunnel, not in the well.
 				int[] spot = Level2Layout.landing(SEED, x0 + 25, z0 + 25);
 				assertTrue(Level2Layout.roomKindAt(SEED, spot[0], spot[1]) == null, "landed in the well");

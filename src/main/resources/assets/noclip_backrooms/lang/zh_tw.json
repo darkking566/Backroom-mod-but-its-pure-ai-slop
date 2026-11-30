@@ -1,4 +1,12 @@
 {
+  "block.noclip_backrooms.furnace_window": "爐窗",
+  "message.noclip_backrooms.level2.boiler.turn": "大閥轉了 %s／%s",
+  "message.noclip_backrooms.level2.boiler.open": "這個大閥開了（%s／%s 個）",
+  "message.noclip_backrooms.level2.boiler.valve_done": "已經開到底了",
+  "message.noclip_backrooms.level2.boiler.log": "B.N.T.G. 值班紀錄：「全層停電，鍋爐熄了。要重新點火，三個大閥都得開——調度室、管廊層、司爐層。點火後升壓一分鐘，走道別久站。爐心庫房的東西還沒運走。」",
+  "message.noclip_backrooms.level2.boiler.lit": "三個大閥全開。爐子醒了——升壓中，小心蒸汽！",
+  "message.noclip_backrooms.level2.boiler.steady": "壓力穩住了。司爐層傳來爐門打開的聲音。",
+  "message.noclip_backrooms.level2.boiler.sealed": "爐子還沒穩壓，打不開",
   "block.noclip_backrooms.wallpaper": "後室壁紙",
   "block.noclip_backrooms.wallpaper_baseboard": "後室踢腳板壁紙",
   "block.noclip_backrooms.carpet": "潮濕的後室地毯",

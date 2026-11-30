@@ -592,7 +592,87 @@ public final class Level2ClientTest implements FabricClientGameTest {
 		// Out of the water onto the stoker floor, up the ladder on the west face: a step to the side at the top.
 		climb(context, game, x0 + 16.5, Level2Boiler.WATER_TOP, z0 + 20.5, yaw(Level2Plan.EAST), Level2Boiler.STOKER + 1,
 				"out of the water", yaw(Level2Plan.SOUTH));
+		light(context, game, seed, x0, z0);
 		server.runCommand("effect clear @a minecraft:night_vision");
+	}
+
+	/** Turns the three valves by hand, waits out the steam, then empties the safe once. */
+	private static void light(ClientGameTestContext context, TestSingleplayerContext game, long seed, int x0, int z0) {
+		var server = game.getServer();
+		BlockPos door = new BlockPos(x0 + 24, Level2Boiler.STOKER + 1, z0 + 17);
+		BlockPos safe = new BlockPos(x0 + 21, Level2Boiler.STOKER + 1, z0 + Level2Boiler.ROOM1);
+		server.runCommand("gamemode survival @a");
+		context.waitTicks(5);
+		server.runOnServer(s -> check(!net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.invoker()
+				.beforeBlockBreak(level2(s), player(s), door.east(3), level2(s).getBlockState(door.east(3)), null), "the boiler's shell can be broken"));
+		walkAtDoor(context, game, x0, z0);
+		server.runOnServer(s -> check(player(s).getZ() < z0 + 17, "walked through the shut furnace door"));
+		// The safe stays shut while the boiler is cold, however you got to it.
+		press(context, game, safe, -1, 1);
+		server.runOnServer(s -> check(coins(player(s)) == 0, "the safe opened cold"));
+		press(context, game, new BlockPos(x0 + 29, Level2Boiler.CONTROL + 1, z0 + 1), 1, 3);
+		press(context, game, new BlockPos(x0 + 22, Level2Boiler.GALLERY + 1, z0 + 16), -1, 3);
+		press(context, game, new BlockPos(x0 + 22, Level2Boiler.STOKER + 1, z0 + 16), -1, 3);
+		// Out of the way of the steam while it blows.
+		server.runCommand("gamemode spectator @a");
+		shoot(context, game, x0 + 4.5, STAND + 7, z0 + 4.5, -45, 35, "level2_boiler_steaming");
+		context.waitTicks(Level2BoilerEvents.WARM_UP + Level2BoilerEvents.PRESSURE);
+		server.runOnServer(s -> {
+			check(level2(s).getBlockState(door).getValue(DoorBlock.OPEN), "the furnace door did not open");
+			check(level2(s).getBlockState(door.east()).getValue(DoorBlock.OPEN), "only half the furnace door opened");
+			check(level2(s).getBlockState(new BlockPos(x0 + 24, 43, z0 + 17))
+					.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT), "the windows are dark");
+		});
+		server.runCommand("effect clear @a minecraft:night_vision");
+		shoot(context, game, x0 + 4.5, STAND + 7, z0 + 4.5, -45, 35, "level2_boiler_lit");
+		// Straight at the north face: the windows level with the control room, and the ones under the bridges.
+		shoot(context, game, x0 + 25.0, Level2Boiler.CONTROL + 1, z0 + 6.5, 0, 0, "level2_boiler_windows_top");
+		shoot(context, game, x0 + 25.0, 25, z0 + 5.5, 0, 5, "level2_boiler_windows_low");
+		shoot(context, game, x0 + 24.5, Level2Boiler.STOKER + 1, z0 + 15.2, 0, 10, "level2_boiler_door");
+		walkAtDoor(context, game, x0, z0);
+		server.runOnServer(s -> check(player(s).getZ() > z0 + 19, "could not walk into the storeroom, stopped at z " + (player(s).getZ() - z0)));
+		shoot(context, game, x0 + 25.0, Level2Boiler.STOKER + 1, z0 + 19.5, 0, 15, "level2_boiler_storeroom");
+		press(context, game, safe, -1, 1);
+		server.runOnServer(s -> check(coins(player(s)) == 15, "the safe held " + coins(player(s)) + " coins"));
+		press(context, game, safe, -1, 1);
+		server.runOnServer(s -> check(coins(player(s)) == 15, "the safe gave twice"));
+		server.runOnServer(s -> player(s).getInventory().clearContent());
+	}
+
+	/** In survival, walks south at the furnace door from the stoker floor. */
+	private static void walkAtDoor(ClientGameTestContext context, TestSingleplayerContext game, int x0, int z0) {
+		var server = game.getServer();
+		server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_2 run tp @s %.2f %d %.2f 0 0",
+				x0 + 24.5, Level2Boiler.STOKER + 1, z0 + 15.3));
+		server.runCommand("gamemode survival @a");
+		game.getConnection().waitForChunksDownload();
+		context.waitTicks(15);
+		context.getInput().lookAt(0, 0);
+		context.getInput().holdKey(options -> options.keyUp);
+		context.waitTicks(30);
+		context.getInput().releaseKey(options -> options.keyUp);
+		context.waitTicks(5);
+	}
+
+	/** In survival, stands a block and a half from a fitting on its z side, looks down at it and right-clicks. */
+	private static void press(ClientGameTestContext context, TestSingleplayerContext game, BlockPos at, int side, int times) {
+		var server = game.getServer();
+		float yaw = side > 0 ? 180 : 0;
+		server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_2 run tp @s %.2f %d %.2f %.1f 40",
+				at.getX() + 0.5, at.getY(), at.getZ() + 0.5 + side * 1.3, yaw));
+		server.runCommand("gamemode survival @a");
+		game.getConnection().waitForChunksDownload();
+		context.waitTicks(15);
+		context.getInput().lookAt(yaw, 40);
+		context.waitTicks(3);
+		for (int i = 0; i < times; i++) {
+			context.getInput().pressMouse(1);
+			context.waitTicks(8);
+		}
+	}
+
+	private static int coins(ServerPlayer player) {
+		return player.getInventory().countItem(dev.noclip.backrooms.core.economy.Economy.LOST_COIN);
 	}
 
 	/**
@@ -701,7 +781,7 @@ public final class Level2ClientTest implements FabricClientGameTest {
 					check(now.getBlock() instanceof Level2AxisBlock && !(now.getBlock() instanceof Level2LightBlock), "the lamp stayed lit: " + now);
 				});
 				context.waitTicks(220);
-				server.runOnServer(s -> check(level2(s).getBlockState(lamp).getBlock() instanceof Level2LightBlock, "the lamp never came back"));
+				server.runOnServer(s -> check(level2(s).getBlockState(lamp).getBlock() instanceof Level2LightBlock, "the lamp never came back: " + level2(s).getBlockState(lamp)));
 			}
 			boolean talks = poi == Level2PoiPlan.Poi.JERRY_MAP || poi == Level2PoiPlan.Poi.MEG_SUBBASE;
 			if (poi == Level2PoiPlan.Poi.FOLDING_REST || talks) {

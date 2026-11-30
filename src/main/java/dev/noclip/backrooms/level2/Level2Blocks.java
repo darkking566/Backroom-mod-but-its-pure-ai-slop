@@ -23,6 +23,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -105,6 +107,22 @@ public final class Level2Blocks {
 	public static final Block SMALL_PIPES = register("small_pipes", pipe(MapColor.METAL), p -> new Level2BankBlock(p, Level2BankBlock.Effect.NONE, SMALL_PIPES_SHAPE));
 	public static final Block MACHINE_CABINET = register("machine_cabinet", machine(), p -> new Level2FacingBlock(p, true));
 	public static final Block MACHINE_PANEL = register("machine_panel", machine(), p -> new Level2FacingBlock(p, true));
+
+	/** The Zero Boiler's windows: dark until it is lit. */
+	public static final Block FURNACE_WINDOW = register("furnace_window",
+			machine().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0), FurnaceWindow::new);
+
+	private static final class FurnaceWindow extends Block {
+		FurnaceWindow(Properties properties) {
+			super(properties);
+			registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.LIT, false));
+		}
+
+		@Override
+		protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+			builder.add(BlockStateProperties.LIT);
+		}
+	}
 
 	// Lights
 	public static final Block BROKEN_UTILITY_LIGHT = register("broken_utility_light", fixture(0), p -> new Level2AxisBlock(p, FIXTURE[0], FIXTURE[1]));

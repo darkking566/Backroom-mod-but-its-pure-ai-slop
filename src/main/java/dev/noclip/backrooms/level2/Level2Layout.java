@@ -390,7 +390,7 @@ public final class Level2Layout {
 
 	/** STAIR: data is the side it climbs to. LADDER and CABINET: data is the way they face. BARS: the sides they join. */
 	enum PartKind {
-		AIR, FLOOR, WALL, CEILING, STAIR, LADDER, WET_LADDER, WATER, SLAB_WATER, BARS, DECK, RISER, CABINET, PANEL, LAMP, DARK, PIPE, BULB
+		AIR, FLOOR, WALL, CEILING, STAIR, LADDER, WET_LADDER, WATER, SLAB_WATER, BARS, DECK, RISER, CABINET, PANEL, LAMP, DARK, PIPE, BULB, FIXTURE
 	}
 
 	record Part(PartKind kind, int data) {

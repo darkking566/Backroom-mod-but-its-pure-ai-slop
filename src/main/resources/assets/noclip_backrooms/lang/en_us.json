@@ -1,4 +1,12 @@
 {
+  "block.noclip_backrooms.furnace_window": "Furnace Window",
+  "message.noclip_backrooms.level2.boiler.turn": "Main valve turned %s/%s",
+  "message.noclip_backrooms.level2.boiler.open": "This main valve is open (%s/%s)",
+  "message.noclip_backrooms.level2.boiler.valve_done": "It is already fully open",
+  "message.noclip_backrooms.level2.boiler.log": "B.N.T.G. shift log: \"Whole level lost power, boiler is out. To relight it, open all three main valves: control room, pipe gallery, stoker floor. Pressure builds for a minute; do not linger on the walks. The stores in the firebox room never got moved.\"",
+  "message.noclip_backrooms.level2.boiler.lit": "All three valves open. The boiler is waking: pressure rising, watch for steam!",
+  "message.noclip_backrooms.level2.boiler.steady": "Pressure holds. A heavy door opens on the stoker floor.",
+  "message.noclip_backrooms.level2.boiler.sealed": "It will not open until the boiler settles",
   "block.noclip_backrooms.wallpaper": "Backrooms Wallpaper",
   "block.noclip_backrooms.wallpaper_baseboard": "Backrooms Wallpaper with Baseboard",
   "block.noclip_backrooms.carpet": "Damp Backrooms Carpet",

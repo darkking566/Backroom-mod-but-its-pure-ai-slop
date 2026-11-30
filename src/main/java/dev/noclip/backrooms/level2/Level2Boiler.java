@@ -33,7 +33,76 @@ final class Level2Boiler {
 			// rim to the control room, up the north wall
 			{14, 1, MAIN + 1, 38, SOUTH}, {17, 1, 37, CONTROL + 2, SOUTH}};
 
+	/** Heights of the furnace windows, from the bed up: they light in this order. */
+	static final int[] WINDOW_Y = {9, 10, 19, 20, 29, 30, 42, 43};
+	/** The storeroom inside the boiler, behind the furnace door on the north face of the stoker floor. */
+	static final int ROOM0 = 19, ROOM1 = 30;
+
+	/** The things of the boiler that are more than structure. */
+	enum Fixture {
+		WINDOW, VALVE_A, VALVE_B, VALVE_C, TERMINAL, DESK_CRATE, DOOR_LEFT_LOW, DOOR_LEFT_HIGH, DOOR_RIGHT_LOW, DOOR_RIGHT_HIGH,
+		SUPPLY, MATERIAL, HOPPER, SAFE, HATCH_LOW, HATCH_HIGH, STOCK
+	}
+
 	private Level2Boiler() {
+	}
+
+	/** {u, v, rx, rz} of a column inside a boiler's well, or null. */
+	static int[] well(long seed, int x, int z) {
+		int rx = Math.floorDiv(x, Level2Plan.SIZE), rz = Math.floorDiv(z, Level2Plan.SIZE);
+		int u = Math.floorMod(x, Level2Plan.SIZE) - CELL0 * Level2Plan.CELL, v = Math.floorMod(z, Level2Plan.SIZE) - CELL0 * Level2Plan.CELL;
+		return u < 0 || v < 0 || u > LAST || v > LAST || !at(seed, rx, rz) ? null : new int[] {u, v, rx, rz};
+	}
+
+	/** A 2 wide window in the middle of each face of the boiler, at the window heights. */
+	static boolean window(int u, int v, int y) {
+		boolean height = false;
+		for (int each : WINDOW_Y) height |= each == y;
+		return height && ((u == 24 || u == 25) && (v == BODY0 || v == BODY1) || (v == 24 || v == 25) && (u == BODY0 || u == BODY1));
+	}
+
+	private static Part fixture(Fixture fixture) {
+		return new Part(PartKind.FIXTURE, fixture.ordinal());
+	}
+
+	/** The storeroom, its door, the valves and the control desk, laid over the bare structure. */
+	private static void furnish(Part[] parts, int u, int v) {
+		for (int y : WINDOW_Y) {
+			if (window(u, v, y)) parts[y] = fixture(Fixture.WINDOW);
+		}
+		if (u >= ROOM0 && u <= ROOM1 && v >= ROOM0 && v <= ROOM1) {
+			parts[STOKER] = new Part(PartKind.FLOOR, 0);
+			Arrays.fill(parts, STOKER + 1, STOKER + 6, new Part(PartKind.AIR, 0));
+			if ((u == 22 || u == 27) && (v == 22 || v == 27)) parts[STOKER + 5] = new Part(PartKind.BULB, 0);
+			boolean row = v >= 21 && v <= 27 && v % 2 == 1;
+			if (u == ROOM0 && row) parts[STOKER + 1] = fixture(Fixture.SUPPLY);
+			if (u == ROOM1 && row) parts[STOKER + 1] = fixture(Fixture.MATERIAL);
+			if (u == 24 && v == 24) parts[STOKER + 1] = fixture(Fixture.HOPPER);
+			if (u == 21 && v == ROOM1) parts[STOKER + 1] = fixture(Fixture.SAFE);
+			if ((u == 27 || u == 28) && v == ROOM1) {
+				parts[STOKER + 1] = fixture(Fixture.STOCK);
+				parts[STOKER + 2] = fixture(Fixture.STOCK);
+			}
+		}
+		// The way in: the door flush with the boiler's face, a block of passage behind it.
+		if ((u == 24 || u == 25) && (v == BODY0 || v == BODY0 + 1)) {
+			parts[STOKER] = new Part(PartKind.FLOOR, 0);
+			boolean door = v == BODY0;
+			parts[STOKER + 1] = !door ? new Part(PartKind.AIR, 0) : fixture(u == 24 ? Fixture.DOOR_LEFT_LOW : Fixture.DOOR_RIGHT_LOW);
+			parts[STOKER + 2] = !door ? new Part(PartKind.AIR, 0) : fixture(u == 24 ? Fixture.DOOR_LEFT_HIGH : Fixture.DOOR_RIGHT_HIGH);
+		}
+		// The hatch to 127, set into the far wall.
+		if (u == 24 && v == ROOM1 + 1) {
+			parts[STOKER + 1] = fixture(Fixture.HATCH_LOW);
+			parts[STOKER + 2] = fixture(Fixture.HATCH_HIGH);
+		}
+		if (u == 29 && v == 1) parts[CONTROL + 1] = fixture(Fixture.VALVE_A);
+		if (u == 22 && v == BODY0 - 1) {
+			parts[GALLERY + 1] = fixture(Fixture.VALVE_B);
+			parts[STOKER + 1] = fixture(Fixture.VALVE_C);
+		}
+		if (u == 20 && v == 1) parts[CONTROL + 1] = fixture(Fixture.TERMINAL);
+		if (u == 30 && v == 2) parts[CONTROL + 1] = fixture(Fixture.DESK_CRATE);
 	}
 
 	/** One region in every SPREAD x SPREAD. */
@@ -162,6 +231,7 @@ final class Level2Boiler {
 				if (y == CONTROL + 2) parts[y] = new Part(PartKind.PANEL, SOUTH);
 			}
 		}
+		furnish(parts, u, v);
 		for (int[] ladder : LADDERS) {
 			if (u != ladder[0] || v != ladder[1]) continue;
 			for (int y = ladder[2]; y <= ladder[3]; y++) {

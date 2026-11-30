@@ -61,6 +61,7 @@ public final class Level2 {
 		LevelExits.open("2", Level2Travel::enter);
 		Level2Heat.register();
 		Level2PoiEvents.register();
+		Level2BoilerEvents.register();
 		Level2Windows.register();
 		Level2Hounds.register();
 		Level2Monsters.register();
