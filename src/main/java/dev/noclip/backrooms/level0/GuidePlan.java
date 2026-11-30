@@ -247,12 +247,13 @@ public final class GuidePlan {
 	}
 
 	/** How many lines of each kind of writing there are (the language files' graffiti.noclip_backrooms.kind.n). */
-	static final int GUIDE_LINES = 10, THING_LINES = 10, LOST_LINES = 13, TEAM_LINES = 5, HINT_LINES = 4;
+	static final int GUIDE_LINES = 10, THING_LINES = 10, LOST_LINES = 13, TEAM_LINES = 5, HINT_LINES = 5;
 
 	/**
 	 * What is written on each of {@code count} walls, from the landing to the door: first "get out", "follow the cable"
 	 * and "something lives here"; then the lost and frightened ones; then the researchers'; then the ones that show the
-	 * way, "almost there" the last of them; and by the door, the ones that make you wonder about the institute.
+	 * way, "almost there" the last of them; and by the door, which does not open (2026-11-30), the lies of those who
+	 * thought it was the way out: "finally, the exit".
 	 * No line twice.
 	 */
 	static List<String> lines(int count, java.util.Random random) {

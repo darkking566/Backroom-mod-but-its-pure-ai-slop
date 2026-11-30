@@ -100,6 +100,15 @@ public final class StoryClientTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			context.takeScreenshot("story_first_trip_writing");
 
+			// The words beside the door lie that it is the way out (2026-11-30).
+			Vec3[] lie = server.computeOnServer(s -> writing(level0(s), Vec3.atCenterOf(door), "graffiti.noclip_backrooms.hint."));
+			check(lie != null, "no lie written by the door");
+			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_0 run tp @s %.2f %d %.2f %.1f 0",
+					lie[1].x, STAND_Y, lie[1].z, yaw(lie[1], lie[0])));
+			game.getConnection().waitForChunksRender();
+			context.waitTicks(20);
+			context.takeScreenshot("story_door_lie");
+
 			// The glowing door, from down the corridor; it does not open (2026-11-30).
 			BlockPos front = server.computeOnServer(s -> inFront(level0(s), door));
 			Vec3 corridor = server.computeOnServer(s -> backFrom(level0(s), door, front, 7));
@@ -220,9 +229,15 @@ public final class StoryClientTest implements FabricClientGameTest {
 
 	/** The writing nearest {@code from}, and where to stand to read it: a few steps out from its wall, on open floor. */
 	private static Vec3[] nearestWriting(ServerLevel level, Vec3 from) {
+		return writing(level, from, "");
+	}
+
+	/** Like {@link #nearestWriting}, among the lines whose language key starts with {@code key}. */
+	private static Vec3[] writing(ServerLevel level, Vec3 from, String key) {
 		Entity best = null;
 		for (Display.TextDisplay text : level.getEntitiesOfClass(Display.TextDisplay.class, new AABB(from, from).inflate(60),
-				e -> e.entityTags().contains(Level0Guide.WRITING_TAG))) {
+				e -> e.entityTags().contains(Level0Guide.WRITING_TAG) && (key.isEmpty()
+						|| e.getText().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getKey().startsWith(key)))) {
 			if (best == null || text.distanceToSqr(from) < best.distanceToSqr(from)) best = text;
 		}
 		if (best == null) return null;
