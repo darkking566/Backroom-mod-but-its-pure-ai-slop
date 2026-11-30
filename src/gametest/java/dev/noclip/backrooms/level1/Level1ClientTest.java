@@ -66,6 +66,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 				shoot(context, game, arrival.getX() + 0.5, STAND, arrival.getZ() + 0.5, yaw, 5, "level1_arrival_yaw_" + yaw);
 			}
 			shoot(context, game, arrival.getX() + 0.5, STAND, arrival.getZ() + 0.5, 90, -50, "level1_ceiling");
+			if (only("landingNotes")) landingNotes(context, game, seed, arrival);
 
 			if (only("blackout")) blackout(context, game);
 			if (only("crate")) crate(context, game);
@@ -1891,6 +1892,51 @@ public final class Level1ClientTest implements FabricClientGameTest {
 			}
 		}
 		throw new AssertionError("no easter egg " + kind + " within ring 32");
+	}
+
+	/**
+	 * Notes on the floor round the landing (LandingNotes): one way-on note and one rumour, each saying something with a
+	 * name the game knows; a second arrival on the same spot lays no more. Photographed from above.
+	 */
+	private static void landingNotes(ClientGameTestContext context, TestSingleplayerContext game, long seed, BlockPos arrival) {
+		var server = game.getServer();
+		java.util.List<BlockPos> notes = server.computeOnServer(s -> {
+			ServerLevel level = level1(s);
+			java.util.List<BlockPos> found = new java.util.ArrayList<>();
+			for (BlockPos pos : BlockPos.betweenClosed(arrival.offset(-10, -1, -10), arrival.offset(10, 1, 10))) {
+				if (level.getBlockState(pos).is(Level1Blocks.LANDING_NOTE)) found.add(pos.immutable());
+			}
+			return found;
+		});
+		check(notes.size() == 2, "expected two notes round the landing, found " + notes);
+		java.util.List<String> keys = server.computeOnServer(s -> {
+			ServerLevel level = level1(s);
+			java.util.Set<LandingNoteBlock.Kind> kinds = java.util.EnumSet.noneOf(LandingNoteBlock.Kind.class);
+			java.util.List<String> out = new java.util.ArrayList<>();
+			for (BlockPos pos : notes) {
+				BlockState state = level.getBlockState(pos);
+				kinds.add(state.getValue(LandingNoteBlock.KIND));
+				var text = LandingNotes.text(seed, pos.getX(), pos.getZ(), state.getValue(LandingNoteBlock.KIND), state.getValue(LandingNoteBlock.VARIANT));
+				out.add(((net.minecraft.network.chat.contents.TranslatableContents) text.getContents()).getKey());
+				LandingNotes.read(level, player(s), pos, state);
+			}
+			check(kinds.size() == 2, "both notes are of one kind: " + kinds);
+			// Coming out on the same spot again lays nothing new.
+			LandingNotes.lay(level, arrival);
+			int again = 0;
+			for (BlockPos pos : BlockPos.betweenClosed(arrival.offset(-10, -1, -10), arrival.offset(10, 1, 10))) {
+				if (level.getBlockState(pos).is(Level1Blocks.LANDING_NOTE)) again++;
+			}
+			check(again == 2, "a second arrival laid more notes: " + again);
+			return out;
+		});
+		System.out.println("[level1] landing notes say " + keys);
+		context.runOnClient(client -> {
+			for (String key : keys) check(Language.getInstance().has(key), "no text for " + key);
+			check(Language.getInstance().has(Level1Blocks.LANDING_NOTE.getDescriptionId()), "no name for the landing note");
+		});
+		BlockPos first = notes.getFirst();
+		shoot(context, game, first.getX() + 0.5, STAND + 1.2, first.getZ() + 2.5, 180, 55, "level1_landing_note");
 	}
 
 	private static void checkBlocks(ClientGameTestContext context, TestSingleplayerContext game) {

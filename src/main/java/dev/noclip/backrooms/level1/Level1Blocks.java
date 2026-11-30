@@ -350,6 +350,11 @@ public final class Level1Blocks {
 			.mapColor(MapColor.COLOR_LIGHT_GREEN).instabreak().noCollision().noOcclusion().noLootTable().replaceable()
 			.sound(SoundType.SAND).lightLevel(state -> 5).emissiveRendering(state -> true), PhosphorMarkBlock::new);
 
+	/** Notes on the floor where people come out (LandingNotes); no item of its own, and nobody can tear them up. */
+	public static final Block LANDING_NOTE = registerBlockOnly("landing_note", Properties.of()
+			.mapColor(MapColor.SAND).strength(-1.0F, 3600000.0F).noLootTable().noCollision().noOcclusion()
+			.sound(SoundType.WOOL), LandingNoteBlock::new);
+
 	private Level1Blocks() {
 	}
 
