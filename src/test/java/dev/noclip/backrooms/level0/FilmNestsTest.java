@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 
 /** Where Level 0's film-store furniture goes: mostly nowhere, a few places full (docs/5-樓層/001-Level0-大廳.md 8.3). */
 final class FilmNestsTest {
-	private static final long[] SEEDS = {1L, 12345L, -987654321L};
+	private static final long[] SEEDS = {1L, 12345L, -987654321L, 42L, -7L, 2026L, 31337L, 99999L};
 
 	@Test
 	void everyStageKeepsOneShowroomSectorAwayFromItsHubAndStairs() {
@@ -80,8 +80,8 @@ final class FilmNestsTest {
 	@Test
 	void theOriginRoomsStayEmpty() {
 		for (long seed : SEEDS) {
-			for (int cx = -3; cx <= 3; cx++) {
-				for (int cz = -3; cz <= 3; cz++) {
+			for (int cx = -4; cx <= 3; cx++) {
+				for (int cz = -4; cz <= 3; cz++) {
 					assertNull(FilmNests.kindAt(seed, cx, cz), "furniture by the origin at cell " + cx + "," + cz);
 				}
 			}

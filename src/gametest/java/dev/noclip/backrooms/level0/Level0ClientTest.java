@@ -181,10 +181,13 @@ public final class Level0ClientTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			if (pitCentre) server.runOnServer(s -> check(Math.floorDiv(player(s).getBlockX(), Maze.CELL) == Math.floorDiv(landX, Maze.CELL) && !player(s).isInWall(),
 					"pit landing not on the first cell's walkway: " + player(s).position()));
-			else server.runOnServer(s -> check(Math.floorDiv(player(s).getBlockX(), Maze.CELL) >= Math.floorDiv(landX, Maze.CELL) + 1
+			// Noclip lands you against a wall of the first cell that has room (Noclip.findWallsideLanding), so the stone in
+			// the first cell's centre only has to be kept out of the way: not inside it, not inside any wall.
+			else server.runOnServer(s -> check(Math.floorDiv(player(s).getBlockX(), Maze.CELL) >= Math.floorDiv(landX, Maze.CELL)
 					&& Math.floorDiv(player(s).getBlockX(), Maze.CELL) < Math.floorDiv(landX, Maze.CELL) + 64
-					&& Math.floorDiv(player(s).getBlockZ(), Maze.CELL) == Math.floorDiv(landZ, Maze.CELL) && !player(s).isInWall(),
-					"blocked landing not skipped: " + player(s).position() + ", first cell " + landX + ", " + landZ));
+					&& Math.floorDiv(player(s).getBlockZ(), Maze.CELL) == Math.floorDiv(landZ, Maze.CELL) && !player(s).isInWall()
+					&& !player(s).blockPosition().equals(new BlockPos(landX, standY, landZ)),
+					"landing not beside the blocked centre: " + player(s).position() + ", first cell " + landX + ", " + landZ));
 
 			context.waitTicks(80);
 			server.runCommand("execute as @a at @s run fill ~ ~ ~ ~ ~1 ~ minecraft:stone");

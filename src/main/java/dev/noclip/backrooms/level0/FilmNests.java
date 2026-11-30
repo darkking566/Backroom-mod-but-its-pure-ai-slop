@@ -198,7 +198,7 @@ final class FilmNests {
 	/** An ordinary room: none of the planned rooms, doors, stairs, pits or atriums. */
 	private static boolean eligible(long seed, int cx, int cz) {
 		int x = cx * CELL + Maze.CENTER, z = cz * CELL + Maze.CENTER;
-		if (cx * CELL <= 31 && cx * CELL + CELL - 1 >= -32 && cz * CELL <= 31 && cz * CELL + CELL - 1 >= -32) return false;
+		if (nearOrigin(cx, cz)) return false;
 		Maze.Zone zone = Maze.zoneAt(seed, x, z);
 		if (zone == Maze.Zone.CHASM || zone == Maze.Zone.MEGATHALL || zone == Maze.Zone.PITS
 				|| zone == Maze.Zone.RED_ROOM) {
@@ -214,9 +214,14 @@ final class FilmNests {
 				&& !Maze.isAtriumCell(seed, cx, cz);
 	}
 
+	/** The rooms touching blocks -32..31 round the origin, kept as generated (Level 0's own checks stand there). */
+	private static boolean nearOrigin(int cx, int cz) {
+		return cx * CELL <= 31 && cx * CELL + CELL - 1 >= -32 && cz * CELL <= 31 && cz * CELL + CELL - 1 >= -32;
+	}
+
 	/** Half the atriums get a patio set in their north-west cell. */
 	private static boolean isPatioCell(long seed, int cx, int cz) {
-		if (Math.floorMod(cx, 2) != 0 || Math.floorMod(cz, 2) != 0) return false;
+		if (Math.floorMod(cx, 2) != 0 || Math.floorMod(cz, 2) != 0 || nearOrigin(cx, cz)) return false;
 		if (!Maze.isAtriumCell(seed, cx, cz)) return false;
 		int sx = Math.floorDiv(cx, Maze.SECTOR), sz = Math.floorDiv(cz, Maze.SECTOR);
 		if (isSafeSector(sx, sz) || isShowroomSector(seed, sx, sz)) return false;
