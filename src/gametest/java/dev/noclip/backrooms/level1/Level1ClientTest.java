@@ -1045,24 +1045,35 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		server.waitFor(s -> level1(s).getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class, compound.inflate(24),
 				p -> p.entityTags().contains(Residents.TAG)).stream().anyMatch(p -> !compound.contains(p.position())), 2400);
 
-		// A player's bandage goes into the stock, one for one, through the real right-click.
+		// A real right-click, held: one almond water goes into the stock and none is drunk.
 		var mode = server.computeOnServer(s -> player(s).gameMode.getGameModeForPlayer());
+		double cx = compound.getCenter().x, cz = compound.getCenter().z;
 		server.runCommand("gamemode survival @a");
 		server.runOnServer(s -> {
-			ServerPlayer p = player(s);
-			p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Level1Items.BANDAGE, 2));
-			var helped = keepPeople(level1(s), compound.inflate(24)).get(0);
-			Stock stock = KeepLife.stock(helped.blockPosition());
-			stock.set(Stock.Good.MEDICINE, 0);
-			for (int i = 0; i < 2; i++) {
-				net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker()
-						.interact(p, level1(s), net.minecraft.world.InteractionHand.MAIN_HAND, helped, null);
-			}
-			check(stock.count(Stock.Good.MEDICINE) == 1 && p.getMainHandItem().getCount() == 1,
-					"one click should give one bandage: stock " + stock.count(Stock.Good.MEDICINE) + ", left " + p.getMainHandItem().getCount());
-			p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+			var people = keepPeople(level1(s), compound.inflate(30));
+			people.forEach(p -> KeepLife.setNeeds(p, 0, 0, 0));
+			var helped = people.stream().filter(p -> p.getType() == dev.noclip.backrooms.core.people.People.type("trader")).findFirst().orElseThrow();
+			helped.stopActivity();
+			helped.setPose(net.minecraft.world.entity.Pose.STANDING);
+			helped.snapTo(cx, STAND, cz, 180, 0);
+			Stock stock = KeepLife.stock(compound(compound));
+			stock.set(Stock.Good.WATER, Stock.LOW);
+			stock.set(Stock.Good.FOOD, Stock.FULL);
+			player(s).getInventory().clearContent();
+			player(s).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Level1Items.ALMOND_WATER, 2));
 		});
-		server.runOnServer(s -> player(s).setGameMode(mode));
+		server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_1 run tp @s %.2f %d %.2f 0 20", cx, STAND, cz - 2));
+		context.waitTicks(20);
+		context.takeScreenshot("level1_keep_give");
+		context.getInput().holdKeyFor(options -> options.keyUse, 40);
+		context.waitTicks(10);
+		server.runOnServer(s -> {
+			int stocked = KeepLife.stock(compound(compound)).count(Stock.Good.WATER);
+			int left = player(s).getMainHandItem().getCount();
+			check(stocked == Stock.LOW + 1 && left == 1, "one held click should give one water and drink none: stock " + stocked + ", left " + left);
+			player(s).getInventory().clearContent();
+			player(s).setGameMode(mode);
+		});
 	}
 
 	/** A position in the compound, to name its camp by. */

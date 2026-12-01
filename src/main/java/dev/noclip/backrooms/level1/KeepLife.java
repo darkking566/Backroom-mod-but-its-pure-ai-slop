@@ -86,7 +86,12 @@ final class KeepLife {
 
 	static void register() {
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
-			if (level.isClientSide() || hand != InteractionHand.MAIN_HAND || !(entity instanceof Person person)
+			// The client cannot see tags: offering a person one of these is never also drinking or using it.
+			if (level.isClientSide()) {
+				return hand == InteractionHand.MAIN_HAND && entity instanceof Person && gift(player.getMainHandItem()) != null
+						? InteractionResult.SUCCESS : InteractionResult.PASS;
+			}
+			if (hand != InteractionHand.MAIN_HAND || !(entity instanceof Person person)
 					|| !(player instanceof ServerPlayer serverPlayer) || !(level instanceof ServerLevel server)
 					|| !person.entityTags().contains(Residents.TAG) || ShopRole.of(person) != null
 					|| !Residents.inKeep(server, person.blockPosition())) return InteractionResult.PASS;
@@ -138,9 +143,7 @@ final class KeepLife {
 		Stock stock = stock(person.blockPosition());
 		State state = state(person);
 		ItemStack held = player.getMainHandItem();
-		Good good = held.is(Level1Items.ALMOND_WATER) ? Good.WATER
-				: held.is(Level1Items.BANDAGE) || held.is(BackroomsItems.FIELD_BANDAGE) || held.is(BackroomsItems.ROUGH_BANDAGE)
-						|| held.is(BackroomsItems.STERILE_BANDAGE) ? Good.MEDICINE : null;
+		Good good = gift(held);
 		if (good == null) {
 			Good lacking = stock.lacking();
 			reply(player, person, lacking == null ? "stocked" : "lacking." + lacking.name().toLowerCase(Locale.ROOT));
@@ -166,6 +169,13 @@ final class KeepLife {
 			paid[1]++;
 			Orgs.reward(player, "bntg", 1);
 		}
+	}
+
+	/** What the camp would take this as, or null. */
+	private static Good gift(ItemStack held) {
+		if (held.is(Level1Items.ALMOND_WATER)) return Good.WATER;
+		return held.is(Level1Items.BANDAGE) || held.is(BackroomsItems.FIELD_BANDAGE) || held.is(BackroomsItems.ROUGH_BANDAGE)
+				|| held.is(BackroomsItems.STERILE_BANDAGE) ? Good.MEDICINE : null;
 	}
 
 	private static void reply(ServerPlayer player, Person person, String key) {
