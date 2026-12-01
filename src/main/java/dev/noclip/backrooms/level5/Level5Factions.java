@@ -62,9 +62,9 @@ public final class Level5Factions {
 	private static final int ORIGINALS_TRADE_COOLDOWN = 20 * 300;
 	private static final double ORIGINALS_STROLL = 4.0;
 	private static final String[][] ORIGINALS = {
-			{"aiko", "Amelia Earhart"}, {"tom", "John Jacob Astor IV"}, {"colonist", "Captain Edward Smith"},
-			{"tom", "Benjamin Guggenheim"}, {"aiko", "Agatha Christie"}, {"colonist", "Ambrose Bierce"},
-			{"tom", "Percy Fawcett"}, {"aiko", "Dorothy Arnold"},
+			{"earhart", "Amelia Earhart"}, {"astor", "John Jacob Astor IV"}, {"smith", "Captain Edward Smith"},
+			{"guggenheim", "Benjamin Guggenheim"}, {"christie", "Agatha Christie"}, {"bierce", "Ambrose Bierce"},
+			{"fawcett", "Percy Fawcett"}, {"arnold", "Dorothy Arnold"},
 	};
 	private static final int[][] ORIGINALS_SPOTS = {
 			{-1, -2}, {1, -1}, {-1, 1}, {2, 1}, {0, -3}, {-3, 0}, {3, -2}, {1, 3},
@@ -344,8 +344,8 @@ public final class Level5Factions {
 				count += spawnPerson(level, seed, cx - 1, cz - 1, ShopRole.SUPPLIER.look(), "M.E.G. Quartermaster", ShopRole.SUPPLIER.tag(), cx, cz);
 				yield count;
 			}
-			case HOTEL_HOME -> spawnPerson(level, seed, cx, cz, "aiko", "Hotel Home Receptionist", HOTEL_HOME_TAG);
-			case LOST_HALLWAYS_STUDY -> spawnPerson(level, seed, cx, cz, "colonist", "Lost Hallways Archivist", ARCHIVIST_TAG);
+			case HOTEL_HOME -> spawnPerson(level, seed, cx, cz, "bellhop", "Hotel Home Receptionist", HOTEL_HOME_TAG);
+			case LOST_HALLWAYS_STUDY -> spawnPerson(level, seed, cx, cz, "archivist", "Lost Hallways Archivist", ARCHIVIST_TAG);
 			case ORIGINALS_TABLE -> {
 				int count = 0;
 				for (int i = 0; i < ORIGINALS.length; i++) {

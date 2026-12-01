@@ -17,7 +17,7 @@ public enum ShopRole {
 	/** The institute's medic, in the medical wing (open once the team has met a quota): treatment and medicine. */
 	MEDIC("medic", "medic"),
 	/** Martial Master inside Level 0's Manila Room: exchanges specialization badges for Lost Old Coins. */
-	MARTIAL_MASTER("martial_master", "tom"),
+	MARTIAL_MASTER("martial_master", "drifter"),
 	/** Underground Backrooms black market & relay dealer: sells floor-tiered hardware, firearms, and field services. */
 	BLACK_MARKET("black_market", "speednoclipper"),
 	/** Level 0's wanderer (core.story.Wanderer): once he has shown the way to Level 1, flashlights and walkie-talkies. */

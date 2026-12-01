@@ -871,24 +871,29 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		int[] spot = Level1Layout.landing(seed, 0, 0);
 		server.runCommand("gamemode spectator @a");
 		var looks = dev.noclip.backrooms.core.people.People.LOOKS;
-		server.runOnServer(s -> {
-			for (int i = 0; i < looks.size(); i++) {
-				var type = dev.noclip.backrooms.core.people.People.type(looks.get(i));
-				var mob = type.create(level1(s), net.minecraft.world.entity.EntitySpawnReason.EVENT);
-				mob.snapTo(spot[0] + 0.5 + (i - 3.5) * 1.1, STAND, spot[1] + 4.5, 180, 0);
-				mob.setYBodyRot(180);
-				mob.setYHeadRot(180);
-				mob.setNoAi(true);
-				mob.setInvulnerable(true);
-				mob.addTag("test_person");
-				level1(s).addFreshEntity(mob);
-			}
-		});
-		shoot(context, game, spot[0] + 0.5, STAND + 0.6, spot[1] - 1.0, 0, 5, "level1_people_row");
-		shoot(context, game, spot[0] + 0.5 - 1.65, STAND + 0.9, spot[1] + 2.4, 0, 5, "level1_people_close_left");
-		shoot(context, game, spot[0] + 0.5 + 1.65, STAND + 0.9, spot[1] + 2.4, 0, 5, "level1_people_close_right");
-		shoot(context, game, spot[0] + 0.5, STAND + 0.9, spot[1] + 8.5, 180, 5, "level1_people_backs");
-		server.runCommand("kill @e[tag=test_person]");
+		// Seven at a time: that is what fits across the hall.
+		for (int from = 0; from < looks.size(); from += 7) {
+			var row = looks.subList(from, Math.min(from + 7, looks.size()));
+			server.runOnServer(s -> {
+				for (int i = 0; i < row.size(); i++) {
+					var mob = dev.noclip.backrooms.core.people.People.type(row.get(i)).create(level1(s), net.minecraft.world.entity.EntitySpawnReason.EVENT);
+					mob.snapTo(spot[0] + 0.5 + (3 - i) * 1.1, STAND, spot[1] + 4.5, 180, 0);
+					mob.setYBodyRot(180);
+					mob.setYHeadRot(180);
+					mob.setNoAi(true);
+					mob.setInvulnerable(true);
+					level1(s).addFreshEntity(mob);
+					mob.addTag("test_person");
+				}
+			});
+			String name = "level1_people_" + from / 7;
+			shoot(context, game, spot[0] + 0.5, STAND + 0.4, spot[1] - 0.5, 0, 8, name + "_row");
+			shoot(context, game, spot[0] + 2.7, STAND + 0.9, spot[1] + 2.0, 0, 8, name + "_left");
+			shoot(context, game, spot[0] + 0.5, STAND + 0.9, spot[1] + 2.0, 0, 8, name + "_mid");
+			shoot(context, game, spot[0] - 1.7, STAND + 0.9, spot[1] + 2.0, 0, 8, name + "_right");
+			server.runCommand("kill @e[tag=test_person]");
+			context.waitTicks(30);
+		}
 		// Each activity seen from the side, part way through.
 		for (var activity : dev.noclip.backrooms.core.people.Activity.values()) {
 			if (activity == dev.noclip.backrooms.core.people.Activity.NONE) continue;

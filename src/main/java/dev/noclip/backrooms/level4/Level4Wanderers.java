@@ -57,8 +57,8 @@ final class Level4Wanderers {
 			{"colonist", "drifter"},
 			{"trader", "barterer"},
 			{"speednoclipper", "scout"},
-			{"aiko", "cartographer"},
-			{"tom", "restless"}
+			{"wanderer", "cartographer"},
+			{"drifter", "restless"}
 	};
 
 	private static final class WanderState {

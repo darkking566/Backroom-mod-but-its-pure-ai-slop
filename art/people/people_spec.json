@@ -38,6 +38,47 @@
    "Cap",
    "Vest",
    "Tool"
+  ],
+  "earhart": [
+   "Cap",
+   "Goggles",
+   "Scarf"
+  ],
+  "astor": [
+   "TopHat"
+  ],
+  "smith": [
+   "Cap"
+  ],
+  "guggenheim": [],
+  "christie": [
+   "Beanie",
+   "Skirt"
+  ],
+  "bierce": [],
+  "fawcett": [
+   "WideHat",
+   "Backpack"
+  ],
+  "arnold": [
+   "WideHat",
+   "LongHair",
+   "Skirt"
+  ],
+  "bellhop": [
+   "Cap"
+  ],
+  "archivist": [
+   "Vest",
+   "Clipboard"
+  ],
+  "drifter": [
+   "Backpack"
+  ],
+  "wanderer": [
+   "LongHair",
+   "Backpack",
+   "Scarf"
   ]
  },
  "parts": [
@@ -1154,6 +1195,89 @@
       101
      ],
      "material": "white"
+    }
+   ]
+  },
+  {
+   "name": "TopHat",
+   "parent": "Head",
+   "pivot_mc": [
+    0,
+    0,
+    0
+   ],
+   "rest_rot_rad_mc": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin_mc": [
+      -5.6,
+      -8.8,
+      -5.6
+     ],
+     "size_mc": [
+      11.2,
+      0.8,
+      11.2
+     ],
+     "uv_region": [
+      38,
+      101
+     ],
+     "material": "cap"
+    },
+    {
+     "origin_mc": [
+      -4.2,
+      -14.5,
+      -4.2
+     ],
+     "size_mc": [
+      8.4,
+      5.7,
+      8.4
+     ],
+     "uv_region": [
+      84,
+      101
+     ],
+     "material": "cap"
+    }
+   ]
+  },
+  {
+   "name": "Skirt",
+   "parent": "Body",
+   "pivot_mc": [
+    0,
+    0,
+    0
+   ],
+   "rest_rot_rad_mc": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin_mc": [
+      -4.4,
+      10.5,
+      -2.6
+     ],
+     "size_mc": [
+      8.8,
+      7.5,
+      5.2
+     ],
+     "uv_region": [
+      119,
+      101
+     ],
+     "material": "pants"
     }
    ]
   }

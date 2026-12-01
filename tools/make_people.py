@@ -46,6 +46,9 @@ PARTS = {
     "Vest": ("Body", (0, 0, 0), [("vest", (-4.3, 0, -2.3), (8.6, 9, 4.6))]),
     "Tool": ("ForeR", (0, 6.5, 0), [("wood", (-0.5, -7.5, -1), (1, 11, 1)), ("metal", (-1, -8, -2.5), (2, 2.2, 5))]),
     "Clipboard": ("ForeL", (0, 6.5, 0), [("wood", (-0.6, -2, -2.5), (0.8, 6, 5)), ("white", (-1, -1.4, -2), (0.4, 5, 4))]),
+    # appended last: pack() lays the atlas out in this order, so the earlier parts keep their places
+    "TopHat": ("Head", (0, 0, 0), [("cap", (-5.6, -8.8, -5.6), (11.2, 0.8, 11.2)), ("cap", (-4.2, -14.5, -4.2), (8.4, 5.7, 8.4))]),
+    "Skirt": ("Body", (0, 0, 0), [("pants", (-4.4, 10.5, -2.6), (8.8, 7.5, 5.2))]),
 }
 
 # palette: skin, hair, shirt, pants, shoe, belt, cap, trim, accessory cloth, vest, pack
@@ -68,6 +71,29 @@ LOOKS = {
     "shadow_worker": dict(skin="14141a", hair="0c0c10", shirt="17171d", pants="101015", shoe="0a0a0d", belt="0d0d11", cap="1a1a20", trim="26262e", cloth="17171d", vest="231a12", pack="14141a",
                           white="17171d", metal="2a2c34", wood="1c1814", lens="000000", parts=["Cap", "Vest", "Tool"], face="void", stripes=True),
 }
+
+
+def person(face, parts, **changes):
+    """A look as the colonist with some colours (and marks drawn by detail) changed."""
+    return dict(LOOKS["colonist"], face=face, parts=parts, **changes)
+
+
+LOOKS.update({
+    # The Originals of Level 5's Beverly Room, dressed for their own decades.
+    "earhart": person("smile", ["Cap", "Goggles", "Scarf"], skin="e0b896", hair="8a5a32", shirt="6e4526", pants="8a7a58", shoe="3a2818", cap="5a381e", trim="3a2818", cloth="e8e4d8", lens="9ab4bc"),
+    "astor": person("stern", ["TopHat"], skin="dcb494", hair="3a2a1e", shirt="1c1c22", pants="2a2a30", shoe="0e0e10", cap="141418", suit="101014", mustache=True),
+    "smith": person("calm", ["Cap"], skin="d4ac90", hair="d8d6d0", shirt="1a2238", pants="1a2238", shoe="101014", cap="e8e8e2", trim="c8a040", beard=True, buttons=True),
+    "guggenheim": person("calm", [], skin="d8b090", hair="4a4038", shirt="4a4a52", pants="3a3a42", shoe="141416", suit="6a2430"),
+    "christie": person("calm", ["Beanie", "Skirt"], skin="e6c2a6", hair="7a5a3c", shirt="6a3a58", pants="52304a", shoe="2a1c20", cap="42263a", pearls=True),
+    "bierce": person("stern", [], skin="d6ae92", hair="e0dcd2", shirt="5a4634", pants="3a3028", shoe="1e1812", suit="2a2420", mustache=True),
+    "fawcett": person("stern", ["WideHat", "Backpack"], skin="b88a66", hair="5a4430", shirt="a8946a", pants="7a6a48", shoe="3a2a1a", cap="8a7850", pack="5a5038", beard=True, buttons=True),
+    "arnold": person("smile", ["WideHat", "LongHair", "Skirt"], skin="e8c8ac", hair="3a241a", shirt="3a5a8a", pants="2c466e", shoe="1c1a22", cap="24344e", pearls=True),
+    # Staff, and plain people so that the cook is only ever a cook.
+    "bellhop": person("smile", ["Cap"], skin="d9b090", hair="2a1e16", shirt="8a1e28", pants="1e1c22", shoe="121014", cap="8a1e28", trim="d0a83c", buttons=True),
+    "archivist": person("tired", ["Vest", "Clipboard"], skin="d4aa8a", hair="8a8480", shirt="c8c0ac", pants="4a4238", vest="3e4a3a", glasses=True),
+    "drifter": person("tired", ["Backpack"], skin="b8896a", hair="2a2420", shirt="4a5660", pants="38342e", pack="6a5a40"),
+    "wanderer": person("calm", ["LongHair", "Backpack", "Scarf"], skin="e2bc9c", hair="5a2e1c", shirt="55684a", pants="3a3c44", cloth="b89048", pack="4a3a30"),
+})
 
 
 def hexrgb(text):
@@ -207,6 +233,32 @@ def detail(draw, look, colors, by):
     # belt buckle
     belt = faces(by[("Body", 2)])["front"]
     draw.rectangle((belt[0] + (belt[2] - belt[0]) * 0.45, belt[1], belt[0] + (belt[2] - belt[0]) * 0.55, belt[3]), fill=(170, 150, 80, 255) if look != "shadow_worker" else (40, 40, 48, 255))
+    # marks of the later looks, drawn from their flags
+    white = (232, 230, 222, 255)
+    fx0, fy0 = faces(head)["front"][:2]
+    at = lambda a, b, c, d: (fx0 + w * a, fy0 + h * b, fx0 + w * c, fy0 + h * d)
+    if colors.get("beard"):
+        draw.rectangle(at(0, 0.7, 0.97, 0.97), fill=ink("hair"))
+        draw.rectangle(at(0.36, 0.78, 0.64, 0.84), fill=(120, 66, 62, 255))
+    if colors.get("mustache") or colors.get("beard"):
+        draw.rectangle(at(0.24, 0.68, 0.76, 0.76), fill=ink("hair"))
+    if colors.get("glasses"):
+        for ex in (0.16, 0.58):
+            draw.rectangle(at(ex, 0.39, ex + 0.26, 0.62), outline=(28, 24, 20, 255), width=2)
+        draw.line(at(0.42, 0.48, 0.58, 0.48), fill=(28, 24, 20, 255), width=2)
+    mid = bx0 + bw // 2
+    if "suit" in colors:
+        draw.polygon([(mid - bw * 0.22, by0), (mid + bw * 0.22, by0), (mid, by0 + bh * 0.65)], fill=white)
+        draw.polygon([(mid - 2, by0 + 3), (mid + 2, by0 + 3), (mid + 3, by0 + bh * 0.5), (mid, by0 + bh * 0.58), (mid - 3, by0 + bh * 0.5)], fill=ink("suit"))
+    if colors.get("buttons"):
+        for k in range(4):
+            for side in (-0.16, 0.16):
+                x, y = mid + bw * side, by0 + bh * (0.14 + k * 0.22)
+                draw.rectangle((x - 1, y - 1, x + 1, y + 1), fill=ink("trim"))
+    if colors.get("pearls"):
+        for k in range(-4, 5):
+            x, y = mid + k * bw * 0.055, by0 + 3 + (4 - abs(k)) * 2
+            draw.rectangle((x - 1, y - 1, x + 1, y + 1), fill=white)
     # goggle lenses catch light
     if "Goggles" in colors["parts"]:
         for i in (1, 2):

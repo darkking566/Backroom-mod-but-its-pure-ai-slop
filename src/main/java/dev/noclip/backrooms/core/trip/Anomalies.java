@@ -96,7 +96,7 @@ public final class Anomalies {
 	static final Set<String> CARRIED_LIGHTS = Set.of("emergency_lamp", "glow_stick", "mapping_beacon");
 	/** Entity tag marking a Skin-Stealer disguised as a human figure during a Mimics trip. */
 	public static final String MIMIC_FIGURE_TAG = "noclip_backrooms_mimic_figure";
-	private static final List<String> MIMIC_LOOKS = List.of("meg_patrol", "colonist", "tom", "aiko");
+	private static final List<String> MIMIC_LOOKS = List.of("meg_patrol", "colonist", "drifter", "wanderer");
 	/** How often a mimic waits in an unopened crate. */
 	static final float MIMIC_CHANCE = 0.25F;
 	private static final int MAX_RED_MIST_ROOMS = 8;
