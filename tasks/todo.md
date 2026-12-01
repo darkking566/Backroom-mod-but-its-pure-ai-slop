@@ -6,7 +6,7 @@
 
 - 開遊戲：雙擊 `play.bat`（等同 `.\gradlew.bat runClient`）；改貼圖、模型、文字後跑 `.\gradlew.bat processResources`，遊戲裡按 F3+T；改 Java 要重開遊戲；改維度設定（`data/`）至少退回主選單
 - 進後室：生存模式世界、允許指令；挖 1×1 深 3 格的坑站進去，對著坑壁頂端放兩次沙子埋住頭（創造模式不會觸發）
-- 直接傳送：`/backrooms tp <層號>`（如 `0`、`0.1`、`1`、`2`、`3`、`4`；舊寫法 `/execute in noclip_backrooms:level_0 run tp @s 3.5 33 3.5` 也會動態開啟）；查動態維度 `/backrooms dim list`、查樓層分包 `/backrooms packs`
+- 直接傳送：`/backrooms tp <層號>`（如 `0`、`0.1`、`1`、`2`、`3`、`4`、`5`；舊寫法 `/execute in noclip_backrooms:level_0 run tp @s 3.5 33 3.5` 也會動態開啟）；查動態維度 `/backrooms dim list`、查樓層分包 `/backrooms packs`
 - 樓層進出：Level 0 → 1 待 1.5～3 分鐘後走進閃爍冒火花的牆；Level 1 → 2 往下的樓梯；Level 2 → 3 噴紅色「3」的門；各層說明在 `docs/5-樓層/<序號>-<層>.md`
 - 光影：Iris 1.11.4、Sodium 0.9.2、Complementary Unbound r5.10；光影設定的 Resource Pack Support（RP_MODE）要改 labPBR；推薦設定在 `docs/6-畫面規範/光影設定/`
 
@@ -35,8 +35,8 @@
   - **A｜Level 1 落點紙條【已做 2026-11-30（backroom-5b）】**：`level1/LandingNotes`、`LandingNoteBlock`，落地掛在 `Level1Travel`；落點旁兩張紙條（往 Level 2 的樓梯或管線區、最近據點的傳聞，方向是真的），細節見 `docs/1-遊戲玩法/README.md`。`-Plevels=1 -Psections=landingNotes` 通過（截圖 `level1_landing_note`）；還沒親手看過（擺放位置、文字長度、聊天欄好不好讀）
   - **B｜拆 M.E.G. 壞劇本【已做 2026-11-30（backroom-07）】**：雙結局（`core/ending/Endings` 只剩根治藥與「已離開」狀態，留給 F 的新結局用）、B2 機密檔案與駭客器開艙（艙口封死、檔案改書架；`archive_hatch`／`archive_file` 方塊刪掉）、收容格、398 之夜（含紅霧畫面）、眷舍小鎮與家信（方塊、物件、`home_letter`、工具都刪了）、相關語言 92 條與測試、企劃舊段落。舊存檔：小鎮建築留在已生成的區塊，小鎮居民、398 怪人、收容樣本載入時自動消失。研究所其餘部分與前室維度留給 C
   - **C｜總部維度骨架＋M.E.G. 總部【已做 2026-12-01（backroom-5b）】**：總部維度 `headquarters/`（每 5000 格一區、屏障環、建築不可敲、出發畫面、前哨站的門、撤離只在前哨站有回應、死在總部回 Level 0）；前室搬成 `org/meg/`（園區的電廠、塔、停車場等拿掉變空地，封鎖門全開，大廳有 M.E.G. 的人可加入組織）；前哨站的門放在 Level 1 第一道光與商人之家、Level 2 EL3A、Level 3 Gamma、Level 4 Omega；細節見 `docs/1-遊戲玩法/組織與總部維度.md`「已做（C 批）」。`-Plevels=meg` 通過；各層的門只有生成程式、沒有各層實機測試；還沒親手看過
-  - **D｜組織系統本體【已做 2026-12-01，backroom-c7】**：`core/org/`（`Orgs` 登記與介面、`OrgStanding` 規則、`OrgDesk` 櫃檯、`Licenses` 執照、`OrgScreen` 四分頁畫面），資料 `data/noclip_backrooms/organizations/*.json`（meg、bntg、uec 是骨架，E 批照原文改），說明見企劃第四節後「組織系統怎麼做的」。流派徽章已拿掉、併入執照；`gradlew build` 與 `-Plevels=horror` 通過。還沒親手玩過（畫面排版、好感度數字、執照效果手感）；總部裡還沒有組織的人，等 C、E 用 `Orgs.spawnPerson` 擺；戰地醫療兵拉人、靈能耳鳴、測繪陷阱提示只有程式、沒有自動測試
-  - **E｜各組織總部【資料與第一版總部已做 2026-12-01（backroom-96）】**：15 個組織的資料檔（專長、敵對、商品、工作、情報、執照）照 Wikidot 原文寫好（企劃第五節）；M.E.G. 與黑騎士以外 13 個組織的總部第一版（`org/OrgCompounds`：共用藍圖＋各自材料與一個原文特色，櫃檯後一位組織的人、傳送台，`-Plevels=org` 通過）。還沒做：照據點樓層頁精修各總部、各組織制服、M.E.G. 總部裡的人（C 批）、M.E.G./B.N.T.G./U.E.C. 以外組織的前哨站（企劃「待決定」）。都還沒親手走過
+  - **D｜組織系統本體【已做 2026-12-01，backroom-c7】**：`core/org/`（`Orgs` 登記與介面、`OrgStanding` 規則、`OrgDesk` 櫃檯、`Licenses` 執照、`OrgScreen` 四分頁畫面），資料 `data/noclip_backrooms/organizations/*.json`（已於 E 批補齊 15 組織原文資料），說明見企劃第四節後「組織系統怎麼做的」。流派徽章已拿掉、併入執照；`gradlew build` 與 `-Plevels=horror` 通過。還沒親手玩過（畫面排版、好感度數字、執照效果手感）；戰地醫療兵拉人、靈能耳鳴、測繪陷阱提示只有程式、沒有自動測試
+  - **E｜各組織總部【資料與第一版總部已做 2026-12-01（backroom-96）】**：15 個組織的資料檔（專長、敵對、商品、工作、情報、執照）照 Wikidot 原文寫好（企劃第五節）；M.E.G. 與黑騎士以外 13 個組織的總部第一版（`org/OrgCompounds`：共用藍圖＋各自材料與一個原文特色，櫃檯後一位組織的人、傳送台，`-Plevels=org` 通過；M.E.G. 總部人員已於 C 批擺好）。還沒做：照據點樓層頁精修各總部、各組織制服、M.E.G./B.N.T.G./U.E.C. 以外組織的前哨站（企劃「待決定」）。都還沒親手走過
   - **F｜現實錨定核心與結局【已做 2026-12-01（backroom-f4，原 backroom-07）】**：`core/anchor/AnchorCores`（細節見企劃第六節）。Level 0.1、1、2 各一顆（0.1 在站中心的環形走道，1、2 從第一個進來的人往外 360／300 格找較低的地板），聊天欄低語給方向與步數，拿起時整層警報 60 秒、生怪；帶齊 3 顆右鍵 Level 0 綠色 EXIT 門，所有進過後室的線上玩家回主世界並標記已離開。`-Plevels=anchor` 通過（三層位置、台座、警報、交付）。還沒親手玩：找不找得到、警報強度、低語頻率；Gemini 舊的可合成消耗品「終極現實穩定核心」（`reality_anchor_core`）名字很像，要不要改名待定
   - **G｜出口補齊【已做 2026-12-01（backroom-fe）】**：Level 2 補上 101（門下有沙的門）、126（傳出琴聲的鋼琴黑門）、902（牆腳的小挖道）三扇門（`tools/make_level2_new_exits.py`）與 38（折起來的一段走道）、158（走很久聽到列車進站）兩個非門出口（`Level2Wanders`）；0.1、1、2、3、4 每個出口旁寫一句（共用 `core/ExitSigns`，各層 `*ExitSigns`），細節見 `docs/1-遊戲玩法/README.md`「出口與提示」與 Level 2 樓層檔。`gradlew build` 過；`-Plevels=2` 的出口段過（截圖 `level2_exit_101`／`126`／`902`，字有寫出來），整段停在後面興趣點段的「世界跟生成器不一致」：空間漂移（`core/field/Drift`）在附近地上畫了舊粉筆箭頭，跟這批無關、沒修；挖道改成疊在牆貼圖上的鏤空洞之後還沒在遊戲裡看過。還沒寫字的出口：Level 1 管線區門檻（2）、故障區（38）、樞紐路線、空間跳躍，Level 2 民宅空房（64）、辦公室迴圈（1）。都還沒親手玩過（琴聲大小、158 要走多久、字的位置）
   - **H｜成就系統**（總部大廳的圖鑑牆與紀念碑）：最後做
