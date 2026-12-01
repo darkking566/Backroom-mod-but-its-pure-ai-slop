@@ -103,7 +103,7 @@ public final class Photos {
 		}
 	}
 
-	// shortcut: a photo destroyed other than by selling (lava, despawning) leaves its 187 KB file; clean up if saves grow.
+	// shortcut: a photo destroyed other than by selling (lava, despawning) leaves its 205 KB file; clean up if saves grow.
 	// The extension is from the first format; renaming would orphan the pictures already saved.
 	private static Path file(MinecraftServer server, UUID id) {
 		return server.getWorldPath(LevelResource.ROOT).resolve("noclip_backrooms_photos").resolve(id + ".rgb565");
