@@ -85,7 +85,7 @@ def build(look):
         px, py, pz = joint_world(part["parent"])
         return (px + part["pivot_mc"][0], py + part["pivot_mc"][1], pz + part["pivot_mc"][2])
     visible = set(spec["looks"][look])
-    accessories = {"Cap", "Beanie", "ChefHat", "WideHat", "Goggles", "LongHair", "Backpack", "Coat", "Apron", "Scarf", "Vest", "Tool", "Clipboard", "TopHat", "Skirt"}
+    accessories = {"Cap", "Beanie", "ChefHat", "WideHat", "Goggles", "LongHair", "Backpack", "Coat", "Apron", "Scarf", "Vest", "Tool", "Clipboard", "TopHat", "Skirt", "Feathers"}
     for part in spec["parts"]:
         if part["name"] in accessories and part["name"] not in visible:
             continue

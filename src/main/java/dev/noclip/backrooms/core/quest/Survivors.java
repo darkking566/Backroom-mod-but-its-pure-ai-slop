@@ -43,6 +43,7 @@ import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -75,7 +76,7 @@ public final class Survivors {
 	private static final Map<UUID, int[]> STUCK = new HashMap<>();
 
 	public enum Script {
-		LITTLE_GIRL("little_girl", "aiko"),
+		LITTLE_GIRL("little_girl", "girl"),
 		LOST_SURVEYOR("lost_surveyor", "colonist");
 
 		public final String id;
@@ -289,6 +290,7 @@ public final class Survivors {
 		person.setCustomName(Component.translatable("survivor.noclip_backrooms." + resolved.id + ".name"));
 		person.setCustomNameVisible(true);
 		level.addFreshEntity(person);
+		if (resolved == Script.LITTLE_GIRL) person.getAttribute(Attributes.SCALE).setBaseValue(0.65);
 
 		SurvivorData data = data(level.getServer());
 		data.records.put(person.getUUID().toString(),

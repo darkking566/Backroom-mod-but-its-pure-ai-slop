@@ -79,6 +79,63 @@
    "LongHair",
    "Backpack",
    "Scarf"
+  ],
+  "uec": [
+   "Cap",
+   "Vest",
+   "Backpack"
+  ],
+  "official": [],
+  "remodeler": [
+   "Beanie",
+   "Coat",
+   "Apron"
+  ],
+  "technician": [
+   "Goggles",
+   "Clipboard"
+  ],
+  "repository": [
+   "LongHair",
+   "Skirt"
+  ],
+  "maiden": [
+   "LongHair",
+   "Skirt"
+  ],
+  "argos": [
+   "WideHat",
+   "Scarf"
+  ],
+  "jerry": [
+   "Skirt",
+   "Feathers"
+  ],
+  "curator": [],
+  "ironfist": [
+   "Vest"
+  ],
+  "lost": [
+   "Skirt",
+   "Scarf"
+  ],
+  "mason": [
+   "Cap",
+   "Goggles",
+   "Vest",
+   "Tool"
+  ],
+  "cultivator": [
+   "WideHat",
+   "Skirt",
+   "Apron"
+  ],
+  "elder": [
+   "Skirt"
+  ],
+  "girl": [
+   "LongHair",
+   "Skirt"
   ]
  },
  "parts": [
@@ -978,7 +1035,7 @@
       42,
       79
      ],
-     "material": "white"
+     "material": "coat"
     }
    ]
   },
@@ -1278,6 +1335,73 @@
       101
      ],
      "material": "pants"
+    }
+   ]
+  },
+  {
+   "name": "Feathers",
+   "parent": "Head",
+   "pivot_mc": [
+    0,
+    0,
+    0
+   ],
+   "rest_rot_rad_mc": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin_mc": [
+      -0.6,
+      -13,
+      -1
+     ],
+     "size_mc": [
+      1.2,
+      4.8,
+      0.8
+     ],
+     "uv_region": [
+      148,
+      101
+     ],
+     "material": "trim"
+    },
+    {
+     "origin_mc": [
+      -2.8,
+      -12,
+      0
+     ],
+     "size_mc": [
+      1.2,
+      3.8,
+      0.8
+     ],
+     "uv_region": [
+      153,
+      101
+     ],
+     "material": "trim"
+    },
+    {
+     "origin_mc": [
+      1.6,
+      -12,
+      0
+     ],
+     "size_mc": [
+      1.2,
+      3.8,
+      0.8
+     ],
+     "uv_region": [
+      0,
+      118
+     ],
+     "material": "trim"
     }
    ]
   }

@@ -267,7 +267,7 @@ final class Residents {
 	private static List<String> people(Base base) {
 		return switch (base) {
 			case FIRST_LIGHT -> List.of("meg_patrol", "meg_patrol");
-			case BLINK -> List.of("colonist", "colonist");
+			case BLINK -> List.of("colonist", "wanderer");
 			case TRADERS_KEEP -> List.of("trader", "trader", "black_market");
 			case HIPPOCRATES -> List.of("medic", "medic");
 			case TOMS -> List.of("tom", "aiko");

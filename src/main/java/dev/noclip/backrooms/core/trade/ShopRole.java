@@ -13,11 +13,11 @@ public enum ShopRole {
 	QUARTERMASTER("quartermaster", "meg_patrol"),
 	MASTER("master", "colonist"),
 	/** Mason, in the tunnels under Base Gamma: gas masks. */
-	MASON("mason", "aiko"),
+	MASON("mason", "mason"),
 	/** The institute's medic, in the medical wing (open once the team has met a quota): treatment and medicine. */
 	MEDIC("medic", "medic"),
 	/** Martial Master inside Level 0's Manila Room: exchanges specialization badges for Lost Old Coins. */
-	MARTIAL_MASTER("martial_master", "drifter"),
+	MARTIAL_MASTER("martial_master", "elder"),
 	/** Underground Backrooms black market & relay dealer: sells floor-tiered hardware, firearms, and field services. */
 	BLACK_MARKET("black_market", "speednoclipper"),
 	/** Level 0's wanderer (core.story.Wanderer): once he has shown the way to Level 1, flashlights and walkie-talkies. */

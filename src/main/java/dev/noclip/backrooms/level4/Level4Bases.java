@@ -468,28 +468,28 @@ final class Level4Bases {
 							spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1, cx - 2, cz, "meg_patrol", "M.E.G. Omega Quartermaster", STAFF_TAG, ShopRole.QUARTERMASTER.tag(), true);
 							spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1, cx + 2, cz, "trader", "M.E.G. Omega Trader", STAFF_TAG, ShopRole.SUPPLIER.tag(), true);
 							// 2 strolling squad operatives
-							spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1, x0 + 4, cz - 5, "colonist", "M.E.G. Squad Operative", STAFF_TAG, OMEGA_SQUAD_TAG, true);
-							spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1, x0 + 4, cz + 5, "speednoclipper", "M.E.G. Squad Operative", STAFF_TAG, OMEGA_SQUAD_TAG, true);
+							spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1, x0 + 4, cz - 5, "meg_patrol", "M.E.G. Squad Operative", STAFF_TAG, OMEGA_SQUAD_TAG, true);
+							spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1, x0 + 4, cz + 5, "meg_patrol", "M.E.G. Squad Operative", STAFF_TAG, OMEGA_SQUAD_TAG, true);
 							// Discreet black-market broker in the east supply wing (separate tag so Omega's 10 M.E.G. staff stay 10).
 							spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1, x1 - 4, cz - 4, ShopRole.BLACK_MARKET.look(),
 									"Black Market Broker", "noclip_backrooms_level4_black_market", ShopRole.BLACK_MARKET.tag(), true);
 						}
 						case AMOR_CAMP -> {
 							// Wiki: exactly 10 members, fightable
-							spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1, cx - 1, cz, "colonist", "Amor Incrementum Elder", AMOR_TAG, null, false);
+							spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1, cx - 1, cz, "elder", "Amor Incrementum Elder", AMOR_TAG, null, false);
 							int[][] offsets = {
 									{2, 0}, {0, 2}, {0, -2}, {-5, -5}, {5, -5}, {-5, 5}, {5, 5}, {-6, 1}, {6, -1}
 							};
 							for (int[] off : offsets) {
 								spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1,
-										cx + off[0], cz + off[1], "colonist", "Amor Incrementum Cultivator", AMOR_TAG, null, false);
+										cx + off[0], cz + off[1], "cultivator", "Amor Incrementum Cultivator", AMOR_TAG, null, false);
 							}
 						}
 						case TBD_ROOM -> {
 							// Wiki: exactly 6 members
 							spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1, cx, cz - 2, "trader", "T.B.D. Collector", TBD_TAG, null, true);
 							int[][] offsets = {{-2, 0}, {2, 0}, {0, 3}, {-3, -4}, {3, 4}};
-							String[] looks = {"colonist", "wanderer", "drifter", "colonist", "aiko"};
+							String[] looks = {"colonist", "wanderer", "drifter", "trader", "speednoclipper"};
 							for (int k = 0; k < offsets.length; k++) {
 								spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1,
 										cx + offsets[k][0], cz + offsets[k][1], looks[k], "T.B.D. Member", TBD_TAG, null, true);

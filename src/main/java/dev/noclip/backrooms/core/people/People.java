@@ -18,7 +18,9 @@ import net.minecraft.world.entity.MobCategory;
  */
 public final class People {
 	public static final List<String> LOOKS = List.of("meg_patrol", "colonist", "trader", "medic", "tom", "aiko", "speednoclipper", "shadow_worker",
-			"earhart", "astor", "smith", "guggenheim", "christie", "bierce", "fawcett", "arnold", "bellhop", "archivist", "drifter", "wanderer");
+			"earhart", "astor", "smith", "guggenheim", "christie", "bierce", "fawcett", "arnold", "bellhop", "archivist", "drifter", "wanderer",
+			"uec", "official", "remodeler", "technician", "repository", "maiden", "argos", "jerry", "curator", "ironfist", "lost",
+			"mason", "cultivator", "elder", "girl");
 	private static final Map<String, EntityType<Person>> TYPES = new LinkedHashMap<>();
 
 	static {

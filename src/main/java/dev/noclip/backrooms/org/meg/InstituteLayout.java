@@ -311,9 +311,9 @@ public final class InstituteLayout {
 
 	public static final List<Worker> WORKERS = List.of(
 			new Worker(2, -19, -34, 180, "meg_patrol", "TYPE"), new Worker(2, 11, -34, 180, "colonist", "TYPE"),
-			new Worker(2, -17, -27, 0, "aiko", "READ"), new Worker(2, 27, 21, -90, "medic", "READ"),
-			new Worker(2, 26, -5, 0, "meg_patrol", "COUNT"), new Worker(2, -45, 22, -90, "colonist", "READ"),
-			new Worker(2, 21, 26, 180, "colonist", "NONE"), new Worker(3, -44, -29, 180, "medic", "READ"),
+			new Worker(2, -17, -27, 0, "wanderer", "READ"), new Worker(2, 27, 21, -90, "medic", "READ"),
+			new Worker(2, 26, -5, 0, "meg_patrol", "COUNT"), new Worker(2, -45, 22, -90, "archivist", "READ"),
+			new Worker(2, 21, 26, 180, "drifter", "NONE"), new Worker(3, -44, -29, 180, "medic", "READ"),
 			new Worker(1, 5, 6, 0, "meg_patrol", "TYPE"));
 
 	/** Whether someone can stand in a plan cell. */

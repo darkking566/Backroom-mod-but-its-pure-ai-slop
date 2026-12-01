@@ -292,7 +292,7 @@ final class Level3Bases {
 				spawned += spawnStaff(level, freeSpot(level, x0, z0, w, d, 1), "medic", "M.E.G. Medic", ShopRole.SUPPLIER);
 			} else {
 				spawned += spawnStaff(level, freeSpot(level, x0, z0, w, d, 0), "trader", "B.N.T.G. Pawnshop Trader", ShopRole.BUYER);
-				spawned += spawnStaff(level, freeSpot(level, x0, z0, w, d, 1), "colonist", "B.N.T.G. Archivist", null);
+				spawned += spawnStaff(level, freeSpot(level, x0, z0, w, d, 1), "archivist", "B.N.T.G. Archivist", null);
 			}
 		}
 		return spawned;

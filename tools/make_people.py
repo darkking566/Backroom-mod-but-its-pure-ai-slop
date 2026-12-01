@@ -40,7 +40,7 @@ PARTS = {
     "Goggles": ("Head", (0, 0, 0), [("trim", (-4.4, -6.8, -4.4), (8.8, 1.6, 1)), ("lens", (-3.6, -7.2, -5.2), (3, 2.4, 0.8)), ("lens", (0.6, -7.2, -5.2), (3, 2.4, 0.8))]),
     "LongHair": ("Head", (0, 0, 0), [("hair", (-4.5, -2, 2.2), (9, 12, 2.3))]),
     "Backpack": ("Body", (0, 0, 0), [("pack", (-3.2, 0.6, 2), (6.4, 8.4, 3.4)), ("trim", (-3.4, 0.2, 2.2), (6.8, 1.2, 3.2))]),
-    "Coat": ("Body", (0, 0, 0), [("white", (-4.35, -0.1, -2.35), (8.7, 14.5, 4.7))]),
+    "Coat": ("Body", (0, 0, 0), [("coat", (-4.35, -0.1, -2.35), (8.7, 14.5, 4.7))]),
     "Apron": ("Body", (0, 0, 0), [("white", (-3.4, 1.5, -2.5), (6.8, 11, 0.6))]),
     "Scarf": ("Body", (0, 0, 0), [("cloth", (-4.5, -1.2, -2.5), (9, 2.6, 5)), ("cloth", (-3, 1, -2.7), (2.2, 4, 0.8))]),
     "Vest": ("Body", (0, 0, 0), [("vest", (-4.3, 0, -2.3), (8.6, 9, 4.6))]),
@@ -49,6 +49,7 @@ PARTS = {
     # appended last: pack() lays the atlas out in this order, so the earlier parts keep their places
     "TopHat": ("Head", (0, 0, 0), [("cap", (-5.6, -8.8, -5.6), (11.2, 0.8, 11.2)), ("cap", (-4.2, -14.5, -4.2), (8.4, 5.7, 8.4))]),
     "Skirt": ("Body", (0, 0, 0), [("pants", (-4.4, 10.5, -2.6), (8.8, 7.5, 5.2))]),
+    "Feathers": ("Head", (0, 0, 0), [("trim", (-0.6, -13, -1), (1.2, 4.8, 0.8)), ("trim", (-2.8, -12, 0), (1.2, 3.8, 0.8)), ("trim", (1.6, -12, 0), (1.2, 3.8, 0.8))]),
 }
 
 # palette: skin, hair, shirt, pants, shoe, belt, cap, trim, accessory cloth, vest, pack
@@ -93,7 +94,26 @@ LOOKS.update({
     "archivist": person("tired", ["Vest", "Clipboard"], skin="d4aa8a", hair="8a8480", shirt="c8c0ac", pants="4a4238", vest="3e4a3a", glasses=True),
     "drifter": person("tired", ["Backpack"], skin="b8896a", hair="2a2420", shirt="4a5660", pants="38342e", pack="6a5a40"),
     "wanderer": person("calm", ["LongHair", "Backpack", "Scarf"], skin="e2bc9c", hair="5a2e1c", shirt="55684a", pants="3a3c44", cloth="b89048", pack="4a3a30"),
+    # The organizations, dressed after their descriptions in the language files.
+    "uec": person("stern", ["Cap", "Vest", "Backpack"], skin="c89a78", shirt="5a3030", pants="2e2a28", shoe="141210", cap="4a2224", vest="2a2a26", pack="3a342a"),
+    "official": person("calm", [], skin="d9b090", hair="1e1a18", shirt="22242a", pants="22242a", shoe="0e0e10", suit="33405a", glasses=True),
+    "remodeler": person("eyes", ["Beanie", "Coat", "Apron"], skin="d8d4cc", hair="4a5a6e", shirt="56687e", pants="3a4654", shoe="1e2228", cap="2e3a4a", coat="647890", trim="c89a48", epaulettes="a82828"),
+    "technician": person("calm", ["Goggles", "Clipboard"], skin="e0b896", hair="3a2c22", shirt="e4e8ec", pants="3a6a9a", shoe="d0d0d0", trim="3a6a9a", lens="60c0e0", buttons=True),
+    "repository": person("mask", ["LongHair", "Skirt"], hair="14101c", shirt="332444", pants="281c38", shoe="141018", mask="d8d2c0"),
+    "maiden": person("mask", ["LongHair", "Skirt"], hair="241418", shirt="6a1820", pants="4c1018", shoe="1a0c0e", mask="eceae4", paint="b02830", pearls=True),
+    "argos": person("stern", ["WideHat", "Scarf"], skin="b8896a", shirt="2c3450", pants="262a38", cap="1e2436", cloth="b8943c"),
+    "jerry": person("smile", ["Skirt", "Feathers"], skin="d9b090", shirt="2860b8", pants="204e98", shoe="5a4430", belt="e0c040", trim="f0d040"),
+    "curator": person("calm", [], skin="d9b090", hair="6a6460", shirt="6a4a32", pants="4a3426", shoe="241a12", suit="1e4038", mustache=True),
+    "ironfist": person("stern", ["Vest"], skin="b88a66", hair="241c16", shirt="3a3a3e", pants="2a2a2e", shoe="141414", vest="7a4030", beard=True, buttons=True, trim="a8a8b0"),
+    "lost": person("tired", ["Skirt", "Scarf"], skin="b07e5c", hair="3a281a", shirt="8a6844", pants="6a4c30", shoe="4a3422", cloth="5a3a24", beard=True),
+    # Settlements.
+    "mason": person("stern", ["Cap", "Goggles", "Vest", "Tool"], skin="c89a78", shirt="5a5a52", pants="3e3e38", cap="b08a20", vest="7a6420", lens="8aa8a0", trim="2a2a2a", respirator=True),
+    "cultivator": person("smile", ["WideHat", "Skirt", "Apron"], skin="d4aa8a", shirt="5a7a48", pants="48643a", cap="b09858"),
+    "elder": person("calm", ["Skirt"], skin="d0a484", hair="dcd8d0", shirt="48405a", pants="3a3448", belt="b8943c", beard=True),
+    "girl": person("smile", ["LongHair", "Skirt"], skin="eccab0", hair="5a3418", shirt="d8a038", pants="b04848", shoe="8a2a2a"),
 })
+for colors in LOOKS.values():
+    colors.setdefault("coat", colors["white"])
 
 
 def hexrgb(text):
@@ -144,7 +164,7 @@ def paint(look, cubes):
             coarse = np.kron(rng.normal(0, 1, (max(h // 8, 1) + 1, max(w // 8, 1) + 1)), np.ones((8, 8)))[:h, :w].astype(np.float32)
             tone = 1 + noise * 0.025 + coarse * 0.04
             # cloth weave on clothes, softer on skin
-            if cube["material"] in ("shirt", "pants", "cloth", "vest", "cap", "pack", "white"):
+            if cube["material"] in ("shirt", "pants", "cloth", "vest", "cap", "pack", "white", "coat"):
                 tone *= 1 + 0.03 * (np.sin(xx * 1.6) * np.sin(yy * 1.6))
             # shade towards the edges of every face, and by facing
             edge = np.minimum.reduce([xx, yy, w - 1 - xx, h - 1 - yy]) / max(min(w, h) / 2, 1)
@@ -172,6 +192,17 @@ def detail(draw, look, colors, by):
         # no features at all: a shade with only a faint pale smear where eyes would be
         draw.rectangle((x0 + w * 0.22, y0 + h * 0.4, x0 + w * 0.40, y0 + h * 0.46), fill=(48, 48, 58, 255))
         draw.rectangle((x0 + w * 0.60, y0 + h * 0.4, x0 + w * 0.78, y0 + h * 0.46), fill=(48, 48, 58, 255))
+    elif face == "eyes":
+        # nothing but two big white eyes
+        for ex in (0.14, 0.56):
+            draw.ellipse((x0 + w * ex, y0 + h * 0.36, x0 + w * (ex + 0.3), y0 + h * 0.68), fill=(250, 250, 250, 255))
+    elif face == "mask":
+        draw.rectangle((x0 + w * 0.08, y0 + h * 0.28, x0 + w * 0.92, y0 + h * 0.96), fill=ink("mask"))
+        for ex in (0.22, 0.6):
+            draw.rectangle((x0 + w * ex, y0 + h * 0.46, x0 + w * (ex + 0.18), y0 + h * 0.54), fill=eye)
+        if "paint" in colors:
+            draw.line((x0 + w * 0.5, y0 + h * 0.3, x0 + w * 0.5, y0 + h * 0.62), fill=ink("paint"), width=3)
+            draw.rectangle((x0 + w * 0.36, y0 + h * 0.76, x0 + w * 0.64, y0 + h * 0.82), fill=ink("paint"))
     else:
         for ex in (0.2, 0.62):
             draw.rectangle((x0 + w * ex, y0 + h * 0.42, x0 + w * (ex + 0.18), y0 + h * 0.58), fill=(240, 240, 240, 255))
@@ -259,6 +290,19 @@ def detail(draw, look, colors, by):
         for k in range(-4, 5):
             x, y = mid + k * bw * 0.055, by0 + 3 + (4 - abs(k)) * 2
             draw.rectangle((x - 1, y - 1, x + 1, y + 1), fill=white)
+    if face == "mask":  # the nose is under the mask too
+        for rect in faces(by[("Head", 3)]).values():
+            draw.rectangle((rect[0], rect[1], rect[2] - 1, rect[3] - 1), fill=ink("mask"))
+    if colors.get("respirator"):
+        draw.rectangle(at(0.2, 0.64, 0.8, 0.96), fill=(52, 54, 52, 255))
+        for cx in (0.3, 0.7):
+            draw.ellipse(at(cx - 0.14, 0.7, cx + 0.14, 0.98), fill=(110, 112, 104, 255), outline=(30, 30, 30, 255))
+    if "epaulettes" in colors:
+        for part in ("ArmR", "ArmL"):
+            for side, (a, b, c, d) in faces(by[(part, 0)]).items():
+                if side in ("front", "back", "left", "right"):
+                    draw.rectangle((a, b, c - 1, b + 5), fill=ink("epaulettes"))
+            draw.rectangle(faces(by[(part, 0)])["top"], fill=ink("epaulettes"))
     # goggle lenses catch light
     if "Goggles" in colors["parts"]:
         for i in (1, 2):

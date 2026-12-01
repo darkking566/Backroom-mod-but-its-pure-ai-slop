@@ -341,7 +341,7 @@ public final class Level5Factions {
 				int count = 0;
 				count += spawnPerson(level, seed, cx + 1, cz - 1, "meg_patrol", "M.E.G. Housekeeping Officer", MEG_SCOUT_TAG, cx, cz);
 				count += spawnPerson(level, seed, cx - 1, cz + 1, "medic", "M.E.G. Field Medic", MEG_MEDIC_TAG, cx, cz);
-				count += spawnPerson(level, seed, cx - 1, cz - 1, ShopRole.SUPPLIER.look(), "M.E.G. Quartermaster", ShopRole.SUPPLIER.tag(), cx, cz);
+				count += spawnPerson(level, seed, cx - 1, cz - 1, "meg_patrol", "M.E.G. Quartermaster", ShopRole.SUPPLIER.tag(), cx, cz);
 				yield count;
 			}
 			case HOTEL_HOME -> spawnPerson(level, seed, cx, cz, "bellhop", "Hotel Home Receptionist", HOTEL_HOME_TAG);
