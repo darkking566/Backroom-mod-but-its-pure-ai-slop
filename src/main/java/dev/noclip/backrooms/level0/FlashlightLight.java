@@ -34,7 +34,7 @@ import net.minecraft.world.phys.Vec3;
  * Runs at 20Hz (every tick) with tight step spacing and bright near-to-far fill so Iris/Complementary shaders
  * and world entity illumination stay smooth, pairing cleanly with the client-side real-time spotlight cone.
  */
-final class FlashlightLight {
+public final class FlashlightLight {
 	private static final int UPDATE_INTERVAL_TICKS = 1;
 	private static final int DUST_INTERVAL_TICKS = 4;
 	private static final int BATTERY_DRAIN_TICKS = 20;
@@ -63,7 +63,7 @@ final class FlashlightLight {
 	// No flashlight is handed out on joining any more (the user, 2026-11-30): one lies on the floor near the landing
 	// for every three players (core.story.StartKit); the rest come from crafting or the wandering trader.
 
-	static boolean hasActiveBeam(ServerPlayer player) {
+	public static boolean hasActiveBeam(ServerPlayer player) {
 		return ACTIVE.containsKey(player.getUUID());
 	}
 

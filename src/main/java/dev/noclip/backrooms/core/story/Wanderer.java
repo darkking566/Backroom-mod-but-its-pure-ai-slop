@@ -430,6 +430,10 @@ public final class Wanderer {
 
 	/** Where this wanderer keeps shop, once he has gone there (null: not yet). For tests. */
 	public static BlockPos shop(Person wanderer) {
-		return SHOP.get(wanderer.getUUID());
+		return shop(wanderer.getUUID());
+	}
+
+	public static BlockPos shop(UUID wanderer) {
+		return SHOP.get(wanderer);
 	}
 }

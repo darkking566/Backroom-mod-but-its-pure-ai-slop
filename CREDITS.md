@@ -1007,3 +1007,11 @@ Freesound.org (`tools/make_ant_audio.py`):
 - "FOLEY_Squishing banana peel.wav" by WilliamJMeyer: https://freesound.org/people/WilliamJMeyer/sounds/439592/
 - "Crunch" by steenish: https://freesound.org/people/steenish/sounds/528962/
 - "Ant nest" by ali.g: https://freesound.org/people/ali.g/sounds/855325/
+
+## Fonts
+
+- `textures/font/scrawl.png` (the finger-painted wall writing, font `noclip_backrooms:scrawl`)
+  - Glyphs drawn from *LXGW Marker Gothic* (霞鶩漫黑) by **LXGW**, then roughened, tilted and given runs of paint by `tools/make_scrawl_font.py`
+  - URL: https://github.com/lxgw/LxgwMarkerGothic (via Google Fonts)
+  - License: SIL Open Font License 1.1 (the font itself is not shipped; only bitmap images of its glyphs)
+- `textures/font/scrawl_marks.png` (handprint, scratches): drawn by `tools/make_scrawl_font.py`, no outside source

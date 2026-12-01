@@ -30,7 +30,7 @@
 
 ## 待辦
 
-- **遊戲進程改版【已做 2026-11-30，Claude】**（`docs/1-遊戲玩法/README.md`「遊戲進程」）：拿掉任務、配額；纜線門鎖住、門旁騙人的字；撤離「沒有回應」；死掉醒在同一層；落點的手電筒與對講機（`StartKit`；地上的對講機 2026-12-01 改成立體模型，`tools/make_walkie_pickup.py`）；Level 0 流浪商人（`Wanderer`；2026-12-01 起帶完路走回馬尼拉房間當商人，馬尼拉武人拿掉）；纜線門敲第二下掉出前一隊的紙條（`StoryBlocks.DoorNote`）；Level 0 出口旁提示字（`level0/ExitHints`）；三種事件警告（`Omens`）與聊天欄低語（`Whispers`）。都還沒親手玩過（商人走路、好不好找、提示頻率）
+- **遊戲進程改版【已做 2026-11-30，Claude】**（`docs/1-遊戲玩法/README.md`「遊戲進程」）：拿掉任務、配額；纜線門鎖住、門旁騙人的字；撤離「沒有回應」；死掉醒在同一層；落點的手電筒與對講機（`StartKit`；地上的對講機 2026-12-01 改成立體模型，`tools/make_walkie_pickup.py`）；Level 0 流浪商人（`Wanderer`；2026-12-01 起帶完路走回馬尼拉房間當商人，馬尼拉武人拿掉）；纜線門敲第二下掉出前一隊的紙條（`StoryBlocks.DoorNote`）；Level 0 出口旁提示字（`level0/ExitHints`）；牆上的字改成手指沾漆的噴漆（2026-12-01，`core/story/Scrawl`、`tools/make_scrawl_font.py`：往下流的漆、手印抓痕、劃掉重寫、重複寫滿、讀過轉頭就變、只有手電筒照得到、背後出現新的濕字）；三種事件警告（`Omens`）與聊天欄低語（`Whispers`）。都還沒親手玩過（商人走路、好不好找、提示頻率）
 - **組織與總部維度（2026-11-30 定案，`docs/1-遊戲玩法/組織與總部維度.md`）——分批，可分給不同對話框**。開工前在批次後面標「進行中（對話框名）」，做完改「已做」；只動自己批次列的檔案，共用檔（語言檔、`BackroomsMod`、`Shops`/`ShopRole`）只追加：
   - **A｜Level 1 落點紙條【已做 2026-11-30（backroom-5b）】**：`level1/LandingNotes`、`LandingNoteBlock`，落地掛在 `Level1Travel`；落點旁兩張紙條（往 Level 2 的樓梯或管線區、最近據點的傳聞，方向是真的），細節見 `docs/1-遊戲玩法/README.md`。`-Plevels=1 -Psections=landingNotes` 通過（截圖 `level1_landing_note`）；還沒親手看過（擺放位置、文字長度、聊天欄好不好讀）
   - **B｜拆 M.E.G. 壞劇本【已做 2026-11-30（backroom-07）】**：雙結局（`core/ending/Endings` 只剩根治藥與「已離開」狀態，留給 F 的新結局用）、B2 機密檔案與駭客器開艙（艙口封死、檔案改書架；`archive_hatch`／`archive_file` 方塊刪掉）、收容格、398 之夜（含紅霧畫面）、眷舍小鎮與家信（方塊、物件、`home_letter`、工具都刪了）、相關語言 92 條與測試、企劃舊段落。舊存檔：小鎮建築留在已生成的區塊，小鎮居民、398 怪人、收容樣本載入時自動消失。研究所其餘部分與前室維度留給 C
