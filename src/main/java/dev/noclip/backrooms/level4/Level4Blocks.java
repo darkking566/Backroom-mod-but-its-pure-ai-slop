@@ -109,7 +109,7 @@ public final class Level4Blocks {
 	public static final Block OMEGA_SIGN = register("omega_sign", unbreakable(MapColor.COLOR_BLUE, SoundType.METAL));
 	public static final Block OMEGA_COT = register("omega_cot", Properties.of().mapColor(MapColor.COLOR_GREEN)
 			.strength(1.0F).sound(SoundType.WOOL).noOcclusion(),
-			p -> new Level4FacingBlock(p, Level4FacingBlock.northBox(1, 0, 0, 15, 7, 16)));
+			p -> new dev.noclip.backrooms.core.LongBedBlock(p, 7, false));
 	public static final Block OMEGA_LOCKER = register("omega_locker", Properties.of().mapColor(MapColor.COLOR_CYAN)
 			.strength(3.0F).sound(SoundType.METAL).noOcclusion(),
 			p -> new Level4FacingBlock(p, Level4FacingBlock.northBox(1, 0, 2, 15, 16, 14)));
@@ -218,7 +218,7 @@ public final class Level4Blocks {
 			DripBucketBlock::new);
 	public static final Block CAMP_SLEEPING_BAG = register("camp_sleeping_bag",
 			Properties.of().mapColor(MapColor.COLOR_GREEN).strength(0.5F).sound(SoundType.WOOL).noOcclusion(),
-			p -> new Level4FacingBlock(p, Level4FacingBlock.northBox(2, 0, 0, 14, 3, 16)));
+			p -> new dev.noclip.backrooms.core.LongBedBlock(p, 3, false));
 	public static final Block ATRIUM_ZERO_PLAQUE = register("atrium_zero_plaque",
 			unbreakable(MapColor.GOLD, SoundType.METAL).noOcclusion().lightLevel(s -> 3),
 			p -> new Level4FacingBlock(p, Level4FacingBlock.northBox(2, 0, 2, 14, 15, 14)));

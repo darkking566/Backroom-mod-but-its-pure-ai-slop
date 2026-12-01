@@ -16,6 +16,13 @@
         {
           "condition": "minecraft:random_chance",
           "chance": 0.4
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "noclip_backrooms:hotel_luggage_cart",
+          "properties": {
+            "part": "0"
+          }
         }
       ]
     },
@@ -30,6 +37,13 @@
       "conditions": [
         {
           "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "noclip_backrooms:hotel_luggage_cart",
+          "properties": {
+            "part": "0"
+          }
         }
       ]
     }

@@ -2213,7 +2213,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 					if (actual.is(Level1Blocks.VEHICLE_PART) && expected.isAir()) continue;
 					// The notes laid by the landing (LandingNotes) come after generation, on open floor.
 					if (actual.is(Level1Blocks.LANDING_NOTE) && expected.isAir()) continue;
-					check(actual.is(expected.getBlock()), "world differs from generator at " + x + ", " + y + ", " + z);
+					check(dev.noclip.backrooms.AfterBeds.differs(expected, actual) || actual.is(expected.getBlock()), "world differs from generator at " + x + ", " + y + ", " + z);
 				}
 			}
 		}

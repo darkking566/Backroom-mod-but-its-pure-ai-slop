@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "noclip_backrooms:block/level2/sleeping_mat"
+    "facing=north,part=head": {
+      "model": "noclip_backrooms:block/level2/sleeping_mat_head"
     },
-    "facing=east": {
-      "model": "noclip_backrooms:block/level2/sleeping_mat",
+    "facing=north,part=foot": {
+      "model": "noclip_backrooms:block/level2/sleeping_mat_foot"
+    },
+    "facing=east,part=head": {
+      "model": "noclip_backrooms:block/level2/sleeping_mat_head",
       "y": 90
     },
-    "facing=south": {
-      "model": "noclip_backrooms:block/level2/sleeping_mat",
+    "facing=east,part=foot": {
+      "model": "noclip_backrooms:block/level2/sleeping_mat_foot",
+      "y": 90
+    },
+    "facing=south,part=head": {
+      "model": "noclip_backrooms:block/level2/sleeping_mat_head",
       "y": 180
     },
-    "facing=west": {
-      "model": "noclip_backrooms:block/level2/sleeping_mat",
+    "facing=south,part=foot": {
+      "model": "noclip_backrooms:block/level2/sleeping_mat_foot",
+      "y": 180
+    },
+    "facing=west,part=head": {
+      "model": "noclip_backrooms:block/level2/sleeping_mat_head",
+      "y": 270
+    },
+    "facing=west,part=foot": {
+      "model": "noclip_backrooms:block/level2/sleeping_mat_foot",
       "y": 270
     }
   }
