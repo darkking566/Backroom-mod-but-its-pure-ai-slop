@@ -390,6 +390,10 @@ def animations():
     clips["post"] = clip(False, (0.0, 0.2, chest, down), (0.6, 0.3, chest, down), (1.1, 0.45, set_down, down), (1.4, 0.45, set_down, down),
                          (2.0, 0.0, down, down))
     clips["eat"] = clips["locker"]
+    low_r, low_l = (-0.6, -0.2, -0.2), (-0.6, 0.2, -0.2)
+    clips["search"] = clip(True, (0.0, 0.55, low_r, chest), (0.35, 0.6, chest, low_l), (0.7, 0.5, low_r, low_l),
+                           (1.05, 0.6, chest, chest), (1.4, 0.55, low_r, chest))
+    clips["stow"] = clips["post"]
     clips["sleep"] = clip(True, (0.0, 0.1, down, down), (2.0, 0.14, down, down), (4.0, 0.1, down, down))
     return clips
 

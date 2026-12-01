@@ -109,13 +109,23 @@ public class Person extends PathfinderMob {
 				if (t == 58 || t == 66 || t == 74) sound(SoundEvents.GENERIC_EAT.value(), 0.5F);
 				if (t == 90) hold(null);
 			}
+			case SEARCH -> {
+				if (t % 20 == 10) sound(SoundEvents.BARREL_OPEN, 0.25F);
+			}
+			case STOW -> {
+				if (t == 24) {
+					hold(null);
+					sound(SoundEvents.IRON_TRAPDOOR_CLOSE, 0.4F);
+				}
+			}
 			case SLEEP, NONE -> {
 			}
 		}
 		if (activity.length > 0 && t >= activity.length) stopActivity();
 	}
 
-	private void hold(String id) {
+	/** Puts the item of this id in the hand as a prop, or empties it (null). */
+	public void hold(String id) {
 		setItemSlot(EquipmentSlot.MAINHAND, id == null ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(id))));
 	}
 

@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.level1;
 
+import dev.noclip.backrooms.core.people.Stock;
 import dev.noclip.backrooms.core.LevelExits;
 import dev.noclip.backrooms.level0.Level0;
 import dev.noclip.backrooms.level1.Level1Layout.Kind;
@@ -978,6 +979,10 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		}
 		server.runOnServer(s -> Residents.populate(level1(s), keep[0], keep[1]));
 		AABB compound = new AABB(keep[0] * 64 + 14, STAND - 1, keep[1] * 64 + 16, keep[0] * 64 + 50, STAND + 3, keep[1] * 64 + 48);
+		server.runOnServer(s -> {
+			KeepLife.stock(compound(compound)).set(Stock.Good.WATER, Stock.FULL);
+			KeepLife.stock(compound(compound)).set(Stock.Good.FOOD, Stock.FULL);
+		});
 		// Thirsty, they walk to a locker; someone comes to hold almond water, and the player's side sees it in their hand.
 		server.runOnServer(s -> keepPeople(level1(s), compound).forEach(p -> KeepLife.setNeeds(p, 90, 0, 0)));
 		var water = dev.noclip.backrooms.level1.Level1Items.ALMOND_WATER;
@@ -1010,6 +1015,45 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		shoot(context, game, bed[0] + 2.5, STAND + 0.8, bed[1], 90, 35, "level1_keep_sleep_side");
 		shoot(context, game, bed[0], STAND + 0.8, bed[1] + 2.8, 180, 35, "level1_keep_sleep_end");
 		server.waitFor(s -> keepPeople(level1(s), compound).stream().noneMatch(p -> p.getPose() == net.minecraft.world.entity.Pose.SLEEPING), 1500);
+
+		// Out of water, nobody can drink: one of the hands goes out past the barriers and brings some home.
+		server.runOnServer(s -> {
+			keepPeople(level1(s), compound).forEach(p -> KeepLife.setNeeds(p, 0, 0, 0));
+			KeepLife.stock(compound(compound)).set(Stock.Good.WATER, 0);
+		});
+		server.waitFor(s -> level1(s).getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class, compound.inflate(24),
+				p -> p.entityTags().contains(Residents.TAG)).stream().anyMatch(p -> !compound.contains(p.position())), 2400);
+		server.waitFor(s -> level1(s).getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class, compound.inflate(24)).stream()
+				.anyMatch(p -> p.activity() == dev.noclip.backrooms.core.people.Activity.SEARCH), 2400);
+		double[] out = server.computeOnServer(s -> level1(s).getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class, compound.inflate(24))
+				.stream().filter(p -> p.activity() == dev.noclip.backrooms.core.people.Activity.SEARCH).findFirst()
+				.map(p -> new double[] {p.getX(), p.getZ(), p.getYRot()}).orElseThrow());
+		double from = Math.toRadians(out[2] + 70);
+		shoot(context, game, out[0] - Math.sin(from) * 2.2, STAND, out[1] + Math.cos(from) * 2.2, (float) out[2] - 110, 18, "level1_keep_search");
+		server.waitFor(s -> KeepLife.stock(compound(compound)).count(Stock.Good.WATER) > 0, 2400);
+
+		// A player's bandage goes into the stock, one for one, through the real right-click.
+		server.runCommand("gamemode survival @a");
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Level1Items.BANDAGE, 2));
+			var helped = keepPeople(level1(s), compound.inflate(24)).get(0);
+			Stock stock = KeepLife.stock(helped.blockPosition());
+			stock.set(Stock.Good.MEDICINE, 0);
+			for (int i = 0; i < 2; i++) {
+				net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker()
+						.interact(p, level1(s), net.minecraft.world.InteractionHand.MAIN_HAND, helped, null);
+			}
+			check(stock.count(Stock.Good.MEDICINE) == 1 && p.getMainHandItem().getCount() == 1,
+					"one click should give one bandage: stock " + stock.count(Stock.Good.MEDICINE) + ", left " + p.getMainHandItem().getCount());
+			p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+		});
+		server.runCommand("gamemode creative @a");
+	}
+
+	/** A position in the compound, to name its camp by. */
+	private static BlockPos compound(AABB compound) {
+		return BlockPos.containing(compound.getCenter());
 	}
 
 	/** The Keep's people with days of their own (not its black market). */

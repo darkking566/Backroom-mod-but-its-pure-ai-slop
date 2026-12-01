@@ -24,7 +24,11 @@ public enum Activity {
 	/** Takes a loaf from a locker and eats it. */
 	EAT(100, null),
 	/** Lies asleep (the pose does the lying down). */
-	SLEEP(0, null);
+	SLEEP(0, null),
+	/** Rummages for supplies. */
+	SEARCH(80, null),
+	/** Puts what they found into a locker (the holder puts it in their hand). */
+	STOW(40, null);
 
 	/** Ticks it takes, for those that run once through; 0 for those that go on until told to stop. */
 	public final int length;

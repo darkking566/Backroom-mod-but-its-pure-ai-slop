@@ -51,6 +51,7 @@ final class Residents {
 	}
 
 	static void register() {
+		KeepLife.register();
 		ServerTickEvents.END_SERVER_TICK.register(Residents::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Residents::walk);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
