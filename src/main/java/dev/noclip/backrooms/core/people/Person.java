@@ -124,8 +124,6 @@ public class Person extends PathfinderMob {
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
-		return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20).add(Attributes.MOVEMENT_SPEED, 0.25)
-				// How far round the pathfinder looks: a settlement is some thirty blocks across.
-				.add(Attributes.FOLLOW_RANGE, 40);
+		return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20).add(Attributes.MOVEMENT_SPEED, 0.25);
 	}
 }

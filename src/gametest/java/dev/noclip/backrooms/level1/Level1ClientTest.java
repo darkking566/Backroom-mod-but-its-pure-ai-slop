@@ -999,7 +999,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		// Hungry, they eat; then worn out, they lie down on the bedrolls and get up rested.
 		server.runOnServer(s -> keepPeople(level1(s), compound).forEach(p -> KeepLife.setNeeds(p, 0, 90, 0)));
 		server.waitFor(s -> keepPeople(level1(s), compound).stream().anyMatch(p -> p.activity() == dev.noclip.backrooms.core.people.Activity.EAT), 1200);
-		server.waitFor(s -> keepPeople(level1(s), compound).stream().anyMatch(p -> KeepLife.needs(p).hunger < 5), 1200);
+		server.waitFor(s -> keepPeople(level1(s), compound).stream().allMatch(p -> KeepLife.needs(p).hunger < 5), 2400);
 		server.runOnServer(s -> keepPeople(level1(s), compound).forEach(p -> KeepLife.setNeeds(p, 0, 0, 90)));
 		server.waitFor(s -> keepPeople(level1(s), compound).stream().anyMatch(p -> p.getPose() == net.minecraft.world.entity.Pose.SLEEPING), 1500);
 		double[] bed = server.computeOnServer(s -> keepPeople(level1(s), compound).stream()

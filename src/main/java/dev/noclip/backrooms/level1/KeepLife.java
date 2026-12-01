@@ -5,8 +5,10 @@ import dev.noclip.backrooms.core.people.Activity;
 import dev.noclip.backrooms.core.people.Needs;
 import dev.noclip.backrooms.core.people.Needs.Want;
 import dev.noclip.backrooms.core.people.Person;
+import dev.noclip.backrooms.core.people.Routes;
 import dev.noclip.backrooms.core.people.WorkSpots;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -18,12 +20,11 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
-import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * The days of the Trader's Keep's own people (trial): they get thirsty, hungry and tired, drink and eat from the lockers,
- * sleep on the bedrolls and otherwise work at the furniture. Routes come from vanilla's pathfinder; the walking stays ours.
+ * sleep on the bedrolls and otherwise work at the furniture.
  */
 final class KeepLife {
 	private static final double SPEED = 0.06;
@@ -33,7 +34,7 @@ final class KeepLife {
 		Want want = Want.NONE;
 		/** The thing being walked to or used, the way there, and when its use is over (0 until they arrive). */
 		WorkSpots.Spot job;
-		Path path;
+		List<BlockPos> path;
 		int node, jobEnds, giveUp, waitUntil, nextLine;
 		/** Where they stood before lying down. */
 		Vec3 bedside;
@@ -119,7 +120,8 @@ final class KeepLife {
 			state.want = Want.NONE;
 			state.job = pick(level, person, Want.NONE);
 		}
-		state.path = state.job == null ? null : route(person, state.job.stand());
+		state.path = state.job == null ? null
+				: Routes.find(person.blockPosition(), BlockPos.containing(state.job.stand()), at -> open(level, at));
 		if (state.path == null) {
 			drop(state);
 			state.waitUntil = now + 40;
@@ -140,27 +142,34 @@ final class KeepLife {
 				case NONE -> block.is(WorkSpots.BLOCKS) && !block.is(Level1Blocks.SUPPLY_LOCKER);
 			};
 			return fits && STATES.entrySet().stream().noneMatch(e -> !e.getKey().equals(person.getUUID())
-					&& e.getValue().job != null && BlockPos.containing(e.getValue().job.target()).equals(at));
+					&& e.getValue().job != null && (BlockPos.containing(e.getValue().job.target()).equals(at)
+					// One gap between two lockers serves both: only one person to a gap.
+					|| BlockPos.containing(e.getValue().job.stand()).distManhattan(at) == 1));
 		});
 	}
 
-	/** A way round the furniture to stand, or null if there is none. */
-	private static Path route(Person person, Vec3 stand) {
-		// These people have no AI to settle them: the pathfinder only plans for someone it knows is on the ground.
-		person.move(MoverType.SELF, new Vec3(0, -0.1, 0));
-		Path path = person.getNavigation().createPath(BlockPos.containing(stand), 0);
-		return path != null && path.canReach() ? path : null;
+	/** Floor someone can walk over: nothing in the way, or only something as low as a bedroll. */
+	private static boolean open(ServerLevel level, BlockPos feet) {
+		for (BlockPos at : new BlockPos[] {feet, feet.above()}) {
+			var shape = level.getBlockState(at).getCollisionShape(level, at);
+			if (!shape.isEmpty() && shape.max(Direction.Axis.Y) > 0.2) return false;
+		}
+		return true;
 	}
 
 	private static void walk(ServerLevel level, Person person, State state, int now) {
 		if (now > state.giveUp) {
 			drop(state);
-			Walkers.forget(person);
 			return;
 		}
-		if (state.node < state.path.getNodeCount()) {
-			BlockPos node = state.path.getNodePos(state.node);
-			if (Walkers.step(person, Vec3.atBottomCenterOf(node), SPEED) < 0.4) state.node++;
+		if (state.node < state.path.size()) {
+			Vec3 node = Vec3.atBottomCenterOf(state.path.get(state.node));
+			Vec3 gap = new Vec3(node.x - person.getX(), 0, node.z - person.getZ());
+			// Right to the middle of each cell, so no corner of the furniture is clipped.
+			if (gap.length() <= SPEED) state.node++;
+			else Walkers.face(person, node);
+			Vec3 step = gap.length() <= SPEED ? gap : gap.normalize().scale(SPEED);
+			person.move(MoverType.SELF, new Vec3(step.x, -0.1, step.z));
 			return;
 		}
 		if (state.want == Want.SLEEP) {
