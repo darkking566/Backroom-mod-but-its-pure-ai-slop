@@ -55,7 +55,7 @@ final class Level4Travel {
 		int[] at = LevelExits.anchor(player);
 		int x = at[0], z = at[1];
 		for (int i = 0; i < TRIES; i++) {
-			int[] spot = Level4Layout.landing(seed, x + i * Level4Plan.CELL * 3, z);
+			int[] spot = Level4Layout.landing(seed, x + i * Level4Plan.SIZE, z);
 			Vec3 landing = new Vec3(spot[0] + 0.5, Level4ChunkGenerator.FLOOR_Y + 1, spot[1] + 0.5);
 			BlockPos floor = BlockPos.containing(landing).below();
 			level4.getChunk(floor);

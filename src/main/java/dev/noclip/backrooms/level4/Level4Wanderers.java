@@ -344,7 +344,8 @@ final class Level4Wanderers {
 				var tile = Level4Layout.tile(seed, x, z);
 				if (tile.kind() != Kind.AIR || !isWanderZone(tile.zone())) continue;
 				BlockPos spot = new BlockPos(x, Level4ChunkGenerator.FLOOR_Y + 1, z);
-				if (!freeSpot(level, spot) || nearTrapWindow(level, spot)) continue;
+				// Only where entities already tick: elsewhere ENTITY_LOAD fires after the tag is on and discards them.
+				if (!level.isPositionEntityTicking(spot) || !freeSpot(level, spot) || nearTrapWindow(level, spot)) continue;
 				String[] pick = ROLES[rng.nextInt(ROLES.length)];
 				// Traders and scouts keep their outfit; everyone else is whoever they were before they got lost.
 				String look = pick[0].equals("trader") || pick[0].equals("speednoclipper") ? pick[0]

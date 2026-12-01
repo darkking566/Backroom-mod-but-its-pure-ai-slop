@@ -465,6 +465,8 @@ public final class Level4ClientTest implements FabricClientGameTest {
 					e -> e.entityTags().contains(Level4Bases.AMOR_TAG));
 			check(cultists.size() == 10, "expected 10 Amor members, got " + cultists.size());
 			check(!cultists.getFirst().isInvulnerable(), "Amor members should be fightable");
+			// Loading the camp takes a while and they are already swinging: start from full health so two hits cannot kill.
+			p.setHealth(p.getMaxHealth());
 		});
 		float beforeHp = server.computeOnServer(s -> player(s).getHealth());
 		context.waitTicks(65);
