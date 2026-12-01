@@ -376,6 +376,9 @@ final class KeepLife {
 		List<BlockPos> spots = new ArrayList<>();
 		for (int attempt = 0; attempt < 30; attempt++) {
 			BlockPos at = person.blockPosition().offset(random.nextInt(21) - 10, 0, random.nextInt(21) - 10);
+			// Never over the district's edge: out there they would no longer be this camp's people.
+			int lx = Math.floorMod(at.getX(), Level1Layout.DISTRICT), lz = Math.floorMod(at.getZ(), Level1Layout.DISTRICT);
+			if (camp(at) != camp(person.blockPosition()) || lx < 6 || lx > 57 || lz < 8 || lz > 55) continue;
 			if (open(level, at) && at.distToCenterSqr(threat) > person.position().distanceToSqr(threat)) spots.add(at);
 		}
 		spots.sort(Comparator.comparingDouble((BlockPos at) -> at.distToCenterSqr(threat)).reversed());
