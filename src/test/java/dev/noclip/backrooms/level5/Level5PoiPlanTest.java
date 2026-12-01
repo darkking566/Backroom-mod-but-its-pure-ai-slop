@@ -50,11 +50,14 @@ final class Level5PoiPlanTest {
 
 	@Test
 	void galleryPortraitAlwaysHasItsWall() {
-		for (long seed = 1; seed <= 40; seed++) {
+		for (long seed = 1; seed <= 400; seed++) {
 			Level5Plan plan = Level5Plan.of(seed, 0, 0);
 			for (PlacedPoi poi : Level5PoiPlan.of(seed, 0, 0).pois) {
 				if (poi.kind() != PoiKind.STARING_GALLERY) continue;
 				assertEquals(Level5Plan.Edge.WALL, plan.edge(poi.cell(), Level5Plan.WEST), "seed=" + seed);
+				// The tile behind the portrait (lx=0, lz=3): large rooms can open a side the plan still calls a wall.
+				assertEquals(Level5Layout.Kind.WALL, Level5Layout.tile(seed, poi.cellI() * Level5Plan.CELL,
+						poi.cellJ() * Level5Plan.CELL + 3).kind(), "no wall behind the portrait, seed=" + seed);
 			}
 		}
 	}
