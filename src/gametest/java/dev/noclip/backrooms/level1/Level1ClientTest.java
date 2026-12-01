@@ -978,7 +978,8 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		}
 		server.runOnServer(s -> Residents.populate(level1(s), keep[0], keep[1]));
 		AABB compound = new AABB(keep[0] * 64 + 14, STAND - 1, keep[1] * 64 + 16, keep[0] * 64 + 50, STAND + 3, keep[1] * 64 + 48);
-		// Someone comes to hold almond water from a locker, and the player's side sees it in their hand.
+		// Thirsty, they walk to a locker; someone comes to hold almond water, and the player's side sees it in their hand.
+		server.runOnServer(s -> keepPeople(level1(s), compound).forEach(p -> KeepLife.setNeeds(p, 90, 0, 0)));
 		var water = dev.noclip.backrooms.level1.Level1Items.ALMOND_WATER;
 		boolean seen = false;
 		for (int i = 0; i < 1200 && !seen; i++) {
@@ -993,6 +994,28 @@ public final class Level1ClientTest implements FabricClientGameTest {
 				.map(p -> new double[] {p.getX(), p.getZ(), p.getYRot()}).orElseThrow());
 		double side = Math.toRadians(at[2] + 70);
 		shoot(context, game, at[0] - Math.sin(side) * 2.2, STAND, at[1] + Math.cos(side) * 2.2, (float) at[2] - 110, 18, "level1_keep_work");
+		server.waitFor(s -> keepPeople(level1(s), compound).stream().anyMatch(p -> KeepLife.needs(p).thirst < 5), 1200);
+
+		// Hungry, they eat; then worn out, they lie down on the bedrolls and get up rested.
+		server.runOnServer(s -> keepPeople(level1(s), compound).forEach(p -> KeepLife.setNeeds(p, 0, 90, 0)));
+		server.waitFor(s -> keepPeople(level1(s), compound).stream().anyMatch(p -> p.activity() == dev.noclip.backrooms.core.people.Activity.EAT), 1200);
+		server.waitFor(s -> keepPeople(level1(s), compound).stream().anyMatch(p -> KeepLife.needs(p).hunger < 5), 1200);
+		server.runOnServer(s -> keepPeople(level1(s), compound).forEach(p -> KeepLife.setNeeds(p, 0, 0, 90)));
+		server.waitFor(s -> keepPeople(level1(s), compound).stream().anyMatch(p -> p.getPose() == net.minecraft.world.entity.Pose.SLEEPING), 1500);
+		double[] bed = server.computeOnServer(s -> keepPeople(level1(s), compound).stream()
+				.filter(p -> p.getPose() == net.minecraft.world.entity.Pose.SLEEPING).findFirst()
+				.map(p -> new double[] {p.getX(), p.getZ()}).orElseThrow());
+		check(server.computeOnServer(s -> Residents.inKeep(level1(s), BlockPos.containing(bed[0], STAND, bed[1]))),
+				"the Keep's bedrolls should not be the player's to settle on");
+		shoot(context, game, bed[0] + 2.5, STAND + 0.8, bed[1], 90, 35, "level1_keep_sleep_side");
+		shoot(context, game, bed[0], STAND + 0.8, bed[1] + 2.8, 180, 35, "level1_keep_sleep_end");
+		server.waitFor(s -> keepPeople(level1(s), compound).stream().noneMatch(p -> p.getPose() == net.minecraft.world.entity.Pose.SLEEPING), 1500);
+	}
+
+	/** The Keep's people with days of their own (not its black market). */
+	private static java.util.List<dev.noclip.backrooms.core.people.Person> keepPeople(ServerLevel level, AABB compound) {
+		return level.getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class, compound,
+				p -> p.entityTags().contains(Residents.TAG) && dev.noclip.backrooms.core.trade.ShopRole.of(p) == null);
 	}
 
 	/** One picture of each kind of room in the corridors, from a corner of its free ring. */

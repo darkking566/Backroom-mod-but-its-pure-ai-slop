@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -16,7 +17,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Something for a {@link Person} to be busy at: a free floor cell beside a block in the tag {@code npc_work_spots}.
+ * Something for a {@link Person} to be busy at: a free floor cell beside a wanted block (work: the tag {@code npc_work_spots}).
  * This only chooses the place; whoever walks the person gets them there with its own walker.
  */
 public final class WorkSpots {
@@ -32,11 +33,11 @@ public final class WorkSpots {
 	}
 
 	/** A random spot around the mob, away from where it stands now and from other people; null if there is none. */
-	public static Spot pick(ServerLevel level, Mob mob) {
+	public static Spot pick(ServerLevel level, Mob mob, Predicate<BlockPos> wanted) {
 		BlockPos centre = mob.blockPosition();
 		Map<Block, List<Spot>> found = new LinkedHashMap<>();
 		for (BlockPos at : BlockPos.betweenClosed(centre.offset(-RADIUS, 0, -RADIUS), centre.offset(RADIUS, 0, RADIUS))) {
-			if (!level.isLoaded(at) || !level.getBlockState(at).is(BLOCKS)) continue;
+			if (!level.isLoaded(at) || !wanted.test(at.immutable())) continue;
 			for (Direction side : Direction.Plane.HORIZONTAL) {
 				BlockPos stand = at.relative(side);
 				Vec3 feet = Vec3.atBottomCenterOf(stand);

@@ -28,6 +28,11 @@ final class RestBlock extends LongBedBlock {
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.SUCCESS;
+		// The Trader's Keep's bedrolls belong to its own people: no settling there.
+		if (level instanceof net.minecraft.server.level.ServerLevel server && Residents.inKeep(server, pos)) {
+			serverPlayer.sendOverlayMessage(Component.translatable("message.noclip_backrooms.bedroll_taken"));
+			return InteractionResult.SUCCESS;
+		}
 		// Where the player stands, beside the cot: always somewhere a player fits.
 		LevelData.RespawnData spot = LevelData.RespawnData.of(level.dimension(), serverPlayer.blockPosition(), serverPlayer.getYRot(), 0);
 		dev.noclip.backrooms.core.trip.Trips.settle(serverPlayer, spot);

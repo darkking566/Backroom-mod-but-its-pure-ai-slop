@@ -1,0 +1,30 @@
+package dev.noclip.backrooms.core.people;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.noclip.backrooms.core.people.Needs.Want;
+import org.junit.jupiter.api.Test;
+
+class NeedsTest {
+	@Test
+	void theWorstNeedPastUrgentComesFirst() {
+		assertEquals(Want.NONE, new Needs(69, 10, 69).urgent());
+		assertEquals(Want.DRINK, new Needs(90, 80, 75).urgent());
+		assertEquals(Want.EAT, new Needs(20, 80, 75).urgent());
+		assertEquals(Want.SLEEP, new Needs(71, 72, 99).urgent());
+	}
+
+	@Test
+	void needsGrowAndSleepUndoesTiredness() {
+		Needs needs = new Needs(0, 0, 0);
+		for (int i = 0; i < 9600; i++) needs.tick();
+		assertEquals(100, needs.thirst, 0.5);
+		needs.satisfy(Want.DRINK);
+		assertEquals(0, needs.thirst);
+		Needs worn = new Needs(0, 0, 100);
+		int ticks = 0;
+		while (!worn.sleepTick()) ticks++;
+		assertTrue(ticks > 500 && ticks < 700, "slept " + ticks);
+	}
+}

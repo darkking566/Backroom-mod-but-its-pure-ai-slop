@@ -389,6 +389,8 @@ def animations():
                          (0.48, 0.25, up, hit_l), (0.62, 0.2, up, up_l), (0.85, 0.2, up, up_l), (0.96, 0.25, up, hit_l))
     clips["post"] = clip(False, (0.0, 0.2, chest, down), (0.6, 0.3, chest, down), (1.1, 0.45, set_down, down), (1.4, 0.45, set_down, down),
                          (2.0, 0.0, down, down))
+    clips["eat"] = clips["locker"]
+    clips["sleep"] = clip(True, (0.0, 0.1, down, down), (2.0, 0.14, down, down), (4.0, 0.1, down, down))
     return clips
 
 

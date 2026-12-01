@@ -102,7 +102,14 @@ public class Person extends PathfinderMob {
 					sound(SoundEvents.BARREL_CLOSE, 0.5F);
 				}
 			}
-			case NONE -> {
+			case EAT -> {
+				if (t == 6) sound(SoundEvents.IRON_TRAPDOOR_OPEN, 0.4F);
+				if (t == 18) hold("minecraft:bread");
+				if (t == 30) sound(SoundEvents.IRON_TRAPDOOR_CLOSE, 0.4F);
+				if (t == 58 || t == 66 || t == 74) sound(SoundEvents.GENERIC_EAT.value(), 0.5F);
+				if (t == 90) hold(null);
+			}
+			case SLEEP, NONE -> {
 			}
 		}
 		if (activity.length > 0 && t >= activity.length) stopActivity();
@@ -117,6 +124,8 @@ public class Person extends PathfinderMob {
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
-		return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20).add(Attributes.MOVEMENT_SPEED, 0.25);
+		return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20).add(Attributes.MOVEMENT_SPEED, 0.25)
+				// How far round the pathfinder looks: a settlement is some thirty blocks across.
+				.add(Attributes.FOLLOW_RANGE, 40);
 	}
 }
