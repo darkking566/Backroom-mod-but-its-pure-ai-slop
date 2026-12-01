@@ -121,7 +121,8 @@ public final class Report {
 		for (var source : NOTES) source.add(player, run, notes);
 		MinecraftServer server = player.level().getServer();
 		QuotaData d = Quota.data(server);
-		return new MissionReportPayload(run.floor(), run.visited(), haul, values, total, d.active(), QuotaMath.day(d.homeTicks()),
+		// No quotas since 2026-11-30, and the institute's wings all stand open (2026-12-01): the report leaves them out.
+		return new MissionReportPayload(run.floor(), run.visited(), haul, values, total, false, QuotaMath.day(d.homeTicks()),
 				QuotaMath.daysLeft(d.homeTicks()), d.delivered(), d.required(), d.debt(), Quota.clearance(server), notes);
 	}
 }
