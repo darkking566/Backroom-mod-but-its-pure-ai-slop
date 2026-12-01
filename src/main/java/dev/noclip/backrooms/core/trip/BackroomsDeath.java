@@ -240,6 +240,11 @@ public final class BackroomsDeath {
 	 * if it is still open (the user, 2026-11-30). Outside the Backrooms, or if that level cannot be opened, Level 0.
 	 */
 	public static void wakeIn(ServerPlayer player, @Nullable String level, @Nullable String stretch) {
+		// Settled with an organisation: its headquarters (the user, 2026-12-01).
+		if (Trips.wakeAtHome(player)) {
+			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.death.woke_at_home").withStyle(ChatFormatting.DARK_GRAY));
+			return;
+		}
 		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.death.woke_same_level").withStyle(ChatFormatting.DARK_GRAY));
 		if (level != null && LevelExits.fallInto(player, level, stretch)) return;
 		LevelExits.fallInto(player, "0");

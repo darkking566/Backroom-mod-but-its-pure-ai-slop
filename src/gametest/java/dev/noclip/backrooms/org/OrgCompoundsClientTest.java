@@ -68,6 +68,15 @@ public final class OrgCompoundsClientTest implements FabricClientGameTest {
 				if (OrgCompounds.STYLES.get(org).feature() != OrgCompounds.Feature.CAMP && !Headquarters.fixed(wallish)) {
 					failures.add(org + ": the hall can be broken at " + wallish);
 				}
+				// Beds to settle in (2026-12-01).
+				boolean beds = server.computeOnServer(s -> {
+					int n = 0;
+					for (BlockPos p : BlockPos.betweenClosed(desk.offset(-16, -2, -16), desk.offset(16, 2, 30))) {
+						if (level(s).getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.BedBlock) n++;
+					}
+					return n >= 2;
+				});
+				if (!beds) failures.add(org + ": no bed to settle in");
 				BlockPos open = Headquarters.zoneOf(org).offset(40, OrgCompounds.GROUND + 1, 40);
 				if (Headquarters.fixed(open)) failures.add(org + ": the open ground is not free to build on");
 				context.waitTicks(20);
@@ -83,6 +92,26 @@ public final class OrgCompoundsClientTest implements FabricClientGameTest {
 				context.takeScreenshot("org_" + org + "_inside");
 			}
 			check(failures.isEmpty(), String.join("; ", failures));
+			// Settling: right-click a bed in B.N.T.G.'s hall; dying in the Backrooms then wakes you there (2026-12-01).
+			server.runOnServer(s -> {
+				BlockPos bed = Headquarters.zoneOf("bntg").offset(4, OrgCompounds.GROUND + 1, OrgCompounds.STYLES.get("bntg").halfDepth() - 1);
+				player(s).teleportTo(level(s), bed.getX() + 0.5, bed.getY(), bed.getZ() - 1.5, java.util.Set.of(), 0, 30, true);
+			});
+			game.getConnection().waitForChunksRender();
+			context.waitTicks(10);
+			context.getInput().pressMouse(org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+			context.waitTicks(10);
+			check("bntg".equals(server.computeOnServer(s -> player(s).getAttached(dev.noclip.backrooms.core.trip.Trips.HOME_ORG))),
+					"the bed did not settle the player with B.N.T.G.");
+			server.runOnServer(s -> dev.noclip.backrooms.core.LevelExits.fallInto(player(s), "0"));
+			server.waitFor(s -> dev.noclip.backrooms.level0.Level0.is(player(s).level()), 400);
+			context.waitTicks(40);
+			server.runCommand("kill @a");
+			context.waitFor(client -> client.player != null && client.player.isDeadOrDying());
+			context.runOnClient(client -> client.player.respawn());
+			server.waitFor(s -> player(s).isAlive() && Headquarters.is(player(s).level()), 400);
+			check("bntg".equals(server.computeOnServer(s -> Headquarters.orgAt(player(s).getBlockX(), player(s).getBlockZ()))),
+					"dying in Level 0 did not wake the player at B.N.T.G.'s headquarters");
 		}
 	}
 

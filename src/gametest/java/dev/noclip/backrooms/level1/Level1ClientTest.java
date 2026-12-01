@@ -693,7 +693,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 				new AABB(crateAt).inflate(6)).isEmpty(), "the stray did not run off"));
 	}
 
-	/** Both settlements: a look in through the way in, settling on a cot, and a share from a locker. */
+	/** Both settlements: a look in through the way in, no beds at the outpost (2026-12-01), and a share from a locker. */
 	private static void settlements(ClientGameTestContext context, TestSingleplayerContext game, long seed) {
 		var server = game.getServer();
 		int[] outpost = nearestBase(seed, Level1Layout.Base.FIRST_LIGHT);
@@ -703,10 +703,11 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		shoot(context, game, x0 + 22.5, STAND, z0 + 30.5, 180, 10, "level1_first_light_cots");
 
 		server.runCommand("clear @a");
-		standAndUse(context, game, x0 + 18.5, z0 + 21.5, 180, 50);
+		// One settles at an organisation's headquarters now, never at an outpost (2026-12-01).
 		server.runOnServer(s -> {
-			var settled = dev.noclip.backrooms.core.trip.Trips.settledSpot(player(s));
-			check(settled != null && Level1.is(settled.dimension()), "the cot did not settle the player in Level 1");
+			for (BlockPos p : BlockPos.betweenClosed(new BlockPos(x0, STAND, z0), new BlockPos(x0 + 63, STAND, z0 + 63))) {
+				check(!level1(s).getBlockState(p).is(Level1Blocks.COT), "a cot at First Light, at " + p);
+			}
 		});
 		standAndUse(context, game, x0 + 34.5, z0 + 42.5, 0, 30);
 		server.runOnServer(s -> {

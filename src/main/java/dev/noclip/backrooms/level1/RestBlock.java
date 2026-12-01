@@ -28,12 +28,9 @@ final class RestBlock extends LongBedBlock {
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.SUCCESS;
-		// Where the player stands, beside the cot: always somewhere a player fits.
-		LevelData.RespawnData spot = LevelData.RespawnData.of(level.dimension(), serverPlayer.blockPosition(), serverPlayer.getYRot(), 0);
-		dev.noclip.backrooms.core.trip.Trips.settle(serverPlayer, spot);
-		level.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.8F, 0.8F);
-		serverPlayer.sendOverlayMessage(Component.translatable("message.noclip_backrooms.settled",
-				Component.translatable("settlement.noclip_backrooms." + settlement)));
+		// Outposts have no beds (the user, 2026-12-01): one settles in a bed at an organisation's headquarters.
+		level.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.6F, 0.7F);
+		serverPlayer.sendOverlayMessage(Component.translatable("message.noclip_backrooms.settle_at_headquarters"));
 		return InteractionResult.SUCCESS;
 	}
 }
