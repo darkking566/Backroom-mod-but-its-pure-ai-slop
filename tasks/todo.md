@@ -12,7 +12,7 @@
 
 ## 各區現況
 
-- **Level 0**（朋友）：電影級大改版（淨高 5 格、`CELL=10`、5×5 扇區一張 Stage）；環面空間 `Level0Space`＋完整鏡像 `Level0Mirror`（方塊、實體、分身、音效、粒子、箱子內容、告示牌字）；深處（250m+／紅室）出沒無盡之菌 `Level0Bacteria`。擺東西要照範本座標（`template()`），不能照區塊掃描
+- **Level 0**（朋友）：電影級大改版（淨高 5 格、`CELL=10`、5×5 扇區一張 Stage）；環面空間 `Level0Space`＋完整鏡像 `Level0Mirror`（方塊、實體、分身、音效、粒子、箱子內容、告示牌字）；深處（250m+／紅室）出沒無盡之菌 `Level0Bacteria`。擺東西要照範本座標（`template()`），不能照區塊掃描。走過 Stage 邊被移回對面時，畫面要重載約 0.75 秒（會看到虛空），改用錄影帶雜訊蓋住直到附近區塊畫好（`EdgeStatic`，2026-12-01 Claude）
 - **Level 0 電影物件**（Claude）：68 個物件＋VHS 錄影帶（`level0/film/`、`tools/film/`）；擺進生成器現在歸 Claude
 - **Level 0.1 天頂站**（Claude 起、朋友續做）：球殼、房間、機器人、停電、寫實材質、視聽幻覺與導航失效（`ZenithHallucinations`）、20 種興趣點分四個稀有度（`ZenithPoi`，`docs/5-樓層/002-Level0.1-天頂站（興趣點）.md`）；審查報告全部處理完
 - **Level 1 停車場**：六區段、據點（含中繼投遞箱與黑市商人）、居民、出口、怪物；審查報告全部處理完；Gemini 加了四批興趣點與彩蛋；停車場廢棄轎車（`2×2×4`）與廂型車（`2×2×5`）已改為 Blender 全尺寸多格方塊模型與複合碰撞／搜刮
@@ -30,7 +30,7 @@
 
 ## 待辦
 
-- **遊戲進程改版【已做 2026-11-30，Claude】**（`docs/1-遊戲玩法/README.md`「遊戲進程」）：拿掉任務、配額；纜線門鎖住、門旁騙人的字；撤離「沒有回應」；死掉醒在同一層；落點的手電筒與對講機（`StartKit`）；Level 0 流浪商人（`Wanderer`）；Level 0 出口旁提示字（`level0/ExitHints`）；三種事件警告（`Omens`）與聊天欄低語（`Whispers`）。都還沒親手玩過（商人走路、好不好找、提示頻率）
+- **遊戲進程改版【已做 2026-11-30，Claude】**（`docs/1-遊戲玩法/README.md`「遊戲進程」）：拿掉任務、配額；纜線門鎖住、門旁騙人的字；撤離「沒有回應」；死掉醒在同一層；落點的手電筒與對講機（`StartKit`；地上的對講機 2026-12-01 改成立體模型，`tools/make_walkie_pickup.py`）；Level 0 流浪商人（`Wanderer`）；Level 0 出口旁提示字（`level0/ExitHints`）；三種事件警告（`Omens`）與聊天欄低語（`Whispers`）。都還沒親手玩過（商人走路、好不好找、提示頻率）
 - **組織與總部維度（2026-11-30 定案，`docs/1-遊戲玩法/組織與總部維度.md`）——分批，可分給不同對話框**。開工前在批次後面標「進行中（對話框名）」，做完改「已做」；只動自己批次列的檔案，共用檔（語言檔、`BackroomsMod`、`Shops`/`ShopRole`）只追加：
   - **A｜Level 1 落點紙條【已做 2026-11-30（backroom-5b）】**：`level1/LandingNotes`、`LandingNoteBlock`，落地掛在 `Level1Travel`；落點旁兩張紙條（往 Level 2 的樓梯或管線區、最近據點的傳聞，方向是真的），細節見 `docs/1-遊戲玩法/README.md`。`-Plevels=1 -Psections=landingNotes` 通過（截圖 `level1_landing_note`）；還沒親手看過（擺放位置、文字長度、聊天欄好不好讀）
   - **B｜拆 M.E.G. 壞劇本【已做 2026-11-30（backroom-07）】**：雙結局（`core/ending/Endings` 只剩根治藥與「已離開」狀態，留給 F 的新結局用）、B2 機密檔案與駭客器開艙（艙口封死、檔案改書架；`archive_hatch`／`archive_file` 方塊刪掉）、收容格、398 之夜（含紅霧畫面）、眷舍小鎮與家信（方塊、物件、`home_letter`、工具都刪了）、相關語言 92 條與測試、企劃舊段落。舊存檔：小鎮建築留在已生成的區塊，小鎮居民、398 怪人、收容樣本載入時自動消失。研究所其餘部分與前室維度留給 C

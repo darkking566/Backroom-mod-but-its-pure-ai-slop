@@ -45,6 +45,7 @@ final class StageLoop {
 					.category(GameRuleCategory.MISC)
 					.buildAndRegister(BackroomsMod.id("stage_loop"));
 		}
+		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay().register(StageLoopPayload.TYPE, StageLoopPayload.STREAM_CODEC);
 		ServerTickEvents.END_SERVER_TICK.register(StageLoop::tick);
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
 				Commands.literal("backrooms")
@@ -97,6 +98,10 @@ final class StageLoop {
 			int dx = Level0Space.template(bx) - bx, dz = Level0Space.template(bz) - bz;
 			if (dx != 0 || dz != 0) {
 				// Out of the centre Stage (over an edge, or set down in a copy): back by whole Stages. Same blocks around.
+				// The client has none of the chunks there yet: it covers them with static until they are in (EdgeStatic).
+				if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, StageLoopPayload.TYPE)) {
+					net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, StageLoopPayload.INSTANCE);
+				}
 				player.teleportTo(level, player.getX() + dx, player.getY(), player.getZ() + dz,
 						Relative.union(Relative.DELTA, Relative.ROTATION), 0.0F, 0.0F, false);
 				Level0Space.moved(player.getUUID(), dx, dz);
