@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noclip_backrooms:block/level5/hotel_sconce_flicker"
+    },
+    "facing=east": {
+      "model": "noclip_backrooms:block/level5/hotel_sconce_flicker",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "noclip_backrooms:block/level5/hotel_sconce_flicker",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noclip_backrooms:block/level5/hotel_sconce_flicker",
+      "y": 270
+    }
+  }
+}

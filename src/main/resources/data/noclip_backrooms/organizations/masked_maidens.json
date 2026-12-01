@@ -1,0 +1,28 @@
+{
+  "_note": "E 批資料（2026-12-01，照 Wikidot 該組織頁）；總部建築、人物外觀另做",
+  "joinable": true,
+  "enemies": ["meg"],
+  "look": "aiko",
+  "outposts": [],
+  "license": "psychic",
+  "license_favor": 30,
+  "sells": [
+    {"item": "noclip_backrooms:worn_suit_cloth", "count": 1, "price": 3, "min_favor": 10},
+    {"item": "noclip_backrooms:thick_disguise_hide", "count": 1, "price": 10, "min_favor": 30}
+  ],
+  "buys": [
+    {"item": "noclip_backrooms:meg_squad_report", "count": 1, "price": 8},
+    {"item": "noclip_backrooms:encrypted_hard_drive", "count": 1, "price": 6},
+    {"item": "noclip_backrooms:frantic_note", "count": 1, "price": 2}
+  ],
+  "jobs": [
+    {"id": "weeds", "type": "deliver", "target": "noclip_backrooms:meg_squad_report", "count": 1, "favor": 10, "pay": 6, "cooldown_minutes": 40},
+    {"id": "omega_files", "type": "explore", "target": "4", "favor": 12, "pay": 6, "min_favor": 10, "repeat": false},
+    {"id": "alpha_rumours", "type": "explore", "target": "1", "favor": 8, "pay": 4, "repeat": false}
+  ],
+  "intel": [
+    {"id": "level1_alpha", "kind": "level"},
+    {"id": "level4_omega", "kind": "level", "min_favor": 15},
+    {"id": "wall_masks", "kind": "level", "min_favor": 30}
+  ]
+}

@@ -28,7 +28,7 @@ final class Level2OverheadPipeBlock extends Level2AxisBlock {
 		}
 		if (random.nextInt(55) == 0) {
 			level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-					Level2Sounds.DRIP, SoundSource.BLOCKS, 0.45F, 0.75F + random.nextFloat() * 0.3F, false);
+					Level2Sounds.DRIP, SoundSource.BLOCKS, 0.45F, 0.88F + random.nextFloat() * 0.22F, false);
 		}
 	}
 }

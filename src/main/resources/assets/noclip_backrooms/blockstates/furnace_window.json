@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "noclip_backrooms:block/level2/furnace_window"
+    },
+    "lit=true": {
+      "model": "noclip_backrooms:block/level2/furnace_window_lit"
+    }
+  }
+}

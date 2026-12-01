@@ -44,25 +44,13 @@ final class EndingsAndResearchTest {
 	}
 
 	@Test
-	void endingStateBitmaskAndFreedomLogic() {
+	void endingStateCuredAndFreedom() {
 		Endings.State none = Endings.State.NONE;
 		assertFalse(none.cured());
 		assertFalse(none.freed());
-		assertFalse(none.truthKnown());
-		assertEquals(0, none.filesCount());
-
-		int mask = 0;
-		for (int i = 0; i < Endings.TOTAL_ARCHIVE_FILES - 1; i++) {
-			mask |= (1 << i);
-			Endings.State partial = new Endings.State(false, "", mask);
-			assertEquals(i + 1, partial.filesCount());
-			assertFalse(partial.truthKnown());
-		}
-		mask |= (1 << (Endings.TOTAL_ARCHIVE_FILES - 1));
-		Endings.State full = new Endings.State(true, Endings.ENDING_CONTRACT, mask);
-		assertEquals(Endings.TOTAL_ARCHIVE_FILES, full.filesCount());
-		assertTrue(full.truthKnown());
-		assertTrue(full.cured());
-		assertTrue(full.freed());
+		Endings.State cured = new Endings.State(true, "");
+		assertTrue(cured.cured());
+		assertFalse(cured.freed(), "the cure alone is not an ending");
+		assertTrue(new Endings.State(false, "anchor_cores").freed());
 	}
 }

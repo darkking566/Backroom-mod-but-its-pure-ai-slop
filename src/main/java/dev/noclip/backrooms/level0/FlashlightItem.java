@@ -173,6 +173,15 @@ public final class FlashlightItem extends Item {
 		return !oldStack.is(newStack.getItem()) || isLit(oldStack) != isLit(newStack);
 	}
 
+	/**
+	 * The battery drains every second, which changes the stack's data; without this the game took that for a different
+	 * item and started the block being broken over again (hitting things with the flashlight kept resetting).
+	 */
+	@Override
+	public boolean allowContinuingBlockBreaking(Player player, ItemStack oldStack, ItemStack newStack) {
+		return oldStack.is(newStack.getItem());
+	}
+
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);

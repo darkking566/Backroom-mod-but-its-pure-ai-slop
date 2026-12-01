@@ -11,7 +11,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -164,13 +163,13 @@ final class Level2Heat {
 		if (count >= LOOP_EXIT_TRIGGERS) {
 			LOOP_COUNT.remove(id);
 			player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level2.loop_exit"));
-			level.playSound(null, x, player.getY(), z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.AMBIENT, 0.6F, 0.5F);
+			level.playSound(null, x, player.getY(), z, Level2Sounds.SPATIAL_LOOP, SoundSource.AMBIENT, 0.75F, 0.88F);
 			LevelExits.use(player, "1");
 			return;
 		}
 		player.teleportTo(level, tx + 0.5, player.getY(), tz + 0.5, java.util.Set.of(), player.getYRot(), player.getXRot(), false);
 		player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level2.loop"));
-		level.playSound(null, tx, player.getY(), tz, SoundEvents.ENDERMAN_TELEPORT, SoundSource.AMBIENT, 0.35F, 0.7F);
+		level.playSound(null, tx, player.getY(), tz, Level2Sounds.SPATIAL_LOOP, SoundSource.AMBIENT, 0.55F, 1.0F);
 	}
 
 	/** Rare empty rooms that feel eerily residential lead to Level 64 if you linger inside. */
@@ -221,7 +220,7 @@ final class Level2Heat {
 		}
 		if (step >= KONAMI.length) {
 			KONAMI_STEP.remove(id);
-			level.playSound(null, x, player.getY(), z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.AMBIENT, 0.9F, 0.85F);
+			level.playSound(null, x, player.getY(), z, Level2Sounds.KONAMI_CHIME, SoundSource.AMBIENT, 0.9F, 1.0F);
 			player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level2.konami_hub"));
 			LevelExits.use(player, "hub");
 		} else {

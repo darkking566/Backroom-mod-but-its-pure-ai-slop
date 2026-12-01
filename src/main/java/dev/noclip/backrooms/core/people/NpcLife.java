@@ -38,10 +38,6 @@ public final class NpcLife {
 	private static final String INSTITUTE_TAG = "noclip_backrooms_institute";
 	private static final String MIMIC_TAG = "noclip_backrooms_mimic_figure";
 	private static final Set<String> DEDICATED_AI_TAGS = Set.of(
-			"noclip_backrooms_town",
-			"noclip_backrooms_town_picnic",
-			"noclip_backrooms_398",
-			"noclip_specimen",
 			"noclip_backrooms_patrol",
 			"noclip_backrooms_resident",
 			"noclip_backrooms_worker",
@@ -160,7 +156,8 @@ public final class NpcLife {
 			return;
 		}
 
-		boolean stationed = person.entityTags().contains(INSTITUTE_TAG)
+		boolean stationed = person.activity() != Activity.NONE
+				|| person.entityTags().contains(INSTITUTE_TAG)
 				|| (Home.isHome(level.dimension()) && ShopRole.of(person) != null);
 		if (stationed) {
 			float glance = (float) Math.sin((now + Math.abs(person.getUUID().hashCode() % 200)) * 0.045) * 14.0F;

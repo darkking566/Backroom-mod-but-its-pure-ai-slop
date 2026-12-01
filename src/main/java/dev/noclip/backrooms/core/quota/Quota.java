@@ -1,8 +1,6 @@
 package dev.noclip.backrooms.core.quota;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import dev.noclip.backrooms.BackroomsMod;
 import dev.noclip.backrooms.core.Home;
 import dev.noclip.backrooms.core.LevelExits;
 import dev.noclip.backrooms.core.economy.Wallet;
@@ -39,11 +37,14 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 /**
- * The M.E.G. quota cycle (docs/1-遊戲玩法/README.md): the Wretch countdown of the body and the quota of the
+ * The quota was taken out of the game on 2026-11-30 (the user; docs/1-遊戲玩法/README.md, "遊戲進程：一切都在地圖裡"):
+ * nothing starts a cycle any more, and a cycle left running in an old save ends when the server starts. What stays is
+ * the team's records kept here (levels visited and mapped, clearance) that other systems read.
+ *
+ * What it was: the M.E.G. quota cycle (docs/1-遊戲玩法/README.md): the Wretch countdown of the body and the quota of the
  * employer, on one clock that runs only while someone of the team is out of the Backrooms (the Backrooms have no time):
  * at the institute in the Frontrooms, or in the Overworld. The team is everyone who has been in the Backrooms.
  *
@@ -86,7 +87,17 @@ public final class Quota {
 
 	public static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(QuotaStatusPayload.TYPE, QuotaStatusPayload.STREAM_CODEC);
-		ServerLifecycleEvents.SERVER_STARTED.register(server -> lastClock = -1);
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+			lastClock = -1;
+			// The quota is gone (2026-11-30): a cycle or a debt left over in an old save ends here.
+			QuotaData d = data(server);
+			if (d.active || d.debt > 0 || d.redeployAt >= 0) {
+				d.active = false;
+				d.debt = 0;
+				d.redeployAt = -1;
+				d.changed();
+			}
+		});
 		ServerTickEvents.END_SERVER_TICK.register(Quota::tick);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> send(handler.player, data(server)));
 		Floors.onArrive((player, level, run, newLevel) -> {
@@ -129,7 +140,7 @@ public final class Quota {
 		}
 		if (grew && d.seen.size() > d.team) {
 			d.team = d.seen.size();
-			d.required = Math.max(d.required, QuotaMath.quota(d.paid, d.team));
+			d.required = Math.max(d.required, QuotaMath.quota(Math.max(0, d.cycle - 1), d.team));
 			for (var e : d.items.entrySet()) e.setValue(Math.max(e.getValue(), QuotaMath.itemCount(d.team)));
 			d.changed();
 		}
@@ -160,34 +171,18 @@ public final class Quota {
 		return home;
 	}
 
-	/** Called when someone walks out of the Backrooms alive (core.trip.Trips): the first time, the cycle starts. */
+	/** Called when someone walks out of the Backrooms alive (core.trip.Trips). The cycle starts with the first assignment instead. */
 	public static void onHome(ServerPlayer player) {
-		// Automatic 5-day Wretch quota cycle removed; missions & clearance are handled via Missions.
 	}
 
-	private static void startManualCycle(ServerPlayer player) {
-		MinecraftServer server = player.level().getServer();
+	/** Sets how much of the institute is open to the team (for tests and, later, the institute's redesign). */
+	public static void setClearance(MinecraftServer server, int clearance) {
 		QuotaData d = data(server);
-		if (d.active) return;
-		d.active = true;
-		d.cycle = 1;
-		startCycle(server, d);
-		d.lastDay = 1;
+		if (clearance == d.paid) return;
+		d.paid = Math.max(0, clearance);
 		d.changed();
-		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.quota.started", d.required).withStyle(ChatFormatting.GOLD));
+		for (var listener : CLEARANCE) listener.accept(server, d.paid);
 		sendAll(server, d);
-	}
-
-	/** Synchronizes Institute wing clearance with the team's completed mission count. */
-	public static void syncMissionClearance(MinecraftServer server, int completedCount) {
-		QuotaData d = data(server);
-		int target = Math.max(d.paid, Math.max(0, completedCount));
-		if (target != d.paid) {
-			d.paid = target;
-			d.changed();
-			for (var listener : CLEARANCE) listener.accept(server, d.paid);
-			sendAll(server, d);
-		}
 	}
 
 	/** A fresh cycle: day 1, a quota sized to the team and the cycles paid so far, new required items. */
@@ -200,7 +195,8 @@ public final class Quota {
 			if (Home.entered(player)) d.seen.add(player.getUUID().toString());
 		}
 		d.team = Math.max(1, d.seen.size());
-		d.required = QuotaMath.quota(d.paid, d.team);
+		// Sized by the cycles paid (not d.paid, which the assignments also raise for the institute's wings).
+		d.required = QuotaMath.quota(Math.max(0, d.cycle - 1), d.team);
 		d.items.clear();
 		d.handed.clear();
 		List<String> pool = new ArrayList<>();
@@ -208,7 +204,7 @@ public final class Quota {
 			if (BuiltInRegistries.ITEM.containsKey(Identifier.parse(id))) pool.add(id);
 		}
 		Collections.shuffle(pool, new java.util.Random(server.overworld().getRandom().nextLong()));
-		for (int i = 0; i < Math.min(QuotaMath.itemKinds(d.cycle), pool.size()); i++) d.items.put(pool.get(i), QuotaMath.itemCount(d.team));
+		// No required items any more: the quota is coins (2026-11-29).
 		d.changed();
 	}
 
@@ -221,15 +217,10 @@ public final class Quota {
 	public static long onSold(ServerPlayer player, Item item, int count, long value) {
 		MinecraftServer server = player.level().getServer();
 		QuotaData d = data(server);
-		if (!d.active) return value;
-		String id = BuiltInRegistries.ITEM.getKey(item).toString();
-		Integer need = d.items.get(id);
-		if (need != null) {
-			int have = d.handed.getOrDefault(id, 0);
-			int add = Math.min(count, need - have);
-			if (add > 0) d.handed.put(id, have + add);
-		}
-		return hand(server, d, player, value);
+		// Only the common currency counts, coin for coin (debt first); the exchange itself is paid in full either way.
+		if (!d.active || item != dev.noclip.backrooms.core.economy.Economy.LOST_COIN) return value;
+		hand(server, d, player, count);
+		return value;
 	}
 
 	/** Points from something other than a sale (a finished M.E.G. order); returns what is left over. */
@@ -349,9 +340,12 @@ public final class Quota {
 
 	// ------------------------------------------------------------------ what the rest of the mod asks
 
-	/** How many quotas the team has met: what the institute has opened to them. */
+	/**
+	 * What the institute has opened to the team. Every wing, since 2026-12-01: M.E.G. is on the players' side and its
+	 * headquarters stands open (docs/1-遊戲玩法/組織與總部維度.md); the quotas that opened the wings one by one are gone.
+	 */
 	public static int clearance(MinecraftServer server) {
-		return data(server).paid;
+		return Math.max(DEEP_CLEARANCE, data(server).paid);
 	}
 
 	public static boolean hasVisited(MinecraftServer server, String level) {
@@ -475,12 +469,6 @@ public final class Quota {
 			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.anomaly.forecast", forecast.title(),
 					Component.translatable("anomaly.noclip_backrooms." + forecast.id() + ".desc")).withStyle(ChatFormatting.LIGHT_PURPLE));
 		}
-		if (dev.noclip.backrooms.core.ending.Endings.isCured(player) && !dev.noclip.backrooms.core.ending.Endings.isFree(player)) {
-			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.ending.contract_offer").withStyle(ChatFormatting.GREEN)
-					.append(" ").append(button("message.noclip_backrooms.ending.contract_button", "/meg ending contract", ChatFormatting.GOLD)));
-		} else if (dev.noclip.backrooms.core.ending.Endings.truthKnown(player) && !dev.noclip.backrooms.core.ending.Endings.isFree(player)) {
-			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.ending.truth_hint").withStyle(ChatFormatting.DARK_PURPLE));
-		}
 		deployOptions(player);
 	}
 
@@ -505,15 +493,12 @@ public final class Quota {
 	}
 
 	/**
-	 * Levels M.E.G. can send the team to: Level 0, and open levels they have been to or that M.E.G. has assigned them
-	 * (core.story.MainQuest), deep ones from B1 only.
+	 * Levels M.E.G. can send the team to: Level 0, and open levels they have been to, deep ones from B1 only.
 	 */
 	static List<String> deployable(QuotaData d, MinecraftServer server) {
 		List<String> list = new ArrayList<>();
 		if (LevelExits.isOpen("0")) list.add("0");
 		java.util.Set<String> known = new java.util.HashSet<>(d.visited);
-		known.addAll(dev.noclip.backrooms.core.story.MainQuest.assigned(server));
-		known.addAll(dev.noclip.backrooms.core.story.Missions.unlockedLevels(server));
 		List<String> been = new ArrayList<>(known);
 		Collections.sort(been);
 		for (String level : been) {
@@ -569,43 +554,7 @@ public final class Quota {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> {
 			dispatcher.register(Commands.literal("meg")
 					.then(Commands.literal("deploy").then(Commands.argument("level", StringArgumentType.word())
-							.executes(ctx -> deploy(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "level"), true) ? 1 : 0)))
-					.then(Commands.literal("quota")
-							.executes(ctx -> {
-								talk(ctx.getSource().getPlayerOrException());
-								return 1;
-							})
-							.then(Commands.literal("paydebt").executes(ctx -> {
-								ServerPlayer player = ctx.getSource().getPlayerOrException();
-								if (!nearCommander(player)) {
-									player.sendSystemMessage(Component.translatable("message.noclip_backrooms.quota.deploy_no_commander"));
-									return 0;
-								}
-								return payDebt(player) ? 1 : 0;
-							}))));
-			dispatcher.register(Commands.literal("backrooms").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-					.then(Commands.literal("quota")
-							.then(Commands.literal("start").executes(ctx -> {
-								startManualCycle(ctx.getSource().getPlayerOrException());
-								return 1;
-							}))
-							.then(Commands.literal("day").then(Commands.argument("day", IntegerArgumentType.integer(1, QuotaMath.CYCLE_DAYS))
-									.executes(ctx -> {
-										QuotaData d = data(ctx.getSource().getServer());
-										d.homeTicks = (IntegerArgumentType.getInteger(ctx, "day") - 1) * QuotaMath.DAY;
-										d.changed();
-										return 1;
-									})))
-							.then(Commands.literal("reset").executes(ctx -> {
-								QuotaData d = data(ctx.getSource().getServer());
-								d.active = false;
-								d.debt = 0;
-								d.paid = 0;
-								d.redeployAt = -1;
-								d.changed();
-								sendAll(ctx.getSource().getServer(), d);
-								return 1;
-							}))));
+							.executes(ctx -> deploy(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "level"), true) ? 1 : 0))));
 		});
 	}
 

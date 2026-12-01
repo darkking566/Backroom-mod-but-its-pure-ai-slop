@@ -1,8 +1,6 @@
 package dev.noclip.backrooms.level0;
 
 import dev.noclip.backrooms.core.floors.FloorDifficulty;
-import dev.noclip.backrooms.core.story.FirstTrip;
-import dev.noclip.backrooms.core.story.MainQuest;
 import dev.noclip.backrooms.monsters.Monsters;
 import dev.noclip.backrooms.monsters.bacteria.Bacteria;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -51,10 +49,8 @@ public final class Level0Bacteria {
 		if (level == null || level.getDifficulty() == Difficulty.PEACEFUL) return;
 		long seed = Level0ChunkGenerator.mazeSeed(level.getChunkSource().randomState());
 		RandomSource random = level.getRandom();
-		if (MainQuest.current(server) == MainQuest.Chapter.LOBBY) return;
 		for (ServerPlayer player : level.players()) {
 			if (player.isCreative() || player.isSpectator() || !player.isAlive()) continue;
-			if (FirstTrip.following(player)) continue;
 			if (ManilaRoomPlan.nearbyRoom(seed, player.getBlockX(), player.getBlockZ(), 20) != null) continue;
 			FloorDifficulty.Scale scale = FloorDifficulty.of(player);
 			Maze.Zone zone = Maze.zoneAt(seed, Level0Space.template(player.getBlockX()), Level0Space.template(player.getBlockZ()));

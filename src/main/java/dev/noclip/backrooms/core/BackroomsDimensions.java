@@ -167,6 +167,21 @@ public final class BackroomsDimensions {
 	 */
 	public static @Nullable ServerLevel open(MinecraftServer server, String key) {
 		ensureServer(server);
+		// A player choosing on M.E.G.'s board (the user, 2026-11-29): a new stretch of their own, or one already open.
+		String pin = PINNED;
+		if (pin != null) {
+			PINNED = null;
+			if (FRESH.equals(pin)) return openFresh(server, key);
+			for (ActiveInstance inst : ACTIVE.values()) {
+				if (inst.key.equals(key) && inst.path.equals(pin)) {
+					ServerLevel level = server.getLevel(inst.handle.getRegistryKey());
+					if (level != null) {
+						inst.emptyTicks = 0;
+						return level;
+					}
+				}
+			}
+		}
 		for (ActiveInstance inst : ACTIVE.values()) {
 			if (inst.key.equals(key)) {
 				ServerLevel level = server.getLevel(inst.handle.getRegistryKey());
@@ -177,6 +192,39 @@ public final class BackroomsDimensions {
 			}
 		}
 		return openFresh(server, key);
+	}
+
+	/** Pinned for the very next {@link #open} (set around one arrival): {@link #FRESH}, or the path of an open instance. */
+	private static @Nullable String PINNED;
+	public static final String FRESH = "fresh";
+
+	/** Makes the next {@link #open} (the arrival that is about to run) open a new instance, or go to the one at {@code path}. */
+	public static void pinNext(@Nullable String path) {
+		PINNED = path;
+	}
+
+	/** An open instance of a level: its path, its number, and who is in it. */
+	public record Instance(String path, long number, List<String> players) {
+	}
+
+	/** The open instances of level {@code key} that someone is in, in the order they were opened. */
+	public static List<Instance> instances(MinecraftServer server, String key) {
+		List<Instance> out = new ArrayList<>();
+		for (ActiveInstance inst : ACTIVE.values()) {
+			if (!inst.key.equals(key)) continue;
+			ServerLevel level = server.getLevel(inst.handle.getRegistryKey());
+			if (level == null || level.players().isEmpty()) continue;
+			List<String> names = new ArrayList<>();
+			for (var p : level.players()) names.add(p.getGameProfile().name());
+			long number;
+			try {
+				number = Long.parseLong(inst.path.substring(inst.path.lastIndexOf(INSTANCE_SEP) + INSTANCE_SEP.length()));
+			} catch (RuntimeException e) {
+				number = 0;
+			}
+			out.add(new Instance(inst.path, number, names));
+		}
+		return out;
 	}
 
 	/** Always opens a brand-new dynamic instance of Backrooms level {@code key} with a fresh random seed. */

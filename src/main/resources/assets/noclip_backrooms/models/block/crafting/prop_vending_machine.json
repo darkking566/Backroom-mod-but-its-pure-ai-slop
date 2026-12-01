@@ -2,7 +2,7 @@
   "parent": "minecraft:block/block",
   "textures": {
     "0": "noclip_backrooms:block/crafting3d/prop_vending_machine",
-    "particle": "noclip_backrooms:block/crafting3d/prop_vending_machine"
+    "particle": "noclip_backrooms:block/prop_particle/sheet_prop_vending_machine"
   },
   "elements": [
     {

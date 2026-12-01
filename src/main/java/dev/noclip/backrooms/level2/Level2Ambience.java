@@ -44,7 +44,7 @@ final class Level2Ambience {
 				double angle = random.nextDouble() * Math.PI * 2, distance = 6 + random.nextDouble() * 14;
 				level.playSound(null, player.getX() + Math.cos(angle) * distance, Level2ChunkGenerator.FLOOR_Y + 3,
 						player.getZ() + Math.sin(angle) * distance, Level2Sounds.PIPE_KNOCK, SoundSource.AMBIENT,
-						0.5F + random.nextFloat() * 0.4F, 0.5F + random.nextFloat() * 0.3F);
+						0.5F + random.nextFloat() * 0.4F, 0.85F + random.nextFloat() * 0.25F);
 				NEXT_KNOCK.put(id, now + 300 + random.nextInt(600));
 			}
 		}
@@ -69,6 +69,6 @@ final class Level2Ambience {
 		}
 		if (best == null) return;
 		boolean surge = random.nextInt(6) == 0;
-		level.playSound(null, best, Level2Sounds.HUM, SoundSource.AMBIENT, surge ? 0.6F : 0.3F, surge ? 1.0F : 0.85F + random.nextFloat() * 0.05F);
+		level.playSound(null, best, Level2Sounds.HUM, SoundSource.AMBIENT, surge ? 0.65F : 0.35F, surge ? 1.05F : 0.94F + random.nextFloat() * 0.08F);
 	}
 }

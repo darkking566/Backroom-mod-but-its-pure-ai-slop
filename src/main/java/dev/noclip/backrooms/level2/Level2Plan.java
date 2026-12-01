@@ -20,7 +20,8 @@ final class Level2Plan {
 	static final int COLD_RADIUS = 12;
 	static final int GAS_RADIUS = 10;
 	private static final int EDGE_OPENINGS = 3;
-	private static final int PLAN = 201, EDGE = 202;
+	private static final int PLAN = 201, EDGE = 202, HALLS = 212, DEEP = 213, LATE = 214, FOLD = 215;
+	private static final int MAX_HALLS = 2;
 	private static final ConcurrentHashMap<Key, Level2Plan> CACHE = new ConcurrentHashMap<>();
 
 	enum RoomKind {
@@ -35,7 +36,28 @@ final class Level2Plan {
 		/** B.N.T.G. Office Area EL3A outpost: lit, safe, stocked with supplies and terminals. */
 		EL3A,
 		/** Ancient Macchina ruins: brick & copper machinery with blue pulsing lights. */
-		MACCHINA
+		MACCHINA,
+		/** Open to the tunnels: columns of bundled pipes from floor to ceiling. */
+		PIPE_HALL,
+		/** Open at the ends: two long corridors with pipes and bars between them. */
+		TWIN_RUN,
+		/** Open on every side: a ring of corridor round one great block of machinery. */
+		BOILER_LOOP,
+		/** Open: one cell wide and ten long, wall to wall, thick pipes along both sides. */
+		TRUNK,
+		/** A bare room behind doors, bent round a corner. */
+		L_ROOM,
+		/** Open on every side: a walkway round a pit three blocks down, pumps and standing water in it. */
+		SUMP,
+		/** Open on every side: the roof up at 44, crossed catwalks half way, a ladder to each. */
+		CATWALK_HALL,
+		/** The Zero Boiler's well, the middle of its region; see {@link Level2Boiler}. */
+		BOILER_SHAFT;
+
+		/** Halls are part of the tunnels: no doors, lamps like a tunnel's. */
+		boolean hall() {
+			return this == PIPE_HALL || this == TWIN_RUN || this == BOILER_LOOP || this == TRUNK || this == SUMP || this == CATWALK_HALL || this == BOILER_SHAFT;
+		}
 	}
 
 	enum Feature {
@@ -60,7 +82,7 @@ final class Level2Plan {
 		}
 	}
 
-	private record Key(long seed, int rx, int rz) {
+	record Key(long seed, int rx, int rz) {
 	}
 
 	/** Open sides of each cell, as bits 1 << direction. */
@@ -88,6 +110,15 @@ final class Level2Plan {
 	final Level2Exit[] markFor = new Level2Exit[N * N];
 	static final int MARK_DEPTH = 7;
 
+	/**
+	 * A crawlway under a straight run of tunnel, from the manhole in cell underCell to the one underLength - 1 cells
+	 * further along underAxis (0 along X, 1 along Z); and the dead end whose back is a shaft down. -1 for none.
+	 */
+	int underCell = -1, underAxis, underLength;
+	int shaftCell = -1;
+	/** The cell of tunnel folded into Level 38, or -1; and the wall (a direction) its warning is written on. */
+	int foldCell = -1, foldWall;
+
 	static Level2Plan of(long seed, int rx, int rz) {
 		// Chunks are generated on several threads; plans are cheap, so a full cache is simply dropped.
 		if (CACHE.size() > 512) CACHE.clear();
@@ -98,17 +129,103 @@ final class Level2Plan {
 		SplittableRandom random = new SplittableRandom(Level2Layout.hash(seed, rx, rz, PLAN));
 		Arrays.fill(roomOf, -1);
 		Arrays.fill(features, Feature.NONE);
+		if (Level2Boiler.at(seed, rx, rz)) {
+			// The well is the whole middle: tunnels round it, and nothing else in the region.
+			rooms.add(new Room(Level2Boiler.CELL0, Level2Boiler.CELL0, Level2Boiler.CELLS, Level2Boiler.CELLS, RoomKind.BOILER_SHAFT, true));
+			for (int a = 0; a < Level2Boiler.CELLS; a++) {
+				for (int b = 0; b < Level2Boiler.CELLS; b++) roomOf[cell(Level2Boiler.CELL0 + a, Level2Boiler.CELL0 + b)] = 0;
+			}
+			carveMaze(random);
+			addLoops(random);
+			openEdges(seed, rx, rz);
+			openHalls(random);
+			placeMarks();
+			return;
+		}
 		placeRooms(random);
+		// Halls draw from their own stream, so the rooms stay where they were without them.
+		SplittableRandom halls = new SplittableRandom(Level2Layout.hash(seed, rx, rz, HALLS));
+		placeHalls(halls);
 		carveMaze(random);
 		addLoops(random);
 		openEdges(seed, rx, rz);
+		openHalls(halls);
 		placeRoomDoors(random);
 		placeHotZone(random);
 		placeExits(random);
 		placeWindows(random);
 		placeMarks();
+		placeLateExits(new SplittableRandom(Level2Layout.hash(seed, rx, rz, LATE)));
+		placeFold(new SplittableRandom(Level2Layout.hash(seed, rx, rz, FOLD)));
 		placeColdZone(random);
 		placeGasZone(random);
+		SplittableRandom deep = new SplittableRandom(Level2Layout.hash(seed, rx, rz, DEEP));
+		placeUndercroft(seed, rx, rz, deep);
+		placeShaft(seed, rx, rz, deep);
+	}
+
+	/** Whether a manhole or shaft would trip over a cell's floor, walls or air. */
+	boolean quiet(long seed, int rx, int rz, int c) {
+		for (int d = 0; d < 4; d++) {
+			if (features[c * 4 + d] != Feature.NONE) return false;
+		}
+		int i = c % N, j = c / N;
+		if (markTo[c] >= 0 || Level2Layout.isRailCell(this, i, j)) return false;
+		if (Level2Layout.isOfficePatch(seed, rx * SIZE + i * CELL, rz * SIZE + j * CELL)) return false;
+		return bladeCell < 0 || Math.abs(i - bladeCell % N) + Math.abs(j - bladeCell / N) > Level2Layout.BLADE_TRAIL;
+	}
+
+	/**
+	 * Out of reach of heat, cold and gas, which are felt by x and z alone. Three cells in from the edge, so the
+	 * zones of the next region cannot reach either.
+	 */
+	boolean calm(int c) {
+		int i = c % N, j = c / N;
+		if (roomOf[c] >= 0 || i < 3 || j < 3 || i > N - 4 || j > N - 4) return false;
+		int x = i * CELL + 2, z = j * CELL + 2;
+		return !within(x, z, hotX, hotZ, HOT_RADIUS) && !within(x, z, coldX, coldZ, COLD_RADIUS) && !within(x, z, gasX, gasZ, GAS_RADIUS);
+	}
+
+	static boolean within(int x, int z, int zx, int zz, int radius) {
+		return zx >= 0 && Math.abs(x - zx) + Math.abs(z - zz) <= radius + 3;
+	}
+
+	private void placeUndercroft(long seed, int rx, int rz, SplittableRandom random) {
+		// Drawn more often than wanted: fewer than half the regions that try have a run that fits (about one in five do).
+		if (random.nextInt(100) >= 42) return;
+		for (int attempt = 0; attempt < 200; attempt++) {
+			int c = random.nextInt(N * N);
+			int axis = straightAxis(c);
+			if (axis < 0 || !calm(c) || !quiet(seed, rx, rz, c)) continue;
+			int length = 1, longest = 1;
+			while (length < 5) {
+				int next = c + (axis == 0 ? 1 : N) * length;
+				if (next >= N * N || straightAxis(next) != axis || !calm(next)) break;
+				length++;
+				// Only the two ends open up; the cells between just have the crawlway under them.
+				if (quiet(seed, rx, rz, next)) longest = length;
+			}
+			if (longest < 3) continue;
+			underCell = c;
+			underAxis = axis;
+			underLength = longest;
+			return;
+		}
+	}
+
+	private void placeShaft(long seed, int rx, int rz, SplittableRandom random) {
+		if (random.nextInt(100) >= 12) return;
+		for (int attempt = 0; attempt < 400; attempt++) {
+			int c = random.nextInt(N * N);
+			if (openings(c) != 1 || !calm(c) || !quiet(seed, rx, rz, c)) continue;
+			shaftCell = c;
+			return;
+		}
+	}
+
+	/** Whether a manhole opens in cell c. */
+	boolean manhole(int c) {
+		return underCell >= 0 && (c == underCell || c == underCell + (underAxis == 0 ? 1 : N) * (underLength - 1));
 	}
 
 	static int cell(int i, int j) {
@@ -173,6 +290,103 @@ final class Level2Plan {
 				for (int b = j; b < j + h; b++) roomOf[cell(a, b)] = rooms.size() - 1;
 			}
 		}
+	}
+
+	// At most two to a region, each kind with its own odds; they keep the same distance from everything as rooms do.
+	private void placeHalls(SplittableRandom random) {
+		RoomKind[] kinds = {RoomKind.PIPE_HALL, RoomKind.TWIN_RUN, RoomKind.BOILER_LOOP, RoomKind.TRUNK, RoomKind.L_ROOM,
+				RoomKind.SUMP, RoomKind.CATWALK_HALL};
+		int[] odds = {25, 25, 20, 20, 15, 15, 12};
+		int[][] size = {{3, 3}, {2, 5}, {3, 3}, {1, 10}, {3, 3}, {3, 3}, {3, 3}};
+		int first = random.nextInt(kinds.length), placed = 0;
+		for (int n = 0; n < kinds.length && placed < MAX_HALLS; n++) {
+			int k = (first + n) % kinds.length;
+			if (random.nextInt(100) >= odds[k]) continue;
+			for (int attempt = 0; attempt < 40; attempt++) {
+				boolean turned = random.nextBoolean();
+				int w = size[k][turned ? 1 : 0], h = size[k][turned ? 0 : 1];
+				int i = 1 + random.nextInt(N - 1 - w), j = 1 + random.nextInt(N - 1 - h);
+				if (!free(i - 1, j - 1, w + 2, h + 2)) continue;
+				boolean lit = kinds[k].hall() || random.nextInt(100) < 45;
+				rooms.add(new Room(i, j, w, h, kinds[k], lit));
+				for (int a = i; a < i + w; a++) {
+					for (int b = j; b < j + h; b++) roomOf[cell(a, b)] = rooms.size() - 1;
+				}
+				placed++;
+				break;
+			}
+		}
+	}
+
+	/** The ways into the halls: gaps as wide as a tunnel, no door. */
+	private void openHalls(SplittableRandom random) {
+		for (Room room : rooms) {
+			if (!room.kind().hall()) continue;
+			int i = room.i(), j = room.j(), w = room.w(), h = room.h();
+			boolean alongX = w > h;
+			switch (room.kind()) {
+				// One end each: the two corridors meet there.
+				case TWIN_RUN -> {
+					if (alongX) {
+						openHall(i, j + random.nextInt(h), WEST);
+						openHall(i + w - 1, j + random.nextInt(h), EAST);
+					} else {
+						openHall(i + random.nextInt(w), j, NORTH);
+						openHall(i + random.nextInt(w), j + h - 1, SOUTH);
+					}
+				}
+				case TRUNK -> {
+					if (alongX) {
+						openHall(i, j, WEST);
+						openHall(i + w - 1, j, EAST);
+						openHall(i + 3, j, NORTH);
+						openHall(i + 6, j, SOUTH);
+					} else {
+						openHall(i, j, NORTH);
+						openHall(i, j + h - 1, SOUTH);
+						openHall(i, j + 3, WEST);
+						openHall(i, j + 6, EAST);
+					}
+				}
+				// Two ways in from each side.
+				case BOILER_SHAFT -> {
+					for (int k : new int[] {2, 7}) {
+						openHall(i + k, j, NORTH);
+						openHall(i + k, j + h - 1, SOUTH);
+						openHall(i, j + k, WEST);
+						openHall(i + w - 1, j + k, EAST);
+					}
+				}
+				default -> {
+					openHall(i + 1, j, NORTH);
+					openHall(i + 1, j + h - 1, SOUTH);
+					openHall(i, j + 1, WEST);
+					openHall(i + w - 1, j + 1, EAST);
+				}
+			}
+		}
+	}
+
+	/** Opens hall cell (a, b) on its side `side` into the tunnel cell beyond. */
+	private void openHall(int a, int b, int side) {
+		int outside = cell(a + DX[side], b + DZ[side]), toward = opposite(side);
+		open[outside] |= (byte) (1 << toward);
+		// The three blocks across the tunnel, one step into the hall.
+		int x = (outside % N) * CELL + 2 + DX[toward] * 3, z = (outside / N) * CELL + 2 + DZ[toward] * 3;
+		for (int k = -1; k <= 1; k++) doorways.add((z + DX[toward] * k) * SIZE + x + DZ[toward] * k);
+	}
+
+	/** Whether the cell on side d of cell c is a trunk, which has no wall of its own behind that side. */
+	private boolean facesTrunk(int c, int d) {
+		int a = c % N + DX[d], b = c / N + DZ[d];
+		return inside(a, b) && roomOf[cell(a, b)] >= 0 && rooms.get(roomOf[cell(a, b)]).kind() == RoomKind.TRUNK;
+	}
+
+	/** An L-shaped room's missing quarter: local block (u, v) of its 15x15. */
+	static boolean cutAway(Room room, int u, int v) {
+		int turn = (room.i() + 2 * room.j()) & 3;
+		int last = 3 * CELL - 1;
+		return ((turn & 1) == 0 ? u : last - u) >= 7 && ((turn & 2) == 0 ? v : last - v) >= 7;
 	}
 
 	private boolean free(int i, int j, int w, int h) {
@@ -267,13 +481,16 @@ final class Level2Plan {
 	private void placeRoomDoors(SplittableRandom random) {
 		for (int r = 0; r < rooms.size(); r++) {
 			Room room = rooms.get(r);
+			if (room.kind().hall()) continue;
 			List<int[]> walls = new ArrayList<>();
 			for (int a = room.i(); a < room.i() + room.w(); a++) {
 				for (int b = room.j(); b < room.j() + room.h(); b++) {
 					for (int d = 0; d < 4; d++) {
 						int ma = a - DX[d], mb = b - DZ[d];
 						// From maze cell (ma, mb), looking d, is room cell (a, b).
-						if (mazeCell(ma, mb)) walls.add(new int[] {cell(ma, mb), d, a, b});
+						// No door into the quarter an L-shaped room is missing.
+						boolean solid = room.kind() == RoomKind.L_ROOM && cutAway(room, (a - room.i()) * CELL + 2, (b - room.j()) * CELL + 2);
+						if (mazeCell(ma, mb) && !solid) walls.add(new int[] {cell(ma, mb), d, a, b});
 					}
 				}
 			}
@@ -328,8 +545,42 @@ final class Level2Plan {
 
 	private void placeExits(SplittableRandom random) {
 		for (Level2Exit exit : Level2Exit.values()) {
-			if (random.nextDouble() >= exit.chance) continue;
-			if (exit.place == Level2Exit.Place.HOT && hotX < 0) continue;
+			if (!exit.late()) placeExit(random, exit);
+		}
+	}
+
+	/** The exits added later draw from their own stream, so the older exits, windows and marks stay where they were. */
+	private void placeLateExits(SplittableRandom random) {
+		for (Level2Exit exit : Level2Exit.values()) {
+			if (exit.late()) placeExit(random, exit);
+		}
+	}
+
+	/**
+	 * Level 38 (Wikidot: wanderers may "suddenly and seamlessly" find themselves there while walking Level 2): in about
+	 * a third of regions one plain stretch of straight tunnel is folded into it. Walk through its middle and you are
+	 * gone (Level2Wanders); a warning is written on its wall (Level2ExitSigns).
+	 */
+	private void placeFold(SplittableRandom random) {
+		if (random.nextDouble() >= Level2Exit.findability(38)) return;
+		for (int attempt = 0; attempt < 40; attempt++) {
+			int c = random.nextInt(N * N);
+			int axis = straightAxis(c);
+			if (roomOf[c] >= 0 || axis < 0 || c == underCell || c == shaftCell || manhole(c)) continue;
+			// Both of its walls plain, so the warning has somewhere to go and nothing else is set there.
+			int left = axis == 0 ? NORTH : EAST;
+			if (features[c * 4 + left] != Feature.NONE || features[c * 4 + opposite(left)] != Feature.NONE) continue;
+			if (facesTrunk(c, left) || facesTrunk(c, opposite(left))) continue;
+			foldCell = c;
+			foldWall = random.nextBoolean() ? left : opposite(left);
+			return;
+		}
+	}
+
+	private void placeExit(SplittableRandom random, Level2Exit exit) {
+		if (random.nextDouble() >= exit.chance) return;
+		if (exit.place == Level2Exit.Place.HOT && hotX < 0) return;
+		{
 			for (int attempt = 0; attempt < 60; attempt++) {
 				int c = random.nextInt(N * N);
 				int axis = straightAxis(c);
@@ -339,8 +590,8 @@ final class Level2Plan {
 					if (Math.abs(x - hotX) + Math.abs(z - hotZ) > HOT_RADIUS - 4) continue;
 				}
 				int d = axis == 0 ? (random.nextBoolean() ? NORTH : SOUTH) : (random.nextBoolean() ? EAST : WEST);
-				if (features[c * 4 + d] != Feature.NONE) d = opposite(d);
-				if (features[c * 4 + d] != Feature.NONE) continue;
+				if (features[c * 4 + d] != Feature.NONE || facesTrunk(c, d)) d = opposite(d);
+				if (features[c * 4 + d] != Feature.NONE || facesTrunk(c, d)) continue;
 				features[c * 4 + d] = Feature.EXIT;
 				exits[c * 4 + d] = exit;
 				if (exit == Level2Exit.BLADE) bladeCell = c;
@@ -393,7 +644,7 @@ final class Level2Plan {
 			if (roomOf[c] >= 0 || openings(c) != 1 || random.nextInt(100) >= 15) continue;
 			int way = Integer.numberOfTrailingZeros(open[c]);
 			int d = opposite(way);
-			if (features[c * 4 + d] == Feature.NONE) features[c * 4 + d] = Feature.WINDOW;
+			if (features[c * 4 + d] == Feature.NONE && !facesTrunk(c, d)) features[c * 4 + d] = Feature.WINDOW;
 		}
 	}
 }

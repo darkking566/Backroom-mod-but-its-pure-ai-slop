@@ -1,7 +1,6 @@
 package dev.noclip.backrooms.weapons;
 
 import dev.noclip.backrooms.BackroomsMod;
-import dev.noclip.backrooms.core.rpg.Badges;
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
 import dev.noclip.backrooms.core.rpg.PlayerStats;
 import dev.noclip.backrooms.monsters.Monsters;
@@ -126,7 +125,7 @@ public final class BackroomsMagicItem extends Item {
 		PlayerStats stats = (player instanceof ServerPlayer sp) ? PlayerRpg.get(sp) : null;
 		float evoDmg = WeaponEvolution.damageMultiplier(stack);
 		float rpgSanityScale = (player instanceof ServerPlayer sp && stats != null)
-				? stats.magicSanityCostScale() * Badges.magicSanityCostMultiplier(sp) : 1.0F;
+				? stats.magicSanityCostScale() : 1.0F;
 		float effSanityCost = sanityCost * WeaponEvolution.sanityCostMultiplier(stack) * rpgSanityScale;
 		if (effSanityCost > 0.0F && player instanceof ServerPlayer sp && !player.isCreative()
 				&& PlayerRpg.get(sp).sanity() < effSanityCost) {

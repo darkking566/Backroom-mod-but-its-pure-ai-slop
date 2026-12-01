@@ -135,226 +135,6 @@
       ]
     },
     {
-      "id": "noclip_backrooms:salvage_p01_wood_chair",
-      "station": "salvage_bench",
-      "category": "parts",
-      "xp": 4,
-      "inputs": [
-        {
-          "item": "noclip_backrooms:noclipped_wood_chair",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "item": "noclip_backrooms:rotten_wood_strip",
-          "count": 3
-        },
-        {
-          "item": "noclip_backrooms:rusty_nail",
-          "count": 2
-        }
-      ]
-    },
-    {
-      "id": "noclip_backrooms:salvage_p02_office_chair",
-      "station": "salvage_bench",
-      "category": "parts",
-      "xp": 5,
-      "inputs": [
-        {
-          "item": "noclip_backrooms:noclipped_office_chair",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "item": "noclip_backrooms:foam_padding",
-          "count": 2
-        },
-        {
-          "item": "noclip_backrooms:plastic_casing",
-          "count": 2
-        },
-        {
-          "item": "noclip_backrooms:iron_pipe",
-          "count": 1
-        },
-        {
-          "item": "noclip_backrooms:metal_spring",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "id": "noclip_backrooms:salvage_p03_folding_table",
-      "station": "salvage_bench",
-      "category": "parts",
-      "xp": 5,
-      "inputs": [
-        {
-          "item": "noclip_backrooms:noclipped_folding_table",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "item": "noclip_backrooms:treated_plank",
-          "count": 2
-        },
-        {
-          "item": "noclip_backrooms:angle_iron",
-          "count": 1
-        },
-        {
-          "item": "noclip_backrooms:rusty_screws",
-          "count": 2
-        }
-      ]
-    },
-    {
-      "id": "noclip_backrooms:salvage_p04_file_cabinet",
-      "station": "salvage_bench",
-      "category": "parts",
-      "xp": 7,
-      "inputs": [
-        {
-          "item": "noclip_backrooms:noclipped_file_cabinet",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "item": "noclip_backrooms:sheet_metal",
-          "count": 2
-        },
-        {
-          "item": "noclip_backrooms:metal_spring",
-          "count": 2
-        },
-        {
-          "item": "noclip_backrooms:damp_paper_scrap",
-          "count": 3
-        },
-        {
-          "item": "noclip_backrooms:blueprint_scrap",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "id": "noclip_backrooms:salvage_p05_crt_tv",
-      "station": "salvage_bench",
-      "category": "parts",
-      "xp": 8,
-      "inputs": [
-        {
-          "item": "noclip_backrooms:noclipped_crt_tv",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "item": "noclip_backrooms:glass_tube_shard",
-          "count": 3
-        },
-        {
-          "item": "noclip_backrooms:old_circuit_board",
-          "count": 1
-        },
-        {
-          "item": "noclip_backrooms:copper_wire",
-          "count": 3
-        },
-        {
-          "item": "noclip_backrooms:capacitor",
-          "count": 2
-        }
-      ]
-    },
-    {
-      "id": "noclip_backrooms:salvage_p06_water_cooler",
-      "station": "salvage_bench",
-      "category": "parts",
-      "xp": 6,
-      "inputs": [
-        {
-          "item": "noclip_backrooms:noclipped_water_cooler",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "item": "noclip_backrooms:plastic_casing",
-          "count": 3
-        },
-        {
-          "item": "noclip_backrooms:almond_water",
-          "count": 1
-        },
-        {
-          "item": "noclip_backrooms:pipe_valve",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "id": "noclip_backrooms:salvage_p07_vending",
-      "station": "salvage_bench",
-      "category": "parts",
-      "xp": 10,
-      "inputs": [
-        {
-          "item": "noclip_backrooms:noclipped_vending_machine",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "item": "noclip_backrooms:sheet_metal",
-          "count": 2
-        },
-        {
-          "item": "noclip_backrooms:electric_motor",
-          "count": 1
-        },
-        {
-          "item": "noclip_backrooms:capacitor",
-          "count": 2
-        },
-        {
-          "item": "noclip_backrooms:almond_water",
-          "count": 2
-        }
-      ]
-    },
-    {
-      "id": "noclip_backrooms:salvage_p08_fridge",
-      "station": "salvage_bench",
-      "category": "parts",
-      "xp": 8,
-      "inputs": [
-        {
-          "item": "noclip_backrooms:noclipped_fridge",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "item": "noclip_backrooms:sheet_metal",
-          "count": 2
-        },
-        {
-          "item": "noclip_backrooms:copper_pipe",
-          "count": 2
-        },
-        {
-          "item": "noclip_backrooms:coolant_vial",
-          "count": 1
-        }
-      ]
-    },
-    {
       "id": "noclip_backrooms:salvage_p09_barricade",
       "station": "salvage_bench",
       "category": "parts",
@@ -1646,6 +1426,46 @@
       "outputs": [
         {
           "item": "noclip_backrooms:flashlight",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "noclip_backrooms:ws_walkie_talkie",
+      "station": "workshop_bench",
+      "category": "gear",
+      "xp": 12,
+      "pattern": [
+        " A ",
+        "ECE",
+        "EBE",
+        " D "
+      ],
+      "key": {
+        "A": {
+          "item": "noclip_backrooms:thin_wire",
+          "count": 2
+        },
+        "B": {
+          "item": "noclip_backrooms:battery_cell",
+          "count": 1
+        },
+        "C": {
+          "item": "noclip_backrooms:old_circuit_board",
+          "count": 1
+        },
+        "D": {
+          "item": "noclip_backrooms:copper_wire",
+          "count": 1
+        },
+        "E": {
+          "item": "noclip_backrooms:plastic_casing",
+          "count": 1
+        }
+      },
+      "outputs": [
+        {
+          "item": "noclip_backrooms:meg_radio",
           "count": 1
         }
       ]
@@ -8517,7 +8337,7 @@
           "count": 1
         },
         "B": {
-          "item": "noclip_backrooms:lost_old_coin",
+          "item": "noclip_backrooms:lost_coin",
           "count": 1
         },
         "D": {
@@ -8681,7 +8501,7 @@
       ],
       "outputs": [
         {
-          "item": "noclip_backrooms:lost_old_coin",
+          "item": "noclip_backrooms:lost_coin",
           "count": 3
         },
         {
@@ -8781,32 +8601,6 @@
       ]
     },
     {
-      "id": "noclip_backrooms:salvage_prop_desktop_computer_noclipped",
-      "station": "salvage_bench",
-      "category": "parts",
-      "xp": 14,
-      "inputs": [
-        {
-          "item": "noclip_backrooms:prop_desktop_computer_noclipped",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "item": "noclip_backrooms:reality_fragment",
-          "count": 1
-        },
-        {
-          "item": "noclip_backrooms:green_circuit",
-          "count": 1
-        },
-        {
-          "item": "noclip_backrooms:crt_tube",
-          "count": 1
-        }
-      ]
-    },
-    {
       "id": "noclip_backrooms:salvage_prop_phone",
       "station": "salvage_bench",
       "category": "parts",
@@ -8828,50 +8622,6 @@
         },
         {
           "item": "noclip_backrooms:glass_tube_shard",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "id": "noclip_backrooms:salvage_prop_phone_cracked",
-      "station": "salvage_bench",
-      "category": "parts",
-      "xp": 6,
-      "inputs": [
-        {
-          "item": "noclip_backrooms:prop_phone_cracked",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "item": "noclip_backrooms:battery_cell",
-          "count": 1
-        },
-        {
-          "item": "noclip_backrooms:copper_wire",
-          "count": 2
-        }
-      ]
-    },
-    {
-      "id": "noclip_backrooms:salvage_prop_phone_noclipped",
-      "station": "salvage_bench",
-      "category": "parts",
-      "xp": 14,
-      "inputs": [
-        {
-          "item": "noclip_backrooms:prop_phone_noclipped",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "item": "noclip_backrooms:reality_fragment",
-          "count": 1
-        },
-        {
-          "item": "noclip_backrooms:microchip",
           "count": 1
         }
       ]
@@ -8937,32 +8687,6 @@
       ]
     },
     {
-      "id": "noclip_backrooms:salvage_prop_sofa_noclipped",
-      "station": "salvage_bench",
-      "category": "parts",
-      "xp": 14,
-      "inputs": [
-        {
-          "item": "noclip_backrooms:prop_sofa_noclipped",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "item": "noclip_backrooms:rags",
-          "count": 2
-        },
-        {
-          "item": "noclip_backrooms:foam_padding",
-          "count": 2
-        },
-        {
-          "item": "noclip_backrooms:reality_fragment",
-          "count": 1
-        }
-      ]
-    },
-    {
       "id": "noclip_backrooms:salvage_prop_glass_partition",
       "station": "salvage_bench",
       "category": "parts",
@@ -8980,28 +8704,6 @@
         },
         {
           "item": "noclip_backrooms:angle_iron",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "id": "noclip_backrooms:salvage_prop_glass_partition_broken",
-      "station": "salvage_bench",
-      "category": "parts",
-      "xp": 4,
-      "inputs": [
-        {
-          "item": "noclip_backrooms:prop_glass_partition_broken",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "item": "noclip_backrooms:glass_tube_shard",
-          "count": 3
-        },
-        {
-          "item": "noclip_backrooms:scrap_metal",
           "count": 1
         }
       ]
@@ -9033,50 +8735,6 @@
         {
           "item": "noclip_backrooms:stapler",
           "count": 1
-        }
-      ]
-    },
-    {
-      "id": "noclip_backrooms:salvage_prop_curtain_heap",
-      "station": "salvage_bench",
-      "category": "parts",
-      "xp": 6,
-      "inputs": [
-        {
-          "item": "noclip_backrooms:prop_curtain_heap",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "item": "noclip_backrooms:rags",
-          "count": 4
-        },
-        {
-          "item": "noclip_backrooms:damp_carpet_fiber",
-          "count": 2
-        }
-      ]
-    },
-    {
-      "id": "noclip_backrooms:salvage_prop_standing_mirror",
-      "station": "salvage_bench",
-      "category": "parts",
-      "xp": 6,
-      "inputs": [
-        {
-          "item": "noclip_backrooms:prop_standing_mirror",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "item": "noclip_backrooms:broken_mirror_shard",
-          "count": 3
-        },
-        {
-          "item": "noclip_backrooms:broken_table_leg",
-          "count": 2
         }
       ]
     },
@@ -9457,122 +9115,6 @@
       ]
     },
     {
-      "id": "noclip_backrooms:salvage_noclipped_fridge",
-      "station": "salvage_bench",
-      "category": "parts",
-      "xp": 6,
-      "inputs": [
-        {
-          "item": "noclip_backrooms:noclipped_fridge",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "item": "noclip_backrooms:sheet_metal",
-          "count": 3
-        },
-        {
-          "item": "noclip_backrooms:copper_pipe",
-          "count": 2
-        },
-        {
-          "item": "noclip_backrooms:coolant_vial",
-          "count": 1
-        },
-        {
-          "item": "noclip_backrooms:almond_water",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "id": "noclip_backrooms:salvage_noclipped_vending_machine",
-      "station": "salvage_bench",
-      "category": "parts",
-      "xp": 6,
-      "inputs": [
-        {
-          "item": "noclip_backrooms:noclipped_vending_machine",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "item": "noclip_backrooms:sheet_metal",
-          "count": 3
-        },
-        {
-          "item": "noclip_backrooms:green_circuit",
-          "count": 1
-        },
-        {
-          "item": "noclip_backrooms:almond_water",
-          "count": 1
-        },
-        {
-          "item": "noclip_backrooms:lost_old_coin",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "id": "noclip_backrooms:salvage_noclipped_water_cooler",
-      "station": "salvage_bench",
-      "category": "parts",
-      "xp": 6,
-      "inputs": [
-        {
-          "item": "noclip_backrooms:noclipped_water_cooler",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "item": "noclip_backrooms:plastic_casing",
-          "count": 2
-        },
-        {
-          "item": "noclip_backrooms:almond_water",
-          "count": 1
-        },
-        {
-          "item": "noclip_backrooms:copper_pipe",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "id": "noclip_backrooms:salvage_noclipped_file_cabinet",
-      "station": "salvage_bench",
-      "category": "parts",
-      "xp": 6,
-      "inputs": [
-        {
-          "item": "noclip_backrooms:noclipped_file_cabinet",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "item": "noclip_backrooms:sheet_metal",
-          "count": 2
-        },
-        {
-          "item": "noclip_backrooms:screw_nail_box",
-          "count": 1
-        },
-        {
-          "item": "noclip_backrooms:magazine_bundle",
-          "count": 1
-        },
-        {
-          "item": "noclip_backrooms:rusted_office_safe",
-          "count": 1
-        }
-      ]
-    },
-    {
       "id": "noclip_backrooms:salvage_prop_wood_chair",
       "station": "salvage_bench",
       "category": "parts",
@@ -9595,36 +9137,6 @@
         {
           "item": "noclip_backrooms:screw_nail_box",
           "count": 1
-        }
-      ]
-    },
-    {
-      "id": "noclip_backrooms:salvage_prop_wood_chair_pile",
-      "station": "salvage_bench",
-      "category": "parts",
-      "xp": 6,
-      "inputs": [
-        {
-          "item": "noclip_backrooms:prop_wood_chair_pile",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "item": "noclip_backrooms:broken_table_leg",
-          "count": 4
-        },
-        {
-          "item": "noclip_backrooms:rags",
-          "count": 3
-        },
-        {
-          "item": "noclip_backrooms:foam_padding",
-          "count": 2
-        },
-        {
-          "item": "noclip_backrooms:screw_nail_box",
-          "count": 2
         }
       ]
     },
@@ -9715,32 +9227,6 @@
       ]
     },
     {
-      "id": "noclip_backrooms:salvage_prop_water_cooler",
-      "station": "salvage_bench",
-      "category": "parts",
-      "xp": 6,
-      "inputs": [
-        {
-          "item": "noclip_backrooms:prop_water_cooler",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "item": "noclip_backrooms:plastic_casing",
-          "count": 2
-        },
-        {
-          "item": "noclip_backrooms:almond_water",
-          "count": 1
-        },
-        {
-          "item": "noclip_backrooms:copper_pipe",
-          "count": 1
-        }
-      ]
-    },
-    {
       "id": "noclip_backrooms:salvage_prop_vending_machine",
       "station": "salvage_bench",
       "category": "parts",
@@ -9765,7 +9251,7 @@
           "count": 2
         },
         {
-          "item": "noclip_backrooms:lost_old_coin",
+          "item": "noclip_backrooms:lost_coin",
           "count": 1
         }
       ]

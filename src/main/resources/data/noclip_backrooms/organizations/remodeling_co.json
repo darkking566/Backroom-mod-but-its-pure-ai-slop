@@ -1,0 +1,33 @@
+{
+  "_note": "E 批資料（2026-12-01，照 Wikidot 該組織頁）；總部建築、人物外觀另做",
+  "joinable": true,
+  "enemies": [],
+  "look": "tom",
+  "outposts": [],
+  "license": "anomaly_engineer",
+  "license_favor": 30,
+  "sells": [
+    {"item": "noclip_backrooms:treated_plank", "count": 8, "price": 2},
+    {"item": "noclip_backrooms:barricade_planks", "count": 4, "price": 3},
+    {"item": "noclip_backrooms:screw_nail_box", "count": 1, "price": 2},
+    {"item": "noclip_backrooms:insulating_tape", "count": 2, "price": 2},
+    {"item": "noclip_backrooms:super_glue", "count": 1, "price": 3, "min_favor": 10},
+    {"item": "noclip_backrooms:hydraulic_cutter", "count": 1, "price": 14, "min_favor": 30},
+    {"item": "noclip_backrooms:reality_stabilizer_t1", "count": 1, "price": 20, "min_favor": 60}
+  ],
+  "buys": [
+    {"item": "noclip_backrooms:concrete_rubble", "count": 16, "price": 2},
+    {"item": "noclip_backrooms:scrap_metal", "count": 8, "price": 1},
+    {"item": "noclip_backrooms:rebar_fragment", "count": 4, "price": 2},
+    {"item": "noclip_backrooms:plaster_dust", "count": 8, "price": 1}
+  ],
+  "jobs": [
+    {"id": "rubble", "type": "deliver", "target": "noclip_backrooms:concrete_rubble", "count": 32, "favor": 5, "pay": 3, "cooldown_minutes": 30},
+    {"id": "rebar", "type": "deliver", "target": "noclip_backrooms:rebar_fragment", "count": 8, "favor": 6, "pay": 3, "min_favor": 10, "cooldown_minutes": 30},
+    {"id": "inspect_0_1", "type": "explore", "target": "0.1", "favor": 10, "pay": 5, "repeat": false}
+  ],
+  "intel": [
+    {"id": "edge_shift", "kind": "level"},
+    {"id": "level0p1_hull", "kind": "level", "min_favor": 20}
+  ]
+}

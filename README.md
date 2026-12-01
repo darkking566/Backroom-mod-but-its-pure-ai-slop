@@ -1,5 +1,9 @@
 # Noclip: Backrooms
 
+## 🗺️ [後室調查路線圖](https://darkking566.github.io/Backroom-mod-but-its-pure-ai-slop/roadmap/)
+
+各樓層做到哪裡（以維基原文為基準的完成度）與接下來的工作。網頁原始檔在 [roadmap/index.html](roadmap/index.html)。
+
 Fabric 模組，Minecraft 26.2、Java 25，模組代號 `noclip_backrooms`。在主世界卡進牆裡就會掉進後室，一層一層往下走。
 
 - 開遊戲試玩：雙擊 `play.bat`
@@ -22,7 +26,7 @@ src/main/java/dev/noclip/backrooms/
 │  └─ floors/               第幾層（狐霖式層數）、換 Level 時的標題、走出口落在全新的一片；見 docs/1-遊戲玩法/README.md
 │     （客戶端的 src/client/.../core/look/ 是畫面風格與換層只載當層貼圖 LevelAtlas，見 docs/6-畫面規範/README.md）
 ├─ core/people/             人物（居民、巡邏隊、施工影子）：Person、People 登記八種造型；模型 `monsters/people.json`、貼圖 `textures/entity/people/`、Blender 原檔 `art/people/`，由 `tools/make_people.py` 與 `tools/blender_people.py` 產生
-├─ frontrooms/              前室維度（M.E.G. 研究所、眷舍小鎮、398 的夜晚）
+├─ frontrooms/              前室維度（M.E.G. 研究所，之後搬進總部維度）
 ├─ level0/                  Level 0「大廳」（入口檔 Level0.java）
 ├─ level0p1/                Level 0.1「天頂站」（入口檔 Level0p1.java）
 ├─ level1/                  Level 1「停車場」（入口檔 Level1.java）

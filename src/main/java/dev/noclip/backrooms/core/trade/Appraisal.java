@@ -114,6 +114,16 @@ public final class Appraisal {
 					.withStyle(ChatFormatting.RED));
 			return false;
 		}
+		// At a merchant who is not M.E.G.'s (the black market), the fee is in common currency.
+		boolean coinFee = checkVendor && !Shops.near(player, ShopRole.BUYER) && Shops.coinMerchant(player, ShopRole.BLACK_MARKET);
+		if (coinFee) {
+			int coins = (int) Math.max(1, fee / dev.noclip.backrooms.core.economy.Economy.CREDITS_PER_COIN);
+			if (!player.isCreative() && !dev.noclip.backrooms.core.economy.Economy.takeCoins(player.getInventory(), coins)) {
+				player.sendSystemMessage(Component.translatable("shop.noclip_backrooms.no_coins").withStyle(ChatFormatting.RED));
+				return false;
+			}
+			fee = 0;
+		}
 		if (!player.isCreative() && Wallet.of(player) < fee) {
 			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.appraisal.no_credits", fee)
 					.withStyle(ChatFormatting.RED));
@@ -135,10 +145,10 @@ public final class Appraisal {
 								new Reward(BackroomsItems.WEAPON_BLUEPRINT_BLANK, 1, 1),
 								new Reward(BackroomsItems.FORBIDDEN_SCROLL_LUCK, 1, 1),
 								new Reward(BackroomsItems.KEYPAD_HACKER_T2, 1, 1),
-								new Reward(BackroomsItems.LOST_OLD_COIN, 8, 8)
+								new Reward(dev.noclip.backrooms.core.economy.Economy.LOST_COIN, 8, 8)
 						}
 						: new Reward[] {
-								new Reward(BackroomsItems.LOST_OLD_COIN, 4, 6),
+								new Reward(dev.noclip.backrooms.core.economy.Economy.LOST_COIN, 4, 6),
 								new Reward(BackroomsItems.BLUEPRINT_SCRAP, 2, 2),
 								new Reward(BackroomsItems.STATIC_CASSETTE, 2, 2),
 								new Reward(BackroomsItems.NOCLIP_SHARD, 2, 2),

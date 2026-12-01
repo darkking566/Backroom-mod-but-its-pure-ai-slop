@@ -18,6 +18,8 @@ import net.minecraft.world.item.ItemStack;
  * goods you carry, and your account. Clicking asks the server, which checks everything again; shift-click trades eight.
  */
 public final class ShopScreen extends Screen {
+	/** Prices in Backrooms common currency (a merchant who is not M.E.G.'s). */
+	private final boolean coins;
 	private static final int W = 256, H = 214, ROW = 24, ROWS = 6, LIST_X = 8, LIST_Y = 36, LIST_W = 232;
 	private static final int BUTTON_X = 194, BUTTON_W = 36, BUTTON_H = 18;
 	private static final int PANEL = 0xFFC6C6C6, DARK = 0xFF373737, LIGHT = 0xFFFFFFFF, SHADE = 0xFF8B8B8B, TEXT = 0xFF404040;
@@ -25,7 +27,8 @@ public final class ShopScreen extends Screen {
 	private final List<ShopOffer> offers;
 	private int left, top, scroll;
 
-	public ShopScreen(ShopRole role, List<ShopOffer> offers) {
+	public ShopScreen(ShopRole role, List<ShopOffer> offers, boolean coins) {
+		this.coins = coins;
 		super(role.title());
 		this.role = role;
 		this.offers = offers;
@@ -54,7 +57,7 @@ public final class ShopScreen extends Screen {
 		Player player = player();
 		if (player == null) return false;
 		if (offer.fromPlayer()) return Shops.count(player.getInventory(), offer.goods()) >= offer.goods().getCount();
-		if (Wallet.of(player) < offer.price()) return false;
+		if ((coins ? dev.noclip.backrooms.core.economy.Economy.coins(player.getInventory()) : Wallet.of(player)) < offer.price()) return false;
 		return offer.extra().isEmpty() || Shops.count(player.getInventory(), offer.extra()) >= offer.extra().getCount();
 	}
 
@@ -64,7 +67,9 @@ public final class ShopScreen extends Screen {
 		Player player = player();
 		bevel(g, left, top, W, H, PANEL, LIGHT, SHADE);
 		g.text(font, title, left + 8, top + 8, TEXT, false);
-		Component account = Component.translatable("shop.noclip_backrooms.wallet", player == null ? 0 : Wallet.of(player));
+		Component account = coins
+				? Component.translatable("shop.noclip_backrooms.wallet_coins", player == null ? 0 : dev.noclip.backrooms.core.economy.Economy.coins(player.getInventory()))
+				: Component.translatable("shop.noclip_backrooms.wallet", player == null ? 0 : Wallet.of(player));
 		g.text(font, account, left + W - 8 - font.width(account), top + 8, 0xFF7A5C00, false);
 		g.text(font, Component.translatable("guild.noclip_backrooms.about." + role.id()), left + 8, top + 20, 0xFF5A5A5A, false);
 
@@ -87,7 +92,7 @@ public final class ShopScreen extends Screen {
 					: offer.extra().isEmpty() ? Component.empty() : Component.translatable("shop.noclip_backrooms.extra");
 			g.text(font, detail, lx + 24, ry + 13, 0xFF606060, false);
 			int priceRight = lx + BUTTON_X - 6;
-			Component price = Component.translatable(offer.fromPlayer() ? "shop.noclip_backrooms.earn" : "shop.noclip_backrooms.price", offer.price());
+			Component price = Component.translatable((offer.fromPlayer() ? "shop.noclip_backrooms.earn" : "shop.noclip_backrooms.price") + (coins ? "_coins" : ""), offer.price());
 			g.text(font, price, priceRight - font.width(price), ry + 8, offer.fromPlayer() ? 0xFF1E6B1E : 0xFF7A5C00, false);
 			if (!offer.extra().isEmpty()) {
 				int ex = priceRight - font.width(price) - 22;

@@ -86,7 +86,7 @@ public final class FloorsClient {
 			graphics.text(client.font, label, 15, nextY, color, true);
 			nextY += 11;
 		}
-		dev.noclip.backrooms.core.rpg.Badges.Badge badge = dev.noclip.backrooms.core.rpg.Badges.active(client.player);
+		dev.noclip.backrooms.core.org.Licenses.License badge = dev.noclip.backrooms.core.org.Licenses.active(client.player);
 		if (badge != null) {
 			graphics.text(client.font, Component.translatable("hud.noclip_backrooms.badge", badge.title()),
 					15, nextY, 0xFFE8C868, true);

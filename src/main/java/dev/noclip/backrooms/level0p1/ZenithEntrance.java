@@ -19,7 +19,7 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 
 /**
  * The way in from Level 0, as the Wiki has it: so rare that finding it by chance is nearly impossible. Level 0 is one
- * 300 x 300 Stage repeated all round (level0.Level0Space); every second Stage hides one white steel hatch, in a stretch
+ * 300 x 300 Stage repeated all round (level0.Level0Space); every Stage hides one white steel hatch, in a stretch
  * of wall that faces open floor. The spot is read from Level 0's plan, not from loaded blocks, so every copy of the Stage
  * shows the hatch in the same place; it is set into the chunk as it loads, in a wall that is already there, so it never
  * changes where anyone can walk.
@@ -66,7 +66,8 @@ public final class ZenithEntrance {
 
 	private static Hatch find(ServerLevel level0, long seed, int stx, int stz) {
 		int roll = ZenithLayout.hash(seed, stx, stz, 4321);
-		if (roll % 2 != 0) return null;
+		// Every Stage has one now (2026-11-29; was every second one): Level 0 is one Stage repeated, so half of all
+		// Level 0s had no way to the station, and M.E.G.'s third assignment could not be done there.
 		int span = Level0Space.PERIOD - 2 * MARGIN;
 		int ox = stx * Level0Space.PERIOD + MARGIN, oz = stz * Level0Space.PERIOD + MARGIN;
 		int start = Math.floorMod(roll / 2, span * span);

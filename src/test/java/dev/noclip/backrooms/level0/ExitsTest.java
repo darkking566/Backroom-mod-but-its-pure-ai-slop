@@ -15,7 +15,7 @@ class ExitsTest {
 	private static final int BORDER_REGION = 29_900_000 / Exits.REGION;
 	private static final int[] REGIONS = {0, -1, 7, -BORDER_REGION, BORDER_REGION};
 
-	/** Doors are rare (about one region in Exits.RARITY, 2026-11-26); each one sits in a wall with room on both sides. */
+	/** Doors: one region in Exits.RARITY (every Stage since 2026-11-29, was 1 in 8 of 600x600 regions); each one sits in a wall with room on both sides. */
 	@Test
 	void rareDoorsSitInAWallWithRoomOnBothSides() {
 		Random random = new Random(1);

@@ -621,8 +621,8 @@ final class Level4PoiEvents {
 							level.sendParticles(ParticleTypes.DRIPPING_WATER,
 									cx + 0.5, Level4ChunkGenerator.FLOOR_Y + 5.05, cz + 0.5,
 									2, 0.08, 0.02, 0.08, 0.0);
-							level.playSound(null, basin, SoundEvents.POINTED_DRIPSTONE_DRIP_WATER_INTO_CAULDRON,
-									SoundSource.AMBIENT, 0.4F, 1.05F);
+							level.playSound(null, basin, Level4Sounds.DRIP,
+									SoundSource.AMBIENT, 0.55F, 0.92F + level.getRandom().nextFloat() * 0.16F);
 						}
 						case STORM_BREACH_CORRIDOR -> {
 							BlockPos center = new BlockPos(cx, Level4ChunkGenerator.FLOOR_Y + 2, cz);
@@ -634,7 +634,7 @@ final class Level4PoiEvents {
 									cx + 0.5, Level4ChunkGenerator.FLOOR_Y + 2.2, cz + 0.5,
 									2, 0.8, 0.4, 0.8, 0.02);
 							if (level.getRandom().nextInt(5) == 0) {
-								level.playSound(null, center, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 0.30F, 0.9F);
+								level.playSound(null, center, Level4Sounds.THUNDER, SoundSource.WEATHER, 0.75F, 0.92F + level.getRandom().nextFloat() * 0.12F);
 								level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
 										cx + 0.5, Level4ChunkGenerator.FLOOR_Y + 5.1, cz + 0.5,
 										4, 0.4, 0.1, 0.4, 0.04);
@@ -746,7 +746,7 @@ final class Level4PoiEvents {
 			sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX() + 0.5, p.getY() + 0.3, p.getZ() + 0.5,
 					3, 0.2, 0.1, 0.2, 0.04);
 		}
-		sl.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 1.0F, turnOn ? 1.05F : 0.7F);
+		sl.playSound(null, pos, Level4Sounds.BREAKER, SoundSource.BLOCKS, 0.95F, turnOn ? 1.0F : 0.88F);
 		sp.sendOverlayMessage(Component.translatable(
 				turnOn ? "message.noclip_backrooms.level4.poi.pbx_power_on" : "message.noclip_backrooms.level4.poi.pbx_power_off",
 				targets.size()));

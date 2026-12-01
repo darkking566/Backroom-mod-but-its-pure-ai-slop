@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "noclip_backrooms:block/level5/boiler_pipe_rust"
+    },
+    "axis=z": {
+      "model": "noclip_backrooms:block/level5/boiler_pipe_rust",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "noclip_backrooms:block/level5/boiler_pipe_rust",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

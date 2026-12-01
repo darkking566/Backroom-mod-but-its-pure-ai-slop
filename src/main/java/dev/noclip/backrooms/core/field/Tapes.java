@@ -117,6 +117,9 @@ public final class Tapes {
 			if (age % 20 == 10) {
 				Evidence.Shot shot = Evidence.frame(player, 1);
 				if (!shot.id().equals("scene")) session.seen.putIfAbsent(shot.id(), shot);
+				if (Evidence.subjectInFrame(player, 1) instanceof dev.noclip.backrooms.monsters.photoshop.Photoshop ps) {
+					ps.onFilmedBy(player);
+				}
 			}
 		}
 	}
@@ -190,8 +193,6 @@ public final class Tapes {
 		// What is on the tape counts for photo assignments, as a photo of it would.
 		for (String subject : session.seen.keySet()) {
 			dev.noclip.backrooms.core.guild.Contracts.onPhoto(player, subject, session.where);
-			dev.noclip.backrooms.core.story.MainQuest.onPhoto(player, subject, session.where);
-			dev.noclip.backrooms.core.story.Missions.onPhoto(player, subject, session.where);
 		}
 		player.sendOverlayMessage(Component.translatable("tape.noclip_backrooms.saved", value));
 	}

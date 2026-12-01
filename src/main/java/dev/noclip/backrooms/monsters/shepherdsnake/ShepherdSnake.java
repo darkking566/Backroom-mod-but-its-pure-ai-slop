@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.monsters.shepherdsnake;
 
+import dev.noclip.backrooms.core.Treasure;
 import dev.noclip.backrooms.monsters.Tuning;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
@@ -229,13 +230,16 @@ public class ShepherdSnake extends Monster {
 	private static boolean canSmash(ServerLevel level, BlockPos pos, BlockState state) {
 		float speed = state.getDestroySpeed(level, pos);
 		if (speed < 0.0F || speed >= 20.0F) return false; // Never break bedrock or sealed/indestructible blocks
+		// Treasure is never broken (the user, 2026-11-29): destroyBlock here would drop nothing.
+		if (state.is(Treasure.TAG)) return false;
 		Block block = state.getBlock();
 		String path = BuiltInRegistries.BLOCK.getKey(block).getPath();
 		// Protect level exits, doors, vents, settlement beds, lockers, counters & markers
 		if (path.contains("exit") || path.contains("door") || path.contains("hatch") || path.contains("gap")
 				|| path.contains("vent") || path.contains("inverted") || path.contains("marker")
 				|| path.contains("bed") || path.contains("cot") || path.contains("sleeping")
-				|| path.contains("locker") || path.contains("counter") || path.contains("portal")) {
+				|| path.contains("locker") || path.contains("counter") || path.contains("portal")
+				|| path.contains("noclip") || path.contains("window")) {
 			return false;
 		}
 		return true;

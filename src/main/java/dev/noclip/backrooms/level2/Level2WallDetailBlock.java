@@ -13,7 +13,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Thin wall-mounted industrial detail (breaker box, pressure gauge, hazard sign). */
-final class Level2WallDetailBlock extends Block {
+class Level2WallDetailBlock extends Block {
 	static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 	private final VoxelShape northShape, southShape, eastShape, westShape;
 

@@ -94,14 +94,14 @@ class GuidePlanTest {
 
 	@Test
 	void theWritingGoesFromDespairToDirectionsToDoubts() {
-		for (int count : new int[] {1, 4, 9, 20, 30, 42, 60}) {
+		for (int count : new int[] {1, 4, 9, 20, 30, 43, 60}) {
 			List<String> lines = GuidePlan.lines(count, new Random(count));
-			assertEquals(Math.min(count, 42), lines.size(), "lines for " + count + " walls");
+			assertEquals(Math.min(count, 43), lines.size(), "lines for " + count + " walls");
 			assertEquals(lines.size(), new HashSet<>(lines).size(), "a line written twice");
 			assertEquals("guide.0", lines.get(0));
 			if (count >= 3) assertEquals("thing.0", lines.get(2));
 			if (count >= 9) {
-				assertTrue(lines.get(lines.size() - 1).startsWith("hint."), "the last line by the door should make you wonder");
+				assertTrue(lines.get(lines.size() - 1).startsWith("hint."), "the last line by the door should lie that it is the way out");
 				int almost = lines.indexOf("guide.9"), team = lines.indexOf("team.0");
 				assertTrue(almost > 0 && (team < 0 || team < almost), "'almost there' before the researchers' lines");
 			}

@@ -188,11 +188,11 @@ final class Level4AtriumZeroEvents {
 				double centerDist = Math.hypot(lx - Level4AtriumZero.CENTER, lz - Level4AtriumZero.CENTER);
 				boolean nearFalls = centerDist <= 22.0 || sp.getBlockY() <= Level4AtriumZero.LOWER_Y + 4;
 				float waterVol = nearFalls ? 0.95F : 0.70F;
-				float waterPitch = 0.55F + rng.nextFloat() * 0.13F;
+				float waterPitch = 0.92F + rng.nextFloat() * 0.12F;
 				float rainVol = nearFalls ? 0.85F : 0.65F;
 				float rainPitch = 0.78F + rng.nextFloat() * 0.10F;
 				level.playSound(null, sp.getX(), sp.getEyeY() + 1.0, sp.getZ(),
-						SoundEvents.WATER_AMBIENT, SoundSource.AMBIENT, waterVol, waterPitch);
+						Level4Sounds.WATERFALL, SoundSource.AMBIENT, waterVol, waterPitch);
 				level.playSound(null, sp.getX(), sp.getEyeY() + 2.0, sp.getZ(),
 						Level4Sounds.RAIN, SoundSource.AMBIENT, rainVol, rainPitch);
 			}

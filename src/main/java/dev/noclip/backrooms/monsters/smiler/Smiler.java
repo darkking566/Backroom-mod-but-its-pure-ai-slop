@@ -101,7 +101,7 @@ public class Smiler extends Monster {
 		biteTarget = target;
 		bite = 0;
 		level().broadcastEntityEvent(this, BITE_EVENT);
-		playSound(SoundEvents.PHANTOM_BITE, 1.1F, 0.65F);
+		playSound(dev.noclip.backrooms.level1.Level1Sounds.SMILER_BITE, 1.0F, 0.95F);
 	}
 
 	boolean canBite() {

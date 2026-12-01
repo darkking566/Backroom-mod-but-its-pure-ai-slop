@@ -1,16 +1,89 @@
 {
   "sells": [
-    {"item": "noclip_backrooms:blunt_rusty_pipe", "count": 1, "price": 40},
-    {"item": "noclip_backrooms:west_scrap_knife", "count": 1, "price": 70},
-    {"item": "noclip_backrooms:blunt_nailed_bat", "count": 1, "price": 90},
-    {"item": "noclip_backrooms:ammo_scrap_slug", "count": 8, "price": 30},
-    {"item": "noclip_backrooms:ammo_steel_nails", "count": 16, "price": 30},
-    {"item": "noclip_backrooms:ammo_9mm", "count": 12, "price": 45},
-    {"item": "noclip_backrooms:scrap_tactical_helmet", "count": 1, "price": 140},
-    {"item": "noclip_backrooms:scrap_tactical_boots", "count": 1, "price": 120},
-    {"item": "noclip_backrooms:gun_pipe_pistol", "count": 1, "price": 220, "extra": {"item": "noclip_backrooms:scrap_metal", "count": 6}},
-    {"item": "noclip_backrooms:gun_nailgun", "count": 1, "price": 280, "extra": {"item": "noclip_backrooms:battery_cell", "count": 2}},
-    {"item": "noclip_backrooms:gun_pipe_shotgun", "count": 1, "price": 320, "extra": {"item": "noclip_backrooms:metal_spring", "count": 4}},
-    {"item": "noclip_backrooms:almond_gas_mask", "count": 1, "price": 160, "extra": {"item": "noclip_backrooms:hound_fang", "count": 2}}
+    {
+      "item": "minecraft:stone_sword",
+      "count": 1,
+      "price": 30
+    },
+    {
+      "item": "minecraft:stone_axe",
+      "count": 1,
+      "price": 30
+    },
+    {
+      "item": "minecraft:iron_sword",
+      "count": 1,
+      "price": 120
+    },
+    {
+      "item": "minecraft:iron_axe",
+      "count": 1,
+      "price": 110
+    },
+    {
+      "item": "minecraft:shield",
+      "count": 1,
+      "price": 60
+    },
+    {
+      "item": "minecraft:bow",
+      "count": 1,
+      "price": 70
+    },
+    {
+      "item": "minecraft:arrow",
+      "count": 16,
+      "price": 25
+    },
+    {
+      "item": "minecraft:crossbow",
+      "count": 1,
+      "price": 140
+    },
+    {
+      "item": "minecraft:chainmail_helmet",
+      "count": 1,
+      "price": 90
+    },
+    {
+      "item": "minecraft:chainmail_chestplate",
+      "count": 1,
+      "price": 150
+    },
+    {
+      "item": "minecraft:chainmail_leggings",
+      "count": 1,
+      "price": 130
+    },
+    {
+      "item": "minecraft:chainmail_boots",
+      "count": 1,
+      "price": 80
+    },
+    {
+      "item": "minecraft:iron_helmet",
+      "count": 1,
+      "price": 160
+    },
+    {
+      "item": "minecraft:iron_chestplate",
+      "count": 1,
+      "price": 260
+    },
+    {
+      "item": "minecraft:iron_leggings",
+      "count": 1,
+      "price": 230
+    },
+    {
+      "item": "minecraft:iron_boots",
+      "count": 1,
+      "price": 140
+    },
+    {
+      "item": "minecraft:diamond_sword",
+      "count": 1,
+      "price": 600
+    }
   ]
 }

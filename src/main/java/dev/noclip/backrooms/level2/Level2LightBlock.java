@@ -33,19 +33,26 @@ final class Level2LightBlock extends Level2AxisBlock {
 
 	/** Takes down every light on the circuit around pos. Returns how many went out. */
 	static int cut(ServerLevel level, BlockPos pos) {
+		// The Zero Boiler's lamps are on its own supply, not on the tunnels' circuits.
+		long seed = Level2ChunkGenerator.planSeed(level.getChunkSource().randomState());
+		if (Level2Boiler.well(seed, pos.getX(), pos.getZ()) != null) return 0;
 		int[] box = Level2Layout.circuit(pos.getX(), pos.getZ());
 		int out = 0;
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 		for (int x = box[0]; x <= box[2]; x++) {
 			for (int z = box[1]; z <= box[3]; z++) {
-				BlockState light = level.getBlockState(at.set(x, pos.getY(), z));
-				if (!(light.getBlock() instanceof Level2LightBlock lamp)) continue;
-				level.setBlock(at, lamp.broken().defaultBlockState().setValue(AXIS, light.getValue(AXIS)), Block.UPDATE_ALL);
-				out++;
+				if (Level2Boiler.well(seed, x, z) != null) continue;
+				// Under low pipes the lamps hang a block lower than elsewhere; in the catwalk hall, far higher.
+				for (int y = Level2ChunkGenerator.TOP - 1; y < Level2Layout.CATWALK_CEILING; y++) {
+					BlockState light = level.getBlockState(at.set(x, y, z));
+					if (!(light.getBlock() instanceof Level2LightBlock lamp)) continue;
+					level.setBlock(at, lamp.broken().defaultBlockState().setValue(AXIS, light.getValue(AXIS)), Block.UPDATE_ALL);
+					out++;
+				}
 			}
 		}
 		if (out > 0) {
-			level.playSound(null, pos, Level2Sounds.CIRCUIT_DOWN, SoundSource.BLOCKS, 1.0F, 0.8F);
+			level.playSound(null, pos, Level2Sounds.CIRCUIT_DOWN, SoundSource.BLOCKS, 1.0F, 0.95F);
 		}
 		return out;
 	}

@@ -11,7 +11,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-/** Money found in the Backrooms: right-click to put the whole stack into the permanent account (Wallet). */
+/** Money found in the Backrooms: the common currency (and the static tape, a collectible that sells well). */
 public final class CoinItem extends Item {
 	private final int value;
 
@@ -24,16 +24,15 @@ public final class CoinItem extends Item {
 		return value;
 	}
 
+	/**
+	 * No longer paid into the account by a right click (the user, 2026-11-29): the common currency is traded in the
+	 * Backrooms as it is, and only M.E.G.'s exchanger (the buyer) turns it into credits.
+	 */
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		if (player instanceof ServerPlayer serverPlayer) {
-			ItemStack stack = player.getItemInHand(hand);
-			long credits = (long) value * stack.getCount();
-			stack.shrink(stack.getCount());
-			Wallet.add(serverPlayer, credits);
-			serverPlayer.sendOverlayMessage(Component.translatable("message.noclip_backrooms.deposited", credits, Wallet.of(serverPlayer)));
-			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.6F, 1.3F);
+			serverPlayer.sendOverlayMessage(Component.translatable("message.noclip_backrooms.currency_hint"));
 		}
-		return InteractionResult.SUCCESS;
+		return InteractionResult.PASS;
 	}
 }

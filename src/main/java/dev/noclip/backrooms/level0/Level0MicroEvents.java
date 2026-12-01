@@ -167,7 +167,7 @@ public final class Level0MicroEvents {
 			if (isPhoneBlock(state)) {
 				return handlePhoneInteract(sl, sp, pos);
 			}
-			if (state.is(BackroomsProps.PROP_VENDING_MACHINE) || state.is(BackroomsProps.NOCLIPPED_VENDING_MACHINE)) {
+			if (state.is(BackroomsProps.PROP_VENDING_MACHINE)) {
 				return handleVendingSlap(sl, sp, pos);
 			}
 			if (state.is(ModBlocks.MANILA_DOOR) || state.is(ModBlocks.MANILA_DOOR_TOP)) {
@@ -271,6 +271,8 @@ public final class Level0MicroEvents {
 				tickDelayedFootstepDetector(level, seed, player, now, random);
 				tickMirrorAndWindowGaze(level, seed, player);
 			}
+
+			if (now % 40 == 13 && !player.isCreative()) tickCeilingOmen(level, player);
 
 			if (now % 20 == 0 && !player.isCreative()) {
 				tickDampCarpetAndDrips(level, seed, player, random);
@@ -486,7 +488,7 @@ public final class Level0MicroEvents {
 		BlockState state = level.getBlockState(hitPos);
 		boolean isGiantMirror = state.is(ModBlocks.GIANT_MIRROR_EXIT);
 		boolean isMirrorOrPeek = isGiantMirror
-				|| state.is(BackroomsProps.PROP_STANDING_MIRROR)
+				|| state.is(dev.noclip.backrooms.level0.film.FilmProps.DRESSER)
 				|| (state.is(Blocks.GLASS) && isPeekChamberCell(seed, hitPos));
 		if (!isMirrorOrPeek) {
 			MIRROR_GAZE_TICKS.remove(player.getUUID());
@@ -760,12 +762,13 @@ public final class Level0MicroEvents {
 				BlockState st = level.getBlockState(p);
 				if (isPhoneBlock(st)) {
 					RINGING_PHONES.put(id, new RingingPhone(p.immutable(), now + 400));
+					dev.noclip.backrooms.core.story.Omens.warn(player, "phone");
 					AMBIENT_COOLDOWN.put(id, now + AMBIENT_COOLDOWN_MIN + rng.nextInt(AMBIENT_COOLDOWN_RANGE));
 					player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level0.event.phone_ringing")
 							.withStyle(ChatFormatting.YELLOW));
 					return;
 				}
-				if ((st.is(BackroomsProps.PROP_CRT_TV) || st.is(BackroomsProps.NOCLIPPED_CRT_TV)) && rng.nextBoolean()) {
+				if ((st.is(BackroomsProps.PROP_CRT_TV) || st.is(dev.noclip.backrooms.level0.film.FilmProps.TV_VCR)) && rng.nextBoolean()) {
 					level.playSound(null, p, ModSounds.FLUORESCENT_HUM, SoundSource.BLOCKS, 0.65F, 1.55F);
 					level.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX() + 0.5, p.getY() + 0.7, p.getZ() + 0.5,
 							10, 0.25, 0.25, 0.25, 0.04);
@@ -783,6 +786,7 @@ public final class Level0MicroEvents {
 		if ((zone == Maze.Zone.CORRIDORS || (zone == Maze.Zone.CLASSIC && distSqFromOrigin > 3600))
 				&& !ACTIVE_DOMINO.containsKey(id) && rng.nextInt(260) == 0) {
 			if (startDominoBlackout(level, player, now)) {
+				dev.noclip.backrooms.core.story.Omens.warn(player, "blackout");
 				AMBIENT_COOLDOWN.put(id, now + AMBIENT_COOLDOWN_MIN + rng.nextInt(AMBIENT_COOLDOWN_RANGE));
 				return;
 			}
@@ -796,6 +800,20 @@ public final class Level0MicroEvents {
 					: LureKind.GREEN_FIGURE_14;
 			spawnDynamicLure(level, player, kind, now);
 			AMBIENT_COOLDOWN.put(id, now + AMBIENT_COOLDOWN_MIN + rng.nextInt(AMBIENT_COOLDOWN_RANGE));
+		}
+	}
+
+	/**
+	 * Under or near a loose ceiling tile, the first time in a while: a warning that something is up there, on a wall,
+	 * over the broadcast or by walkie-talkie (core.story.Omens, 2026-11-30).
+	 */
+	private static void tickCeilingOmen(ServerLevel level, ServerPlayer player) {
+		BlockPos feet = player.blockPosition();
+		for (BlockPos p : BlockPos.betweenClosed(feet.offset(-5, 2, -5), feet.offset(5, 6, 5))) {
+			if (level.getBlockState(p).is(ModBlocks.LOOSE_CEILING_TILE)) {
+				dev.noclip.backrooms.core.story.Omens.warn(player, "ceiling");
+				return;
+			}
 		}
 	}
 
@@ -824,6 +842,7 @@ public final class Level0MicroEvents {
 			if (Maze.isWall(seed, bx, bz, false) || Maze.isPit(seed, bx, bz)) continue;
 			BlockPos pos = new BlockPos(bx, player.getBlockY(), bz);
 			ACTIVE_LURES.put(player.getUUID(), new DynamicLure(pos, kind, now + 320));
+			dev.noclip.backrooms.core.story.Omens.warn(player, "lure");
 			player.sendOverlayMessage(Component.translatable(kind.cueKey).withStyle(ChatFormatting.GREEN));
 			level.playSound(null, pos, ModSounds.DISTANT_WHISPER, SoundSource.AMBIENT, 0.45F, 1.15F);
 			return;
@@ -851,9 +870,7 @@ public final class Level0MicroEvents {
 	}
 
 	private static boolean isPhoneBlock(BlockState state) {
-		return state.is(BackroomsProps.PROP_PHONE)
-				|| state.is(BackroomsProps.PROP_PHONE_CRACKED)
-				|| state.is(BackroomsProps.PROP_PHONE_NOCLIPPED);
+		return state.is(BackroomsProps.PROP_PHONE);
 	}
 
 	private static String compassDirection(int fromX, int fromZ, int toX, int toZ) {

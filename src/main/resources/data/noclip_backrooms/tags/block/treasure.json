@@ -1,0 +1,27 @@
+{
+  "values": [
+    "noclip_backrooms:anomaly_vault_chest",
+    "noclip_backrooms:locked_armory_crate",
+    "noclip_backrooms:boss_trophy_chest",
+    "noclip_backrooms:supply_crate",
+    "noclip_backrooms:eyed_crate",
+    "noclip_backrooms:meg_supply_crate",
+    "noclip_backrooms:flashlight_crate",
+    "noclip_backrooms:packing_crate_07",
+    "noclip_backrooms:packing_crate_12",
+    "noclip_backrooms:packing_crate_31",
+    "noclip_backrooms:hopper_car",
+    "noclip_backrooms:valve_cabinet",
+    "noclip_backrooms:loose_boards",
+    "noclip_backrooms:survivor_satchel",
+    "noclip_backrooms:tram_hopper",
+    "noclip_backrooms:cable_cart",
+    "noclip_backrooms:armor_rack",
+    "noclip_backrooms:hollow_crate",
+    "noclip_backrooms:hotel_suitcase",
+    "noclip_backrooms:boiler_locker",
+    "minecraft:chest",
+    "minecraft:trapped_chest",
+    "minecraft:barrel"
+  ]
+}

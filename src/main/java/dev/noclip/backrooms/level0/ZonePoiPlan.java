@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.level0;
 
+import dev.noclip.backrooms.level0.film.FilmProps;
 import dev.noclip.backrooms.level1.Level1Blocks;
 import dev.noclip.backrooms.level1.PipeBlock;
 import dev.noclip.backrooms.props.BackroomsLootChestBlock;
@@ -81,11 +82,21 @@ final class ZonePoiPlan {
 		return MYSTERY_CACHE.get().getOrCompute(seed, rx, rz);
 	}
 
+	/**
+	 * The region's second mystery door, of the other kind (2026-11-29): every Stage has both a Hub door and a party
+	 * door now, since Level 0 is one Stage repeated and a Stage with only one of them left the other out of that Level 0.
+	 */
+	static MysteryExit secondMysteryExitInRegion(long seed, int rx, int rz) {
+		return MYSTERY2_CACHE.get().getOrCompute(seed, rx, rz);
+	}
+
 	static MysteryExit mysteryExitAtCell(long seed, int cx, int cz) {
 		int rx = Math.floorDiv(Math.floorDiv(cx, Maze.SECTOR), MYSTERY_REGION_SECTORS);
 		int rz = Math.floorDiv(Math.floorDiv(cz, Maze.SECTOR), MYSTERY_REGION_SECTORS);
 		MysteryExit exit = mysteryExitInRegion(seed, rx, rz);
-		return exit != null && exit.cx() == cx && exit.cz() == cz ? exit : null;
+		if (exit != null && exit.cx() == cx && exit.cz() == cz) return exit;
+		MysteryExit second = secondMysteryExitInRegion(seed, rx, rz);
+		return second != null && second.cx() == cx && second.cz() == cz ? second : null;
 	}
 
 	static boolean isFunDoorCell(long seed, int x, int z) {
@@ -279,26 +290,12 @@ final class ZonePoiPlan {
 		}
 
 		if (y == floorY + 1) {
-			if (ix == c && iz == c) {
-				return BackroomsProps.NOCLIPPED_FOLDING_TABLE.defaultBlockState()
-						.setValue(NoClipPropBlock.FACING, Direction.SOUTH);
-			}
-			if (ix == c + 1 && iz == c) {
-				return BackroomsProps.NOCLIPPED_CRT_TV.defaultBlockState()
-						.setValue(NoClipPropBlock.FACING, Direction.WEST);
-			}
-			if (ix == c && iz == c + 1) {
-				return BackroomsProps.NOCLIPPED_OFFICE_CHAIR.defaultBlockState()
-						.setValue(NoClipPropBlock.FACING, Direction.NORTH);
-			}
-			if (ix == c + 1 && iz == c + 1) {
-				return BackroomsProps.NOCLIPPED_WOOD_CHAIR.defaultBlockState()
-						.setValue(NoClipPropBlock.FACING, Direction.NORTH);
-			}
-			if (ix == c - 1 && iz == c + 1) {
-				return BackroomsProps.NOCLIPPED_WATER_COOLER.defaultBlockState()
-						.setValue(NoClipPropBlock.FACING, Direction.EAST);
-			}
+			// The skylight lounge: a little film-store living room under the light well.
+			if (ix == c && iz == c) return film(FilmProps.COFFEE_TABLE_GLASS, Direction.SOUTH);
+			if (ix == c + 1 && iz == c) return film(FilmProps.TV_VCR, Direction.WEST);
+			if (ix == c && iz == c + 1) return film(FilmProps.RECLINER_TAN, Direction.NORTH);
+			if (ix == c + 1 && iz == c + 1) return film(FilmProps.LADDERBACK_CHAIR, Direction.NORTH);
+			if (ix == c - 1 && iz == c + 1) return film(FilmProps.BOX_STACK, Direction.EAST);
 			if (ix == c + 2 && iz == c) {
 				return Level1Blocks.SUPPLY_CRATE.defaultBlockState();
 			}
@@ -330,10 +327,8 @@ final class ZonePoiPlan {
 		}
 		if (zone == Maze.Zone.DARKENED && isDarkenedPoiCell(seed, cx, cz)) {
 			if (y == Level0ChunkGenerator.FLOOR_Y + 1) {
-				if (ix == c && iz == c) {
-					return BackroomsProps.NOCLIPPED_CRT_TV.defaultBlockState()
-							.setValue(NoClipPropBlock.FACING, Direction.SOUTH);
-				}
+				// The VHS corner: one television still lit in the dark, its tapes around it (Level 0 doc, section 8.4).
+				if (ix == c && iz == c) return film(FilmProps.TV_VCR, Direction.SOUTH);
 				if (ix == c + 1 && iz == c) {
 					return BackroomsProps.WANDERER_REMAINS.defaultBlockState()
 							.setValue(NoClipPropBlock.FACING, Direction.WEST);
@@ -341,6 +336,10 @@ final class ZonePoiPlan {
 				if (ix == c - 1 && iz == c + 1) {
 					return Level1Blocks.SUPPLY_CRATE.defaultBlockState();
 				}
+				if (ix == c - 1 && iz == c) return film(FilmProps.VHS_BOX, Direction.SOUTH);
+				if (ix == c + 1 && iz == c + 1) return film(FilmProps.VHS_PILE_SMALL, Direction.WEST);
+				if (ix == c && iz == c + 2) return film(FilmProps.VHS_SCATTER, Direction.SOUTH);
+				if (ix == c + 1 && iz == c + 2) return film(FilmProps.VHS_TAPE_ON_FLOOR, Direction.EAST);
 			}
 			return null;
 		}
@@ -400,14 +399,8 @@ final class ZonePoiPlan {
 						yield Level1Blocks.OFFICE_DESK.defaultBlockState()
 								.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH);
 					}
-					if (ix == c + 1 && iz == c) {
-						yield BackroomsProps.NOCLIPPED_FILE_CABINET.defaultBlockState()
-								.setValue(NoClipPropBlock.FACING, Direction.SOUTH);
-					}
-					if (ix == c && iz == c + 1) {
-						yield BackroomsProps.NOCLIPPED_OFFICE_CHAIR.defaultBlockState()
-								.setValue(NoClipPropBlock.FACING, Direction.NORTH);
-					}
+					if (ix == c + 1 && iz == c) yield film(FilmProps.FAX_MACHINE, Direction.SOUTH);
+					if (ix == c && iz == c + 1) yield film(FilmProps.SCHOOL_CHAIR, Direction.NORTH);
 					if (ix == c + 1 && iz == c + 1) {
 						yield Level1Blocks.WASTEBASKET.defaultBlockState();
 					}
@@ -435,10 +428,7 @@ final class ZonePoiPlan {
 						yield BackroomsProps.WANDERER_REMAINS.defaultBlockState()
 								.setValue(NoClipPropBlock.FACING, Direction.EAST);
 					}
-					if (ix == c + 1 && iz == c) {
-						yield BackroomsProps.NOCLIPPED_WOOD_CHAIR.defaultBlockState()
-								.setValue(NoClipPropBlock.FACING, Direction.WEST);
-					}
+					if (ix == c + 1 && iz == c) yield film(FilmProps.LADDERBACK_CHAIR, Direction.WEST);
 					if (ix == c - 1 && iz == c) {
 						yield Level1Blocks.SUPPLY_CRATE.defaultBlockState();
 					}
@@ -452,22 +442,11 @@ final class ZonePoiPlan {
 			}
 			case NOCLIP_ALCOVE -> {
 				if (y == fy + 1) {
-					if (ix == c && iz == c) {
-						yield BackroomsProps.NOCLIPPED_VENDING_MACHINE.defaultBlockState()
-								.setValue(NoClipPropBlock.FACING, Direction.SOUTH);
-					}
-					if (ix == c + 1 && iz == c) {
-						yield BackroomsProps.NOCLIPPED_WATER_COOLER.defaultBlockState()
-								.setValue(NoClipPropBlock.FACING, Direction.SOUTH);
-					}
-					if (ix == c - 1 && iz == c) {
-						yield BackroomsProps.NOCLIPPED_FILE_CABINET.defaultBlockState()
-								.setValue(NoClipPropBlock.FACING, Direction.SOUTH);
-					}
-					if (ix == c + 1 && iz == c + 1) {
-						yield BackroomsProps.NOCLIPPED_OFFICE_CHAIR.defaultBlockState()
-								.setValue(NoClipPropBlock.FACING, Direction.WEST);
-					}
+					// Once the noclipped appliances' corner; now a heap of the store's things that came through with you.
+					if (ix == c && iz == c) yield film(FilmProps.BOX_STACK, Direction.SOUTH);
+					if (ix == c + 1 && iz == c) yield film(FilmProps.LAUNDRY_BASKET, Direction.SOUTH);
+					if (ix == c - 1 && iz == c) yield film(FilmProps.VHS_BOX, Direction.SOUTH);
+					if (ix == c + 1 && iz == c + 1) yield film(FilmProps.SCHOOL_CHAIR, Direction.WEST);
 				}
 				yield null;
 			}
@@ -494,10 +473,7 @@ final class ZonePoiPlan {
 				if (y == fy + 1) {
 					if (sideWall) yield ModBlocks.PALE_WALLPAPER_BASEBOARD.defaultBlockState();
 					if (windowCol) yield Blocks.GLASS.defaultBlockState();
-					if (ix == c && iz == c) {
-						yield BackroomsProps.NOCLIPPED_WOOD_CHAIR.defaultBlockState()
-								.setValue(NoClipPropBlock.FACING, Direction.SOUTH);
-					}
+					if (ix == c && iz == c) yield film(FilmProps.LADDERBACK_CHAIR, Direction.SOUTH);
 				} else if (y == fy + 2 || y == fy + 3) {
 					if (sideWall) yield ModBlocks.PALE_WALLPAPER.defaultBlockState();
 					if (windowCol) yield Blocks.GLASS.defaultBlockState();
@@ -534,7 +510,7 @@ final class ZonePoiPlan {
 					yield Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH);
 				}
 				if (ix == 6 && iz == 4 && y == fy + 1) {
-					yield BackroomsProps.NOCLIPPED_WOOD_CHAIR.defaultBlockState().setValue(NoClipPropBlock.FACING, Direction.WEST);
+					yield film(FilmProps.FIVE_LEGGED_STOOL, Direction.WEST);
 				}
 				yield null;
 			}
@@ -649,16 +625,30 @@ final class ZonePoiPlan {
 	}
 
 	private static MysteryExit computeMysteryExit(long seed, int rx, int rz) {
+		MysteryKind kind = (hash(seed, rx, rz, MYSTERY_SALT + 1) & 1L) == 0 ? MysteryKind.HUB : MysteryKind.FUN;
+		return computeMysteryExit(seed, rx, rz, kind, Math.floorMod(hash(seed, rx, rz, MYSTERY_SALT), MYSTERY_REGION_SECTORS * MYSTERY_REGION_SECTORS), -1, -1);
+	}
+
+	/** The other kind, in another sector of the same region (searching from the far side of the first). */
+	private static MysteryExit computeSecondMysteryExit(long seed, int rx, int rz) {
+		MysteryExit first = mysteryExitInRegion(seed, rx, rz);
+		if (first == null) return null;
+		MysteryKind kind = first.kind() == MysteryKind.HUB ? MysteryKind.FUN : MysteryKind.HUB;
+		int total = MYSTERY_REGION_SECTORS * MYSTERY_REGION_SECTORS;
+		int start = Math.floorMod(hash(seed, rx, rz, MYSTERY_SALT) + total / 2, total);
+		return computeMysteryExit(seed, rx, rz, kind, start, Math.floorDiv(first.cx(), Maze.SECTOR), Math.floorDiv(first.cz(), Maze.SECTOR));
+	}
+
+	private static MysteryExit computeMysteryExit(long seed, int rx, int rz, MysteryKind kind, int start, int skipSx, int skipSz) {
 		if (rx == 0 && rz == 0) return null;
 		int total = MYSTERY_REGION_SECTORS * MYSTERY_REGION_SECTORS;
-		int start = Math.floorMod(hash(seed, rx, rz, MYSTERY_SALT), total);
-		MysteryKind kind = (hash(seed, rx, rz, MYSTERY_SALT + 1) & 1L) == 0 ? MysteryKind.HUB : MysteryKind.FUN;
 
 		for (int i = 0; i < total; i++) {
 			int pick = (start + i) % total;
 			int sx = rx * MYSTERY_REGION_SECTORS + (pick % MYSTERY_REGION_SECTORS);
 			int sz = rz * MYSTERY_REGION_SECTORS + (pick / MYSTERY_REGION_SECTORS);
 			if (sx == 0 && sz == 0) continue;
+			if (sx == skipSx && sz == skipSz) continue;
 
 			Maze.Zone zone = Maze.baseZoneForSector(seed, sx, sz);
 			if (zone != Maze.Zone.CLASSIC && zone != Maze.Zone.CORRIDORS
@@ -676,6 +666,11 @@ final class ZonePoiPlan {
 			return new MysteryExit(cx, cz, kind);
 		}
 		return null;
+	}
+
+	/** A film prop (level0.film) standing with its front toward `facing`. */
+	private static BlockState film(Block block, Direction facing) {
+		return block.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
 	}
 
 	private static long hash(long seed, int x, int z, int salt) {
@@ -699,6 +694,8 @@ final class ZonePoiPlan {
 			ThreadLocal.withInitial(() -> new MacroCache<>(ZonePoiPlan::computeVignette));
 	private static final ThreadLocal<MacroCache<MysteryExit>> MYSTERY_CACHE =
 			ThreadLocal.withInitial(() -> new MacroCache<>(ZonePoiPlan::computeMysteryExit));
+	private static final ThreadLocal<MacroCache<MysteryExit>> MYSTERY2_CACHE =
+			ThreadLocal.withInitial(() -> new MacroCache<>(ZonePoiPlan::computeSecondMysteryExit));
 
 	@FunctionalInterface
 	private interface MacroComputer<T> {

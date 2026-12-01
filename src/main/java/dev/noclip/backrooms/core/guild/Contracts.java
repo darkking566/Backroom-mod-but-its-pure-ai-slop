@@ -252,10 +252,6 @@ public final class Contracts {
 	/** What the commander says when spoken to: quota/clearance, safebox & insurance, and open contracts. */
 	public static void talk(ServerPlayer player) {
 		for (int i = 1; i <= 3; i++) player.sendSystemMessage(Component.translatable("guild.noclip_backrooms.master." + i));
-		// The main quest first; the contracts below are the optional jobs.
-		dev.noclip.backrooms.core.story.MainQuest.talk(player);
-		dev.noclip.backrooms.core.quota.Quota.talk(player);
-		if (dev.noclip.backrooms.core.quota.Quota.locked(player.level().getServer())) return;
 		Safebox.talk(player);
 		RelayService.talk(player);
 		Active active = player.getAttached(ACTIVE);
@@ -347,8 +343,9 @@ public final class Contracts {
 		};
 
 		if (success) {
-			// An M.E.G. order: its value goes into the quota (or the debt), and half of it again into the account as a bonus.
-			long left = dev.noclip.backrooms.core.quota.Quota.addPoints(player, contract.reward);
+			// An M.E.G. order is paid in credits, with half again as a bonus; the quota is coins now (2026-11-29), so
+			// nothing of it goes there.
+			long left = contract.reward;
 			long luckBonus = Math.round(contract.reward * PlayerRpg.get(player).luckContractBonus());
 			long bonus = contract.reward / 2 + left + luckBonus;
 			Wallet.add(player, bonus);

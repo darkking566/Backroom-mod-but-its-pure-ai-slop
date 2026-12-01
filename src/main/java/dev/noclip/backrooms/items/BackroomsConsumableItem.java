@@ -87,11 +87,16 @@ public final class BackroomsConsumableItem extends Item {
 				player.getCooldowns().addCooldown(stack, 20);
 			}
 			case FIELD_BANDAGE -> {
+				if (player instanceof ServerPlayer medic && dev.noclip.backrooms.core.org.Licenses.medicRevive(medic)) {
+					if (!player.isCreative()) stack.shrink(1);
+					player.getCooldowns().addCooldown(stack, 40);
+					return InteractionResult.SUCCESS;
+				}
 				player.heal(6.0F);
 				player.removeEffect(MobEffects.WITHER);
 				server.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 0.8F, 1.2F);
 				if (!player.isCreative()) stack.shrink(1);
-				player.getCooldowns().addCooldown(stack, 30);
+				player.getCooldowns().addCooldown(stack, dev.noclip.backrooms.core.org.Licenses.medicineCooldown(player, 30));
 			}
 			case ALMOND_ELIXIR -> {
 				player.removeEffect(MobEffects.DARKNESS);
@@ -107,7 +112,7 @@ public final class BackroomsConsumableItem extends Item {
 				server.sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.0, player.getZ(), 18, 0.5, 0.7, 0.5, 0.05);
 				server.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.HONEY_DRINK.value(), SoundSource.PLAYERS, 0.9F, 1.15F);
 				if (!player.isCreative()) stack.shrink(1);
-				player.getCooldowns().addCooldown(stack, 40);
+				player.getCooldowns().addCooldown(stack, dev.noclip.backrooms.core.org.Licenses.medicineCooldown(player, 40));
 			}
 			case BATTERY_PACK -> {
 				boolean recharged = false;
@@ -175,14 +180,14 @@ public final class BackroomsConsumableItem extends Item {
 				player.heal(2.5F);
 				server.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 0.6F, 1.35F);
 				if (!player.isCreative()) stack.shrink(1);
-				player.getCooldowns().addCooldown(stack, 20);
+				player.getCooldowns().addCooldown(stack, dev.noclip.backrooms.core.org.Licenses.medicineCooldown(player, 20));
 			}
 			case EXPIRED_PAINKILLERS -> {
 				player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 180, 0));
 				player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 60, 0));
 				server.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GENERIC_EAT.value(), SoundSource.PLAYERS, 0.8F, 1.1F);
 				if (!player.isCreative()) stack.shrink(1);
-				player.getCooldowns().addCooldown(stack, 60);
+				player.getCooldowns().addCooldown(stack, dev.noclip.backrooms.core.org.Licenses.medicineCooldown(player, 60));
 			}
 			case EXPIRED_CANNED_FOOD -> {
 				player.getFoodData().eat(4, 0.35F);
@@ -205,19 +210,29 @@ public final class BackroomsConsumableItem extends Item {
 				player.getCooldowns().addCooldown(stack, 30);
 			}
 			case ROUGH_BANDAGE -> {
+				if (player instanceof ServerPlayer medic && dev.noclip.backrooms.core.org.Licenses.medicRevive(medic)) {
+					if (!player.isCreative()) stack.shrink(1);
+					player.getCooldowns().addCooldown(stack, 40);
+					return InteractionResult.SUCCESS;
+				}
 				player.heal(3.5F);
 				server.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 0.75F, 1.1F);
 				if (!player.isCreative()) stack.shrink(1);
-				player.getCooldowns().addCooldown(stack, 25);
+				player.getCooldowns().addCooldown(stack, dev.noclip.backrooms.core.org.Licenses.medicineCooldown(player, 25));
 			}
 			case STERILE_BANDAGE -> {
+				if (player instanceof ServerPlayer medic && dev.noclip.backrooms.core.org.Licenses.medicRevive(medic)) {
+					if (!player.isCreative()) stack.shrink(1);
+					player.getCooldowns().addCooldown(stack, 40);
+					return InteractionResult.SUCCESS;
+				}
 				player.heal(8.0F);
 				player.removeEffect(MobEffects.POISON);
 				player.removeEffect(MobEffects.WITHER);
 				server.sendParticles(ParticleTypes.HEART, player.getX(), player.getY() + 1.1, player.getZ(), 5, 0.4, 0.4, 0.4, 0.02);
 				server.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 0.85F, 1.3F);
 				if (!player.isCreative()) stack.shrink(1);
-				player.getCooldowns().addCooldown(stack, 35);
+				player.getCooldowns().addCooldown(stack, dev.noclip.backrooms.core.org.Licenses.medicineCooldown(player, 35));
 			}
 			case AGED_ALMOND_RESERVE -> {
 				player.removeEffect(MobEffects.DARKNESS);
@@ -286,7 +301,7 @@ public final class BackroomsConsumableItem extends Item {
 				server.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.2, player.getZ(), 64, 1.2, 1.2, 1.2, 0.12);
 				server.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.9F, 1.15F);
 				if (!player.isCreative()) stack.shrink(1);
-				player.getCooldowns().addCooldown(stack, 100);
+				player.getCooldowns().addCooldown(stack, dev.noclip.backrooms.core.org.Licenses.medicineCooldown(player, 100));
 			}
 			case MOLOTOV_COCKTAIL -> {
 				Vec3 impact = player.getEyePosition().add(player.getLookAngle().scale(6.0));
@@ -331,18 +346,12 @@ public final class BackroomsConsumableItem extends Item {
 				}
 			}
 			case LOST_OLD_COIN -> {
-				server.sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.0, player.getZ(), 8, 0.3, 0.4, 0.3, 0.03);
-				server.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.7F, 1.65F);
-				if (player instanceof ServerPlayer sp) {
-					PlayerRpg.grantXp(sp, 8);
-					sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.coin.collected"));
-				}
-				if (!player.isCreative()) stack.shrink(1);
-				player.getCooldowns().addCooldown(stack, 8);
+				// The old coin is the Backrooms' common currency now (core.economy.Economy.LOST_COIN): swap it, never use it up.
+				if (player instanceof ServerPlayer sp) dev.noclip.backrooms.core.economy.Economy.convertOldCoins(sp);
 			}
 			case GEODE_SAFE, GEODE_DRIVE -> {
 				Item[] pool = kind == Kind.GEODE_SAFE
-						? new Item[]{BackroomsItems.LOST_OLD_COIN, BackroomsItems.BLUEPRINT_SCRAP, BackroomsItems.STATIC_CASSETTE, BackroomsItems.STAPLER, BackroomsItems.NOCLIP_SHARD}
+						? new Item[]{dev.noclip.backrooms.core.economy.Economy.LOST_COIN, BackroomsItems.BLUEPRINT_SCRAP, BackroomsItems.STATIC_CASSETTE, BackroomsItems.STAPLER, BackroomsItems.NOCLIP_SHARD}
 						: new Item[]{BackroomsItems.GREEN_CIRCUIT, BackroomsItems.RED_CIRCUIT, BackroomsItems.MICROCHIP, BackroomsItems.SCIENCE_PACK_YELLOW, BackroomsItems.FORBIDDEN_SCROLL_TECH};
 				int roll = player.getRandom().nextInt(pool.length);
 				int qty = (roll == 0) ? 3 : 1;

@@ -92,7 +92,6 @@ final class Level1PoiEvents {
 			return false;
 		}
 		state.markScavenged(pos);
-		dev.noclip.backrooms.core.story.Missions.onBlockInteract(player, "vehicle_l1", pos, "1");
 		level.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, 6, 0.3, 0.2, 0.3, 0.02);
 
 		RandomSource random = level.getRandom();
@@ -113,8 +112,7 @@ final class Level1PoiEvents {
 			giveOrDrop(player, loot);
 			player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level1_vehicle.found", name));
 		} else {
-			level.playSound(null, pos, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 0.9F, 1.4F);
-			level.playSound(null, pos, Level1Sounds.RUMBLE, SoundSource.BLOCKS, 0.8F, 1.2F);
+			level.playSound(null, pos, Level1Sounds.CAR_ALARM, SoundSource.BLOCKS, 1.2F, 1.0F);
 			level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.7F, 0.9F);
 			giveOrDrop(player, new ItemStack(Level1Items.ALLOY));
 			if (!player.isCreative() && !player.isSpectator()) {
@@ -141,8 +139,7 @@ final class Level1PoiEvents {
 		if (!player.isCreative()) {
 			held.shrink(1);
 		}
-		level.playSound(null, pos, SoundEvents.DISPENSER_DISPENSE, SoundSource.BLOCKS, 0.8F, 1.0F);
-		level.playSound(null, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.5F, 1.3F);
+		level.playSound(null, pos, Level1Sounds.VENDING, SoundSource.BLOCKS, 0.9F, 0.95F + level.getRandom().nextFloat() * 0.1F);
 		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 6, 0.25, 0.3, 0.25, 0.04);
 		giveOrDrop(player, new ItemStack(Level1Items.ALMOND_WATER));
 		if (level.getRandom().nextInt(100) < 15) {
@@ -174,8 +171,7 @@ final class Level1PoiEvents {
 			level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
 					pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5,
 					22, 0.4, 0.4, 0.4, 0.1);
-			level.playSound(null, pos, Level1Sounds.POWER_ON, SoundSource.BLOCKS, 0.85F, 0.95F);
-			level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.75F, 0.85F);
+			level.playSound(null, pos, Level1Sounds.POWER_ON, SoundSource.BLOCKS, 0.85F, 1.0F);
 			player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level1_fuse_box.blackout_cleared"));
 			return true;
 		}
@@ -186,8 +182,7 @@ final class Level1PoiEvents {
 			level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
 					pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5,
 					18, 0.35, 0.35, 0.35, 0.08);
-			level.playSound(null, pos, Level1Sounds.POWER_ON, SoundSource.BLOCKS, 0.8F, 0.9F);
-			level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.75F, 0.85F);
+			level.playSound(null, pos, Level1Sounds.POWER_ON, SoundSource.BLOCKS, 0.8F, 1.0F);
 			player.sendOverlayMessage(lit > 0
 					? Component.translatable("message.noclip_backrooms.level1_fuse_box.restored", lit)
 					: Component.translatable("message.noclip_backrooms.level1_fuse_box.already_lit"));
@@ -199,7 +194,7 @@ final class Level1PoiEvents {
 			level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
 					pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5,
 					24, 0.4, 0.4, 0.4, 0.12);
-			level.playSound(null, pos, Level1Sounds.POWER_OFF, SoundSource.BLOCKS, 0.85F, 0.7F);
+			level.playSound(null, pos, Level1Sounds.POWER_OFF, SoundSource.BLOCKS, 0.85F, 0.95F);
 			level.playSound(null, pos, Level1Sounds.RUMBLE, SoundSource.BLOCKS, 0.65F, 0.8F);
 			player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 80, 0, true, false, true));
 			player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level1_fuse_box.tripped"));

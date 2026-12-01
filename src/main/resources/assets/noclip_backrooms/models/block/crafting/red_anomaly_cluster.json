@@ -2,7 +2,7 @@
   "parent": "minecraft:block/block",
   "textures": {
     "0": "noclip_backrooms:block/crafting3d/red_anomaly_cluster",
-    "particle": "noclip_backrooms:block/crafting3d/red_anomaly_cluster"
+    "particle": "noclip_backrooms:block/prop_particle/sheet_red_anomaly_cluster"
   },
   "elements": [
     {

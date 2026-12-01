@@ -38,12 +38,20 @@ final class Level1Bases {
 			case TENT_WALL -> y > FLOOR && y <= TENT_ROOF ? state(Level1Blocks.TARP) : null;
 			case TENT_FLOOR -> y == TENT_ROOF ? state(Level1Blocks.TARP) : null;
 			case ALPHA_FRAME -> y == FLOOR + 1 ? state(Level1Blocks.DOOR_FRAME) : y == FLOOR + 2 ? state(Level1Blocks.DOOR_FRAME_TOP) : null;
+			// First Light is M.E.G.'s; the Trader's Keep is B.N.T.G.'s.
+			case HQ_DOOR -> y == FLOOR + 1 || y == FLOOR + 2 ? dev.noclip.backrooms.headquarters.OutpostDoorBlock.of(
+					base == Base.TRADERS_KEEP ? "bntg" : "meg", y == FLOOR + 2, Direction.Axis.X) : null;
 			case COUNTER_TRADE -> y == FLOOR + 1 ? state(Level1Blocks.TRADE_COUNTER) : null;
 			case COUNTER_TOM -> y == FLOOR + 1 ? state(Level1Blocks.TOM_COUNTER) : null;
 			case CLINIC_BED -> y == FLOOR + 1 ? state(Level1Blocks.CLINIC_BED) : null;
 			case SIGNUP_BOOTH -> y == FLOOR + 1 ? state(Level1Blocks.SIGNUP_BOOTH) : y == FLOOR + 2 ? state(Level1Blocks.SIGNUP_SIGN) : null;
 			case RELAY_BOX -> y == FLOOR + 1 ? BackroomsProps.RELAY_DROPOFF_BOX.defaultBlockState().trySetValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH) : null;
 			case TENT_BEDROLL -> y == FLOOR + 1 ? state(Level1Blocks.BEDROLL) : y == TENT_ROOF ? state(Level1Blocks.TARP) : null;
+			// Facing north, a sofa's or table's width runs east and a gurney's length south (MultiPartPropBlock).
+			case SOFA -> y == FLOOR + 1 ? prop(BackroomsProps.PROP_SOFA) : null;
+			case FOLDING_TABLE -> y == FLOOR + 1 ? prop(BackroomsProps.PROP_FOLDING_TABLE) : null;
+			case GURNEY -> y == FLOOR + 1 ? prop(BackroomsProps.HOSPITAL_GURNEY) : null;
+			case SOFA_PART, FOLDING_TABLE_PART, GURNEY_PART -> y == FLOOR + 1 ? state(BackroomsProps.PROP_PART) : null;
 		};
 	}
 
@@ -61,6 +69,10 @@ final class Level1Bases {
 
 	private static BlockState barrier(boolean alongX) {
 		return state(Level1Blocks.JERSEY_BARRIER).setValue(AxisShapedBlock.AXIS, alongX ? Direction.Axis.X : Direction.Axis.Z);
+	}
+
+	private static BlockState prop(Block block) {
+		return block.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH);
 	}
 
 	private static BlockState state(Block block) {

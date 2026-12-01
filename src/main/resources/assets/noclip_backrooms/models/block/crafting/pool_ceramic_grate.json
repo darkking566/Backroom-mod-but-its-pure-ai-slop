@@ -2,7 +2,7 @@
   "parent": "minecraft:block/block",
   "textures": {
     "0": "noclip_backrooms:block/crafting3d/pool_ceramic_grate",
-    "particle": "noclip_backrooms:block/crafting3d/pool_ceramic_grate"
+    "particle": "noclip_backrooms:block/prop_particle/sheet_pool_ceramic_grate"
   },
   "elements": [
     {

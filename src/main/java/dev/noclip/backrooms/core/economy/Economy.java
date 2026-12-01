@@ -30,9 +30,56 @@ public final class Economy {
 	private Economy() {
 	}
 
+	/** What one Backrooms common currency coin fetches from M.E.G.'s exchanger (the buyer), in credits. */
+	public static final int CREDITS_PER_COIN = 10;
+
+	/** How many Backrooms common currency coins the inventory holds. */
+	public static int coins(net.minecraft.world.entity.player.Inventory inventory) {
+		int n = 0;
+		for (int i = 0; i < inventory.getContainerSize(); i++) if (inventory.getItem(i).is(LOST_COIN)) n += inventory.getItem(i).getCount();
+		return n;
+	}
+
+	/** Takes that many coins if the inventory has them; returns whether it did. */
+	public static boolean takeCoins(net.minecraft.world.entity.player.Inventory inventory, int amount) {
+		if (coins(inventory) < amount) return false;
+		for (int i = 0; i < inventory.getContainerSize() && amount > 0; i++) {
+			net.minecraft.world.item.ItemStack stack = inventory.getItem(i);
+			if (!stack.is(LOST_COIN)) continue;
+			int take = Math.min(amount, stack.getCount());
+			stack.shrink(take);
+			amount -= take;
+		}
+		return true;
+	}
+
+	/** Gives coins, dropping what does not fit. */
+	public static void giveCoins(net.minecraft.server.level.ServerPlayer player, int amount) {
+		while (amount > 0) {
+			int n = Math.min(amount, 64);
+			net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(LOST_COIN, n);
+			if (!player.getInventory().add(stack)) player.drop(stack, false);
+			amount -= n;
+		}
+	}
+
+	/** Gemini's "lost old coin" and this coin were two currencies; there is one now: old coins turn into it. */
+	public static void convertOldCoins(net.minecraft.server.level.ServerPlayer player) {
+		net.minecraft.world.item.Item old = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(dev.noclip.backrooms.BackroomsMod.id("lost_old_coin"));
+		var inventory = player.getInventory();
+		for (int i = 0; i < inventory.getContainerSize(); i++) {
+			net.minecraft.world.item.ItemStack stack = inventory.getItem(i);
+			if (stack.is(old)) inventory.setItem(i, new net.minecraft.world.item.ItemStack(LOST_COIN, stack.getCount()));
+		}
+	}
+
 	public static void register() {
 		// Touch the account so its attachment is registered before any player loads.
 		java.util.Objects.requireNonNull(Wallet.CREDITS);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (server.getTickCount() % 40 != 0) return;
+			for (net.minecraft.server.level.ServerPlayer player : server.getPlayerList().getPlayers()) convertOldCoins(player);
+		});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> {
 			output.accept(LOST_COIN);
 			output.accept(STATIC_TAPE);

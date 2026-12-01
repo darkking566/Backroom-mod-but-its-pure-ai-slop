@@ -1,8 +1,8 @@
 """Puts the Frontrooms' objects into the mod: meshes, textures, icons, block states, item models, drops, names and tool
-tags, from institute_list.py (or, with "town", town_list.py) and the Blender output of make_institute_props.py (or
-make_town_props.py); the steps are listed there.
+tags, from institute_list.py and the Blender output of make_institute_props.py; the steps are listed there. (The staff
+town's set, "town", went with the town on 2026-11-30.)
 
-Run: py tools/film/make_institute_data.py <out> <icons> [institute|town]
+Run: py tools/film/make_institute_data.py <out> <icons>
 """
 import json
 import shutil
@@ -10,12 +10,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-SET = sys.argv[3] if len(sys.argv) > 3 else "institute"
-if SET == "town":
-    from town_list import DROPS, PROPS, TOOL  # noqa: E402
-else:
-    from institute_list import DROPS, PROPS, TOOL  # noqa: E402
-PREFIX = "town_" if SET == "town" else "inst_"
+from institute_list import DROPS, PROPS, TOOL  # noqa: E402
+SET = "institute"
+PREFIX = "inst_"
 
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "src/main/resources"

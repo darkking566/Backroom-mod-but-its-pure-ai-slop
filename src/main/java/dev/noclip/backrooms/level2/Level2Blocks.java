@@ -23,6 +23,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -106,6 +108,22 @@ public final class Level2Blocks {
 	public static final Block MACHINE_CABINET = register("machine_cabinet", machine(), p -> new Level2FacingBlock(p, true));
 	public static final Block MACHINE_PANEL = register("machine_panel", machine(), p -> new Level2FacingBlock(p, true));
 
+	/** The Zero Boiler's windows: dark until it is lit. */
+	public static final Block FURNACE_WINDOW = register("furnace_window",
+			machine().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 15 : 0), FurnaceWindow::new);
+
+	private static final class FurnaceWindow extends Block {
+		FurnaceWindow(Properties properties) {
+			super(properties);
+			registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.LIT, false));
+		}
+
+		@Override
+		protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+			builder.add(BlockStateProperties.LIT);
+		}
+	}
+
 	// Lights
 	public static final Block BROKEN_UTILITY_LIGHT = register("broken_utility_light", fixture(0), p -> new Level2AxisBlock(p, FIXTURE[0], FIXTURE[1]));
 	public static final Block UTILITY_LIGHT = register("utility_light", fixture(12), p -> new Level2LightBlock(p, FIXTURE, () -> BROKEN_UTILITY_LIGHT));
@@ -155,9 +173,95 @@ public final class Level2Blocks {
 	public static final Block BROKEN_KNOB_DOOR = exit("broken_knob_door", Level2Exit.BROKEN_KNOB, SoundType.WOOD, 0);
 	public static final Block PINK_DOOR = exit("pink_door", Level2Exit.PINK, SoundType.WOOD, 0);
 	public static final Block ELEVATOR_DOOR = exit("level2_elevator_door", Level2Exit.ELEVATOR, SoundType.METAL, 2);
+	/** Ways out added 2026-11-30: a door with sand under it (101), a door with a piano behind it (126), a dugout (902). */
+	public static final Block DAWN_DOOR = exit("dawn_door", Level2Exit.DAWN, SoundType.METAL, 3);
+	public static final Block PIANO_DOOR = exit("piano_door", Level2Exit.PIANO, SoundType.WOOD, 0);
+	public static final Block DUGOUT = exit("dugout_passage", Level2Exit.DUGOUT, SoundType.GRAVEL, 0);
 
 	public static final Block BREAKER_BOX = register("breaker_box", wallDetail(),
 			p -> new Level2WallDetailBlock(p, 3, 2, 13, 13, 14, 16));
+	// What the points of interest stand about (Level2PoiPlan); one use each, remembered by Level2PoiEvents.
+	public static final Block PARTS_TROLLEY = register("parts_trolley",
+			Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion(),
+			p -> new Level2WallDetailBlock(p, 1, 0, 3, 15, 13, 16));
+	public static final Block FOLDING_LADDER = register("folding_ladder",
+			Properties.of().mapColor(MapColor.METAL).strength(1.5F).sound(SoundType.METAL).noOcclusion(),
+			p -> new Level2WallDetailBlock(p, 2, 0, 2, 14, 16, 16));
+	public static final Block FLASHLIGHT_CRATE = register("flashlight_crate",
+			Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD).noOcclusion(),
+			p -> new Level2WallDetailBlock(p, 2, 0, 3, 14, 11, 15));
+	public static final Block LABELLED_DRUM = register("labelled_drum",
+			Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.5F).sound(SoundType.METAL).noOcclusion(),
+			p -> new Level2WallDetailBlock(p, 3, 0, 3, 13, 14, 13));
+	public static final Block STRIPPED_WIRING = register("stripped_wiring", wallDetail(),
+			p -> new Level2WallDetailBlock(p, 3, 2, 13, 13, 14, 16));
+	public static final Block TUNNEL_MAP = register("tunnel_map", wallDetail(),
+			p -> new Level2WallDetailBlock(p, 0, 0, 15, 16, 16, 16));
+	public static final Block TUNNEL_MAP_FEATHER = register("tunnel_map_feather", wallDetail(),
+			p -> new Level2WallDetailBlock(p, 0, 0, 15, 16, 16, 16));
+	public static final Block COT_FRAME = register("cot_frame",
+			Properties.of().mapColor(MapColor.METAL).strength(1.2F).sound(SoundType.METAL).noOcclusion(),
+			p -> new Level2WallDetailBlock(p, 0, 0, 2, 16, 7, 16));
+	public static final Block SUPPLY_NOTICE = register("supply_notice", wallDetail(),
+			p -> new Level2WallDetailBlock(p, 2, 1, 15, 14, 15, 16));
+	public static final Block PIPE_PILE = register("pipe_pile",
+			Properties.of().mapColor(MapColor.METAL).strength(2.5F).sound(SoundType.METAL).noOcclusion(),
+			p -> new Level2WallDetailBlock(p, 0, 0, 3, 16, 8, 16));
+	public static final Block RAIL_SLEEPERS = register("rail_sleepers",
+			Properties.of().mapColor(MapColor.WOOD).strength(1.0F).sound(SoundType.WOOD).noOcclusion().noCollision(),
+			p -> new Level2WallDetailBlock(p, 0, 0, 0, 16, 2, 16));
+	/** The packing room's numbered crates, 07, 12 and 31. */
+	public static final List<Block> PACKING_CRATES = List.of(registerPackingCrate("packing_crate_07"), registerPackingCrate("packing_crate_12"),
+			registerPackingCrate("packing_crate_31"));
+	public static final Block SHIPPING_LIST = register("shipping_list", wallDetail(),
+			p -> new Level2WallDetailBlock(p, 3, 1, 15, 13, 15, 16));
+	public static final Block NOOK_TERMINAL = register("nook_terminal",
+			Properties.of().mapColor(MapColor.SAND).strength(1.0F).sound(SoundType.METAL).noOcclusion(),
+			p -> new Level2WallDetailBlock(p, 1.5, 0, 0.5, 14.5, 13, 14.5));
+	public static final Block NOOK_TERMINAL_LIT = register("nook_terminal_lit",
+			Properties.of().mapColor(MapColor.SAND).strength(1.0F).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 7),
+			p -> new Level2WallDetailBlock(p, 1.5, 0, 0.5, 14.5, 13, 14.5));
+	public static final Block VOID_ROPE = register("void_rope",
+			Properties.of().mapColor(MapColor.WOOD).strength(0.5F).sound(SoundType.WOOL).noOcclusion().noCollision(),
+			p -> new Level2WallDetailBlock(p, 4, 0, 0, 12, 4, 16));
+	public static final Block CHALK_TALLY = register("chalk_tally", wallDetail(),
+			p -> new Level2WallDetailBlock(p, 1, 2, 15, 15, 14, 16));
+	// The rare ones: the wrecked train, the battery, the burst main, the stragglers' hall and the barricade.
+	public static final Block LOCO_CAB = registerStanding("loco_cab", MapColor.COLOR_YELLOW, SoundType.METAL, 0, 0, 2, 16, 16, 14);
+	public static final Block LOCO_NOSE = registerStanding("loco_nose", MapColor.COLOR_YELLOW, SoundType.METAL, 0, 0, 2, 16, 12, 14);
+	public static final Block HOPPER_CAR = registerStanding("hopper_car", MapColor.METAL, SoundType.METAL, 0, 0, 2, 16, 13, 14);
+	public static final Block BURNT_BATTERY = registerStanding("burnt_battery", MapColor.COLOR_BLACK, SoundType.METAL, 1, 0, 3, 15, 13, 15);
+	public static final Block MELTED_CABLES = registerFlat("melted_cables", SoundType.METAL, 2);
+	/** The burst main hisses and sheds grit and moths until its valve is shut; then it is swapped for the closed one. */
+	public static final Block BURST_MAIN = register("burst_main",
+			Properties.of().mapColor(MapColor.METAL).strength(2.5F).sound(SoundType.METAL).noOcclusion(), Level2BurstBlock::new);
+	public static final Block BURST_MAIN_CLOSED = registerStanding("burst_main_closed", MapColor.METAL, SoundType.METAL, 0, 0, 6, 16, 16, 16);
+	public static final Block SHUTOFF_WHEEL = registerStanding("shutoff_wheel", MapColor.COLOR_RED, SoundType.METAL, 3, 0, 8, 13, 15, 16);
+	public static final Block VALVE_CABINET = registerStanding("valve_cabinet", MapColor.METAL, SoundType.METAL, 2, 0, 8, 14, 13, 16);
+	public static final Block SLEEPING_MAT = registerFlat("sleeping_mat", SoundType.WOOL, 2);
+	public static final Block LESSON_BLACKBOARD = register("lesson_blackboard", wallDetail(),
+			p -> new Level2WallDetailBlock(p, 0, 1, 15, 16, 15, 16));
+	public static final Block TIPPED_TABLE = registerStanding("tipped_table", MapColor.WOOD, SoundType.WOOD, 0, 0, 5, 16, 14, 12);
+	public static final Block CLAW_SCRATCHES = register("claw_scratches", wallDetail(),
+			p -> new Level2WallDetailBlock(p, 1, 1, 15, 15, 15, 16));
+	public static final Block LOOSE_BOARDS = registerFlat("loose_boards", SoundType.WOOD, 2);
+	public static final Block PLANK_BARRICADE = registerStanding("plank_barricade", MapColor.WOOD, SoundType.WOOD, 0, 0, 5, 16, 12, 11);
+	public static final Block SURVIVOR_SATCHEL = registerStanding("survivor_satchel", MapColor.COLOR_BROWN, SoundType.WOOL, 3, 0, 6, 13, 9, 14);
+	public static final Block DEAD_LANTERN = registerStanding("dead_lantern", MapColor.METAL, SoundType.METAL, 5, 0, 5, 11, 9, 11);
+	public static final Block BARBED_COIL = registerFlat("barbed_coil", SoundType.CHAIN, 7);
+	public static final Block ACID_STAIN = registerFlat("acid_stain", SoundType.STONE, 1);
+	// The very rare ones: the old terminus, the machine child's home and the emptied warehouse.
+	public static final Block TRAM_CAB = registerStanding("tram_cab", MapColor.COLOR_YELLOW, SoundType.METAL, 0, 0, 3, 16, 16, 13);
+	public static final Block TRAM_NOSE = registerStanding("tram_nose", MapColor.COLOR_YELLOW, SoundType.METAL, 0, 0, 3, 16, 11, 13);
+	public static final Block TRAM_HOPPER = registerStanding("tram_hopper", MapColor.METAL, SoundType.METAL, 0, 0, 3, 16, 12, 13);
+	public static final Block CABLE_CART = registerStanding("cable_cart", MapColor.METAL, SoundType.METAL, 0, 0, 2, 16, 12, 14);
+	public static final Block STATION_TIMETABLE = register("station_timetable", wallDetail(),
+			p -> new Level2WallDetailBlock(p, 2, 1, 15, 14, 15, 16));
+	public static final Block ARMOR_RACK = registerStanding("armor_rack", MapColor.METAL, SoundType.METAL, 2, 0, 7, 14, 16, 15);
+	public static final Block WORK_NOTES_SHEET = register("work_notes_sheet", wallDetail(),
+			p -> new Level2WallDetailBlock(p, 3, 2, 15, 13, 14, 16));
+	public static final Block PALLET_MARK = registerFlat("pallet_mark", SoundType.STONE, 1);
+	public static final Block HOLLOW_CRATE = registerStanding("hollow_crate", MapColor.WOOD, SoundType.WOOD, 1, 0, 1, 15, 12, 15);
 	public static final Block PRESSURE_GAUGE = register("pressure_gauge", wallDetail(),
 			p -> new Level2WallDetailBlock(p, 4, 0, 14, 12, 12, 16));
 	public static final Block HAZARD_SIGN = register("hazard_sign", wallDetail(),
@@ -183,6 +287,7 @@ public final class Level2Blocks {
 			p -> new Level2OverheadPipeBlock(p, false));
 	public static final Block LEAKING_OVERHEAD_PIPE = register("leaking_overhead_pipe", pipe(MapColor.COLOR_GRAY),
 			p -> new Level2OverheadPipeBlock(p, true));
+	public static final Block PIPE_RISER = register("pipe_riser", pipe(MapColor.SAND));
 	public static final Block NOCLIP_WALL = register("noclip_wall",
 			Properties.of().mapColor(MapColor.COLOR_GRAY).strength(-1.0F, 3600000.0F).noCollision().noLootTable().sound(SoundType.STONE),
 			Level2NoclipWallBlock::new);
@@ -215,6 +320,24 @@ public final class Level2Blocks {
 	private static Properties fixture(int light) {
 		return Properties.of().mapColor(MapColor.METAL).strength(0.5F).sound(SoundType.GLASS).noOcclusion().noCollision()
 				.lightLevel(state -> light);
+	}
+
+	private static Block registerPackingCrate(String name) {
+		return register(name, Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD).noOcclusion(),
+				p -> new Level2WallDetailBlock(p, 1, 0, 1, 15, 14, 15));
+	}
+
+	/** Something solid standing about, with the box it fills when facing north. */
+	private static Block registerStanding(String name, MapColor color, SoundType sound, double minX, double minY, double minZ,
+			double maxX, double maxY, double maxZ) {
+		return register(name, Properties.of().mapColor(color).strength(2.0F).sound(sound).noOcclusion(),
+				p -> new Level2WallDetailBlock(p, minX, minY, minZ, maxX, maxY, maxZ));
+	}
+
+	/** Something lying on the floor that you walk over. */
+	private static Block registerFlat(String name, SoundType sound, double height) {
+		return register(name, Properties.of().mapColor(MapColor.COLOR_GRAY).strength(0.6F).sound(sound).noOcclusion().noCollision(),
+				p -> new Level2WallDetailBlock(p, 0, 0, 0, 16, height, 16));
 	}
 
 	private static Properties wallDetail() {

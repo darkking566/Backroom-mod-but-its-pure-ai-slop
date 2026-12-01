@@ -11,7 +11,7 @@
 | 0 | 大廳（The Lobby） | 朋友（2026-11-26 改版企劃已定案） | [001-Level0-大廳.md](001-Level0-大廳.md) |
 | 0.1 | 天頂站（Zenith Station） | Claude，之後 Gemini 修 | [002-Level0.1-天頂站.md](002-Level0.1-天頂站.md) |
 | 1 | 宜居地帶／停車場（Habitable Zone） | Claude，之後朋友和 Gemini 加內容 | [004-Level1-宜居地帶.md](004-Level1-宜居地帶.md) |
-| 2 | 廢棄維修通道（Abandoned Utility Halls） | Claude，之後 Gemini 加內容 | [007-Level2-廢棄維修通道.md](007-Level2-廢棄維修通道.md) |
+| 2 | 廢棄維修通道（Abandoned Utility Halls） | Claude，之後 Gemini 加內容 | [007-Level2-廢棄維修通道.md](007-Level2-廢棄維修通道.md)、[興趣點](007-Level2-廢棄維修通道（興趣點）.md)、[結構變化](007-Level2-廢棄維修通道（結構變化）.md)、[零號鍋爐](007-Level2-廢棄維修通道（零號鍋爐）.md) |
 | 3 | 電力站（Electrical Station） | Claude，之後朋友和 Gemini 加內容 | [008-Level3-發電站.md](008-Level3-發電站.md) |
 | 4 | 廢棄辦公室（Abandoned Office） | 朋友 | [009-Level4-廢棄辦公室.md](009-Level4-廢棄辦公室.md) |
 
@@ -173,7 +173,7 @@
 | [`level2`](007-Level2-廢棄維修通道.md) | Level 2：廢棄維修通道（Abandoned Utility Halls；Fandom 叫 Pipe Dreams） | `2` | Wikidot（照片與文字）／Fandom | 已實作（從 Level 1 往下的樓梯進入） |
 | [`level3`](008-Level3-發電站.md) | Level 3：發電站（Electrical Station） | `3` | Wikidot（照片與文字） | 已實作（從 Level 2 噴了「3」的門進入） |
 | [`level4`](009-Level4-廢棄辦公室.md) | Level 4：廢棄辦公室（Abandoned Office） | `4` | 中文維基 / Wikidot | 已實作（第一版，從 Level 2 門與 Level 3 電梯進入） |
-| [`level5`](011-Level5-恐怖旅館.md) | Level 5：恐怖旅館（Terror Hotel） | `5` | Wikidot / Fandom 共通 | 未開放 |
+| [`level5`](011-Level5-恐怖旅館.md) | Level 5：恐怖旅館（Terror Hotel） | `5` | Wikidot / Fandom 共通 | 企劃中（未開放） |
 | [`level6`](012-Level6-熄燈.md) | Level 6：熄燈（Lights Out） | `6` | Wikidot / Fandom 共通 | 未開放 |
 | [`level7`](014-Level7-深海恐懼症.md) | Level 7：深海恐懼症（Thalassophobia） | `7` | Wikidot / Fandom 共通 | 未開放 |
 | [`level8`](015-Level8-洞穴系統.md) | Level 8：洞穴系統（Cave System） | `8` | Wikidot / Fandom 共通 | 未開放 |

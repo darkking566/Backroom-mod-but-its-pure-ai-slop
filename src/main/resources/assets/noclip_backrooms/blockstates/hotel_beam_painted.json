@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "noclip_backrooms:block/level5/hotel_beam_painted"
+    },
+    "axis=z": {
+      "model": "noclip_backrooms:block/level5/hotel_beam_painted",
+      "y": 90
+    }
+  }
+}

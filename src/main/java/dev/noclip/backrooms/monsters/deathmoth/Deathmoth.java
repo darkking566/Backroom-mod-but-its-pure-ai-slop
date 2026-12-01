@@ -21,6 +21,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -142,6 +143,22 @@ public class Deathmoth extends Monster {
 		return super.mobInteract(player, hand);
 	}
 
+	/** The corrosive spray, shared with the praetor and the queen: a slime trail, poison and weakness. */
+	public static void sprayAcid(ServerLevel level, Mob from, LivingEntity target, float damage) {
+		if (!from.hasLineOfSight(target)) return;
+		Vec3 dir = target.getEyePosition().subtract(from.getEyePosition()).normalize();
+		for (int i = 1; i <= 6; i++) {
+			level.sendParticles(ParticleTypes.ITEM_SLIME,
+					from.getX() + dir.x * i * 1.4, from.getEyeY() + dir.y * i * 1.4, from.getZ() + dir.z * i * 1.4,
+					4, 0.12, 0.12, 0.12, 0.02);
+		}
+		if (target.hurtServer(level, from.damageSources().mobAttack(from), damage)) {
+			target.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 0));
+			target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0));
+		}
+		from.playSound(SoundEvents.SLIME_SQUISH, 1.0F, 0.7F);
+	}
+
 	void startSpit(LivingEntity target) {
 		spitTarget = target;
 		spitTimer = 0;
@@ -176,17 +193,7 @@ public class Deathmoth extends Monster {
 			if (spitTarget != null && spitTarget.isAlive()) {
 				getLookControl().setLookAt(spitTarget, 45, 45);
 				if (spitTimer == SPIT_AT && hasLineOfSight(spitTarget) && distanceToSqr(spitTarget) <= 169.0) {
-					Vec3 dir = spitTarget.getEyePosition().subtract(getEyePosition()).normalize();
-					for (int i = 1; i <= 6; i++) {
-						level.sendParticles(ParticleTypes.ITEM_SLIME,
-								getX() + dir.x * i * 1.4, getEyeY() + dir.y * i * 1.4, getZ() + dir.z * i * 1.4,
-								4, 0.12, 0.12, 0.12, 0.02);
-					}
-					if (spitTarget.hurtServer(level, damageSources().mobAttack(this), 4.5F)) {
-						spitTarget.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 0));
-						spitTarget.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0));
-					}
-					playSound(SoundEvents.SLIME_SQUISH, 1.0F, 0.7F);
+					sprayAcid(level, this, spitTarget, 4.5F);
 				}
 			}
 			if (spitTimer >= SPIT_TICKS) {

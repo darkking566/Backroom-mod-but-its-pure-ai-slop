@@ -1,0 +1,57 @@
+{
+  "variants": {
+    "facing=north": [
+      {
+        "model": "noclip_backrooms:block/level2/labelled_drum_0"
+      },
+      {
+        "model": "noclip_backrooms:block/level2/labelled_drum_1"
+      },
+      {
+        "model": "noclip_backrooms:block/level2/labelled_drum_2"
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "noclip_backrooms:block/level2/labelled_drum_0",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level2/labelled_drum_1",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level2/labelled_drum_2",
+        "y": 90
+      }
+    ],
+    "facing=south": [
+      {
+        "model": "noclip_backrooms:block/level2/labelled_drum_0",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level2/labelled_drum_1",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level2/labelled_drum_2",
+        "y": 180
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "noclip_backrooms:block/level2/labelled_drum_0",
+        "y": 270
+      },
+      {
+        "model": "noclip_backrooms:block/level2/labelled_drum_1",
+        "y": 270
+      },
+      {
+        "model": "noclip_backrooms:block/level2/labelled_drum_2",
+        "y": 270
+      }
+    ]
+  }
+}

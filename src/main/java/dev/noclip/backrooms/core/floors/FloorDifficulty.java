@@ -391,7 +391,7 @@ public final class FloorDifficulty {
 				picked.setCount(Math.min(picked.getMaxStackSize(), picked.getCount() + 1));
 			}
 		}
-		Item coin = BuiltInRegistries.ITEM.getValue(BackroomsMod.id("lost_old_coin"));
+		Item coin = BuiltInRegistries.ITEM.getValue(BackroomsMod.id("lost_coin"));
 		if (coin == net.minecraft.world.item.Items.AIR) return;
 		if (isHighTierChest && lootBonus >= 0.35) {
 			if (random.nextDouble() < Math.min(0.45, lootBonus * 0.45)) {

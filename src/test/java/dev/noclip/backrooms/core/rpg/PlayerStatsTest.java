@@ -129,18 +129,4 @@ final class PlayerStatsTest {
 		assertTrue(high.magicSanityCostScale() >= 0.65F && high.magicSanityCostScale() < 0.67F);
 		assertTrue(high.totalSanityDrainResistance() > 0.45F && high.totalSanityDrainResistance() <= 0.525F);
 	}
-
-	@Test
-	void badgeTradeoffsExposeExpectedModifiers() {
-		for (Badges.Badge b : Badges.Badge.values()) {
-			assertEquals(6, b.coinCost);
-		}
-		assertEquals(0.80F, Badges.magicSanityCostMultiplier(Badges.Badge.ANOMALY_SCHOLAR), 1.0E-4F);
-		assertEquals(0.85F, Badges.meleeDamageMultiplier(Badges.Badge.ANOMALY_SCHOLAR), 1.0E-4F);
-		assertEquals(0.50F, Badges.meleeHealthCostMultiplier(Badges.Badge.VANGUARD_BREAKER), 1.0E-4F);
-		assertEquals(1.20F, Badges.firearmSpreadMultiplier(Badges.Badge.VANGUARD_BREAKER), 1.0E-4F);
-		assertEquals(30.0, Badges.firearmNoiseRadius(Badges.Badge.TACTICAL_SCOUT), 1.0E-4);
-		assertEquals(70, Badges.regenDelayTicks(Badges.Badge.SCAVENGER_SURVIVOR));
-		assertEquals(0.90F, Badges.monsterDamageMultiplier(Badges.Badge.SCAVENGER_SURVIVOR), 1.0E-4F);
-	}
 }

@@ -1,4 +1,9 @@
 """
+DO NOT RERUN (2026-11-30): 17 of the props this made were deleted from the mod -- every noclipped_* prop and
+prop_sofa_noclipped, prop_desktop_computer_noclipped, prop_phone_noclipped, prop_phone_cracked, prop_wood_chair_pile,
+prop_water_cooler, prop_curtain_heap, prop_standing_mirror, prop_glass_partition_broken (Level 0 now places only the
+film props; docs/3-合成/各層收集.md section 11). Running this again would bring them back. Kept as a record only.
+
 Rebuilds all Backrooms crafting recipes, block salvage loot tables, Ultimate Spiderweb (9x9)
 workstation assets, and lang entries to match the approved physical shaped crafting system:
   - Vanilla 3x3 Crafting Table: Tier 0-1 weapons/armor, medicines, Almond Water consumables,
@@ -615,7 +620,7 @@ PROP_SALVAGE_MAP = {
     "prop_cardboard_pile": [("damp_paper_scrap", 3, 6), ("magazine_bundle", 1, 2), ("insulating_tape", 1, 2), ("stapler", 1, 1)],
     # Enhanced salvage drops for multi-block noclipped appliances too!
     "noclipped_fridge": [("sheet_metal", 3, 5), ("copper_pipe", 2, 4), ("coolant_vial", 1, 2), ("almond_water", 1, 2)],
-    "noclipped_vending_machine": [("sheet_metal", 3, 4), ("green_circuit", 1, 2), ("almond_water", 1, 3), ("lost_old_coin", 1, 2)],
+    "noclipped_vending_machine": [("sheet_metal", 3, 4), ("green_circuit", 1, 2), ("almond_water", 1, 3), ("lost_coin", 1, 2)],
     "noclipped_water_cooler": [("plastic_casing", 2, 4), ("almond_water", 1, 2), ("copper_pipe", 1, 2)],
     "noclipped_file_cabinet": [("sheet_metal", 2, 4), ("screw_nail_box", 1, 2), ("magazine_bundle", 1, 2), ("rusted_office_safe", 1, 1)],
     # 8 new intact counterparts + movie-style towering wood chair pile!
@@ -625,7 +630,7 @@ PROP_SALVAGE_MAP = {
     "prop_file_cabinet": [("sheet_metal", 2, 4), ("screw_nail_box", 1, 2), ("magazine_bundle", 1, 2), ("damp_paper_scrap", 2, 4)],
     "prop_crt_tv": [("crt_tube", 1, 2), ("green_circuit", 1, 2), ("copper_wire", 2, 3), ("office_glass", 1, 2)],
     "prop_water_cooler": [("plastic_casing", 2, 4), ("almond_water", 1, 3), ("copper_pipe", 1, 2)],
-    "prop_vending_machine": [("sheet_metal", 3, 5), ("green_circuit", 1, 2), ("almond_water", 2, 4), ("lost_old_coin", 1, 3)],
+    "prop_vending_machine": [("sheet_metal", 3, 5), ("green_circuit", 1, 2), ("almond_water", 2, 4), ("lost_coin", 1, 3)],
     "prop_fridge": [("sheet_metal", 3, 5), ("copper_pipe", 2, 4), ("coolant_vial", 1, 2), ("almond_water", 1, 2)],
 }
 

@@ -2,14 +2,10 @@ package dev.noclip.backrooms.core.story;
 
 import com.mojang.serialization.Codec;
 import dev.noclip.backrooms.BackroomsMod;
-import dev.noclip.backrooms.core.Home;
-import dev.noclip.backrooms.core.floors.Floors;
 import dev.noclip.backrooms.core.radio.Radio;
 import dev.noclip.backrooms.level0.Level0;
 import dev.noclip.backrooms.level0.Level0Guide;
 import dev.noclip.backrooms.level0.Level0Space;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -24,69 +20,47 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 
 /**
- * A newcomer's first trip (docs/1-遊戲玩法/README.md, "第一趟：跟著纜線走"). Falling into Level 0 for the first
- * time, there is a cable on the floor from where they land to a glowing door; it is the only way out that opens for
- * them: every other exit says there is nothing on the other side, and the cable goes on. Through the door is the M.E.G.
- * institute's receiving room. Once they have been there, Level 0 is as it is for everyone.
+ * The start of a newcomer's trip (docs/1-遊戲玩法/README.md, "遊戲進程：一切都在地圖裡"). The first time someone falls
+ * into Level 0 there is a cable on the floor from where they land to a glowing M.E.G. door, with words on the walls
+ * along it; the door does not open (the user, 2026-11-30): "cannot be opened, look for another way out", and the
+ * walls beside it lie that this is the exit at last. From there they are on their own, like everyone else.
  *
- * Who has been to the institute is counted for each player. Someone who has got home alive before this came in (they
- * were issued a radio) has been. A player put into Level 0 by a command has no cable and is not held to it.
+ * Who has had their cable is counted for each player ({@link #DONE}; someone who was issued a radio before this came in
+ * has had theirs). A player put into Level 0 by a command gets no cable.
  */
 public final class FirstTrip {
-	/** Whether the player has got to the institute. */
+	/** Whether the player has had their cable (the attachment's old name, from when it meant reaching the institute). */
 	public static final AttachmentType<Boolean> DONE = AttachmentRegistry.create(BackroomsMod.id("first_trip_done"),
 			builder -> builder.persistent(Codec.BOOL).copyOnDeath());
-	/** The door at the end of the player's cable (lower half), while they are on their first trip. */
+	/** The door at the end of the player's cable (lower half). */
 	public static final AttachmentType<BlockPos> DOOR = AttachmentRegistry.create(BackroomsMod.id("first_trip_door"),
 			builder -> builder.persistent(BlockPos.CODEC).copyOnDeath());
 	/** A cable this near the landing (across the torus) is the one to follow; further, it is another trip's. */
 	private static final int SAME_STRETCH = 200;
-	private static final int REFUSE_EVERY = 40;
-	private static final Map<UUID, Integer> LAST_REFUSED = new HashMap<>();
-	/** Newcomers whose cable is still being laid: already held to it. */
+	/** Newcomers whose cable is still being laid. */
 	private static final java.util.Set<UUID> LAYING = java.util.concurrent.ConcurrentHashMap.newKeySet();
+	private static final java.util.List<java.util.function.Consumer<ServerPlayer>> NEWCOMERS = new java.util.ArrayList<>();
 
 	private FirstTrip() {
 	}
 
 	public static void register() {
 		StoryBlocks.register();
-		// Out of the Backrooms alive, by the door or any other way: they have been to the institute.
-		Floors.onHome((player, run) -> {
-			player.setAttached(DONE, true);
-			player.removeAttached(DOOR);
-			Missions.onPlayerHome(player);
-		});
 	}
 
-	/** Whether the player has been to the institute (and so may use any exit). */
+	/** Told when a newcomer has landed in Level 0 for the first time (the things on the floor near them). */
+	public static void onNewcomer(java.util.function.Consumer<ServerPlayer> listener) {
+		NEWCOMERS.add(listener);
+	}
+
+	/** Whether the player has had their cable (and so their start in Level 0). */
 	public static boolean done(ServerPlayer player) {
 		return Boolean.TRUE.equals(player.getAttached(DONE)) || Boolean.TRUE.equals(player.getAttached(Radio.ISSUED));
 	}
 
-	/** Whether the player is on their first trip, with a cable to follow, in Level 0. */
-	public static boolean following(ServerPlayer player) {
-		return Level0.is(player.level()) && (player.hasAttached(DOOR) || LAYING.contains(player.getUUID())) && !done(player);
-	}
-
 	/**
-	 * Called by every way out of Level 0 before it takes the player anywhere: on their first trip it does not, and
-	 * says so. Returns whether the player was turned back.
-	 */
-	public static boolean refuse(ServerPlayer player) {
-		if (!following(player)) return false;
-		int now = player.level().getServer().getTickCount();
-		Integer last = LAST_REFUSED.get(player.getUUID());
-		if (last == null || now < last || now - last >= REFUSE_EVERY) {
-			LAST_REFUSED.put(player.getUUID(), now);
-			player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.first_trip.refuse").withStyle(ChatFormatting.GRAY));
-		}
-		return true;
-	}
-
-	/**
-	 * The player fell into Level 0 from outside (through the ground, waking up lost, sent back). On their first trip,
-	 * they get a cable: the one already laid near them, or a new one from where they are.
+	 * The player fell into Level 0 from outside (through the ground, waking up lost, sent back). The first time, they
+	 * get a cable: the one already laid near them by a teammate, or a new one from where they are.
 	 */
 	public static void fellIn(ServerPlayer player) {
 		MinecraftServer server = player.level().getServer();
@@ -94,7 +68,9 @@ public final class FirstTrip {
 		server.schedule(new TickTask(server.getTickCount() + 1, () -> {
 			if (player.isRemoved() || player.hasDisconnected() || done(player)) return;
 			if (!(player.level() instanceof ServerLevel level0) || !Level0.is(level0)) return;
-			BlockPos door = nearbyDoor(level0, player, player.getAttached(DOOR));
+			player.setAttached(DONE, true);
+			for (var listener : NEWCOMERS) listener.accept(player);
+			BlockPos door = null;
 			for (ServerPlayer other : server.getPlayerList().getPlayers()) {
 				if (door != null) break;
 				if (other != player && other.level() == level0) door = nearbyDoor(level0, player, other.getAttached(DOOR));
@@ -106,7 +82,7 @@ public final class FirstTrip {
 			if (!LAYING.add(player.getUUID())) return;
 			Level0Guide.lay(level0, player.blockPosition(), laid -> {
 				LAYING.remove(player.getUUID());
-				if (laid == null || done(player)) player.removeAttached(DOOR);
+				if (laid == null) player.removeAttached(DOOR);
 				else player.setAttached(DOOR, laid);
 			});
 		}));
@@ -121,14 +97,11 @@ public final class FirstTrip {
 		return level0.getBlockState(door).is(StoryBlocks.GUIDE_DOOR) ? door : null;
 	}
 
-	/** The player opened an existing glowing door: always takes them back to the M.E.G. institute. */
+	/** The player tried the glowing door in the Backrooms: it is locked, and it says so. */
 	static void throughDoor(ServerPlayer player) {
 		if (player.isRemoved() || player.hasDisconnected() || !player.isAlive()) return;
-		if (!Home.inBackrooms(player.level().dimension())) return;
-		player.level().playSound(null, player.blockPosition(), SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 0.9F, 0.9F);
-		// The door's light fills the screen first (frontrooms.Briefing), then M.E.G. takes them in.
-		dev.noclip.backrooms.frontrooms.Briefing.throughDoor(player, () -> {
-			if (Home.inBackrooms(player.level().dimension())) Home.send(player);
-		});
+		player.level().playSound(null, player.blockPosition(), SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 0.8F, 0.6F);
+		player.level().playSound(null, player.blockPosition(), SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 0.9F, 0.8F);
+		player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.first_trip.door_locked").withStyle(ChatFormatting.GRAY));
 	}
 }

@@ -52,13 +52,13 @@ final class Level1Ambience {
 				double angle = random.nextDouble() * Math.PI * 2, distance = 8 + random.nextDouble() * 14;
 				level.playSound(null, player.getX() + Math.cos(angle) * distance, Level1ChunkGenerator.CEILING_Y - 1,
 						player.getZ() + Math.sin(angle) * distance, Level1Sounds.PIPE_CLANG, SoundSource.AMBIENT,
-						0.5F + random.nextFloat() * 0.4F, 0.55F + random.nextFloat() * 0.25F);
+						0.5F + random.nextFloat() * 0.4F, 0.85F + random.nextFloat() * 0.25F);
 				NEXT_CLANG.put(id, now + 400 + random.nextInt(700));
 			}
 			if (now >= NEXT_RUMBLE.computeIfAbsent(id, k -> now + 900 + random.nextInt(900))) {
 				double angle = random.nextDouble() * Math.PI * 2;
 				level.playSound(null, player.getX() + Math.cos(angle) * 20, player.getY(), player.getZ() + Math.sin(angle) * 20,
-						Level1Sounds.RUMBLE, SoundSource.AMBIENT, 0.7F, 0.5F + random.nextFloat() * 0.2F);
+						Level1Sounds.RUMBLE, SoundSource.AMBIENT, 0.7F, 0.85F + random.nextFloat() * 0.2F);
 				NEXT_RUMBLE.put(id, now + 1200 + random.nextInt(1500));
 			}
 		}
@@ -85,7 +85,7 @@ final class Level1Ambience {
 		}
 		if (loudest == null) return;
 		level.playSound(null, loudest[0] + 0.5, Level1ChunkGenerator.FLOOR_Y + 1.5, loudest[1] + 0.5, Level1Sounds.GENERATOR,
-				SoundSource.BLOCKS, GENERATOR_REACH / 16.0F, 0.5F);
+				SoundSource.BLOCKS, GENERATOR_REACH / 16.0F, 0.95F);
 	}
 
 	/** The nearest lit hall light or bulb within a few blocks hums; in the dark there is nothing. */

@@ -103,7 +103,7 @@ public final class Blackouts {
 					phase = Phase.DARK;
 					timer = DARK + random.nextInt(DARK_SPREAD);
 					lightsOn = false;
-					play(level, players, Level1Sounds.POWER_OFF, 1.0F, 0.6F);
+					play(level, players, Level1Sounds.POWER_OFF, 1.0F, 0.95F);
 				}
 			}
 			case DARK -> {
@@ -119,7 +119,7 @@ public final class Blackouts {
 					phase = Phase.NORMAL;
 					timer = DELAY + random.nextInt(DELAY_SPREAD);
 					lightsOn = true;
-					play(level, players, Level1Sounds.POWER_ON, 0.8F, 0.8F);
+					play(level, players, Level1Sounds.POWER_ON, 0.8F, 1.0F);
 					// Supplies tend to turn up after a Flickering.
 					Crates.afterFlickering(level);
 				}

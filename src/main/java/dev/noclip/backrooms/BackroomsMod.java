@@ -14,6 +14,7 @@ import dev.noclip.backrooms.level1.Level1;
 import dev.noclip.backrooms.level2.Level2;
 import dev.noclip.backrooms.level3.Level3;
 import dev.noclip.backrooms.level4.Level4;
+import dev.noclip.backrooms.level5.Level5;
 import dev.noclip.backrooms.monsters.Monsters;
 import dev.noclip.backrooms.core.guild.Contracts;
 import dev.noclip.backrooms.core.rpg.SurvivalXp;
@@ -40,7 +41,7 @@ public final class BackroomsMod implements ModInitializer {
 	public void onInitialize() {
 		dev.noclip.backrooms.core.BackroomsDimensions.register();
 		PlayerRpg.register();
-		dev.noclip.backrooms.core.rpg.Badges.register();
+		dev.noclip.backrooms.core.org.Orgs.register();
 		Floors.register();
 		dev.noclip.backrooms.core.floors.FloorDifficulty.register();
 		dev.noclip.backrooms.core.LevelGates.register();
@@ -49,6 +50,7 @@ public final class BackroomsMod implements ModInitializer {
 		dev.noclip.backrooms.level0.film.FilmProps.register();
 		BackroomsItems.register();
 		dev.noclip.backrooms.core.LevelBlocks.register();
+		dev.noclip.backrooms.core.Treasure.register();
 		BackroomsCrafting.register();
 		BackroomsWeaponNetworking.register();
 		Monsters.register();
@@ -78,17 +80,18 @@ public final class BackroomsMod implements ModInitializer {
 		dev.noclip.backrooms.core.ending.Endings.register();
 		dev.noclip.backrooms.core.radio.Radio.register();
 		dev.noclip.backrooms.core.story.FirstTrip.register();
-		dev.noclip.backrooms.core.story.MainQuest.register();
-		dev.noclip.backrooms.core.story.Missions.register();
 		dev.noclip.backrooms.core.trade.Treatment.register();
 		dev.noclip.backrooms.core.guild.GuildRemoval.register();
-		dev.noclip.backrooms.frontrooms.Frontrooms.register();
+		dev.noclip.backrooms.headquarters.Headquarters.register();
+		dev.noclip.backrooms.org.meg.MegHeadquarters.register();
+		dev.noclip.backrooms.org.OrgCompounds.register();
 		Level0.register();
 		Level0p1.register();
 		Level1.register();
 		Level2.register();
 		Level3.register();
 		Level4.register();
+		Level5.register();
 		// Discover and register any separately downloaded level packs (core.pack.LevelPacks).
 		dev.noclip.backrooms.core.pack.LevelPacks.register();
 	}

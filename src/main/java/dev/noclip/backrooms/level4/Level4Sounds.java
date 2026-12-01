@@ -5,7 +5,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 
-/** Level 4's ambient and interactive sounds; sounds.json maps each to vanilla audio. */
+/** Level 4's ambient and interactive sounds, backed by CC0 real recordings under sounds/level4/. */
 final class Level4Sounds {
 	static final SoundEvent RAIN = register("level4.rain");
 	static final SoundEvent HUM = register("level4.hum");
@@ -17,6 +17,11 @@ final class Level4Sounds {
 	static final SoundEvent PHONE_RING = register("level4.phone_ring");
 	static final SoundEvent VANISH = register("level4.vanish");
 	static final SoundEvent ELEVATOR = register("level4.elevator");
+	static final SoundEvent WATERFALL = register("level4.waterfall");
+	static final SoundEvent CHAIR_SCRAPE = register("level4.chair_scrape");
+	static final SoundEvent THUNDER = register("level4.thunder");
+	static final SoundEvent BREAKER = register("level4.breaker");
+	static final SoundEvent DRIP = register("level4.drip");
 
 	private Level4Sounds() {
 	}

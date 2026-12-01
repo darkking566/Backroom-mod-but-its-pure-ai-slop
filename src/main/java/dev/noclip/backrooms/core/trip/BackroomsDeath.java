@@ -10,7 +10,6 @@ import dev.noclip.backrooms.core.field.FieldKit;
 import dev.noclip.backrooms.core.floors.FloorRun;
 import dev.noclip.backrooms.core.floors.Floors;
 import dev.noclip.backrooms.core.locker.RelayService;
-import dev.noclip.backrooms.core.story.FirstTrip;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.ArrayList;
 import java.util.List;
@@ -55,8 +54,8 @@ import org.jspecify.annotations.Nullable;
  *       intact. If a living teammate extracts back to the M.E.G. institute, downed spectators return home with them.</li>
  *   <li><b>Solo death or full team wipe</b> (no living teammates left in the Backrooms): counts as a wipe—carried
  *       items drop/are lost (except Safebox, mapping beacons, keepInventory, or single-trip Gear Insurance rescued to
- *       the institute locker), no spectator mode, and wiped players return to the M.E.G. institute (or a fresh Level 0
- *       if they have never completed their first trip).</li>
+ *       the institute locker), no spectator mode, and wiped players wake in the level they died in, somewhere else in
+ *       it (the user, 2026-11-30: there is no way to the institute for now).</li>
  * </ul>
  */
 public final class BackroomsDeath {
@@ -106,7 +105,8 @@ public final class BackroomsDeath {
 				if (alive.isEmpty()) {
 					restoreFromSpectator(player);
 					Floors.endTrip(player);
-					Home.send(player);
+					String level = Floors.key(player.level());
+					wakeIn(player, level, player.level().dimension().identifier().getPath());
 				} else {
 					attachSpectatorCamera(player, pickTarget(player, alive));
 				}
@@ -226,13 +226,23 @@ public final class BackroomsDeath {
 			spec.removeAttached(Relics.AT);
 			spec.sendSystemMessage(Component.translatable("message.noclip_backrooms.death.team_wipe").withStyle(ChatFormatting.DARK_RED));
 			Floors.endTrip(spec);
-			boolean hadInstitute = FirstTrip.done(spec);
+			String level = Floors.key(lastStanding.level());
+			String stretch = lastStanding.level().dimension().identifier().getPath();
 			server.schedule(new TickTask(server.getTickCount(), () -> {
 				if (spec.isRemoved() || spec.hasDisconnected()) return;
-				if (hadInstitute) Home.send(spec);
-				else LevelExits.fallInto(spec, "0");
+				wakeIn(spec, level, stretch);
 			}));
 		}
+	}
+
+	/**
+	 * After a solo death or a team wipe: the player wakes somewhere else in the level they died in, in the same stretch
+	 * if it is still open (the user, 2026-11-30). Outside the Backrooms, or if that level cannot be opened, Level 0.
+	 */
+	public static void wakeIn(ServerPlayer player, @Nullable String level, @Nullable String stretch) {
+		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.death.woke_same_level").withStyle(ChatFormatting.DARK_GRAY));
+		if (level != null && LevelExits.fallInto(player, level, stretch)) return;
+		LevelExits.fallInto(player, "0");
 	}
 
 	/**
@@ -326,13 +336,13 @@ public final class BackroomsDeath {
 		if (downed.isEmpty()) return;
 		List<ServerPlayer> alive = livingTeammates(server, null);
 		if (alive.isEmpty()) {
-			// If living teammates are already outside the Backrooms (e.g. left via command), bring spectators home.
+			// If living teammates are already outside the Backrooms (e.g. left via command), the spectators wake up.
 			boolean anyoneAtHome = server.getPlayerList().getPlayers().stream()
 					.anyMatch(p -> !isDowned(p) && Home.isHome(p.level().dimension()));
 			if (anyoneAtHome) {
 				for (ServerPlayer spec : downed) {
 					restoreFromSpectator(spec);
-					Home.send(spec);
+					wakeIn(spec, Floors.key(spec.level()), spec.level().dimension().identifier().getPath());
 				}
 			}
 			return;

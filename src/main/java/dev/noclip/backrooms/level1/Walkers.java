@@ -12,14 +12,14 @@ import net.minecraft.world.phys.Vec3;
  * Walks the settlements' people about without their own AI (villagers think with a brain that fights any path we set):
  * a straight step toward the target with collisions, sliding along walls, and a sidestep when stuck on a pillar.
  */
-final class Walkers {
+public final class Walkers {
 	private static final Map<UUID, int[]> STUCK = new HashMap<>();
 
 	private Walkers() {
 	}
 
 	/** One tick of walking toward target at speed blocks per tick; returns the horizontal distance still to go. */
-	static double step(Mob mob, Vec3 target, double speed) {
+	public static double step(Mob mob, Vec3 target, double speed) {
 		Vec3 to = new Vec3(target.x - mob.getX(), 0, target.z - mob.getZ());
 		double distance = to.length();
 		if (distance < 0.4) return distance;

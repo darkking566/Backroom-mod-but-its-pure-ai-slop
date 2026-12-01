@@ -70,7 +70,8 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 			new Level("level_2", "level2", 33, SPOTS),
 			new Level("level_3", "level3", 33, SPOTS),
 			new Level("level_4", "level4", 33, SPOTS),
-			new Level("frontrooms", "frontrooms", 80, new int[][]{{0, 0}, {0, 160}, {-70, 80}}));
+			new Level("level_5", "level5", 33, SPOTS),
+			new Level("headquarters", "org", 80, new int[][]{{0, 0}, {0, 160}, {-70, 80}}));
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -281,7 +282,7 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 	 */
 	private static Map<String, Set<Block>> blocksNamedInCode(Path root) {
 		Set<String> levelPackages = new HashSet<>(LevelAtlas.FOLDERS.values());
-		levelPackages.add("frontrooms");
+		levelPackages.add("org");
 		Map<String, String> holders = new HashMap<>();
 		List<Path> sources = new ArrayList<>();
 		for (String set : List.of("src/main/java", "src/client/java")) {

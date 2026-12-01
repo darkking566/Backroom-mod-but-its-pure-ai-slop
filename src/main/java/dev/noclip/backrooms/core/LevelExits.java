@@ -62,9 +62,17 @@ public final class LevelExits {
 
 	/** Takes the player through an exit to the given level, or tells them nothing is there yet. */
 	public static void use(ServerPlayer player, String level) {
-		// A newcomer's first trip: only the glowing door at the end of the cable opens (core.story.FirstTrip).
-		if (dev.noclip.backrooms.core.story.FirstTrip.refuse(player)) return;
 		MinecraftServer server = player.level().getServer();
+		// From Level 0 into Level 1 only once the wanderer has shown the way (core.story.Wanderer, 2026-11-30).
+		if (level.equals("1") && dev.noclip.backrooms.level0.Level0.is(player.level())
+				&& !dev.noclip.backrooms.core.story.Wanderer.led(player)) {
+			Integer last = LAST_REFUSED.get(player.getUUID());
+			if (last == null || server.getTickCount() - last >= REFUSE_INTERVAL || server.getTickCount() < last) {
+				LAST_REFUSED.put(player.getUUID(), server.getTickCount());
+				player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.exit_unknown_way"));
+			}
+			return;
+		}
 		for (var listener : LISTENERS) listener.accept(player, level);
 		Integer lockedUntil = LOCKED_UNTIL.get(player.getUUID());
 		if (lockedUntil != null && server.getTickCount() < lockedUntil) {
@@ -102,6 +110,14 @@ public final class LevelExits {
 	 * the Backrooms pulling someone back in (core.trip.Pull), waking up lost after dying, and M.E.G. contracts.
 	 */
 	public static boolean fallInto(ServerPlayer player, String level) {
+		return fallInto(player, level, null);
+	}
+
+	/**
+	 * Like {@link #fallInto(ServerPlayer, String)}, into a chosen stretch of the level (M.E.G.'s board, 2026-11-29):
+	 * {@link BackroomsDimensions#FRESH} for a new one, the path of an open one to join it, or null for whichever is open.
+	 */
+	public static boolean fallInto(ServerPlayer player, String level, @org.jspecify.annotations.Nullable String instance) {
 		Arrival arrival = OPEN.get(level);
 		if (arrival == null) return false;
 		MinecraftServer server = player.level().getServer();
@@ -112,10 +128,12 @@ public final class LevelExits {
 			// The team's stretch of that level (core.trip.Expedition): whoever falls in after the first lands near them.
 			ANCHORS.put(player.getUUID(), dev.noclip.backrooms.core.trip.Expedition.zone(server, level));
 			boolean arrived;
+			BackroomsDimensions.pinNext(instance);
 			try {
 				arrived = arrival.arrive(player);
 			} finally {
 				ANCHORS.remove(player.getUUID());
+				BackroomsDimensions.pinNext(null);
 			}
 			if (arrived && !Home.inBackrooms(from)) {
 				if (level.equals("0")) {

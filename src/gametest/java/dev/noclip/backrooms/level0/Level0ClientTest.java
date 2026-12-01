@@ -39,7 +39,7 @@ public final class Level0ClientTest implements FabricClientGameTest {
 			save = game.getWorldSave();
 			var server = game.getServer();
 			// Not a newcomer: the first trip's cable (core.story.FirstTrip) belongs to the story test.
-			server.runOnServer(s -> s.getPlayerList().getPlayers().forEach(p -> p.setAttached(dev.noclip.backrooms.core.story.FirstTrip.DONE, true)));
+			server.runOnServer(s -> s.getPlayerList().getPlayers().forEach(p -> { p.setAttached(dev.noclip.backrooms.core.story.FirstTrip.DONE, true); p.setAttached(dev.noclip.backrooms.core.story.Wanderer.LED, true); }));
 			game.getConnection().waitForChunksRender();
 			server.runCommand("gamerule send_command_feedback false");
 			server.runCommand("gamerule noclip_backrooms:edge_shift false");
@@ -81,6 +81,8 @@ public final class Level0ClientTest implements FabricClientGameTest {
 			});
 
 			checkBlocks(context, game);
+			int standY0 = Level0ChunkGenerator.FLOOR_Y + 1;
+			checkFilmNests(context, game, standY0);
 			ExitClientChecks.run(context, game, Maze.CENTER, Maze.CENTER);
 			checkEdgeShift(context, game, standY);
 			checkRedRoomLoop(context, game, standY);
@@ -179,10 +181,13 @@ public final class Level0ClientTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			if (pitCentre) server.runOnServer(s -> check(Math.floorDiv(player(s).getBlockX(), Maze.CELL) == Math.floorDiv(landX, Maze.CELL) && !player(s).isInWall(),
 					"pit landing not on the first cell's walkway: " + player(s).position()));
-			else server.runOnServer(s -> check(Math.floorDiv(player(s).getBlockX(), Maze.CELL) >= Math.floorDiv(landX, Maze.CELL) + 1
+			// Noclip lands you against a wall of the first cell that has room (Noclip.findWallsideLanding), so the stone in
+			// the first cell's centre only has to be kept out of the way: not inside it, not inside any wall.
+			else server.runOnServer(s -> check(Math.floorDiv(player(s).getBlockX(), Maze.CELL) >= Math.floorDiv(landX, Maze.CELL)
 					&& Math.floorDiv(player(s).getBlockX(), Maze.CELL) < Math.floorDiv(landX, Maze.CELL) + 64
-					&& Math.floorDiv(player(s).getBlockZ(), Maze.CELL) == Math.floorDiv(landZ, Maze.CELL) && !player(s).isInWall(),
-					"blocked landing not skipped: " + player(s).position() + ", first cell " + landX + ", " + landZ));
+					&& Math.floorDiv(player(s).getBlockZ(), Maze.CELL) == Math.floorDiv(landZ, Maze.CELL) && !player(s).isInWall()
+					&& !player(s).blockPosition().equals(new BlockPos(landX, standY, landZ)),
+					"landing not beside the blocked centre: " + player(s).position() + ", first cell " + landX + ", " + landZ));
 
 			context.waitTicks(80);
 			server.runCommand("execute as @a at @s run fill ~ ~ ~ ~ ~1 ~ minecraft:stone");
@@ -385,10 +390,7 @@ public final class Level0ClientTest implements FabricClientGameTest {
 		var server = game.getServer();
 		double originC = Maze.CENTER + 0.5;
 		server.runCommand("execute as @a in noclip_backrooms:level_0 run tp @s " + originC + " " + standY + " " + originC + " 0 0");
-		// Every player starts with a limited-battery flashlight on join (custom 5-bar battery, no vanilla durability).
-		check(server.computeOnServer(s -> player(s).entityTags().contains(FlashlightItem.STARTER_TAG)),
-				"starter flashlight tag not granted on join");
-
+		// Nobody is handed a flashlight on joining (2026-11-30, core.story.StartKit): it is given here.
 		server.runCommand("item replace entity @a weapon.mainhand with noclip_backrooms:flashlight");
 		context.waitTicks(3);
 		check(server.computeOnServer(s -> {
@@ -671,6 +673,67 @@ public final class Level0ClientTest implements FabricClientGameTest {
 		context.waitTicks(5);
 	}
 
+	/**
+	 * The film-store furniture (FilmNests): a showroom room and a packed room in the centre Stage hold what the plan
+	 * says, and every part block of a multi-block piece knows its master once its chunk has loaded.
+	 */
+	private static void checkFilmNests(ClientGameTestContext context, TestSingleplayerContext game, int standY) {
+		var server = game.getServer();
+		long seed = server.computeOnServer(s -> Level0ChunkGenerator.mazeSeed(
+				Level0.open(s).getChunkSource().randomState()));
+		long sector = FilmNests.showroomSector(seed, 0, 0);
+		check(sector != Long.MIN_VALUE, "the centre Stage has no showroom");
+		int sx = (int) (sector >> 32), sz = (int) sector;
+		int[] showroom = null, packed = null;
+		int best = -1;
+		for (int i = 0; i < Maze.SECTOR * Maze.SECTOR; i++) {
+			int cx = sx * Maze.SECTOR + i % Maze.SECTOR, cz = sz * Maze.SECTOR + i / Maze.SECTOR;
+			FilmNests.Kind kind = FilmNests.kindAt(seed, cx, cz);
+			if (kind != FilmNests.Kind.SHOWROOM) continue;
+			FilmNests.Plan plan = FilmNests.plan(seed, cx, cz, kind);
+			if (plan.pieces.size() > best && !plan.masters.isEmpty()) {
+				best = plan.pieces.size();
+				showroom = new int[] {cx, cz};
+			}
+		}
+		for (int i = 0; i < Maze.STAGE_SECTORS * Maze.STAGE_SECTORS && packed == null; i++) {
+			FilmNests.SectorNest nest = FilmNests.sectorNest(seed, i % Maze.STAGE_SECTORS, i / Maze.STAGE_SECTORS);
+			if (nest != null && nest.kind() == FilmNests.Kind.PACKED) packed = new int[] {nest.cx(), nest.cz()};
+		}
+		check(showroom != null && best >= 3, "no furnished showroom room (best " + best + " pieces)");
+		visitNest(context, game, seed, showroom, FilmNests.Kind.SHOWROOM, standY, "level0_film_showroom");
+		if (packed != null) visitNest(context, game, seed, packed, FilmNests.Kind.PACKED, standY, "level0_film_packed");
+	}
+
+	private static void visitNest(ClientGameTestContext context, TestSingleplayerContext game, long seed, int[] cell,
+			FilmNests.Kind kind, int standY, String shot) {
+		var server = game.getServer();
+		int x0 = cell[0] * Maze.CELL, z0 = cell[1] * Maze.CELL;
+		server.runCommand("gamemode spectator @a");
+		// Night vision only so the screenshot shows the furniture (a trip's anomaly may have the lights out).
+		server.runCommand("effect give @a minecraft:night_vision 30 0 true");
+		server.runCommand("execute as @a in noclip_backrooms:level_0 run tp @s "
+				+ (x0 + 1.5) + " " + (standY + 2) + " " + (z0 + 1.5) + " -45 25");
+		game.getConnection().waitForChunksDownload();
+		context.waitTicks(20);
+		game.getConnection().waitForChunksRender();
+		context.takeScreenshot(shot);
+		FilmNests.Plan plan = FilmNests.plan(seed, cell[0], cell[1], kind);
+		server.runOnServer(s -> {
+			ServerLevel level = player(s).level();
+			for (var entry : plan.blocks.entrySet()) {
+				BlockPos pos = BlockPos.of(entry.getKey());
+				check(level.getBlockState(pos).equals(entry.getValue()),
+						kind + " piece missing at " + pos + ": " + level.getBlockState(pos) + " instead of " + entry.getValue());
+			}
+			for (var entry : plan.masters.entrySet()) {
+				BlockPos pos = BlockPos.of(entry.getKey());
+				check(level.getBlockEntity(pos) instanceof dev.noclip.backrooms.props.PropBlockEntity part
+						&& part.masterPos().equals(BlockPos.of(entry.getValue())), kind + " part not linked at " + pos);
+			}
+		});
+	}
+
 	private static void checkZonePois(ClientGameTestContext context, TestSingleplayerContext game, int standY) {
 		var server = game.getServer();
 		int c = Maze.CENTER;
@@ -725,14 +788,14 @@ public final class Level0ClientTest implements FabricClientGameTest {
 			ServerLevel level = player(s).level();
 			check(level.getBlockState(new BlockPos(mx + c, mFloor, mz + c)).is(ModBlocks.MANILA_WOOD_FLOOR),
 					"Megahall lounge wood inlay missing");
-			check(level.getBlockState(new BlockPos(mx + c, mFloor + 1, mz + c)).is(BackroomsProps.NOCLIPPED_FOLDING_TABLE),
+			check(level.getBlockState(new BlockPos(mx + c, mFloor + 1, mz + c)).is(dev.noclip.backrooms.level0.film.FilmProps.COFFEE_TABLE_GLASS),
 					"Megahall lounge table missing");
-			check(level.getBlockState(new BlockPos(mx + c + 1, mFloor + 1, mz + c)).is(BackroomsProps.NOCLIPPED_CRT_TV),
-					"Megahall lounge CRT TV missing");
-			check(level.getBlockState(new BlockPos(mx + c, mFloor + 1, mz + c + 1)).is(BackroomsProps.NOCLIPPED_OFFICE_CHAIR),
-					"Megahall lounge office chair missing");
-			check(level.getBlockState(new BlockPos(mx + c - 1, mFloor + 1, mz + c + 1)).is(BackroomsProps.NOCLIPPED_WATER_COOLER),
-					"Megahall lounge water cooler missing");
+			check(level.getBlockState(new BlockPos(mx + c + 1, mFloor + 1, mz + c)).is(dev.noclip.backrooms.level0.film.FilmProps.TV_VCR),
+					"Megahall lounge TV missing");
+			check(level.getBlockState(new BlockPos(mx + c, mFloor + 1, mz + c + 1)).is(dev.noclip.backrooms.level0.film.FilmProps.RECLINER_TAN),
+					"Megahall lounge recliner missing");
+			check(level.getBlockState(new BlockPos(mx + c - 1, mFloor + 1, mz + c + 1)).is(dev.noclip.backrooms.level0.film.FilmProps.BOX_STACK),
+					"Megahall lounge box stack missing");
 			check(level.getBlockState(new BlockPos(mx + c, mFloor + 6, mz + c)).is(ModBlocks.FLUORESCENT_LIGHT),
 					"Megahall lounge lightwell lamp missing");
 		});
@@ -769,8 +832,8 @@ public final class Level0ClientTest implements FabricClientGameTest {
 		context.takeScreenshot("level0_darkened_signal");
 		server.runOnServer(s -> {
 			ServerLevel level = player(s).level();
-			check(level.getBlockState(new BlockPos(dx + c, standY, dz + c)).is(BackroomsProps.NOCLIPPED_CRT_TV),
-					"Darkened signal CRT TV missing");
+			check(level.getBlockState(new BlockPos(dx + c, standY, dz + c)).is(dev.noclip.backrooms.level0.film.FilmProps.TV_VCR),
+					"Darkened VHS corner TV missing");
 			check(level.getBlockState(new BlockPos(dx + c + 1, standY, dz + c)).is(BackroomsProps.WANDERER_REMAINS),
 					"Darkened signal wanderer remains missing");
 			check(level.getBlockState(new BlockPos(dx + c - 1, standY, dz + c + 1)).is(Level1Blocks.SUPPLY_CRATE),

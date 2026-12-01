@@ -1,5 +1,5 @@
 {
-  "frontrooms": [
+  "headquarters": [
     "block/level0/carpet",
     "block/level0/carpet_1",
     "block/level0/carpet_2",
@@ -96,7 +96,18 @@
     "block/level0/hub_door_top",
     "block/level0/hub_frame"
   ],
-  "level_2": [],
+  "level_2": [
+    "block/level0p1/lab_notes",
+    "block/level1/cardboard",
+    "block/level1/computer_case",
+    "block/level1/computer_screen",
+    "block/level1/desk_leg",
+    "block/level1/desk_top",
+    "block/level1/door_jamb",
+    "block/level1/shelf_board",
+    "block/level1/shelf_frame",
+    "block/level3/table_top"
+  ],
   "level_3": [],
   "level_4": [
     "block/level0p1/counter_front",
@@ -182,6 +193,7 @@
     "block/level2/valve_red",
     "block/level2/void_concrete"
   ],
+  "level_5": [],
   "shared": [
     "block/level0/exit_bar",
     "block/level0/fun_door",
@@ -278,6 +290,9 @@
     "block/level2/broken_knob_door_top",
     "block/level2/crate_side",
     "block/level2/crate_top",
+    "block/level2/dawn_door_bottom",
+    "block/level2/dawn_door_top",
+    "block/level2/dugout_passage_bottom",
     "block/level2/elevator_door_bottom",
     "block/level2/elevator_door_top",
     "block/level2/engraved_giant_door_0",
@@ -290,6 +305,8 @@
     "block/level2/marked_door_3_top",
     "block/level2/marked_door_4_bottom",
     "block/level2/marked_door_4_top",
+    "block/level2/piano_door_bottom",
+    "block/level2/piano_door_top",
     "block/level2/pink_door_bottom",
     "block/level2/pink_door_top",
     "block/level2/pipe_grey",
@@ -299,12 +316,16 @@
     "block/level2/plain_metal_door_top",
     "block/level2/plywood_door_bottom",
     "block/level2/plywood_door_top",
+    "block/level2/poi_number_07",
+    "block/level2/poi_number_12",
+    "block/level2/poi_number_31",
     "block/level2/rainbow_giant_door_0",
     "block/level2/rainbow_giant_door_1",
     "block/level2/rainbow_giant_door_2",
     "block/level2/rainbow_giant_door_3",
     "block/level2/toolbox",
     "block/level2/toolbox_metal",
+    "block/level2/utility_wall",
     "block/level2/valve_red",
     "block/level3/brass",
     "block/level3/cot_canvas",
@@ -346,6 +367,17 @@
     "block/level4/tbd_hoard_side",
     "block/level4/tbd_shelf",
     "block/level4/vending_front",
-    "block/level4/vending_side"
+    "block/level4/vending_side",
+    "block/level5/beverly_wall",
+    "block/level5/boiler_iron",
+    "block/level5/boiler_locker_front",
+    "block/level5/boiler_moth_nest",
+    "block/level5/hotel_brass",
+    "block/level5/hotel_green_shade",
+    "block/level5/hotel_leather",
+    "block/level5/hotel_linen_white",
+    "block/level5/hotel_mahogany",
+    "block/level5/hotel_palm_leaf",
+    "block/level5/hotel_velvet_crimson"
   ]
 }

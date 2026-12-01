@@ -60,10 +60,14 @@ public final class Level2 {
 		// How you arrive here through an exit from another level (see core.LevelExits): Level 1's stairs down lead here.
 		LevelExits.open("2", Level2Travel::enter);
 		Level2Heat.register();
+		Level2PoiEvents.register();
+		Level2BoilerEvents.register();
 		Level2Windows.register();
 		Level2Hounds.register();
 		Level2Monsters.register();
 		Level2Bases.register();
 		Level2Ambience.register();
+		Level2Wanders.register();
+		Level2ExitSigns.register();
 	}
 }

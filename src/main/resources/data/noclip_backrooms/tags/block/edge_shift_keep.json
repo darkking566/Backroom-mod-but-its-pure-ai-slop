@@ -11,6 +11,7 @@
     "noclip_backrooms:anomaly_portal_door",
     "noclip_backrooms:locked_utility_door",
     "noclip_backrooms:guide_cable",
-    "noclip_backrooms:guide_door"
+    "noclip_backrooms:guide_door",
+    "noclip_backrooms:floor_pickup"
   ]
 }

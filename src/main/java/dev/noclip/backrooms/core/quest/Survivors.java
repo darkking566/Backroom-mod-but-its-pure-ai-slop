@@ -10,7 +10,7 @@ import dev.noclip.backrooms.core.economy.Wallet;
 import dev.noclip.backrooms.core.floors.Floors;
 import dev.noclip.backrooms.core.people.People;
 import dev.noclip.backrooms.core.people.Person;
-import dev.noclip.backrooms.core.rpg.Badges;
+import dev.noclip.backrooms.core.org.Licenses;
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
 import dev.noclip.backrooms.core.trade.ShopRole;
 import dev.noclip.backrooms.items.BackroomsItems;
@@ -523,7 +523,7 @@ public final class Survivors {
 	public static boolean isAtSafePoint(Person survivor, ServerPlayer rescuer) {
 		if (survivor == null || rescuer == null || survivor.level() != rescuer.level()) return false;
 		if (Home.inBackrooms(survivor.level().dimension())) {
-			if (Badges.inSafeZone(rescuer) && survivor.distanceTo(rescuer) <= 12.0) return true;
+			if (Licenses.inSafeZone(rescuer) && survivor.distanceTo(rescuer) <= 12.0) return true;
 			BlockPos center = survivor.blockPosition();
 			for (BlockPos p : BlockPos.betweenClosed(center.offset(-10, -4, -10), center.offset(10, 4, 10))) {
 				if (survivor.level().getBlockState(p).is(BackroomsProps.RELAY_DROPOFF_BOX)) return true;
@@ -552,8 +552,8 @@ public final class Survivors {
 		int coins = 2 + (luck >= 6 ? 1 : 0);
 
 		PlayerRpg.grantXp(rescuer, xp);
-		Wallet.add(rescuer, credits);
-		ItemStack coinStack = new ItemStack(BackroomsItems.LOST_OLD_COIN, coins);
+		dev.noclip.backrooms.core.economy.Economy.giveCoins(rescuer, (int) (credits / dev.noclip.backrooms.core.economy.Economy.CREDITS_PER_COIN));
+		ItemStack coinStack = new ItemStack(dev.noclip.backrooms.core.economy.Economy.LOST_COIN, coins);
 		if (!rescuer.getInventory().add(coinStack)) rescuer.drop(coinStack, false);
 		PlayerRpg.restoreSanity(rescuer, 25.0F);
 		LevelGates.grantFlag(rescuer.level().getServer(), "quest:" + script.id);
@@ -565,7 +565,7 @@ public final class Survivors {
 					16, 0.5, 0.6, 0.5, 0.05);
 		}
 		rescuer.sendSystemMessage(Component.translatable("message.noclip_backrooms.survivor.reward",
-				survivor.getName(), xp, credits, coins).withStyle(ChatFormatting.GOLD));
+				survivor.getName(), xp, credits / dev.noclip.backrooms.core.economy.Economy.CREDITS_PER_COIN + coins).withStyle(ChatFormatting.GOLD));
 		String dimPath = dev.noclip.backrooms.core.BackroomsDimensions.basePath(rescuer.level().dimension());
 		String clueSuffix = switch (dimPath) {
 			case "level_0", "level_1", "level_2", "level_3", "level_4", "frontrooms" -> dimPath;

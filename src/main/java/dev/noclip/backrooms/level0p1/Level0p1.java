@@ -68,5 +68,6 @@ public final class Level0p1 {
 		ZenithBlackouts.register();
 		ZenithEntrance.register();
 		ZenithRobots.register();
+		ZenithExitSigns.register();
 	}
 }

@@ -1,7 +1,6 @@
 package dev.noclip.backrooms.weapons;
 
 import dev.noclip.backrooms.BackroomsMod;
-import dev.noclip.backrooms.core.rpg.Badges;
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
 import dev.noclip.backrooms.core.rpg.PlayerStats;
 import java.util.HashSet;
@@ -176,7 +175,7 @@ public final class BackroomsFirearmItem extends Item {
 		}
 
 		PlayerStats stats = PlayerRpg.get(player);
-		float saveChance = Math.min(0.45F, stats.engAmmoSaveChance() + Badges.extraAmmoSaveChance(player));
+		float saveChance = Math.min(0.45F, stats.engAmmoSaveChance());
 		boolean savedAmmo = !player.isCreative() && saveChance > 0.0F && player.getRandom().nextFloat() < saveChance;
 		if (savedAmmo) {
 			serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(),
@@ -189,10 +188,10 @@ public final class BackroomsFirearmItem extends Item {
 		boolean acidAmmo = "ammo_12g_acid".equals(usedAmmo) || mode == FireMode.ACID_SHOTGUN;
 		boolean apAmmo = "ammo_308_ap".equals(usedAmmo) || mode == FireMode.PIERCING_AP || mode == FireMode.RAILGUN_ARC;
 		float effSpread = (aiming ? spread * 0.25F : spread)
-				* stats.firearmSpreadScale() * Badges.firearmSpreadMultiplier(player);
+				* stats.firearmSpreadScale();
 		float adsBonus = (aiming && hasOpticalScope()) ? 1.20F : 1.0F;
 		float evoMult = WeaponEvolution.damageMultiplier(stack);
-		float critChance = Math.min(0.45F, stats.critChance() + Badges.extraFirearmCritChance(player));
+		float critChance = Math.min(0.45F, stats.critChance());
 		boolean crit = critChance > 0.0F && player.getRandom().nextFloat() < critChance;
 		float critMult = crit ? 1.35F : 1.0F;
 
@@ -315,7 +314,7 @@ public final class BackroomsFirearmItem extends Item {
 		}
 
 		if (mode != FireMode.SILENT_NAIL && mode != FireMode.TASER_STUN) {
-			double alertRadius = Badges.firearmNoiseRadius(player);
+			double alertRadius = 24.0;
 			for (Monster m : serverLevel.getEntitiesOfClass(Monster.class, player.getBoundingBox().inflate(alertRadius))) {
 				if (m.getTarget() == null) m.setTarget(player);
 			}

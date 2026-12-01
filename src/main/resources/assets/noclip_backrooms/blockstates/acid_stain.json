@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noclip_backrooms:block/level2/acid_stain"
+    },
+    "facing=east": {
+      "model": "noclip_backrooms:block/level2/acid_stain",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "noclip_backrooms:block/level2/acid_stain",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noclip_backrooms:block/level2/acid_stain",
+      "y": 270
+    }
+  }
+}

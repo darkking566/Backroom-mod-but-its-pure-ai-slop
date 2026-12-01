@@ -34,12 +34,13 @@ final class QuotaMathTest {
 
 	@Test
 	void quotaGrowsThirtyPercentACycleAndWithTheTeam() {
-		assertEquals(100, QuotaMath.quota(0, 1));
-		assertEquals(130, QuotaMath.quota(1, 1));
-		assertEquals(169, QuotaMath.quota(2, 1));
-		assertEquals(160, QuotaMath.quota(0, 2));
-		assertEquals(220, QuotaMath.quota(0, 3));
-		assertEquals(280, QuotaMath.quota(0, 4));
+		// In Backrooms common currency coins since 2026-11-29 (1 coin = 10 credits).
+		assertEquals(10, QuotaMath.quota(0, 1));
+		assertEquals(13, QuotaMath.quota(1, 1));
+		assertEquals(17, QuotaMath.quota(2, 1));
+		assertEquals(16, QuotaMath.quota(0, 2));
+		assertEquals(22, QuotaMath.quota(0, 3));
+		assertEquals(28, QuotaMath.quota(0, 4));
 	}
 
 	@Test

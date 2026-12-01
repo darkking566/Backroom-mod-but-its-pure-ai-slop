@@ -32,10 +32,28 @@ import net.minecraft.world.phys.Vec3;
  * Waiting to be picked up (docs/1-遊戲玩法/README.md, "撤離接應倒數"). Getting out is never a click: whoever
  * calls for extraction (from a base they settled at, at an exit door, with a homeward anchor) has to hold out where
  * they are for 30 to 60 seconds, longer the deeper the trip has gone, while the signal draws whatever is near and,
- * twice, brings more out of the dark. Wander off, change level or die and the pickup is off. The pickup M.E.G. sends
- * for the first assignment (core.story.MainQuest) is quiet: nothing is drawn to it.
+ * twice, brings more out of the dark. Wander off, change level or die and the pickup is off. A quiet pickup draws
+ * nothing to it.
+ *
+ * Only an outpost answers (the user, 2026-11-30): a call made near an organisation's outpost door is picked up and
+ * taken to that organisation's headquarters (headquarters.Headquarters sets the {@link Pickup}); anywhere else (an EXIT
+ * door out in the halls, a base settled at alone, a homeward anchor) nobody answers. {@link #ANSWERED} makes every call
+ * answered by M.E.G., for tests.
  */
 public final class Extraction {
+	/** For tests: every call is answered, and the pickup takes the caller to M.E.G. */
+	public static boolean ANSWERED = false;
+
+	/** Who answers a call made at a place: how they take the caller away, or null when nobody does. */
+	public interface Pickup {
+		java.util.function.@org.jspecify.annotations.Nullable Consumer<ServerPlayer> answer(ServerPlayer player, Vec3 at);
+	}
+
+	private static Pickup pickup = (player, at) -> null;
+
+	public static void setPickup(Pickup answer) {
+		pickup = answer;
+	}
 	/** How often the signal calls the creatures near it, and how far it carries. */
 	private static final int CALL_EVERY = 40;
 	private static final double CALL_RANGE = 40;
@@ -49,6 +67,8 @@ public final class Extraction {
 		final int floor;
 		final boolean quiet;
 		final ServerBossEvent bar;
+		/** Where the pickup takes the caller. */
+		java.util.function.Consumer<ServerPlayer> deliver = Home::send;
 		int left;
 
 		Run(ServerPlayer player, Vec3 at, double radius, int total, int floor, boolean quiet) {
@@ -88,13 +108,21 @@ public final class Extraction {
 
 	public static boolean start(ServerPlayer player, Vec3 at, double radius, boolean quiet) {
 		if (!Home.inBackrooms(player.level().dimension())) return false;
+		java.util.function.Consumer<ServerPlayer> deliver = ANSWERED ? Home::send : pickup.answer(player, at);
+		if (deliver == null) {
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 0.8F, 0.7F);
+			player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.extraction.no_answer").withStyle(ChatFormatting.GRAY));
+			return false;
+		}
 		if (RUNS.containsKey(player.getUUID())) {
 			player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.extraction.already").withStyle(ChatFormatting.YELLOW));
 			return false;
 		}
 		int floor = Math.max(1, Floors.of(player).floor());
 		int seconds = seconds(floor);
-		RUNS.put(player.getUUID(), new Run(player, at, radius, seconds * 20, floor, quiet));
+		Run started = new Run(player, at, radius, seconds * 20, floor, quiet);
+		started.deliver = deliver;
+		RUNS.put(player.getUUID(), started);
 		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.extraction." + (quiet ? "started_quiet" : "started"), seconds).withStyle(ChatFormatting.GOLD));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.PLAYERS, 1.0F, 0.6F);
 		return true;
@@ -145,7 +173,7 @@ public final class Extraction {
 				run.bar.removeAllPlayers();
 				it.remove();
 				player.sendSystemMessage(Component.translatable("message.noclip_backrooms.extraction.done").withStyle(ChatFormatting.GREEN));
-				Home.send(player);
+				run.deliver.accept(player);
 			}
 		}
 	}

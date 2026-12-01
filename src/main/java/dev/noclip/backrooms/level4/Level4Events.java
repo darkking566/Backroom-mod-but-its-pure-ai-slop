@@ -86,7 +86,7 @@ final class Level4Events {
 				}
 				BREAKER_NEXT.put(pos.immutable(), now + BREAKER_COOLDOWN);
 				int fixed = restoreLights((ServerLevel) world, pos);
-				world.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 1.0F, 0.85F);
+				world.playSound(null, pos, Level4Sounds.BREAKER, SoundSource.BLOCKS, 0.9F, 0.95F);
 				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level4.breaker_restored", fixed));
 				return InteractionResult.SUCCESS;
 			}
@@ -111,7 +111,7 @@ final class Level4Events {
 			}
 
 			if (state.is(Level4Blocks.OFFICE_DESK_PHONE)) {
-				world.playSound(null, pos, Level4Sounds.PHONE_RING, SoundSource.BLOCKS, 0.7F, 1.15F);
+				world.playSound(null, pos, Level4Sounds.PHONE_RING, SoundSource.BLOCKS, 0.7F, 1.0F);
 				long seed = Level4ChunkGenerator.planSeed(((ServerLevel) world).getChunkSource().randomState());
 				int[] omega = nearestOmega(seed, sp.getBlockX(), sp.getBlockZ());
 				if (omega != null && world.getRandom().nextInt(100) < 75) {
@@ -213,7 +213,7 @@ final class Level4Events {
 						&& rng.nextInt(100) < 18) {
 					NEXT_DENT_STEP.put(sp.getUUID(), now + 260);
 					level.playSound(null, sp.getX() - sp.getLookAngle().x * 3, sp.getY(), sp.getZ() - sp.getLookAngle().z * 3,
-							SoundEvents.WOODEN_DOOR_CLOSE, SoundSource.AMBIENT, 0.25F, 1.4F);
+							Level4Sounds.CHAIR_SCRAPE, SoundSource.AMBIENT, 0.55F, 0.95F + rng.nextFloat() * 0.10F);
 					sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level4.phantom_chair"));
 				}
 			}
@@ -223,7 +223,7 @@ final class Level4Events {
 				NEXT_PHONE.put(sp.getUUID(), now + 400 + rng.nextInt(400));
 				BlockPos phone = findNearby(level, sp.blockPosition(), Level4Blocks.OFFICE_DESK_PHONE, 14);
 				if (phone != null) {
-					level.playSound(null, phone, Level4Sounds.PHONE_RING, SoundSource.BLOCKS, 0.75F, 1.1F);
+					level.playSound(null, phone, Level4Sounds.PHONE_RING, SoundSource.BLOCKS, 0.75F, 1.0F);
 				}
 			}
 		}

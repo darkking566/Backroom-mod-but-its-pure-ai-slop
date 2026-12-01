@@ -5,7 +5,9 @@ import dev.noclip.backrooms.level3.Level3Layout.Kind;
 import dev.noclip.backrooms.level3.Level3Layout.Tile;
 import dev.noclip.backrooms.level3.Level3Plan.HallKind;
 import dev.noclip.backrooms.monsters.Monsters;
+import dev.noclip.backrooms.monsters.cannibalcuisine.CannibalCuisine;
 import dev.noclip.backrooms.monsters.faceling.Faceling;
+import dev.noclip.backrooms.monsters.photoshop.Photoshop;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -47,7 +49,10 @@ final class Level3Monsters {
 			new Entry(Monsters.SMILER, 22, true, 3),
 			new Entry(Monsters.CLUMP, 14, true, 1),
 			new Entry(Monsters.SKIN_STEALER, 10, false, 3),
-			new Entry(Monsters.WRETCH, 6, false, 2)
+			new Entry(Monsters.WRETCH, 6, false, 2),
+			new Entry(Monsters.DEATH_RAT, 10, false, 1),
+			new Entry(Monsters.CANNIBAL_CUISINE, 2, false, 3),
+			new Entry(Monsters.PHOTOSHOP, 2, false, 3)
 	);
 
 	private Level3Monsters() {
@@ -84,6 +89,14 @@ final class Level3Monsters {
 					? (random.nextBoolean() ? POOL.get(0) : POOL.get(1))
 					: pick(random, inDark);
 			if (picked == null) continue;
+			if (picked.type() == Monsters.CANNIBAL_CUISINE) {
+				AABB machineNear = player.getBoundingBox().inflate(96, 24, 96);
+				if (!level.getEntities(Monsters.CANNIBAL_CUISINE, machineNear, Entity::isAlive).isEmpty()) continue;
+			}
+			if (picked.type() == Monsters.PHOTOSHOP) {
+				AABB psNear = player.getBoundingBox().inflate(96, 24, 96);
+				if (!level.getEntities(Monsters.PHOTOSHOP, psNear, Entity::isAlive).isEmpty()) continue;
+			}
 			Mob spawned = spawnOne(player, picked.type());
 			if (spawned != null && picked.type() == Monsters.DEATHMOTH) {
 				int extra = Math.min(1 + random.nextInt(2), cap - near - 1);
@@ -142,12 +155,15 @@ final class Level3Monsters {
 			if (Level3Events.nearSafety(seed, x, z)) continue;
 			BlockPos spot = new BlockPos(x, Level3ChunkGenerator.FLOOR_Y + 1, z);
 			if (!level.isLoaded(spot) || !level.getBlockState(spot).isAir()) continue;
-			mob.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, random.nextFloat() * 360, 0);
+			float yaw = (mob instanceof CannibalCuisine || mob instanceof Photoshop) ? random.nextInt(4) * 90.0F : random.nextFloat() * 360;
+			mob.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, yaw, 0);
+			if (mob instanceof CannibalCuisine cc) cc.snapToCardinalYaw(yaw);
+			if (mob instanceof Photoshop ps) ps.snapToCardinalYaw(yaw);
 			if (!level.noCollision(mob)) continue;
 			mob.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), EntitySpawnReason.NATURAL, null);
 			configureMob(mob, random);
-			mob.addTag(TAG);
 			level.addFreshEntity(mob);
+			mob.addTag(TAG);
 			return mob;
 		}
 		mob.discard();
