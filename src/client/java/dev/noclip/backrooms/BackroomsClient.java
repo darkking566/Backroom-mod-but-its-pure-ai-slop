@@ -121,6 +121,7 @@ public final class BackroomsClient implements ClientModInitializer {
 			MenuScreens.register(BackroomsCrafting.menuType(station), BackroomsStationScreen::new);
 		}
 		BlockEntityRenderers.register(BackroomsProps.PROP_BLOCK_ENTITY, BlenderPropRenderer::new);
+		BlockEntityRenderers.register(dev.noclip.backrooms.headquarters.CodexBlocks.FRAME_ENTITY, dev.noclip.backrooms.headquarters.CodexFrameRenderer::new);
 		BlockEntityRenderers.register(dev.noclip.backrooms.level1.Level1Blocks.VEHICLE_BLOCK_ENTITY,
 				dev.noclip.backrooms.level1.Level1VehicleRenderer::new);
 		BackroomsArmorRenderer.registerAll();

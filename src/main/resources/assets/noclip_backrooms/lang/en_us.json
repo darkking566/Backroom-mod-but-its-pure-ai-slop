@@ -3512,5 +3512,15 @@
   "headquarters.noclip_backrooms.org.iron_fist": "The Iron Fist",
   "headquarters.noclip_backrooms.org.kalag_institute": "The Kalag Institute",
   "headquarters.noclip_backrooms.org.the_lost": "The Lost",
-  "headquarters.noclip_backrooms.org.masked_maidens": "The Masked Maidens"
+  "headquarters.noclip_backrooms.org.masked_maidens": "The Masked Maidens",
+  "block.noclip_backrooms.codex_frame": "Codex Frame",
+  "block.noclip_backrooms.memorial_stone": "Memorial",
+  "message.noclip_backrooms.codex.wrong_level": "This frame is for %1$s; that photo was taken in %2$s.",
+  "message.noclip_backrooms.codex.hung": "You hang the photo in the frame for %s.",
+  "message.noclip_backrooms.codex.empty": "%s: nobody has hung a photo yet. Bring one taken there.",
+  "message.noclip_backrooms.codex.photo": "%1$s: %2$s",
+  "message.noclip_backrooms.memorial.title": "— Those who walked the Backrooms —",
+  "message.noclip_backrooms.memorial.empty": "No names on the stone yet.",
+  "message.noclip_backrooms.memorial.line": "%1$s: as deep as floor %2$s",
+  "message.noclip_backrooms.memorial.death": "; last time: %s"
 }

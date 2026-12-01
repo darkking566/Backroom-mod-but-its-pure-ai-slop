@@ -81,11 +81,11 @@ public final class PhotoClient {
 	}
 
 	/** The texture of a photo's picture, or null until it has come (ask once with {@link #request}). */
-	static Identifier texture(UUID photo) {
+	public static Identifier texture(UUID photo) {
 		return TEXTURES.get(photo);
 	}
 
-	static void request(UUID photo) {
+	public static void request(UUID photo) {
 		if (!TEXTURES.containsKey(photo)) ClientPlayNetworking.send(new PhotoPayloads.Request(photo));
 	}
 

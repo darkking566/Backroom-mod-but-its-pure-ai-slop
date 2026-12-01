@@ -128,6 +128,9 @@ public final class Headquarters {
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, BackroomsMod.id("headquarters"), HeadquartersChunkGenerator.CODEC);
 		OutpostDoors.register();
 		Departure.register();
+		CodexBlocks.register();
+		Codex.register();
+		Memorial.register();
 		// Whoever gets out of the Backrooms some other way is taken in by M.E.G.
 		Home.setReceiver(player -> send(player, "meg"));
 		// A call for a pickup is answered at an outpost, by the organisation whose door it is (the user, 2026-11-30).

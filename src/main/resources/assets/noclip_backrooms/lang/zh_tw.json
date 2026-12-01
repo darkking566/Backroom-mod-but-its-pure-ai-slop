@@ -3512,5 +3512,15 @@
   "headquarters.noclip_backrooms.org.iron_fist": "鐵拳",
   "headquarters.noclip_backrooms.org.kalag_institute": "卡拉格研究所",
   "headquarters.noclip_backrooms.org.the_lost": "迷失者",
-  "headquarters.noclip_backrooms.org.masked_maidens": "蒙面少女"
+  "headquarters.noclip_backrooms.org.masked_maidens": "蒙面少女",
+  "block.noclip_backrooms.codex_frame": "圖鑑相框",
+  "block.noclip_backrooms.memorial_stone": "紀念碑",
+  "message.noclip_backrooms.codex.wrong_level": "這是 %1$s 的相框；這張照片是在 %2$s 拍的。",
+  "message.noclip_backrooms.codex.hung": "你把照片掛上了 %s 的相框。",
+  "message.noclip_backrooms.codex.empty": "%s：還沒有人掛上照片。拿一張在那一層拍的照片來。",
+  "message.noclip_backrooms.codex.photo": "%1$s：%2$s",
+  "message.noclip_backrooms.memorial.title": "—— 在後室走過的人 ——",
+  "message.noclip_backrooms.memorial.empty": "碑上還沒有名字。",
+  "message.noclip_backrooms.memorial.line": "%1$s：最深到第 %2$s 層",
+  "message.noclip_backrooms.memorial.death": "，最後一次：%s"
 }

@@ -1,8 +1,11 @@
 package dev.noclip.backrooms.headquarters;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * One organisation's headquarters in the headquarters dimension (docs/1-遊戲玩法/組織與總部維度.md, "一、總部維度"),
@@ -44,5 +47,31 @@ public interface ZonePlan {
 	/** Whether animals may turn up when the chunk with this local column is made. */
 	default boolean animals(int x, int z) {
 		return false;
+	}
+
+	/**
+	 * Where the organisation's part of the codex hangs (Codex): frames for the levels its stretch covers, in rows from
+	 * the bottom left, each frame's face toward {@code facing}, the rows running along {@code along}. Local coordinates.
+	 */
+	record CodexWall(int x, int y, int z, Direction facing, Direction along, int columns, int rows) {
+		public int slots() {
+			return columns * rows;
+		}
+
+		/** The local position of the {@code i}-th frame. */
+		public BlockPos slot(int i) {
+			int column = i % columns, row = i / columns;
+			return new BlockPos(x + along.getStepX() * column, y + row, z + along.getStepZ() * column);
+		}
+	}
+
+	/** Where this headquarters' codex wall hangs, or null for none. */
+	default @Nullable CodexWall codexWall() {
+		return null;
+	}
+
+	/** Where the memorial stands (M.E.G.'s only, the user, 2026-12-01), local, or null for none. */
+	default @Nullable BlockPos memorial() {
+		return null;
 	}
 }
