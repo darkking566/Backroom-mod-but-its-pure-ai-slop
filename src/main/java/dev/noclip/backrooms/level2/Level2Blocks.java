@@ -201,7 +201,7 @@ public final class Level2Blocks {
 			p -> new Level2WallDetailBlock(p, 0, 0, 15, 16, 16, 16));
 	public static final Block COT_FRAME = register("cot_frame",
 			Properties.of().mapColor(MapColor.METAL).strength(1.2F).sound(SoundType.METAL).noOcclusion(),
-			p -> new Level2WallDetailBlock(p, 0, 0, 2, 16, 7, 16));
+			p -> new dev.noclip.backrooms.core.LongBedBlock(p, 7, true));
 	public static final Block SUPPLY_NOTICE = register("supply_notice", wallDetail(),
 			p -> new Level2WallDetailBlock(p, 2, 1, 15, 14, 15, 16));
 	public static final Block PIPE_PILE = register("pipe_pile",
@@ -238,7 +238,9 @@ public final class Level2Blocks {
 	public static final Block BURST_MAIN_CLOSED = registerStanding("burst_main_closed", MapColor.METAL, SoundType.METAL, 0, 0, 6, 16, 16, 16);
 	public static final Block SHUTOFF_WHEEL = registerStanding("shutoff_wheel", MapColor.COLOR_RED, SoundType.METAL, 3, 0, 8, 13, 15, 16);
 	public static final Block VALVE_CABINET = registerStanding("valve_cabinet", MapColor.METAL, SoundType.METAL, 2, 0, 8, 14, 13, 16);
-	public static final Block SLEEPING_MAT = registerFlat("sleeping_mat", SoundType.WOOL, 2);
+	public static final Block SLEEPING_MAT = register("sleeping_mat",
+			Properties.of().mapColor(MapColor.COLOR_GRAY).strength(0.6F).sound(SoundType.WOOL).noOcclusion().noCollision(),
+			p -> new dev.noclip.backrooms.core.LongBedBlock(p, 2, true));
 	public static final Block LESSON_BLACKBOARD = register("lesson_blackboard", wallDetail(),
 			p -> new Level2WallDetailBlock(p, 0, 1, 15, 16, 15, 16));
 	public static final Block TIPPED_TABLE = registerStanding("tipped_table", MapColor.WOOD, SoundType.WOOD, 0, 0, 5, 16, 14, 12);

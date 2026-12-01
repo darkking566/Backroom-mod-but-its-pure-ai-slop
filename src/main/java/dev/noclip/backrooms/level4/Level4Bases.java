@@ -113,7 +113,7 @@ final class Level4Bases {
 				long seed = Level4ChunkGenerator.planSeed(sl.getChunkSource().randomState());
 				var poi = Level4PoiPlan.atCell(seed, pos.getX(), pos.getZ());
 				if (poi != null && poi.kind() == Level4PoiPlan.PoiKind.EVACUATED_OUTPOST) {
-					return Level4PoiEvents.useOutpostCot(sl, sp, pos, now);
+					return Level4PoiEvents.useOutpostCot(sl, sp, dev.noclip.backrooms.core.LongBedBlock.head(pos, state), now);
 				}
 				LevelData.RespawnData spot = LevelData.RespawnData.of(world.dimension(), sp.blockPosition(), sp.getYRot(), 0);
 				Trips.settle(sp, spot);

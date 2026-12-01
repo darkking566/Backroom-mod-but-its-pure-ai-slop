@@ -1259,7 +1259,7 @@ public final class Level0ClientTest implements FabricClientGameTest {
 			for (int z = -32; z < 32; z++) {
 				for (int y : ys) {
 					var expected = Level0ChunkGenerator.worldBlockAt(seed, x, y, z); // Level 0 repeats its centre Stage (Level0Space)
-					check(level.getBlockState(new BlockPos(x, y, z)).is(expected.getBlock()),
+					check(dev.noclip.backrooms.AfterBeds.differs(expected, level.getBlockState(new BlockPos(x, y, z))) || level.getBlockState(new BlockPos(x, y, z)).is(expected.getBlock()),
 							"world differs from generator at " + x + ", " + y + ", " + z);
 				}
 			}

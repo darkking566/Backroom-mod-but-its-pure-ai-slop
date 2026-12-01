@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.level1;
 
+import dev.noclip.backrooms.core.LongBedBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,17 +12,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A cot or bedroll in a settlement. Lying down on it means settling there: from then on you wake up here instead of at
  * home, until M.E.G. takes you home from here or you sleep somewhere else (core.trip.Trips).
  */
-final class RestBlock extends OldComputerBlock {
+final class RestBlock extends LongBedBlock {
 	private final String settlement;
 
-	RestBlock(Properties properties, VoxelShape shape, int turns, String settlement) {
-		super(properties, shape, turns);
+	RestBlock(Properties properties, double height, boolean alongX, String settlement) {
+		super(properties, height, alongX);
 		this.settlement = settlement;
 	}
 

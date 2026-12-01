@@ -229,7 +229,7 @@ public final class Level0p1ClientTest implements FabricClientGameTest {
 				for (BlockPos pos : BlockPos.betweenClosed(x0 + 1, y, z0 + 1, x0 + 10, y + 5, z0 + 10)) {
 					BlockState state = level.getBlockState(pos);
 					BlockState expected = ZenithChunkGenerator.blockAt(seed, pos.getX(), pos.getY(), pos.getZ());
-					check(state.is(expected.getBlock()), poi + ": " + state + " instead of " + expected + " at " + pos);
+					check(dev.noclip.backrooms.AfterBeds.differs(expected, state) || state.is(expected.getBlock()), poi + ": " + state + " instead of " + expected + " at " + pos);
 					if (state.hasBlockEntity()) check(level.getBlockEntity(pos) != null, poi + ": invisible prop at " + pos);
 				}
 			});
@@ -849,7 +849,8 @@ public final class Level0p1ClientTest implements FabricClientGameTest {
 				for (int dy = -1; dy <= 8; dy++) {
 					int y = around.getY() + dy;
 					BlockState expected = ZenithChunkGenerator.blockAt(seed, x, y, z);
-					check(level.getBlockState(new BlockPos(x, y, z)).is(expected.getBlock()), "world differs from generator at " + x + ", " + y + ", " + z);
+					BlockState actual = level.getBlockState(new BlockPos(x, y, z));
+										check(dev.noclip.backrooms.AfterBeds.differs(expected, actual) || actual.is(expected.getBlock()), "world differs from generator at " + x + ", " + y + ", " + z);
 				}
 			}
 		}

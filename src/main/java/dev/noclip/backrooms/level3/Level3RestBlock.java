@@ -1,8 +1,7 @@
 package dev.noclip.backrooms.level3;
 
-import java.util.Map;
+import dev.noclip.backrooms.core.LongBedBlock;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -13,16 +12,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A cot in Base Gamma: right-click to settle here so respawning in the Backrooms brings you back to this outpost.
  */
-final class Level3RestBlock extends Level3FacingBlock {
+final class Level3RestBlock extends LongBedBlock {
 	private final String settlement;
 
-	Level3RestBlock(Properties properties, Map<Direction, VoxelShape> shapes, String settlement) {
-		super(properties, shapes, Effect.NONE);
+	Level3RestBlock(Properties properties, String settlement) {
+		super(properties, 7, false);
 		this.settlement = settlement;
 	}
 

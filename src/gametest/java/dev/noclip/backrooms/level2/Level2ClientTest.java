@@ -514,7 +514,7 @@ public final class Level2ClientTest implements FabricClientGameTest {
 					if (expected.getBlock() instanceof Level2LightBlock lamp && (found.isAir() || found.is(lamp.broken()))) continue;
 					// Far enough in, "someone's old arrow" is sometimes chalked on a floor nearby (core.field.Drift).
 					if (expected.isAir() && found.is(dev.noclip.backrooms.core.field.FieldKit.CHALK_MARK)) continue;
-					check(level.getBlockState(new BlockPos(x, y, z)).is(expected.getBlock()),"world differs from generator at " + x + ", " + y + ", " + z + ": " + level.getBlockState(new BlockPos(x, y, z)) + " not " + expected);
+					check(dev.noclip.backrooms.AfterBeds.differs(expected, found) || found.is(expected.getBlock()),"world differs from generator at " + x + ", " + y + ", " + z + ": " + level.getBlockState(new BlockPos(x, y, z)) + " not " + expected);
 				}
 			}
 		}
