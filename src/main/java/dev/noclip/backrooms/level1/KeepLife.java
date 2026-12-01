@@ -150,6 +150,7 @@ final class KeepLife {
 
 	/** Floor someone can walk over: nothing in the way, or only something as low as a bedroll. */
 	private static boolean open(ServerLevel level, BlockPos feet) {
+		if (!level.isLoaded(feet)) return false;
 		for (BlockPos at : new BlockPos[] {feet, feet.above()}) {
 			var shape = level.getBlockState(at).getCollisionShape(level, at);
 			if (!shape.isEmpty() && shape.max(Direction.Axis.Y) > 0.2) return false;
