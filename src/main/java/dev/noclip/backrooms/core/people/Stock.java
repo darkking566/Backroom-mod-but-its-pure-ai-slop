@@ -37,9 +37,13 @@ public final class Stock {
 		return true;
 	}
 
-	/** What to go looking for: water or food, whichever is lower and below LOW; null if neither. Medicine is only given. */
-	public Good lacking() {
+	/**
+	 * What to go looking for: water or food, whichever is lower and below LOW; failing that, medicine if someone is hurt and
+	 * there is none; null if nothing.
+	 */
+	public Good lacking(boolean someoneHurt) {
 		Good worst = count(Good.WATER) <= count(Good.FOOD) ? Good.WATER : Good.FOOD;
-		return count(worst) < LOW ? worst : null;
+		if (count(worst) < LOW) return worst;
+		return someoneHurt && count(Good.MEDICINE) == 0 ? Good.MEDICINE : null;
 	}
 }

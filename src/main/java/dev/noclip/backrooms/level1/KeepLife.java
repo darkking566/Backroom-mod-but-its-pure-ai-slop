@@ -13,19 +13,31 @@ import dev.noclip.backrooms.core.people.Stock.Good;
 import dev.noclip.backrooms.core.people.WorkSpots;
 import dev.noclip.backrooms.core.trade.ShopRole;
 import dev.noclip.backrooms.items.BackroomsItems;
+import dev.noclip.backrooms.monsters.deathrat.DeathRat;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ItemStack;
@@ -37,9 +49,21 @@ import net.minecraft.world.phys.Vec3;
  * The days of the Trader's Keep's own people (trial): they get thirsty, hungry and tired, drink and eat out of the camp's
  * stock at the lockers, sleep on the bedrolls and otherwise work at the furniture. When the stock runs low one of the two
  * hands goes out past the barriers to look for more. A player may add water or a bandage.
+ *
+ * <p>They can be hurt and killed. In order: get away from whatever threatens them, get patched up (by the medic, or by
+ * themselves, which is slower and mends less), see to a pressing need, work.
  */
 final class KeepLife {
-	private static final double SPEED = 0.06;
+	private static final double SPEED = 0.06, RUN = 0.13;
+	/** Below this health they want patching up. */
+	private static final float HURT_BELOW = 14;
+	/** Ticks of dressing a wound, with the medic and alone, and what a dressing of one's own mends. */
+	private static final int MEDIC_TICKS = 100, SELF_TICKS = 200, SELF_HEAL = 8;
+	/** How close a monster or an enemy must be, in sight, to send them running. */
+	private static final double SCARE = 10;
+	/** How long the camp shuns a player who struck one of them. */
+	private static final int HOSTILE_TICKS = 6000;
+	private static final String BANDAGE = "noclip_backrooms:bandage";
 	/** Portions one search brings back. */
 	private static final int FOUND = 3;
 	/** The B.N.T.G. pays at most this much favor to one player per stretch of this many ticks. */
@@ -59,6 +83,12 @@ final class KeepLife {
 		int node, jobEnds, giveUp, waitUntil, nextLine;
 		/** Where they stood before lying down. */
 		Vec3 bedside;
+		boolean hurt, fleeing;
+		/** The medic seeing to this one; for the medic, the one being seen to. */
+		UUID healer, patient;
+		/** What they run from, until when, and when they next pick a way. */
+		Vec3 threat;
+		int fleeUntil, repath;
 
 		State(Needs needs, long camp) {
 			this.needs = needs;
@@ -73,6 +103,9 @@ final class KeepLife {
 	private static final Map<UUID, Long> CLICKED = new HashMap<>();
 	/** Per player: when the current stretch began and how much favor it has paid. */
 	private static final Map<UUID, long[]> PAID = new HashMap<>();
+	// shortcut: a camp's grudge is forgotten on restart; save it with the stock if that ever matters.
+	/** Per camp, the players it is angry with and until what game time. */
+	private static final Map<Long, Map<UUID, Long>> HOSTILE = new HashMap<>();
 
 	private KeepLife() {
 	}
@@ -82,6 +115,7 @@ final class KeepLife {
 		STOCKS.clear();
 		CLICKED.clear();
 		PAID.clear();
+		HOSTILE.clear();
 	}
 
 	static void register() {
@@ -102,6 +136,41 @@ final class KeepLife {
 			talk(server, serverPlayer, person);
 			return InteractionResult.SUCCESS;
 		});
+		// Raising a hand to one of them is enough, even to one who cannot be harmed; arrows count once they land.
+		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+			if (player instanceof ServerPlayer attacker && !attacker.isSpectator()) struck(attacker, entity);
+			return InteractionResult.PASS;
+		});
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, dealt, taken, blocked) -> {
+			if (source.getEntity() instanceof ServerPlayer attacker) struck(attacker, entity);
+		});
+		// Squeezing in among the furniture never costs them anything.
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof Person
+				&& entity.entityTags().contains(Residents.TAG)
+				&& (source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.CRAMMING))));
+	}
+
+	private static void struck(ServerPlayer player, Entity entity) {
+		if (!(entity instanceof Person person) || !person.entityTags().contains(Residents.TAG)
+				|| !(person.level() instanceof ServerLevel level) || !Residents.inKeep(level, person.blockPosition())) return;
+		Long before = HOSTILE.computeIfAbsent(camp(person.blockPosition()), k -> new HashMap<>())
+				.put(player.getUUID(), level.getGameTime() + HOSTILE_TICKS);
+		if (before == null || before <= level.getGameTime()) reply(player, person, "attacked");
+	}
+
+	private static boolean angry(long camp, ServerPlayer player) {
+		Long until = HOSTILE.getOrDefault(camp, Map.of()).get(player.getUUID());
+		return until != null && until > player.level().getGameTime();
+	}
+
+	/** What this one leaves behind: what they were carrying home, or else one thing of their own. */
+	static ItemStack died(Person person) {
+		State state = STATES.remove(person.getUUID());
+		String id = state != null && state.got ? item(state.fetching)
+				: person.getType() == People.type("medic") ? BANDAGE
+				: person.getType() == People.type("mechanic") ? "noclip_backrooms:alloy"
+				: person.getType() == People.type("clerk") ? "minecraft:paper" : "noclip_backrooms:almond_water";
+		return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(id)));
 	}
 
 	/** For tests: how this person feels now. */
@@ -118,7 +187,7 @@ final class KeepLife {
 
 	/** The stock of the camp whose district holds this position. */
 	static Stock stock(BlockPos at) {
-		return STOCKS.computeIfAbsent(camp(at), k -> new Stock(Stock.LOW, Stock.LOW, 0));
+		return STOCKS.computeIfAbsent(camp(at), k -> new Stock(Stock.LOW, Stock.LOW, Stock.LOW));
 	}
 
 	private static long camp(BlockPos at) {
@@ -142,10 +211,14 @@ final class KeepLife {
 	private static void talk(ServerLevel level, ServerPlayer player, Person person) {
 		Stock stock = stock(person.blockPosition());
 		State state = state(person);
+		if (angry(state.camp, player)) {
+			reply(player, person, "angry");
+			return;
+		}
 		ItemStack held = player.getMainHandItem();
 		Good good = gift(held);
 		if (good == null) {
-			Good lacking = stock.lacking();
+			Good lacking = stock.lacking(someoneHurt(state.camp));
 			reply(player, person, lacking == null ? "stocked" : "lacking." + lacking.name().toLowerCase(Locale.ROOT));
 			return;
 		}
@@ -205,27 +278,47 @@ final class KeepLife {
 
 	static void tick(ServerLevel level, Person person, int now) {
 		// Whoever is gone (Level 1 emptied, for one) gives up their locker, bed and errand.
-		if (now % 200 == 0) STATES.keySet().removeIf(id -> level.getEntity(id) == null);
+		if (now % 200 == 0) STATES.keySet().removeIf(id -> !(level.getEntity(id) instanceof Person other && other.isAlive()));
+		// The dead are still about while they fall.
+		if (!person.isAlive()) return;
 		State state = state(person);
+		if (person.isInvulnerable()) person.setInvulnerable(false);
+		state.hurt = person.getHealth() < HURT_BELOW;
+		if (flee(level, person, state, now)) return;
+		boolean careable = state.hurt && stock(person.blockPosition()).count(Good.MEDICINE) > 0;
 		if (person.activity() == Activity.SLEEP) {
-			if (state.needs.sleepTick()) wake(person, state);
+			if (state.needs.sleepTick() || careable) wake(person, state);
 			return;
 		}
 		state.needs.tick();
+		if (state.needs.starving() && now % 200 == 0) person.hurtServer(level, level.damageSources().starve(), 1);
+		if (state.patient != null) {
+			// The medic stands to while someone is on the way or under their hands.
+			State other = STATES.get(state.patient);
+			Entity patient = level.getEntity(state.patient);
+			if (other != null && person.getUUID().equals(other.healer) && patient != null && patient.isAlive()) {
+				if (other.jobEnds == 0) Walkers.face(person, patient.position());
+				return;
+			}
+			state.patient = null;
+			person.hold(null);
+		}
 		ServerPlayer near = null;
 		for (ServerPlayer player : level.players()) {
 			if (!player.isSpectator() && player.distanceTo(person) < 4) near = player;
 		}
 		if (near != null) {
 			say(near, person, state, now);
-			// A pressing need or an errand is seen to whoever is watching; work is put down to look at them.
-			if (state.want == Want.NONE && state.fetching == null && state.needs.urgent() == Want.NONE) {
+			// A wound, a pressing need or an errand is seen to whoever is watching; work is put down to look at them.
+			if (state.want == Want.NONE && state.fetching == null && state.needs.urgent() == Want.NONE && !careable) {
 				person.stopActivity();
 				if (state.jobEnds != 0) drop(person, state);
 				Walkers.face(person, near.position());
 				return;
 			}
 		}
+		// Hurt while at something else: put it down.
+		if (careable && state.job != null && state.want != Want.HEAL && !state.got) abandon(person, state);
 		if (state.job == null) {
 			if (now >= state.waitUntil) choose(level, person, state, now);
 		} else if (state.jobEnds == 0) {
@@ -235,18 +328,158 @@ final class KeepLife {
 		}
 	}
 
+	/** Runs from the nearest monster or enemy in sight; false when there is nothing to run from. */
+	private static boolean flee(ServerLevel level, Person person, State state, int now) {
+		if (now % 5 == 0) {
+			Entity worst = null;
+			for (Mob mob : level.getEntitiesOfClass(Mob.class, person.getBoundingBox().inflate(SCARE, 3, SCARE),
+					mob -> mob.isAlive() && (mob instanceof Enemy || mob instanceof DeathRat) && person.hasLineOfSight(mob))) {
+				// Monsters only look for players by themselves; one with nothing else in mind goes for these too.
+				if (mob.getTarget() == null) mob.setTarget(person);
+				if (worst == null || mob.distanceToSqr(person) < worst.distanceToSqr(person)) worst = mob;
+			}
+			for (ServerPlayer player : level.players()) {
+				if (!player.isSpectator() && player.distanceTo(person) < SCARE && angry(state.camp, player)
+						&& person.hasLineOfSight(player)) worst = player;
+			}
+			if (worst != null) {
+				state.threat = worst.position();
+				state.fleeUntil = now + 100;
+			}
+		}
+		if (now >= state.fleeUntil) {
+			if (state.fleeing) {
+				state.fleeing = false;
+				state.path = null;
+				state.waitUntil = now + 40;
+			}
+			return false;
+		}
+		if (!state.fleeing) {
+			if (person.activity() == Activity.SLEEP) wake(person, state);
+			abandon(person, state);
+			state.fleeing = true;
+			state.repath = now;
+		}
+		if (now >= state.repath) {
+			state.repath = now + 20;
+			state.path = away(level, person, state.threat);
+			state.node = 0;
+		}
+		if (state.path != null) step(person, state, RUN);
+		return true;
+	}
+
+	/** A way to the furthest from the threat of a handful of places nearby; null if none is further than here. */
+	private static List<BlockPos> away(ServerLevel level, Person person, Vec3 threat) {
+		var random = person.getRandom();
+		List<BlockPos> spots = new ArrayList<>();
+		for (int attempt = 0; attempt < 30; attempt++) {
+			BlockPos at = person.blockPosition().offset(random.nextInt(21) - 10, 0, random.nextInt(21) - 10);
+			if (open(level, at) && at.distToCenterSqr(threat) > person.position().distanceToSqr(threat)) spots.add(at);
+		}
+		spots.sort(Comparator.comparingDouble((BlockPos at) -> at.distToCenterSqr(threat)).reversed());
+		for (BlockPos at : spots.subList(0, Math.min(4, spots.size()))) {
+			List<BlockPos> path = Routes.find(person.blockPosition(), at, p -> open(level, p));
+			if (path != null) return path;
+		}
+		return null;
+	}
+
+	private static boolean someoneHurt(long camp) {
+		return STATES.values().stream().anyMatch(state -> state.camp == camp && state.hurt);
+	}
+
 	private static void say(ServerPlayer player, Person person, State state, int now) {
-		Want urgent = state.needs.urgent();
-		if (urgent == Want.NONE || now < state.nextLine) return;
+		Want urgent = state.hurt ? Want.HEAL : state.needs.urgent();
+		if (urgent == Want.NONE || now < state.nextLine || angry(state.camp, player)) return;
 		state.nextLine = now + 600;
 		Stock stock = stock(person.blockPosition());
-		boolean out = urgent == Want.DRINK && stock.count(Good.WATER) == 0 || urgent == Want.EAT && stock.count(Good.FOOD) == 0;
+		boolean out = urgent == Want.DRINK && stock.count(Good.WATER) == 0 || urgent == Want.EAT && stock.count(Good.FOOD) == 0
+				|| urgent == Want.HEAL && stock.count(Good.MEDICINE) == 0;
 		player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.need." + (out ? "no_" : "")
-				+ urgent.name().toLowerCase(Locale.ROOT), person.getDisplayName()));
+				+ (urgent == Want.HEAL ? "hurt" : urgent.name().toLowerCase(Locale.ROOT)), person.getDisplayName()));
+	}
+
+	/** Goes to the medic to be seen to, or dresses the wound here if there is no medic to go to. */
+	private static void care(ServerLevel level, Person person, State state, int now) {
+		Person medic = level.getEntitiesOfClass(Person.class, person.getBoundingBox().inflate(40, 3, 40),
+				other -> other != person && other.isAlive() && other.getType() == People.type("medic")
+						&& other.entityTags().contains(Residents.TAG) && camp(other.blockPosition()) == state.camp)
+				.stream().findFirst().orElse(null);
+		State theirs = medic == null ? null : state(medic);
+		if (theirs != null && (theirs.fleeing || theirs.want == Want.HEAL)) medic = null;
+		List<BlockPos> path = List.of();
+		Vec3 stand = person.position();
+		Vec3 facing = stand.add(person.getLookAngle());
+		if (medic != null) {
+			// One at a time.
+			if (theirs.patient != null && !theirs.patient.equals(person.getUUID())) {
+				state.waitUntil = now + 40;
+				return;
+			}
+			if (medic.activity() == Activity.SLEEP) wake(medic, theirs);
+			abandon(medic, theirs);
+			if (person.distanceTo(medic) >= 1.8) {
+				path = null;
+				for (Direction side : Direction.Plane.HORIZONTAL) {
+					BlockPos at = medic.blockPosition().relative(side);
+					if (!open(level, at)) continue;
+					List<BlockPos> way = Routes.find(person.blockPosition(), at, p -> open(level, p));
+					if (way != null && (path == null || way.size() < path.size())) {
+						path = way;
+						stand = Vec3.atBottomCenterOf(at);
+					}
+				}
+				if (path == null) {
+					state.waitUntil = now + 40;
+					return;
+				}
+			}
+			facing = medic.position();
+			theirs.patient = person.getUUID();
+			state.healer = medic.getUUID();
+		}
+		person.stopActivity();
+		state.job = new WorkSpots.Spot(stand, facing);
+		state.path = path;
+		state.want = Want.HEAL;
+		state.node = 0;
+		state.jobEnds = 0;
+		state.giveUp = now + 1200;
+	}
+
+	/** A wound being dressed, by the medic's hands or one's own. */
+	private static void dress(ServerLevel level, Person person, State state, int now) {
+		Person medic = state.healer != null && level.getEntity(state.healer) instanceof Person other && other.isAlive() ? other : null;
+		if (state.healer != null && (medic == null || medic.distanceTo(person) > 2.5)) {
+			drop(person, state);
+			return;
+		}
+		Person hands = medic != null ? medic : person;
+		if (medic != null) {
+			Walkers.face(person, medic.position());
+			Walkers.face(medic, person.position());
+		}
+		hands.hold(BANDAGE);
+		if (now % 12 == 0) {
+			hands.swing(InteractionHand.MAIN_HAND);
+			level.playSound(null, hands.blockPosition(), SoundEvents.WOOL_PLACE, hands.getSoundSource(), 0.5F, 1.2F);
+		}
+		if (now < state.jobEnds) return;
+		if (stock(person.blockPosition()).take(Good.MEDICINE)) person.heal(medic != null ? person.getMaxHealth() : SELF_HEAL);
+		hands.hold(null);
+		drop(person, state);
+		state.waitUntil = now + 40;
 	}
 
 	private static void choose(ServerLevel level, Person person, State state, int now) {
 		Stock stock = stock(person.blockPosition());
+		if (!state.got && state.hurt && stock.count(Good.MEDICINE) > 0) {
+			state.fetching = null;
+			care(level, person, state, now);
+			return;
+		}
 		if (state.fetching != null) {
 			// Carrying something home: find a locker that is free.
 			if (state.got) head(level, person, state, pick(level, person, Want.DRINK), now);
@@ -256,7 +489,7 @@ final class KeepLife {
 		Want want = state.needs.urgent();
 		if (want == Want.DRINK && stock.count(Good.WATER) == 0 || want == Want.EAT && stock.count(Good.FOOD) == 0) want = Want.NONE;
 		// One hand out at a time, so the camp is never left empty.
-		Good lacking = stock.lacking();
+		Good lacking = stock.lacking(someoneHurt(state.camp));
 		if (want == Want.NONE && lacking != null && hand(person)
 				&& STATES.values().stream().noneMatch(other -> other.camp == state.camp && other.fetching != null)) {
 			state.want = Want.NONE;
@@ -292,7 +525,11 @@ final class KeepLife {
 	}
 
 	private static String item(Good good) {
-		return good == Good.WATER ? "noclip_backrooms:almond_water" : "minecraft:bread";
+		return switch (good) {
+			case WATER -> "noclip_backrooms:almond_water";
+			case FOOD -> "minecraft:bread";
+			case MEDICINE -> BANDAGE;
+		};
 	}
 
 	private static WorkSpots.Spot pick(ServerLevel level, Person person, Want want) {
@@ -306,6 +543,8 @@ final class KeepLife {
 				case DRINK, EAT -> block.is(Level1Blocks.SUPPLY_LOCKER);
 				case SLEEP -> block.is(Level1Blocks.BEDROLL) && block.getValue(LongBedBlock.PART) == BedPart.HEAD;
 				case NONE -> block.is(WorkSpots.BLOCKS) && !block.is(Level1Blocks.SUPPLY_LOCKER);
+				// Wounds are dressed where they stand or beside the medic, never at a piece of furniture.
+				case HEAL -> false;
 			};
 			return fits && STATES.entrySet().stream().noneMatch(e -> !e.getKey().equals(person.getUUID())
 					&& e.getValue().job != null && (BlockPos.containing(e.getValue().job.target()).equals(at)
@@ -360,13 +599,11 @@ final class KeepLife {
 			return;
 		}
 		if (state.node < state.path.size()) {
-			Vec3 node = Vec3.atBottomCenterOf(state.path.get(state.node));
-			Vec3 gap = new Vec3(node.x - person.getX(), 0, node.z - person.getZ());
-			// Right to the middle of each cell, so no corner of the furniture is clipped.
-			if (gap.length() <= SPEED) state.node++;
-			else Walkers.face(person, node);
-			Vec3 step = gap.length() <= SPEED ? gap : gap.normalize().scale(SPEED);
-			person.move(MoverType.SELF, new Vec3(step.x, -0.1, step.z));
+			step(person, state, SPEED);
+			return;
+		}
+		if (state.want == Want.HEAL) {
+			state.jobEnds = now + (state.healer != null ? MEDIC_TICKS : SELF_TICKS);
 			return;
 		}
 		if (state.want == Want.SLEEP) {
@@ -389,7 +626,22 @@ final class KeepLife {
 		state.jobEnds = now + (activity.length > 0 ? activity.length : 100 + level.getRandom().nextInt(160));
 	}
 
+	private static void step(Person person, State state, double speed) {
+		if (state.node >= state.path.size()) return;
+		Vec3 node = Vec3.atBottomCenterOf(state.path.get(state.node));
+		Vec3 gap = new Vec3(node.x - person.getX(), 0, node.z - person.getZ());
+		// Right to the middle of each cell, so no corner of the furniture is clipped.
+		if (gap.length() <= speed) state.node++;
+		else Walkers.face(person, node);
+		Vec3 move = gap.length() <= speed ? gap : gap.normalize().scale(speed);
+		person.move(MoverType.SELF, new Vec3(move.x, -0.1, move.z));
+	}
+
 	private static void use(ServerLevel level, Person person, State state, int now) {
+		if (state.want == Want.HEAL) {
+			dress(level, person, state, now);
+			return;
+		}
 		// Settle right up to the thing, so the hands reach it (rummaging needs no such care).
 		Vec3 close = state.job.stand().lerp(state.job.target(), 0.22);
 		Vec3 gap = new Vec3(close.x - person.getX(), 0, close.z - person.getZ());
@@ -438,8 +690,21 @@ final class KeepLife {
 		drop(person, state);
 	}
 
+	/** Puts down whatever they were at, but not what they are carrying home. */
+	private static void abandon(Person person, State state) {
+		person.stopActivity();
+		person.hold(state.got ? item(state.fetching) : null);
+		state.job = null;
+		state.path = null;
+		state.jobEnds = 0;
+		state.want = Want.NONE;
+		state.healer = null;
+		if (!state.got) state.fetching = null;
+	}
+
 	private static void drop(Person person, State state) {
-		if (state.got) person.hold(null);
+		if (state.got || state.want == Want.HEAL) person.hold(null);
+		state.healer = null;
 		state.job = null;
 		state.path = null;
 		state.jobEnds = 0;

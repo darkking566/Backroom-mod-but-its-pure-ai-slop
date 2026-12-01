@@ -1072,7 +1072,143 @@ public final class Level1ClientTest implements FabricClientGameTest {
 			int left = player(s).getMainHandItem().getCount();
 			check(stocked == Stock.LOW + 1 && left == 1, "one held click should give one water and drink none: stock " + stocked + ", left " + left);
 			player(s).getInventory().clearContent();
-			player(s).setGameMode(mode);
+		});
+		hurtAndKilled(context, game, compound);
+		server.runOnServer(s -> player(s).setGameMode(mode));
+	}
+
+	/** Wounds and who dresses them, running from a monster and from a player who struck, death and the one who comes after. */
+	private static void hurtAndKilled(ClientGameTestContext context, TestSingleplayerContext game, AABB compound) {
+		var server = game.getServer();
+		double cx = compound.getCenter().x, cz = compound.getCenter().z;
+		AABB around = compound.inflate(24);
+		var medicType = dev.noclip.backrooms.core.people.People.type("medic");
+		var traderType = dev.noclip.backrooms.core.people.People.type("trader");
+		var clerkType = dev.noclip.backrooms.core.people.People.type("clerk");
+		var mechanicType = dev.noclip.backrooms.core.people.People.type("mechanic");
+		server.runCommand("gamemode spectator @a");
+		server.runOnServer(s -> {
+			keepPeople(level1(s), around).forEach(p -> KeepLife.setNeeds(p, 0, 0, 0));
+			Stock stock = KeepLife.stock(compound(compound));
+			for (Stock.Good good : Stock.Good.values()) stock.set(good, Stock.FULL);
+		});
+		shoot(context, game, cx, STAND, cz, 0, 20, "level1_keep_hurt");
+
+		// A wounded trader goes to the medic and is mended.
+		var hurt = server.computeOnServer(s -> {
+			var trader = keepPeople(level1(s), around).stream().filter(p -> p.getType() == traderType).findFirst().orElseThrow();
+			trader.setHealth(6);
+			return trader.getUUID();
+		});
+		server.waitFor(s -> keepPeople(level1(s), around).stream()
+				.anyMatch(p -> p.getType() == medicType && p.getMainHandItem().is(Level1Items.BANDAGE)), 2400);
+		double[] tending = server.computeOnServer(s -> keepPeople(level1(s), around).stream().filter(p -> p.getType() == medicType)
+				.map(p -> new double[] {p.getX(), p.getZ(), p.getYRot()}).findFirst().orElseThrow());
+		double side = Math.toRadians(tending[2] + 70);
+		shoot(context, game, tending[0] - Math.sin(side) * 2.4, STAND, tending[1] + Math.cos(side) * 2.4, (float) tending[2] - 110, 18,
+				"level1_keep_tend");
+		shoot(context, game, cx, STAND, cz, 0, 20, "level1_keep_mended");
+		server.waitFor(s -> ((net.minecraft.world.entity.LivingEntity) level1(s).getEntity(hurt)).getHealth() == 20, 1200);
+		check(server.computeOnServer(s -> KeepLife.stock(compound(compound)).count(Stock.Good.MEDICINE)) == Stock.FULL - 1,
+				"mending should use one bandage");
+
+		// With no medic they dress it themselves, which mends less.
+		server.runOnServer(s -> {
+			keepPeople(level1(s), around).stream().filter(p -> p.getType() == medicType).forEach(p -> p.discard());
+			((net.minecraft.world.entity.LivingEntity) level1(s).getEntity(hurt)).setHealth(6);
+		});
+		server.waitFor(s -> ((net.minecraft.world.entity.LivingEntity) level1(s).getEntity(hurt)).getHealth() == 14, 1200);
+		check(server.computeOnServer(s -> KeepLife.stock(compound(compound)).count(Stock.Good.MEDICINE)) == Stock.FULL - 2,
+				"dressing one's own should use one bandage");
+
+		// A hound: they run, and it goes for them. (The compound's very middle is on a pillar line.)
+		double ax = cx - 0.5, az = cz - 4.5;
+		var hound = server.computeOnServer(s -> {
+			var trader = (dev.noclip.backrooms.core.people.Person) level1(s).getEntity(hurt);
+			trader.stopActivity();
+			trader.setPose(net.minecraft.world.entity.Pose.STANDING);
+			trader.setHealth(20);
+			trader.snapTo(ax, STAND, az, 180, 0);
+			var beast = dev.noclip.backrooms.monsters.Monsters.HOUND.create(level1(s), net.minecraft.world.entity.EntitySpawnReason.EVENT);
+			beast.snapTo(ax, STAND, az - 3, 0, 0);
+			beast.setNoAi(true);
+			level1(s).addFreshEntity(beast);
+			return beast.getUUID();
+		});
+		context.waitTicks(40);
+		server.runOnServer(s -> {
+			var trader = (dev.noclip.backrooms.core.people.Person) level1(s).getEntity(hurt);
+			var beast = (net.minecraft.world.entity.Mob) level1(s).getEntity(hound);
+			check(trader.distanceTo(beast) > 4.5, "nobody ran from the hound: " + trader.distanceTo(beast));
+			check(beast.getTarget() != null, "the hound had no mind for them");
+			beast.setNoAi(false);
+		});
+		context.takeScreenshot("level1_keep_flee");
+		server.waitFor(s -> keepPeople(level1(s), around.inflate(12)).stream().anyMatch(p -> p.getHealth() < p.getMaxHealth()), 1200);
+		server.runOnServer(s -> {
+			level1(s).getEntity(hound).discard();
+			for (var p : keepPeople(level1(s), around.inflate(12))) p.setHealth(20);
+		});
+		context.waitTicks(120);
+
+		// Struck by the player, the camp runs from them and takes nothing from them.
+		server.runCommand("gamemode survival @a");
+		server.runOnServer(s -> {
+			var trader = (dev.noclip.backrooms.core.people.Person) level1(s).getEntity(hurt);
+			trader.snapTo(ax, STAND, az, 180, 0);
+			player(s).getInventory().clearContent();
+		});
+		server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_1 run tp @s %.2f %d %.2f 0 20", ax, STAND, az - 2));
+		server.runOnServer(s -> ((dev.noclip.backrooms.core.people.Person) level1(s).getEntity(hurt)).snapTo(ax, STAND, az, 180, 0));
+		context.waitTicks(10);
+		context.getInput().holdKeyFor(options -> options.keyAttack, 2);
+		context.waitTicks(40);
+		server.runOnServer(s -> {
+			var trader = (dev.noclip.backrooms.core.people.Person) level1(s).getEntity(hurt);
+			check(trader.getHealth() < 20, "the blow did not land");
+			check(trader.distanceTo(player(s)) > 3, "they did not run from who struck them: " + trader.distanceTo(player(s)));
+			trader.setHealth(20);
+			Stock stock = KeepLife.stock(compound(compound));
+			stock.set(Stock.Good.WATER, Stock.LOW);
+			player(s).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Level1Items.ALMOND_WATER, 2));
+			trader.snapTo(ax, STAND, az, 180, 0);
+		});
+		context.waitTicks(3);
+		context.getInput().holdKeyFor(options -> options.keyUse, 2);
+		context.waitTicks(10);
+		server.runOnServer(s -> {
+			check(KeepLife.stock(compound(compound)).count(Stock.Good.WATER) == Stock.LOW && player(s).getMainHandItem().getCount() == 2,
+					"an angry camp should take nothing");
+			player(s).getInventory().clearContent();
+		});
+
+		// Killed, one leaves something behind, and in time another comes.
+		// (Whichever hand is still about: the other was taken away above.)
+		server.runCommand("gamemode creative @a");
+		// What drops is what they were carrying home, or else a thing of their own: either way, something where they fell.
+		var spot = new java.util.concurrent.atomic.AtomicReference<AABB>();
+		var dead = server.computeOnServer(s -> {
+			var hand = keepPeople(level1(s), around.inflate(12)).stream()
+					.filter(p -> p.getType() == clerkType || p.getType() == mechanicType).findFirst().orElseThrow();
+			var type = hand.getType();
+			spot.set(hand.getBoundingBox().inflate(3));
+			check(level1(s).getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, spot.get()).isEmpty(), "something lay there already");
+			hand.hurtServer(level1(s), level1(s).damageSources().genericKill(), Float.MAX_VALUE);
+			return type;
+		});
+		server.waitFor(s -> !level1(s).getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, spot.get()).isEmpty(), 100);
+		context.waitTicks(40);
+		server.runOnServer(s -> {
+			check(keepPeople(level1(s), around.inflate(12)).stream().noneMatch(p -> p.getType() == dead), "the dead hand is still about");
+			Residents.holdOff(s, 0);
+			Residents.hurryNewcomers();
+		});
+		server.waitFor(s -> keepPeople(level1(s), around.inflate(12)).stream().filter(p -> p.getType() == dead).count() == 1, 400);
+		context.waitTicks(200);
+		server.runOnServer(s -> {
+			check(keepPeople(level1(s), around.inflate(12)).stream().filter(p -> p.getType() == dead).count() == 1,
+					"one dead, one newcomer: no more");
+			Residents.holdOff(s, 20 * 60 * 10);
 		});
 	}
 

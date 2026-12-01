@@ -4,6 +4,7 @@ import dev.noclip.backrooms.core.people.People;
 import dev.noclip.backrooms.core.people.Person;
 import dev.noclip.backrooms.core.trade.ShopRole;
 import dev.noclip.backrooms.level1.Level1Layout.Base;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -11,11 +12,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -41,6 +44,18 @@ final class Residents {
 	private static final Map<Long, Integer> MOVED_IN = new HashMap<>();
 	private static final int RETURN_TICKS = 6000;
 	private static int heldOffUntil;
+	/** How long until someone comes to take a dead camp member's place. */
+	private static final int NEWCOMER_TICKS = 12000;
+
+	private record Newcomer(int dx, int dz, String who, int due) {
+	}
+
+	private static final List<Newcomer> NEWCOMERS = new ArrayList<>();
+
+	/** For tests: whoever is awaited sets out now. */
+	static void hurryNewcomers() {
+		NEWCOMERS.replaceAll(n -> new Newcomer(n.dx(), n.dz(), n.who(), 0));
+	}
 
 	private Residents() {
 	}
@@ -57,6 +72,17 @@ final class Residents {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			MOVED_IN.clear();
 			KeepLife.clear();
+			NEWCOMERS.clear();
+		});
+		// Of the settlements' people only the Trader's Keep's own can die so far; they leave something behind, and in time
+		// another takes their place.
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (!(entity instanceof Person person) || !person.entityTags().contains(TAG)
+					|| !(person.level() instanceof ServerLevel level) || !inKeep(level, person.blockPosition())) return;
+			person.spawnAtLocation(level, KeepLife.died(person));
+			String who = BuiltInRegistries.ENTITY_TYPE.getKey(person.getType()).getPath().substring("person_".length());
+			NEWCOMERS.add(new Newcomer(Math.floorDiv(person.getBlockX(), Level1Layout.DISTRICT),
+					Math.floorDiv(person.getBlockZ(), Level1Layout.DISTRICT), who, level.getServer().getTickCount() + NEWCOMER_TICKS));
 		});
 		// For playtesting: there is no other way to find a Trader's Keep.
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) -> dispatcher.register(
@@ -89,6 +115,7 @@ final class Residents {
 		ServerLevel level = Level1.active(server);
 		if (level == null) return;
 		long seed = Level1ChunkGenerator.planSeed(level.getChunkSource().randomState());
+		NEWCOMERS.removeIf(newcomer -> now >= newcomer.due() && arrive(level, newcomer));
 		for (ServerPlayer player : level.players()) {
 			if (player.isSpectator()) continue;
 			int dx0 = Math.floorDiv(player.getBlockX(), Level1Layout.DISTRICT), dz0 = Math.floorDiv(player.getBlockZ(), Level1Layout.DISTRICT);
@@ -198,32 +225,10 @@ final class Residents {
 		RandomSource random = level.getRandom();
 		int came = 0;
 		for (String who : people) {
-			boolean hostile = who.equals("justice");
-			boolean blackMarket = who.equals("black_market");
-			String look = blackMarket ? ShopRole.BLACK_MARKET.look() : who;
 			for (int attempt = 0; attempt < 60; attempt++) {
 				BlockPos at = new BlockPos(x0 + 26 + random.nextInt(13), Level1ChunkGenerator.FLOOR_Y + 1, z0 + 24 + random.nextInt(14));
 				if (!level.isLoaded(at) || !free(level, at)) continue;
-				EntityType<? extends Mob> type = hostile ? EntityTypes.PILLAGER : People.type(look);
-				Mob mob = type.create(level, EntitySpawnReason.EVENT);
-				if (mob == null) break;
-				float yaw = random.nextFloat() * 360;
-					mob.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0);
-					mob.setYBodyRot(yaw);
-					mob.setYHeadRot(yaw);
-				if (hostile) {
-					mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.EVENT, null);
-				} else {
-					mob.setNoAi(true);
-					mob.setInvulnerable(true);
-				}
-				mob.setCustomName(blackMarket ? ShopRole.BLACK_MARKET.title() : Component.translatable("resident.noclip_backrooms." + who));
-				mob.setCustomNameVisible(true);
-				mob.setPersistenceRequired();
-				level.addFreshEntity(mob);
-				mob.addTag(TAG);
-				if (blackMarket) mob.addTag(ShopRole.BLACK_MARKET.tag());
-				came++;
+				if (spawn(level, who, at)) came++;
 				break;
 			}
 		}
@@ -231,11 +236,59 @@ final class Residents {
 		return came;
 	}
 
+	/** Brings someone in by the north way once a player is about; true when there is nothing more to wait for. */
+	private static boolean arrive(ServerLevel level, Newcomer newcomer) {
+		int x0 = newcomer.dx() * Level1Layout.DISTRICT, z0 = newcomer.dz() * Level1Layout.DISTRICT;
+		if (level.players().stream().noneMatch(p -> !p.isSpectator()
+				&& Math.hypot(p.getX() - x0 - 32, p.getZ() - z0 - 32) <= NEAR)) return false;
+		// The level may have been emptied and settled afresh meanwhile: never one too many.
+		long present = level.getEntitiesOfClass(Person.class, new AABB(x0, Level1ChunkGenerator.FLOOR_Y, z0,
+				x0 + Level1Layout.DISTRICT, Level1ChunkGenerator.FLOOR_Y + 4, z0 + Level1Layout.DISTRICT),
+				p -> p.isAlive() && p.entityTags().contains(TAG) && p.getType() == People.type(newcomer.who())).size();
+		if (present >= people(Base.TRADERS_KEEP).stream().filter(newcomer.who()::equals).count()) return true;
+		for (int lz = BasePlan.MIN_Z; lz < BasePlan.MIN_Z + 8; lz++) {
+			for (int lx = 31; lx <= 33; lx++) {
+				BlockPos at = new BlockPos(x0 + lx, Level1ChunkGenerator.FLOOR_Y + 1, z0 + lz);
+				if (level.isLoaded(at) && free(level, at)) return spawn(level, newcomer.who(), at);
+			}
+		}
+		return false;
+	}
+
+	private static boolean spawn(ServerLevel level, String who, BlockPos at) {
+		boolean hostile = who.equals("justice");
+		boolean blackMarket = who.equals("black_market");
+		EntityType<? extends Mob> type = hostile ? EntityTypes.PILLAGER
+				: People.type(blackMarket ? ShopRole.BLACK_MARKET.look() : who);
+		Mob mob = type.create(level, EntitySpawnReason.EVENT);
+		if (mob == null) return false;
+		float yaw = level.getRandom().nextFloat() * 360;
+		mob.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0);
+		mob.setYBodyRot(yaw);
+		mob.setYHeadRot(yaw);
+		if (hostile) {
+			mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.EVENT, null);
+		} else {
+			mob.setNoAi(true);
+			// The Keep's own people lose this once their days begin (KeepLife).
+			mob.setInvulnerable(true);
+		}
+		// The Keep's medic is the camp's own, not one of Hippocrates-1's.
+		String name = who.equals("medic") && inKeep(level, at) ? "keep_medic" : who;
+		mob.setCustomName(blackMarket ? ShopRole.BLACK_MARKET.title() : Component.translatable("resident.noclip_backrooms." + name));
+		mob.setCustomNameVisible(true);
+		mob.setPersistenceRequired();
+		level.addFreshEntity(mob);
+		mob.addTag(TAG);
+		if (blackMarket) mob.addTag(ShopRole.BLACK_MARKET.tag());
+		return true;
+	}
+
 	private static List<String> people(Base base) {
 		return switch (base) {
 			case FIRST_LIGHT -> List.of("meg_patrol", "meg_patrol");
 			case BLINK -> List.of("colonist", "wanderer");
-			case TRADERS_KEEP -> List.of("trader", "trader", "black_market", "mechanic", "clerk");
+			case TRADERS_KEEP -> List.of("trader", "trader", "black_market", "mechanic", "clerk", "medic");
 			case HIPPOCRATES -> List.of("medic", "medic");
 			case TOMS -> List.of("tom", "aiko");
 			case SIGNUP -> List.of("speednoclipper", "speednoclipper", "black_market");

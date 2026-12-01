@@ -12,11 +12,13 @@ class StockTest {
 	@Test
 	void takesWhatIsThereAndAsksForTheScarcer() {
 		Stock stock = new Stock(3, 3, 0);
-		assertNull(stock.lacking());
+		assertNull(stock.lacking(false));
+		// Medicine is only wanted once someone is hurt, and after water and food.
+		assertEquals(Good.MEDICINE, stock.lacking(true));
 		assertTrue(stock.take(Good.FOOD));
-		assertEquals(Good.FOOD, stock.lacking());
+		assertEquals(Good.FOOD, stock.lacking(true));
 		stock.set(Good.WATER, 0);
-		assertEquals(Good.WATER, stock.lacking());
+		assertEquals(Good.WATER, stock.lacking(false));
 		assertFalse(stock.take(Good.WATER));
 		stock.add(Good.WATER, 99);
 		assertEquals(Stock.FULL, stock.count(Good.WATER));

@@ -1,6 +1,7 @@
 package dev.noclip.backrooms.core.people;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.noclip.backrooms.core.people.Needs.Want;
@@ -13,6 +14,18 @@ class NeedsTest {
 		assertEquals(Want.DRINK, new Needs(90, 80, 75).urgent());
 		assertEquals(Want.EAT, new Needs(20, 80, 75).urgent());
 		assertEquals(Want.SLEEP, new Needs(71, 72, 99).urgent());
+	}
+
+	@Test
+	void goingWithoutForTwoMinutesStarves() {
+		Needs needs = new Needs(100, 0, 0);
+		for (int i = 0; i < 2400; i++) needs.tick();
+		assertFalse(needs.starving());
+		needs.tick();
+		assertTrue(needs.starving());
+		needs.satisfy(Want.DRINK);
+		needs.tick();
+		assertFalse(needs.starving());
 	}
 
 	@Test
