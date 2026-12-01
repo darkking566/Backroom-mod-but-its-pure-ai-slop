@@ -24,7 +24,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The camera held up to the eye (use key): a 4:3 frame that is exactly what the photo will be, with zoom (wheel) and
+ * The camera held up to the eye (use key): a 3:2 frame that is exactly what the photo will be, with zoom (wheel) and
  * exposure (sneak + wheel); attack is the shutter. The exposure shown here is applied again when the picture is developed.
  */
 public final class Viewfinder {
@@ -105,7 +105,7 @@ public final class Viewfinder {
 		Minecraft client = Minecraft.getInstance();
 		if (!showing(client) || client.gui.hud.isHidden()) return;
 		int width = g.guiWidth(), height = g.guiHeight();
-		int w = Math.min(width, height * 4 / 3), h = Math.min(height, width * 3 / 4);
+		int w = Math.min(width, height * 3 / 2), h = Math.min(height, width * 2 / 3);
 		int left = (width - w) / 2, top = (height - h) / 2, right = left + w, bottom = top + h, cx = width / 2, cy = height / 2;
 		Font font = client.font;
 

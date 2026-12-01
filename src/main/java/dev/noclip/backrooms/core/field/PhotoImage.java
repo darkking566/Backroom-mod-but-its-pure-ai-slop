@@ -1,13 +1,16 @@
 package dev.noclip.backrooms.core.field;
 
 /**
- * The picture on a photo: a small fixed-size RGB565 bitmap (so its size on the wire and on disk is known), with the
- * look of a cheap old instant camera baked in: soft low resolution, faded warm colours, grain, dark corners.
+ * The picture on a photo: a small fixed-size RGB888 bitmap (so its size on the wire and on disk is known), with the
+ * look of a cheap 35 mm camera with its flash baked in: what is near is lit and what is far falls away, olive shadows,
+ * milky highlights, fine grain, dim corners.
  */
 public final class PhotoImage {
-	public static final int WIDTH = 144, HEIGHT = 108;
-	/** Two bytes a pixel; under the 32767 bytes a client may send in one packet. */
-	public static final int BYTES = WIDTH * HEIGHT * 2;
+	public static final int WIDTH = 324, HEIGHT = 216;
+	/** Three bytes a pixel; over a plain packet's limit, so the payloads carrying it are registered as large. */
+	public static final int BYTES = WIDTH * HEIGHT * 3;
+	/** Photos taken before 2026-12: 144 x 108, RGB565. */
+	static final int OLD_BYTES = 144 * 108 * 2;
 
 	public static final float MAX_ZOOM = 4, MAX_EXPOSURE = 2;
 
@@ -29,54 +32,92 @@ public final class PhotoImage {
 		int rgb(int x, int y);
 	}
 
-	/** The middle 4:3 of a {@code width}×{@code height} screen, shrunk and aged, {@code exposure} stops brighter or darker. */
-	public static byte[] develop(Source screen, int width, int height, long seed, float exposure) {
+	/** How far, in blocks, what is seen at {@code u, v} of the frame is (0..1, from the top left). */
+	public interface Depth {
+		double blocks(double u, double v);
+	}
+
+	/**
+	 * The middle 3:2 of a {@code width}×{@code height} screen, shrunk and developed, {@code exposure} stops brighter or
+	 * darker. The flash is strong in the dark and only a touch where the place is already lit.
+	 */
+	public static byte[] develop(Source screen, int width, int height, long seed, float exposure, Depth depth) {
 		double gain = Math.pow(2, exposure);
-		int cropW = Math.min(width, height * 4 / 3), cropH = Math.min(height, width * 3 / 4);
+		int cropW = Math.min(width, height * 3 / 2), cropH = Math.min(height, width * 2 / 3);
 		int left = (width - cropW) / 2, top = (height - cropH) / 2;
+		// Each pixel is the average of a few points under it: soft rather than speckled.
+		double[] rgb = new double[WIDTH * HEIGHT * 3];
+		double mean = 0;
+		for (int y = 0; y < HEIGHT; y++) {
+			for (int x = 0; x < WIDTH; x++) {
+				int i = (y * WIDTH + x) * 3;
+				for (int sy = 0; sy < 3; sy++) {
+					for (int sx = 0; sx < 3; sx++) {
+						int p = screen.rgb(left + Math.min(cropW - 1, (x * 3 + sx) * cropW / (WIDTH * 3)),
+								top + Math.min(cropH - 1, (y * 3 + sy) * cropH / (HEIGHT * 3)));
+						rgb[i] += (p >> 16 & 255) / 2295.0; // 9 samples of 255
+						rgb[i + 1] += (p >> 8 & 255) / 2295.0;
+						rgb[i + 2] += (p & 255) / 2295.0;
+					}
+				}
+				mean += (0.3 * rgb[i] + 0.6 * rgb[i + 1] + 0.1 * rgb[i + 2]) / (WIDTH * HEIGHT);
+			}
+		}
+		double strength = Math.max(0.2, Math.min(1, (0.7 - mean) / 0.35));
 		java.util.Random grain = new java.util.Random(seed);
 		byte[] out = new byte[BYTES];
 		for (int y = 0; y < HEIGHT; y++) {
 			for (int x = 0; x < WIDTH; x++) {
-				// The average of a few points under this pixel: soft rather than speckled.
-				int r = 0, g = 0, b = 0;
-				for (int sy = 0; sy < 3; sy++) {
-					for (int sx = 0; sx < 3; sx++) {
-						int rgb = screen.rgb(left + Math.min(cropW - 1, (x * 3 + sx) * cropW / (WIDTH * 3)),
-								top + Math.min(cropH - 1, (y * 3 + sy) * cropH / (HEIGHT * 3)));
-						r += rgb >> 16 & 255;
-						g += rgb >> 8 & 255;
-						b += rgb & 255;
-					}
-				}
-				double dx = (x + 0.5) / WIDTH - 0.5, dy = (y + 0.5) / HEIGHT - 0.5;
-				double middle = 1 - 2 * (dx * dx + dy * dy); // 1 in the middle, 0 in the corners
-				double flash = 1 + 0.45 * middle * middle; // the flash lights what is in front
-				double dark = 0.55 + 0.45 * Math.sqrt(Math.max(0, middle));
-				double noise = (grain.nextDouble() - 0.5) * 22;
-				// Lifted blacks, warm cast, short on blue.
-				int rr = aged(r / 9.0 * gain, flash * dark, 1.05, 22, noise);
-				int gg = aged(g / 9.0 * gain, flash * dark, 0.98, 18, noise);
-				int bb = aged(b / 9.0 * gain, flash * dark, 0.78, 20, noise);
-				int packed = (rr >> 3) << 11 | (gg >> 2) << 5 | bb >> 3;
-				int i = (y * WIDTH + x) * 2;
-				out[i] = (byte) (packed >> 8);
-				out[i + 1] = (byte) packed;
+				int i = (y * WIDTH + x) * 3;
+				double u = (x + 0.5) / WIDTH, v = (y + 0.5) / HEIGHT;
+				double edge = 2 * ((u - 0.5) * (u - 0.5) + (v - 0.5) * (v - 0.5)); // 0 in the middle, 1 in the corners
+				double d = depth.blocks(u, v) / 7;
+				double flash = strength * 1.5 / (1 + d * d * d * d) * (1 - 0.5 * edge);
+				double light = gain * (1 - 0.75 * strength + flash) * (1 - 0.4 * edge * edge);
+				double r = shoulder(rgb[i] * light), g = shoulder(rgb[i + 1] * light), b = shoulder(rgb[i + 2] * light);
+				// Grain shows in the shadows and middles, hardly in the highlights.
+				double noise = (grain.nextDouble() - 0.5) * 20 * (1 - 0.7 * (r + g + b) / 3);
+				// Olive shadows, faintly warm whites.
+				put(out, x, y, tone(r, 18, 255, noise), tone(g, 20, 250, noise), tone(b, 8, 240, noise));
 			}
 		}
 		return out;
 	}
 
-	private static int aged(double value, double light, double cast, double lift, double noise) {
-		double v = lift + Math.min(255, value * light) * cast * (255 - lift) / 255 + noise;
-		return (int) Math.max(0, Math.min(255, v));
+	/** Bright things roll off into white rather than clipping flat. */
+	private static double shoulder(double v) {
+		return v < 0.7 ? v : 0.7 + 0.3 * (1 - Math.exp((0.7 - v) / 0.3));
+	}
+
+	private static int tone(double v, int black, int white, double noise) {
+		return (int) Math.max(0, Math.min(255, black + v * (white - black) + noise));
+	}
+
+	private static void put(byte[] image, int x, int y, int r, int g, int b) {
+		int i = (y * WIDTH + x) * 3;
+		image[i] = (byte) r;
+		image[i + 1] = (byte) g;
+		image[i + 2] = (byte) b;
+	}
+
+	/** An old picture in today's format: each of its pixels doubled, with a dark strip left and right (it was 4:3). */
+	static byte[] upgrade(byte[] old) {
+		byte[] out = new byte[BYTES];
+		int margin = (WIDTH - 288) / 2;
+		for (int y = 0; y < HEIGHT; y++) {
+			for (int x = 0; x < 288; x++) {
+				int i = (y / 2 * 144 + x / 2) * 2;
+				int packed = (old[i] & 255) << 8 | old[i + 1] & 255;
+				int r = packed >> 11, g = packed >> 5 & 63, b = packed & 31;
+				put(out, margin + x, y, r << 3 | r >> 2, g << 2 | g >> 4, b << 3 | b >> 2);
+			}
+		}
+		return out;
 	}
 
 	/** Pixel {@code x, y} of a developed picture, as 0xAARRGGBB. */
 	public static int argb(byte[] image, int x, int y) {
-		int i = (y * WIDTH + x) * 2;
-		int packed = (image[i] & 255) << 8 | image[i + 1] & 255;
-		int r = packed >> 11, g = packed >> 5 & 63, b = packed & 31;
-		return 0xFF000000 | (r << 3 | r >> 2) << 16 | (g << 2 | g >> 4) << 8 | (b << 3 | b >> 2);
+		int i = (y * WIDTH + x) * 3;
+		return 0xFF000000 | (image[i] & 255) << 16 | (image[i + 1] & 255) << 8 | image[i + 2] & 255;
 	}
 }

@@ -24,9 +24,11 @@ public final class PhotoScreen extends Screen {
 	private static final Identifier BOOK = BackroomsMod.id("textures/gui/photo_album.png");
 	private static final int BOOK_W = 320, BOOK_H = 200, PER_SPREAD = 8;
 	/** A print in the book: the picture and its white border (wider at the foot). */
-	private static final int THUMB_W = 60, THUMB_H = 45, PRINT_W = THUMB_W + 6, PRINT_H = THUMB_H + 12;
+	private static final int THUMB_W = 60, THUMB_H = 40, PRINT_W = THUMB_W + 6, PRINT_H = THUMB_H + 12;
 	private static final int[] COLUMNS = {12, 84, 170, 242}, ROWS = {28, 108};
 	private static final int BORDER = 8, FOOT = 26;
+	/** The held-up picture's size on screen at scale 1; the bitmap (PhotoImage) is finer than this. */
+	private static final int VIEW_W = 162, VIEW_H = 108;
 	private final boolean album;
 	private final List<ItemStack> photos;
 	/** The photo held up close, or -1 for the open book. */
@@ -129,11 +131,11 @@ public final class PhotoScreen extends Screen {
 
 	/** The picture held up is drawn at a whole multiple of its size, as large as fits. */
 	private int scale() {
-		return Math.max(1, Math.min((width - 40) / PhotoImage.WIDTH, (height - 70) / PhotoImage.HEIGHT));
+		return Math.max(1, Math.min((width - 40) / VIEW_W, (height - 70) / VIEW_H));
 	}
 
 	private int printHeight() {
-		return PhotoImage.HEIGHT * scale() + BORDER + FOOT;
+		return VIEW_H * scale() + BORDER + FOOT;
 	}
 
 	@Override
@@ -199,7 +201,7 @@ public final class PhotoScreen extends Screen {
 
 	private void heldUp(GuiGraphicsExtractor g) {
 		ItemStack photo = photos.get(shown);
-		int w = PhotoImage.WIDTH * scale(), h = PhotoImage.HEIGHT * scale();
+		int w = VIEW_W * scale(), h = VIEW_H * scale();
 		int x = (width - w) / 2, y = Math.max(BORDER + 2, (height - printHeight()) / 2 + BORDER - (album ? 8 : 0));
 		g.fill(x - BORDER, y - BORDER, x + w + BORDER, y + h + FOOT, 0xFFEDE8DA);
 		boolean developed = picture(g, photo, x, y, w, h);

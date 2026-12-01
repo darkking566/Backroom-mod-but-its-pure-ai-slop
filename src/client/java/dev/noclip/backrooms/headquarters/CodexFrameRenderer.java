@@ -27,8 +27,8 @@ import net.minecraft.world.phys.Vec3;
  * and the level's number on the frame's bottom rail. An empty frame shows only the number.
  */
 public final class CodexFrameRenderer implements BlockEntityRenderer<CodexFrameBlockEntity, CodexFrameRenderer.State> {
-	/** The print, in sixteenths of a block on the frame's face: 4:3 like the photos (PhotoImage 144 x 108). */
-	private static final float X0 = 2.5F / 16, X1 = 13.5F / 16, Y0 = 4.5F / 16, Y1 = Y0 + (X1 - X0) * 3 / 4, Z = 1.05F / 16;
+	/** The print, in sixteenths of a block on the frame's face: 3:2 like the photos (PhotoImage). */
+	private static final float X0 = 2.5F / 16, X1 = 13.5F / 16, Y0 = 5F / 16, Y1 = Y0 + (X1 - X0) * 2 / 3, Z = 1.05F / 16;
 
 	public static final class State extends BlockEntityRenderState {
 		Identifier photo;
