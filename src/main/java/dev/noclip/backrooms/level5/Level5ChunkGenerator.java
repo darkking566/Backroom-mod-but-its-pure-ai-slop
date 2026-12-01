@@ -96,10 +96,17 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 			BlockState piece = pieces.get(new BlockPos(tile.lx(), y, tile.lz()));
 			if (piece != null) return piece;
 		}
-		return blockAtColumn(seed, x, y, z, plan, tile, poi);
+		BlockState state = blockAtColumn(seed, x, y, z, plan, tile, poi);
+		// A lamp, bell or phone whose table moved away (or never fitted over the bed) is left out rather than floating.
+		if (y == FLOOR_Y + 2 && (state.is(Level5Blocks.HOTEL_BANKER_LAMP) || state.is(Level5Blocks.HOTEL_SERVICE_BELL)
+				|| state.is(Level5Blocks.HOTEL_ROTARY_PHONE))) {
+			BlockState under = furnished(seed, x, y - 1, z, plan, tile, poi);
+			if (under.isAir() || under.is(Level5Blocks.HOTEL_BRASS_BED)) return Blocks.AIR.defaultBlockState();
+		}
+		return state;
 	}
 
-	private static BlockState raw(long seed, int x, int y, int z) {
+	static BlockState raw(long seed, int x, int y, int z) {
 		return blockAtColumn(seed, x, y, z, Level5Layout.plan(seed, x, z), Level5Layout.tile(seed, x, z), Level5PoiPlan.atCell(seed, x, z));
 	}
 
@@ -179,7 +186,9 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 			// the tile just inside a doorway (or, on the first pass, an open side)
 			if (lz == 3 && (lx == 1 && keepClear(seed, cx, cz + 3, pass) || lx == 5 && keepClear(seed, cx + 6, cz + 3, pass))) return false;
 			if (lx == 3 && (lz == 1 && keepClear(seed, cx + 3, cz, pass) || lz == 5 && keepClear(seed, cx + 3, cz + 6, pass))) return false;
-			if (Level5Layout.tile(seed, cx + lx, cz + lz).kind() != Kind.AIR) return false;
+			// (the asked-for tile may be a pillar corner of a hall, where the generator stands palms)
+			boolean asked = lx == anchor.getX() && lz == anchor.getZ();
+			if (!asked && Level5Layout.tile(seed, cx + lx, cz + lz).kind() != Kind.AIR) return false;
 			BlockState there = raw(seed, cx + lx, p.getY(), cz + lz);
 			if (!there.isAir() && !(pass == 2 && there.is(Level5Blocks.HOTEL_DINING_CHAIR))) return false;
 			if (p.getY() == FLOOR_Y + 1 && raw(seed, cx + lx, FLOOR_Y, cz + lz).isAir()) return false;

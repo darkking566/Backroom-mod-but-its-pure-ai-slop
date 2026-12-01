@@ -663,19 +663,30 @@ public final class Level5ClientTest implements FabricClientGameTest {
 	/** Several seeds, four regions each: every big piece is whole, doorways stay clear, guest rooms keep their furniture. */
 	private static void checkBigFurniture(long worldSeed) {
 		Map<Block, Integer> seen = new HashMap<>();
-		int guestRooms = 0, noWardrobe = 0;
+		int guestRooms = 0, noWardrobe = 0, noDesk = 0, floating = 0, shutOff = 0;
 		for (long seed : new long[] {worldSeed, 1L, 12345L}) {
 			for (int x = 0; x < Level5Plan.SIZE * 2; x++) {
 				for (int z = 0; z < Level5Plan.SIZE * 2; z++) {
 					Level5Layout.Tile tile = Level5Layout.tile(seed, x, z);
-					// a writing desk marks a tidy guest room (empty and messy ones have no wardrobe)
+					// the wardrobe asked for at 1,1 marks a tidy guest room (empty and messy ones have none)
 					if (tile.zone() == Level5Plan.ZoneKind.GUEST_ROOM && tile.lx() == 1 && tile.lz() == 1
-							&& Level5ChunkGenerator.blockAt(seed, x + 4, STAND, z).is(Level5Blocks.HOTEL_WRITING_DESK)) {
+							&& Level5ChunkGenerator.raw(seed, x, STAND, z).is(Level5Blocks.HOTEL_WARDROBE)) {
 						guestRooms++;
 						if (!Level5ChunkGenerator.blockAt(seed, x, STAND, z).is(Level5Blocks.HOTEL_WARDROBE)) noWardrobe++;
+						if (!Level5ChunkGenerator.blockAt(seed, x + 4, STAND, z).is(Level5Blocks.HOTEL_WRITING_DESK)) noDesk++;
 					}
+					if (tile.lx() == 0 && tile.lz() == 0) shutOff += shutOffByFurniture(seed, x, z);
 					for (int y = STAND - 2; y <= STAND + 5; y++) {
 						BlockState state = Level5ChunkGenerator.blockAt(seed, x, y, z);
+						BlockState before = Level5ChunkGenerator.raw(seed, x, y, z);
+						check(state == before || state.isAir() && y == STAND + 1 || before.isAir() || before.getBlock() instanceof Level5BigBlock
+										|| before.is(Level5Blocks.HOTEL_DINING_CHAIR),
+								"furniture replaced " + before + " at " + x + ", " + y + ", " + z + " seed " + seed);
+						if (y == STAND + 1 && (state.is(Level5Blocks.HOTEL_BANKER_LAMP) || state.is(Level5Blocks.HOTEL_SERVICE_BELL)
+								|| state.is(Level5Blocks.HOTEL_ROTARY_PHONE))) {
+							BlockState under = Level5ChunkGenerator.blockAt(seed, x, STAND, z);
+							if (under.isAir() || under.is(Level5Blocks.HOTEL_BRASS_BED)) floating++;
+						}
 						if (!(state.getBlock() instanceof Level5BigBlock big)) continue;
 						String at = state.getBlock() + " at " + x + ", " + y + ", " + z + " seed " + seed;
 						check(state.getValue(Level5BigBlock.PART) < big.parts(), "bad part: " + at);
@@ -695,9 +706,56 @@ public final class Level5ClientTest implements FabricClientGameTest {
 				}
 			}
 		}
-		System.out.println("[level5] big furniture " + seen + ", guest rooms " + guestRooms + ", without wardrobe at 1,1: " + noWardrobe);
+		System.out.println("[level5] big furniture " + seen + ", guest rooms " + guestRooms + ", without wardrobe " + noWardrobe + ", without desk " + noDesk + ", floating " + floating + ", ways shut " + shutOff);
 		check(seen.size() == 10, "expected all ten big pieces to be generated, got " + seen);
-		check(noWardrobe == 0, "tidy guest rooms lost their wardrobe: " + noWardrobe + " of " + guestRooms);
+		check(noWardrobe == 0 && noDesk == 0, "tidy guest rooms lost a wardrobe (" + noWardrobe + ") or desk (" + noDesk + ") of " + guestRooms);
+		check(floating == 0, "things floating where their table was: " + floating);
+		check(shutOff == 0, "furniture cut off ways through: " + shutOff);
+	}
+
+	/** Pairs of border tiles of one 7x7 cell that could be walked between before the furniture spread out, and now cannot. */
+	private static int shutOffByFurniture(long seed, int cx, int cz) {
+		boolean[] before = new boolean[49], after = new boolean[49];
+		for (int i = 0; i < 49; i++) {
+			before[i] = walkable(Level5ChunkGenerator.raw(seed, cx + i % 7, STAND, cz + i / 7))
+					&& walkable(Level5ChunkGenerator.raw(seed, cx + i % 7, STAND + 1, cz + i / 7));
+			after[i] = walkable(Level5ChunkGenerator.blockAt(seed, cx + i % 7, STAND, cz + i / 7))
+					&& walkable(Level5ChunkGenerator.blockAt(seed, cx + i % 7, STAND + 1, cz + i / 7));
+		}
+		int lost = 0;
+		for (int a = 0; a < 49; a++) {
+			if (!border(a) || !before[a]) continue;
+			boolean[] was = reach(before, a), is = reach(after, a);
+			for (int b = a + 1; b < 49; b++) {
+				// only openings on different sides: losing one tile of a wide passage is fine
+				if (border(b) && was[b] && after[a] && after[b] && !is[b]) lost++;
+			}
+		}
+		return lost;
+	}
+
+	private static boolean walkable(BlockState state) {
+		return state.isAir() || state.getBlock() instanceof DoorBlock || state.is(Level5Blocks.HOTEL_BRASS_BED);
+	}
+
+	private static boolean border(int i) {
+		return i % 7 == 0 || i % 7 == 6 || i / 7 == 0 || i / 7 == 6;
+	}
+
+	private static boolean[] reach(boolean[] open, int start) {
+		boolean[] seen = new boolean[49];
+		java.util.ArrayDeque<Integer> queue = new java.util.ArrayDeque<>(List.of(start));
+		seen[start] = true;
+		while (!queue.isEmpty()) {
+			int i = queue.pop();
+			for (int next : new int[] {i % 7 > 0 ? i - 1 : -1, i % 7 < 6 ? i + 1 : -1, i - 7, i + 7}) {
+				if (next >= 0 && next < 49 && open[next] && !seen[next]) {
+					seen[next] = true;
+					queue.add(next);
+				}
+			}
+		}
+		return seen;
 	}
 
 	private static List<BlockPos> bedParts(ServerLevel level, BlockPos room) {
