@@ -346,7 +346,10 @@ final class Level4Wanderers {
 				BlockPos spot = new BlockPos(x, Level4ChunkGenerator.FLOOR_Y + 1, z);
 				if (!freeSpot(level, spot) || nearTrapWindow(level, spot)) continue;
 				String[] pick = ROLES[rng.nextInt(ROLES.length)];
-				Person person = People.type(pick[0]).create(level, EntitySpawnReason.NATURAL);
+				// Traders and scouts keep their outfit; everyone else is whoever they were before they got lost.
+				String look = pick[0].equals("trader") || pick[0].equals("speednoclipper") ? pick[0]
+						: People.CIVILIANS.get(rng.nextInt(People.CIVILIANS.size()));
+				Person person = People.type(look).create(level, EntitySpawnReason.NATURAL);
 				if (person == null) break;
 				float yaw = rng.nextFloat() * 360.0F;
 				person.snapTo(x + 0.5, spot.getY(), z + 0.5, yaw, 0.0F);

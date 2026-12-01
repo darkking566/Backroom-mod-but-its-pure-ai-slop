@@ -891,8 +891,9 @@ public final class Level1ClientTest implements FabricClientGameTest {
 			shoot(context, game, spot[0] + 2.7, STAND + 0.9, spot[1] + 2.0, 0, 8, name + "_left");
 			shoot(context, game, spot[0] + 0.5, STAND + 0.9, spot[1] + 2.0, 0, 8, name + "_mid");
 			shoot(context, game, spot[0] - 1.7, STAND + 0.9, spot[1] + 2.0, 0, 8, name + "_right");
-			server.runCommand("kill @e[tag=test_person]");
-			context.waitTicks(30);
+			server.runOnServer(s -> level1(s).getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class, new AABB(player(s).blockPosition()).inflate(16))
+					.forEach(net.minecraft.world.entity.Entity::discard));
+			context.waitTicks(5);
 		}
 		// Each activity seen from the side, part way through.
 		for (var activity : dev.noclip.backrooms.core.people.Activity.values()) {

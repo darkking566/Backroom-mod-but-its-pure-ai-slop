@@ -111,6 +111,15 @@ LOOKS.update({
     "cultivator": person("smile", ["WideHat", "Skirt", "Apron"], skin="d4aa8a", shirt="5a7a48", pants="48643a", cap="b09858"),
     "elder": person("calm", ["Skirt"], skin="d0a484", hair="dcd8d0", shirt="48405a", pants="3a3448", belt="b8943c", beard=True),
     "girl": person("smile", ["LongHair", "Skirt"], skin="eccab0", hair="5a3418", shirt="d8a038", pants="b04848", shoe="8a2a2a"),
+    # More plain people, so a crowd is not the same few over and over.
+    "clerk": person("tired", [], skin="e2bc9c", hair="241c16", shirt="d8dce0", pants="2e3038", shoe="141416", suit="7a2a2a"),
+    "student": person("calm", ["Beanie", "Backpack"], skin="d4a884", shirt="7a3a6a", pants="3a4a6a", shoe="d8d8d4", cap="2a6a6a", pack="c07830"),
+    "granny": person("smile", ["LongHair", "Skirt", "Scarf"], skin="dcb496", hair="c8c4bc", shirt="8a6a78", pants="5a5468", cloth="a8b0a0", glasses=True),
+    "mechanic": person("grin", ["Cap", "Vest", "Tool"], skin="9a6a4a", hair="141210", shirt="3a5070", pants="2e4058", cap="a03a28", vest="4a4a48"),
+    "tourist": person("grin", ["WideHat", "Backpack"], skin="e6bea0", hair="b88a48", shirt="2a9a98", pants="c8b488", shoe="e8e4d8", cap="d8cca8", pack="b04838", mustache=True),
+    "commuter": person("stern", ["LongHair", "Coat"], skin="a87454", hair="16100e", shirt="3a3a3e", pants="26262a", coat="b09468"),
+    "cultivator2": person("calm", ["LongHair", "Skirt", "Apron"], skin="b8896a", hair="2a1a12", shirt="6a8450", pants="506a3a"),
+    "cultivator3": person("tired", ["Skirt", "Apron"], skin="c89a78", hair="5a4a3a", shirt="4e6a44", pants="3e5636", beard=True),
 })
 for colors in LOOKS.values():
     colors.setdefault("coat", colors["white"])

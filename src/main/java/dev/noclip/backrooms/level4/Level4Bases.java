@@ -480,16 +480,18 @@ final class Level4Bases {
 							int[][] offsets = {
 									{2, 0}, {0, 2}, {0, -2}, {-5, -5}, {5, -5}, {-5, 5}, {5, 5}, {-6, 1}, {6, -1}
 							};
-							for (int[] off : offsets) {
+							String[] growers = {"cultivator", "cultivator2", "cultivator3"};
+							for (int k = 0; k < offsets.length; k++) {
+								int[] off = offsets[k];
 								spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1,
-										cx + off[0], cz + off[1], "cultivator", "Amor Incrementum Cultivator", AMOR_TAG, null, false);
+										cx + off[0], cz + off[1], growers[k % growers.length], "Amor Incrementum Cultivator", AMOR_TAG, null, false);
 							}
 						}
 						case TBD_ROOM -> {
 							// Wiki: exactly 6 members
 							spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1, cx, cz - 2, "trader", "T.B.D. Collector", TBD_TAG, null, true);
 							int[][] offsets = {{-2, 0}, {2, 0}, {0, 3}, {-3, -4}, {3, 4}};
-							String[] looks = {"colonist", "wanderer", "drifter", "colonist", "drifter"};
+							String[] looks = {"colonist", "wanderer", "drifter", "clerk", "student"};
 							for (int k = 0; k < offsets.length; k++) {
 								spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1,
 										cx + offsets[k][0], cz + offsets[k][1], looks[k], "T.B.D. Member", TBD_TAG, null, true);

@@ -69,8 +69,8 @@ final class GammaLayout {
 	static final List<Spot> PEOPLE = List.of(
 			new Spot("gate_west", 23, RESIDENTIAL + 1, 6, "meg_patrol", "M.E.G. Checkpoint Guard", null),
 			new Spot("gate_east", 30, RESIDENTIAL + 1, 6, "meg_patrol", "M.E.G. Checkpoint Guard", null),
-			new Spot("resident_north", 25, RESIDENTIAL + 1, 18, "colonist", "Gamma Resident", null),
-			new Spot("resident_south", 30, RESIDENTIAL + 1, 36, "wanderer", "Gamma Resident", null),
+			new Spot("resident_north", 25, RESIDENTIAL + 1, 18, "mechanic", "Gamma Resident", null),
+			new Spot("resident_south", 30, RESIDENTIAL + 1, 36, "granny", "Gamma Resident", null),
 			new Spot("quartermaster", 17, MALL_1 + 1, 5, "meg_patrol", "M.E.G. Quartermaster", "quartermaster"),
 			new Spot("supplier", 23, MALL_1 + 1, 5, "medic", "Gamma Pharmacy", "supplier"),
 			new Spot("buyer", 29, MALL_1 + 1, 5, "trader", "Gamma Buyer", "buyer"),

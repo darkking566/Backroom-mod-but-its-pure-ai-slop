@@ -136,6 +136,38 @@
   "girl": [
    "LongHair",
    "Skirt"
+  ],
+  "clerk": [],
+  "student": [
+   "Beanie",
+   "Backpack"
+  ],
+  "granny": [
+   "LongHair",
+   "Skirt",
+   "Scarf"
+  ],
+  "mechanic": [
+   "Cap",
+   "Vest",
+   "Tool"
+  ],
+  "tourist": [
+   "WideHat",
+   "Backpack"
+  ],
+  "commuter": [
+   "LongHair",
+   "Coat"
+  ],
+  "cultivator2": [
+   "LongHair",
+   "Skirt",
+   "Apron"
+  ],
+  "cultivator3": [
+   "Skirt",
+   "Apron"
   ]
  },
  "parts": [
