@@ -23,6 +23,7 @@
 - Fabric・Minecraft 26.2・Java 25・模組代號 `noclip_backrooms`
 - 專案在兩台電腦上出現過：`Desktop\Backroom` 與 `D:\Workspace\Personal_Project\Backroom-mod-but-its-pure-ai-slop`，路徑以當下那台為準
 - Java 25：`D:\Workspace` 這台是 `C:/Program Files/Eclipse Adoptium/jdk-25.0.5.10002-hotspot`（`JAVA_HOME` 已設）；`Desktop\Backroom` 那台最後記的是 `C:/Program Files/Microsoft/jdk-25.0.5.102-hotspot`
+- `tools/make_people.py` 要有 numpy 和 PIL 的 Python：這台（`Documents/Minecraft Mod Test`）是 `~/miniconda3/python`，`py` 那個沒裝 numpy
 - Blender 5.3：`Desktop\Backroom` 那台在 `E:/SteamLibrary/steamapps/common/Blender/blender.exe`（`D:\Workspace` 這台沒找到）；使用者開著的那個連著 MCP，自己用背景模式另開，不動它
 - 使用者本機 `run/` 開著 Iris＋Complementary Unbound（後室版）；推薦設定在 `docs/6-畫面規範/光影設定/`，光影包授權不允許修改或散佈
 - `-Pshaders` 要 `run/mods` 有 Iris、Sodium，且光影包在 `run/shaderpacks/` 是**解壓後的資料夾**、名字跟 `docs/6-畫面規範/光影設定/` 的 `.txt` 一樣（`ComplementaryUnbound_r5.10_Backrooms`），放 zip 會「Pack is not valid」退回無光影；`D:\Workspace` 這台 2026-11-28 已從 Modrinth 補齊
