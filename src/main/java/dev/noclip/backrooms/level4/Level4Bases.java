@@ -39,6 +39,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.AABB;
@@ -445,12 +446,7 @@ final class Level4Bases {
 					int cx = rx * Level4Plan.SIZE + room.cx() * Level4Plan.CELL + 3;
 					int cz = rz * Level4Plan.SIZE + room.cz() * Level4Plan.CELL + 3;
 					if (player.distanceToSqr(cx + 0.5, Level4ChunkGenerator.FLOOR_Y + 1, cz + 0.5) > 48 * 48) continue;
-					if (!level.isLoaded(new BlockPos(x0, Level4ChunkGenerator.FLOOR_Y, z0))
-							|| !level.isLoaded(new BlockPos(x1, Level4ChunkGenerator.FLOOR_Y, z0))
-							|| !level.isLoaded(new BlockPos(x0, Level4ChunkGenerator.FLOOR_Y, z1))
-							|| !level.isLoaded(new BlockPos(x1, Level4ChunkGenerator.FLOOR_Y, z1))) {
-						continue;
-					}
+					if (!roomLoaded(level, x0, z0, x1, z1)) continue;
 					AABB box = new AABB(x0, Level4ChunkGenerator.FLOOR_Y, z0, x1 + 1, Level4ChunkGenerator.FLOOR_Y + 5, z1 + 1);
 					if (!level.getEntitiesOfClass(Person.class, box).isEmpty()) continue;
 
@@ -504,6 +500,16 @@ final class Level4Bases {
 			}
 		}
 		return spawned;
+	}
+
+	/** Blocks and entities both: an unseen resident would be spawned a second time. */
+	private static boolean roomLoaded(ServerLevel level, int x0, int z0, int x1, int z1) {
+		for (int cx = x0 >> 4; cx <= x1 >> 4; cx++) {
+			for (int cz = z0 >> 4; cz <= z1 >> 4; cz++) {
+				if (!level.hasChunk(cx, cz) || !level.areEntitiesLoaded(ChunkPos.pack(cx, cz))) return false;
+			}
+		}
+		return true;
 	}
 
 	private static int spawnFactionPerson(ServerLevel level, long seed, ZoneKind zone,
