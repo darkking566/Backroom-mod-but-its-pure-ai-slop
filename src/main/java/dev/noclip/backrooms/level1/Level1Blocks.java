@@ -223,7 +223,7 @@ public final class Level1Blocks {
 	/** Free care at Hippocrates-1. */
 	public static final Block CLINIC_BED = register("clinic_bed", Properties.of()
 			.mapColor(MapColor.SNOW).strength(-1.0F, 3600000.0F).sound(SoundType.METAL).noOcclusion(),
-			p -> new ClinicBedBlock(p, Block.box(0, 0, 1, 16, 11, 15)));
+			ClinicBedBlock::new);
 	public static final Block SIGNUP_BOOTH = register("signup_booth", Properties.of()
 			.mapColor(MapColor.COLOR_YELLOW).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD), SignupBoothBlock::new);
 	public static final Block GALLERY_WALL = register("gallery_wall", Properties.of()
@@ -324,14 +324,13 @@ public final class Level1Blocks {
 			.mapColor(MapColor.TERRACOTTA_ORANGE).instabreak().sound(SoundType.GRASS).noOcclusion(), p -> new ShapedBlock(p, Block.box(4, 0, 4, 12, 6, 12)));
 	public static final Block HOSPITAL_BED = register("hospital_bed", Properties.of()
 			.mapColor(MapColor.METAL).strength(0.8F).sound(SoundType.METAL).noOcclusion(),
-			// Beds run east-west with the pillow west: one turn puts the pillow at the far end of where the player looks.
-			p -> new OldComputerBlock(p, Block.box(0, 0, 1, 16, 11, 15), 1));
+			p -> new dev.noclip.backrooms.core.LongBedBlock(p, 11, true));
 	public static final Block COT = register("cot", Properties.of()
 			.mapColor(MapColor.COLOR_GREEN).strength(0.8F).sound(SoundType.WOOL).noOcclusion(),
-			p -> new RestBlock(p, Block.box(0, 0, 1, 16, 8, 15), 1, "first_light"));
+			p -> new RestBlock(p, 8, true, "first_light"));
 	public static final Block BEDROLL = register("bedroll", Properties.of()
 			.mapColor(MapColor.COLOR_BROWN).strength(0.5F).sound(SoundType.WOOL).noOcclusion(),
-			p -> new RestBlock(p, Block.box(1, 0, 1, 15, 3, 15), 0, "blink"));  // pillow north
+			p -> new RestBlock(p, 3, false, "blink"));
 	public static final Block SUPPLY_LOCKER = register("supply_locker", Properties.of()
 			.mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).sound(SoundType.METAL).noOcclusion(),
 			p -> new LockerBlock(p, Block.box(1, 0, 2, 15, 16, 14)));

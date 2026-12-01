@@ -391,7 +391,8 @@ public final class Level3ClientTest implements FabricClientGameTest {
 					for (int y = 1; y < Level3ChunkGenerator.HEIGHT - 1; y += 2) {
 						BlockPos pos = new BlockPos(x, y, z);
 						if (!level.isLoaded(pos)) continue;
-						check(level.getBlockState(pos).is(Level3ChunkGenerator.blockAt(seed, x, y, z).getBlock()), "Gamma differs from its template at " + pos);
+						var expected = Level3ChunkGenerator.blockAt(seed, x, y, z);
+						check(dev.noclip.backrooms.AfterBeds.differs(expected, level.getBlockState(pos)) || level.getBlockState(pos).is(expected.getBlock()), "Gamma differs from its template at " + pos);
 					}
 				}
 			}
@@ -554,7 +555,7 @@ public final class Level3ClientTest implements FabricClientGameTest {
 			for (int z = around.getZ() - 24; z < around.getZ() + 24; z++) {
 				for (int y : new int[] {0, Level3ChunkGenerator.FLOOR_Y, STAND, STAND + 1, STAND + 2, STAND + 4, Level3ChunkGenerator.ROOF_Y}) {
 					BlockState expected = Level3ChunkGenerator.blockAt(seed, x, y, z);
-					check(level.getBlockState(new BlockPos(x, y, z)).is(expected.getBlock()), "world differs from generator at " + x + ", " + y + ", " + z);
+					check(dev.noclip.backrooms.AfterBeds.differs(expected, level.getBlockState(new BlockPos(x, y, z))) || level.getBlockState(new BlockPos(x, y, z)).is(expected.getBlock()), "world differs from generator at " + x + ", " + y + ", " + z);
 				}
 			}
 		}

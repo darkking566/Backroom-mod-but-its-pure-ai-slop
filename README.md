@@ -21,18 +21,22 @@ src/main/java/dev/noclip/backrooms/
 │  ├─ BackroomsDimensions.java  動態維度管理（內嵌 Fantasy）：用到才建立、全員離開 5 秒後自動刪除
 │  ├─ LevelExits.java       出口登記處：每個出口寫著通往哪一層，這裡決定通不通
 │  ├─ LevelBlocks.java      各層方塊敲掉掉材料（不掉方塊本身）
+│  ├─ org/                  組織系統本體（Orgs、OrgStanding、OrgDesk、Licenses，對應 data/.../organizations/）
+│  ├─ anchor/               現實錨定核心與真結局（AnchorCores）
 │  ├─ pack/                 樓層分包載入與目錄（LevelPack、LevelPacks，對應 assets/.../level_packs.json）
 │  ├─ trip/                 狐霖式死亡與煙火復活（BackroomsDeath）、安頓與撤離（Trips、Extraction）、異常詞綴
 │  └─ floors/               第幾層（狐霖式層數）、換 Level 時的標題、走出口落在全新的一片；見 docs/1-遊戲玩法/README.md
 │     （客戶端的 src/client/.../core/look/ 是畫面風格與換層只載當層貼圖 LevelAtlas，見 docs/6-畫面規範/README.md）
 ├─ core/people/             人物（居民、巡邏隊、施工影子）：Person、People 登記八種造型；模型 `monsters/people.json`、貼圖 `textures/entity/people/`、Blender 原檔 `art/people/`，由 `tools/make_people.py` 與 `tools/blender_people.py` 產生
-├─ frontrooms/              前室維度（M.E.G. 研究所，之後搬進總部維度）
+├─ headquarters/            總部維度（Headquarters、出發畫面、前哨站門，取代舊前室維度）
+├─ org/                     各組織總部（org/meg/ 為 M.E.G. 總部，OrgCompounds 為其餘 13 個組織第一版總部）
 ├─ level0/                  Level 0「大廳」（入口檔 Level0.java）
 ├─ level0p1/                Level 0.1「天頂站」（入口檔 Level0p1.java）
 ├─ level1/                  Level 1「停車場」（入口檔 Level1.java）
 ├─ level2/                  Level 2「廢棄維修通道」（入口檔 Level2.java）
 ├─ level3/                  Level 3「發電站」（入口檔 Level3.java）
 ├─ level4/                  Level 4「廢棄辦公室」（入口檔 Level4.java）
+├─ level5/                  Level 5「恐怖旅館」（入口檔 Level5.java）
 └─ monsters/                怪物（可能出現在好幾層）：Monsters.java 登記全部怪物，一隻一個資料夾（hound/）
 
 src/client/java/dev/noclip/backrooms/   只在遊戲畫面端執行的程式（伺服器不會載入）
@@ -54,8 +58,9 @@ src/main/resources/assets/noclip_backrooms/
 └─ blockstates/  items/  lang/  sounds.json            ← Minecraft 規定只能放在一起（檔名就是方塊或物品 ID）
 
 src/main/resources/data/noclip_backrooms/
-├─ dimension/                                          只放永久維度（frontrooms.json）；各後室樓層皆動態建立，不放靜態檔
+├─ dimension/                                          只放永久維度（headquarters.json）；各後室樓層皆動態建立，不放靜態檔
 ├─ dimension_type/  worldgen/biome/                    一層一個檔：level_0.json、level_1.json
+├─ organizations/                                      各組織資料檔（15 個組織的專長、敵對、商品、工作、情報、執照）
 ├─ loot_table/blocks/                                  依方塊 ID，只能放一起
 ├─ recipe/  tags/block/
 └─ ../minecraft/tags/block/mineable/                   挖掘工具標籤，每層的方塊都加在這
@@ -74,7 +79,7 @@ tools/make_level_block_drops.py  各層方塊的 level_blocks 標籤與敲掉掉
 art/monsters/hound/         怪物的原始檔（Blender .blend、.glb、預覽圖、交接說明），不會打包進模組
 
 docs/                      企劃書與畫面規範（總目錄 docs/README.md）
-  1-遊戲玩法/               遊戲玩法（故事、循環、配額、層數、死亡與撤離、前哨）
+  1-遊戲玩法/               遊戲玩法（地圖線索進程、組織與總部維度、層數、死亡與撤離、現實錨定核心結局）
   2-玩家能力值/             玩家能力值（RPG）
   3-合成/                   合成（工作站、材料、武器、全部配方表與網狀圖、物品預覽圖）
   4-怪物/                   怪物

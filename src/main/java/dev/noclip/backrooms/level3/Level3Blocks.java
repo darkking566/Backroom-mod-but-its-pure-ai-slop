@@ -148,7 +148,7 @@ public final class Level3Blocks {
 	public static final Block STAINED_GLASS = register("sanctum_stained_glass", Properties.of().mapColor(MapColor.COLOR_RED)
 			.strength(-1.0F, 3600000.0F).noLootTable().sound(SoundType.GLASS).lightLevel(state -> 7));
 	public static final Block COT = register("meg_cot", Properties.of().mapColor(MapColor.COLOR_GREEN).strength(1.0F)
-			.sound(SoundType.WOOL).noOcclusion(), p -> new Level3RestBlock(p, Level3Shapes.facing(1, 0, 0, 15, 7, 16), "base_gamma"));
+			.sound(SoundType.WOOL).noOcclusion(), p -> new Level3RestBlock(p, "base_gamma"));
 	public static final Block SUPPLY_CRATE = register("meg_supply_crate", Properties.of().mapColor(MapColor.COLOR_GREEN).strength(2.0F).sound(SoundType.WOOD));
 	public static final Block TABLE = register("meg_table", Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion(),
 			p -> new Level3FacingBlock(p, TABLE_SHAPE, Level3FacingBlock.Effect.NONE));

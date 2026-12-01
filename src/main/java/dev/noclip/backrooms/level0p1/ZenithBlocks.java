@@ -100,7 +100,7 @@ public final class ZenithBlocks {
 			.noOcclusion().lightLevel(s -> 15), p -> new ZenithShapedBlock(p, ORB, false));
 
 	// Furniture
-	public static final Block CREW_BED = register("crew_bed", steel(MapColor.COLOR_BLUE, 1.0F).sound(SoundType.WOOL).noOcclusion(), p -> new ZenithFacingBlock(p, BED));
+	public static final Block CREW_BED = register("crew_bed", steel(MapColor.COLOR_BLUE, 1.0F).sound(SoundType.WOOL).noOcclusion(), p -> new dev.noclip.backrooms.core.LongBedBlock(p, 9, false));
 	public static final Block CREW_LOCKER = register("crew_locker", steel(MapColor.COLOR_LIGHT_GRAY, 3.0F), p -> new ZenithFacingBlock(p, FULL));
 	public static final Block KITCHEN_COUNTER = register("kitchen_counter", steel(MapColor.COLOR_LIGHT_GRAY, 2.5F), p -> new ZenithFacingBlock(p, FULL));
 	public static final Block STOVE = register("stove", steel(MapColor.COLOR_GRAY, 3.0F).lightLevel(s -> 3), p -> new ZenithFacingBlock(p, FULL));
@@ -121,7 +121,7 @@ public final class ZenithBlocks {
 	public static final Block CREW_DESK = register("crew_desk", steel(MapColor.WOOD, 2.0F).sound(SoundType.WOOD).noOcclusion().lightLevel(s -> 6),
 			p -> new ZenithFacingBlock(p, DESK));
 	public static final Block OPEN_WARDROBE = register("open_wardrobe", steel(MapColor.COLOR_LIGHT_GRAY, 3.0F), p -> new ZenithFacingBlock(p, FULL));
-	public static final Block BUNK_BED = register("bunk_bed", steel(MapColor.COLOR_BLUE, 2.0F).sound(SoundType.WOOL).noOcclusion(), p -> new ZenithFacingBlock(p, FULL));
+	public static final Block BUNK_BED = register("bunk_bed", steel(MapColor.COLOR_BLUE, 2.0F).sound(SoundType.WOOL).noOcclusion(), p -> new dev.noclip.backrooms.core.LongBedBlock(p, 16, false));
 	public static final Block WALL_FRAME = register("wall_frame", steel(MapColor.WOOD, 0.5F).sound(SoundType.WOOD).noOcclusion().noCollision(), p -> new ZenithFacingBlock(p, WALL_HUNG));
 	public static final Block PERSONAL_ITEMS = register("personal_items", steel(MapColor.COLOR_RED, 0.3F).sound(SoundType.WOOL).noOcclusion().noCollision(),
 			ZenithClutterBlock::new);

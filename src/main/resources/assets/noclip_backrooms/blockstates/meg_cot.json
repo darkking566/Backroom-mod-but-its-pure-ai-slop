@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=south": {
-      "model": "noclip_backrooms:block/level3/meg_cot"
+    "facing=north,part=head": {
+      "model": "noclip_backrooms:block/level3/meg_cot_head"
     },
-    "facing=west": {
-      "model": "noclip_backrooms:block/level3/meg_cot",
+    "facing=north,part=foot": {
+      "model": "noclip_backrooms:block/level3/meg_cot_foot"
+    },
+    "facing=east,part=head": {
+      "model": "noclip_backrooms:block/level3/meg_cot_head",
       "y": 90
     },
-    "facing=north": {
-      "model": "noclip_backrooms:block/level3/meg_cot",
+    "facing=east,part=foot": {
+      "model": "noclip_backrooms:block/level3/meg_cot_foot",
+      "y": 90
+    },
+    "facing=south,part=head": {
+      "model": "noclip_backrooms:block/level3/meg_cot_head",
       "y": 180
     },
-    "facing=east": {
-      "model": "noclip_backrooms:block/level3/meg_cot",
+    "facing=south,part=foot": {
+      "model": "noclip_backrooms:block/level3/meg_cot_foot",
+      "y": 180
+    },
+    "facing=west,part=head": {
+      "model": "noclip_backrooms:block/level3/meg_cot_head",
+      "y": 270
+    },
+    "facing=west,part=foot": {
+      "model": "noclip_backrooms:block/level3/meg_cot_foot",
       "y": 270
     }
   }

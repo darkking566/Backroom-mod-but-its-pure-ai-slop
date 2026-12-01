@@ -746,8 +746,58 @@ def write_facing_model(name, elements, textures):
     write_json(ITEMS / f"{name}.json", {"model": {"type": "minecraft:model", "model": NS + name}})
 
 
-def write_brass_bed():
-    """2 wide x 3 long: one model per cell (part = z * 2 + x), head at +Z for facing=north, plus a whole-bed item model."""
+def write_big(name, width, depth, boxes, textures):
+    """Multi-cell furniture (Level5BigBlock): one model per cell, part = (y * depth + z) * width + x, front at -Z for
+    facing=north, plus a whole-piece item model. boxes: x0, y0, z0, x1, y1, z1, texture key over the whole footprint."""
+    tex = {"particle": NS + next(iter(textures.values()))}
+    tex.update({k: NS + v for k, v in textures.items()})
+    height = int(max(b[4] for b in boxes) + 15) // 16
+    count = width * depth * height
+    write_json(MODELS / "big_empty.json", {"textures": {"particle": NS + "hotel_mahogany"}, "elements": []})
+    variants = {}
+    for part in range(6):
+        model = "big_empty"
+        if part < count:
+            model = f"{name}_{part}"
+            ox, oz, oy = part % width * 16, part // width % depth * 16, part // (width * depth) * 16
+            write_json(MODELS / f"{model}.json", {"parent": "minecraft:block/block", "textures": tex, "elements": [
+                box_el(max(x0 - ox, 0), max(y0 - oy, 0), max(z0 - oz, 0), min(x1 - ox, 16), min(y1 - oy, 16), min(z1 - oz, 16), "#" + t)
+                for x0, y0, z0, x1, y1, z1, t in boxes
+                if x0 < ox + 16 and x1 > ox and y0 < oy + 16 and y1 > oy and z0 < oz + 16 and z1 > oz]})
+        for facing, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+            variants[f"facing={facing},part={part}"] = {"model": NS + model, **({"y": y} if y else {})}
+    write_json(BLOCKSTATES / f"{name}.json", {"variants": variants})
+    # Centred on the block for the item: model coordinates may run from -16 to 32.
+    dx, dy, dz = width * 8 - 8, max(height * 8 - 8, 0), depth * 8 - 8
+    scale = round(0.8 / max(width, depth, height, 1.4), 3)
+    write_json(MODELS / f"{name}.json", {
+        "parent": "minecraft:block/block",
+        "textures": tex,
+        "elements": [box_el(x0 - dx, y0 - dy, z0 - dz, x1 - dx, y1 - dy, z1 - dz, "#" + t) for x0, y0, z0, x1, y1, z1, t in boxes],
+        "display": {
+            "gui": {"rotation": [30, 225, 0], "scale": [scale] * 3},
+            "ground": {"translation": [0, 3, 0], "scale": [scale * 0.55] * 3},
+            "fixed": {"scale": [scale * 1.1] * 3},
+            "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [scale * 0.67] * 3},
+            "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [scale * 0.74] * 3},
+        },
+    })
+    write_json(ITEMS / f"{name}.json", {"model": {"type": "minecraft:model", "model": NS + name}})
+    # Only part 0 drops, or breaking one piece would drop once per cell. The drops tool keeps this condition.
+    loot = LOOT / f"{name}.json"
+    table = json.loads(loot.read_text(encoding="utf-8")) if loot.exists() else {
+        "type": "minecraft:block",
+        "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"noclip_backrooms:{name}"}],
+                   "conditions": [{"condition": "minecraft:survives_explosion"}]}],
+        "random_sequence": f"noclip_backrooms:blocks/{name}"}
+    first = {"condition": "minecraft:block_state_property", "block": f"noclip_backrooms:{name}", "properties": {"part": "0"}}
+    for pool in table["pools"]:
+        if first not in pool.setdefault("conditions", []):
+            pool["conditions"].append(first)
+    write_json(loot, table)
+
+
+def write_big_furniture():
     boxes = [  # x0, y0, z0, x1, y1, z1 over the whole 32 x 48 footprint
         (2, 3, 2, 30, 6, 46, "frame"),
         (2, 6, 2, 30, 9, 46, "velvet"),
@@ -764,40 +814,64 @@ def write_brass_bed():
         (3, 5, 0.4, 29, 6, 1.6, "brass"),
         *[(x, 6, 0.6, x + 1, 10.5, 1.4, "brass") for x in (7, 12, 19, 24)],
     ]
-    textures = {"particle": NS + "hotel_velvet_crimson", "velvet": NS + "hotel_velvet_crimson",
-                "pillow": NS + "beverly_wall", "brass": NS + "hotel_brass", "frame": NS + "hotel_mahogany"}
-    variants = {}
-    for part in range(6):
-        ox, oz = part % 2 * 16, part // 2 * 16
-        elements = [box_el(max(x0 - ox, 0), y0, max(z0 - oz, 0), min(x1 - ox, 16), y1, min(z1 - oz, 16), "#" + t)
-                    for x0, y0, z0, x1, y1, z1, t in boxes
-                    if x0 < ox + 16 and x1 > ox and z0 < oz + 16 and z1 > oz]
-        write_json(MODELS / f"hotel_brass_bed_{part}.json",
-                   {"parent": "minecraft:block/block", "textures": textures, "elements": elements})
-        for facing, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
-            variants[f"facing={facing},part={part}"] = {"model": f"{NS}hotel_brass_bed_{part}", **({"y": y} if y else {})}
-    write_json(BLOCKSTATES / "hotel_brass_bed.json", {"variants": variants})
-    # Centred on the block for the item: model coordinates may run from -16 to 32.
-    write_json(MODELS / "hotel_brass_bed.json", {
-        "parent": "minecraft:block/block",
-        "textures": textures,
-        "elements": [box_el(x0 - 8, y0, z0 - 16, x1 - 8, y1, z1 - 16, "#" + t) for x0, y0, z0, x1, y1, z1, t in boxes],
-        "display": {
-            "gui": {"rotation": [30, 225, 0], "scale": [0.27, 0.27, 0.27]},
-            "ground": {"translation": [0, 3, 0], "scale": [0.15, 0.15, 0.15]},
-            "fixed": {"scale": [0.3, 0.3, 0.3]},
-            "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.18, 0.18, 0.18]},
-            "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.2, 0.2, 0.2]},
-        },
-    })
-    write_json(ITEMS / "hotel_brass_bed.json", {"model": {"type": "minecraft:model", "model": NS + "hotel_brass_bed"}})
-    write_json(LOOT / "hotel_brass_bed.json", {
-        "type": "minecraft:block",
-        "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "noclip_backrooms:hotel_brass_bed"}], "conditions": [
-            {"condition": "minecraft:survives_explosion"},
-            {"condition": "minecraft:block_state_property", "block": "noclip_backrooms:hotel_brass_bed", "properties": {"part": "0"}}]}],
-        "random_sequence": "noclip_backrooms:blocks/hotel_brass_bed",
-    })
+    write_big("hotel_brass_bed", 2, 3, boxes, {"velvet": "hotel_velvet_crimson", "pillow": "beverly_wall",
+                                              "brass": "hotel_brass", "frame": "hotel_mahogany"})
+
+    wood, brass = "hotel_mahogany", "hotel_brass"
+    write_big("hotel_chesterfield", 3, 1, [
+        (1, 2, 2, 47, 7.5, 14, "velvet"), (1, 7.5, 11, 47, 15, 14.5, "velvet"),
+        (0, 2, 2, 5, 11.5, 14.5, "velvet"), (43, 2, 2, 48, 11.5, 14.5, "velvet"),
+        (5.2, 7.5, 3, 17.6, 9, 11, "velvet"), (17.9, 7.5, 3, 30.1, 9, 11, "velvet"), (30.4, 7.5, 3, 42.8, 9, 11, "velvet"),
+        *[(x, 0, z, x + 2, 2, z + 2, "wood") for x in (1, 23, 45) for z in (2.5, 12)],
+    ], {"velvet": "hotel_velvet_crimson", "wood": wood})
+
+    write_big("hotel_wardrobe", 2, 1, [
+        (1, 2, 2, 31, 29, 15, "wood"), (0.5, 29, 1.5, 31.5, 32, 15.5, "wood"),
+        (2, 3.5, 1.4, 15.3, 27.5, 2, "wood"), (16.7, 3.5, 1.4, 30, 27.5, 2, "wood"),
+        (13.5, 13, 0.8, 14.5, 18, 1.4, "brass"), (17.5, 13, 0.8, 18.5, 18, 1.4, "brass"),
+        *[(x, 0, z, x + 2, 2, z + 2, "wood") for x in (1, 29) for z in (2, 13)],
+    ], {"wood": wood, "brass": brass})
+
+    write_big("hotel_front_desk", 3, 1, [
+        (0, 0, 3, 48, 13, 15, "wood"), (0, 13, 1, 48, 15, 15.5, "wood"), (0, 1.5, 1.4, 48, 2.5, 2.2, "brass"),
+        *[(x, 3, 2.2, x + 11, 11.5, 3, "wood") for x in (3, 18.5, 34)],
+    ], {"wood": wood, "brass": brass})
+
+    write_big("hotel_luggage_cart", 1, 2, [
+        *[(x, 0, z, x + 2.5, 3, z + 2.5, "iron") for x in (1.5, 12) for z in (2, 27.5)],
+        (1.2, 3, 1.2, 14.8, 5, 30.8, "carpet"),
+        *[(x, 5, z, x + 1.2, 29, z + 1.2, "brass") for x in (1.5, 13.3) for z in (1.5, 29.3)],
+        (1.5, 29, 1.5, 2.7, 30.5, 30.5, "brass"), (13.3, 29, 1.5, 14.5, 30.5, 30.5, "brass"),
+        (2.7, 30.5, 15, 13.3, 31.5, 17, "brass"),
+        (2.5, 5, 3, 13.5, 12, 17, "wood"), (3.5, 12, 4, 12.5, 17, 15, "leather"), (3, 5, 19, 13, 14, 28, "leather"),
+    ], {"iron": "boiler_iron", "carpet": "hotel_carpet_scarlet", "brass": brass, "wood": wood, "leather": "hotel_leather"})
+
+    write_big("hotel_grandfather_clock", 1, 1, [
+        (2.5, 0, 3.5, 13.5, 5, 12.5, "wood"), (3.5, 5, 4.5, 12.5, 21, 11.5, "wood"), (2.5, 21, 3.5, 13.5, 30, 12.5, "wood"),
+        (3.5, 30, 4, 12.5, 32, 12, "brass"), (4.5, 22, 3, 11.5, 29, 3.6, "face"), (6, 7, 3.9, 10, 19, 4.5, "brass"),
+    ], {"wood": wood, "face": "hotel_clock_face", "brass": brass})
+
+    write_big("hotel_potted_palm", 1, 1, [
+        (4.5, 0, 4.5, 11.5, 8, 11.5, "brass"), (3.8, 7, 3.8, 12.2, 9, 12.2, "brass"), (7.2, 9, 7.2, 8.8, 27, 8.8, "wood"),
+        (0.5, 25, 6.2, 15.5, 27.5, 9.8, "leaf"), (6.2, 25, 0.5, 9.8, 27.5, 15.5, "leaf"),
+        (2.5, 28, 7, 13.5, 30, 9, "leaf"), (7, 28, 2.5, 9, 30, 13.5, "leaf"), (4.5, 30, 4.5, 11.5, 32, 11.5, "leaf"),
+    ], {"brass": brass, "wood": wood, "leaf": "hotel_palm_leaf"})
+
+    write_big("hotel_dining_table", 2, 2, [
+        (11, 0, 11, 21, 1.5, 21, "wood"), (14.5, 1.5, 14.5, 17.5, 11.2, 17.5, "wood"), (2, 11.2, 2, 30, 13.2, 30, "linen"),
+        (2.5, 7.5, 2.5, 29.5, 11.2, 3, "linen"), (2.5, 7.5, 29, 29.5, 11.2, 29.5, "linen"),
+        (2.5, 7.5, 3, 3, 11.2, 29, "linen"), (29, 7.5, 3, 29.5, 11.2, 29, "linen"),
+    ], {"wood": wood, "linen": "hotel_linen_white"})
+
+    write_big("hotel_map_table", 2, 1, [
+        (1, 0, 2, 3, 12, 14, "wood"), (29, 0, 2, 31, 12, 14, "wood"), (3, 3, 7, 29, 5, 9, "wood"),
+        (0, 12, 1, 32, 13.5, 15, "wood"), (1.5, 13.5, 2.5, 30.5, 14, 13.5, "map"),
+    ], {"wood": wood, "map": "hotel_map_top"})
+
+    write_big("boiler_toolbench", 2, 1, [
+        (0.5, 0, 2, 3, 13, 14, "iron"), (29, 0, 2, 31.5, 13, 14, "iron"), (3, 4, 3, 29, 5, 13, "iron"),
+        (0, 13, 1, 32, 15, 15, "wood"),
+    ], {"iron": "boiler_iron", "wood": wood})
 
 
 def write_simple_prop_model(name, elements, textures):
@@ -1322,17 +1396,6 @@ def main():
     write_exit_block("hotel_elevator_3", "hotel_elevator_3_bottom", "hotel_elevator_3_top")
 
     # Phase 2 3D furniture & machinery models
-    write_facing_model("hotel_chesterfield", [
-        box_el(0, 2, 2, 16, 7.5, 14, "#velvet"),
-        box_el(0, 7.5, 11, 16, 15, 14.5, "#velvet"),
-        box_el(0, 6, 2, 2.5, 11.5, 14, "#velvet"),
-        box_el(13.5, 6, 2, 16, 11.5, 14, "#velvet"),
-        box_el(1, 0, 2.5, 2.8, 2, 4.3, "#wood"),
-        box_el(13.2, 0, 2.5, 15, 2, 4.3, "#wood"),
-        box_el(1, 0, 12, 2.8, 2, 13.8, "#wood"),
-        box_el(13.2, 0, 12, 15, 2, 13.8, "#wood"),
-    ], {"velvet": NS + "hotel_velvet_crimson", "wood": NS + "hotel_mahogany"})
-
     write_simple_prop_model("hotel_pedestal_table", [
         box_el(4, 0, 4, 12, 1.5, 12, "#wood"),
         box_el(6.8, 1.5, 6.8, 9.2, 11.5, 9.2, "#wood"),
@@ -1340,7 +1403,7 @@ def main():
         box_el(6.5, 13, 6.5, 9.5, 15.5, 9.5, "#brass"),
     ], {"wood": NS + "hotel_mahogany", "brass": NS + "hotel_brass"})
 
-    write_brass_bed()
+    write_big_furniture()
 
     write_facing_model("hotel_writing_desk", [
         box_el(0.5, 0, 2.5, 3.5, 11, 13.5, "#wood"),
@@ -1351,13 +1414,6 @@ def main():
         box_el(13.3, 5, 2, 14.7, 6, 2.5, "#brass"),
     ], {"wood": NS + "hotel_mahogany", "brass": NS + "hotel_brass"})
 
-    write_facing_model("hotel_wardrobe", [
-        box_el(1, 0, 2, 15, 16, 15, "#wood"),
-        box_el(0.5, 14.5, 1.5, 15.5, 16, 15.2, "#wood"),
-        box_el(6.5, 7, 1.5, 7.3, 9.5, 2, "#brass"),
-        box_el(8.7, 7, 1.5, 9.5, 9.5, 2, "#brass"),
-    ], {"wood": NS + "hotel_mahogany", "brass": NS + "hotel_brass"})
-
     write_facing_model("hotel_phonograph", [
         box_el(3, 0, 3, 13, 5, 13, "#wood"),
         box_el(4.5, 5, 4.5, 11.5, 5.6, 11.5, "#iron"),
@@ -1365,38 +1421,11 @@ def main():
         box_el(5, 9.5, 4, 11, 15, 10.2, "#brass"),
     ], {"wood": NS + "hotel_mahogany", "iron": NS + "boiler_iron", "brass": NS + "hotel_brass"})
 
-    write_facing_model("hotel_front_desk", [
-        box_el(0, 0, 2, 16, 13, 15, "#wood"),
-        box_el(0, 13, 1, 16, 15, 15.5, "#wood"),
-        box_el(0, 1.5, 1.2, 16, 2.5, 2, "#brass"),
-    ], {"wood": NS + "hotel_mahogany", "brass": NS + "hotel_brass"})
-
     write_simple_prop_model("hotel_service_bell", [
         box_el(5.2, 0, 5.2, 10.8, 1.2, 10.8, "#wood"),
         box_el(5.8, 1.2, 5.8, 10.2, 4.0, 10.2, "#brass"),
         box_el(7.4, 4.0, 7.4, 8.6, 5.0, 8.6, "#brass"),
     ], {"wood": NS + "hotel_mahogany", "brass": NS + "hotel_brass"})
-
-    write_facing_model("hotel_luggage_cart", [
-        box_el(1.5, 0, 1.5, 3, 1.8, 3, "#iron"),
-        box_el(13, 0, 1.5, 14.5, 1.8, 3, "#iron"),
-        box_el(1.5, 0, 13, 3, 1.8, 14.5, "#iron"),
-        box_el(13, 0, 13, 14.5, 1.8, 14.5, "#iron"),
-        box_el(1.2, 1.8, 1.2, 14.8, 3.2, 14.8, "#carpet"),
-        box_el(1.5, 3.2, 1.5, 2.5, 15, 2.5, "#brass"),
-        box_el(13.5, 3.2, 1.5, 14.5, 15, 2.5, "#brass"),
-        box_el(1.5, 3.2, 13.5, 2.5, 15, 14.5, "#brass"),
-        box_el(13.5, 3.2, 13.5, 14.5, 15, 14.5, "#brass"),
-        box_el(1.5, 14.5, 1.5, 14.5, 15.8, 14.5, "#brass"),
-        box_el(4, 3.2, 4.5, 12, 8.5, 11.5, "#wood"),
-    ], {"iron": NS + "boiler_iron", "carpet": NS + "hotel_carpet_scarlet", "brass": NS + "hotel_brass", "wood": NS + "hotel_mahogany"})
-
-    write_facing_model("hotel_grandfather_clock", [
-        box_el(2.5, 0, 3.5, 13.5, 15, 12.5, "#wood"),
-        box_el(3.5, 15, 4, 12.5, 21.5, 12, "#wood"),
-        box_el(4.5, 15.5, 3.6, 11.5, 20.5, 4.2, "#face"),
-        box_el(5.5, 4, 3.2, 10.5, 13, 3.8, "#brass"),
-    ], {"wood": NS + "hotel_mahogany", "face": NS + "hotel_clock_face", "brass": NS + "hotel_brass"})
 
     write_facing_model("hotel_portrait", [
         box_el(1.5, 1.5, 14.8, 14.5, 14.5, 16, "#portrait"),
@@ -1449,16 +1478,6 @@ def main():
         }),
     ], {"front": NS + "hotel_bookcase_front", "wood": NS + "hotel_mahogany"})
 
-    write_simple_prop_model("hotel_dining_table", [
-        box_el(4.5, 0, 4.5, 11.5, 1.5, 11.5, "#wood"),
-        box_el(6.8, 1.5, 6.8, 9.2, 11.2, 9.2, "#wood"),
-        box_el(1, 11.2, 1, 15, 13.2, 15, "#linen"),
-        box_el(1.5, 9.0, 1.5, 14.5, 11.2, 2.0, "#linen"),
-        box_el(1.5, 9.0, 14.0, 14.5, 11.2, 14.5, "#linen"),
-        box_el(1.5, 9.0, 2.0, 2.0, 11.2, 14.0, "#linen"),
-        box_el(14.0, 9.0, 2.0, 14.5, 11.2, 14.0, "#linen"),
-    ], {"wood": NS + "hotel_mahogany", "linen": NS + "hotel_linen_white"})
-
     write_facing_model("hotel_dining_chair", [
         box_el(3.5, 0, 3.5, 4.8, 7.2, 4.8, "#wood"),
         box_el(11.2, 0, 3.5, 12.5, 7.2, 4.8, "#wood"),
@@ -1473,15 +1492,6 @@ def main():
         box_el(0, 13.2, 0.5, 16, 15.5, 14.5, "#wood"),
         box_el(0, 1.5, 1.0, 16, 2.5, 2.0, "#brass"),
     ], {"wood": NS + "hotel_mahogany", "brass": NS + "hotel_brass"})
-
-    write_simple_prop_model("hotel_potted_palm", [
-        box_el(4.5, 0, 4.5, 11.5, 6.5, 11.5, "#brass"),
-        box_el(3.8, 5.8, 3.8, 12.2, 7.2, 12.2, "#brass"),
-        box_el(7.2, 7.0, 7.2, 8.8, 13.5, 8.8, "#wood"),
-        box_el(2.0, 13.0, 6.2, 14.0, 15.2, 9.8, "#leaf"),
-        box_el(6.2, 13.0, 2.0, 9.8, 15.2, 14.0, "#leaf"),
-        box_el(4.5, 14.5, 4.5, 11.5, 16.0, 11.5, "#leaf"),
-    ], {"brass": NS + "hotel_brass", "wood": NS + "hotel_mahogany", "leaf": NS + "hotel_palm_leaf"})
 
     # Phase 4 POI fixtures & unbreakable safe
     write_facing_model("hotel_breakfast_cart", [
@@ -1519,21 +1529,6 @@ def main():
         box_el(4.5, 7.5, 4.5, 11.5, 11, 11.5, "#shade"),
     ], {"brass": NS + "hotel_brass", "shade": NS + "hotel_green_shade"})
 
-    write_facing_model("hotel_map_table", [
-        box_el(1, 0, 2, 3, 12, 14, "#wood"),
-        box_el(13, 0, 2, 15, 12, 14, "#wood"),
-        box_el(0, 12, 1, 16, 14, 15, {
-            "north": "#wood", "south": "#wood", "east": "#wood", "west": "#wood",
-            "down": "#wood", "up": "#map",
-        }),
-    ], {"wood": NS + "hotel_mahogany", "map": NS + "hotel_map_top"})
-
-    write_facing_model("boiler_toolbench", [
-        box_el(0.5, 0, 2, 3, 13, 14, "#iron"),
-        box_el(13, 0, 2, 15.5, 13, 14, "#iron"),
-        box_el(0, 13, 1, 16, 15, 15, "#wood"),
-    ], {"iron": NS + "boiler_iron", "wood": NS + "hotel_mahogany"})
-
     write_facing_model("boiler_locker", [
         box_el(1, 0, 2, 15, 16, 15, {
             "north": "#front", "south": "#iron", "east": "#iron", "west": "#iron",
@@ -1558,12 +1553,12 @@ def main():
         "beverly_ceiling_gold", "beverly_skylight", "boiler_ceiling_slab", "boiler_pipe_lagged", "boiler_pipe_rust",
         "boiler_pipe_gas", "boiler_pipe_leak", "boiler_railing", "boiler_floor_grate", "hotel_brass_gate", "hotel_arched_glass",
         "hotel_room_door", "boiler_iron_door",
-        "hotel_chesterfield", "hotel_pedestal_table", "hotel_writing_desk",
-        "hotel_wardrobe", "hotel_phonograph", "hotel_dining_table", "hotel_dining_chair", "hotel_potted_palm",
+        "hotel_pedestal_table", "hotel_writing_desk",
+        "hotel_phonograph", "hotel_dining_chair",
         "hotel_suitcase", "hotel_rotary_phone", "hotel_banker_lamp", "boiler_locker",
-        "hotel_front_desk", "hotel_service_bell", "hotel_luggage_cart", "hotel_grandfather_clock",
-        "hotel_portrait", "hotel_bookcase", "hotel_bar_counter", "hotel_breakfast_cart", "hotel_map_table", "beverly_silver_plaque",
-        "boiler_horizontal", "boiler_furnace", "boiler_handwheel", "boiler_toolbench",
+        "hotel_service_bell",
+        "hotel_portrait", "hotel_bookcase", "hotel_bar_counter", "hotel_breakfast_cart", "beverly_silver_plaque",
+        "boiler_horizontal", "boiler_furnace", "boiler_handwheel",
         "hotel_sconce_lit", "hotel_sconce_dim", "hotel_sconce_flicker", "hotel_sconce_broken",
         "hotel_chandelier_iron_lit", "hotel_chandelier_iron_dim", "hotel_chandelier_iron_flicker", "hotel_chandelier_iron_broken",
         "boiler_cage_lamp_lit", "boiler_cage_lamp_dim", "boiler_cage_lamp_flicker", "boiler_cage_lamp_broken",
@@ -1571,7 +1566,7 @@ def main():
     for b in breakable:
         write_self_loot(b, door=b in ("hotel_room_door", "boiler_iron_door"))
 
-    print(f"Level 5 assets generated: {len(surfaces)} surface textures, {len(props)} prop textures, {len(breakable) + 5} blocks")
+    print(f"Level 5 assets generated: {len(surfaces)} surface textures, {len(props)} prop textures, {len(breakable) + 14} blocks")
 
 
 if __name__ == "__main__":

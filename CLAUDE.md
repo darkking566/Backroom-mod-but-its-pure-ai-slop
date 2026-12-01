@@ -30,7 +30,7 @@
 
 ## 測試開關
 
-- `gradlew build`：單元測試；`runClientGameTest -Plevels=0,1,0.1,2,3,4,look,horror,floors,field,meg,film,props,story,atlas,tape`（依套件挑測試類別）
+- `gradlew build`：單元測試；`runClientGameTest -Plevels=0,1,0.1,2,3,4,5,look,horror,floors,field,meg,film,props,story,atlas,tape,anchor,org`（依套件挑測試類別）
 - 實機測試預設 854×480、30 fps（省電腦效能）；要看畫面品質的截圖加 `-Pfullres` 回到 1920×1080
 - `-PwriteAtlas`：`-Plevels=atlas` 把重算的各層借用貼圖寫回 `level_atlas.json`（新樓層或新借方塊後跑一次；平常只檢查，漏了就失敗）
 - `-Psections=a,b`：只跑某層的指定段落（Level 0.1、1、3 有分段；Level 2 有 `boiler`）；`-Pshaders`：測試時複製 `run/` 的 Iris、Sodium、光影包並套推薦設定
@@ -53,6 +53,7 @@
 - 物品模型長度上限 3 格（超過就縮小再用 display 放大）；實體繪製一次吃四點，三角形要送成重複第三點的四邊形；第三人稱握法冷兵器 `[-90,0,0]`、槍 `[-90,180,0]`
 - Windows 寫檔偶爾 Errno 22，加重試；shell 指令裡的反引號會被當成指令執行
 - Complementary 的彩色光只認它自己列出的方塊，本模組的紅燈、綠燈不會投出彩色光；要改得修改光影包，授權不允許，所以不做
+- 床類方塊一律用 `core/LongBedBlock`（兩格長，新床加進 `tools/make_long_beds.py` 再跑）；遊戲測試的「世界跟生成器一致」檢查要用 `AfterBeds.differs` 放行床尾
 
 ## 使用者定下的方向
 
