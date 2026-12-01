@@ -410,7 +410,8 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 				return Level5Blocks.BOILER_BRICK.defaultBlockState();
 			}
 			if (tile.kind() == Kind.AIR && isInsetDoorForDir(tile.lx(), tile.lz(), brickDir)) {
-				Direction f = dirToFacing(brickDir ^ 2);
+				// A door's panel sits opposite its facing: face away from the brick so it lies flush against it.
+				Direction f = dirToFacing(brickDir);
 				return Level5Blocks.HOTEL_ROOM_DOOR.defaultBlockState()
 						.setValue(DoorBlock.FACING, f)
 						.setValue(DoorBlock.HALF, y == FLOOR_Y + 1 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER)
