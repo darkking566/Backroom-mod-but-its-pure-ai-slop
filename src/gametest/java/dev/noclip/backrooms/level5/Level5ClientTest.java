@@ -9,7 +9,9 @@ import dev.noclip.backrooms.core.people.Activity;
 import dev.noclip.backrooms.core.people.Person;
 import dev.noclip.backrooms.level1.Level1Items;
 import dev.noclip.backrooms.level3.Level3;
+import dev.noclip.backrooms.level3.Level3Blocks;
 import dev.noclip.backrooms.level4.Level4;
+import dev.noclip.backrooms.level4.Level4Blocks;
 import dev.noclip.backrooms.level5.Level5Layout.Kind;
 import dev.noclip.backrooms.level5.Level5Layout.Tile;
 import dev.noclip.backrooms.level5.Level5Plan.PlacedExit;
@@ -32,6 +34,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
@@ -282,6 +285,20 @@ public final class Level5ClientTest implements FabricClientGameTest {
 						"expected relay dropoff box at MEG Housekeeping outpost");
 				check(l5.getBlockState(new BlockPos(megBaseX + 5, STAND, megBaseZ + 1)).is(Level5Blocks.HOTEL_MAP_TABLE),
 						"expected map table at MEG Housekeeping outpost");
+				check(l5.getBlockState(new BlockPos(megBaseX + 5, STAND, megBaseZ + 5)).is(Level4Blocks.OMEGA_COT)
+						&& l5.getBlockState(new BlockPos(megBaseX + 2, STAND, megBaseZ + 1)).is(Level4Blocks.OMEGA_BARRICADE)
+						&& l5.getBlockState(new BlockPos(megBaseX + 1, STAND, megBaseZ + 2)).is(Level4Blocks.MEG_SUPPLY_CRATE),
+						"outpost needs its cots, barricade and supply crate");
+				check(l5.getBlockState(new BlockPos(megBaseX, STAND + 1, megBaseZ + 1)).is(Level5Blocks.HOTEL_MEG_SIGN),
+						"outpost needs its M.E.G. sign");
+				check(l5.getBlockState(new BlockPos(megBaseX + 3, STAND + 4, megBaseZ + 3)).is(Level3Blocks.FLOODLIGHT)
+						&& l5.getBrightness(LightLayer.BLOCK, new BlockPos(megBaseX + 3, STAND, megBaseZ + 3)) >= 10,
+						"outpost work light: " + l5.getBlockState(new BlockPos(megBaseX + 3, STAND + 4, megBaseZ + 3)) + " light "
+								+ l5.getBrightness(LightLayer.BLOCK, new BlockPos(megBaseX + 3, STAND, megBaseZ + 3)));
+				for (int i = 1; i <= 5; i++) {
+					check(l5.getBlockState(new BlockPos(megBaseX + 3, STAND, megBaseZ + i)).isAir()
+							&& l5.getBlockState(new BlockPos(megBaseX + i, STAND, megBaseZ + 3)).isAir(), "outpost passages must stay open");
+				}
 				Level5Factions.populateNear(l5, seed, sp);
 				List<Person> megStaff = l5.getEntitiesOfClass(Person.class, sp.getBoundingBox().inflate(14),
 						p -> p.entityTags().contains(Level5Factions.MEG_SCOUT_TAG));
@@ -309,7 +326,8 @@ public final class Level5ClientTest implements FabricClientGameTest {
 								+ staff.stream().map(p -> p.getName().getString() + " " + p.activity() + " " + p.blockPosition().toShortString()).toList());
 			});
 			server.runCommand("gamemode spectator @a");
-			shoot(context, game, megBaseX + 3.5, STAND + 1.0, megBaseZ + 6.8, 180, 28, "level5_phase4_meg_outpost");
+			shoot(context, game, megBaseX + 3.5, STAND + 1.0, megBaseZ + 5.8, 180, 28, "level5_phase4_meg_outpost");
+			shoot(context, game, megBaseX + 3.5, STAND + 1.0, megBaseZ + 1.2, 0, 28, "level5_phase4_meg_outpost_south");
 
 			int origBaseX = 5 * Level5Plan.CELL;
 			int origBaseZ = 5 * Level5Plan.CELL;

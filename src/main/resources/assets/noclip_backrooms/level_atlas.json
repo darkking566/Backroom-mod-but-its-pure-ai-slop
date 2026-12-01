@@ -193,7 +193,17 @@
     "block/level2/valve_red",
     "block/level2/void_concrete"
   ],
-  "level_5": [],
+  "level_5": [
+    "block/level3/floodlight_lens",
+    "block/level3/light_housing",
+    "block/level3/meg_sign",
+    "block/level4/camp_sleeping_bag_pillow",
+    "block/level4/office_elevator_frame",
+    "block/level4/office_supply_crate_side",
+    "block/level4/office_supply_crate_top",
+    "block/level4/omega_barricade",
+    "block/level4/omega_cot"
+  ],
   "shared": [
     "block/level0/exit_bar",
     "block/level0/fun_door",

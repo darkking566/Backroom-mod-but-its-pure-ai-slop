@@ -4,6 +4,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 import java.util.HashMap;
 import com.mojang.serialization.MapCodec;
+import dev.noclip.backrooms.level3.Level3Blocks;
+import dev.noclip.backrooms.level4.Level4Blocks;
 import dev.noclip.backrooms.level5.Level5Layout.Kind;
 import dev.noclip.backrooms.level5.Level5Layout.Tile;
 import dev.noclip.backrooms.level5.Level5Plan.CorridorVariant;
@@ -224,6 +226,15 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 			case MIRROR_HALL -> mirrorHallColumn(seed, x, y, z, plan, tile);
 			default -> hotelStandardColumn(seed, x, y, z, plan, tile);
 		};
+		if (poi != null && poi.kind() == Level5PoiPlan.PoiKind.MEG_HOUSEKEEPING) {
+			// The outpost's mark on the side walls, and a work light so it reads as a base from the corridor.
+			if (tile.kind() == Kind.WALL && y == FLOOR_Y + 2 && (tile.lx() == 0 || tile.lx() == 6) && (tile.lz() == 1 || tile.lz() == 5)) {
+				return Level5Blocks.HOTEL_MEG_SIGN.defaultBlockState();
+			}
+			if (tile.kind() == Kind.AIR && tile.lx() == 3 && tile.lz() == 3 && y == FLOOR_Y + Level5Layout.CORRIDOR_HEIGHT + 1) {
+				return Level3Blocks.FLOODLIGHT.defaultBlockState();
+			}
+		}
 		if (poi != null && tile.kind() == Kind.AIR && y >= FLOOR_Y && y <= FLOOR_Y + 3) {
 			BlockState override = poiBlock(poi, tile, y, seed, x, z);
 			// The bed spans six tiles: nothing may punch a hole in it.
@@ -279,6 +290,11 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 				if (lx == 5 && lz == 1 && y == FLOOR_Y + 1) yield Level5Blocks.HOTEL_MAP_TABLE.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.SOUTH);
 				if (lx == 5 && lz == 1 && y == FLOOR_Y + 2) yield Level5Blocks.HOTEL_BANKER_LAMP.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.SOUTH);
 				if (lx == 1 && lz == 5 && y == FLOOR_Y + 1) yield Level5Blocks.BOILER_LOCKER.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.EAST);
+				if (lx == 1 && lz == 2 && y == FLOOR_Y + 1) yield Level4Blocks.MEG_SUPPLY_CRATE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST);
+				if (lx == 5 && (lz == 4 || lz == 5) && y == FLOOR_Y + 1) yield Level4Blocks.OMEGA_COT.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST);
+				if ((lx == 2 && lz == 1 || lx == 4 && lz == 5) && y == FLOOR_Y + 1) {
+					yield Level4Blocks.OMEGA_BARRICADE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, lz == 1 ? Direction.NORTH : Direction.SOUTH);
+				}
 				yield null;
 			}
 			case LOST_HALLWAYS_STUDY -> {

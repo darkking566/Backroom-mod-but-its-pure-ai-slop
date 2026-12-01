@@ -147,6 +147,8 @@ public final class Level5Blocks {
 			unbreakable(MapColor.GOLD, SoundType.METAL).lightLevel(s -> 4),
 			p -> new Level5ExitBlock(p, Level5Exit.ELEVATOR_3));
 
+	public static final Block HOTEL_MEG_SIGN = register("hotel_meg_sign", woodWall(MapColor.COLOR_BLUE));
+
 	// Phase 2 carryable furniture (in KEEP)
 	public static final Block HOTEL_CHESTERFIELD = register("hotel_chesterfield",
 			woodWall(MapColor.COLOR_RED).noOcclusion(),
