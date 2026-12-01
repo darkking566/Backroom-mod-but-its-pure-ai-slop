@@ -125,6 +125,10 @@ for colors in LOOKS.values():
     colors.setdefault("coat", colors["white"])
 
 
+# The looks that ever lie down to sleep get a second texture with the eyes shut (the same list: People.SLEEPERS).
+SLEEPERS = ("trader", "mechanic", "clerk")
+
+
 def hexrgb(text):
     return np.array([int(text[i:i + 2], 16) for i in (0, 2, 4)], dtype=np.float32)
 
@@ -158,7 +162,7 @@ def faces(cube):
     return {"top": r(d, 0, w, d), "bottom": r(d + w, 0, w, d), "left": r(0, d, d, h), "front": r(d, d, w, h), "right": r(d + w, d, d, h), "back": r(d + w + d, d, w, h)}
 
 
-def paint(look, cubes):
+def paint(look, cubes, asleep=False):
     colors = LOOKS[look]
     rng = np.random.default_rng(sum(map(ord, look)))
     img = np.zeros((ATLAS, ATLAS, 4), dtype=np.float32)
@@ -185,11 +189,11 @@ def paint(look, cubes):
     pil = Image.fromarray(img.astype(np.uint8), "RGBA")
     draw = ImageDraw.Draw(pil)
     by = {(c["part"], c["index"]): c for c in cubes}
-    detail(draw, look, colors, by)
+    detail(draw, look, colors, by, asleep)
     return pil
 
 
-def detail(draw, look, colors, by):
+def detail(draw, look, colors, by, asleep):
     ink = lambda key: tuple(int(v) for v in hexrgb(colors[key])) + (255,)
     # the face
     head = by[("Head", 0)]
@@ -208,12 +212,15 @@ def detail(draw, look, colors, by):
     elif face == "mask":
         draw.rectangle((x0 + w * 0.08, y0 + h * 0.28, x0 + w * 0.92, y0 + h * 0.96), fill=ink("mask"))
         for ex in (0.22, 0.6):
-            draw.rectangle((x0 + w * ex, y0 + h * 0.46, x0 + w * (ex + 0.18), y0 + h * 0.54), fill=eye)
+            draw.rectangle((x0 + w * ex, y0 + h * (0.52 if asleep else 0.46), x0 + w * (ex + 0.18), y0 + h * 0.54), fill=eye)
         if "paint" in colors:
             draw.line((x0 + w * 0.5, y0 + h * 0.3, x0 + w * 0.5, y0 + h * 0.62), fill=ink("paint"), width=3)
             draw.rectangle((x0 + w * 0.36, y0 + h * 0.76, x0 + w * 0.64, y0 + h * 0.82), fill=ink("paint"))
     else:
         for ex in (0.2, 0.62):
+            if asleep:
+                draw.rectangle((x0 + w * ex, y0 + h * 0.51, x0 + w * (ex + 0.18), y0 + h * 0.55), fill=(72, 44, 38, 255))
+                continue
             draw.rectangle((x0 + w * ex, y0 + h * 0.42, x0 + w * (ex + 0.18), y0 + h * 0.58), fill=(240, 240, 240, 255))
             draw.rectangle((x0 + w * (ex + 0.05 if ex < 0.5 else ex + 0.08), y0 + h * 0.44, x0 + w * (ex + 0.13), y0 + h * 0.58), fill=eye)
         brow_drop = {"stern": 0.06, "tired": 0.04, "calm": 0.0, "smile": -0.01, "grin": -0.01}[face]
@@ -415,6 +422,8 @@ def main():
     art.mkdir(parents=True, exist_ok=True)
     for look in LOOKS:
         paint(look, cubes).save(tex / f"{look}.png")
+        if look in SLEEPERS:
+            paint(look, cubes, asleep=True).save(tex / f"{look}_asleep.png")
     (art / "people_spec.json").write_text(json.dumps(spec, indent=1) + "\n", encoding="utf8")
     print("wrote", out, len(cubes), "boxes,", len(LOOKS), "looks")
 

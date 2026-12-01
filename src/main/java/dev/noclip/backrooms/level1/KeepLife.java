@@ -47,6 +47,8 @@ final class KeepLife {
 
 	private static final class State {
 		final Needs needs;
+		/** The camp they belong to (its district). */
+		final long camp;
 		Want want = Want.NONE;
 		/** What they are out looking for, and whether they have it yet. */
 		Good fetching;
@@ -58,8 +60,9 @@ final class KeepLife {
 		/** Where they stood before lying down. */
 		Vec3 bedside;
 
-		State(Needs needs) {
+		State(Needs needs, long camp) {
 			this.needs = needs;
+			this.camp = camp;
 		}
 	}
 
@@ -110,16 +113,19 @@ final class KeepLife {
 
 	/** The stock of the camp whose district holds this position. */
 	static Stock stock(BlockPos at) {
-		long key = ((long) Math.floorDiv(at.getX(), Level1Layout.DISTRICT) << 32)
+		return STOCKS.computeIfAbsent(camp(at), k -> new Stock(Stock.LOW, Stock.LOW, 0));
+	}
+
+	private static long camp(BlockPos at) {
+		return ((long) Math.floorDiv(at.getX(), Level1Layout.DISTRICT) << 32)
 				^ (Math.floorDiv(at.getZ(), Level1Layout.DISTRICT) & 0xffffffffL);
-		return STOCKS.computeIfAbsent(key, k -> new Stock(Stock.LOW, Stock.LOW, 0));
 	}
 
 	private static State state(Person person) {
 		return STATES.computeIfAbsent(person.getUUID(), id -> {
 			var random = person.getRandom();
 			// Everyone starts somewhere else in their day, so they do not all queue at once.
-			return new State(new Needs(random.nextInt(75), random.nextInt(75), random.nextInt(60)));
+			return new State(new Needs(random.nextInt(75), random.nextInt(75), random.nextInt(60)), camp(person.blockPosition()));
 		});
 	}
 
@@ -188,6 +194,8 @@ final class KeepLife {
 	}
 
 	static void tick(ServerLevel level, Person person, int now) {
+		// Whoever is gone (Level 1 emptied, for one) gives up their locker, bed and errand.
+		if (now % 200 == 0) STATES.keySet().removeIf(id -> level.getEntity(id) == null);
 		State state = state(person);
 		if (person.activity() == Activity.SLEEP) {
 			if (state.needs.sleepTick()) wake(person, state);
@@ -240,7 +248,7 @@ final class KeepLife {
 		// One hand out at a time, so the camp is never left empty.
 		Good lacking = stock.lacking();
 		if (want == Want.NONE && lacking != null && hand(person)
-				&& STATES.values().stream().noneMatch(other -> other.fetching != null)) {
+				&& STATES.values().stream().noneMatch(other -> other.camp == state.camp && other.fetching != null)) {
 			state.want = Want.NONE;
 			if (head(level, person, state, searchSpot(level, person), now)) state.fetching = lacking;
 			return;
@@ -265,7 +273,7 @@ final class KeepLife {
 			return false;
 		}
 		person.stopActivity();
-		if (state.got) person.hold(item(state.fetching));
+		person.hold(state.got ? item(state.fetching) : null);
 		state.job = job;
 		state.node = 0;
 		state.jobEnds = 0;
@@ -278,7 +286,10 @@ final class KeepLife {
 	}
 
 	private static WorkSpots.Spot pick(ServerLevel level, Person person, Want want) {
-		return WorkSpots.pick(level, person, at -> {
+		// Around the camp's middle, not the person: someone out searching may be much further off than the search reaches.
+		BlockPos middle = new BlockPos(Math.floorDiv(person.getBlockX(), Level1Layout.DISTRICT) * Level1Layout.DISTRICT + 32,
+				person.getBlockY(), Math.floorDiv(person.getBlockZ(), Level1Layout.DISTRICT) * Level1Layout.DISTRICT + 34);
+		return WorkSpots.pick(level, person, middle, at -> {
 			if (!BasePlan.inside(Math.floorMod(at.getX(), Level1Layout.DISTRICT), Math.floorMod(at.getZ(), Level1Layout.DISTRICT))) return false;
 			BlockState block = level.getBlockState(at);
 			boolean fits = switch (want) {

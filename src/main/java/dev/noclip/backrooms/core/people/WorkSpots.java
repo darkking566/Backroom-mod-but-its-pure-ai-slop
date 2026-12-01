@@ -32,9 +32,11 @@ public final class WorkSpots {
 	private WorkSpots() {
 	}
 
-	/** A random spot around the mob, away from where it stands now and from other people; null if there is none. */
-	public static Spot pick(ServerLevel level, Mob mob, Predicate<BlockPos> wanted) {
-		BlockPos centre = mob.blockPosition();
+	/**
+	 * A random spot around {@code centre} (the camp's middle: the mob may be far out), away from where the mob stands now
+	 * and from other people; null if there is none.
+	 */
+	public static Spot pick(ServerLevel level, Mob mob, BlockPos centre, Predicate<BlockPos> wanted) {
 		Map<Block, List<Spot>> found = new LinkedHashMap<>();
 		for (BlockPos at : BlockPos.betweenClosed(centre.offset(-RADIUS, 0, -RADIUS), centre.offset(RADIUS, 0, RADIUS))) {
 			if (!level.isLoaded(at) || !wanted.test(at.immutable())) continue;

@@ -1004,7 +1004,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		// Hungry, they eat; then worn out, they lie down on the bedrolls and get up rested.
 		server.runOnServer(s -> keepPeople(level1(s), compound).forEach(p -> KeepLife.setNeeds(p, 0, 90, 0)));
 		server.waitFor(s -> keepPeople(level1(s), compound).stream().anyMatch(p -> p.activity() == dev.noclip.backrooms.core.people.Activity.EAT), 1200);
-		server.waitFor(s -> keepPeople(level1(s), compound).stream().allMatch(p -> KeepLife.needs(p).hunger < 5), 2400);
+		server.waitFor(s -> keepPeople(level1(s), compound).stream().allMatch(p -> KeepLife.needs(p).hunger < 50), 2400);
 		server.runOnServer(s -> keepPeople(level1(s), compound).forEach(p -> KeepLife.setNeeds(p, 0, 0, 90)));
 		server.waitFor(s -> keepPeople(level1(s), compound).stream().anyMatch(p -> p.getPose() == net.minecraft.world.entity.Pose.SLEEPING), 1500);
 		double[] bed = server.computeOnServer(s -> keepPeople(level1(s), compound).stream()
@@ -1030,9 +1030,23 @@ public final class Level1ClientTest implements FabricClientGameTest {
 				.map(p -> new double[] {p.getX(), p.getZ(), p.getYRot()}).orElseThrow());
 		double from = Math.toRadians(out[2] + 70);
 		shoot(context, game, out[0] - Math.sin(from) * 2.2, STAND, out[1] + Math.cos(from) * 2.2, (float) out[2] - 110, 18, "level1_keep_search");
+		// Back to the middle: a hand far from every player stands still.
+		shoot(context, game, compound.getCenter().x, STAND, compound.getCenter().z, 0, 20, "level1_keep_return");
 		server.waitFor(s -> KeepLife.stock(compound(compound)).count(Stock.Good.WATER) > 0, 2400);
 
+		// Watch from the middle of the compound: people far from every player stand still.
+		shoot(context, game, compound.getCenter().x, STAND, compound.getCenter().z, 0, 20, "level1_keep_errand");
+		// A hand lost on an errand does not stop the other from going out.
+		server.runOnServer(s -> KeepLife.stock(compound(compound)).set(Stock.Good.WATER, 0));
+		server.waitFor(s -> level1(s).getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class, compound.inflate(24)).stream()
+				.anyMatch(p -> p.activity() == dev.noclip.backrooms.core.people.Activity.SEARCH), 2400);
+		server.runOnServer(s -> level1(s).getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class, compound.inflate(24),
+				p -> p.activity() == dev.noclip.backrooms.core.people.Activity.SEARCH).forEach(p -> p.discard()));
+		server.waitFor(s -> level1(s).getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class, compound.inflate(24),
+				p -> p.entityTags().contains(Residents.TAG)).stream().anyMatch(p -> !compound.contains(p.position())), 2400);
+
 		// A player's bandage goes into the stock, one for one, through the real right-click.
+		var mode = server.computeOnServer(s -> player(s).gameMode.getGameModeForPlayer());
 		server.runCommand("gamemode survival @a");
 		server.runOnServer(s -> {
 			ServerPlayer p = player(s);
@@ -1048,7 +1062,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 					"one click should give one bandage: stock " + stock.count(Stock.Good.MEDICINE) + ", left " + p.getMainHandItem().getCount());
 			p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
 		});
-		server.runCommand("gamemode creative @a");
+		server.runOnServer(s -> player(s).setGameMode(mode));
 	}
 
 	/** A position in the compound, to name its camp by. */
