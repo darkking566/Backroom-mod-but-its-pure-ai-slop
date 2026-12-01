@@ -61,7 +61,7 @@ public final class Treatment {
 		}
 		player.getFoodData().eat(20, 1.0F);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREWING_STAND_BREW, SoundSource.PLAYERS, 0.7F, 1.2F);
-		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.treat.done", PRICE).withStyle(ChatFormatting.GREEN));
+		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.treat.done", Wallet.coinsFor(PRICE)).withStyle(ChatFormatting.GREEN));
 		return true;
 	}
 }

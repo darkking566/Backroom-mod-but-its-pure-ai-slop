@@ -158,7 +158,7 @@ public final class Safebox {
 			return false;
 		}
 		if (!Wallet.take(player, cost)) {
-			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.safebox.no_credits", cost)
+			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.safebox.no_credits", Wallet.coinsFor(cost))
 					.withStyle(ChatFormatting.RED));
 			return false;
 		}
@@ -166,7 +166,7 @@ public final class Safebox {
 		player.setAttached(Holders.DATA, data.withCapacity(nextCap));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
 				SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.65F, 1.15F);
-		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.safebox.upgraded", nextCap, MAX_SLOTS, cost)
+		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.safebox.upgraded", nextCap, MAX_SLOTS, Wallet.coinsFor(cost))
 				.withStyle(ChatFormatting.GREEN));
 		return true;
 	}

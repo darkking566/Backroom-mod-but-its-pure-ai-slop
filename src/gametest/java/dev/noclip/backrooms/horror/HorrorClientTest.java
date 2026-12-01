@@ -221,7 +221,8 @@ public final class HorrorClientTest implements FabricClientGameTest {
 			context.runOnClient(client -> client.gui.screen().onClose());
 			// An M.E.G. order: paid in credits, half of it again as a bonus; the quota is coins, so none goes there.
 			long reward = Contracts.Contract.SURVEY.reward;
-			long expected = credits + reward / 2 + reward;
+			// Paid in coins now (no credits, 2026-12-01): ten credits to the coin, the odd ones lost.
+			long expected = credits + (reward / 2 + reward) / 10 * 10;
 			check(server.computeOnServer(s -> Wallet.of(player(s))) == expected, "the contract was not paid: "
 					+ server.computeOnServer(s -> Wallet.of(player(s))) + " instead of " + expected);
 			check(server.computeOnServer(s -> Quota.data(s).delivered()) == deliveredBefore, "the contract counted toward the coin quota");
@@ -603,14 +604,13 @@ public final class HorrorClientTest implements FabricClientGameTest {
 				Wallet.set(p, 500L);
 				p.getInventory().add(new ItemStack(BackroomsItems.RUSTED_OFFICE_SAFE, 1));
 				p.getInventory().add(new ItemStack(BackroomsItems.ENCRYPTED_HARD_DRIVE, 1));
-				// The black market is not M.E.G.'s: its fee is in Backrooms common currency (2026-11-29).
-				p.getInventory().add(new ItemStack(dev.noclip.backrooms.core.economy.Economy.LOST_COIN, 20));
+				// The fee is in Backrooms common currency, like all money now (2026-12-01).
+				long beforeFee = Wallet.of(p);
 				check(Appraisal.hasAppraisable(p), "player should carry appraisable geodes");
 				check(Appraisal.appraise(p, "safe", true), "safe appraisal failed");
 				check(Appraisal.appraise(p, "drive", true), "encrypted drive appraisal failed");
 				check(!Appraisal.hasAppraisable(p), "geodes were not consumed by appraisal");
-				long expectedCredits = 500L;
-				check(Wallet.of(p) == expectedCredits, "expected wallet " + expectedCredits + " after appraisal, got " + Wallet.of(p));
+				check(Wallet.of(p) < beforeFee, "the appraisal cost nothing: " + Wallet.of(p) + " coins' worth left of " + beforeFee);
 			});
 
 			// 12e. Trapped survivor side-quest (feed supply -> return keepsake -> escort to relay -> rewards & quest flag).
