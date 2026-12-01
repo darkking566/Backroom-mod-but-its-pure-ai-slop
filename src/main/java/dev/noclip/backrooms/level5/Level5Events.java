@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.core.Direction;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -303,10 +304,22 @@ final class Level5Events {
 				continue;
 			}
 			if (!level.isLoaded(r.pos())) continue;
-			if (level.getBlockState(r.pos()).isAir()) {
-				AABB box = new AABB(r.pos());
-				if (!level.getEntitiesOfClass(ServerPlayer.class, box).isEmpty()) continue;
-				level.setBlock(r.pos(), r.state(), Block.UPDATE_ALL);
+			// A big piece broke as a whole, so it comes back as a whole.
+			Map<BlockPos, BlockState> cells = new HashMap<>();
+			if (r.state().getBlock() instanceof Level5BigBlock big) {
+				BlockPos origin = big.origin(r.pos(), r.state());
+				Direction facing = r.state().getValue(Level5FacingBlock.FACING);
+				for (int part = 0; part < big.parts(); part++) {
+					cells.put(big.cell(origin, facing, part), r.state().setValue(Level5BigBlock.PART, part));
+				}
+			} else {
+				cells.put(r.pos(), r.state());
+			}
+			if (cells.keySet().stream().allMatch(p -> level.getBlockState(p).isAir())) {
+				if (cells.keySet().stream().anyMatch(p -> !level.getEntitiesOfClass(ServerPlayer.class, new AABB(p)).isEmpty())) continue;
+				// No shape updates while it is only half there.
+				int flags = cells.size() > 1 ? Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE : Block.UPDATE_ALL;
+				cells.forEach((p, state) -> level.setBlock(p, state, flags));
 			}
 			it.remove();
 		}

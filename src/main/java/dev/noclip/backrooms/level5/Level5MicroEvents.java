@@ -103,7 +103,7 @@ final class Level5MicroEvents {
 		boolean generated = Level5ChunkGenerator.blockAt(seed, pos.getX(), pos.getY(), pos.getZ()).is(block);
 
 		if (block == Level5Blocks.HOTEL_WARDROBE) {
-			if (!generated || !Level5PoiEvents.claimOnce(sl, pos)) {
+			if (!generated || !Level5PoiEvents.claimOnce(sl, Level5BigBlock.anchor(pos, state))) {
 				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.micro.wardrobe_empty"));
 				return InteractionResult.SUCCESS;
 			}
@@ -130,7 +130,7 @@ final class Level5MicroEvents {
 			if (now < PHONO_NEXT.getOrDefault(sp.getUUID(), 0)) return InteractionResult.SUCCESS;
 			PHONO_NEXT.put(sp.getUUID(), now + 20 * 45);
 			if (generated && Level5Layout.tile(seed, pos.getX(), pos.getZ()).zone() != ZoneKind.MAIN_CORRIDOR
-					&& Level5PoiEvents.claimOnce(sl, pos)) {
+					&& Level5PoiEvents.claimOnce(sl, Level5BigBlock.anchor(pos, state))) {
 				sl.playSound(null, pos, Level5Sounds.JAZZ_SKIP, SoundSource.BLOCKS, 0.75F, 1.0F);
 				giveOrDrop(sp, new ItemStack(BackroomsItems.COPPER_WIRE));
 				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.micro.needle_found"));
@@ -157,7 +157,7 @@ final class Level5MicroEvents {
 		}
 
 		// The reception desk keeps one hand bell in its drawer.
-		if (block == Level5Blocks.HOTEL_FRONT_DESK && generated && Level5PoiEvents.claimOnce(sl, pos)) {
+		if (block == Level5Blocks.HOTEL_FRONT_DESK && generated && Level5PoiEvents.claimOnce(sl, Level5BigBlock.anchor(pos, state))) {
 			giveOrDrop(sp, new ItemStack(Level5Items.HOTEL_HAND_BELL));
 			sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.micro.desk_bell"));
 			return InteractionResult.SUCCESS;

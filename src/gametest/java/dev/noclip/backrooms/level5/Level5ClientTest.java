@@ -1,5 +1,8 @@
 package dev.noclip.backrooms.level5;
 
+import net.minecraft.world.level.block.Block;
+import java.util.Map;
+import java.util.HashMap;
 import dev.noclip.backrooms.core.Treasure;
 import dev.noclip.backrooms.core.LevelExits;
 import dev.noclip.backrooms.core.people.Activity;
@@ -116,27 +119,7 @@ public final class Level5ClientTest implements FabricClientGameTest {
 				}
 				BlockPos doorPos = findNearestLockedDoor(l5, new BlockPos(guest[0], STAND, guest[1]), 48);
 				check(doorPos != null, "expected at least one locked guestroom door in region 0,0");
-				// Every bed in one map is whole, and no doorway leads straight into one.
-				for (int x = 0; x < Level5Plan.SIZE; x++) {
-					for (int z = 0; z < Level5Plan.SIZE; z++) {
-						BlockState bed = Level5ChunkGenerator.blockAt(seed, x, STAND, z);
-						Level5Layout.Kind here = Level5Layout.tile(seed, x, z).kind();
-						if (here == Level5Layout.Kind.DOOR || here == Level5Layout.Kind.IRON_DOOR) {
-							for (Direction d : Direction.Plane.HORIZONTAL) {
-								check(!Level5ChunkGenerator.blockAt(seed, x + d.getStepX(), STAND, z + d.getStepZ()).is(Level5Blocks.HOTEL_BRASS_BED),
-										"bed blocks the doorway at " + x + ", " + z);
-							}
-						}
-						if (!bed.is(Level5Blocks.HOTEL_BRASS_BED)) continue;
-						Direction facing = bed.getValue(Level5FacingBlock.FACING);
-						BlockPos offset = Level5BedBlock.cell(BlockPos.ZERO, facing, bed.getValue(Level5BedBlock.PART));
-						for (int part = 0; part < 6; part++) {
-							BlockPos p = Level5BedBlock.cell(new BlockPos(x - offset.getX(), STAND, z - offset.getZ()), facing, part);
-							check(Level5ChunkGenerator.blockAt(seed, p.getX(), STAND, p.getZ()) == bed.setValue(Level5BedBlock.PART, part),
-									"broken bed at " + x + ", " + z);
-						}
-					}
-				}
+				checkBigFurniture(seed);
 				// Breaking one part removes the whole bed (put it back for the screenshots that follow).
 				List<BlockPos> parts = bedParts(l5, room);
 				List<BlockState> states = parts.stream().map(l5::getBlockState).toList();
@@ -675,6 +658,46 @@ public final class Level5ClientTest implements FabricClientGameTest {
 
 	private static void check(boolean ok, String message) {
 		if (!ok) throw new AssertionError(message);
+	}
+
+	/** Several seeds, four regions each: every big piece is whole, doorways stay clear, guest rooms keep their furniture. */
+	private static void checkBigFurniture(long worldSeed) {
+		Map<Block, Integer> seen = new HashMap<>();
+		int guestRooms = 0, noWardrobe = 0;
+		for (long seed : new long[] {worldSeed, 1L, 12345L}) {
+			for (int x = 0; x < Level5Plan.SIZE * 2; x++) {
+				for (int z = 0; z < Level5Plan.SIZE * 2; z++) {
+					Level5Layout.Tile tile = Level5Layout.tile(seed, x, z);
+					// a writing desk marks a tidy guest room (empty and messy ones have no wardrobe)
+					if (tile.zone() == Level5Plan.ZoneKind.GUEST_ROOM && tile.lx() == 1 && tile.lz() == 1
+							&& Level5ChunkGenerator.blockAt(seed, x + 4, STAND, z).is(Level5Blocks.HOTEL_WRITING_DESK)) {
+						guestRooms++;
+						if (!Level5ChunkGenerator.blockAt(seed, x, STAND, z).is(Level5Blocks.HOTEL_WARDROBE)) noWardrobe++;
+					}
+					for (int y = STAND - 2; y <= STAND + 5; y++) {
+						BlockState state = Level5ChunkGenerator.blockAt(seed, x, y, z);
+						if (!(state.getBlock() instanceof Level5BigBlock big)) continue;
+						String at = state.getBlock() + " at " + x + ", " + y + ", " + z + " seed " + seed;
+						check(state.getValue(Level5BigBlock.PART) < big.parts(), "bad part: " + at);
+						BlockPos origin = big.origin(new BlockPos(x, y, z), state);
+						Direction facing = state.getValue(Level5FacingBlock.FACING);
+						for (int part = 0; part < big.parts(); part++) {
+							BlockPos p = big.cell(origin, facing, part);
+							check(Level5ChunkGenerator.blockAt(seed, p.getX(), p.getY(), p.getZ()) == state.setValue(Level5BigBlock.PART, part),
+									"incomplete " + at);
+						}
+						for (Direction d : Direction.Plane.HORIZONTAL) {
+							Level5Layout.Kind kind = Level5Layout.tile(seed, x + d.getStepX(), z + d.getStepZ()).kind();
+							check(kind != Level5Layout.Kind.DOOR && kind != Level5Layout.Kind.IRON_DOOR, "blocks a doorway: " + at);
+						}
+						if (state.getValue(Level5BigBlock.PART) == 0) seen.merge(big, 1, Integer::sum);
+					}
+				}
+			}
+		}
+		System.out.println("[level5] big furniture " + seen + ", guest rooms " + guestRooms + ", without wardrobe at 1,1: " + noWardrobe);
+		check(seen.size() == 10, "expected all ten big pieces to be generated, got " + seen);
+		check(noWardrobe == 0, "tidy guest rooms lost their wardrobe: " + noWardrobe + " of " + guestRooms);
 	}
 
 	private static List<BlockPos> bedParts(ServerLevel level, BlockPos room) {

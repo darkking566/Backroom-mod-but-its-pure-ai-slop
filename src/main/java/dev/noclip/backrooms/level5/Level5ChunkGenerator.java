@@ -1,5 +1,8 @@
 package dev.noclip.backrooms.level5;
 
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Map;
+import java.util.HashMap;
 import com.mojang.serialization.MapCodec;
 import dev.noclip.backrooms.level5.Level5Layout.Kind;
 import dev.noclip.backrooms.level5.Level5Layout.Tile;
@@ -71,7 +74,117 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 		Level5Plan plan = Level5Layout.plan(seed, x, z);
 		Tile tile = Level5Layout.tile(seed, x, z);
 		PlacedPoi poi = Level5PoiPlan.atCell(seed, x, z);
+		return furnished(seed, x, y, z, plan, tile, poi);
+	}
+
+	/** Where the big pieces of one 7x7 cell ended up: local position -> state (air where a piece found no room). */
+	private static final Map<CellKey, Map<BlockPos, BlockState>> FURNITURE = new ConcurrentHashMap<>();
+
+	private record CellKey(long seed, int x, int z) {
+	}
+
+	/** The column as generated, with every multi-cell piece spread over its footprint. */
+	private static BlockState furnished(long seed, int x, int y, int z, Level5Plan plan, Tile tile, PlacedPoi poi) {
+		if (y > FLOOR_Y && y <= FLOOR_Y + 3) {
+			CellKey key = new CellKey(seed, Math.floorDiv(x, Level5Plan.CELL), Math.floorDiv(z, Level5Plan.CELL));
+			if (FURNITURE.size() > 4096) FURNITURE.clear();
+			Map<BlockPos, BlockState> pieces = FURNITURE.get(key);
+			if (pieces == null) {
+				pieces = arrange(seed, key.x() * Level5Plan.CELL, key.z() * Level5Plan.CELL);
+				FURNITURE.put(key, pieces);
+			}
+			BlockState piece = pieces.get(new BlockPos(tile.lx(), y, tile.lz()));
+			if (piece != null) return piece;
+		}
 		return blockAtColumn(seed, x, y, z, plan, tile, poi);
+	}
+
+	private static BlockState raw(long seed, int x, int y, int z) {
+		return blockAtColumn(seed, x, y, z, Level5Layout.plan(seed, x, z), Level5Layout.tile(seed, x, z), Level5PoiPlan.atCell(seed, x, z));
+	}
+
+	/**
+	 * Every place the generator puts a big piece is an anchor: the piece is slid so that it still covers that tile, stays
+	 * inside the room, keeps doorways clear and stands on free floor. Chairs give way only when nothing else fits.
+	 */
+	private static Map<BlockPos, BlockState> arrange(long seed, int cx, int cz) {
+		Map<BlockPos, BlockState> out = new HashMap<>();
+		int base = FLOOR_Y + 1;
+		for (int lx = 0; lx < Level5Plan.CELL; lx++) {
+			for (int lz = 0; lz < Level5Plan.CELL; lz++) {
+				BlockState anchor = raw(seed, cx + lx, base, cz + lz);
+				if (!(anchor.getBlock() instanceof Level5BigBlock big) || anchor.is(Level5Blocks.HOTEL_BRASS_BED)) continue;
+				BlockPos here = new BlockPos(lx, base, lz);
+				Direction facing = anchor.getValue(Level5FacingBlock.FACING);
+				BlockPos origin = null;
+				// As the generator asked first; then give up on open sides, then on chairs; each time turning if need be.
+				for (int pass = 0; pass < 3 && origin == null; pass++) {
+					for (int turn = 0; turn < 4 && origin == null; turn++) {
+						Direction tried = Direction.from2DDataValue((anchor.getValue(Level5FacingBlock.FACING).get2DDataValue() + turn) % 4);
+						for (int part = 0; part < big.width * big.depth && origin == null; part++) {
+							BlockPos candidate = here.subtract(big.cell(BlockPos.ZERO, tried, part));
+							if (fits(seed, cx, cz, big, candidate, tried, here, out, pass)) {
+								origin = candidate;
+								facing = tried;
+							}
+						}
+					}
+				}
+				// Still nothing over that tile (a catwalk, a crowded corner): the nearest free spot in the room instead.
+				if (origin == null) {
+					int best = Integer.MAX_VALUE;
+					for (int turn = 0; turn < 4; turn++) {
+						Direction tried = Direction.from2DDataValue((anchor.getValue(Level5FacingBlock.FACING).get2DDataValue() + turn) % 4);
+						for (int ox = 1; ox <= 5; ox++) {
+							for (int oz = 1; oz <= 5; oz++) {
+								BlockPos candidate = new BlockPos(ox, base, oz);
+								int distance = (Math.abs(ox - lx) + Math.abs(oz - lz)) * 4 + turn;
+								if (distance < best && fits(seed, cx, cz, big, candidate, tried, here, out, 1)) {
+									best = distance;
+									origin = candidate;
+									facing = tried;
+								}
+							}
+						}
+					}
+				}
+				if (origin == null) {
+					out.putIfAbsent(here, Blocks.AIR.defaultBlockState());
+					continue;
+				}
+				for (int part = 0; part < big.parts(); part++) {
+					out.put(big.cell(origin, facing, part), anchor.setValue(Level5FacingBlock.FACING, facing).setValue(Level5BigBlock.PART, part));
+				}
+				// A piece moved to another spot leaves nothing behind on the tile it was asked for.
+				out.putIfAbsent(here, Blocks.AIR.defaultBlockState());
+			}
+		}
+		return out;
+	}
+
+	private static boolean keepClear(long seed, int x, int z, int pass) {
+		Kind kind = Level5Layout.tile(seed, x, z).kind();
+		return kind == Kind.DOOR || kind == Kind.IRON_DOOR || kind == Kind.EXIT || pass == 0 && kind != Kind.WALL;
+	}
+
+	private static boolean fits(long seed, int cx, int cz, Level5BigBlock big, BlockPos origin, Direction facing, BlockPos anchor,
+			Map<BlockPos, BlockState> taken, int pass) {
+		for (int part = 0; part < big.parts(); part++) {
+			BlockPos p = big.cell(origin, facing, part);
+			int lx = p.getX(), lz = p.getZ();
+			// Pieces with a one-cell footprint may stay in the corners and edges the generator picked.
+			int margin = big.width * big.depth > 1 ? 1 : 0;
+			if (lx < margin || lx > 6 - margin || lz < margin || lz > 6 - margin || taken.containsKey(p)) return false;
+			if (p.equals(anchor)) continue;
+			// the tile just inside a doorway (or, on the first pass, an open side)
+			if (lz == 3 && (lx == 1 && keepClear(seed, cx, cz + 3, pass) || lx == 5 && keepClear(seed, cx + 6, cz + 3, pass))) return false;
+			if (lx == 3 && (lz == 1 && keepClear(seed, cx + 3, cz, pass) || lz == 5 && keepClear(seed, cx + 3, cz + 6, pass))) return false;
+			if (Level5Layout.tile(seed, cx + lx, cz + lz).kind() != Kind.AIR) return false;
+			BlockState there = raw(seed, cx + lx, p.getY(), cz + lz);
+			if (!there.isAir() && !(pass == 2 && there.is(Level5Blocks.HOTEL_DINING_CHAIR))) return false;
+			if (p.getY() == FLOOR_Y + 1 && raw(seed, cx + lx, FLOOR_Y, cz + lz).isAir()) return false;
+		}
+		return true;
 	}
 
 	private static BlockState blockAtColumn(long seed, int x, int y, int z, Level5Plan plan, Tile tile, PlacedPoi poi) {
@@ -1147,10 +1260,10 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 		}
 		Direction facing = Direction.from2DDataValue(spot[2]);
 		BlockPos here = new BlockPos(tile.lx(), 0, tile.lz());
-		for (int part = 0; part < Level5BedBlock.WIDTH * Level5BedBlock.LENGTH; part++) {
-			if (Level5BedBlock.cell(new BlockPos(spot[0], 0, spot[1]), facing, part).equals(here)) {
+		for (int part = 0; part < 6; part++) {
+			if (((Level5BigBlock) Level5Blocks.HOTEL_BRASS_BED).cell(new BlockPos(spot[0], 0, spot[1]), facing, part).equals(here)) {
 				return Level5Blocks.HOTEL_BRASS_BED.defaultBlockState()
-						.setValue(Level5FacingBlock.FACING, facing).setValue(Level5BedBlock.PART, part);
+						.setValue(Level5FacingBlock.FACING, facing).setValue(Level5BigBlock.PART, part);
 			}
 		}
 		return null;
@@ -1441,7 +1554,7 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 				Tile tile = Level5Layout.tile(seed, wx, wz);
 				PlacedPoi poi = Level5PoiPlan.atCell(seed, wx, wz);
 				for (int y = MIN_Y; y <= MAX_Y; y++) {
-					BlockState state = blockAtColumn(seed, wx, y, wz, plan, tile, poi);
+					BlockState state = furnished(seed, wx, y, wz, plan, tile, poi);
 					chunk.setBlockState(pos.set(x, y, z), state);
 					// Worldgen places bars unconnected; this makes them join their neighbours on load.
 					if (state.getBlock() instanceof Level5BarsBlock) chunk.markPosForPostProcessing(pos);
@@ -1461,7 +1574,7 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 		Tile tile = Level5Layout.tile(seed, x, z);
 		PlacedPoi poi = Level5PoiPlan.atCell(seed, x, z);
 		for (int i = 0; i < HEIGHT; i++) {
-			states[i] = blockAtColumn(seed, x, MIN_Y + i, z, plan, tile, poi);
+			states[i] = furnished(seed, x, MIN_Y + i, z, plan, tile, poi);
 		}
 		return new NoiseColumn(MIN_Y, states);
 	}

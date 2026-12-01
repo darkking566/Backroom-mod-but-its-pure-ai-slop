@@ -236,7 +236,7 @@ final class Level5PoiEvents {
 			}
 			case HALF_PACKED_LUGGAGE -> {
 				if (state.is(Level5Blocks.HOTEL_SUITCASE)) {
-					return lootOnce(sl, sp, pos, data, "message.noclip_backrooms.level5.poi.luggage_found",
+					return lootOnce(sl, sp, Level5BigBlock.anchor(pos, state), data, "message.noclip_backrooms.level5.poi.luggage_found",
 							rng.nextBoolean()
 									? new ItemStack(Economy.LOST_COIN, 2)
 									: new ItemStack(Level5Items.HOTEL_ROOM_KEY),
@@ -245,7 +245,7 @@ final class Level5PoiEvents {
 			}
 			case LUGGAGE_BARRICADE -> {
 				if (state.is(Level5Blocks.HOTEL_SUITCASE)) {
-					return lootOnce(sl, sp, pos, data, "message.noclip_backrooms.level5.poi.luggage_found",
+					return lootOnce(sl, sp, Level5BigBlock.anchor(pos, state), data, "message.noclip_backrooms.level5.poi.luggage_found",
 							new ItemStack(Economy.LOST_COIN, 2), new ItemStack(Level1Items.BANDAGE));
 				}
 				if (state.is(Level5Blocks.HOTEL_LUGGAGE_CART)) {
@@ -293,7 +293,7 @@ final class Level5PoiEvents {
 			}
 			case MECHANIC_CORNER -> {
 				if (state.is(Level5Blocks.BOILER_TOOLBENCH) || state.is(Level5Blocks.BOILER_LOCKER)) {
-					return lootOnce(sl, sp, pos, data, "message.noclip_backrooms.level5.poi.luggage_found",
+					return lootOnce(sl, sp, Level5BigBlock.anchor(pos, state), data, "message.noclip_backrooms.level5.poi.luggage_found",
 							new ItemStack(rng.nextBoolean() ? Level5Items.BOILER_HEAT_GLOVES : Level1Items.BANDAGE),
 							new ItemStack(BackroomsItems.SCRAP_METAL, 2));
 				}
@@ -323,7 +323,7 @@ final class Level5PoiEvents {
 					return InteractionResult.SUCCESS;
 				}
 				if (state.is(Level5Blocks.BOILER_LOCKER)) {
-					return lootOnce(sl, sp, pos, data, "message.noclip_backrooms.level5.poi.luggage_found",
+					return lootOnce(sl, sp, Level5BigBlock.anchor(pos, state), data, "message.noclip_backrooms.level5.poi.luggage_found",
 							new ItemStack(Level1Items.ALMOND_WATER), new ItemStack(Level5Items.BOILER_HEAT_GLOVES));
 				}
 			}
@@ -398,7 +398,7 @@ final class Level5PoiEvents {
 					return InteractionResult.SUCCESS;
 				}
 				if (state.is(Level5Blocks.BOILER_TOOLBENCH)) {
-					return lootOnce(sl, sp, pos, data, "message.noclip_backrooms.level5.poi.luggage_found",
+					return lootOnce(sl, sp, Level5BigBlock.anchor(pos, state), data, "message.noclip_backrooms.level5.poi.luggage_found",
 							new ItemStack(Level5Items.BOILER_HEAT_GLOVES), new ItemStack(BackroomsItems.PIPE_VALVE));
 				}
 			}
@@ -412,11 +412,11 @@ final class Level5PoiEvents {
 						sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.poi.nest_calm"));
 						return InteractionResult.SUCCESS;
 					}
-					return lootOnce(sl, sp, pos, data, "message.noclip_backrooms.level5.poi.nest_loot",
+					return lootOnce(sl, sp, Level5BigBlock.anchor(pos, state), data, "message.noclip_backrooms.level5.poi.nest_loot",
 							new ItemStack(BackroomsItems.MOTH_CHITIN, 2), ItemStack.EMPTY);
 				}
 				if (state.is(Level5Blocks.BOILER_LOCKER)) {
-					return lootOnce(sl, sp, pos, data, "message.noclip_backrooms.level5.poi.luggage_found",
+					return lootOnce(sl, sp, Level5BigBlock.anchor(pos, state), data, "message.noclip_backrooms.level5.poi.luggage_found",
 							new ItemStack(Level5Items.HOTEL_EAR_PLUGS), new ItemStack(Level1Items.BANDAGE));
 				}
 			}

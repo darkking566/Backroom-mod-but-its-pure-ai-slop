@@ -12,6 +12,13 @@
       "conditions": [
         {
           "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "noclip_backrooms:hotel_map_table",
+          "properties": {
+            "part": "0"
+          }
         }
       ]
     },
@@ -36,6 +43,13 @@
       "conditions": [
         {
           "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "noclip_backrooms:hotel_map_table",
+          "properties": {
+            "part": "0"
+          }
         }
       ]
     }

@@ -150,19 +150,19 @@ public final class Level5Blocks {
 	// Phase 2 carryable furniture (in KEEP)
 	public static final Block HOTEL_CHESTERFIELD = register("hotel_chesterfield",
 			woodWall(MapColor.COLOR_RED).noOcclusion(),
-			p -> new Level5FacingBlock(p, Level5FacingBlock.northBox(0, 0, 1, 16, 15, 15)));
+			p -> new Level5BigBlock(p, 3, 1, 15));
 	public static final Block HOTEL_PEDESTAL_TABLE = register("hotel_pedestal_table",
 			woodWall(MapColor.COLOR_BROWN).noOcclusion(),
 			p -> shaped(p, TABLE_SHAPE));
 	public static final Block HOTEL_BRASS_BED = register("hotel_brass_bed",
 			woodWall(MapColor.COLOR_RED).noOcclusion(),
-			Level5BedBlock::new);
+			p -> new Level5BigBlock(p, 2, 3, 9));
 	public static final Block HOTEL_WRITING_DESK = register("hotel_writing_desk",
 			woodWall(MapColor.COLOR_BROWN).noOcclusion(),
 			p -> new Level5FacingBlock(p, Level5FacingBlock.northBox(0, 0, 2, 16, 14, 14)));
 	public static final Block HOTEL_WARDROBE = register("hotel_wardrobe",
 			woodWall(MapColor.COLOR_BROWN).noOcclusion(),
-			p -> new Level5FacingBlock(p, Level5FacingBlock.northBox(1, 0, 2, 15, 16, 15)));
+			p -> new Level5BigBlock(p, 2, 1, 32));
 	public static final Block HOTEL_PHONOGRAPH = register("hotel_phonograph",
 			woodWall(MapColor.GOLD).noOcclusion(),
 			PhonographBlock::new);
@@ -170,16 +170,16 @@ public final class Level5Blocks {
 	// Phase 2 interactive & decorative props
 	public static final Block HOTEL_FRONT_DESK = register("hotel_front_desk",
 			woodWall(MapColor.COLOR_BROWN).noOcclusion(),
-			p -> new Level5FacingBlock(p, Level5FacingBlock.northBox(0, 0, 1, 16, 15, 15)));
+			p -> new Level5BigBlock(p, 3, 1, 15));
 	public static final Block HOTEL_SERVICE_BELL = register("hotel_service_bell",
 			metal(MapColor.GOLD).strength(0.8F).noOcclusion(),
 			ServiceBellBlock::new);
 	public static final Block HOTEL_LUGGAGE_CART = register("hotel_luggage_cart",
 			metal(MapColor.GOLD).noOcclusion(),
-			p -> new Level5FacingBlock(p, Level5FacingBlock.northBox(1, 0, 1, 15, 16, 15)));
+			p -> new Level5BigBlock(p, 1, 2, 32));
 	public static final Block HOTEL_GRANDFATHER_CLOCK = register("hotel_grandfather_clock",
 			woodWall(MapColor.COLOR_BROWN).noOcclusion().lightLevel(s -> 3),
-			p -> new Level5FacingBlock(p, Level5FacingBlock.northBox(2, 0, 3, 14, 16, 13)));
+			p -> new Level5BigBlock(p, 1, 1, 32));
 	public static final Block HOTEL_PORTRAIT = register("hotel_portrait",
 			woodWall(MapColor.GOLD).noOcclusion().noCollision(),
 			p -> new Level5FacingBlock(p, Level5FacingBlock.northBox(1, 1, 14, 15, 15, 16)));
@@ -206,7 +206,7 @@ public final class Level5Blocks {
 			p -> new Level5FacingBlock(p, Level5FacingBlock.full()));
 	public static final Block HOTEL_DINING_TABLE = register("hotel_dining_table",
 			woodWall(MapColor.SNOW).noOcclusion(),
-			p -> shaped(p, TABLE_SHAPE));
+			p -> new Level5BigBlock(p, 2, 2, 14));
 	public static final Block HOTEL_DINING_CHAIR = register("hotel_dining_chair",
 			woodWall(MapColor.COLOR_BROWN).noOcclusion(),
 			p -> new Level5FacingBlock(p, Level5FacingBlock.northBox(3, 0, 3, 13, 15, 13)));
@@ -215,7 +215,7 @@ public final class Level5Blocks {
 			p -> new Level5FacingBlock(p, Level5FacingBlock.northBox(0, 0, 0, 16, 16, 14)));
 	public static final Block HOTEL_POTTED_PALM = register("hotel_potted_palm",
 			woodWall(MapColor.COLOR_GREEN).noOcclusion(),
-			p -> shaped(p, PALM_SHAPE));
+			p -> new Level5BigBlock(p, 1, 1, 32));
 	public static final Block BOILER_MOTH_NEST = register("boiler_moth_nest",
 			Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(1.0F, 2.0F).sound(SoundType.HONEY_BLOCK).speedFactor(0.55F));
 
@@ -237,10 +237,10 @@ public final class Level5Blocks {
 			p -> new Level5FacingBlock(p, Level5FacingBlock.northBox(4, 0, 4, 12, 11, 12)));
 	public static final Block HOTEL_MAP_TABLE = register("hotel_map_table",
 			woodWall(MapColor.COLOR_BROWN).noOcclusion(),
-			p -> new Level5FacingBlock(p, Level5FacingBlock.northBox(0, 0, 1, 16, 14, 15)));
+			p -> new Level5BigBlock(p, 2, 1, 14));
 	public static final Block BOILER_TOOLBENCH = register("boiler_toolbench",
 			metal(MapColor.COLOR_GRAY).noOcclusion(),
-			p -> new Level5FacingBlock(p, Level5FacingBlock.northBox(0, 0, 1, 16, 15, 15)));
+			p -> new Level5BigBlock(p, 2, 1, 15));
 	public static final Block BOILER_LOCKER = register("boiler_locker",
 			metal(MapColor.COLOR_GRAY).noOcclusion(),
 			p -> new Level5FacingBlock(p, Level5FacingBlock.northBox(1, 0, 2, 15, 16, 15)));

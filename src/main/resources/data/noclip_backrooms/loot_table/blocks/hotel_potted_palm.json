@@ -12,6 +12,13 @@
       "conditions": [
         {
           "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "noclip_backrooms:hotel_potted_palm",
+          "properties": {
+            "part": "0"
+          }
         }
       ]
     }

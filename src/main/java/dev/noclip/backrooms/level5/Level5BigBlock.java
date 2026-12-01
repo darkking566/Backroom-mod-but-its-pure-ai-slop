@@ -20,33 +20,48 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * The 2 wide x 3 long brass bed: six cells of one block, each drawing its own slice of the model.
- * For facing=north the foot is at -Z and PART = z * 2 + x; PART 0 holds the loot. Breaks as a whole, like a vanilla bed.
+ * Furniture bigger than one cell: W x D x H cells of one block, each drawing its own slice of the model.
+ * For facing=north the front is at -Z and PART = (y * D + z) * W + x; PART 0 holds the loot. Breaks as a whole, like a vanilla bed.
  */
-final class Level5BedBlock extends Level5FacingBlock {
-	static final int WIDTH = 2, LENGTH = 3;
-	static final IntegerProperty PART = IntegerProperty.create("part", 0, WIDTH * LENGTH - 1);
-	private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 9, 16);
+final class Level5BigBlock extends Level5FacingBlock {
+	/** One range for every size (the largest is the bed): the state definition is built before our fields are set. */
+	static final IntegerProperty PART = IntegerProperty.create("part", 0, 5);
+	final int width, depth, height;
+	private final int top;
 
-	Level5BedBlock(Properties properties) {
+	/** top: height of the whole piece in model pixels, for the outline and collision of each layer. */
+	Level5BigBlock(Properties properties, int width, int depth, int top) {
 		super(properties, full());
+		this.width = width;
+		this.depth = depth;
+		this.top = top;
+		this.height = (top + 15) / 16;
 		registerDefaultState(defaultBlockState().setValue(PART, 0));
 	}
 
+	int parts() {
+		return width * depth * height;
+	}
+
 	/** World position of a part, given where part 0 stands. */
-	static BlockPos cell(BlockPos origin, Direction facing, int part) {
-		int x = part % WIDTH, z = part / WIDTH;
+	BlockPos cell(BlockPos origin, Direction facing, int part) {
+		int x = part % width, z = part / width % depth, y = part / (width * depth);
 		return switch (facing) {
-			case EAST -> origin.offset(-z, 0, x);
-			case SOUTH -> origin.offset(-x, 0, -z);
-			case WEST -> origin.offset(z, 0, -x);
-			default -> origin.offset(x, 0, z);
+			case EAST -> origin.offset(-z, y, x);
+			case SOUTH -> origin.offset(-x, y, -z);
+			case WEST -> origin.offset(z, y, -x);
+			default -> origin.offset(x, y, z);
 		};
 	}
 
-	private static BlockPos origin(BlockPos pos, BlockState state) {
+	BlockPos origin(BlockPos pos, BlockState state) {
 		BlockPos offset = cell(BlockPos.ZERO, state.getValue(FACING), state.getValue(PART));
-		return pos.offset(-offset.getX(), 0, -offset.getZ());
+		return pos.subtract(offset);
+	}
+
+	/** Where per-piece data (loot already taken, ...) lives: part 0 of a big piece, otherwise the position itself. */
+	static BlockPos anchor(BlockPos pos, BlockState state) {
+		return state.getBlock() instanceof Level5BigBlock big && state.getValue(PART) < big.parts() ? big.origin(pos, state) : pos;
 	}
 
 	@Override
@@ -57,13 +72,14 @@ final class Level5BedBlock extends Level5FacingBlock {
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		return SHAPE;
+		int layer = state.getValue(PART) / (width * depth);
+		return Block.box(0, 0, 0, 16, Math.clamp(top - 16 * layer, 1, 16), 16);
 	}
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
 		BlockState state = super.getStateForPlacement(context);
-		for (int part = 0; part < WIDTH * LENGTH; part++) {
+		for (int part = 0; part < parts(); part++) {
 			BlockPos pos = cell(context.getClickedPos(), state.getValue(FACING), part);
 			if (!context.getLevel().isInWorldBounds(pos) || !context.getLevel().getBlockState(pos).canBeReplaced(context)) return null;
 		}
@@ -73,7 +89,7 @@ final class Level5BedBlock extends Level5FacingBlock {
 	@Override
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
 		if (level.isClientSide()) return;
-		for (int part = 1; part < WIDTH * LENGTH; part++) {
+		for (int part = 1; part < parts(); part++) {
 			level.setBlock(cell(pos, state.getValue(FACING), part), state.setValue(PART, part), Block.UPDATE_ALL);
 		}
 	}
@@ -82,7 +98,7 @@ final class Level5BedBlock extends Level5FacingBlock {
 	protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
 			Direction dir, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
 		BlockPos origin = origin(pos, state);
-		for (int part = 0; part < WIDTH * LENGTH; part++) {
+		for (int part = 0; part < parts(); part++) {
 			if (cell(origin, state.getValue(FACING), part).equals(neighborPos)
 					&& !(neighborState.is(this) && neighborState.getValue(PART) == part
 							&& neighborState.getValue(FACING) == state.getValue(FACING))) {
