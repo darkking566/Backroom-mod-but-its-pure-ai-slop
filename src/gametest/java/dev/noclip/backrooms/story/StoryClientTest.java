@@ -117,6 +117,27 @@ public final class StoryClientTest implements FabricClientGameTest {
 			context.waitTicks(40);
 			check(server.computeOnServer(s -> Level0.is(player(s).level())), "the door at the end of the cable opened");
 			check(server.computeOnServer(s -> level0(s).getBlockState(door).is(StoryBlocks.GUIDE_DOOR)), "the door is gone");
+			// A second knock shakes loose the note the team before left in it (2026-12-01): where to go instead.
+			check(!server.computeOnServer(s -> noteNear(level0(s), door)), "the note fell at the first knock");
+			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+			context.waitTicks(20);
+			BlockPos note = server.computeOnServer(s -> noteNear(level0(s), door) ? findNote(level0(s), door) : null);
+			check(note != null, "no note fell out of the door at the second knock");
+			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_0 run tp @s %.1f %d %.1f %.1f 70",
+					front.getX() + 0.5, STAND_Y, front.getZ() + 0.5, yaw(Vec3.atCenterOf(front), Vec3.atCenterOf(note))));
+			context.waitTicks(10);
+			context.takeScreenshot("story_door_note");
+			server.runOnServer(s -> level0(s).getBlockState(note).useWithoutItem(level0(s), player(s),
+					new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(note), net.minecraft.core.Direction.UP, note, false)));
+			check(server.computeOnServer(s -> {
+				var inv = player(s).getInventory();
+				for (int i = 0; i < inv.getContainerSize(); i++) {
+					var content = inv.getItem(i).get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+					if (content != null && StoryBlocks.DoorNote.TITLE.equals(content.title().raw())) return true;
+				}
+				return false;
+			}), "picking up the note did not put it in the pocket");
+			check(server.computeOnServer(s -> level0(s).getBlockState(note).is(StoryBlocks.DOOR_NOTE)), "the note is gone from the floor for the next one");
 
 			// The words beside the door lie that it is the way out (2026-11-30).
 			Vec3[] lie = server.computeOnServer(s -> writing(level0(s), Vec3.atCenterOf(door), "graffiti.noclip_backrooms.hint."));
@@ -134,11 +155,18 @@ public final class StoryClientTest implements FabricClientGameTest {
 			check(server.computeOnServer(s -> dev.noclip.backrooms.core.story.Omens.warn(player(s), "ceiling",
 					dev.noclip.backrooms.core.story.Omens.Source.RADIO)), "no walkie-talkie warning, though the player carries one");
 			server.runOnServer(s -> dev.noclip.backrooms.core.story.Whispers.whisper(player(s)));
-			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_0 run tp @s %.2f %d %.2f %.1f 0",
-					words[1].x, STAND_Y, words[1].z, yaw(words[1], words[0])));
-			context.waitTicks(5);
-			check(server.computeOnServer(s -> dev.noclip.backrooms.core.story.Omens.warn(player(s), "ceiling",
-					dev.noclip.backrooms.core.story.Omens.Source.WALL)), "nowhere to write a warning, beside a wall");
+			// A warning written on a wall needs a bare wall within a few steps: try where the cable's words are, by the
+			// door's lie, in front of the door.
+			boolean wrote = false;
+			for (Vec3 at : new Vec3[] {words[1], lie[1], Vec3.atBottomCenterOf(front)}) {
+				server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_0 run tp @s %.2f %d %.2f %.1f 0",
+						at.x, STAND_Y, at.z, yaw(at, words[0])));
+				context.waitTicks(5);
+				wrote = server.computeOnServer(s -> dev.noclip.backrooms.core.story.Omens.warn(player(s), "ceiling",
+						dev.noclip.backrooms.core.story.Omens.Source.WALL));
+				if (wrote) break;
+			}
+			check(wrote, "nowhere to write a warning, beside a wall");
 			game.getConnection().waitForChunksRender();
 			context.waitTicks(20);
 			context.takeScreenshot("story_omens");
@@ -208,6 +236,25 @@ public final class StoryClientTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			context.takeScreenshot("story_wanderer_wall");
 			check(!server.computeOnServer(s -> Wanderer.talk(player(s), Wanderer.find(level0(s)))), "the wanderer does not trade afterwards");
+			// Then he goes back to the Manila Room and keeps shop there (2026-12-01): out of sight, he is simply there.
+			server.runCommand("execute as @a at @s run tp @s ~40 ~ ~");
+			server.waitFor(s -> {
+				Person w = Wanderer.find(level0(s));
+				BlockPos shop = w == null ? null : Wanderer.shop(w);
+				return shop != null && w.position().distanceTo(Vec3.atBottomCenterOf(shop)) <= 6;
+			}, 400);
+			check(server.computeOnServer(s -> "manila_room".equals(dev.noclip.backrooms.level0.Level0MissionHelper.sceneAt(level0(s),
+					Wanderer.find(level0(s)).blockPosition()))), "the wanderer is not in the Manila Room");
+			server.runCommand("execute as @a at @e[tag=" + Wanderer.TAG + ",limit=1] run tp @s ^ ^ ^3 facing entity @e[tag="
+					+ Wanderer.TAG + ",limit=1] eyes");
+			game.getConnection().waitForChunksRender();
+			context.waitFor(client -> !dev.noclip.backrooms.level0.EdgeStatic.showing(), 100);
+			context.waitTicks(20);
+			context.takeScreenshot("story_wanderer_shop");
+			check(!server.computeOnServer(s -> Wanderer.talk(player(s), Wanderer.find(level0(s)))), "the wanderer does not trade in the Manila Room");
+			check(server.computeOnServer(s -> level0(s).getEntitiesOfClass(Person.class, new AABB(Wanderer.find(level0(s)).blockPosition()).inflate(20),
+					p -> dev.noclip.backrooms.core.trade.ShopRole.of(p) == dev.noclip.backrooms.core.trade.ShopRole.MARTIAL_MASTER).isEmpty()),
+					"the old master is still in the Manila Room");
 
 			// Nobody answers a call for a pickup (there is no way to the institute for now).
 			check(!server.computeOnServer(s -> dev.noclip.backrooms.core.trip.Extraction.start(player(s), player(s).position(), 6)),
@@ -365,5 +412,16 @@ public final class StoryClientTest implements FabricClientGameTest {
 
 	private static void check(boolean ok, String message) {
 		if (!ok) throw new AssertionError(message);
+	}
+
+	private static boolean noteNear(ServerLevel level, BlockPos door) {
+		return findNote(level, door) != null;
+	}
+
+	private static BlockPos findNote(ServerLevel level, BlockPos door) {
+		for (BlockPos p : BlockPos.betweenClosed(door.offset(-3, -1, -3), door.offset(3, 1, 3))) {
+			if (level.getBlockState(p).is(StoryBlocks.DOOR_NOTE)) return p.immutable();
+		}
+		return null;
 	}
 }

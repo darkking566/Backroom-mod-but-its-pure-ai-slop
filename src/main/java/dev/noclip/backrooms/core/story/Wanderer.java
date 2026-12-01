@@ -73,6 +73,10 @@ public final class Wanderer {
 	private static final Map<String, BlockPos> PLACED = new HashMap<>();
 	private static final Map<UUID, Lead> LEADS = new HashMap<>();
 	private static final Map<UUID, Integer> LAST_SAID = new HashMap<>();
+	/** Where each wanderer who has shown the way keeps shop: in the Manila Room (the user, 2026-12-01). */
+	private static final Map<UUID, BlockPos> SHOP = new HashMap<>();
+	/** Close enough to his spot to count as there; and how near someone must be for him to walk rather than be moved. */
+	private static final double AT_SHOP = 6, WATCHED = 24;
 
 	/** Taking the team to a wall: where it is, where to stand in front of it, and since when. */
 	private record Lead(String stretch, BlockPos wall, BlockPos front, int since) {
@@ -90,6 +94,7 @@ public final class Wanderer {
 			PLACED.clear();
 			LEADS.clear();
 			LAST_SAID.clear();
+			SHOP.clear();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Wanderer::tick);
 		CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> dispatcher.register(
@@ -350,7 +355,10 @@ public final class Wanderer {
 				wanderer.addTag(DONE);
 				for (ServerPlayer p : level.players()) {
 					p.setAttached(LED, true);
-					if (p.distanceTo(wanderer) < 48) say(p, Component.translatable("wanderer.noclip_backrooms.here"));
+					if (p.distanceTo(wanderer) < 48) {
+						say(p, Component.translatable("wanderer.noclip_backrooms.here"));
+						say(p, Component.translatable("wanderer.noclip_backrooms.home"));
+					}
 				}
 				wanderer.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(wall.above()));
 				it.remove();
@@ -370,6 +378,7 @@ public final class Wanderer {
 				}
 			}
 		}
+		if (now % 40 == 0) goToShop(server);
 		// While he waits to be found: a music box, now and then, carrying down the corridors.
 		if (now % 160 == 0) {
 			for (ServerLevel level : dev.noclip.backrooms.core.BackroomsDimensions.activeLevels(server, "0")) {
@@ -379,5 +388,48 @@ public final class Wanderer {
 				level.playSound(null, wanderer.getX(), wanderer.getY() + 1, wanderer.getZ(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.NEUTRAL, 1.6F, pitch);
 			}
 		}
+	}
+
+	// ------------------------------------------------------------------ back to the Manila Room
+
+	/**
+	 * Once he has shown the way he goes back to the Manila Room and trades there (the user, 2026-12-01). With someone
+	 * near he walks; out of everyone's sight he is simply there. The spot is worked out once for each of them.
+	 */
+	private static void goToShop(MinecraftServer server) {
+		for (ServerLevel level : dev.noclip.backrooms.core.BackroomsDimensions.activeLevels(server, "0")) {
+			List<Person> done = new ArrayList<>();
+			for (Entity entity : level.getAllEntities()) {
+				if (entity instanceof Person p && p.isAlive() && p.entityTags().contains(TAG) && p.entityTags().contains(DONE)) done.add(p);
+			}
+			for (Person wanderer : done) {
+				if (LEADS.containsKey(wanderer.getUUID())) continue;
+				BlockPos shop = SHOP.get(wanderer.getUUID());
+				if (shop == null) {
+					BlockPos column = dev.noclip.backrooms.level0.Level0MissionHelper.manilaShop(level, wanderer.getBlockX(), wanderer.getBlockZ());
+					shop = column == null ? null : floorNear(level, column, 4);
+					if (shop == null) continue;
+					SHOP.put(wanderer.getUUID(), shop);
+				}
+				Vec3 spot = Vec3.atBottomCenterOf(shop);
+				if (wanderer.position().distanceTo(spot) <= AT_SHOP) {
+					wanderer.getNavigation().stop();
+					continue;
+				}
+				boolean watched = false;
+				for (ServerPlayer p : level.players()) watched |= !p.isSpectator() && p.distanceTo(wanderer) < WATCHED;
+				if (watched) {
+					wanderer.getNavigation().moveTo(spot.x, spot.y, spot.z, 0.7);
+				} else {
+					wanderer.getNavigation().stop();
+					wanderer.teleportTo(spot.x, spot.y, spot.z);
+				}
+			}
+		}
+	}
+
+	/** Where this wanderer keeps shop, once he has gone there (null: not yet). For tests. */
+	public static BlockPos shop(Person wanderer) {
+		return SHOP.get(wanderer.getUUID());
 	}
 }

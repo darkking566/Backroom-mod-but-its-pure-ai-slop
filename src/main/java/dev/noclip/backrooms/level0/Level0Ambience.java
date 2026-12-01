@@ -1,7 +1,6 @@
 package dev.noclip.backrooms.level0;
 
 import dev.noclip.backrooms.core.people.Person;
-import dev.noclip.backrooms.core.org.Licenses;
 import dev.noclip.backrooms.core.trade.ShopRole;
 import java.util.HashMap;
 import java.util.Map;
@@ -73,7 +72,7 @@ final class Level0Ambience {
 				PENDING_SURGE.remove(id);
 				PENDING_ECHO.remove(id);
 				if (now % 40 == 0) {
-					ensureManilaMartialMaster(level, nearbyManila);
+					removeManilaMartialMaster(level, nearbyManila);
 				}
 				if (nearbyManila.isInteriorBlock(player.getBlockX(), player.getBlockZ())
 						&& player.hasEffect(MobEffects.NAUSEA)) {
@@ -247,35 +246,17 @@ final class Level0Ambience {
 	private record PendingEcho(boolean scratch, int playAtTick) {
 	}
 
-	private static void ensureManilaMartialMaster(ServerLevel level, ManilaRoomPlan.Room room) {
+	/**
+	 * The old master who used to stand in the Manila Room is gone (the user, 2026-12-01: the wanderer keeps shop there
+	 * instead, core.story.Wanderer): one left from an older world is taken away.
+	 */
+	private static void removeManilaMartialMaster(ServerLevel level, ManilaRoomPlan.Room room) {
 		int y = Level0ChunkGenerator.FLOOR_Y + 1;
 		AABB interiorBox = new AABB(
-				room.baseX() + 3, y - 1, room.baseZ() + 3,
-				room.baseX() + ManilaRoomPlan.SPAN_BLOCKS - 3, y + 4, room.baseZ() + ManilaRoomPlan.SPAN_BLOCKS - 3);
-		if (!level.getEntitiesOfClass(Person.class, interiorBox,
-				p -> ShopRole.of(p) == ShopRole.MARTIAL_MASTER).isEmpty()) {
-			return;
+				room.baseX(), y - 1, room.baseZ(),
+				room.baseX() + ManilaRoomPlan.SPAN_BLOCKS, y + 4, room.baseZ() + ManilaRoomPlan.SPAN_BLOCKS);
+		for (Person master : level.getEntitiesOfClass(Person.class, interiorBox, p -> ShopRole.of(p) == ShopRole.MARTIAL_MASTER)) {
+			master.discard();
 		}
-		BlockPos preferred = new BlockPos(room.centerX() - 3, y, room.centerZ());
-		if (canStandVendor(level, preferred)) {
-			Licenses.spawnMartialMaster(level, preferred.getX() + 0.5, preferred.getY(), preferred.getZ() + 0.5);
-			return;
-		}
-		for (int dx = 4; dx <= ManilaRoomPlan.SPAN_BLOCKS - 5; dx++) {
-			for (int dz = 4; dz <= ManilaRoomPlan.SPAN_BLOCKS - 5; dz++) {
-				BlockPos candidate = new BlockPos(room.baseX() + dx, y, room.baseZ() + dz);
-				if (canStandVendor(level, candidate)) {
-					Licenses.spawnMartialMaster(level, candidate.getX() + 0.5, candidate.getY(), candidate.getZ() + 0.5);
-					return;
-				}
-			}
-		}
-	}
-
-	private static boolean canStandVendor(ServerLevel level, BlockPos pos) {
-		return level.hasChunkAt(pos)
-				&& !level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty()
-				&& level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
-				&& level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty();
 	}
 }
