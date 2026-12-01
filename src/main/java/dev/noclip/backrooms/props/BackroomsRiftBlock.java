@@ -2,6 +2,7 @@ package dev.noclip.backrooms.props;
 
 import com.mojang.serialization.MapCodec;
 import dev.noclip.backrooms.core.LevelExits;
+import dev.noclip.backrooms.core.ServerState;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -34,7 +35,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class BackroomsRiftBlock extends Block {
 	public static final MapCodec<BackroomsRiftBlock> CODEC = simpleCodec(BackroomsRiftBlock::new);
 	private static final VoxelShape SHAPE = Block.box(3.0, 1.0, 3.0, 13.0, 15.0, 13.0);
-	private static final Map<UUID, Long> LAST_ENTER = new HashMap<>();
+	private static final Map<UUID, Long> LAST_ENTER = ServerState.track(new HashMap<>());
 
 	public BackroomsRiftBlock(Properties properties) {
 		super(properties);

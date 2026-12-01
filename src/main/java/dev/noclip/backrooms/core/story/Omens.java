@@ -2,6 +2,7 @@ package dev.noclip.backrooms.core.story;
 
 import com.mojang.math.Transformation;
 import dev.noclip.backrooms.core.Home;
+import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.radio.Radio;
 import java.util.HashMap;
 import java.util.Map;
@@ -36,7 +37,7 @@ public final class Omens {
 	public static final String WALL_TAG = "noclip_omen_writing";
 	/** A player is not warned of the same thing more often than this. */
 	private static final int AGAIN_TICKS = 20 * 90;
-	private static final Map<String, Integer> LAST = new HashMap<>();
+	private static final Map<String, Integer> LAST = ServerState.track(new HashMap<>());
 
 	public enum Source { WALL, BROADCAST, RADIO }
 

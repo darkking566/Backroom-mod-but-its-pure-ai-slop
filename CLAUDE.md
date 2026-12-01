@@ -55,6 +55,15 @@
 - Complementary 的彩色光只認它自己列出的方塊，本模組的紅燈、綠燈不會投出彩色光；要改得修改光影包，授權不允許，所以不做
 - 床類方塊一律用 `core/LongBedBlock`（兩格長，新床加進 `tools/make_long_beds.py` 再跑）；遊戲測試的「世界跟生成器一致」檢查要用 `AfterBeds.differs` 放行床尾
 
+## 防屎山硬規範（2026-12-01 定，完整條文見 `docs/README.md`「工程規範」）
+
+- **執行期靜態集合必接 `ServerState.track(...)`**（或 `ServerState.onReset(...)`），避免單人切存檔殘留舊 tick 或記憶體洩漏；Plan 快取必設上限
+- **嚴守套件邊界**：`core/` 禁新增 import 具體 `level*`（改用 `BackroomsDimensions`／介面／註冊表）；`levelA` 禁新增 import `levelB`（跨層共用先抽進 `core/` 或 `items/`，不再拿 `Level1Items`/`Level1Blocks` 當雜物箱）
+- **棘輪守門員**：`src/test/.../core/ArchitectureGuardTest.java` 在每次 `gradlew build` 檢查上述邊界、未清理靜態狀態與寫死 `server.getLevel(LevelN.LEVEL_N)`；既有債務已凍結在 baseline，**只准刪減、禁新增豁免**
+- **不重造輪子與巨型回呼**：多格物件沿用 `props/MultiPartPropBlock`、`core/LongBedBlock`；方塊互動寫進方塊類別而非堆全域 `UseBlockCallback`；非必要不新增 `END_SERVER_TICK`
+- **退場與工具紀律**：拔掉的系統不可只用 `if (!active) return` 留屍體（至少停掛廢棄邏輯並抽離殘留依賴）；`tools/` 新腳本須可重跑且不覆寫共用設定；flaky 測試要查根因不靠重跑帶過
+- **2026-12-01 輕量清理紀錄（Antigravity）**：新增 `core/ServerState` 並於 `BackroomsMod` 首位註冊，修復 27 個伺服器類別（36 個執行期 Map/Set）未清靜態狀態；移除 `SanityHallucinations` 與 `LevelExits` 的 6 處 `core -> level*` 依賴；新增 `ServerStateTest` 與 `ArchitectureGuardTest` 守門員測試並補齊規範文件（避開工作區未提交的 Level 0 檔案）
+
 ## 使用者定下的方向
 
 - 遊戲大方向（2026-11-25 起）：恐怖、逃離後室；玩家是掉進後室的 M.E.G. 調查員（企劃全在 `docs/`）

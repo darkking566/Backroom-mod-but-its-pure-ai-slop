@@ -1,11 +1,7 @@
 package dev.noclip.backrooms.core.rpg;
 
+import dev.noclip.backrooms.core.BackroomsDimensions;
 import dev.noclip.backrooms.core.Home;
-import dev.noclip.backrooms.level0.Level0;
-import dev.noclip.backrooms.level0p1.Level0p1;
-import dev.noclip.backrooms.level1.Level1;
-import dev.noclip.backrooms.level2.Level2;
-import dev.noclip.backrooms.level3.Level3;
 import dev.noclip.backrooms.monsters.Monsters;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -96,11 +92,17 @@ public final class SanityHallucinations {
 
 	/** Dimension-specific low-sanity monster pool so hallucinations always match the current floor. */
 	public static List<EntityType<? extends Mob>> poolFor(ResourceKey<Level> dim, boolean rejectionHallucination) {
-		if (Level0.is(dim)) return LEVEL_0_POOL;
-		if (Level0p1.is(dim)) return List.of();
-		if (Level1.is(dim)) return LEVEL_1_POOL;
-		if (Level2.is(dim)) return LEVEL_2_POOL;
-		if (Level3.is(dim)) return LEVEL_3_POOL;
+		String key = BackroomsDimensions.key(dim);
+		if (key != null) {
+			return switch (key) {
+				case "0" -> LEVEL_0_POOL;
+				case "0.1" -> List.of();
+				case "1" -> LEVEL_1_POOL;
+				case "2" -> LEVEL_2_POOL;
+				case "3" -> LEVEL_3_POOL;
+				default -> DEFAULT_BACKROOMS_POOL;
+			};
+		}
 		if (dim.equals(Home.FRONTROOMS)) return List.of();
 		if (Home.inBackrooms(dim)) return DEFAULT_BACKROOMS_POOL;
 		return rejectionHallucination ? REJECTION_POOL : List.of();
@@ -121,7 +123,7 @@ public final class SanityHallucinations {
 		if (lastDimension != level.dimension()) {
 			clearAll(level);
 			lastDimension = level.dimension();
-			spawnCooldownTicks = Level0.is(level) ? 240 : 120;
+			spawnCooldownTicks = BackroomsDimensions.is(level, "0") ? 240 : 120;
 		}
 
 		PlayerStats stats = PlayerRpg.get(player);
@@ -129,7 +131,7 @@ public final class SanityHallucinations {
 		boolean rejectionHallucination = overworldRejectionStage >= 3 && !level.isBrightOutside();
 		if (!stats.isHallucinating() && !rejectionHallucination) {
 			clearAll(level);
-			spawnCooldownTicks = Level0.is(level) ? 240 : 120;
+			spawnCooldownTicks = BackroomsDimensions.is(level, "0") ? 240 : 120;
 			whisperCooldownTicks = 300;
 			return;
 		}
@@ -264,7 +266,7 @@ public final class SanityHallucinations {
 
 		if (pool.isEmpty()) return;
 
-		boolean isLevel0 = Level0.is(level);
+		boolean isLevel0 = BackroomsDimensions.is(level, "0");
 		// Spawn new client-only phantom stalkers as sanity drops below 30%.
 		if (--spawnCooldownTicks <= 0) {
 			if (isLevel0) {

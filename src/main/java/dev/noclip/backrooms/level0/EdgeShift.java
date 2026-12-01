@@ -1,6 +1,7 @@
 package dev.noclip.backrooms.level0;
 
 import dev.noclip.backrooms.BackroomsMod;
+import dev.noclip.backrooms.core.ServerState;
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.longs.Long2IntMap;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
@@ -61,7 +62,7 @@ final class EdgeShift {
 	// cos(81.4 deg) -> outside wide-FOV screen edges.
 	private static final double MAX_UNSEEN_DOT = 0.15;
 
-	private static final Set<UUID> WATCHING_PLAYERS = new HashSet<>();
+	private static final Set<UUID> WATCHING_PLAYERS = ServerState.track(new HashSet<>());
 
 	private EdgeShift() {
 	}

@@ -1,6 +1,7 @@
 package dev.noclip.backrooms.level0;
 
 import dev.noclip.backrooms.BackroomsMod;
+import dev.noclip.backrooms.core.ServerState;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -34,7 +35,7 @@ final class StageLoop {
 	private static final int PRELOAD_DISTANCE = 48;
 	private static final int PRELOAD_RADIUS = 3;
 	private static final int PRELOAD_EVERY = 40;
-	private static final Map<UUID, Integer> LAST_PRELOAD = new HashMap<>();
+	private static final Map<UUID, Integer> LAST_PRELOAD = ServerState.track(new HashMap<>());
 
 	private StageLoop() {
 	}

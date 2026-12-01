@@ -1,6 +1,7 @@
 package dev.noclip.backrooms.core.floors;
 
 import dev.noclip.backrooms.BackroomsMod;
+import dev.noclip.backrooms.core.ServerState;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -45,7 +46,7 @@ public final class Floors {
 	private static final List<Arrival> ARRIVALS = new ArrayList<>();
 	private static final List<BiConsumer<ServerPlayer, FloorRun>> HOMECOMINGS = new ArrayList<>();
 	/** Server tick each player last woke up after dying: the change of level that comes with it is not a journey. */
-	private static final Map<UUID, Integer> RESPAWNED = new HashMap<>();
+	private static final Map<UUID, Integer> RESPAWNED = ServerState.track(new HashMap<>());
 
 	private Floors() {
 	}

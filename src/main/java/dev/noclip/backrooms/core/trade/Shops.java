@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.noclip.backrooms.BackroomsMod;
+import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.economy.Wallet;
 import dev.noclip.backrooms.core.floors.Floors;
 import dev.noclip.backrooms.core.locker.RelayService;
@@ -50,7 +51,7 @@ public final class Shops {
 	private static final Logger LOGGER = LoggerFactory.getLogger("noclip_backrooms/shops");
 	/** How near the merchant a player has to stand to trade. */
 	private static final double REACH = 8;
-	private static final Map<UUID, Long> LAST_OPEN = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> LAST_OPEN = ServerState.track(new ConcurrentHashMap<>());
 	private static Map<ShopRole, List<OfferEntry>> entries;
 
 	private record OfferEntry(ShopOffer offer, int minFloor) {

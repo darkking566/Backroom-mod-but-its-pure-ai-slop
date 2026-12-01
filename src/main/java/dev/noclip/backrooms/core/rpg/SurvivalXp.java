@@ -2,6 +2,7 @@ package dev.noclip.backrooms.core.rpg;
 
 import com.mojang.serialization.Codec;
 import dev.noclip.backrooms.BackroomsMod;
+import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.economy.Economy;
 import dev.noclip.backrooms.core.floors.Floors;
 import java.util.ArrayList;
@@ -46,7 +47,7 @@ public final class SurvivalXp {
 	}
 
 	/** Per player: seconds hunted in the current chase, seconds since anything was hunting them. */
-	private static final Map<UUID, int[]> CHASES = new HashMap<>();
+	private static final Map<UUID, int[]> CHASES = ServerState.track(new HashMap<>());
 
 	private SurvivalXp() {
 	}

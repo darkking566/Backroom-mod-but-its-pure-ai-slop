@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.core.trip;
 
+import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.floors.FloorRun;
 import dev.noclip.backrooms.core.quota.Quota;
 import dev.noclip.backrooms.core.quota.QuotaData;
@@ -31,7 +32,7 @@ import net.minecraft.world.item.ItemStack;
 public final class Report {
 	/** How long after arriving the report comes up, in ticks. */
 	static final int DELAY = 30;
-	private static final Map<UUID, Pending> PENDING = new HashMap<>();
+	private static final Map<UUID, Pending> PENDING = ServerState.track(new HashMap<>());
 	/** Something with news for a report: work done while the player was away, and so on. */
 	@FunctionalInterface
 	public interface Notes {
@@ -40,7 +41,7 @@ public final class Report {
 
 	private static final List<Notes> NOTES = new ArrayList<>();
 	/** The last report sent to each player, for tests. */
-	private static final Map<UUID, MissionReportPayload> LAST = new HashMap<>();
+	private static final Map<UUID, MissionReportPayload> LAST = ServerState.track(new HashMap<>());
 
 	private record Pending(FloorRun run, int at) {
 	}

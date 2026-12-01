@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.level1;
 
+import dev.noclip.backrooms.core.ServerState;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -13,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
  * a straight step toward the target with collisions, sliding along walls, and a sidestep when stuck on a pillar.
  */
 public final class Walkers {
-	private static final Map<UUID, int[]> STUCK = new HashMap<>();
+	private static final Map<UUID, int[]> STUCK = ServerState.track(new HashMap<>());
 
 	private Walkers() {
 	}

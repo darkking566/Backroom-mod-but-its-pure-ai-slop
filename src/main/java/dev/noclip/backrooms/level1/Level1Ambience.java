@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.level1;
 
+import dev.noclip.backrooms.core.ServerState;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -18,9 +19,9 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 final class Level1Ambience {
 	private static final int HUM_INTERVAL = 260;
-	private static final Map<UUID, Integer> NEXT_HUM = new HashMap<>();
-	private static final Map<UUID, Integer> NEXT_CLANG = new HashMap<>();
-	private static final Map<UUID, Integer> NEXT_RUMBLE = new HashMap<>();
+	private static final Map<UUID, Integer> NEXT_HUM = ServerState.track(new HashMap<>());
+	private static final Map<UUID, Integer> NEXT_CLANG = ServerState.track(new HashMap<>());
+	private static final Map<UUID, Integer> NEXT_RUMBLE = ServerState.track(new HashMap<>());
 	private static final int GENERATOR_INTERVAL = 60, GENERATOR_REACH = 28;
 
 	private Level1Ambience() {
