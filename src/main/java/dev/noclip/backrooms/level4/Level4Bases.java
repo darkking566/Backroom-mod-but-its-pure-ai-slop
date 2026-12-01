@@ -489,7 +489,7 @@ final class Level4Bases {
 							// Wiki: exactly 6 members
 							spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1, cx, cz - 2, "trader", "T.B.D. Collector", TBD_TAG, null, true);
 							int[][] offsets = {{-2, 0}, {2, 0}, {0, 3}, {-3, -4}, {3, 4}};
-							String[] looks = {"colonist", "wanderer", "drifter", "trader", "speednoclipper"};
+							String[] looks = {"colonist", "wanderer", "drifter", "colonist", "drifter"};
 							for (int k = 0; k < offsets.length; k++) {
 								spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1,
 										cx + offsets[k][0], cz + offsets[k][1], looks[k], "T.B.D. Member", TBD_TAG, null, true);
