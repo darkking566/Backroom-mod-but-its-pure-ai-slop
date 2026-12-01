@@ -1461,7 +1461,7 @@ def main():
     ], {"front": NS + "boiler_furnace_front", "iron": NS + "boiler_iron"})
 
     write_facing_model("boiler_handwheel", [
-        box_el(6.5, 6.5, 12, 9.5, 9.5, 16, "#iron"),
+        box_el(6.5, 6.5, 12, 9.5, 9.5, 20, "#iron"),  # past the face, to reach a pipe's surface
         box_el(3, 12, 11.5, 13, 13.5, 13, "#rust"),
         box_el(3, 2.5, 11.5, 13, 4, 13, "#rust"),
         box_el(3, 4, 11.5, 4.5, 12, 13, "#rust"),

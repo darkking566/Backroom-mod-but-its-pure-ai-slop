@@ -105,6 +105,11 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 			BlockState under = furnished(seed, x, y - 1, z, plan, tile, poi);
 			if (under.isAir() || under.is(Level5Blocks.HOTEL_BRASS_BED)) return Blocks.AIR.defaultBlockState();
 		}
+		// A valve wheel needs something behind it; large rooms drop the wall the generator expected.
+		if (state.is(Level5Blocks.BOILER_HANDWHEEL)) {
+			Direction back = state.getValue(Level5FacingBlock.FACING).getOpposite();
+			if (blockAt(seed, x + back.getStepX(), y, z + back.getStepZ()).isAir()) return Blocks.AIR.defaultBlockState();
+		}
 		return state;
 	}
 
@@ -235,7 +240,9 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 				return Level3Blocks.FLOODLIGHT.defaultBlockState();
 			}
 		}
-		if (poi != null && tile.kind() == Kind.AIR && y >= FLOOR_Y && y <= FLOOR_Y + 3) {
+		int poiTop = poi != null && poi.kind() == Level5PoiPlan.PoiKind.LEAKING_PIPE_SPOT
+				? Level5Layout.ceilingHeight(zone) : 3;
+		if (poi != null && tile.kind() == Kind.AIR && y >= FLOOR_Y && y <= FLOOR_Y + poiTop) {
 			BlockState override = poiBlock(poi, tile, y, seed, x, z);
 			// The bed spans six tiles: nothing may punch a hole in it.
 			if (override != null && !base.is(Level5Blocks.HOTEL_BRASS_BED)) return override;
@@ -270,11 +277,7 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 				if (y == FLOOR_Y + 1 && lx == 1 && lz == 1) yield Level5Blocks.HOTEL_SERVICE_BELL.defaultBlockState();
 				yield null;
 			}
-			case LEAKING_PIPE_SPOT -> {
-				if (y == FLOOR_Y + 3 && lx == 1 && lz == 1) yield Level5Blocks.BOILER_PIPE_LEAK.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
-				if (y == FLOOR_Y + 2 && lx == 1 && lz == 1) yield Level5Blocks.BOILER_HANDWHEEL.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.EAST);
-				yield null;
-			}
+			case LEAKING_PIPE_SPOT -> leakingRiser(tile, y);
 			case MECHANIC_CORNER -> {
 				if (y == FLOOR_Y + 1 && lx == 1 && lz == 1) yield Level5Blocks.BOILER_TOOLBENCH.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.SOUTH);
 				if (y == FLOOR_Y + 1 && lx == 5 && lz == 1) yield Level5Blocks.BOILER_LOCKER.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.WEST);
@@ -1132,12 +1135,8 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 			if (tile.lx() == 1 && tile.lz() == 5 && y == FLOOR_Y + 1) {
 				return Level5Blocks.BOILER_FURNACE.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.EAST);
 			}
-			if (tile.lx() == 5 && tile.lz() == 5 && y == FLOOR_Y + 2) {
-				return Level5Blocks.BOILER_HANDWHEEL.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.WEST);
-			}
-			if (tile.lx() == 5 && tile.lz() == 5 && y == FLOOR_Y + 3) {
-				return Level5Blocks.BOILER_PIPE_LEAK.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
-			}
+			BlockState riser = leakingRiser(tile, y);
+			if (riser != null) return riser;
 			if (y == ceilY - 2 && tile.lx() == 2) {
 				return Level5Blocks.BOILER_PIPE_LAGGED.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z);
 			}
@@ -1149,6 +1148,17 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 			}
 		}
 		return Blocks.AIR.defaultBlockState();
+	}
+
+	/** A floor-to-ceiling leaking pipe in the south-east corner with its valve wheel beside it, or null elsewhere. */
+	private static BlockState leakingRiser(Tile tile, int y) {
+		if (tile.lz() != 5 || y <= FLOOR_Y) return null;
+		if (tile.lx() == 4 && y == FLOOR_Y + 2) {
+			return Level5Blocks.BOILER_HANDWHEEL.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.WEST);
+		}
+		if (tile.lx() != 5) return null;
+		return (y == FLOOR_Y + 3 ? Level5Blocks.BOILER_PIPE_LEAK : Level5Blocks.BOILER_PIPE_RUST).defaultBlockState()
+				.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
 	}
 
 	private static BlockState boilerPitColumn(long seed, int x, int y, int z, Level5Plan plan, Tile tile) {

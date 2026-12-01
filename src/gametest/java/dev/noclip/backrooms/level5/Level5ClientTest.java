@@ -214,6 +214,11 @@ public final class Level5ClientTest implements FabricClientGameTest {
 				BlockPos pipePos = new BlockPos(mach[0] + 2, STAND + 2, mach[1] + 2);
 				check(l5.getBlockState(pipePos).is(Level5Blocks.BOILER_PIPE_LEAK),
 						"expected leaking pipe in BOILER_MACHINERY at " + pipePos);
+				check(l5.getBlockState(pipePos.below(2)).is(Level5Blocks.BOILER_PIPE_RUST)
+						&& l5.getBlockState(pipePos.above()).is(Level5Blocks.BOILER_PIPE_RUST),
+						"leaking pipe should be part of a floor-to-ceiling riser");
+				check(l5.getBlockState(pipePos.below().west()).is(Level5Blocks.BOILER_HANDWHEEL),
+						"expected valve wheel mounted beside the riser");
 				ServerPlayer p = player(s);
 				p.getInventory().clearContent();
 				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GLASS_BOTTLE, 3));
