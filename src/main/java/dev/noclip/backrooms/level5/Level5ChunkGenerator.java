@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -732,9 +733,9 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 		int rx = (tile.cell() % Level5Plan.N - orig[0]) * Level5Plan.CELL + tile.lx();
 		int rz = (tile.cell() / Level5Plan.N - orig[1]) * Level5Plan.CELL + tile.lz();
 
-		// Straight mahogany stairs rising south -> north onto 2nd-floor mezzanine at y=36 (rz <= 2)
-		if (rx == 10 && rz >= 3 && rz <= 6) {
-			int stepY = FLOOR_Y + (7 - rz);
+		// Straight mahogany stairs rising south -> north onto the 2nd-floor mezzanine at y=36 (rz <= 3)
+		if (rx == 10 && rz >= 4 && rz <= 7) {
+			int stepY = FLOOR_Y + (8 - rz);
 			if (y == stepY) {
 				return Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH);
 			}
@@ -743,15 +744,18 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 			}
 		}
 
-		// 2nd-floor perimeter mezzanine walkway at y = FLOOR_Y + 4 (36)
-		boolean inMezz = (rx <= 2 || rx >= 18 || rz <= 2 || rz >= 18) && !(rx == 10 && rz == 3);
+		// 2nd-floor perimeter mezzanine walkway at y = FLOOR_Y + 4 (36): three wide, so the bookcases leave room to pass
+		boolean inMezz = rx <= 3 || rx >= 17 || rz <= 3 || rz >= 17;
 		if (inMezz && y == FLOOR_Y + 4) {
 			return Level5Blocks.HOTEL_PARQUET.defaultBlockState();
 		}
-		boolean mezzRail = ((rx == 2 || rx == 18) && rz >= 2 && rz <= 18
-				|| (rz == 2 || rz == 18) && rx >= 2 && rx <= 18) && !(rx == 10 && rz == 2);
-		if (mezzRail && y == FLOOR_Y + 5) {
-			return Level5Blocks.HOTEL_BRASS_GATE.defaultBlockState();
+		if (y == FLOOR_Y + 5 && Level5Layout.libraryRail(rx, rz)) {
+			// World generation never updates neighbours, so the bars get their connections here.
+			return Level5Blocks.HOTEL_BRASS_GATE.defaultBlockState()
+					.setValue(IronBarsBlock.NORTH, Level5Layout.libraryRail(rx, rz - 1))
+					.setValue(IronBarsBlock.SOUTH, Level5Layout.libraryRail(rx, rz + 1))
+					.setValue(IronBarsBlock.WEST, Level5Layout.libraryRail(rx - 1, rz))
+					.setValue(IronBarsBlock.EAST, Level5Layout.libraryRail(rx + 1, rz));
 		}
 
 		// Bookcases at corner alcoves on both ground floor and mezzanine (never blocking doorway centers)
@@ -957,8 +961,8 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 		int rx = (ci - plan.catwalkI) * Level5Plan.CELL + tile.lx();
 		int rz = (cj - plan.catwalkJ) * Level5Plan.CELL + tile.lz();
 
-		// Ladder pillars & continuous ladders climbing y=33..37 to the upper cross catwalk
-		if (y >= FLOOR_Y + 1 && y <= FLOOR_Y + 5) {
+		// Ladders reach two past the deck (as in Level 2): you climb above it and step back onto it
+		if (y >= FLOOR_Y + 1 && y <= FLOOR_Y + 7) {
 			if (rx == 9 && rz == 1) return Level5Blocks.BOILER_RIVETED_PLATE.defaultBlockState();
 			if (rx == 9 && rz == 2) return Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH);
 			if (rx == 11 && rz == 19) return Level5Blocks.BOILER_RIVETED_PLATE.defaultBlockState();
