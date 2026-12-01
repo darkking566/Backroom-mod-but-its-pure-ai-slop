@@ -143,6 +143,13 @@ final class Level5Layout {
 		return new Tile(k, zone, variant, cell, lx, lz, doorDir, null);
 	}
 
+	/** Library mezzanine railing, in blocks from the room's north-west corner; open where the stairs arrive. */
+	static boolean libraryRail(int rx, int rz) {
+		boolean ring = (rx == 3 || rx == 17) && rz >= 3 && rz <= 17
+				|| (rz == 3 || rz == 17) && rx >= 3 && rx <= 17;
+		return ring && !(rx == 10 && rz == 3);
+	}
+
 	private static boolean isWallSlot(int lx, int lz, int dir) {
 		return switch (dir) {
 			case Level5Plan.NORTH -> lz == 0 && lx >= 2 && lx <= 4;
