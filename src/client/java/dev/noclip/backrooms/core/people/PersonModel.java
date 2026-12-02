@@ -41,9 +41,17 @@ public final class PersonModel extends EntityModel<PersonRenderer.State> impleme
 		idle.apply(joints, state.ageInTicks / 20, 1);
 		walk.apply(joints, state.walkAnimationPos / STRIDE, Mth.clamp(state.walkAnimationSpeed * 6, 0, 1));
 		if (state.swing > 0) work.apply(joints, state.swing * work.length(), 1);
+		boolean playingCards = state.activity == Activity.CARDS;
+		ModelPart cardFan = joints.get("Cards"), cardRight = joints.get("CardR");
+		if (cardFan != null) cardFan.visible = playingCards;
+		if (cardRight != null) {
+			float phaseTime = Mth.positiveModulo(state.activitySeconds + state.activityPhase, 8.0F);
+			cardRight.visible = playingCards && phaseTime >= 2.05F && phaseTime <= 5.55F;
+		}
 		if (state.activity != Activity.NONE) {
-			// Eased in over the first quarter second so the arms do not jump.
-			RIG.clip(state.activity.name().toLowerCase(Locale.ROOT)).apply(joints, state.activitySeconds, Math.min(1, state.activitySeconds * 4));
+			float clipTime = state.activitySeconds + (state.activity.length == 0 ? state.activityPhase : 0);
+			float weight = playingCards ? 1.0F : Math.min(1, state.activitySeconds * 4);
+			RIG.clip(state.activity.name().toLowerCase(Locale.ROOT)).apply(joints, clipTime, weight);
 		}
 		float yaw = Mth.clamp(state.yRot, -70, 70) * Mth.DEG_TO_RAD, pitch = Mth.clamp(state.xRot, -45, 45) * Mth.DEG_TO_RAD;
 		joints.get("Head").yRot += yaw;

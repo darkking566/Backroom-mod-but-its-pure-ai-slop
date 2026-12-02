@@ -28,7 +28,9 @@ public enum Activity {
 	/** Rummages for supplies. */
 	SEARCH(80, null),
 	/** Puts what they found into a locker (the holder puts it in their hand). */
-	STOW(40, null);
+	STOW(40, null),
+	/** Sits at a card table holding a hand of cards, drawing and playing in turn. */
+	CARDS(0, null);
 
 	/** Ticks it takes, for those that run once through; 0 for those that go on until told to stop. */
 	public final int length;

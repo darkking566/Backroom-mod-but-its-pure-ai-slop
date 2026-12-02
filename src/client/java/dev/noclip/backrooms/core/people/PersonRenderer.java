@@ -29,9 +29,15 @@ public final class PersonRenderer extends MobRenderer<Person, PersonRenderer.Sta
 	public void extractRenderState(Person person, State state, float partialTick) {
 		super.extractRenderState(person, state, partialTick);
 		ArmedEntityRenderState.extractArmedEntityRenderState(person, state, itemModelResolver, partialTick);
+		if (!Float.isNaN(person.seatYaw())) {
+			float bodyYaw = person.seatYaw();
+			state.bodyRot = bodyYaw;
+			state.yRot = net.minecraft.util.Mth.wrapDegrees(person.lookYaw() - bodyYaw);
+		}
 		state.activity = person.activity();
 		state.eyesShut = person.getPose() == Pose.SLEEPING;
 		state.activitySeconds = person.activitySeconds(partialTick);
+		state.activityPhase = ((person.getUUID().hashCode() & 0x7FFF) % 800) / 100.0F;
 		state.swing = person.getAttackAnim(partialTick);
 	}
 
@@ -45,6 +51,7 @@ public final class PersonRenderer extends MobRenderer<Person, PersonRenderer.Sta
 		float swing;
 		Activity activity = Activity.NONE;
 		float activitySeconds;
+		float activityPhase;
 		boolean eyesShut;
 	}
 }

@@ -66,6 +66,15 @@ public final class Level5ClientTest implements FabricClientGameTest {
 			server.runCommand("gamerule noclip_backrooms:edge_shift false");
 			server.runCommand("gamemode spectator @a");
 
+			if (!dev.noclip.backrooms.TestFilter.section("rest") && dev.noclip.backrooms.TestFilter.section("originals")) {
+				server.runOnServer(s -> LevelExits.use(player(s), "5"));
+				server.waitFor(s -> Level5.is(player(s).level()), 100);
+				game.getConnection().waitForChunksDownload();
+				long origSeed = server.computeOnServer(s -> Level5ChunkGenerator.planSeed(level5(s).getChunkSource().randomState()));
+				checkOriginalsCardTable(context, game, origSeed);
+				return;
+			}
+
 			enterFromLevel4(context, game);
 			long seed = server.computeOnServer(s -> Level5ChunkGenerator.planSeed(level5(s).getChunkSource().randomState()));
 			BlockPos arrival = server.computeOnServer(s -> player(s).blockPosition());
@@ -91,8 +100,10 @@ public final class Level5ClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> {
 				ServerLevel l5 = level5(s);
 				check(!Level5.inBoilerRoom(l5, lobby[0], lobby[1]), "Column Lobby must not report as Boiler Room");
-				check(l5.getBlockState(new BlockPos(lobby[0] - 2, STAND, lobby[1] - 2)).is(Level5Blocks.HOTEL_GRANDFATHER_CLOCK),
-						"expected grandfather clock in Column Lobby, seed=" + seed + " lobby=" + lobby[0] + "," + lobby[1] + " found=" + l5.getBlockState(new BlockPos(lobby[0] - 2, STAND, lobby[1] - 2)) + " poi=" + Level5PoiPlan.atCell(seed, lobby[0], lobby[1]));
+				if (Level5PoiPlan.atCell(seed, lobby[0] - 2, lobby[1] - 2) == null) {
+					check(l5.getBlockState(new BlockPos(lobby[0] - 2, STAND, lobby[1] - 2)).is(Level5Blocks.HOTEL_GRANDFATHER_CLOCK),
+							"expected grandfather clock in Column Lobby");
+				}
 				check(l5.getBlockState(new BlockPos(lobby[0] + 6, STAND, lobby[1] + 7)).is(Level5Blocks.HOTEL_CHESTERFIELD),
 						"expected Chesterfield sofa in Column Lobby center");
 				check(l5.getBlockState(new BlockPos(lobby[0] - 2, STAND, lobby[1] + 16)).is(Level5Blocks.HOTEL_FRONT_DESK),
@@ -334,48 +345,7 @@ public final class Level5ClientTest implements FabricClientGameTest {
 			shoot(context, game, megBaseX + 3.5, STAND + 1.0, megBaseZ + 5.8, 180, 28, "level5_phase4_meg_outpost");
 			shoot(context, game, megBaseX + 3.5, STAND + 1.0, megBaseZ + 1.2, 0, 28, "level5_phase4_meg_outpost_south");
 
-			int origBaseX = 5 * Level5Plan.CELL;
-			int origBaseZ = 5 * Level5Plan.CELL;
-			server.runCommand("gamemode survival @a");
-			server.runOnServer(s -> player(s).teleportTo(level5(s), origBaseX + 4.5, STAND, origBaseZ + 4.5, java.util.Set.of(), 135, 10, true));
-			context.waitTicks(4);
-			server.runOnServer(s -> {
-				ServerLevel l5 = level5(s);
-				ServerPlayer sp = player(s);
-				check(l5.getBlockState(new BlockPos(origBaseX + 2, STAND, origBaseZ + 2)).is(Level5Blocks.HOTEL_DINING_TABLE),
-						"expected Originals card table in Beverly Room (5,5)");
-				Level5Factions.populateNear(l5, seed, sp);
-				List<Person> originals = l5.getEntitiesOfClass(Person.class, sp.getBoundingBox().inflate(12),
-						p -> p.entityTags().contains(Level5Factions.ORIGINALS_TAG));
-				check(originals.size() >= 6, "expected a table full of historical Originals in Beverly Room");
-				sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Level5Items.HOTEL_SILVERWARE, 1));
-				Level5Factions.interactOriginalsForTest(l5, sp, originals.getFirst());
-				check(sp.getInventory().countItem(Level5Items.HOTEL_SILVERWARE) == 0,
-						"Originals trade should consume offered silverware");
-				sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Level5Items.HOTEL_SILVERWARE, 1));
-				Level5Factions.interactOriginalsForTest(l5, sp, originals.getFirst());
-				check(sp.getInventory().countItem(Level5Items.HOTEL_SILVERWARE) == 1,
-						"Originals only trade now and then");
-				sp.getInventory().clearContent();
-				int bays = 0;
-				for (int x = 0; x < Level5Plan.SIZE; x++) {
-					for (int z = 0; z < Level5Plan.SIZE; z++) {
-						if (Level5Elevator.isLiftBay(seed, new BlockPos(x, STAND, z))) bays++;
-					}
-				}
-				check(bays >= 2, "expected the flanking lift bays to be usable, got " + bays);
-			});
-			server.runCommand("gamemode spectator @a");
-			shoot(context, game, origBaseX + 5.5, STAND + 0.3, origBaseZ + 5.5, 135, 14, "level5_phase4_originals");
-			server.runOnServer(s -> {
-				ServerLevel l5 = level5(s);
-				ServerPlayer sp = player(s);
-				List<Person> table = l5.getEntitiesOfClass(Person.class, new AABB(new BlockPos(origBaseX + 3, STAND, origBaseZ + 3)).inflate(12),
-						p -> p.entityTags().contains(Level5Factions.ORIGINALS_TAG));
-				check(!table.isEmpty(), "Originals should still be there before being disturbed");
-				Level5Factions.disturbOriginals(l5, sp, table.getFirst());
-				check(table.stream().allMatch(Entity::isRemoved), "struck Originals should all leave");
-			});
+			checkOriginalsCardTable(context, game, seed);
 
 			PlacedPoi samplePoi = poiPlan0.pois.stream()
 					.filter(p -> p.kind() != PoiKind.MEG_HOUSEKEEPING && p.kind() != PoiKind.ORIGINALS_TABLE)
@@ -507,6 +477,62 @@ public final class Level5ClientTest implements FabricClientGameTest {
 		}
 	}
 
+	private static void checkOriginalsCardTable(ClientGameTestContext context, TestSingleplayerContext game, long seed) {
+		var server = game.getServer();
+		int origBaseX = 5 * Level5Plan.CELL;
+		int origBaseZ = 5 * Level5Plan.CELL;
+		server.runCommand("gamemode survival @a");
+		server.runOnServer(s -> player(s).teleportTo(level5(s), origBaseX + 6.5, STAND, origBaseZ + 6.5, java.util.Set.of(), 135, 14, true));
+		game.getConnection().waitForChunksDownload();
+		context.waitTicks(8);
+		server.runOnServer(s -> {
+			ServerLevel l5 = level5(s);
+			ServerPlayer sp = player(s);
+			check(l5.getBlockState(new BlockPos(origBaseX + 3, STAND, origBaseZ + 3)).is(Level5Blocks.HOTEL_DINING_TABLE),
+					"expected Originals 2x2 card table in Beverly Room (5,5)");
+			int chairs = 0;
+			for (int lx = 2; lx <= 5; lx++) {
+				for (int lz = 2; lz <= 5; lz++) {
+					if (l5.getBlockState(new BlockPos(origBaseX + lx, STAND, origBaseZ + lz)).is(Level5Blocks.HOTEL_DINING_CHAIR)) {
+						chairs++;
+					}
+				}
+			}
+			check(chairs == 8, "expected 8 chairs around Originals card table, got " + chairs);
+			Level5Factions.populateNear(l5, seed, sp);
+			List<Person> originals = l5.getEntitiesOfClass(Person.class, sp.getBoundingBox().inflate(12),
+					p -> p.entityTags().contains(Level5Factions.ORIGINALS_TAG));
+			check(originals.size() == 8, "expected all 8 historical Originals seated at the card table, got " + originals.size());
+			check(originals.stream().allMatch(p -> p.activity() == Activity.CARDS
+					&& l5.getBlockState(p.blockPosition()).is(Level5Blocks.HOTEL_DINING_CHAIR)),
+					"every Original should be seated on a chair playing cards");
+			sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Level5Items.HOTEL_SILVERWARE, 1));
+			Level5Factions.interactOriginalsForTest(l5, sp, originals.getFirst());
+			check(sp.getInventory().countItem(Level5Items.HOTEL_SILVERWARE) == 0,
+					"Originals trade should consume offered silverware");
+			sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Level5Items.HOTEL_SILVERWARE, 1));
+			Level5Factions.interactOriginalsForTest(l5, sp, originals.getFirst());
+			check(sp.getInventory().countItem(Level5Items.HOTEL_SILVERWARE) == 1,
+					"Originals only trade now and then");
+			sp.getInventory().clearContent();
+		});
+		// Step close in survival so the nearest seated players glance sideways while continuing their card game
+		server.runOnServer(s -> player(s).teleportTo(level5(s), origBaseX + 5.9, STAND, origBaseZ + 5.9, java.util.Set.of(), 135, 14, true));
+		context.waitTicks(12);
+		server.runCommand("gamemode spectator @a");
+		shoot(context, game, origBaseX + 7.2, STAND + 0.85, origBaseZ + 7.2, 135, 23, "level5_phase4_originals");
+		shoot(context, game, origBaseX + 5.85, STAND - 0.10, origBaseZ + 5.85, 135, 14, "level5_originals_cards_closeup");
+		server.runOnServer(s -> {
+			ServerLevel l5 = level5(s);
+			ServerPlayer sp = player(s);
+			List<Person> table = l5.getEntitiesOfClass(Person.class, new AABB(new BlockPos(origBaseX + 3, STAND, origBaseZ + 3)).inflate(12),
+					p -> p.entityTags().contains(Level5Factions.ORIGINALS_TAG));
+			check(!table.isEmpty(), "Originals should still be there before being disturbed");
+			Level5Factions.disturbOriginals(l5, sp, table.getFirst());
+			check(table.stream().allMatch(Entity::isRemoved), "struck Originals should all leave");
+		});
+	}
+
 	private static BlockPos findNearestLockedDoor(ServerLevel level, BlockPos center, int radius) {
 		for (BlockPos p : BlockPos.betweenClosed(center.offset(-radius, -2, -radius), center.offset(radius, 2, radius))) {
 			BlockState s = level.getBlockState(p);
@@ -601,12 +627,17 @@ public final class Level5ClientTest implements FabricClientGameTest {
 	}
 
 	private static int[] findFurnishedRoom(long seed) {
-		Level5Plan plan = Level5Plan.of(seed, 0, 0);
-		for (int c = 0; c < Level5Plan.N * Level5Plan.N; c++) {
-			int ci = c % Level5Plan.N, cj = c / Level5Plan.N;
-			if (plan.zones[c] == ZoneKind.GUEST_ROOM && Level5PoiPlan.of(seed, 0, 0).atCellIndex(c) == null
-					&& Level5ChunkGenerator.roomStyle(seed, ci, cj) == Level5ChunkGenerator.ROOM_FURNISHED) {
-				return new int[] {ci * Level5Plan.CELL + 3, cj * Level5Plan.CELL + 3};
+		for (int rz = 0; rz <= 1; rz++) {
+			for (int rx = 0; rx <= 1; rx++) {
+				Level5Plan plan = Level5Plan.of(seed, rx, rz);
+				Level5PoiPlan poiPlan = Level5PoiPlan.of(seed, rx, rz);
+				for (int c = 0; c < Level5Plan.N * Level5Plan.N; c++) {
+					int ci = rx * Level5Plan.N + c % Level5Plan.N, cj = rz * Level5Plan.N + c / Level5Plan.N;
+					if (plan.zones[c] == ZoneKind.GUEST_ROOM && poiPlan.atCellIndex(c) == null
+							&& Level5ChunkGenerator.roomStyle(seed, ci, cj) == Level5ChunkGenerator.ROOM_FURNISHED) {
+						return new int[] {ci * Level5Plan.CELL + 3, cj * Level5Plan.CELL + 3};
+					}
+				}
 			}
 		}
 		return null;

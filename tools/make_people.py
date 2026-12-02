@@ -50,6 +50,13 @@ PARTS = {
     "TopHat": ("Head", (0, 0, 0), [("cap", (-5.6, -8.8, -5.6), (11.2, 0.8, 11.2)), ("cap", (-4.2, -14.5, -4.2), (8.4, 5.7, 8.4))]),
     "Skirt": ("Body", (0, 0, 0), [("pants", (-4.4, 10.5, -2.6), (8.8, 7.5, 5.2))]),
     "Feathers": ("Head", (0, 0, 0), [("trim", (-0.6, -13, -1), (1.2, 4.8, 0.8)), ("trim", (-2.8, -12, 0), (1.2, 3.8, 0.8)), ("trim", (1.6, -12, 0), (1.2, 3.8, 0.8))]),
+    # held only during the seated card-game activity (PersonModel toggles visibility)
+    "Cards": ("ForeL", (-1.0, 5.8, -1.0), [
+        ("white", (0.0, -1.0, -3.2), (0.24, 2.0, 3.0), (-0.28, -0.45, 0.0), (-0.28, 0.05, 0.0)),
+        ("white", (0.0, -1.0, -3.2), (0.24, 2.0, 3.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)),
+        ("white", (0.0, -1.0, -3.2), (0.24, 2.0, 3.0), (0.28, 0.45, 0.0), (0.28, -0.05, 0.0)),
+    ]),
+    "CardR": ("ForeR", (0.0, 5.8, -0.4), [("white", (-1.0, 0.0, -0.12), (2.0, 3.0, 0.24))]),
 }
 
 # palette: skin, hair, shirt, pants, shoe, belt, cap, trim, accessory cloth, vest, pack
@@ -137,8 +144,10 @@ def pack():
     """Gives every cube a corner in the atlas; the standard box unwrap, scaled."""
     cubes = []
     for name, (parent, pivot, boxes) in PARTS.items():
-        for i, (material, origin, size) in enumerate(boxes):
-            cubes.append(dict(part=name, index=i, material=material, origin=origin, size=size))
+        for i, box in enumerate(boxes):
+            material, origin, size = box[:3]
+            sub = (box[3], box[4]) if len(box) == 5 else None
+            cubes.append(dict(part=name, index=i, material=material, origin=origin, size=size, sub=sub))
     x = y = shelf = 0
     for cube in cubes:
         w, h, d = cube["size"]
@@ -324,6 +333,31 @@ def detail(draw, look, colors, by, asleep):
         for i in (1, 2):
             x0, y0, x1, y1 = faces(by[("Goggles", i)])["front"]
             draw.rectangle((x0 + 3, y0 + 3, x0 + (x1 - x0) // 2, y0 + 6), fill=(255, 240, 200, 255))
+    # 1920s playing cards: ivory stock, crimson-and-gold backs, red/black suit pips on the faces
+    ivory, back_red, gold = (242, 237, 224, 255), (138, 28, 36, 255), (214, 174, 78, 255)
+    pip_red, pip_black = (196, 38, 42, 255), (28, 28, 36, 255)
+    for idx in range(3):
+        c = by[("Cards", idx)]
+        u, v = c["uv"][0] * SCALE, c["uv"][1] * SCALE
+        cw, ch = c["extent"][0] * SCALE, c["extent"][1] * SCALE
+        draw.rectangle((u, v, u + cw - 1, v + ch - 1), fill=ivory)
+        # ModelPart.Cube uses integer (w=0, h=2, d=3): +X [0..12, 12..20] faces the holder's eyes, -X [12..24, 12..20] faces across the table
+        pip = pip_black if idx == 1 else pip_red
+        draw.rectangle((u + 1, v + 13, u + 2, v + 14), fill=pip)
+        draw.rectangle((u + 5, v + 15, u + 7, v + 17), fill=pip)
+        draw.rectangle((u + 9, v + 17, u + 10, v + 18), fill=pip)
+        draw.rectangle((u + 13, v + 13, u + 22, v + 18), fill=back_red, outline=gold, width=1)
+        draw.rectangle((u + 16, v + 15, u + 19, v + 16), fill=gold)
+    cr = by[("CardR", 0)]
+    u, v = cr["uv"][0] * SCALE, cr["uv"][1] * SCALE
+    cw, ch = cr["extent"][0] * SCALE, cr["extent"][1] * SCALE
+    draw.rectangle((u, v, u + cw - 1, v + ch - 1), fill=ivory)
+    # ModelPart.Cube uses integer (w=2, h=3, d=0): -Z top back is [0..8, 0..12], +Z underside face is [8..16, 0..12]
+    draw.rectangle((u + 1, v + 1, u + 6, v + 10), fill=back_red, outline=gold, width=1)
+    draw.rectangle((u + 3, v + 4, u + 4, v + 7), fill=gold)
+    draw.rectangle((u + 9, v + 2, u + 10, v + 3), fill=pip_red)
+    draw.rectangle((u + 11, v + 5, u + 13, v + 7), fill=pip_red)
+    draw.rectangle((u + 14, v + 9, u + 15, v + 10), fill=pip_red)
 
 
 def animations():
@@ -402,7 +436,71 @@ def animations():
                            (1.05, 0.6, chest, chest), (1.4, 0.55, low_r, chest))
     clips["stow"] = clips["post"]
     clips["sleep"] = clip(True, (0.0, 0.1, down, down), (2.0, 0.14, down, down), (4.0, 0.1, down, down))
+
+    # Seated 1920s card game (Beverly Room Originals): cushion top is 8.6 px above floor, tabletop is 14 px.
+    # Left hand holds a 3-card fan; right hand reaches out to draw, brings the card to the fan, deliberates, and plays a card onto the felt.
+    def seated_card_frame(t, lean, body_yaw, head, arm_r, fore_r, arm_l, fore_l, card_fan, shin_r=1.32, shin_l=1.32):
+        skirt_rot = -0.95
+        waist_y = 11.2
+        skirt_pos = [0.0, round(waist_y * (1.0 - math.cos(skirt_rot)), 4), round(-waist_y * math.sin(skirt_rot), 4)]
+        # Hip stays anchored on the velvet cushion as torso leans forward/back
+        hip_z = 1.35
+        body_z = round(hip_z - 12.0 * math.sin(lean), 4)
+        body_y = round(15.55 - 12.0 * math.cos(lean), 4)
+        leg_x = round(-1.30 - lean, 4)
+        joints = {
+            "Body": {"pos_mc": [0.0, body_y, body_z], "rot_rad_mc": [round(lean, 4), round(body_yaw, 4), 0.0]},
+            "Head": {"rot_rad_mc": [round(float(v), 4) for v in head]},
+            "ArmR": {"rot_rad_mc": [round(float(v), 4) for v in arm_r]},
+            "ForeR": {"rot_rad_mc": [round(float(v), 4) for v in fore_r]},
+            "ArmL": {"rot_rad_mc": [round(float(v), 4) for v in arm_l]},
+            "ForeL": {"rot_rad_mc": [round(float(v), 4) for v in fore_l]},
+            "Cards": {"rot_rad_mc": [round(float(v), 4) for v in card_fan]},
+            "LegR": {"rot_rad_mc": [leg_x, 0.08, 0.0]},
+            "ShinR": {"rot_rad_mc": [round(shin_r, 4), 0.0, 0.0]},
+            "LegL": {"rot_rad_mc": [leg_x, -0.08, 0.0]},
+            "ShinL": {"rot_rad_mc": [round(shin_l, 4), 0.0, 0.0]},
+            "Skirt": {"pos_mc": skirt_pos, "rot_rad_mc": [skirt_rot, 0.0, 0.0]},
+        }
+        return {"time_sec": round(t, 3), "joints": joints}
+
+    fan_hold_l = (-0.56, 0.36, -0.08)
+    fan_fore_l = (-1.12, 0.0, 0.0)
+    fan_tilt = (0.0, 0.28, 0.12)
+    rest_r, rest_fore_r = (-0.62, -0.22, 0.06), (-0.95, 0.0, 0.0)
+    clips["cards"] = {
+        "loop": True,
+        "keyframes": [
+            # 0.0s - 1.4s: study own hand, subtle glance left & right around the table
+            seated_card_frame(0.0, 0.08, 0.00, (0.26, 0.00, 0.00), rest_r, rest_fore_r, fan_hold_l, fan_fore_l, fan_tilt),
+            seated_card_frame(0.8, 0.07, -0.02, (0.14, -0.18, -0.02), rest_r, rest_fore_r, (-0.54, 0.34, -0.08), (-1.15, 0.0, 0.0), fan_tilt),
+            seated_card_frame(1.4, 0.09, 0.02, (0.18, 0.14, 0.02), (-0.68, -0.20, 0.06), (-0.88, 0.0, 0.0), fan_hold_l, fan_fore_l, fan_tilt),
+            # 1.4s - 2.7s: lean forward & reach across the linen tabletop to draw a card from the deck
+            seated_card_frame(2.1, 0.22, -0.04, (0.34, -0.05, 0.00), (-1.12, -0.16, 0.05), (-0.42, 0.0, 0.0), (-0.50, 0.32, -0.08), (-1.08, 0.0, 0.0), fan_tilt),
+            seated_card_frame(2.5, 0.18, -0.03, (0.30, -0.04, 0.00), (-0.98, -0.22, 0.05), (-0.75, 0.0, 0.0), fan_hold_l, fan_fore_l, fan_tilt),
+            # 2.7s - 4.6s: bring drawn card up to the left-hand fan, tilt head & tap foot while thinking
+            seated_card_frame(3.2, 0.09, 0.00, (0.32, 0.04, 0.05), (-0.60, -0.38, 0.06), (-1.34, 0.0, 0.0), (-0.58, 0.40, -0.08), (-1.18, 0.0, 0.0), (0.05, 0.24, 0.15)),
+            seated_card_frame(3.9, 0.08, 0.01, (0.35, -0.03, -0.04), (-0.58, -0.35, 0.06), (-1.30, 0.0, 0.0), (-0.58, 0.38, -0.08), (-1.16, 0.0, 0.0), (0.05, 0.26, 0.14), shin_r=1.18),
+            seated_card_frame(4.5, 0.10, 0.00, (0.24, 0.00, 0.00), (-0.64, -0.30, 0.06), (-1.18, 0.0, 0.0), fan_hold_l, fan_fore_l, fan_tilt, shin_r=1.32),
+            # 4.6s - 6.0s: decisive nod, lean in & slide the chosen card onto the table
+            seated_card_frame(5.2, 0.24, -0.03, (0.34, -0.02, 0.00), (-1.08, -0.12, 0.05), (-0.46, 0.0, 0.0), (-0.52, 0.34, -0.08), (-1.06, 0.0, 0.0), fan_tilt),
+            seated_card_frame(5.6, 0.21, -0.02, (0.31, -0.02, 0.00), (-1.04, -0.14, 0.05), (-0.50, 0.0, 0.0), (-0.53, 0.34, -0.08), (-1.08, 0.0, 0.0), fan_tilt),
+            # 6.0s - 8.0s: settle back into the chair & glance across at the other players
+            seated_card_frame(6.5, 0.06, 0.02, (0.08, 0.12, 0.00), rest_r, rest_fore_r, (-0.55, 0.35, -0.08), (-1.10, 0.0, 0.0), fan_tilt),
+            seated_card_frame(7.3, 0.07, -0.01, (0.12, -0.10, 0.00), rest_r, rest_fore_r, fan_hold_l, fan_fore_l, fan_tilt),
+            seated_card_frame(8.0, 0.08, 0.00, (0.26, 0.00, 0.00), rest_r, rest_fore_r, fan_hold_l, fan_fore_l, fan_tilt),
+        ],
+    }
     return clips
+
+
+def cube_spec(c):
+    entry = {"origin_mc": list(c["origin"]), "size_mc": list(c["size"]), "uv_region": list(c["uv"]), "material": c["material"]}
+    if c["sub"] is not None:
+        entry["needs_subpart"] = True
+        entry["subpart_offset_mc"] = list(c["sub"][0])
+        entry["subpart_rot_rad_mc"] = list(c["sub"][1])
+    return entry
 
 
 def main():
@@ -410,8 +508,7 @@ def main():
     parts = []
     for name, (parent, pivot, boxes) in PARTS.items():
         parts.append({"name": name, "parent": parent, "pivot_mc": list(pivot), "rest_rot_rad_mc": [0, 0, 0],
-                      "cubes": [{"origin_mc": list(c["origin"]), "size_mc": list(c["size"]), "uv_region": list(c["uv"]), "material": c["material"]}
-                                for c in cubes if c["part"] == name]})
+                      "cubes": [cube_spec(c) for c in cubes if c["part"] == name]})
     spec = {"entity_id": "noclip_backrooms:people", "texture_atlas": {"width": UNITS, "height": UNITS},
             "looks": {look: colors["parts"] for look, colors in LOOKS.items()}, "parts": parts, "animations": animations()}
     out = ROOT / "src/main/resources/assets/noclip_backrooms/monsters/people.json"
@@ -420,10 +517,21 @@ def main():
     tex.mkdir(parents=True, exist_ok=True)
     art = ROOT / "art/people"
     art.mkdir(parents=True, exist_ok=True)
+    def save_png(img, path):
+        import time
+        for attempt in range(5):
+            try:
+                img.save(path)
+                return
+            except OSError:
+                if attempt == 4:
+                    raise
+                time.sleep(0.15)
+
     for look in LOOKS:
-        paint(look, cubes).save(tex / f"{look}.png")
+        save_png(paint(look, cubes), tex / f"{look}.png")
         if look in SLEEPERS:
-            paint(look, cubes, asleep=True).save(tex / f"{look}_asleep.png")
+            save_png(paint(look, cubes, asleep=True), tex / f"{look}_asleep.png")
     (art / "people_spec.json").write_text(json.dumps(spec, indent=1) + "\n", encoding="utf8")
     print("wrote", out, len(cubes), "boxes,", len(LOOKS), "looks")
 
