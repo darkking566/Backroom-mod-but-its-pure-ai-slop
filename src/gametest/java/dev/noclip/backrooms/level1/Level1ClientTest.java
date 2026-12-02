@@ -296,18 +296,22 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		server.runCommand("gamemode spectator @a");
 
 		// The zone is not Euclidean: carried a bay or two along the hall, heading kept.
-		int[] spot = Level1Layout.landing(seed, 0, 0);
-		server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_1 run tp @s %.1f %d %.1f 0 0", spot[0] + 0.5, STAND, spot[1] + 0.5));
-		server.runCommand("gamemode survival @a");
-		context.waitTicks(20);
-		boolean warped = server.computeOnServer(s -> {
-			for (int jumps = 1; jumps <= 2; jumps++) {
-				for (int sign = 1; sign >= -1; sign -= 2) {
-					if (Warps.warp(level1(s), player(s), new Vec3(1, 0, 0), sign, jumps)) return true;
+		// not every hall can carry someone (a corridor zone, a settlement, a pit on the far side): try the first few landings
+		boolean warped = false;
+		for (int dx = 0; dx < 4 && !warped; dx++) {
+			int[] spot = Level1Layout.landing(seed, dx, 0);
+			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_1 run tp @s %.1f %d %.1f 0 0", spot[0] + 0.5, STAND, spot[1] + 0.5));
+			server.runCommand("gamemode survival @a");
+			context.waitTicks(20);
+			warped = server.computeOnServer(s -> {
+				for (int jumps = 1; jumps <= 2; jumps++) {
+					for (int sign = 1; sign >= -1; sign -= 2) {
+						if (Warps.warp(level1(s), player(s), new Vec3(1, 0, 0), sign, jumps)) return true;
+					}
 				}
-			}
-			return false;
-		});
+				return false;
+			});
+		}
 		check(warped, "the hall carried no one anywhere");
 		server.runCommand("gamemode spectator @a");
 		server.runCommand("gamemode spectator @a");
