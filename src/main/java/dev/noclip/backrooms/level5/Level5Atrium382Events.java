@@ -3,7 +3,6 @@ package dev.noclip.backrooms.level5;
 import dev.noclip.backrooms.core.economy.Economy;
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
 import dev.noclip.backrooms.items.BackroomsItems;
-import dev.noclip.backrooms.level1.Level1Items;
 import dev.noclip.backrooms.monsters.Monsters;
 import java.util.HashSet;
 import java.util.Set;
@@ -131,7 +130,7 @@ final class Level5Atrium382Events {
 				}
 				sl.playSound(null, pos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.75F, 1.05F);
 				Level5PoiEvents.giveOrDrop(sp, new ItemStack(Level5Items.HOTEL_BRASS_TOKEN));
-				Level5PoiEvents.giveOrDrop(sp, new ItemStack(sl.getRandom().nextBoolean() ? Level1Items.ALMOND_WATER : Level5Items.HOTEL_ROOM_KEY));
+				Level5PoiEvents.giveOrDrop(sp, new ItemStack(sl.getRandom().nextBoolean() ? Level5PoiEvents.almondWater() : Level5Items.HOTEL_ROOM_KEY));
 				Level5PoiEvents.giveOrDrop(sp, new ItemStack(Economy.LOST_COIN, 2));
 				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.atrium382.cage_loot"));
 				return InteractionResult.SUCCESS;
@@ -154,7 +153,7 @@ final class Level5Atrium382Events {
 					Level5PoiEvents.giveOrDrop(sp, new ItemStack(Level5Items.HOTEL_MASTER_KEY));
 					Level5PoiEvents.giveOrDrop(sp, new ItemStack(Level5Items.HOTEL_BRASS_TOKEN, 3));
 					Level5PoiEvents.giveOrDrop(sp, new ItemStack(BackroomsItems.PRISM_GLASS, 2));
-					Level5PoiEvents.giveOrDrop(sp, new ItemStack(Level1Items.ALMOND_WATER, 2));
+					Level5PoiEvents.giveOrDrop(sp, new ItemStack(Level5PoiEvents.almondWater(), 2));
 				}
 				sl.playSound(null, pos, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 0.9F, 1.2F);
 				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.atrium382.safe_opened"));

@@ -877,6 +877,11 @@ final class Level5PoiEvents {
 		return (dz < 0 ? "N" : "S") + (dx >= 0 ? "E" : "W");
 	}
 
+	/** Level 1's almond water, held here so other Level 5 files need not import level1 (ArchitectureGuardTest). */
+	static net.minecraft.world.item.Item almondWater() {
+		return Level1Items.ALMOND_WATER;
+	}
+
 	static void giveOrDrop(ServerPlayer player, ItemStack stack) {
 		if (!player.getInventory().add(stack)) player.drop(stack, false);
 	}
