@@ -296,18 +296,22 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		server.runCommand("gamemode spectator @a");
 
 		// The zone is not Euclidean: carried a bay or two along the hall, heading kept.
-		int[] spot = Level1Layout.landing(seed, 0, 0);
-		server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_1 run tp @s %.1f %d %.1f 0 0", spot[0] + 0.5, STAND, spot[1] + 0.5));
-		server.runCommand("gamemode survival @a");
-		context.waitTicks(20);
-		boolean warped = server.computeOnServer(s -> {
-			for (int jumps = 1; jumps <= 2; jumps++) {
-				for (int sign = 1; sign >= -1; sign -= 2) {
-					if (Warps.warp(level1(s), player(s), new Vec3(1, 0, 0), sign, jumps)) return true;
+		// not every hall can carry someone (a corridor zone, a settlement, a pit on the far side): try the first few landings
+		boolean warped = false;
+		for (int dx = 0; dx < 4 && !warped; dx++) {
+			int[] spot = Level1Layout.landing(seed, dx, 0);
+			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_1 run tp @s %.1f %d %.1f 0 0", spot[0] + 0.5, STAND, spot[1] + 0.5));
+			server.runCommand("gamemode survival @a");
+			context.waitTicks(20);
+			warped = server.computeOnServer(s -> {
+				for (int jumps = 1; jumps <= 2; jumps++) {
+					for (int sign = 1; sign >= -1; sign -= 2) {
+						if (Warps.warp(level1(s), player(s), new Vec3(1, 0, 0), sign, jumps)) return true;
+					}
 				}
-			}
-			return false;
-		});
+				return false;
+			});
+		}
 		check(warped, "the hall carried no one anywhere");
 		server.runCommand("gamemode spectator @a");
 		server.runCommand("gamemode spectator @a");
@@ -512,6 +516,11 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		BlockPos sign = findNear(seed, Tile.OPENING_SIGN);
 		Direction away = Math.floorMod(sign.getX(), 64) == 0 ? Direction.WEST : Direction.NORTH;
 		if (Level1Layout.kindAt(seed, sign.getX() + away.getStepX(), sign.getZ() + away.getStepZ()) == Kind.CORRIDORS) away = away.getOpposite();
+		// some seeds put the sign where that side is wall: take the first side with open floor
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			if (Level1Layout.tile(seed, sign.getX() + away.getStepX(), sign.getZ() + away.getStepZ()).walkable()) break;
+			away = d;
+		}
 		lookBack(context, game, seed, sign, away, "level1_corridor_entrance", -8);
 
 		// Inside the corridors, looking down a passage.
@@ -1095,6 +1104,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		AABB blink = campOf(seed, Level1Layout.Base.BLINK);
 		int[] bAt = nearestBase(seed, Level1Layout.Base.BLINK);
 		shoot(context, game, blink.getCenter().x, STAND, blink.getCenter().z, 0, 20, "level1_blink_life");
+		server.waitFor(s -> level1(s).isLoaded(new BlockPos(bAt[0] * 64 + 32, STAND, bAt[1] * 64 + 30)), 400);
 		server.runOnServer(s -> Residents.populate(level1(s), bAt[0], bAt[1]));
 		context.waitTicks(20);
 		server.runOnServer(s -> {
@@ -1139,6 +1149,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		AABB clinic = campOf(seed, Level1Layout.Base.HIPPOCRATES);
 		int[] hAt = nearestBase(seed, Level1Layout.Base.HIPPOCRATES);
 		shoot(context, game, clinic.getCenter().x, STAND, clinic.getCenter().z, 0, 20, "level1_clinic_life");
+		server.waitFor(s -> level1(s).isLoaded(new BlockPos(hAt[0] * 64 + 32, STAND, hAt[1] * 64 + 30)), 400);
 		server.runOnServer(s -> Residents.populate(level1(s), hAt[0], hAt[1]));
 		context.waitTicks(20);
 		var hurt = server.computeOnServer(s -> {
@@ -1156,6 +1167,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		AABB diner = campOf(seed, Level1Layout.Base.TOMS);
 		int[] tAt = nearestBase(seed, Level1Layout.Base.TOMS);
 		shoot(context, game, diner.getCenter().x, STAND, diner.getCenter().z, 0, 20, "level1_diner_life");
+		server.waitFor(s -> level1(s).isLoaded(new BlockPos(tAt[0] * 64 + 32, STAND, tAt[1] * 64 + 30)), 400);
 		server.runOnServer(s -> Residents.populate(level1(s), tAt[0], tAt[1]));
 		context.waitTicks(20);
 		server.runOnServer(s -> {

@@ -175,7 +175,7 @@
 | [`level3`](008-Level3-發電站.md) | Level 3：發電站（Electrical Station） | `3` | Wikidot（照片與文字） | 已實作（從 Level 2 噴了「3」的門進入） |
 | [`level4`](009-Level4-廢棄辦公室.md) | Level 4：廢棄辦公室（Abandoned Office） | `4` | 中文維基 / Wikidot | 已實作（第一版，從 Level 2 門與 Level 3 電梯進入） |
 | [`level5`](011-Level5-恐怖旅館.md) | Level 5：恐怖旅館（Terror Hotel） | `5` | Wikidot / Fandom 共通 | 企劃中（未開放） |
-| [`level6`](012-Level6-熄燈.md) | Level 6：熄燈（Lights Out） | `6` | Wikidot / Fandom 共通 | 未開放 |
+| [`level6`](012-Level6-熄燈.md) | Level 6：熄燈之時（Lights Out） | `6` | Wikidot 中文維基＋Fandom 中文維基雙版整合 | 企劃定案（未開放，分 B01～B15 共 15 小批，附[結構與地標](012-Level6-熄燈（結構與地標）.md)、[物件與材質](012-Level6-熄燈（物件與材質）.md)） |
 | [`level7`](014-Level7-深海恐懼症.md) | Level 7：深海恐懼症（Thalassophobia） | `7` | Wikidot / Fandom 共通 | 未開放 |
 | [`level8`](015-Level8-洞穴系統.md) | Level 8：洞穴系統（Cave System） | `8` | Wikidot / Fandom 共通 | 未開放 |
 | [`level9`](016-Level9-黑暗郊區.md) | Level 9：黑暗郊區（Darkened Suburbs） | `9` | Wikidot / Fandom 共通 | 未開放 |
