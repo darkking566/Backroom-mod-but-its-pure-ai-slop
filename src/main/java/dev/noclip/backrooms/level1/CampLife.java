@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.level1;
 
+import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.LongBedBlock;
 import dev.noclip.backrooms.core.org.Orgs;
 import dev.noclip.backrooms.core.people.Activity;
@@ -143,14 +144,14 @@ final class CampLife {
 
 	// shortcut: needs, stock and favor limits live only in memory (Level 1 goes when it empties); save them if a camp
 	// must outlast a restart.
-	private static final Map<UUID, State> STATES = new HashMap<>();
-	private static final Map<Long, Stock> STOCKS = new HashMap<>();
-	private static final Map<UUID, Long> CLICKED = new HashMap<>();
+	private static final Map<UUID, State> STATES = ServerState.track(new HashMap<>());
+	private static final Map<Long, Stock> STOCKS = ServerState.track(new HashMap<>());
+	private static final Map<UUID, Long> CLICKED = ServerState.track(new HashMap<>());
 	/** Per player: when the current stretch began and how much favor it has paid. */
-	private static final Map<UUID, long[]> PAID = new HashMap<>();
+	private static final Map<UUID, long[]> PAID = ServerState.track(new HashMap<>());
 	// shortcut: a camp's grudge is forgotten on restart; save it with the stock if that ever matters.
 	/** Per camp, the players it is angry with and until what game time. */
-	private static final Map<Long, Map<UUID, Long>> HOSTILE = new HashMap<>();
+	private static final Map<Long, Map<UUID, Long>> HOSTILE = ServerState.track(new HashMap<>());
 
 	private CampLife() {
 	}
