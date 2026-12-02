@@ -1015,3 +1015,19 @@ Freesound.org (`tools/make_ant_audio.py`):
   - URL: https://github.com/lxgw/LxgwMarkerGothic (via Google Fonts)
   - License: SIL Open Font License 1.1 (the font itself is not shipped; only bitmap images of its glyphs)
 - `textures/font/scrawl_marks.png` (handprint, scratches): drawn by `tools/make_scrawl_font.py`, no outside source
+
+
+## Level 6 — Lights Out (Concept & Reference Map)
+
+- **Wikidot Concept & Hand-Drawn Map (`docs/5-樓層/圖片/Level6-熄燈/level6map.jpg`)**
+  - Title: *Level 6 - "Lights Out"*（「熄燈之時」）
+  - Author: **Bart0nius** (prior versions by 1000dumplings, Abe Venrick, u/ThePizzaEater1000, u/Mileisbored); Chinese translation by **xuziqi** and **KkKkK_1234**
+  - Source: http://backrooms-wiki.wikidot.com/level-6 / https://backrooms-wiki-cn.wikidot.com/level-6
+  - Image File: http://backrooms-wiki.wdfiles.com/local--files/level-6/level6map.jpg (by **Bart0nius**)
+  - License: CC BY-SA 3.0
+
+- **Fandom Concept Integration (Tundra, Sub-Tundra Tar Corridors & Mold Caverns)**
+  - Title: *Level 6: "Lights Out"*（「熄燈」）
+  - Author: **Gamma980** (with inspiration from CharManic, feedback by Egglord1 & Stapel); Chinese translation by **Fire-hillss（火豚）** and **阁楼福克123**
+  - Source: https://backrooms.fandom.com/zh/wiki/Level_6
+  - License: CC BY-SA 3.0 (Text & concept only; external non-CC0 images on the Fandom page are NOT copied or bundled in this repository)
