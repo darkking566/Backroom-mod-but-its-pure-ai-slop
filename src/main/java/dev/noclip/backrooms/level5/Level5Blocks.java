@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.level5;
 
+import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.level1.Level1Items;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -353,7 +354,7 @@ public final class Level5Blocks {
 	}
 
 	private static final class ServiceBellBlock extends Block {
-		private static final Map<UUID, Integer> COOLDOWNS = new HashMap<>();
+		private static final Map<UUID, Integer> COOLDOWNS = ServerState.track(new HashMap<>());
 
 		ServiceBellBlock(Properties properties) {
 			super(properties);

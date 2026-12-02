@@ -599,14 +599,7 @@ final class Level4Layout {
 			if (i == i1 && j == room.cz() && cx == 4 && (cz == 2 || cz == 4)) {
 				return new Tile(Kind.OMEGA_BARRICADE, zone, Level4Plan.EAST, ceilH, null, false);
 			}
-			// West barracks (6 squad cots)
-			if (i == i0 && j >= j0 + 1 && j <= j0 + 3 && cx == 2 && (cz == 2 || cz == 4)) {
-				return new Tile(Kind.OMEGA_COT, zone, Level4Plan.EAST, ceilH, null, false);
-			}
-			// South medical bay (2 medical cots + water cooler)
-			if (j == j1 && (i == i0 + 1 || i == i0 + 3) && cx == 3 && cz == 4) {
-				return new Tile(Kind.OMEGA_COT, zone, Level4Plan.NORTH, ceilH, null, false);
-			}
+			// No cots in the barracks or the medical bay: Outposts have no beds (the user, 2026-12-01): one settles in a bed at an organisation's headquarters.
 			if (j == j1 && i == i0 + 1 && cx == 5 && cz == 4) {
 				return new Tile(Kind.WATER_COOLER, zone, Level4Plan.NORTH, ceilH, null, false);
 			}

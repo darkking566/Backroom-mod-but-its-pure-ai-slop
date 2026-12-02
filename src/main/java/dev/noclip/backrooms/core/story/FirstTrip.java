@@ -46,6 +46,7 @@ public final class FirstTrip {
 
 	public static void register() {
 		StoryBlocks.register();
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(server -> KNOCKS.clear());
 	}
 
 	/** Told when a newcomer has landed in Level 0 for the first time (the things on the floor near them). */
@@ -98,10 +99,81 @@ public final class FirstTrip {
 	}
 
 	/** The player tried the glowing door in the Backrooms: it is locked, and it says so. */
-	static void throughDoor(ServerPlayer player) {
+	/** Knocks on each locked door (by dimension and lower half) since the server started. */
+	private static final java.util.Map<String, Integer> KNOCKS = new java.util.HashMap<>();
+	/** The knock that shakes the note out of the door (the user, 2026-12-01: two). */
+	static final int KNOCKS_FOR_NOTE = 2;
+
+	/**
+	 * Someone knocked on the locked door at the end of the cable (lower half at {@code door}, its face toward
+	 * {@code face}). It does not open; on the second knock the note the team before left in it falls out in front
+	 * (StoryBlocks.DoorNote): what really happened here, and where to go instead. Once only for each door.
+	 */
+	static void knock(ServerPlayer player, BlockPos door, net.minecraft.core.Direction face) {
 		if (player.isRemoved() || player.hasDisconnected() || !player.isAlive()) return;
-		player.level().playSound(null, player.blockPosition(), SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 0.8F, 0.6F);
-		player.level().playSound(null, player.blockPosition(), SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 0.9F, 0.8F);
-		player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.first_trip.door_locked").withStyle(ChatFormatting.GRAY));
+		ServerLevel level = player.level();
+		level.playSound(null, door, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 0.8F, 0.6F);
+		level.playSound(null, door, SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 0.9F, 0.8F);
+		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.first_trip.door_locked").withStyle(ChatFormatting.GRAY));
+		String key = level.dimension().identifier() + "@" + door.asLong();
+		int knocks = KNOCKS.merge(key, 1, Integer::sum);
+		if (knocks < KNOCKS_FOR_NOTE || noteNear(level, door)) return;
+		BlockPos at = noteSpot(level, door, face);
+		if (at == null) return;
+		level.setBlock(at, StoryBlocks.DOOR_NOTE.defaultBlockState()
+				.setValue(StoryBlocks.DoorNote.FACING, net.minecraft.core.Direction.Plane.HORIZONTAL.getRandomDirection(level.getRandom())),
+				net.minecraft.world.level.block.Block.UPDATE_ALL);
+		level.playSound(null, at, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 1.0F, 0.7F);
+		for (ServerPlayer p : level.players()) {
+			if (p.distanceToSqr(at.getX() + 0.5, at.getY(), at.getZ() + 0.5) > 16 * 16) continue;
+			p.sendSystemMessage(Component.translatable("message.noclip_backrooms.first_trip.note_fell")
+					.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+		}
 	}
+
+	/** Whether the door's note already lies by it. */
+	static boolean noteNear(ServerLevel level, BlockPos door) {
+		for (BlockPos p : BlockPos.betweenClosed(door.offset(-3, -1, -3), door.offset(3, 1, 3))) {
+			if (level.getBlockState(p).is(StoryBlocks.DOOR_NOTE)) return true;
+		}
+		return false;
+	}
+
+	/** Open floor right in front of the door, or else beside that; null if there is none. */
+	private static BlockPos noteSpot(ServerLevel level, BlockPos door, net.minecraft.core.Direction face) {
+		BlockPos front = door.relative(face);
+		BlockPos[] tries = {front, front.relative(face.getClockWise()), front.relative(face.getCounterClockWise()),
+				front.relative(face), front.relative(face).relative(face.getClockWise()), front.relative(face).relative(face.getCounterClockWise())};
+		for (BlockPos at : tries) {
+			if (level.getBlockState(at).isAir() && level.getBlockState(at.below()).isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP)) {
+				return at;
+			}
+		}
+		return null;
+	}
+
+	/** Someone picked up the door's note: it is read out, and a copy goes in the pocket unless one is there already. */
+	static void readNote(ServerPlayer player) {
+		for (int i = 1; i <= NOTE_LINES; i++) {
+			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.door_note.line" + i)
+					.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+		}
+		var inventory = player.getInventory();
+		for (int i = 0; i < inventory.getContainerSize(); i++) {
+			var content = inventory.getItem(i).get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+			if (content != null && StoryBlocks.DoorNote.TITLE.equals(content.title().raw())) return;
+		}
+		net.minecraft.world.item.ItemStack note = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WRITTEN_BOOK);
+		java.util.List<net.minecraft.server.network.Filterable<Component>> pages = java.util.List.of(
+				net.minecraft.server.network.Filterable.passThrough(Component.translatable("book.noclip_backrooms.door_note.page1")),
+				net.minecraft.server.network.Filterable.passThrough(Component.translatable("book.noclip_backrooms.door_note.page2")));
+		note.set(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT, new net.minecraft.world.item.component.WrittenBookContent(
+				net.minecraft.server.network.Filterable.passThrough(StoryBlocks.DoorNote.TITLE), "?", 0, pages, true));
+		note.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.translatable("item.noclip_backrooms.door_note"));
+		if (!inventory.add(note)) player.drop(note, false);
+		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.door_note.kept").withStyle(ChatFormatting.DARK_GRAY));
+	}
+
+	/** Lines of the note read out in the chat (message.noclip_backrooms.door_note.line1..). */
+	static final int NOTE_LINES = 4;
 }

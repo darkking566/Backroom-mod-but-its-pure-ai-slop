@@ -119,7 +119,7 @@ public final class ExitHints {
 
 	static void place(ServerLevel level, Hint hint) {
 		Display.TextDisplay text = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, level);
-		text.setText(Component.translatable("graffiti.noclip_backrooms.exit." + hint.key()).withColor(0x2A1A12));
+		text.setText(dev.noclip.backrooms.core.story.Scrawl.of(Component.translatable("graffiti.noclip_backrooms.exit." + hint.key())).withColor(0x2A1A12));
 		text.setBackgroundColor(0);
 		text.setLineWidth(110);
 		text.setBillboardConstraints(Display.BillboardConstraints.FIXED);

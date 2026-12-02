@@ -347,19 +347,10 @@ public final class Level3ClientTest implements FabricClientGameTest {
 					var staff = level.getEntitiesOfClass(Person.class, box, p -> p.entityTags().contains(Level3Bases.STAFF_TAG));
 					check(staff.size() >= 2, "Base Gamma missing staff");
 					check(staff.stream().anyMatch(p -> ShopRole.of(p) == ShopRole.QUARTERMASTER), "Base Gamma missing Quartermaster");
-					BlockPos cot = null;
-					for (int dx = -16; dx <= 16 && cot == null; dx++) {
-						for (int dz = -16; dz <= 16 && cot == null; dz++) {
-							BlockPos p = player(s).blockPosition().offset(dx, 0, dz);
-							if (level.getBlockState(p).is(Level3Blocks.COT)) cot = p;
-						}
+					// No beds at an outpost (2026-12-01): one settles at an organisation's headquarters.
+					for (BlockPos p : BlockPos.betweenClosed(player(s).blockPosition().offset(-24, -2, -24), player(s).blockPosition().offset(24, 2, 24))) {
+						check(!level.getBlockState(p).is(Level3Blocks.COT), "a cot in Base Gamma, at " + p);
 					}
-					check(cot != null, "Base Gamma missing cot");
-					level.getBlockState(cot).useWithoutItem(level, player(s),
-							new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(cot), net.minecraft.core.Direction.UP, cot, false));
-					var settled = dev.noclip.backrooms.core.trip.Trips.settledSpot(player(s));
-					check(settled != null && Level3.is(settled.dimension()),
-							"cot did not settle player in Level 3");
 				} else if (kind == HallKind.BNTG_STORAGE) {
 					var staff = level.getEntitiesOfClass(Person.class, box, p -> p.entityTags().contains(Level3Bases.STAFF_TAG));
 					check(staff.stream().anyMatch(p -> ShopRole.of(p) == ShopRole.BUYER), "B.N.T.G. Storage missing Buyer");
@@ -478,18 +469,13 @@ public final class Level3ClientTest implements FabricClientGameTest {
 		});
 		server.runCommand("effect clear @a");
 
-		// Settling in a room: a cot sets the respawn and offers the way home.
-		int[] cot = find(GammaLayout.Thing.COT);
-		server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_3 run tp @s %.1f %d %.1f", x0 + cot[0] + 1.5, cot[1], z0 + cot[2] + 0.5));
+		// No cots in Gamma's rooms (2026-12-01): one settles in a bed at an organisation's headquarters.
+		for (int y = 0; y < GammaLayout.Y; y++) {
+			for (int v = 0; v < GammaLayout.D; v++) {
+				for (int u = 0; u < GammaLayout.W; u++) check(GammaLayout.at(u, y, v).thing() != GammaLayout.Thing.COT, "a cot in Gamma");
+			}
+		}
 		server.runCommand("gamemode survival @a");
-		game.getConnection().waitForChunksDownload();
-		context.waitTicks(5);
-		server.runOnServer(s -> {
-			BlockPos at = new BlockPos(x0 + cot[0], cot[1], z0 + cot[2]);
-			check(level3(s).getBlockState(at).is(Level3Blocks.COT), "no cot at " + at);
-			use(level3(s), player(s), at);
-			check(dev.noclip.backrooms.core.trip.Trips.settled(player(s)), "a Gamma cot did not settle the player");
-		});
 
 		// The hot spring settles the mind.
 		server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_3 run tp @s %.1f %d %.1f",

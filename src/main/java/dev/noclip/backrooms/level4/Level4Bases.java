@@ -116,11 +116,9 @@ final class Level4Bases {
 				if (poi != null && poi.kind() == Level4PoiPlan.PoiKind.EVACUATED_OUTPOST) {
 					return Level4PoiEvents.useOutpostCot(sl, sp, dev.noclip.backrooms.core.LongBedBlock.head(pos, state), now);
 				}
-				LevelData.RespawnData spot = LevelData.RespawnData.of(world.dimension(), sp.blockPosition(), sp.getYRot(), 0);
-				Trips.settle(sp, spot);
-				world.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.8F, 0.8F);
-				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.settled",
-						Component.translatable("settlement.noclip_backrooms.omega")));
+				// Outposts have no beds to settle in (the user, 2026-12-01): that is at an organisation's headquarters.
+				world.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.6F, 0.7F);
+				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.settle_at_headquarters"));
 				return InteractionResult.SUCCESS;
 			}
 

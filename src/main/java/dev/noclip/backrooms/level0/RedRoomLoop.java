@@ -1,6 +1,7 @@
 package dev.noclip.backrooms.level0;
 
 import dev.noclip.backrooms.BackroomsMod;
+import dev.noclip.backrooms.core.ServerState;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -41,7 +42,7 @@ final class RedRoomLoop {
 	private static final int SECTOR_BLOCKS = Maze.CELL * Maze.SECTOR;
 	private static final int RED_ROOM_CELLS = Maze.LARGE_ZONE_SPAN * Maze.SECTOR;
 	private static final int RED_ROOM_BLOCKS = Maze.CELL * RED_ROOM_CELLS;
-	private static final Map<UUID, Integer> LAST_LOOP_TICK = new HashMap<>();
+	private static final Map<UUID, Integer> LAST_LOOP_TICK = ServerState.track(new HashMap<>());
 
 	private RedRoomLoop() {
 	}

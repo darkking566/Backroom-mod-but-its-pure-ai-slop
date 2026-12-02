@@ -1,6 +1,7 @@
 package dev.noclip.backrooms.level1;
 
 import dev.noclip.backrooms.core.LevelExits;
+import dev.noclip.backrooms.core.ServerState;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -14,7 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 final class HubRoute {
 	private static final String[] ORDER = {"22", "1.2", "19"};
 	private static final int WINDOW = 10 * 60 * 20;
-	private static final Map<UUID, int[]> PROGRESS = new HashMap<>();
+	private static final Map<UUID, int[]> PROGRESS = ServerState.track(new HashMap<>());
 	private static int completions;
 
 	/** How many times the route has been completed since the game started, for tests. */

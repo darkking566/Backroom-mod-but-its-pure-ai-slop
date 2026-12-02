@@ -329,7 +329,7 @@ final class GammaLayout {
 		int y0 = RESIDENTIAL + 1;
 		box(door, door, y0, y0 + 1, row + 3, row + 3, Thing.AIR);
 		int facing = dir == WEST ? EAST : WEST;
-		set(back, y0, row + 1, Thing.COT, facing, 0);
+		// Outposts have no beds (the user, 2026-12-01): one settles in a bed at an organisation's headquarters.
 		set(back, y0, row + 5, Thing.LOCKER, facing, 0);
 		int middle = (door + back) / 2;
 		set(middle, ADMIN - 1, row + 3, Thing.BULB);

@@ -102,4 +102,16 @@ public final class Level0MissionHelper {
 		}
 		return true;
 	}
+
+	/**
+	 * Where the wanderer keeps shop once he has shown the way (core.story.Wanderer; the user, 2026-12-01): inside the
+	 * Manila Room of the Stage at (x, z), a few steps off its middle. The column only: the caller finds the floor.
+	 */
+	public static BlockPos manilaShop(ServerLevel level, int x, int z) {
+		long seed = Level0ChunkGenerator.mazeSeed(level.getChunkSource().randomState());
+		int stageBlocks = ManilaRoomPlan.REGION_SECTORS * Maze.SECTOR * Maze.CELL;
+		ManilaRoomPlan.Room room = ManilaRoomPlan.roomInRegion(seed,
+				Math.floorDiv(Level0Space.template(x), stageBlocks), Math.floorDiv(Level0Space.template(z), stageBlocks));
+		return room == null ? null : new BlockPos(room.centerX() - 3, Level0ChunkGenerator.FLOOR_Y + 1, room.centerZ());
+	}
 }

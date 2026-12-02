@@ -3,6 +3,7 @@ package dev.noclip.backrooms.level1;
 import java.util.HashMap;
 import java.util.Map;
 import dev.noclip.backrooms.core.LongBedBlock;
+import dev.noclip.backrooms.core.ServerState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -18,7 +19,7 @@ import net.minecraft.world.phys.BlockHitResult;
 /** Hippocrates-1 treats the sick and wounded for free: right-click to be mended, once every few minutes. */
 final class ClinicBedBlock extends LongBedBlock {
 	private static final int WAIT = 3 * 60 * 20;
-	private static final Map<String, Integer> LAST = new HashMap<>();
+	private static final Map<String, Integer> LAST = ServerState.track(new HashMap<>());
 
 	ClinicBedBlock(Properties properties) {
 		super(properties, 11, true);

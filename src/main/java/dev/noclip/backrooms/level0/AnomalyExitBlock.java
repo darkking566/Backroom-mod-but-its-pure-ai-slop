@@ -1,6 +1,7 @@
 package dev.noclip.backrooms.level0;
 
 import dev.noclip.backrooms.core.LevelExits;
+import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
 import dev.noclip.backrooms.core.rpg.PlayerStats;
 import java.util.HashMap;
@@ -81,8 +82,8 @@ final class AnomalyExitBlock extends HorizontalDirectionalBlock {
 	private static final VoxelShape SHAPE_MIRROR_W = Block.box(13, 0, 0, 16, 16, 16);
 	private static final VoxelShape SHAPE_MIRROR_E = Block.box(0, 0, 0, 3, 16, 16);
 
-	private static final Map<UUID, Long> LAST_INSPECT_POS = new HashMap<>();
-	private static final Map<UUID, Integer> LAST_INSPECT_TICK = new HashMap<>();
+	private static final Map<UUID, Long> LAST_INSPECT_POS = ServerState.track(new HashMap<>());
+	private static final Map<UUID, Integer> LAST_INSPECT_TICK = ServerState.track(new HashMap<>());
 	private static final int CONFIRM_WINDOW_TICKS = 240;
 
 	private final Form form;
