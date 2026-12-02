@@ -630,7 +630,10 @@ public final class Level1ClientTest implements FabricClientGameTest {
 				bottom[0] + 1.0, STAND, bottom[1] - 0.5));
 		game.getConnection().waitForChunksDownload();
 		context.waitTicks(20);
-		context.getInput().holdKeyFor(options -> options.keyUp, 80);
+		// short steps: once up in Level 0, keep still, or the key held on walks the player into one of its pits
+		for (int steps = 0; steps < 12 && !server.computeOnServer(s -> Level0.is(player(s).level())); steps++) {
+			context.getInput().holdKeyFor(options -> options.keyUp, 10);
+		}
 		server.waitFor(s -> Level0.is(player(s).level()), 200);
 		context.waitTicks(30);
 		game.getConnection().waitForChunksRender();
@@ -663,6 +666,12 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		standAndUse(context, game, booth.x0() + 3.5, booth.z0() + 8.5, 180, 45);
 		server.runOnServer(s -> {
 			BlockPos drawer = new BlockPos(booth.x0() + 3, STAND, booth.z0() + 7);
+			if (!level1(s).getBlockState(drawer).is(Level1Blocks.BOOTH_DRAWER)) {
+				long planSeed = Level1ChunkGenerator.planSeed(level1(s).getChunkSource().randomState());
+				check(false, "booth drawer missing at " + drawer + ": now " + level1(s).getBlockState(drawer) + " loaded " + level1(s).isLoaded(drawer)
+						+ " generator says " + Level1ChunkGenerator.blockAt(planSeed, drawer.getX(), drawer.getY(), drawer.getZ())
+						+ " booth " + booth + " player " + player(s).blockPosition() + " mode " + player(s).gameMode());
+			}
 			check(level1(s).getBlockState(drawer).getValue(BoothDrawerBlock.EMPTY), "drawer not emptied");
 			check(level1(s).getBlockState(drawer).getValue(BoothDrawerBlock.FACING) == Direction.SOUTH, "drawer front does not face into the booth");
 			boolean flashlight = false;
@@ -1293,7 +1302,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> {
 			var trader = (dev.noclip.backrooms.core.people.Person) level1(s).getEntity(hurt);
 			check(trader.getHealth() < 20, "the blow did not land");
-			check(trader.distanceTo(player(s)) > 3, "they did not run from who struck them: " + trader.distanceTo(player(s)));
+			check(trader.distanceTo(player(s)) > 3, "they did not run from who struck them: " + trader.distanceTo(player(s)) + ", activity " + trader.activity() + ", pose " + trader.getPose() + ", at " + trader.blockPosition() + ", player at " + player(s).blockPosition() + ", sees player " + trader.hasLineOfSight(player(s)));
 			trader.setHealth(20);
 			Stock stock = CampLife.stock(compound(compound));
 			stock.set(Stock.Good.WATER, Stock.LOW);
@@ -2346,11 +2355,11 @@ public final class Level1ClientTest implements FabricClientGameTest {
 				server.runCommand(clear);
 				server.runCommand("item replace entity @a weapon.mainhand with " + id);
 				server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_1 run tp @s %.1f %d %.1f %d 60", x0 + 0.5, STAND, z0 + 0.5, yaw));
-				context.waitTicks(5);
+				context.waitTicks(10);
 				context.getInput().lookAt(yaw, 60);
-				context.waitTicks(2);
-				context.getInput().pressMouse(1);
 				context.waitTicks(5);
+				context.getInput().pressMouse(1);
+				context.waitTicks(10);
 				final int look = yaw;
 				server.runOnServer(s -> {
 					ServerLevel level = level1(s);
@@ -2360,7 +2369,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 					for (BlockPos pos : BlockPos.betweenClosed(x0 - 4, STAND, z0 - 4, x0 + 4, STAND + 1, z0 + 4)) {
 						if (level.getBlockState(pos).is(block)) placed = level.getBlockState(pos);
 					}
-					check(placed != null, id + " was not placed looking " + Direction.fromYRot(look));
+					check(placed != null, id + " was not placed looking " + Direction.fromYRot(look) + ": screen " + context.computeOnClient(mc -> mc.gui.screen()) + ", hand " + player(s).getMainHandItem() + ", mode " + player(s).gameMode() + ", at " + player(s).blockPosition() + " in " + player(s).level().dimension());
 					check(placed.getValue(OldComputerBlock.FACING) == expected,
 							id + " placed looking " + Direction.fromYRot(look) + " faces " + placed.getValue(OldComputerBlock.FACING) + ", not " + expected);
 				});
@@ -2378,11 +2387,11 @@ public final class Level1ClientTest implements FabricClientGameTest {
 				server.runCommand(clear);
 				server.runCommand("item replace entity @a weapon.mainhand with " + id);
 				server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_1 run tp @s %.1f %d %.1f %d 60", x0 + 0.5, STAND, z0 + 0.5, yaw));
-				context.waitTicks(5);
+				context.waitTicks(10);
 				context.getInput().lookAt(yaw, 60);
-				context.waitTicks(2);
-				context.getInput().pressMouse(1);
 				context.waitTicks(5);
+				context.getInput().pressMouse(1);
+				context.waitTicks(10);
 				final int look = yaw;
 				server.runOnServer(s -> {
 					ServerLevel level = level1(s);
@@ -2392,7 +2401,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 					for (BlockPos pos : BlockPos.betweenClosed(x0 - 4, STAND, z0 - 4, x0 + 4, STAND + 1, z0 + 4)) {
 						if (level.getBlockState(pos).is(block)) placed = level.getBlockState(pos);
 					}
-					check(placed != null, id + " was not placed looking " + Direction.fromYRot(look));
+					check(placed != null, id + " was not placed looking " + Direction.fromYRot(look) + ": screen " + context.computeOnClient(mc -> mc.gui.screen()) + ", hand " + player(s).getMainHandItem() + ", mode " + player(s).gameMode() + ", at " + player(s).blockPosition() + " in " + player(s).level().dimension());
 					check(placed.getValue(AxisPlacedBlock.AXIS) == expected,
 							id + " placed looking " + Direction.fromYRot(look) + " lies along " + placed.getValue(AxisPlacedBlock.AXIS) + ", not " + expected);
 				});
