@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.level1;
 
+import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.people.People;
 import dev.noclip.backrooms.level1.Level1Layout.Sector;
 import dev.noclip.backrooms.level1.Level1Layout.Tile;
@@ -27,8 +28,12 @@ import net.minecraft.world.phys.Vec3;
 final class Workers {
 	static final String TAG = "noclip_backrooms_worker";
 	private static final int MAX_NEAR = 4, NEAR = 80, FAR = 110;
-	private static final Map<UUID, Vec3> GOAL = new HashMap<>();
+	private static final Map<UUID, Vec3> GOAL = ServerState.track(new HashMap<>());
 	private static int heldOffUntil;
+
+	static {
+		ServerState.onReset(() -> heldOffUntil = 0);
+	}
 
 	private Workers() {
 	}

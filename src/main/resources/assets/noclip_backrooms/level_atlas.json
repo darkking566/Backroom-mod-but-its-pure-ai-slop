@@ -382,12 +382,16 @@
     "block/level5/boiler_iron",
     "block/level5/boiler_locker_front",
     "block/level5/boiler_moth_nest",
+    "block/level5/hotel_billiard_felt",
     "block/level5/hotel_brass",
     "block/level5/hotel_green_shade",
     "block/level5/hotel_leather",
     "block/level5/hotel_linen_white",
     "block/level5/hotel_mahogany",
     "block/level5/hotel_palm_leaf",
-    "block/level5/hotel_velvet_crimson"
+    "block/level5/hotel_piano_keys",
+    "block/level5/hotel_porcelain",
+    "block/level5/hotel_velvet_crimson",
+    "block/level5/hotel_wood_panel"
   ]
 }

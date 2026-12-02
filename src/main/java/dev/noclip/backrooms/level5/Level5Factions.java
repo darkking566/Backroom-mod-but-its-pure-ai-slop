@@ -7,7 +7,6 @@ import dev.noclip.backrooms.core.people.Person;
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
 import dev.noclip.backrooms.core.trade.ShopRole;
 import dev.noclip.backrooms.items.BackroomsItems;
-import dev.noclip.backrooms.level1.Walkers;
 import dev.noclip.backrooms.level1.Level1Items;
 import dev.noclip.backrooms.level5.Level5Layout.Kind;
 import dev.noclip.backrooms.level5.Level5PoiPlan.PlacedPoi;
@@ -15,7 +14,6 @@ import dev.noclip.backrooms.level5.Level5PoiPlan.PoiKind;
 import dev.noclip.backrooms.monsters.Monsters;
 import dev.noclip.backrooms.monsters.samantha.Samantha;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -24,12 +22,14 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.ChunkPos;
@@ -38,7 +38,6 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Populates and handles interactions for Level 5's communities and special NPCs:
@@ -60,17 +59,18 @@ public final class Level5Factions {
 	private static final int MEDIC_COOLDOWN = 20 * 60;
 	private static final int WORK_INTERVAL = 10;
 	private static final int ORIGINALS_TRADE_COOLDOWN = 20 * 300;
-	private static final double ORIGINALS_STROLL = 4.0;
+	private static final double ORIGINALS_GLANCE_RANGE = 4.2;
 	private static final String[][] ORIGINALS = {
-			{"aiko", "Amelia Earhart"}, {"tom", "John Jacob Astor IV"}, {"colonist", "Captain Edward Smith"},
-			{"tom", "Benjamin Guggenheim"}, {"aiko", "Agatha Christie"}, {"colonist", "Ambrose Bierce"},
-			{"tom", "Percy Fawcett"}, {"aiko", "Dorothy Arnold"},
+			{"earhart", "Amelia Earhart"}, {"astor", "John Jacob Astor IV"}, {"smith", "Captain Edward Smith"},
+			{"guggenheim", "Benjamin Guggenheim"}, {"christie", "Agatha Christie"}, {"bierce", "Ambrose Bierce"},
+			{"fawcett", "Percy Fawcett"}, {"arnold", "Dorothy Arnold"},
 	};
-	private static final int[][] ORIGINALS_SPOTS = {
-			{-1, -2}, {1, -1}, {-1, 1}, {2, 1}, {0, -3}, {-3, 0}, {3, -2}, {1, 3},
+	/** Chair offsets (dx, dz) from cell (5, 5)'s (lx=3, lz=3) 2x2 table origin, plus facing yaw in degrees. */
+	private static final int[][] ORIGINALS_SEATS = {
+			{0, -1, 0}, {1, -1, 0}, {2, 1, 90}, {-1, 1, -90},
+			{1, 2, 180}, {0, 2, 180}, {2, 0, 90}, {-1, 0, -90},
 	};
 	private static final Map<UUID, Integer> ORIGINALS_NEXT = new HashMap<>();
-	private static final Map<UUID, Vec3> STROLL_TARGET = new HashMap<>();
 	private static final Map<UUID, Integer> MEDIC_NEXT = new HashMap<>();
 
 	private Level5Factions() {
@@ -80,7 +80,6 @@ public final class Level5Factions {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			MEDIC_NEXT.clear();
 			ORIGINALS_NEXT.clear();
-			STROLL_TARGET.clear();
 		});
 		AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
 			if (world instanceof ServerLevel sl && Level5.is(sl) && player instanceof ServerPlayer sp
@@ -204,7 +203,6 @@ public final class Level5Factions {
 		for (Person person : level.getEntitiesOfClass(Person.class, struck.getBoundingBox().inflate(24),
 				p -> p.entityTags().contains(ORIGINALS_TAG))) {
 			level.sendParticles(ParticleTypes.SMOKE, person.getX(), person.getY() + 1.0, person.getZ(), 10, 0.2, 0.5, 0.2, 0.01);
-			STROLL_TARGET.remove(person.getUUID());
 			person.discard();
 		}
 		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.level5.faction.originals_leave"));
@@ -215,25 +213,60 @@ public final class Level5Factions {
 		return new BlockPos(Math.floorDiv(x, Level5Plan.SIZE), -3, Math.floorDiv(z, Level5Plan.SIZE));
 	}
 
-	/** Each guest drifts around the card table, stopping while someone is close enough to talk. */
+	private static int originalSeatIndex(Person person) {
+		String look = BuiltInRegistries.ENTITY_TYPE.getKey(person.getType()).getPath();
+		for (int i = 0; i < ORIGINALS.length; i++) {
+			if (ORIGINALS[i][0].equals(look)) return i;
+		}
+		return -1;
+	}
+
+	/** Each Original stays seated on their chair playing cards, only glancing sideways when a player walks up. */
 	private static void tickOriginals(ServerLevel level) {
 		for (ServerPlayer player : level.players()) {
 			if (player.isSpectator()) continue;
 			for (Person person : level.getEntitiesOfClass(Person.class, player.getBoundingBox().inflate(28),
 					p -> p.entityTags().contains(ORIGINALS_TAG))) {
-				if (level.players().stream().anyMatch(p -> !p.isSpectator() && p.distanceToSqr(person) <= 3.5 * 3.5)) continue;
-				Vec3 target = STROLL_TARGET.get(person.getUUID());
-				if (target != null) {
-					if (Walkers.step(person, target, 0.08) < 0.4) STROLL_TARGET.remove(person.getUUID());
-				} else if (level.getRandom().nextInt(120) == 0) {
-					// The table of the person's own region: cell (5, 5).
-					int base = 5 * Level5Plan.CELL + 3;
-					double cx = Math.floorDiv(person.getBlockX(), Level5Plan.SIZE) * Level5Plan.SIZE + base + 0.5;
-					double cz = Math.floorDiv(person.getBlockZ(), Level5Plan.SIZE) * Level5Plan.SIZE + base + 0.5;
-					STROLL_TARGET.put(person.getUUID(), new Vec3(
-							cx + (level.getRandom().nextDouble() * 2 - 1) * ORIGINALS_STROLL, person.getY(),
-							cz + (level.getRandom().nextDouble() * 2 - 1) * ORIGINALS_STROLL));
+				int idx = originalSeatIndex(person);
+				if (idx < 0) continue;
+				int base = 5 * Level5Plan.CELL + 3;
+				int cx = Math.floorDiv(person.getBlockX(), Level5Plan.SIZE) * Level5Plan.SIZE + base;
+				int cz = Math.floorDiv(person.getBlockZ(), Level5Plan.SIZE) * Level5Plan.SIZE + base;
+				double sx = cx + ORIGINALS_SEATS[idx][0] + 0.5;
+				double sy = Level5ChunkGenerator.FLOOR_Y + 1.0;
+				double sz = cz + ORIGINALS_SEATS[idx][1] + 0.5;
+				float seatYaw = ORIGINALS_SEATS[idx][2];
+				if (person.distanceToSqr(sx, sy, sz) > 0.01) {
+					person.snapTo(sx, sy, sz, seatYaw, 0);
 				}
+				if (person.activity() != Activity.CARDS) {
+					person.startActivity(Activity.CARDS);
+				}
+				ServerPlayer visitor = null;
+				double bestDistSqr = ORIGINALS_GLANCE_RANGE * ORIGINALS_GLANCE_RANGE;
+				for (ServerPlayer other : level.players()) {
+					if (other.isSpectator()) continue;
+					double d2 = other.distanceToSqr(person);
+					if (d2 <= bestDistSqr) {
+						bestDistSqr = d2;
+						visitor = other;
+					}
+				}
+				float targetHeadYaw = seatYaw;
+				float targetPitch = 0.0F;
+				if (visitor != null) {
+					float toVisitorYaw = (float) Math.toDegrees(Math.atan2(person.getX() - visitor.getX(), visitor.getZ() - person.getZ()));
+					float deltaYaw = Mth.wrapDegrees(toVisitorYaw - seatYaw);
+					if (Math.abs(deltaYaw) <= 105.0F) {
+						targetHeadYaw = seatYaw + Mth.clamp(deltaYaw * 0.65F, -55.0F, 55.0F);
+						double dy = visitor.getEyeY() - (person.getY() + 1.35);
+						double flat = Math.hypot(visitor.getX() - person.getX(), visitor.getZ() - person.getZ());
+						targetPitch = Mth.clamp((float) -Math.toDegrees(Math.atan2(dy, Math.max(0.5, flat))) * 0.6F, -28.0F, 18.0F);
+					}
+				}
+				float nextHeadYaw = Mth.rotLerp(0.22F, person.lookYaw(), targetHeadYaw);
+				person.setSeatedOrientation(seatYaw, nextHeadYaw);
+				person.setXRot(Mth.lerp(0.22F, person.getXRot(), targetPitch));
 			}
 		}
 	}
@@ -341,16 +374,16 @@ public final class Level5Factions {
 				int count = 0;
 				count += spawnPerson(level, seed, cx + 1, cz - 1, "meg_patrol", "M.E.G. Housekeeping Officer", MEG_SCOUT_TAG, cx, cz);
 				count += spawnPerson(level, seed, cx - 1, cz + 1, "medic", "M.E.G. Field Medic", MEG_MEDIC_TAG, cx, cz);
-				count += spawnPerson(level, seed, cx - 1, cz - 1, ShopRole.SUPPLIER.look(), "M.E.G. Quartermaster", ShopRole.SUPPLIER.tag(), cx, cz);
+				count += spawnPerson(level, seed, cx - 1, cz - 1, "meg_patrol", "M.E.G. Quartermaster", ShopRole.SUPPLIER.tag(), cx, cz);
 				yield count;
 			}
-			case HOTEL_HOME -> spawnPerson(level, seed, cx, cz, "aiko", "Hotel Home Receptionist", HOTEL_HOME_TAG);
-			case LOST_HALLWAYS_STUDY -> spawnPerson(level, seed, cx, cz, "colonist", "Lost Hallways Archivist", ARCHIVIST_TAG);
+			case HOTEL_HOME -> spawnPerson(level, seed, cx, cz, "bellhop", "Hotel Home Receptionist", HOTEL_HOME_TAG);
+			case LOST_HALLWAYS_STUDY -> spawnPerson(level, seed, cx, cz, "archivist", "Lost Hallways Archivist", ARCHIVIST_TAG);
 			case ORIGINALS_TABLE -> {
 				int count = 0;
 				for (int i = 0; i < ORIGINALS.length; i++) {
-					count += spawnPerson(level, seed, cx + ORIGINALS_SPOTS[i][0], cz + ORIGINALS_SPOTS[i][1],
-							ORIGINALS[i][0], ORIGINALS[i][1], ORIGINALS_TAG);
+					BlockPos seat = new BlockPos(cx + ORIGINALS_SEATS[i][0], Level5ChunkGenerator.FLOOR_Y + 1, cz + ORIGINALS_SEATS[i][1]);
+					count += spawnSeatedOriginal(level, seat, ORIGINALS_SEATS[i][2], ORIGINALS[i][0], ORIGINALS[i][1]);
 				}
 				yield count;
 			}
@@ -389,6 +422,22 @@ public final class Level5Factions {
 		return spawnAt(level, spot, level.getRandom().nextFloat() * 360, look, name, tag);
 	}
 
+	private static int spawnSeatedOriginal(ServerLevel level, BlockPos seat, float yaw, String look, String name) {
+		Person person = People.type(look).create(level, EntitySpawnReason.NATURAL);
+		if (person == null) return 0;
+		person.snapTo(seat.getX() + 0.5, seat.getY(), seat.getZ() + 0.5, yaw, 0);
+		person.setSeatedOrientation(yaw, yaw);
+		person.setPersistenceRequired();
+		person.setNoAi(true);
+		person.setInvulnerable(true);
+		person.setCustomName(Component.literal(name));
+		person.setCustomNameVisible(true);
+		person.startActivity(Activity.CARDS);
+		level.addFreshEntity(person);
+		person.addTag(ORIGINALS_TAG);
+		return 1;
+	}
+
 	private static int spawnAt(ServerLevel level, BlockPos spot, float yaw, String look, String name, String tag) {
 		Person person = People.type(look).create(level, EntitySpawnReason.NATURAL);
 		if (person == null) return 0;
@@ -400,8 +449,8 @@ public final class Level5Factions {
 		person.setInvulnerable(true);
 		person.setCustomName(Component.literal(name));
 		person.setCustomNameVisible(true);
-		person.addTag(tag);
 		level.addFreshEntity(person);
+		person.addTag(tag);
 		return 1;
 	}
 

@@ -184,3 +184,10 @@
 4. **第四批（圖書館娛樂餐廳）**：#31～46。
 
 家具歸 Claude 建模、道具與怪物模型歸 Antigravity（`CLAUDE.md` 分工）。物品模型長度上限 3 格；超過的大物件（鍋爐、儲槽、大吊燈）做成多格方塊，像 Level 1 的車。
+
+## 四、真實旅館後場與機能空間擴充（2026-12-01 第一步已做）
+
+為補足「主廳 → 鍋爐房」之間的真實 1920～30 年代大飯店機能空間（員工走廊、房務布草室、公共洗手間、飯店大廚房、大型洗衣房、行李寄放室、失物招領與總機室），已新增 10 種 128px labPBR 建築方塊與 9 款 Blender 3D 多格物件（`tools/make_level5_hotel_spaces.py`、`tools/blender_level5_hotel_props.py`、`Level5BlenderPropBlock`＋`Level5PropRenderer`）：
+
+- **建築與表面方塊（10）**：`hotel_tile_white`（白瓷磚牆）、`hotel_tile_wainscot`（綠邊瓷磚腰牆）、`hotel_kitchen_floor`（廚房紅褐防滑磚）、`hotel_service_wall`（員工走廊雙色油漆牆）、`hotel_terrazzo_floor`（後場磨石子地）、`hotel_freezer_wall`（冷藏庫結霜金屬牆）、`hotel_hanging_sheet`（可穿行垂掛白床單布簾）、`hotel_key_rack`（房門鑰匙牆）、`hotel_staff_sign`（員工專用黃銅門牌）、`hotel_bulkhead_lamp`（後場防潮壁燈）。
+- **Blender 3D 多格物件（9）**：`hotel_housekeeping_cart`（1×2×2 房務清潔推車）、`hotel_linen_shelf`（2×1×2 布草層架）、`hotel_kitchen_stove`（2×1×2 鑄鐵大灶台含銅鍋與爐火）、`hotel_prep_island`（2×1×1 備餐中島含砧板與銀盤罩）、`hotel_dumbwaiter`（1×1×2 嵌入式送餐菜梯）、`hotel_vintage_washer`（2×1×2 復古滾筒洗衣機）、`hotel_vanity_sink`（1×1×1 大理石洗手台）、`hotel_vintage_toilet`（1×1×1 復古陶瓷馬桶）、`hotel_switchboard`（2×1×2 1930 年代插線式電話總機台）。

@@ -50,6 +50,7 @@ final class Level5Layout {
 			case BEVERLY -> BEVERLY_HEIGHT;
 			case CATWALK -> CATWALK_HEIGHT;
 			case COLUMN_LOBBY, DINING, LIBRARY, GRAND_STAIR, PALM_COURT, BANQUET -> COLUMN_HEIGHT;
+			case HOTEL_KITCHEN, LAUNDRY_ROOM -> 6;
 			case BOILER_MACHINERY, BOILER_PIT, BOILER_ROW, FURNACE_ROOM, HIVE -> BOILER_MACH_HEIGHT;
 			case BOILER_WALKWAY, DESCENT -> BOILER_WALK_HEIGHT;
 			default -> CORRIDOR_HEIGHT;
@@ -141,6 +142,13 @@ final class Level5Layout {
 		if (!center) return new Tile(Kind.WALL, zone, variant, cell, lx, lz, -1, null);
 		Kind k = e == Edge.IRON_DOOR ? Kind.IRON_DOOR : Kind.DOOR;
 		return new Tile(k, zone, variant, cell, lx, lz, doorDir, null);
+	}
+
+	/** Library mezzanine railing, in blocks from the room's north-west corner; open where the stairs arrive. */
+	static boolean libraryRail(int rx, int rz) {
+		boolean ring = (rx == 3 || rx == 17) && rz >= 3 && rz <= 17
+				|| (rz == 3 || rz == 17) && rx >= 3 && rx <= 17;
+		return ring && !(rx == 10 && rz == 3);
 	}
 
 	private static boolean isWallSlot(int lx, int lz, int dir) {

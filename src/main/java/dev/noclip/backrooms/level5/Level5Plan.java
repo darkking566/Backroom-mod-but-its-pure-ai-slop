@@ -28,11 +28,16 @@ final class Level5Plan {
 		COLUMN_LOBBY,
 		LIFT_LOBBY,
 		MAIN_CORRIDOR,
+		SERVICE_CORRIDOR,
 		GUEST_ROOM,
 		SUITE_ROOM,
+		LINEN_CLOSET,
+		RESTROOM,
 		DINING,
+		HOTEL_KITCHEN,
 		LIBRARY,
 		LOUNGE,
+		LAUNDRY_ROOM,
 		GRAND_STAIR,
 		PALM_COURT,
 		BANQUET,
@@ -54,7 +59,7 @@ final class Level5Plan {
 		}
 
 		boolean isRoomLike() {
-			return this == GUEST_ROOM || this == SUITE_ROOM;
+			return this == GUEST_ROOM || this == SUITE_ROOM || this == LINEN_CLOSET || this == RESTROOM;
 		}
 	}
 
@@ -88,6 +93,7 @@ final class Level5Plan {
 	final Edge[] edges = new Edge[N * N * 4];
 	final List<PlacedExit> exits = new ArrayList<>();
 	final boolean hundredDoorsBeverly;
+	final boolean hasAtrium382;
 	final int pitI;
 	final int pitJ;
 	final int catwalkI;
@@ -110,6 +116,8 @@ final class Level5Plan {
 		Arrays.fill(edges, Edge.WALL);
 
 		this.hundredDoorsBeverly = Math.floorMod(Level5Layout.hash(seed, rx, rz, 571), 7) == 0;
+		this.hasAtrium382 = (Math.abs(rx) >= 2 || Math.abs(rz) >= 2)
+				&& Math.floorMod(Level5Layout.hash(seed, rx, rz, 593), 20) == 0;
 		int nextRoom = 1;
 
 		// 1. Boiler Room wing occupies j = 11..15 (31.25% of region)
@@ -136,13 +144,13 @@ final class Level5Plan {
 		// 5. Phase 3 Main Hall Large Rooms (Slot A opposite Column Lobby; Slot B opposite Lift Lobby)
 		ZoneKind slotAKind = pickSlotAKind(rng);
 		int aW = slotAKind == ZoneKind.BANQUET ? 4 : 3;
-		int aH = (slotAKind == ZoneKind.DINING || slotAKind == ZoneKind.BANQUET) ? 4 : 3;
+		int aH = (slotAKind == ZoneKind.DINING || slotAKind == ZoneKind.BANQUET || slotAKind == ZoneKind.HOTEL_KITCHEN) ? 4 : 3;
 		int aI = colLeft ? (slotAKind == ZoneKind.BANQUET ? 11 : 11) : (slotAKind == ZoneKind.BANQUET ? 1 : 2);
 		assignRect(aI, 1, aW, aH, slotAKind, nextRoom++);
 
 		ZoneKind slotBKind = pickSlotBKind(rng, slotAKind);
-		int bW = slotBKind == ZoneKind.LOUNGE ? 2 : 3;
-		int bI = colLeft ? 1 : (slotBKind == ZoneKind.LOUNGE ? 13 : 12);
+		int bW = (slotBKind == ZoneKind.LOUNGE || slotBKind == ZoneKind.LAUNDRY_ROOM) ? 2 : 3;
+		int bI = colLeft ? 1 : ((slotBKind == ZoneKind.LOUNGE || slotBKind == ZoneKind.LAUNDRY_ROOM) ? 13 : 12);
 		assignRect(bI, 6, bW, 3, slotBKind, nextRoom++);
 
 		// 6. Optional 5x1 Mirror Hall along i=5..9, j=2 (35% chance)
@@ -214,8 +222,16 @@ final class Level5Plan {
 		carveGuestHall(BOILER_START_J - 1, 3, 4);
 		carveGuestHall(BOILER_START_J - 1, 10, 11);
 
-		// 12. Convert eligible leaf corridor cells into Guest Rooms, 2-cell Suites & Adjoining Doors
+		// 12. Convert eligible leaf corridor cells into Guest Rooms, 2-cell Suites/Restrooms, Linen Closets & Adjoining Doors
 		carveGuestRoomsAndSuites(rng, nextRoom);
+
+		// 12b. Back-of-house Service Corridors bordering the Boiler Room wing (j = 10)
+		for (int i = 0; i < N; i++) {
+			int c = cell(i, BOILER_START_J - 1);
+			if (zones[c] == ZoneKind.MAIN_CORRIDOR && !guestHall[c]) {
+				zones[c] = ZoneKind.SERVICE_CORRIDOR;
+			}
+		}
 
 		// 13. Aligned inter-region border passages (match adjacent regions seamlessly)
 		setEdgeOneWay(cell(0, 2), WEST, Edge.OPEN);
@@ -240,20 +256,21 @@ final class Level5Plan {
 	}
 
 	private ZoneKind pickSlotAKind(SplittableRandom rng) {
-		return switch (rng.nextInt(5)) {
+		return switch (rng.nextInt(6)) {
 			case 0 -> ZoneKind.DINING;
 			case 1 -> ZoneKind.BANQUET;
 			case 2 -> ZoneKind.LIBRARY;
 			case 3 -> ZoneKind.GRAND_STAIR;
+			case 4 -> ZoneKind.HOTEL_KITCHEN;
 			default -> ZoneKind.PALM_COURT;
 		};
 	}
 
 	private ZoneKind pickSlotBKind(SplittableRandom rng, ZoneKind slotAKind) {
-		ZoneKind[] choices = {ZoneKind.LOUNGE, ZoneKind.LIBRARY, ZoneKind.GRAND_STAIR, ZoneKind.PALM_COURT};
+		ZoneKind[] choices = {ZoneKind.LOUNGE, ZoneKind.LAUNDRY_ROOM, ZoneKind.LIBRARY, ZoneKind.GRAND_STAIR, ZoneKind.PALM_COURT};
 		ZoneKind pick = choices[rng.nextInt(choices.length)];
 		if (pick == slotAKind) {
-			pick = slotAKind == ZoneKind.LOUNGE ? ZoneKind.PALM_COURT : ZoneKind.LOUNGE;
+			pick = slotAKind == ZoneKind.LOUNGE ? ZoneKind.LAUNDRY_ROOM : ZoneKind.LOUNGE;
 		}
 		return pick;
 	}
@@ -387,7 +404,8 @@ final class Level5Plan {
 			}
 		}
 
-		// Upgrade adjacent Guest Room pairs into either 2-cell Suites (living + bedroom) or Adjoining Rooms
+		// Upgrade adjacent Guest Room pairs into 2-cell Suites, 2-cell Public Restrooms, or Adjoining Rooms
+		boolean madeRestroom = false;
 		for (int j = 1; j < BOILER_START_J - 1; j++) {
 			for (int i = 1; i < N - 1; i++) {
 				int c = cell(i, j);
@@ -396,17 +414,49 @@ final class Level5Plan {
 					int ni = i + DX[d], nj = j + DZ[d];
 					int nc = cell(ni, nj);
 					if (zones[nc] != ZoneKind.GUEST_ROOM || edge(c, d) != Edge.WALL) continue;
-					if (roomId[c] < 0 && roomId[nc] < 0 && rng.nextInt(100) < 40) {
-						int suiteId = nextRoom++;
-						zones[c] = ZoneKind.SUITE_ROOM;
-						zones[nc] = ZoneKind.SUITE_ROOM;
-						roomId[c] = suiteId;
-						roomId[nc] = suiteId;
-						openEdge(c, d, Edge.OPEN);
+					if (roomId[c] < 0 && roomId[nc] < 0) {
+						int roll = rng.nextInt(100);
+						if (!madeRestroom || roll < 26) {
+							int rrId = nextRoom++;
+							zones[c] = ZoneKind.RESTROOM;
+							zones[nc] = ZoneKind.RESTROOM;
+							roomId[c] = rrId;
+							roomId[nc] = rrId;
+							openEdge(c, d, Edge.OPEN);
+							madeRestroom = true;
+						} else if (roll < 62) {
+							int suiteId = nextRoom++;
+							zones[c] = ZoneKind.SUITE_ROOM;
+							zones[nc] = ZoneKind.SUITE_ROOM;
+							roomId[c] = suiteId;
+							roomId[nc] = suiteId;
+							openEdge(c, d, Edge.OPEN);
+						} else if (roll < 82) {
+							openEdge(c, d, Edge.DOOR);
+						}
 					} else if (rng.nextInt(100) < 35) {
 						openEdge(c, d, Edge.DOOR);
 					}
 					break;
+				}
+			}
+		}
+
+		// Convert a realistic share of single guest rooms into Back-of-House Linen Closets
+		int linenCount = 0;
+		int singleRooms = 0;
+		for (int c = 0; c < N * BOILER_START_J; c++) {
+			if (zones[c] == ZoneKind.GUEST_ROOM && roomId[c] < 0) singleRooms++;
+		}
+		for (int j = 1; j < BOILER_START_J - 1; j++) {
+			for (int i = 1; i < N - 1; i++) {
+				int c = cell(i, j);
+				if (zones[c] != ZoneKind.GUEST_ROOM || roomId[c] >= 0) continue;
+				if (singleRooms <= 2) break;
+				if (linenCount == 0 || rng.nextInt(100) < 22) {
+					zones[c] = ZoneKind.LINEN_CLOSET;
+					linenCount++;
+					singleRooms--;
 				}
 			}
 		}

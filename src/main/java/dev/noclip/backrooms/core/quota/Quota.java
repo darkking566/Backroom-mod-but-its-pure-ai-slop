@@ -540,7 +540,7 @@ public final class Quota {
 		long price = price(d, level);
 		if (refusal == null && price > 0 && !Wallet.take(player, price)) refusal = "message.noclip_backrooms.quota.deploy_no_credits";
 		if (refusal != null) {
-			player.sendSystemMessage(Component.translatable(refusal, price));
+			player.sendSystemMessage(Component.translatable(refusal, Wallet.coinsFor(price)));
 			return false;
 		}
 		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.quota.deployed", level).withStyle(ChatFormatting.GRAY));

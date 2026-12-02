@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.core.org;
 
+import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.economy.Economy;
 import dev.noclip.backrooms.core.field.Evidence;
 import dev.noclip.backrooms.core.field.FieldKit;
@@ -36,7 +37,7 @@ import net.minecraft.world.level.Level;
 public final class OrgDesk {
 	/** How far from the person or board the screen was opened at the player may be. */
 	private static final double REACH = 8;
-	private static final Map<UUID, Session> SESSIONS = new ConcurrentHashMap<>();
+	private static final Map<UUID, Session> SESSIONS = ServerState.track(new ConcurrentHashMap<>());
 
 	private record Session(String org, ResourceKey<Level> dimension, BlockPos at) {
 	}

@@ -152,7 +152,7 @@ final class Level3Bases {
 			Wallet.add(sp, reward);
 			PlayerRpg.grantXp(sp, (int) (reward / 3));
 			level.playSound(null, person.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.NEUTRAL, 0.8F, 1.1F);
-			sp.sendSystemMessage(Component.translatable("message.noclip_backrooms.level3.archivist_paid", rubbings + notes, reward)
+			sp.sendSystemMessage(Component.translatable("message.noclip_backrooms.level3.archivist_paid", rubbings + notes, Math.max(1, reward / 10))
 					.withStyle(ChatFormatting.GREEN));
 			return InteractionResult.SUCCESS;
 		});
@@ -292,7 +292,7 @@ final class Level3Bases {
 				spawned += spawnStaff(level, freeSpot(level, x0, z0, w, d, 1), "medic", "M.E.G. Medic", ShopRole.SUPPLIER);
 			} else {
 				spawned += spawnStaff(level, freeSpot(level, x0, z0, w, d, 0), "trader", "B.N.T.G. Pawnshop Trader", ShopRole.BUYER);
-				spawned += spawnStaff(level, freeSpot(level, x0, z0, w, d, 1), "colonist", "B.N.T.G. Archivist", null);
+				spawned += spawnStaff(level, freeSpot(level, x0, z0, w, d, 1), "archivist", "B.N.T.G. Archivist", null);
 			}
 		}
 		return spawned;

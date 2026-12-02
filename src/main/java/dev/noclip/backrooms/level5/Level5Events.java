@@ -37,6 +37,8 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 
 /**
  * Environmental &amp; paranormal rules for Level 5 ("Terror Hotel"):
@@ -59,7 +61,13 @@ final class Level5Events {
 			Level5Blocks.HOTEL_DINING_TABLE, Level5Blocks.HOTEL_DINING_CHAIR,
 			Level5Blocks.HOTEL_POTTED_PALM, Level5Blocks.HOTEL_SUITCASE,
 			Level5Blocks.HOTEL_ROTARY_PHONE, Level5Blocks.HOTEL_BANKER_LAMP,
-			Level5Blocks.BOILER_LOCKER);
+			Level5Blocks.BOILER_LOCKER,
+			Level5Blocks.HOTEL_GRAND_PIANO, Level5Blocks.HOTEL_BILLIARD_TABLE,
+			Level5Blocks.HOTEL_CLAWFOOT_TUB,
+			Level5Blocks.HOTEL_HOUSEKEEPING_CART, Level5Blocks.HOTEL_LINEN_SHELF,
+			Level5Blocks.HOTEL_KITCHEN_STOVE, Level5Blocks.HOTEL_PREP_ISLAND,
+			Level5Blocks.HOTEL_VINTAGE_WASHER, Level5Blocks.HOTEL_VANITY_SINK,
+			Level5Blocks.HOTEL_VINTAGE_TOILET, Level5Blocks.HOTEL_SWITCHBOARD);
 
 	private record PendingRestore(ResourceKey<Level> dimension, BlockPos pos, BlockState state, int restoreAtTick) {
 	}
@@ -79,6 +87,8 @@ final class Level5Events {
 	private static final Map<UUID, Integer> EARPLUGS_UNTIL = new HashMap<>();
 	private static final Map<UUID, Integer> MAHJONG_MSG_TICK = new HashMap<>();
 	private static final Map<UUID, CorridorTrack> LOOP_TRACKS = new HashMap<>();
+	private static final Map<UUID, Long> LAST_DOOR_SHOWN = new HashMap<>();
+	private static final Map<UUID, Integer> FREEZER_MSG_NEXT = new HashMap<>();
 	private static final List<PendingRestore> RESTORES = new ArrayList<>();
 
 	private Level5Events() {
@@ -90,6 +100,8 @@ final class Level5Events {
 			EARPLUGS_UNTIL.clear();
 			MAHJONG_MSG_TICK.clear();
 			LOOP_TRACKS.clear();
+			LAST_DOOR_SHOWN.clear();
+			FREEZER_MSG_NEXT.clear();
 			RESTORES.clear();
 		});
 		PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
@@ -153,6 +165,7 @@ final class Level5Events {
 						tickMahjongRepel(level, player, now);
 						tickRoomLoop(level, player);
 					}
+					tickDoorRoomNumber(level, player);
 				}
 			}
 		}
@@ -161,6 +174,7 @@ final class Level5Events {
 			for (ServerLevel level : Level5.activeLevels(server)) {
 				for (ServerPlayer player : level.players()) {
 					tickBoilerHeat(level, player);
+					tickFreezerChill(level, player, now);
 				}
 			}
 		}
@@ -232,6 +246,58 @@ final class Level5Events {
 			t.dirZ = dz;
 			t.streak = 1;
 			t.looped = false;
+		}
+	}
+
+	/** Shows a vintage golden room number plaque on ActionBar when looking at any hotel room door. */
+	private static void tickDoorRoomNumber(ServerLevel level, ServerPlayer player) {
+		HitResult hit = player.pick(4.5, 0.0F, false);
+		if (!(hit instanceof BlockHitResult bhr) || hit.getType() != HitResult.Type.BLOCK) {
+			LAST_DOOR_SHOWN.remove(player.getUUID());
+			return;
+		}
+		BlockPos pos = bhr.getBlockPos();
+		BlockState state = level.getBlockState(pos);
+		if (!state.is(Level5Blocks.HOTEL_ROOM_DOOR)) {
+			LAST_DOOR_SHOWN.remove(player.getUUID());
+			return;
+		}
+		BlockPos base = state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+		long key = base.asLong();
+		if (Long.valueOf(key).equals(LAST_DOOR_SHOWN.get(player.getUUID()))) return;
+		LAST_DOOR_SHOWN.put(player.getUUID(), key);
+
+		long seed = Level5ChunkGenerator.planSeed(level.getChunkSource().randomState());
+		CorridorTrack track = LOOP_TRACKS.get(player.getUUID());
+		int roomNum;
+		if (track != null && track.looped) {
+			// During a room-number loop anomaly, doors repeat the exact same eerie 200-series numbers
+			roomNum = 214 + Math.floorMod(base.getX() + base.getZ(), 2);
+		} else {
+			int floor = base.getY() >= Level5ChunkGenerator.UPPER_FLOOR_Y ? 2 : 1;
+			int num = 1 + Math.floorMod(Level5Layout.hash(seed, base.getX(), base.getZ(), 587), 82);
+			roomNum = floor * 100 + num;
+		}
+		boolean locked = state.getValue(Level5RoomDoorBlock.LOCKED);
+		String langKey = locked
+				? "message.noclip_backrooms.level5.door_number_locked"
+				: "message.noclip_backrooms.level5.door_number_open";
+		player.sendOverlayMessage(Component.translatable(langKey, roomNum));
+	}
+
+	/** Subtle biting chill & frost mist inside the Hotel Kitchen's Walk-In Freezer. */
+	private static void tickFreezerChill(ServerLevel level, ServerPlayer player, int now) {
+		BlockPos head = player.blockPosition().above();
+		BlockPos ceilCheck = new BlockPos(head.getX(), Level5ChunkGenerator.FLOOR_Y + 4, head.getZ());
+		if (!level.getBlockState(ceilCheck).is(Level5Blocks.HOTEL_FREEZER_WALL)) return;
+		level.sendParticles(ParticleTypes.SNOWFLAKE, player.getX(), player.getY() + 1.2, player.getZ(),
+				6, 0.7, 0.5, 0.7, 0.01);
+		if (!player.isCreative() && !player.isSpectator() && !isHeatProtected(player)) {
+			player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0, true, false, false));
+		}
+		if (now >= FREEZER_MSG_NEXT.getOrDefault(player.getUUID(), 0)) {
+			FREEZER_MSG_NEXT.put(player.getUUID(), now + 20 * 25);
+			player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.freezer_chill"));
 		}
 	}
 

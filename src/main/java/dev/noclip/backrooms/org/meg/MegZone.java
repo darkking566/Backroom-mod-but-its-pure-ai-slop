@@ -285,4 +285,19 @@ final class MegZone implements ZonePlan {
 	public boolean animals(int x, int z) {
 		return MegGrounds.grounds(x, z);
 	}
+
+	/**
+	 * M.E.G.'s part of the codex (Levels 0 to 20): on the north wall of the receiving room, which everyone faces on
+	 * arriving, west of its door: nine frames across and three rows up, from eye height to under the ceiling.
+	 */
+	@Override
+	public CodexWall codexWall() {
+		return new CodexWall(-39, InstituteLayout.FLOOR + 2, 14, Direction.SOUTH, Direction.EAST, 9, 3);
+	}
+
+	/** The memorial stands in the receiving room too, west of where people arrive. */
+	@Override
+	public net.minecraft.core.BlockPos memorial() {
+		return new net.minecraft.core.BlockPos(-38, InstituteLayout.FLOOR + 1, 24);
+	}
 }

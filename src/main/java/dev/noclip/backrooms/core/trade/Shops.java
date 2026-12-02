@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.noclip.backrooms.BackroomsMod;
+import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.economy.Wallet;
 import dev.noclip.backrooms.core.floors.Floors;
 import dev.noclip.backrooms.core.locker.RelayService;
@@ -50,7 +51,7 @@ public final class Shops {
 	private static final Logger LOGGER = LoggerFactory.getLogger("noclip_backrooms/shops");
 	/** How near the merchant a player has to stand to trade. */
 	private static final double REACH = 8;
-	private static final Map<UUID, Long> LAST_OPEN = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> LAST_OPEN = ServerState.track(new ConcurrentHashMap<>());
 	private static Map<ShopRole, List<OfferEntry>> entries;
 
 	private record OfferEntry(ShopOffer offer, int minFloor) {
@@ -145,10 +146,15 @@ public final class Shops {
 		return best;
 	}
 
-	/** Whether this trade is in Backrooms common currency (a merchant who is not M.E.G.'s). */
+	/** Whether this trade is in Backrooms common currency: every merchant's now, M.E.G.'s too (no credits, 2026-12-01). */
 	public static boolean coinMerchant(ServerPlayer player, ShopRole role) {
+		return merchant(player, role) != null;
+	}
+
+	/** Whether this merchant is M.E.G.'s (its buyer still takes photos and tapes). */
+	private static boolean megMerchant(ServerPlayer player, ShopRole role) {
 		Person merchant = merchant(player, role);
-		return merchant != null && !meg(merchant);
+		return merchant != null && meg(merchant);
 	}
 
 	/** A credit price as coins at a Backrooms merchant: a little dearer than M.E.G.'s exchange (1 coin = 10 credits). */
@@ -199,7 +205,11 @@ public final class Shops {
 		for (ShopOffer o : base) {
 			if (o.fromPlayer()) {
 				// Photos and tapes are M.E.G.'s business; the currency itself is not bought for currency.
-				if (dev.noclip.backrooms.core.field.Evidence.valued(o.goods().getItem()) || o.goods().is(dev.noclip.backrooms.core.economy.Economy.LOST_COIN)) continue;
+				if (o.goods().is(dev.noclip.backrooms.core.economy.Economy.LOST_COIN)) continue;
+				if (dev.noclip.backrooms.core.field.Evidence.valued(o.goods().getItem())) {
+					if (megMerchant(player, role)) out.add(new ShopOffer(o.goods(), Math.max(1, coinsPaid(o.price())), o.extra(), true));
+					continue;
+				}
 				int paid = coinsPaid(o.price());
 				if (paid > 0) out.add(new ShopOffer(o.goods(), paid, o.extra(), true));
 			} else {
@@ -280,7 +290,26 @@ public final class Shops {
 		Inventory inventory = player.getInventory();
 		long price = (long) offer.price() * times;
 		if (coins) {
-			// Backrooms merchants: goods for coins, coins for goods; no credits, no quota.
+			// Goods for coins, coins for goods; no credits, no quota.
+			if (offer.fromPlayer() && dev.noclip.backrooms.core.field.Evidence.valued(offer.goods().getItem())) {
+				// Photos and tapes: each is worth what is in it (core.field.Evidence), ten credits to the coin.
+				long total = 0;
+				int sold = 0;
+				for (int n = 0; n < times; n++) {
+					int slot = -1;
+					for (int i = 0; i < inventory.getContainerSize() && slot < 0; i++) if (inventory.getItem(i).is(offer.goods().getItem())) slot = i;
+					if (slot < 0) break;
+					ItemStack stack = inventory.getItem(slot).copy();
+					inventory.removeItem(slot, 1);
+					total += dev.noclip.backrooms.core.field.Evidence.value(player.level().getServer(), stack);
+					dev.noclip.backrooms.core.field.Evidence.sold(player.level().getServer(), player, stack);
+					sold++;
+				}
+				if (sold == 0) return Outcome.NO_GOODS;
+				dev.noclip.backrooms.core.economy.Economy.giveCoins(player, (int) Math.max(sold, coinsPaid((int) Math.min(Integer.MAX_VALUE, total))));
+				if (role == ShopRole.BUYER) dev.noclip.backrooms.core.rpg.SurvivalXp.onBuyerSale(player, total);
+				return Outcome.DONE;
+			}
 			if (offer.fromPlayer()) {
 				int needed = offer.goods().getCount() * times;
 				if (count(inventory, offer.goods()) < needed) return Outcome.NO_GOODS;

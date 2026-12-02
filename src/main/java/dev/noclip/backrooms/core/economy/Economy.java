@@ -90,21 +90,16 @@ public final class Economy {
 				Commands.literal("backrooms")
 						.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 						.then(Commands.literal("money")
+								// Money is coins in the pocket (no credits, 2026-12-01): how many, and more.
 								.then(Commands.literal("get").executes(ctx -> {
 									ServerPlayer player = ctx.getSource().getPlayerOrException();
-									ctx.getSource().sendSuccess(() -> Component.translatable("message.noclip_backrooms.money", Wallet.of(player)), false);
+									ctx.getSource().sendSuccess(() -> Component.translatable("message.noclip_backrooms.money", coins(player.getInventory())), false);
 									return 1;
 								}))
-								.then(Commands.literal("add").then(Commands.argument("amount", LongArgumentType.longArg()).executes(ctx -> {
+								.then(Commands.literal("add").then(Commands.argument("amount", LongArgumentType.longArg(1, 6400)).executes(ctx -> {
 									ServerPlayer player = ctx.getSource().getPlayerOrException();
-									Wallet.add(player, LongArgumentType.getLong(ctx, "amount"));
-									ctx.getSource().sendSuccess(() -> Component.translatable("message.noclip_backrooms.money", Wallet.of(player)), false);
-									return 1;
-								})))
-								.then(Commands.literal("set").then(Commands.argument("amount", LongArgumentType.longArg(0)).executes(ctx -> {
-									ServerPlayer player = ctx.getSource().getPlayerOrException();
-									Wallet.set(player, LongArgumentType.getLong(ctx, "amount"));
-									ctx.getSource().sendSuccess(() -> Component.translatable("message.noclip_backrooms.money", Wallet.of(player)), false);
+									giveCoins(player, (int) LongArgumentType.getLong(ctx, "amount"));
+									ctx.getSource().sendSuccess(() -> Component.translatable("message.noclip_backrooms.money", coins(player.getInventory())), false);
 									return 1;
 								}))))));
 	}

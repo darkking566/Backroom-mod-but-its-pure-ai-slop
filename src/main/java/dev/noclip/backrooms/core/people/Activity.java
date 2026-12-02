@@ -20,7 +20,17 @@ public enum Activity {
 	/** Types at a computer. */
 	TYPE(0, null),
 	/** Puts a letter into the drop box. */
-	POST(40, "minecraft:paper");
+	POST(40, "minecraft:paper"),
+	/** Takes a loaf from a locker and eats it. */
+	EAT(100, null),
+	/** Lies asleep (the pose does the lying down). */
+	SLEEP(0, null),
+	/** Rummages for supplies. */
+	SEARCH(80, null),
+	/** Puts what they found into a locker (the holder puts it in their hand). */
+	STOW(40, null),
+	/** Sits at a card table holding a hand of cards, drawing and playing in turn. */
+	CARDS(0, null);
 
 	/** Ticks it takes, for those that run once through; 0 for those that go on until told to stop. */
 	public final int length;

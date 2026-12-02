@@ -72,6 +72,13 @@
 7. **玩家資料**：等級、能力值、理智、帳戶、層數等都用 Fabric 的附加資料存在玩家身上，同步給本人（隊友看不到你的理智）。
 8. **貼圖與效能**：整格的面 128×128、道具 64×64，附 labPBR 法線與高光貼圖；細節見 [`docs/6-畫面規範/風格規範.md`](6-畫面規範/風格規範.md)。
 9. **做到 200+ 樓層的架構【已做】**：樓層維度改由 Fantasy（`core/BackroomsDimensions`）用到才動態建立、整隊離開 5 秒後自動刪除（每次換新種子），不預開靜態維度；換層只載入當層方塊貼圖（`core/look/LevelAtlas`）、各層方塊敲掉改掉材料（`core/LevelBlocks`）、並支援樓層分包下載（`core/pack/LevelPacks`、`gradlew buildSplitPacks`）。見 [樓層](5-樓層/README.md)。
+10. **執行期靜態狀態必接 `ServerState`（2026-12-01 定）**：伺服器端任何保存玩家 UUID、冷卻 tick、位置進度、會話的 `static Map/Set/Deque`，一律在宣告時用 `ServerState.track(...)`（或 `ServerState.onReset(...)`）包裝，確保 `SERVER_STARTING`／`SERVER_STOPPED` 自動清空，避免單人切存檔殘留舊 tick 或離線玩家洩漏；地形 Plan 快取必設上限。
+11. **嚴守套件邊界與棘輪守門（2026-12-01 定）**：`core/` 禁止新增對具體 `level*` 的 import（改用 `BackroomsDimensions`、介面或註冊表反轉依賴）；樓層間（`levelA -> levelB`）禁止新增直接 import，跨層共用的物品、方塊、機制先抽進 `core/` 或 `items/`（不可再把 `Level1Items`／`Level1Blocks` 當萬用雜物箱）。由單元測試 `src/test/.../core/ArchitectureGuardTest.java` 在每次 `gradlew build` 自動守門，既有歷史債凍結在 baseline，**只准減債、不准新增豁免**。
+12. **不重造平行輪子（2026-12-01 定）**：多格物件沿用 `props/MultiPartPropBlock`、`core/LongBedBlock`（床），不得每加一層就另寫獨立多格系統；各層重複模式（POI、環境音、出口標示）優先共用 `core/` 工具，不複製整份樣板。
+13. **控制全域監聽器與方法長度（2026-12-01 定）**：特定方塊／物品互動優先寫在對應類別的 `useWithoutItem`/`use`，不往全域 `UseBlockCallback` 堆數百行 `if-else` lambda；非必要不新增全域 `END_SERVER_TICK`，能併入該層既有 tick 或加節流間隔就併入。
+14. **廢棄功能要乾淨退場（2026-12-01 定）**：企劃拿掉的系統不可只靠 `if (!active) return` 留著數百行 tick、指令與封包；若因舊存檔 ID 或多處引用暫時無法整包刪除，先抽出仍被使用的最小資料與 Registry ID，停掛廢棄執行期邏輯，並寫明退場待辦。
+15. **資產生成腳本維持可重跑（2026-12-01 定）**：`tools/` 新增腳本必須可重跑、只寫自己負責的輸出、絕不覆寫共用設定檔（如 `pack.mcmeta`、`sounds.json` 全文）；已與手放素材脫節的舊巨型腳本只封存不續擴，避免反覆疊 `*_fixes.py`。
+16. **測試穩定度與實機驗證（2026-12-01 定）**：實機測試出現逾時、種子相依失敗或例外，必須修測試定位條件或程式根因，不以「重跑通常會過」長期帶過；新功能與新怪物盡快安排親手試玩，避免未驗證清單無限堆積。
 
 ## 分工與協作
 

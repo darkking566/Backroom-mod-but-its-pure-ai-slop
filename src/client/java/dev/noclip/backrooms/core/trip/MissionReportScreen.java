@@ -12,9 +12,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The mission report on getting back to the institute (docs/1-遊戲玩法/README.md, "任務報告畫面"): the trip,
- * the haul and what M.E.G. would pay for it, the quota, the institute's clearance, and M.E.G.'s notes. Closing it shows
- * "Day N of the mission" in yellow.
+ * The trip report on getting out of the Backrooms to a headquarters (docs/1-遊戲玩法/README.md, "任務報告畫面"): the
+ * trip, the haul and what the buyer would pay for it, and M.E.G.'s notes. The quota, the day of the mission and the
+ * institute's clearance show only for an older report that still carries them (quotas went on 2026-11-30).
  */
 public final class MissionReportScreen extends Screen {
 	private static final int W = 300, PAD = 10, LINE = 11;
@@ -58,7 +58,7 @@ public final class MissionReportScreen extends Screen {
 	protected void init() {
 		wrapped = new ArrayList<>();
 		for (Component note : report.notes()) wrapped.addAll(font.split(note, W - PAD * 2));
-		int rows = 1 + 1 + Math.max(1, (report.haul().size() + 1) / 2) * 2 + 1 + 3 + wrapped.size() + 2;
+		int rows = 1 + 1 + Math.max(1, (report.haul().size() + 1) / 2) * 2 + 1 + (report.active() ? 3 : 0) + wrapped.size() + 2;
 		height_ = PAD * 2 + rows * LINE + BUTTON_H + 6;
 		left = (width - W) / 2;
 		top = Math.max(4, (height - height_) / 2);
@@ -105,8 +105,10 @@ public final class MissionReportScreen extends Screen {
 				y += LINE;
 			}
 		}
-		g.text(font, Component.translatable("report.noclip_backrooms.clearance", report.clearance()), x, y, GREEN, false);
-		y += LINE;
+		if (report.active()) {
+			g.text(font, Component.translatable("report.noclip_backrooms.clearance", report.clearance()), x, y, GREEN, false);
+			y += LINE;
+		}
 		for (var line : wrapped) {
 			g.text(font, line, x, y, TEXT, false);
 			y += LINE;

@@ -6,15 +6,18 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Pose;
 
 /** Draws a person in the clothes of its look. */
 public final class PersonRenderer extends MobRenderer<Person, PersonRenderer.State, PersonModel> {
-	private final Identifier texture;
+	/** The look's clothes, and the same with the eyes shut. */
+	private final Identifier texture, asleep;
 
 	public PersonRenderer(EntityRendererProvider.Context context, String look) {
 		super(context, new PersonModel(context.bakeLayer(PersonModel.LAYER), look), 0.45F);
 		addLayer(new ItemInHandLayer<>(this));
 		texture = BackroomsMod.id("textures/entity/people/" + look + ".png");
+		asleep = People.SLEEPERS.contains(look) ? BackroomsMod.id("textures/entity/people/" + look + "_asleep.png") : texture;
 	}
 
 	@Override
@@ -26,14 +29,21 @@ public final class PersonRenderer extends MobRenderer<Person, PersonRenderer.Sta
 	public void extractRenderState(Person person, State state, float partialTick) {
 		super.extractRenderState(person, state, partialTick);
 		ArmedEntityRenderState.extractArmedEntityRenderState(person, state, itemModelResolver, partialTick);
+		if (!Float.isNaN(person.seatYaw())) {
+			float bodyYaw = person.seatYaw();
+			state.bodyRot = bodyYaw;
+			state.yRot = net.minecraft.util.Mth.wrapDegrees(person.lookYaw() - bodyYaw);
+		}
 		state.activity = person.activity();
+		state.eyesShut = person.getPose() == Pose.SLEEPING;
 		state.activitySeconds = person.activitySeconds(partialTick);
+		state.activityPhase = ((person.getUUID().hashCode() & 0x7FFF) % 800) / 100.0F;
 		state.swing = person.getAttackAnim(partialTick);
 	}
 
 	@Override
 	public Identifier getTextureLocation(State state) {
-		return texture;
+		return state.eyesShut ? asleep : texture;
 	}
 
 	public static final class State extends ArmedEntityRenderState {
@@ -41,5 +51,7 @@ public final class PersonRenderer extends MobRenderer<Person, PersonRenderer.Sta
 		float swing;
 		Activity activity = Activity.NONE;
 		float activitySeconds;
+		float activityPhase;
+		boolean eyesShut;
 	}
 }

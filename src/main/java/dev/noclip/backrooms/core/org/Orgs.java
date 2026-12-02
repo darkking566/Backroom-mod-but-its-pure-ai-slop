@@ -208,7 +208,8 @@ public final class Orgs {
 	public static void reward(ServerPlayer player, String org, int favor) {
 		if (!member(player, org) || favor <= 0) return;
 		update(player, s -> s.addFavor(book, org, favor));
-		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.org.favor_gained", Component.translatable("org.noclip_backrooms." + org), favor)
+		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.org.favor_gained", Component.translatable("org.noclip_backrooms." + org),
+						hearts(favor(player, org)))
 				.withStyle(ChatFormatting.GREEN));
 	}
 
@@ -252,9 +253,35 @@ public final class Orgs {
 			any = true;
 			MutableComponent line = Component.translatable(o.nameKey()).copy().withStyle(ChatFormatting.GOLD).append(" ");
 			line.append(Component.translatable(r.banned() ? "ui.noclip_backrooms.org.banned" : r.member() ? "ui.noclip_backrooms.org.member" : "ui.noclip_backrooms.org.outsider"));
-			line.append(Component.literal("  ")).append(Component.translatable("ui.noclip_backrooms.org.favor", r.favor()));
+			line.append(Component.literal("  ")).append(Component.translatable("ui.noclip_backrooms.org.favor", hearts(r.favor())));
 			player.sendSystemMessage(line);
 		}
 		if (!any) player.sendSystemMessage(Component.translatable("message.noclip_backrooms.org.none_yet").withStyle(ChatFormatting.GRAY));
+	}
+
+	/** Points of favor to one heart (100 favor: ten hearts; five: half a heart). */
+	public static final int FAVOR_PER_HEART = 10;
+
+	/**
+	 * Favor shown as hearts, the way loyalty is shown everywhere (the user, 2026-12-01): ten of them, red for every ten
+	 * points, pink for five more, grey for the rest.
+	 */
+	public static MutableComponent hearts(int favor) {
+		int full = Math.max(0, Math.min(10, favor / FAVOR_PER_HEART));
+		boolean half = full < 10 && favor % FAVOR_PER_HEART >= FAVOR_PER_HEART / 2;
+		MutableComponent out = Component.empty();
+		out.append(Component.literal("❤".repeat(full)).withStyle(ChatFormatting.RED));
+		if (half) out.append(Component.literal("❤").withStyle(ChatFormatting.LIGHT_PURPLE));
+		out.append(Component.literal("♡".repeat(10 - full - (half ? 1 : 0))).withStyle(ChatFormatting.DARK_GRAY));
+		return out;
+	}
+
+	/** Just the hearts that much favor takes (for "opens at"), red, a pink one for a half. */
+	public static MutableComponent heartsNeeded(int favor) {
+		int full = favor / FAVOR_PER_HEART;
+		boolean half = favor % FAVOR_PER_HEART > 0;
+		MutableComponent out = Component.literal("❤".repeat(Math.max(0, full))).withStyle(ChatFormatting.RED);
+		if (half) out.append(Component.literal("❤").withStyle(ChatFormatting.LIGHT_PURPLE));
+		return out;
 	}
 }

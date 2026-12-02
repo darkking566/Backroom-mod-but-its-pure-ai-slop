@@ -110,6 +110,46 @@ public final class MegClientTest implements FabricClientGameTest {
 			server.waitFor(s -> !level(s).getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(Institute.liaisonSpot()).inflate(2),
 					e -> "meg".equals(dev.noclip.backrooms.core.org.Orgs.orgOf(e))).isEmpty(), 200);
 
+			// The codex (headquarters.Codex): M.E.G. is met first and its wall frames Levels 0 to 20, one frame for each.
+			check("meg".equals(dev.noclip.backrooms.headquarters.Codex.order().getFirst()), "M.E.G. is not the first wall");
+			java.util.List<String> wallLevels = dev.noclip.backrooms.headquarters.Codex.levels("meg");
+			check(wallLevels.contains("0") && wallLevels.contains("1") && !wallLevels.contains("21"), "M.E.G.'s wall frames " + wallLevels);
+			MegZone megPlan = new MegZone();
+			BlockPos firstFrame = megPlan.codexWall().slot(0);
+			server.waitFor(s -> level(s).getBlockEntity(firstFrame) instanceof dev.noclip.backrooms.headquarters.CodexFrameBlockEntity f
+					&& "0".equals(f.level()), 300);
+			check(server.computeOnServer(s -> level(s).getBlockEntity(megPlan.codexWall().slot(wallLevels.size() - 1))
+					instanceof dev.noclip.backrooms.headquarters.CodexFrameBlockEntity f && wallLevels.getLast().equals(f.level())),
+					"the wall's last frame is not for " + wallLevels.getLast());
+			// A photo from another level is refused; one taken in Level 0 hangs, and comes back when taken down.
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(firstFrame), Direction.SOUTH, firstFrame, false);
+				BlockState frameState = level(s).getBlockState(firstFrame);
+				for (String taken : new String[] {"1", "0"}) {
+					net.minecraft.world.item.ItemStack photo = new net.minecraft.world.item.ItemStack(dev.noclip.backrooms.core.field.FieldKit.PHOTO);
+					net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+					tag.putString("level", taken);
+					photo.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+					p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, photo);
+					frameState.useItemOn(photo, level(s), p, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+					boolean hung = !((dev.noclip.backrooms.headquarters.CodexFrameBlockEntity) level(s).getBlockEntity(firstFrame)).photo().isEmpty();
+					check(hung == taken.equals("0"), "a photo from Level " + taken + (hung ? " was hung" : " was not hung") + " in Level 0's frame");
+				}
+			});
+			look(server, firstFrame.getX() + 4.5, firstFrame.getZ() + 4.5, 180);
+			context.waitTicks(20);
+			context.takeScreenshot("meg_codex_wall");
+			// The memorial stands in the receiving room and remembers how someone died.
+			BlockPos memorialAt = megPlan.memorial();
+			server.waitFor(s -> level(s).getBlockState(memorialAt).is(dev.noclip.backrooms.headquarters.CodexBlocks.MEMORIAL), 300);
+			server.runOnServer(s -> {
+				dev.noclip.backrooms.headquarters.Memorial.died(player(s), net.minecraft.network.chat.Component.literal("a test"));
+				var entry = dev.noclip.backrooms.headquarters.Memorial.of(s, player(s).getUUID());
+				check(entry != null && entry.deaths() == 1 && entry.death().isPresent() && entry.deepest() >= 1, "the memorial did not remember: " + entry);
+				level(s).getBlockState(memorialAt).useWithoutItem(level(s), player(s), new BlockHitResult(Vec3.atCenterOf(memorialAt), Direction.EAST, memorialAt, false));
+			});
+
 			// Every wing stands open from the start, and the medic serves.
 			for (InstituteLayout.Door d : InstituteLayout.doors()) check(open(server, d), "a blast door is shut: " + d);
 			InstituteLayout.Spot medic = InstituteLayout.spot('n');

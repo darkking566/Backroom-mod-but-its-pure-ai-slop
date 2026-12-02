@@ -1,0 +1,74 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "noclip_backrooms:block/headquarters/memorial_plinth",
+    "plinth": "noclip_backrooms:block/headquarters/memorial_plinth",
+    "stele": "noclip_backrooms:block/headquarters/memorial_stele"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        3,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plinth"
+        },
+        "south": {
+          "texture": "#plinth"
+        },
+        "east": {
+          "texture": "#plinth"
+        },
+        "west": {
+          "texture": "#plinth"
+        },
+        "up": {
+          "texture": "#plinth"
+        },
+        "down": {
+          "texture": "#plinth"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        3,
+        5
+      ],
+      "to": [
+        13,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stele"
+        },
+        "south": {
+          "texture": "#stele"
+        },
+        "east": {
+          "texture": "#stele"
+        },
+        "west": {
+          "texture": "#stele"
+        },
+        "up": {
+          "texture": "#stele"
+        },
+        "down": {
+          "texture": "#stele"
+        }
+      }
+    }
+  ]
+}

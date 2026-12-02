@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.level0;
 
+import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
 import java.util.HashSet;
 import java.util.Set;
@@ -30,7 +31,7 @@ final class PitEffects {
 	private static final int ABYSS_CHECK_TICKS = 5;
 	private static final int LURE_CHECK_TICKS = 20;
 	private static final double LETHAL_Y = -20.0;
-	private static final Set<UUID> NOTIFIED_UNDERCROFT = new HashSet<>();
+	private static final Set<UUID> NOTIFIED_UNDERCROFT = ServerState.track(new HashSet<>());
 
 	private PitEffects() {
 	}

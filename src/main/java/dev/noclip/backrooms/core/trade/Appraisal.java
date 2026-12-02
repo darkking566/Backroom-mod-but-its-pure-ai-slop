@@ -78,10 +78,10 @@ public final class Appraisal {
 		MutableComponent line = Component.translatable("message.noclip_backrooms.appraisal.offer_header")
 				.withStyle(ChatFormatting.GRAY);
 		if (safes > 0) {
-			line.append(" ").append(button("message.noclip_backrooms.appraisal.safe_btn", "/meg appraise safe", ChatFormatting.GOLD, SAFE_FEE));
+			line.append(" ").append(button("message.noclip_backrooms.appraisal.safe_btn", "/meg appraise safe", ChatFormatting.GOLD, Wallet.coinsFor(SAFE_FEE)));
 		}
 		if (drives > 0) {
-			line.append(" ").append(button("message.noclip_backrooms.appraisal.drive_btn", "/meg appraise drive", ChatFormatting.AQUA, DRIVE_FEE));
+			line.append(" ").append(button("message.noclip_backrooms.appraisal.drive_btn", "/meg appraise drive", ChatFormatting.AQUA, Wallet.coinsFor(DRIVE_FEE)));
 		}
 		player.sendSystemMessage(line);
 	}
@@ -125,7 +125,7 @@ public final class Appraisal {
 			fee = 0;
 		}
 		if (!player.isCreative() && Wallet.of(player) < fee) {
-			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.appraisal.no_credits", fee)
+			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.appraisal.no_credits", Wallet.coinsFor(fee))
 					.withStyle(ChatFormatting.RED));
 			return false;
 		}
@@ -179,7 +179,7 @@ public final class Appraisal {
 				SoundSource.PLAYERS, 0.85F, jackpot ? 1.25F : 1.1F);
 		player.sendSystemMessage(Component.translatable(
 				jackpot ? "message.noclip_backrooms.appraisal.jackpot" : "message.noclip_backrooms.appraisal.done",
-				reward.getHoverName(), reward.getCount(), fee)
+				reward.getHoverName(), reward.getCount(), Wallet.coinsFor(fee))
 				.withStyle(jackpot ? ChatFormatting.GOLD : ChatFormatting.AQUA));
 		return true;
 	}

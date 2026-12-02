@@ -69,8 +69,8 @@ final class GammaLayout {
 	static final List<Spot> PEOPLE = List.of(
 			new Spot("gate_west", 23, RESIDENTIAL + 1, 6, "meg_patrol", "M.E.G. Checkpoint Guard", null),
 			new Spot("gate_east", 30, RESIDENTIAL + 1, 6, "meg_patrol", "M.E.G. Checkpoint Guard", null),
-			new Spot("resident_north", 25, RESIDENTIAL + 1, 18, "colonist", "Gamma Resident", null),
-			new Spot("resident_south", 30, RESIDENTIAL + 1, 36, "colonist", "Gamma Resident", null),
+			new Spot("resident_north", 25, RESIDENTIAL + 1, 18, "mechanic", "Gamma Resident", null),
+			new Spot("resident_south", 30, RESIDENTIAL + 1, 36, "granny", "Gamma Resident", null),
 			new Spot("quartermaster", 17, MALL_1 + 1, 5, "meg_patrol", "M.E.G. Quartermaster", "quartermaster"),
 			new Spot("supplier", 23, MALL_1 + 1, 5, "medic", "Gamma Pharmacy", "supplier"),
 			new Spot("buyer", 29, MALL_1 + 1, 5, "trader", "Gamma Buyer", "buyer"),
@@ -78,7 +78,7 @@ final class GammaLayout {
 			new Spot("cook", 5, MALL_2 + 1, 19, "tom", "Food Cart", null),
 			new Spot("pawnbroker", 54, MALL_1 + 1, 42, "trader", "B.N.T.G. Pawnbroker", "buyer"),
 			new Spot("black_market", 52, MALL_1 + 1, 36, "speednoclipper", "Black Market Broker", "black_market"),
-			new Spot("archivist", 37, ADMIN + 1, 44, "colonist", "M.E.G. Archivist", null),
+			new Spot("archivist", 37, ADMIN + 1, 44, "archivist", "M.E.G. Archivist", null),
 			new Spot("mason", 5, TUNNEL + 1, 40, "aiko", "Mason", "mason"));
 
 	private static final short[] TEMPLATE = new short[W * D * Y];
@@ -329,7 +329,7 @@ final class GammaLayout {
 		int y0 = RESIDENTIAL + 1;
 		box(door, door, y0, y0 + 1, row + 3, row + 3, Thing.AIR);
 		int facing = dir == WEST ? EAST : WEST;
-		set(back, y0, row + 1, Thing.COT, facing, 0);
+		// Outposts have no beds (the user, 2026-12-01): one settles in a bed at an organisation's headquarters.
 		set(back, y0, row + 5, Thing.LOCKER, facing, 0);
 		int middle = (door + back) / 2;
 		set(middle, ADMIN - 1, row + 3, Thing.BULB);

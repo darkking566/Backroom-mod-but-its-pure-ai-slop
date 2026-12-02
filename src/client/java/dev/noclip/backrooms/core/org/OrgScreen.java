@@ -104,7 +104,7 @@ public final class OrgScreen extends Screen {
 		g.text(font, account, left + W - 8 - font.width(account), top + 7, GOLD, false);
 		Component standing = view.banned() ? Component.translatable("ui.noclip_backrooms.org.banned")
 				: Component.translatable(view.member() ? "ui.noclip_backrooms.org.member" : "ui.noclip_backrooms.org.outsider")
-						.append("  ").append(Component.translatable("ui.noclip_backrooms.org.favor", view.favor()));
+						.append("  ").append(Component.translatable("ui.noclip_backrooms.org.favor", dev.noclip.backrooms.core.org.Orgs.hearts(view.favor())));
 		g.text(font, standing, left + 8, top + 18, view.banned() ? RED : MUTED, false);
 		for (int i = 0; i < TABS.length; i++) {
 			int tx = left + 8 + i * (TAB_W + 2), ty = top + 30;
@@ -139,7 +139,7 @@ public final class OrgScreen extends Screen {
 		y = textBlock(g, Component.translatable("ui.noclip_backrooms.org.enemies", enemies), x, y, w, MUTED);
 		if (!view.license().isEmpty()) {
 			Component license = Component.translatable("license.noclip_backrooms." + view.license());
-			y = textBlock(g, Component.translatable("ui.noclip_backrooms.org.license", license, view.licenseFavor()), x, y, w, GOLD);
+			y = textBlock(g, Component.translatable("ui.noclip_backrooms.org.license", license, dev.noclip.backrooms.core.org.Orgs.heartsNeeded(view.licenseFavor())), x, y, w, GOLD);
 			y = textBlock(g, Component.translatable("license.noclip_backrooms." + view.license() + ".perk"), x + 6, y, w - 6, MUTED);
 		}
 		y += 4;
@@ -228,7 +228,7 @@ public final class OrgScreen extends Screen {
 			g.itemDecorations(font, offer.goods(), lx + 4, ry + 4);
 			if (inside(mouseX, mouseY, lx + 4, ry + 4, 16, 16)) hovered = offer.goods();
 			g.text(font, font.split(offer.goods().getHoverName(), 108).getFirst(), lx + 24, ry + 3, v.open() ? TEXT : MUTED, false);
-			Component detail = !v.open() ? Component.translatable("ui.noclip_backrooms.org.needs_favor", v.minFavor())
+			Component detail = !v.open() ? Component.translatable("ui.noclip_backrooms.org.needs_favor", dev.noclip.backrooms.core.org.Orgs.heartsNeeded(v.minFavor()))
 					: offer.fromPlayer() ? Component.translatable("shop.noclip_backrooms.have", player == null ? 0 : count(player, offer.goods()))
 					: offer.extra().isEmpty() ? Component.empty() : Component.translatable("shop.noclip_backrooms.extra");
 			g.text(font, detail, lx + 24, ry + 13, !v.open() ? RED : 0xFF606060, false);
@@ -294,11 +294,11 @@ public final class OrgScreen extends Screen {
 			g.fill(lx + 1, ry + 1, lx + LIST_W - 1, ry + ROW - 1, locked ? 0xFF9C9C9C : row % 2 == 0 ? 0xFFC0C0C0 : 0xFFB8B8B8);
 			g.text(font, font.split(jobText(j), BUTTON_X - 10).getFirst(), lx + 4, ry + 3, locked ? MUTED : TEXT, false);
 			Component detail = switch (j.state()) {
-				case "LOCKED" -> Component.translatable("ui.noclip_backrooms.org.needs_favor", j.minFavor());
+				case "LOCKED" -> Component.translatable("ui.noclip_backrooms.org.needs_favor", dev.noclip.backrooms.core.org.Orgs.heartsNeeded(j.minFavor()));
 				case "COOLDOWN" -> Component.translatable("ui.noclip_backrooms.org.job.cooldown", j.cooldownTicks() / 1200 + 1);
 				case "TAKEN" -> Component.translatable("ui.noclip_backrooms.org.job.on_the_way");
 				case "READY" -> Component.translatable("ui.noclip_backrooms.org.job.ready");
-				default -> Component.translatable("ui.noclip_backrooms.org.job.reward", j.favor(), j.pay());
+				default -> Component.translatable("ui.noclip_backrooms.org.job.reward", dev.noclip.backrooms.core.org.Orgs.heartsNeeded(j.favor()), j.pay());
 			};
 			g.text(font, detail, lx + 4, ry + 13, locked || "COOLDOWN".equals(j.state()) ? RED : GREEN, false);
 			Button b = jobButton(j, lx + BUTTON_X, ry + 3);

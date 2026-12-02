@@ -17,7 +17,16 @@ import net.minecraft.world.entity.MobCategory;
  * (art/people, tools/make_people.py, assets/noclip_backrooms/monsters/people.json); a look only changes the clothes.
  */
 public final class People {
-	public static final List<String> LOOKS = List.of("meg_patrol", "colonist", "trader", "medic", "tom", "aiko", "speednoclipper", "shadow_worker");
+	public static final List<String> LOOKS = List.of("meg_patrol", "colonist", "trader", "medic", "tom", "aiko", "speednoclipper", "shadow_worker",
+			"earhart", "astor", "smith", "guggenheim", "christie", "bierce", "fawcett", "arnold", "bellhop", "archivist", "drifter", "wanderer",
+			"uec", "official", "remodeler", "technician", "repository", "maiden", "argos", "jerry", "curator", "ironfist", "lost",
+			"mason", "cultivator", "elder", "girl",
+			"clerk", "student", "granny", "mechanic", "tourist", "commuter", "cultivator2", "cultivator3");
+	/** Looks that ever sleep: each has a NAME_asleep texture, eyes shut (tools/make_people.py SLEEPERS). */
+	public static final List<String> SLEEPERS = List.of("trader", "mechanic", "clerk", "medic", "colonist", "wanderer");
+
+	/** Plain people of no organization: pick among these where a crowd stands together. */
+	public static final List<String> CIVILIANS = List.of("colonist", "wanderer", "drifter", "clerk", "student", "granny", "mechanic", "tourist", "commuter");
 	private static final Map<String, EntityType<Person>> TYPES = new LinkedHashMap<>();
 
 	static {

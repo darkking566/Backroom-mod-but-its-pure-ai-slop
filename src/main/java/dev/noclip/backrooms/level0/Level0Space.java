@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.level0;
 
+import dev.noclip.backrooms.core.ServerState;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -26,7 +27,7 @@ public final class Level0Space {
 	static final int REGION = 5;
 
 	/** How far each player in Level 0 has been carried round the torus (blocks): distances count as walked. */
-	private static final Map<UUID, int[]> CARRIED = new ConcurrentHashMap<>();
+	private static final Map<UUID, int[]> CARRIED = ServerState.track(new ConcurrentHashMap<>());
 
 	private Level0Space() {
 	}

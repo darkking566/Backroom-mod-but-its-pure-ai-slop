@@ -19,6 +19,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -96,7 +97,7 @@ public final class Anomalies {
 	static final Set<String> CARRIED_LIGHTS = Set.of("emergency_lamp", "glow_stick", "mapping_beacon");
 	/** Entity tag marking a Skin-Stealer disguised as a human figure during a Mimics trip. */
 	public static final String MIMIC_FIGURE_TAG = "noclip_backrooms_mimic_figure";
-	private static final List<String> MIMIC_LOOKS = List.of("meg_patrol", "colonist", "tom", "aiko");
+	private static final List<String> MIMIC_LOOKS = Stream.concat(Stream.of("meg_patrol"), People.CIVILIANS.stream()).toList();
 	/** How often a mimic waits in an unopened crate. */
 	static final float MIMIC_CHANCE = 0.25F;
 	private static final int MAX_RED_MIST_ROOMS = 8;

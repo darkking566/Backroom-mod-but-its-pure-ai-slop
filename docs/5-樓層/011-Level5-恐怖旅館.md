@@ -6,7 +6,7 @@
 - **維度 ID**：`noclip_backrooms:level_5`；出口登記鍵 `"5"`（Level 4 樓梯、Level 3 電梯已經接到這個鍵）
 - **參考來源**：[Backrooms 中文維基 Level 5](https://backrooms-wiki-cn.wikidot.com/level-5)（生存難度 2）。頁面授權 CC BY-SA 3.0，開工時要把作者寫進 `CREDITS.md`：原作 Discord13（Fandom）、重寫 Stretchsterz、構想與 Entity 18 ratscrapz、中譯 JLhze
 
-附件：[物件與材質](011-Level5-恐怖旅館（物件與材質）.md)、[結構變化](011-Level5-恐怖旅館（結構變化）.md)、[興趣點](011-Level5-恐怖旅館（興趣點）.md)、[道具與實體](011-Level5-恐怖旅館（道具與實體）.md)
+附件：[物件與材質](011-Level5-恐怖旅館（物件與材質）.md)、[結構變化](011-Level5-恐怖旅館（結構變化）.md)、[興趣點](011-Level5-恐怖旅館（興趣點）.md)、[道具與實體](011-Level5-恐怖旅館（道具與實體）.md)、[第 382 號皇冠升降庭](011-Level5-恐怖旅館（第382號皇冠升降庭）.md)
 
 ## 原文重點
 

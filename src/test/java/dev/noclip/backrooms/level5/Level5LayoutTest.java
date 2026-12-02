@@ -191,4 +191,17 @@ final class Level5LayoutTest {
 			}
 		}
 	}
+
+	@Test
+	void libraryMezzanineLeavesRoomPastTheBookcases() {
+		// Bookcases stand at 1 and 19; at least one free block must lie between them and the rail.
+		for (int along = 1; along <= 19; along++) {
+			for (int side : new int[] {2, 18}) {
+				assertFalse(Level5Layout.libraryRail(side, along), "rail crowds the bookcases at " + side + "," + along);
+				assertFalse(Level5Layout.libraryRail(along, side), "rail crowds the bookcases at " + along + "," + side);
+			}
+		}
+		assertTrue(Level5Layout.libraryRail(3, 3) && Level5Layout.libraryRail(17, 17), "rail corners closed");
+		assertFalse(Level5Layout.libraryRail(10, 3), "stairs need a way through");
+	}
 }

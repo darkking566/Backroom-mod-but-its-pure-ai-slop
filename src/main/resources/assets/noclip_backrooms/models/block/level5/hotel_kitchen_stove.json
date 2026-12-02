@@ -1,0 +1,137 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "noclip_backrooms:block/level5/boiler_riveted_plate",
+    "main": "noclip_backrooms:block/level5/boiler_riveted_plate",
+    "boiler_riveted_plate": "noclip_backrooms:block/level5/boiler_riveted_plate",
+    "hotel_gilded_molding": "noclip_backrooms:block/level5/hotel_gilded_molding"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        2
+      ],
+      "to": [
+        15,
+        12,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#boiler_riveted_plate"
+        },
+        "south": {
+          "texture": "#boiler_riveted_plate"
+        },
+        "east": {
+          "texture": "#boiler_riveted_plate"
+        },
+        "west": {
+          "texture": "#boiler_riveted_plate"
+        },
+        "up": {
+          "texture": "#boiler_riveted_plate"
+        },
+        "down": {
+          "texture": "#boiler_riveted_plate"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        12,
+        4
+      ],
+      "to": [
+        10,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hotel_gilded_molding"
+        },
+        "south": {
+          "texture": "#hotel_gilded_molding"
+        },
+        "east": {
+          "texture": "#hotel_gilded_molding"
+        },
+        "west": {
+          "texture": "#hotel_gilded_molding"
+        },
+        "up": {
+          "texture": "#hotel_gilded_molding"
+        },
+        "down": {
+          "texture": "#hotel_gilded_molding"
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "scale": [
+        0.62,
+        0.62,
+        0.62
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.35,
+        0.35,
+        0.35
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    }
+  }
+}

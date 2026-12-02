@@ -71,10 +71,9 @@ final class BasePlan {
 		};
 	}
 
-	/** First Light: floodlights that never go out, two rows of cots, lockers of supplies, a command desk. */
+	/** First Light: floodlights that never go out, lockers of supplies, a command desk; no beds (2026-12-01, headquarters). */
 	private static Piece outpost(int lx, int lz) {
 		if (at(FLOODLIGHTS, lx, lz)) return Piece.FLOODLIGHT;
-		if ((lz == 20 || lz == 23) && lx >= 18 && lx <= 26 && lx % 2 == 0) return Piece.COT;
 		if (lz == 44 && lx >= 34 && lx <= 44 && lx % 2 == 0) return Piece.LOCKER;
 		if (lz == 23 && lx == 38) return Piece.COMPUTER_DESK;
 		if (lz == 23 && lx == 40) return Piece.DESK;
@@ -84,10 +83,11 @@ final class BasePlan {
 		return null;
 	}
 
-	/** The Trader's Keep: three barter counters, a vault of lockers, a desk with a computer. */
+	/** The Trader's Keep: three barter counters, a vault of lockers, a desk with a computer, bedrolls for its people. */
 	private static Piece keep(int lx, int lz) {
 		if (at(FLOODLIGHTS, lx, lz)) return Piece.FLOODLIGHT;
 		if (lz == 24 && lx >= 22 && lx <= 26 && lx % 2 == 0) return Piece.COUNTER_TRADE;
+		if (lz == 38 && lx >= 19 && lx <= 28 && lx % 3 == 1) return Piece.BEDROLL;
 		if (lz == 44 && lx >= 34 && lx <= 44 && lx % 2 == 0) return Piece.LOCKER;
 		if (lz == 23 && lx == 38) return Piece.COMPUTER_DESK;
 		if (lz == 23 && lx == 40) return Piece.DESK;

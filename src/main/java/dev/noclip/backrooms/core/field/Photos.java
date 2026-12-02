@@ -56,11 +56,11 @@ public final class Photos {
 
 	static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(PhotoPayloads.Capture.TYPE, PhotoPayloads.Capture.CODEC);
-		PayloadTypeRegistry.clientboundPlay().register(PhotoPayloads.Image.TYPE, PhotoPayloads.Image.CODEC);
+		PayloadTypeRegistry.clientboundPlay().registerLarge(PhotoPayloads.Image.TYPE, PhotoPayloads.Image.CODEC, PhotoImage.BYTES + 64);
 		PayloadTypeRegistry.clientboundPlay().register(PhotoPayloads.View.TYPE, PhotoPayloads.View.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(PhotoPayloads.Shoot.TYPE, PhotoPayloads.Shoot.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(PhotoPayloads.Shoot.TYPE, (payload, context) -> Evidence.shoot(context.player(), payload.zoom()));
-		PayloadTypeRegistry.serverboundPlay().register(PhotoPayloads.Upload.TYPE, PhotoPayloads.Upload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().registerLarge(PhotoPayloads.Upload.TYPE, PhotoPayloads.Upload.CODEC, PhotoImage.BYTES + 64);
 		PayloadTypeRegistry.serverboundPlay().register(PhotoPayloads.Request.TYPE, PhotoPayloads.Request.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(PhotoPayloads.Take.TYPE, PhotoPayloads.Take.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(PhotoPayloads.Upload.TYPE,
@@ -103,7 +103,8 @@ public final class Photos {
 		}
 	}
 
-	// shortcut: a photo destroyed other than by selling (lava, despawning) leaves its 31 KB file; clean up if saves grow.
+	// shortcut: a photo destroyed other than by selling (lava, despawning) leaves its 205 KB file; clean up if saves grow.
+	// The extension is from the first format; renaming would orphan the pictures already saved.
 	private static Path file(MinecraftServer server, UUID id) {
 		return server.getWorldPath(LevelResource.ROOT).resolve("noclip_backrooms_photos").resolve(id + ".rgb565");
 	}
@@ -112,8 +113,10 @@ public final class Photos {
 	public static byte[] load(MinecraftServer server, UUID id) {
 		try {
 			Path file = file(server, id);
-			if (!Files.isRegularFile(file) || Files.size(file) != PhotoImage.BYTES) return null;
-			return Files.readAllBytes(file);
+			if (!Files.isRegularFile(file)) return null;
+			long size = Files.size(file);
+			if (size == PhotoImage.OLD_BYTES) return PhotoImage.upgrade(Files.readAllBytes(file));
+			return size == PhotoImage.BYTES ? Files.readAllBytes(file) : null;
 		} catch (IOException e) {
 			LOG.warn("Could not read photo {}", id, e);
 			return null;

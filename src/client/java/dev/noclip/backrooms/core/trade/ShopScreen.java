@@ -1,6 +1,5 @@
 package dev.noclip.backrooms.core.trade;
 
-import dev.noclip.backrooms.core.economy.Wallet;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -57,7 +56,7 @@ public final class ShopScreen extends Screen {
 		Player player = player();
 		if (player == null) return false;
 		if (offer.fromPlayer()) return Shops.count(player.getInventory(), offer.goods()) >= offer.goods().getCount();
-		if ((coins ? dev.noclip.backrooms.core.economy.Economy.coins(player.getInventory()) : Wallet.of(player)) < offer.price()) return false;
+		if (dev.noclip.backrooms.core.economy.Economy.coins(player.getInventory()) < offer.price()) return false;
 		return offer.extra().isEmpty() || Shops.count(player.getInventory(), offer.extra()) >= offer.extra().getCount();
 	}
 
@@ -67,9 +66,9 @@ public final class ShopScreen extends Screen {
 		Player player = player();
 		bevel(g, left, top, W, H, PANEL, LIGHT, SHADE);
 		g.text(font, title, left + 8, top + 8, TEXT, false);
-		Component account = coins
-				? Component.translatable("shop.noclip_backrooms.wallet_coins", player == null ? 0 : dev.noclip.backrooms.core.economy.Economy.coins(player.getInventory()))
-				: Component.translatable("shop.noclip_backrooms.wallet", player == null ? 0 : Wallet.of(player));
+		// Money is coins in the pocket, at every merchant (no credits, 2026-12-01).
+		Component account = Component.translatable("shop.noclip_backrooms.wallet_coins",
+				player == null ? 0 : dev.noclip.backrooms.core.economy.Economy.coins(player.getInventory()));
 		g.text(font, account, left + W - 8 - font.width(account), top + 8, 0xFF7A5C00, false);
 		g.text(font, Component.translatable("guild.noclip_backrooms.about." + role.id()), left + 8, top + 20, 0xFF5A5A5A, false);
 

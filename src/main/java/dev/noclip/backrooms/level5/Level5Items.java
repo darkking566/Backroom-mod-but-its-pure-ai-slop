@@ -87,10 +87,22 @@ public final class Level5Items {
 					return InteractionResult.SUCCESS;
 				}
 				sp.getCooldowns().addCooldown(stack, 20 * 60);
+				int alerted = 0;
+				if (!sp.isCreative() && !sp.isSpectator()) {
+					for (var mob : sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
+							sp.getBoundingBox().inflate(24), m -> m.isAlive() && m instanceof net.minecraft.world.entity.monster.Enemy)) {
+						mob.setTarget(sp);
+						alerted++;
+					}
+				}
 				if (Level5RoomDoorBlock.unlockNearest(sl, player.blockPosition(), 18)) {
-					sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.bell_unlocked"));
+					sp.sendOverlayMessage(Component.translatable(alerted > 0
+							? "message.noclip_backrooms.level5.bell_unlocked_alert"
+							: "message.noclip_backrooms.level5.bell_unlocked"));
 				} else {
-					sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.bell_no_door"));
+					sp.sendOverlayMessage(Component.translatable(alerted > 0
+							? "message.noclip_backrooms.level5.bell_no_door_alert"
+							: "message.noclip_backrooms.level5.bell_no_door"));
 				}
 			}
 			return InteractionResult.SUCCESS;

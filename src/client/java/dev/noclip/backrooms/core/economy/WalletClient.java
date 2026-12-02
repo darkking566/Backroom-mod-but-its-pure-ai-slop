@@ -8,7 +8,7 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 
-/** The account's balance under the inventory, wherever the player is. */
+/** The coins in the pocket under the inventory (money is the Backrooms common currency only, 2026-12-01). */
 public final class WalletClient {
 	private WalletClient() {
 	}
@@ -25,7 +25,7 @@ public final class WalletClient {
 		Minecraft client = Minecraft.getInstance();
 		if (client.player == null) return;
 		int imageHeight = screen instanceof CreativeModeInventoryScreen ? 136 : 166;
-		Component text = Component.translatable("shop.noclip_backrooms.wallet", Wallet.of(client.player));
+		Component text = Component.translatable("shop.noclip_backrooms.wallet_coins", Economy.coins(client.player.getInventory()));
 		graphics.centeredText(client.font, text, screen.width / 2, (screen.height + imageHeight) / 2 + 4, 0xFFFFE27A);
 	}
 }

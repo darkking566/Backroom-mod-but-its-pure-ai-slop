@@ -158,7 +158,7 @@ public final class RelayService {
 	}
 
 	private static void sendBoxMenu(ServerPlayer player) {
-		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.relay.menu_header", FEE_PER_STACK)
+		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.relay.menu_header", Wallet.coinsFor(FEE_PER_STACK))
 				.withStyle(ChatFormatting.GOLD));
 		MutableComponent actions = btn("message.noclip_backrooms.relay.open_btn", "/meg relay", ChatFormatting.AQUA)
 				.append(" ")
@@ -269,7 +269,7 @@ public final class RelayService {
 		}
 		long fee = shortcutCost(targetLevel, Quota.hasMapped(server, targetLevel));
 		if (!player.isCreative() && !Wallet.take(player, fee)) {
-			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.shortcut.no_credits", fee)
+			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.shortcut.no_credits", Wallet.coinsFor(fee))
 					.withStyle(ChatFormatting.RED));
 			return false;
 		}
@@ -322,7 +322,7 @@ public final class RelayService {
 		}
 		long fee = repairCost(stack.getDamageValue(), stack.getMaxDamage(), engLevel(player));
 		if (!player.isCreative() && !Wallet.take(player, fee)) {
-			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.repair.no_credits", fee)
+			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.repair.no_credits", Wallet.coinsFor(fee))
 					.withStyle(ChatFormatting.RED));
 			return false;
 		}
@@ -330,7 +330,7 @@ public final class RelayService {
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
 				SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.75F, 1.1F);
 		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.repair.done_one",
-				stack.getHoverName(), fee).withStyle(ChatFormatting.GREEN));
+				stack.getHoverName(), Wallet.coinsFor(fee)).withStyle(ChatFormatting.GREEN));
 		return true;
 	}
 
@@ -361,7 +361,7 @@ public final class RelayService {
 			totalFee += repairCost(s.getDamageValue(), s.getMaxDamage(), eng);
 		}
 		if (!player.isCreative() && !Wallet.take(player, totalFee)) {
-			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.repair.no_credits", totalFee)
+			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.repair.no_credits", Wallet.coinsFor(totalFee))
 					.withStyle(ChatFormatting.RED));
 			return false;
 		}
@@ -399,7 +399,7 @@ public final class RelayService {
 		long fee = FEE_PER_STACK * nonEmpty.size();
 		if (!Wallet.take(player, fee)) {
 			for (ItemStack s : nonEmpty) returnItem(player, s);
-			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.relay.no_credits", fee)
+			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.relay.no_credits", Wallet.coinsFor(fee))
 					.withStyle(ChatFormatting.RED));
 			return false;
 		}
@@ -407,7 +407,7 @@ public final class RelayService {
 		RELAYED_THIS_TRIP.merge(player.getUUID(), deposited, Integer::sum);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
 				SoundEvents.ENDER_CHEST_CLOSE, SoundSource.PLAYERS, 0.7F, 1.25F);
-		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.relay.sent", deposited, fee)
+		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.relay.sent", deposited, Wallet.coinsFor(fee))
 				.withStyle(ChatFormatting.GREEN));
 		return true;
 	}
@@ -456,7 +456,7 @@ public final class RelayService {
 		player.setAttached(Holders.INSURED, true);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
 				SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 0.8F, 1.1F);
-		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.insurance.bought", INSURANCE_PRICE)
+		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.insurance.bought", Wallet.coinsFor(INSURANCE_PRICE))
 				.withStyle(ChatFormatting.GREEN));
 		return true;
 	}
@@ -468,7 +468,7 @@ public final class RelayService {
 					.withStyle(ChatFormatting.GREEN));
 			return;
 		}
-		MutableComponent line = Component.translatable("message.noclip_backrooms.insurance.offer", INSURANCE_PRICE)
+		MutableComponent line = Component.translatable("message.noclip_backrooms.insurance.offer", Wallet.coinsFor(INSURANCE_PRICE))
 				.withStyle(ChatFormatting.GRAY)
 				.append(" ")
 				.append(btn("message.noclip_backrooms.insurance.buy_btn", "/meg insure", ChatFormatting.GOLD, INSURANCE_PRICE));

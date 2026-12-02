@@ -2,18 +2,26 @@ package dev.noclip.backrooms.core.field;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.noclip.backrooms.BackroomsMod;
+import dev.noclip.backrooms.core.look.Look;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The camera's client side: takes the picture (the HUD is put away for the shutter, so only the world is in it), and
@@ -64,13 +72,62 @@ public final class PhotoClient {
 		UUID id = SHOTS.peek();
 		shutterDone(client);
 		float exposure = Viewfinder.exposure();
+		// Measured now, with the camera still as it was for the frame being read.
+		PhotoImage.Depth depth = measure(client);
 		Viewfinder.captured();
 		Screenshot.takeScreenshot(client.gameRenderer.mainRenderTarget(), screen -> {
 			try (screen) {
-				byte[] pixels = PhotoImage.develop(screen::getPixel, screen.getWidth(), screen.getHeight(), id.getLeastSignificantBits(), exposure);
+				byte[] pixels = PhotoImage.develop(screen::getPixel, screen.getWidth(), screen.getHeight(), id.getLeastSignificantBits(), exposure, depth);
 				if (ClientPlayNetworking.canSend(PhotoPayloads.Upload.TYPE)) ClientPlayNetworking.send(new PhotoPayloads.Upload(id, pixels));
 			}
 		});
+	}
+
+	private static final int RAYS_X = 162, RAYS_Y = 108;
+	private static final double FLASH_REACH = 32;
+
+	/** The flash's range finding: a grid of rays through the frame, read back smoothly between them. */
+	private static PhotoImage.Depth measure(Minecraft client) {
+		Camera camera = client.gameRenderer.mainCamera();
+		Vec3 eye = camera.position();
+		Vec3 forward = new Vec3(camera.forwardVector()), up = new Vec3(camera.upVector()), right = new Vec3(camera.leftVector()).scale(-1);
+		int width = client.gameRenderer.mainRenderTarget().width, height = client.gameRenderer.mainRenderTarget().height;
+		// Half the frame's height and width one block ahead: the screen's, cut down to the 3:2 crop.
+		double tan = Math.tan(Math.toRadians(camera.getFov()) / 2);
+		double tanY = tan * Math.min(height, width * 2 / 3) / height, tanX = tan * Math.min(width, height * 3 / 2) / height;
+		List<Entity> things = client.level.getEntities(client.player, client.player.getBoundingBox().inflate(FLASH_REACH), e -> !e.isInvisible());
+		// The camcorder filter is a wide lens (camcorder.fsh): the rays have to bend as the picture does.
+		boolean lens = Look.active(client) && !Look.shadersActive();
+		double spanX = (double) Math.min(width, height * 3 / 2) / width, spanY = (double) Math.min(height, width * 2 / 3) / height;
+		float[] far = new float[RAYS_X * RAYS_Y];
+		for (int j = 0; j < RAYS_Y; j++) {
+			for (int i = 0; i < RAYS_X; i++) {
+				double x = (i + 0.5) / RAYS_X * 2 - 1, y = 1 - (j + 0.5) / RAYS_Y * 2;
+				double cx = x * spanX / 2, cy = y * spanY / 2;
+				double bend = lens ? 0.95 + 0.12 * (cx * cx + cy * cy) : 1;
+				Vec3 ray = forward.add(right.scale(x * tanX * bend)).add(up.scale(y * tanY * bend)).normalize();
+				Vec3 end = eye.add(ray.scale(FLASH_REACH));
+				HitResult hit = client.level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, client.player));
+				double nearest = hit.getType() == HitResult.Type.MISS ? FLASH_REACH : hit.getLocation().distanceTo(eye);
+				for (Entity thing : things) {
+					// A soft oval rather than the hitbox, whose corners would show as a lit rectangle around a creature.
+					Vec3 middle = thing.getBoundingBox().getCenter();
+					double along = middle.subtract(eye).dot(ray);
+					if (along <= 0 || along >= nearest) continue;
+					Vec3 off = eye.add(ray.scale(along)).subtract(middle);
+					double r = Math.hypot(Math.hypot(off.x, off.z) / (thing.getBbWidth() / 2), off.y / (thing.getBbHeight() / 2));
+					nearest = Mth.lerp(Mth.clamp((1.0 - r) / 0.5, 0, 1), nearest, along);
+				}
+				far[j * RAYS_X + i] = (float) nearest;
+			}
+		}
+		return (u, v) -> {
+			double x = Math.max(0, Math.min(RAYS_X - 1, u * RAYS_X - 0.5)), y = Math.max(0, Math.min(RAYS_Y - 1, v * RAYS_Y - 0.5));
+			int i = (int) x, j = (int) y, i1 = Math.min(RAYS_X - 1, i + 1), j1 = Math.min(RAYS_Y - 1, j + 1);
+			double top = Mth.lerp(x - i, far[j * RAYS_X + i], far[j * RAYS_X + i1]);
+			double bottom = Mth.lerp(x - i, far[j1 * RAYS_X + i], far[j1 * RAYS_X + i1]);
+			return Mth.lerp(y - j, top, bottom);
+		};
 	}
 
 	/** The shutter closes: the HUD comes back. Shots asked for meanwhile are of the same moment and are let go. */
@@ -81,11 +138,11 @@ public final class PhotoClient {
 	}
 
 	/** The texture of a photo's picture, or null until it has come (ask once with {@link #request}). */
-	static Identifier texture(UUID photo) {
+	public static Identifier texture(UUID photo) {
 		return TEXTURES.get(photo);
 	}
 
-	static void request(UUID photo) {
+	public static void request(UUID photo) {
 		if (!TEXTURES.containsKey(photo)) ClientPlayNetworking.send(new PhotoPayloads.Request(photo));
 	}
 

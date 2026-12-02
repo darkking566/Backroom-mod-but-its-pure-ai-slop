@@ -50,11 +50,14 @@ final class Level5PoiPlanTest {
 
 	@Test
 	void galleryPortraitAlwaysHasItsWall() {
-		for (long seed = 1; seed <= 40; seed++) {
+		for (long seed = 1; seed <= 400; seed++) {
 			Level5Plan plan = Level5Plan.of(seed, 0, 0);
 			for (PlacedPoi poi : Level5PoiPlan.of(seed, 0, 0).pois) {
 				if (poi.kind() != PoiKind.STARING_GALLERY) continue;
 				assertEquals(Level5Plan.Edge.WALL, plan.edge(poi.cell(), Level5Plan.WEST), "seed=" + seed);
+				// The tile behind the portrait (lx=0, lz=3): large rooms can open a side the plan still calls a wall.
+				assertEquals(Level5Layout.Kind.WALL, Level5Layout.tile(seed, poi.cellI() * Level5Plan.CELL,
+						poi.cellJ() * Level5Plan.CELL + 3).kind(), "no wall behind the portrait, seed=" + seed);
 			}
 		}
 	}
@@ -84,9 +87,34 @@ final class Level5PoiPlanTest {
 				}
 			}
 		}
-		assertEquals(24, PoiKind.values().length);
+		assertEquals(26, PoiKind.values().length);
 		for (PoiKind kind : PoiKind.values()) {
 			assertTrue(allSeen.contains(kind), "POI kind never spawned across 108 regions: " + kind);
+		}
+	}
+
+	@Test
+	void phase1PoiPlacementInvariantsHold() {
+		for (long seed = 1; seed <= 12; seed++) {
+			for (int rx = -1; rx <= 1; rx++) {
+				for (int rz = -1; rz <= 1; rz++) {
+					Level5Plan plan = Level5Plan.of(seed, rx, rz);
+					for (PlacedPoi poi : Level5PoiPlan.of(seed, rx, rz).pois) {
+						ZoneKind z = plan.zones[poi.cell()];
+						if (poi.kind() == PoiKind.LOCKED_LUXURY_SUITE) {
+							assertTrue(z == ZoneKind.SUITE_ROOM || z == ZoneKind.GUEST_ROOM,
+									"LOCKED_LUXURY_SUITE must not spawn in open corridor: " + z);
+						}
+						if (poi.kind() == PoiKind.PARTY_WALL || poi.kind() == PoiKind.BEAST_OFFICE) {
+							assertEquals(ZoneKind.MAIN_CORRIDOR, z, poi.kind() + " must be in a dead-end corridor");
+						}
+						if (rx == 0 && rz == 0) {
+							assertNotEquals(PoiKind.BEAST_OFFICE, poi.kind(), "no ultra-rare boss in origin region");
+							assertNotEquals(PoiKind.MOTH_QUEEN_BOILER, poi.kind(), "no ultra-rare boss in origin region");
+						}
+					}
+				}
+			}
 		}
 	}
 }

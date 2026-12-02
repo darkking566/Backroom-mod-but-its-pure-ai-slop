@@ -23,7 +23,7 @@ public final class LevelExits {
 	}
 
 	private static final Map<String, Arrival> OPEN = new ConcurrentHashMap<>();
-	private static final Map<UUID, Integer> LAST_REFUSED = new HashMap<>();
+	private static final Map<UUID, Integer> LAST_REFUSED = ServerState.track(new HashMap<>());
 	private static final int REFUSE_INTERVAL = 40;
 	private static int refusals;
 
@@ -50,8 +50,8 @@ public final class LevelExits {
 		LISTENERS.add(listener);
 	}
 
-	private static final Map<UUID, Integer> LOCKED_UNTIL = new HashMap<>();
-	private static final Map<UUID, int[]> ANCHORS = new HashMap<>();
+	private static final Map<UUID, Integer> LOCKED_UNTIL = ServerState.track(new HashMap<>());
+	private static final Map<UUID, int[]> ANCHORS = ServerState.track(new HashMap<>());
 	/** How far a trip through an exit lands from the exit, in blocks, and how far out anyone is let go. */
 	private static final int NEAR = 40_000, SPREAD = 120_000, LIMIT = 2_000_000;
 
@@ -64,7 +64,7 @@ public final class LevelExits {
 	public static void use(ServerPlayer player, String level) {
 		MinecraftServer server = player.level().getServer();
 		// From Level 0 into Level 1 only once the wanderer has shown the way (core.story.Wanderer, 2026-11-30).
-		if (level.equals("1") && dev.noclip.backrooms.level0.Level0.is(player.level())
+		if (level.equals("1") && BackroomsDimensions.is(player.level(), "0")
 				&& !dev.noclip.backrooms.core.story.Wanderer.led(player)) {
 			Integer last = LAST_REFUSED.get(player.getUUID());
 			if (last == null || server.getTickCount() - last >= REFUSE_INTERVAL || server.getTickCount() < last) {

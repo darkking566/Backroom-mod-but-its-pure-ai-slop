@@ -174,7 +174,11 @@ public final class Level0Mirror {
 					int dx = Math.floorMod(change.x() - baseX, Level0Space.PERIOD), dz = Math.floorMod(change.z() - baseZ, Level0Space.PERIOD);
 					if (dx > 15 || dz > 15) continue;
 					BlockPos at = new BlockPos(minX + dx, change.y(), minZ + dz);
-					if (!chunk.getBlockState(at).equals(change.state())) chunk.setBlockState(at, change.state(), 0);
+					// Without the block-entity and on-place side effects: those ask the level for this very chunk, which is not
+					// in it until CHUNK_LOAD is over, and the server waits for it forever (a crate broken in the Stage, its copy loading).
+					if (!chunk.getBlockState(at).equals(change.state())) {
+						chunk.setBlockState(at, change.state(), Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS | Block.UPDATE_SKIP_ON_PLACE);
+					}
 				}
 			}
 		} finally {

@@ -75,5 +75,7 @@ public final class Level5 {
 		Level5Factions.register();
 		Level5Monsters.register();
 		Level5MicroEvents.register();
+		Level5ExitSigns.register();
+		Level5Atrium382Events.register();
 	}
 }

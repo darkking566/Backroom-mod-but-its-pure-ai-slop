@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.level5;
 
+import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.level1.Level1Items;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -8,7 +9,9 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.object.builder.v1.block.type.BlockSetTypeBuilder;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -35,8 +38,11 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TransparentBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -152,7 +158,7 @@ public final class Level5Blocks {
 	// Phase 2 carryable furniture (in KEEP)
 	public static final Block HOTEL_CHESTERFIELD = register("hotel_chesterfield",
 			woodWall(MapColor.COLOR_RED).noOcclusion(),
-			p -> new Level5BigBlock(p, 3, 1, 15));
+			p -> new Level5BlenderPropBlock(p, 3, 1, 15));
 	public static final Block HOTEL_PEDESTAL_TABLE = register("hotel_pedestal_table",
 			woodWall(MapColor.COLOR_BROWN).noOcclusion(),
 			p -> shaped(p, TABLE_SHAPE));
@@ -181,27 +187,39 @@ public final class Level5Blocks {
 			p -> new Level5BigBlock(p, 1, 2, 32));
 	public static final Block HOTEL_GRANDFATHER_CLOCK = register("hotel_grandfather_clock",
 			woodWall(MapColor.COLOR_BROWN).noOcclusion().lightLevel(s -> 3),
-			p -> new Level5BigBlock(p, 1, 1, 32));
+			p -> new Level5BlenderPropBlock(p, 1, 1, 32));
 	public static final Block HOTEL_PORTRAIT = register("hotel_portrait",
 			woodWall(MapColor.GOLD).noOcclusion().noCollision(),
 			p -> new Level5FacingBlock(p, Level5FacingBlock.northBox(1, 1, 14, 15, 15, 16)));
 	public static final Block BEVERLY_MAHJONG_TABLE = register("beverly_mahjong_table",
 			unbreakable(MapColor.COLOR_GREEN, SoundType.WOOD).noOcclusion(),
-			p -> shaped(p, TABLE_SHAPE));
+			MahjongTableBlock::new);
 	public static final Block BEVERLY_SILVER_PLAQUE = register("beverly_silver_plaque",
 			metal(MapColor.SNOW).strength(1.0F).noOcclusion().noCollision(),
 			p -> new Level5FacingBlock(p, Level5FacingBlock.northBox(2, 5, 14.5, 14, 11, 16)));
 
-	// Phase 2 Boiler Room machinery
+	// Phase 2 Boiler Room machinery (upgraded to full multi-block machines)
 	public static final Block BOILER_HORIZONTAL = register("boiler_horizontal",
 			metal(MapColor.COLOR_CYAN).noOcclusion(),
-			p -> new Level5FacingBlock(p, Level5FacingBlock.full()));
+			p -> new Level5BigBlock(p, 2, 1, 30));
 	public static final Block BOILER_FURNACE = register("boiler_furnace",
 			metal(MapColor.COLOR_ORANGE).noOcclusion().lightLevel(s -> 11),
-			p -> new Level5FacingBlock(p, Level5FacingBlock.full()));
+			p -> new Level5BigBlock(p, 2, 1, 30));
 	public static final Block BOILER_HANDWHEEL = register("boiler_handwheel",
 			metal(MapColor.COLOR_BLACK).strength(1.5F).noOcclusion(),
 			HandwheelBlock::new);
+
+	// Phase 3 iconic hotel props & face-in-wallpaper anomaly
+	public static final Block HOTEL_DAMASK_FACE = register("hotel_damask_face", woodWall(MapColor.COLOR_RED));
+	public static final Block HOTEL_GRAND_PIANO = register("hotel_grand_piano",
+			woodWall(MapColor.COLOR_BLACK).noOcclusion(),
+			p -> new Level5BigBlock(p, 2, 2, 16));
+	public static final Block HOTEL_BILLIARD_TABLE = register("hotel_billiard_table",
+			woodWall(MapColor.COLOR_GREEN).noOcclusion(),
+			p -> new Level5BigBlock(p, 2, 3, 14));
+	public static final Block HOTEL_CLAWFOOT_TUB = register("hotel_clawfoot_tub",
+			metal(MapColor.SNOW).noOcclusion(),
+			p -> new Level5BigBlock(p, 1, 2, 13));
 
 	// Phase 3 large-hall furniture & Boiler Room hive growth
 	public static final Block HOTEL_BOOKCASE = register("hotel_bookcase", woodWall(MapColor.COLOR_BROWN),
@@ -275,6 +293,63 @@ public final class Level5Blocks {
 	public static final Block BOILER_CAGE_LAMP_BROKEN = register("boiler_cage_lamp_broken", fixture(0),
 			p -> shaped(p, CAGE_LAMP_SHAPE));
 
+	// Realistic hotel back-of-house, kitchen, restroom & laundry architecture (128px labPBR)
+	public static final Block HOTEL_TILE_WHITE = register("hotel_tile_white", wall(MapColor.QUARTZ));
+	public static final Block HOTEL_TILE_WAINSCOT = register("hotel_tile_wainscot", wall(MapColor.COLOR_GREEN));
+	public static final Block HOTEL_KITCHEN_FLOOR = register("hotel_kitchen_floor", stone(MapColor.TERRACOTTA_RED));
+	public static final Block HOTEL_SERVICE_WALL = register("hotel_service_wall", wall(MapColor.COLOR_LIGHT_GRAY));
+	public static final Block HOTEL_TERRAZZO_FLOOR = register("hotel_terrazzo_floor", stone(MapColor.COLOR_LIGHT_GRAY));
+	public static final Block HOTEL_FREEZER_WALL = register("hotel_freezer_wall", metal(MapColor.ICE));
+	public static final Block HOTEL_HANGING_SHEET = register("hotel_hanging_sheet",
+			carpet(MapColor.SNOW).noOcclusion().noCollision(),
+			p -> new Level5FacingBlock(p, Level5FacingBlock.northBox(0, 0, 7, 16, 16, 9)));
+	public static final Block HOTEL_KEY_RACK = register("hotel_key_rack",
+			woodWall(MapColor.COLOR_BROWN).noOcclusion(),
+			p -> new Level5FacingBlock(p, Level5FacingBlock.northBox(0, 0, 11, 16, 16, 16)));
+	public static final Block HOTEL_STAFF_SIGN = register("hotel_staff_sign",
+			metal(MapColor.GOLD).strength(1.0F).noOcclusion().noCollision(),
+			p -> new Level5FacingBlock(p, Level5FacingBlock.northBox(2, 4, 14.5, 14, 12, 16)));
+	public static final Block HOTEL_BULKHEAD_LAMP = register("hotel_bulkhead_lamp", fixture(11),
+			p -> new Level5FacingBlock(p, Level5FacingBlock.northBox(4, 4, 11, 12, 12, 16)));
+
+	// Realistic hotel 3D Blender multi-block props (rendered via Level5PropRenderer)
+	public static final Block HOTEL_HOUSEKEEPING_CART = register("hotel_housekeeping_cart",
+			woodWall(MapColor.COLOR_BROWN).noOcclusion(),
+			p -> new Level5BlenderPropBlock(p, 1, 2, 24));
+	public static final Block HOTEL_LINEN_SHELF = register("hotel_linen_shelf",
+			woodWall(MapColor.COLOR_BROWN).noOcclusion(),
+			p -> new Level5BlenderPropBlock(p, 2, 1, 32));
+	public static final Block HOTEL_KITCHEN_STOVE = register("hotel_kitchen_stove",
+			metal(MapColor.COLOR_BLACK).noOcclusion().lightLevel(s -> 5),
+			p -> new Level5BlenderPropBlock(p, 2, 1, 28));
+	public static final Block HOTEL_PREP_ISLAND = register("hotel_prep_island",
+			metal(MapColor.METAL).noOcclusion(),
+			p -> new Level5BlenderPropBlock(p, 2, 1, 16));
+	public static final Block HOTEL_DUMBWAITER = register("hotel_dumbwaiter",
+			woodWall(MapColor.COLOR_BROWN).noOcclusion().lightLevel(s -> 3),
+			p -> new Level5BlenderPropBlock(p, 1, 1, 32));
+	public static final Block HOTEL_VINTAGE_WASHER = register("hotel_vintage_washer",
+			metal(MapColor.QUARTZ).noOcclusion(),
+			p -> new Level5BlenderPropBlock(p, 2, 1, 24));
+	public static final Block HOTEL_VANITY_SINK = register("hotel_vanity_sink",
+			wall(MapColor.QUARTZ).noOcclusion(),
+			p -> new Level5BlenderPropBlock(p, 1, 1, 16));
+	public static final Block HOTEL_VINTAGE_TOILET = register("hotel_vintage_toilet",
+			wall(MapColor.SNOW).noOcclusion(),
+			p -> new Level5BlenderPropBlock(p, 1, 1, 16));
+	public static final Block HOTEL_SWITCHBOARD = register("hotel_switchboard",
+			woodWall(MapColor.COLOR_BROWN).noOcclusion().lightLevel(s -> 5),
+			p -> new Level5BlenderPropBlock(p, 2, 1, 24));
+
+	public static final BlockEntityType<Level5PropBlockEntity> PROP_BLOCK_ENTITY = Registry.register(
+			BuiltInRegistries.BLOCK_ENTITY_TYPE,
+			Level5.id("hotel_prop_entity"),
+			FabricBlockEntityTypeBuilder.create(Level5PropBlockEntity::new,
+					HOTEL_CHESTERFIELD, HOTEL_GRANDFATHER_CLOCK, HOTEL_PHONOGRAPH, BEVERLY_MAHJONG_TABLE,
+					HOTEL_HOUSEKEEPING_CART, HOTEL_LINEN_SHELF, HOTEL_KITCHEN_STOVE, HOTEL_PREP_ISLAND,
+					HOTEL_DUMBWAITER, HOTEL_VINTAGE_WASHER, HOTEL_VANITY_SINK, HOTEL_VINTAGE_TOILET,
+					HOTEL_SWITCHBOARD).build());
+
 	private Level5Blocks() {
 	}
 
@@ -337,9 +412,19 @@ public final class Level5Blocks {
 		return block;
 	}
 
-	private static final class PhonographBlock extends Level5FacingBlock {
+	private static final class PhonographBlock extends Level5FacingBlock implements EntityBlock {
 		PhonographBlock(Properties properties) {
 			super(properties, Level5FacingBlock.northBox(3, 0, 3, 13, 15, 13));
+		}
+
+		@Override
+		protected RenderShape getRenderShape(BlockState state) {
+			return RenderShape.INVISIBLE;
+		}
+
+		@Override
+		public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+			return new Level5PropBlockEntity(pos, state);
 		}
 
 		@Override
@@ -352,8 +437,29 @@ public final class Level5Blocks {
 		}
 	}
 
+	private static final class MahjongTableBlock extends Block implements EntityBlock {
+		MahjongTableBlock(Properties properties) {
+			super(properties);
+		}
+
+		@Override
+		protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+			return TABLE_SHAPE;
+		}
+
+		@Override
+		protected RenderShape getRenderShape(BlockState state) {
+			return RenderShape.INVISIBLE;
+		}
+
+		@Override
+		public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+			return new Level5PropBlockEntity(pos, state);
+		}
+	}
+
 	private static final class ServiceBellBlock extends Block {
-		private static final Map<UUID, Integer> COOLDOWNS = new HashMap<>();
+		private static final Map<UUID, Integer> COOLDOWNS = ServerState.track(new HashMap<>());
 
 		ServiceBellBlock(Properties properties) {
 			super(properties);

@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.level3;
 
+import dev.noclip.backrooms.core.ServerState;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -36,7 +37,7 @@ final class Level3GateBlock extends Block {
 	static final int PICKS = 6;
 	private static final int FORGET_AFTER = 100;
 	private static final VoxelShape[] CLOSED = Level3Shapes.axis(0, 0, 7, 16, 16, 9);
-	private static final Map<BlockPos, int[]> PROGRESS = new HashMap<>();
+	private static final Map<BlockPos, int[]> PROGRESS = ServerState.track(new HashMap<>());
 
 	Level3GateBlock(Properties properties) {
 		super(properties);

@@ -39,6 +39,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.AABB;
@@ -115,11 +116,9 @@ final class Level4Bases {
 				if (poi != null && poi.kind() == Level4PoiPlan.PoiKind.EVACUATED_OUTPOST) {
 					return Level4PoiEvents.useOutpostCot(sl, sp, dev.noclip.backrooms.core.LongBedBlock.head(pos, state), now);
 				}
-				LevelData.RespawnData spot = LevelData.RespawnData.of(world.dimension(), sp.blockPosition(), sp.getYRot(), 0);
-				Trips.settle(sp, spot);
-				world.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.8F, 0.8F);
-				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.settled",
-						Component.translatable("settlement.noclip_backrooms.omega")));
+				// Outposts have no beds to settle in (the user, 2026-12-01): that is at an organisation's headquarters.
+				world.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.6F, 0.7F);
+				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.settle_at_headquarters"));
 				return InteractionResult.SUCCESS;
 			}
 
@@ -445,12 +444,7 @@ final class Level4Bases {
 					int cx = rx * Level4Plan.SIZE + room.cx() * Level4Plan.CELL + 3;
 					int cz = rz * Level4Plan.SIZE + room.cz() * Level4Plan.CELL + 3;
 					if (player.distanceToSqr(cx + 0.5, Level4ChunkGenerator.FLOOR_Y + 1, cz + 0.5) > 48 * 48) continue;
-					if (!level.isLoaded(new BlockPos(x0, Level4ChunkGenerator.FLOOR_Y, z0))
-							|| !level.isLoaded(new BlockPos(x1, Level4ChunkGenerator.FLOOR_Y, z0))
-							|| !level.isLoaded(new BlockPos(x0, Level4ChunkGenerator.FLOOR_Y, z1))
-							|| !level.isLoaded(new BlockPos(x1, Level4ChunkGenerator.FLOOR_Y, z1))) {
-						continue;
-					}
+					if (!roomLoaded(level, x0, z0, x1, z1)) continue;
 					AABB box = new AABB(x0, Level4ChunkGenerator.FLOOR_Y, z0, x1 + 1, Level4ChunkGenerator.FLOOR_Y + 5, z1 + 1);
 					if (!level.getEntitiesOfClass(Person.class, box).isEmpty()) continue;
 
@@ -468,28 +462,30 @@ final class Level4Bases {
 							spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1, cx - 2, cz, "meg_patrol", "M.E.G. Omega Quartermaster", STAFF_TAG, ShopRole.QUARTERMASTER.tag(), true);
 							spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1, cx + 2, cz, "trader", "M.E.G. Omega Trader", STAFF_TAG, ShopRole.SUPPLIER.tag(), true);
 							// 2 strolling squad operatives
-							spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1, x0 + 4, cz - 5, "colonist", "M.E.G. Squad Operative", STAFF_TAG, OMEGA_SQUAD_TAG, true);
-							spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1, x0 + 4, cz + 5, "speednoclipper", "M.E.G. Squad Operative", STAFF_TAG, OMEGA_SQUAD_TAG, true);
+							spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1, x0 + 4, cz - 5, "meg_patrol", "M.E.G. Squad Operative", STAFF_TAG, OMEGA_SQUAD_TAG, true);
+							spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1, x0 + 4, cz + 5, "meg_patrol", "M.E.G. Squad Operative", STAFF_TAG, OMEGA_SQUAD_TAG, true);
 							// Discreet black-market broker in the east supply wing (separate tag so Omega's 10 M.E.G. staff stay 10).
 							spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1, x1 - 4, cz - 4, ShopRole.BLACK_MARKET.look(),
 									"Black Market Broker", "noclip_backrooms_level4_black_market", ShopRole.BLACK_MARKET.tag(), true);
 						}
 						case AMOR_CAMP -> {
 							// Wiki: exactly 10 members, fightable
-							spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1, cx - 1, cz, "colonist", "Amor Incrementum Elder", AMOR_TAG, null, false);
+							spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1, cx - 1, cz, "elder", "Amor Incrementum Elder", AMOR_TAG, null, false);
 							int[][] offsets = {
 									{2, 0}, {0, 2}, {0, -2}, {-5, -5}, {5, -5}, {-5, 5}, {5, 5}, {-6, 1}, {6, -1}
 							};
-							for (int[] off : offsets) {
+							String[] growers = {"cultivator", "cultivator2", "cultivator3"};
+							for (int k = 0; k < offsets.length; k++) {
+								int[] off = offsets[k];
 								spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1,
-										cx + off[0], cz + off[1], "colonist", "Amor Incrementum Cultivator", AMOR_TAG, null, false);
+										cx + off[0], cz + off[1], growers[k % growers.length], "Amor Incrementum Cultivator", AMOR_TAG, null, false);
 							}
 						}
 						case TBD_ROOM -> {
 							// Wiki: exactly 6 members
 							spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1, cx, cz - 2, "trader", "T.B.D. Collector", TBD_TAG, null, true);
 							int[][] offsets = {{-2, 0}, {2, 0}, {0, 3}, {-3, -4}, {3, 4}};
-							String[] looks = {"colonist", "aiko", "tom", "colonist", "aiko"};
+							String[] looks = {"colonist", "wanderer", "drifter", "clerk", "student"};
 							for (int k = 0; k < offsets.length; k++) {
 								spawned += spawnFactionPerson(level, seed, room.kind(), x0, z0, x1, z1,
 										cx + offsets[k][0], cz + offsets[k][1], looks[k], "T.B.D. Member", TBD_TAG, null, true);
@@ -502,6 +498,16 @@ final class Level4Bases {
 			}
 		}
 		return spawned;
+	}
+
+	/** Blocks and entities both: an unseen resident would be spawned a second time. */
+	private static boolean roomLoaded(ServerLevel level, int x0, int z0, int x1, int z1) {
+		for (int cx = x0 >> 4; cx <= x1 >> 4; cx++) {
+			for (int cz = z0 >> 4; cz <= z1 >> 4; cz++) {
+				if (!level.hasChunk(cx, cz) || !level.areEntitiesLoaded(ChunkPos.pack(cx, cz))) return false;
+			}
+		}
+		return true;
 	}
 
 	private static int spawnFactionPerson(ServerLevel level, long seed, ZoneKind zone,

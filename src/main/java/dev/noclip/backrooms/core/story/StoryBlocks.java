@@ -52,6 +52,9 @@ public final class StoryBlocks {
 	public static final Block FLOOR_PICKUP = register("floor_pickup",
 			Properties.of().mapColor(MapColor.METAL).sound(SoundType.LANTERN).instabreak().noCollision().noOcclusion()
 					.noLootTable().pushReaction(PushReaction.DESTROY), FloorPickup::new);
+	/** The note the last team left in the locked door, shaken loose by knocking (FirstTrip.knock). */
+	public static final Block DOOR_NOTE = register("door_note",
+			fixed(MapColor.WOOL).sound(SoundType.WOOL).noCollision().noOcclusion(), DoorNote::new);
 
 	private StoryBlocks() {
 	}
@@ -60,10 +63,12 @@ public final class StoryBlocks {
 		StartKit.register();
 		Wanderer.register();
 		Whispers.register();
+		Scrawl.register();
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> {
 			output.accept(GUIDE_CABLE);
 			output.accept(GUIDE_DOOR);
 			output.accept(FLOOR_PICKUP);
+			output.accept(DOOR_NOTE);
 		});
 	}
 
@@ -181,7 +186,9 @@ public final class StoryBlocks {
 			if (player instanceof ServerPlayer serverPlayer) {
 				var server = serverPlayer.level().getServer();
 				// Not in the middle of the interaction: going through changes the player's dimension.
-				server.schedule(new TickTask(server.getTickCount(), () -> FirstTrip.throughDoor(serverPlayer)));
+				BlockPos lower = state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+				Direction face = state.getValue(FACING);
+				server.schedule(new TickTask(server.getTickCount(), () -> FirstTrip.knock(serverPlayer, lower, face)));
 			}
 			return InteractionResult.SUCCESS;
 		}
@@ -250,6 +257,41 @@ public final class StoryBlocks {
 			ItemStack stack = state.getValue(KIND).stack();
 			if (!player.getInventory().add(stack)) player.drop(stack, false);
 			level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ITEM_PICKUP, net.minecraft.sounds.SoundSource.PLAYERS, 0.4F, 1.0F);
+		}
+	}
+
+	/**
+	 * A sheet of paper lying in front of the locked door, left by the team before (FirstTrip.knock): a right click reads
+	 * it out and puts a copy in the pocket (one each); it stays for whoever comes next and cannot be broken.
+	 */
+	public static final class DoorNote extends Block {
+		public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+		private static final VoxelShape SHAPE = Block.box(3, 0, 3, 13, 0.5, 13);
+		/** What marks the copy in the pocket (the book's title; the name shown is translated). */
+		public static final String TITLE = "noclip_door_note";
+
+		DoorNote(Properties properties) {
+			super(properties);
+			registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+		}
+
+		@Override
+		protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+			builder.add(FACING);
+		}
+
+		@Override
+		protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+			return SHAPE;
+		}
+
+		@Override
+		protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+			if (!level.isClientSide() && player instanceof ServerPlayer reader) {
+				level.playSound(null, pos, net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN, net.minecraft.sounds.SoundSource.BLOCKS, 0.9F, 1.0F);
+				FirstTrip.readNote(reader);
+			}
+			return InteractionResult.SUCCESS;
 		}
 	}
 }

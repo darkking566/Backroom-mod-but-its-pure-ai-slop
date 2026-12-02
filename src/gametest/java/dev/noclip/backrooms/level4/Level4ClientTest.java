@@ -405,6 +405,14 @@ public final class Level4ClientTest implements FabricClientGameTest {
 		server.runCommand("gamemode spectator @a");
 	}
 
+	private static void awaitResidents(TestSingleplayerContext game, long seed, String tag, int count) {
+		game.getServer().waitFor(s -> {
+			Level4Bases.populateNear(level4(s), seed, player(s));
+			return level4(s).getEntitiesOfClass(Person.class, new AABB(player(s).blockPosition()).inflate(28),
+					e -> e.entityTags().contains(tag)).size() >= count;
+		}, 20 * 20);
+	}
+
 	private static void factions(ClientGameTestContext context, TestSingleplayerContext game, long seed, BlockPos from) {
 		var server = game.getServer();
 		// 1. M.E.G. Base Omega: 10 personnel, >= 4 active guards that fight monsters
@@ -413,7 +421,7 @@ public final class Level4ClientTest implements FabricClientGameTest {
 		server.runCommand("gamemode survival @a");
 		server.runOnServer(s -> player(s).teleportTo(omega[0] + 0.5, STAND, omega[1] + 0.5));
 		game.getConnection().waitForChunksDownload();
-		context.waitTicks(20);
+		awaitResidents(game, seed, Level4Bases.STAFF_TAG, 10);
 		server.runOnServer(s -> {
 			ServerPlayer p = player(s);
 			Level4Bases.populateNear(level4(s), seed, p);
@@ -449,7 +457,7 @@ public final class Level4ClientTest implements FabricClientGameTest {
 			p.teleportTo(amor[0] + 0.5, STAND, amor[1] + 0.5);
 		});
 		game.getConnection().waitForChunksDownload();
-		context.waitTicks(20);
+		awaitResidents(game, seed, Level4Bases.AMOR_TAG, 10);
 		server.runOnServer(s -> {
 			ServerPlayer p = player(s);
 			Level4Bases.populateNear(level4(s), seed, p);
@@ -457,6 +465,8 @@ public final class Level4ClientTest implements FabricClientGameTest {
 					e -> e.entityTags().contains(Level4Bases.AMOR_TAG));
 			check(cultists.size() == 10, "expected 10 Amor members, got " + cultists.size());
 			check(!cultists.getFirst().isInvulnerable(), "Amor members should be fightable");
+			// Loading the camp takes a while and they are already swinging: start from full health so two hits cannot kill.
+			p.setHealth(p.getMaxHealth());
 		});
 		float beforeHp = server.computeOnServer(s -> player(s).getHealth());
 		context.waitTicks(65);
@@ -494,7 +504,7 @@ public final class Level4ClientTest implements FabricClientGameTest {
 		check(tbd != null, "no T.B.D. room found");
 		server.runOnServer(s -> player(s).teleportTo(tbd[0] + 0.5, STAND, tbd[1] + 0.5));
 		game.getConnection().waitForChunksDownload();
-		context.waitTicks(20);
+		awaitResidents(game, seed, Level4Bases.TBD_TAG, 6);
 		server.runOnServer(s -> {
 			ServerPlayer p = player(s);
 			Level4Bases.populateNear(level4(s), seed, p);
@@ -725,8 +735,8 @@ public final class Level4ClientTest implements FabricClientGameTest {
 
 			// Also verify T.B.D. curios can be sold to wanderers for Backrooms common currency + sterile bandage (2026-11-29:
 			// no credits in the Backrooms)
-			long creditsBefore = p.getInventory().countItem(Economy.LOST_COIN);
 			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Level4Items.CALENDAR_1998));
+			long creditsBefore = p.getInventory().countItem(Economy.LOST_COIN);
 			var curioRes = net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker()
 					.interact(p, level4(s), InteractionHand.MAIN_HAND, w, null);
 			check(curioRes == net.minecraft.world.InteractionResult.SUCCESS, "expected wanderer curio trade to succeed");

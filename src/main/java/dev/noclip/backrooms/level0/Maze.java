@@ -99,7 +99,39 @@ final class Maze {
 
 	private static Zone zoneForCell(long seed, int cx, int cz) {
 		int sx = Math.floorDiv(cx, SECTOR), sz = Math.floorDiv(cz, SECTOR);
-		return zoneForSector(seed, sx, sz);
+		Zone zone = zoneForSector(seed, sx, sz);
+		if (!buffered(zone)) return zone;
+		// Where it meets a different zone, the outer ring of rooms is plain (the user, 2026-12-01: zones changed too
+		// abruptly): between two such zones there are two rooms (20 blocks) of ordinary Level 0.
+		int lx = Math.floorMod(cx, SECTOR), lz = Math.floorMod(cz, SECTOR);
+		if (lx == 0 && meets(zone, neighbourSector(seed, sx, sz, -1, 0))) return Zone.CLASSIC;
+		if (lx == SECTOR - 1 && meets(zone, neighbourSector(seed, sx, sz, 1, 0))) return Zone.CLASSIC;
+		if (lz == 0 && meets(zone, neighbourSector(seed, sx, sz, 0, -1))) return Zone.CLASSIC;
+		if (lz == SECTOR - 1 && meets(zone, neighbourSector(seed, sx, sz, 0, 1))) return Zone.CLASSIC;
+		return zone;
+	}
+
+	/** Zones laid out room by room, which give their edge rooms over to plain ones (the large zones are whole designs). */
+	private static boolean buffered(Zone zone) {
+		return zone == Zone.PILLARS || zone == Zone.ARCHES || zone == Zone.DARKENED || zone == Zone.CUBICLES || zone == Zone.CORRIDORS;
+	}
+
+	private static boolean meets(Zone here, Zone there) {
+		return there != here && there != Zone.CLASSIC;
+	}
+
+	/**
+	 * The sector next to (sx, sz) as it is seen there: Level 0 repeats one Stage (Level0Space), so past a Stage's edge
+	 * lies its own other side.
+	 */
+	private static Zone neighbourSector(long seed, int sx, int sz, int dx, int dz) {
+		int ox = stageOriginSector(sx), oz = stageOriginSector(sz);
+		return zoneForSector(seed, ox + Math.floorMod(sx - ox + dx, STAGE_SECTORS), oz + Math.floorMod(sz - oz + dz, STAGE_SECTORS));
+	}
+
+	/** The zones that are one design over a whole sector: never side by side, so plain rooms always lie between. */
+	private static boolean large(Zone zone) {
+		return zone == Zone.PITS || zone == Zone.MEGATHALL || zone == Zone.CHASM || zone == Zone.RED_ROOM;
 	}
 
 	static Zone baseZoneForSector(long seed, int sx, int sz) {
@@ -156,7 +188,44 @@ final class Maze {
 			ensureStandardAt(grid, 1); // (1,0)
 			ensureStandardAt(grid, 5); // (0,1)
 		}
+		separateLargeZones(grid, safeSlot, stx == 0 && stz == 0);
 		return grid;
+	}
+
+	/**
+	 * Moves large zones apart until none touches another (sides only, round the Stage's edges too, it repeats), keeping
+	 * the safe slot, the red room off it and the origin's checked slots as they were (2026-12-01, the buffer rooms).
+	 */
+	private static void separateLargeZones(Zone[] grid, int safeSlot, boolean origin) {
+		for (int pass = 0; pass < 4; pass++) {
+			boolean moved = false;
+			for (int idx = 0; idx < grid.length; idx++) {
+				if (!large(grid[idx]) || !touchesLarge(grid, idx, -1)) continue;
+				for (int k = grid.length - 1; k >= 0; k--) {
+					int j = (idx + 7 + k * 11) % grid.length;
+					if (j == safeSlot || large(grid[j]) || touchesLarge(grid, j, idx)) continue;
+					if (grid[idx] == Zone.RED_ROOM && touchesSlot(j, safeSlot)) continue;
+					if (origin && (j == 1 || j == 5) && grid[idx] != Zone.PITS) continue;
+					Zone swap = grid[j];
+					grid[j] = grid[idx];
+					grid[idx] = swap;
+					moved = true;
+					break;
+				}
+			}
+			if (!moved) return;
+		}
+	}
+
+	/** Whether a side neighbour of slot idx (round the Stage's edges), other than slot {@code ignore}, is a large zone. */
+	private static boolean touchesLarge(Zone[] grid, int idx, int ignore) {
+		int x = idx % STAGE_SECTORS, z = idx / STAGE_SECTORS;
+		int[][] steps = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+		for (int[] d : steps) {
+			int n = Math.floorMod(z + d[1], STAGE_SECTORS) * STAGE_SECTORS + Math.floorMod(x + d[0], STAGE_SECTORS);
+			if (n != ignore && large(grid[n])) return true;
+		}
+		return false;
 	}
 
 	private static void ensureStandardAt(Zone[] grid, int idx) {
