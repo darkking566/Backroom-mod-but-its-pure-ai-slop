@@ -761,7 +761,7 @@ public final class Level5ClientTest implements FabricClientGameTest {
 			}
 		}
 		System.out.println("[level5] big furniture " + seen + ", guest rooms " + guestRooms + ", without wardrobe " + noWardrobe + ", without desk " + noDesk + ", floating " + floating + ", ways shut " + shutOff);
-		check(seen.size() == 15, "expected all fifteen big pieces to be generated, got " + seen);
+		check(seen.size() == 24, "expected all twenty-four big pieces to be generated, got " + seen);
 		check(noWardrobe == 0 && noDesk == 0, "tidy guest rooms lost a wardrobe (" + noWardrobe + ") or desk (" + noDesk + ") of " + guestRooms);
 		check(floating == 0, "things floating where their table was: " + floating);
 		check(shutOff == 0, "furniture cut off ways through: " + shutOff);
