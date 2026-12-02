@@ -220,7 +220,7 @@ public final class ExitSigns {
 		AABB around = new AABB(at.x - SAME, at.y - SAME, at.z - SAME, at.x + SAME, at.y + SAME, at.z + SAME);
 		if (!level.getEntitiesOfClass(Display.TextDisplay.class, around, e -> e.entityTags().contains(TAG)).isEmpty()) return;
 		Display.TextDisplay text = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, level);
-		text.setText(Component.translatable("graffiti.noclip_backrooms.exit." + hint.key()).withColor(color));
+		text.setText(dev.noclip.backrooms.core.story.Scrawl.of(Component.translatable("graffiti.noclip_backrooms.exit." + hint.key())).withColor(color));
 		text.setBackgroundColor(0);
 		text.setLineWidth(hint.width());
 		text.setBillboardConstraints(Display.BillboardConstraints.FIXED);

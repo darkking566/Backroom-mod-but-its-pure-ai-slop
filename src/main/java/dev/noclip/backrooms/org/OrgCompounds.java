@@ -20,11 +20,13 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -241,6 +243,10 @@ public final class OrgCompounds {
 			}
 			if (h == 1 && z == -hd + 3 && Math.abs(x) <= 3) return s.accent().defaultBlockState();
 			if (h == 1 && x == 0 && z == 2) return MegBlocks.TRANSPORT_PAD.defaultBlockState();
+			// Two beds inside the door, where one settles (core.trip.Trips.HOME_ORG, 2026-12-01).
+			if (h == 1 && z == hd - 1 && (Math.abs(x) == 4 || Math.abs(x) == 5)) {
+				return bed(x > 0 ? Direction.WEST : Direction.EAST, Math.abs(x) == 4);
+			}
 			return interior(x, h, z);
 		}
 
@@ -318,6 +324,7 @@ public final class OrgCompounds {
 			int h = y - GROUND;
 			if (h == 1 && x == 0 && z == 0) return Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true);
 			if (h == 1 && x == 0 && z == 3) return MegBlocks.TRANSPORT_PAD.defaultBlockState();
+			if (h == 1 && Math.abs(x) == 9 && (z == 5 || z == 6)) return bed(Direction.NORTH, z == 5);
 			for (int[] t : TENTS) {
 				int dx = x - t[0], dz = z - t[1];
 				int ax = Math.abs(dx), az = Math.abs(dz);
@@ -332,6 +339,12 @@ public final class OrgCompounds {
 		}
 
 		private static final int[][] TENTS = {{-8, -7}, {8, -7}, {-9, 6}, {9, 6}, {0, -11}};
+
+		/** One half of a bed facing {@code facing} (from its foot to its head). */
+		private static BlockState bed(Direction facing, boolean head) {
+			return Blocks.BED.white().defaultBlockState().setValue(BedBlock.FACING, facing)
+					.setValue(BedBlock.PART, head ? BedPart.HEAD : BedPart.FOOT);
+		}
 
 		private static BlockState paneFacing(Block window, boolean alongZ) {
 			BlockState state = window.defaultBlockState();
@@ -379,7 +392,7 @@ public final class OrgCompounds {
 		@Override
 		public boolean answersClicks(Block block) {
 			return block == MegBlocks.TRANSPORT_PAD || block == Blocks.LECTERN || block == Blocks.ANVIL || block == Blocks.SMITHING_TABLE
-					|| block == Blocks.BLAST_FURNACE;
+					|| block == Blocks.BLAST_FURNACE || block instanceof BedBlock;
 		}
 
 		@Override

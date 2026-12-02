@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.level2;
 
+import dev.noclip.backrooms.core.ServerState;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -15,8 +16,8 @@ import net.minecraft.world.level.block.state.BlockState;
 /** The sounds of the tunnels: buzzing lights near you, and now and then a knock in the pipes somewhere off. */
 final class Level2Ambience {
 	private static final int HUM_INTERVAL = 240;
-	private static final Map<UUID, Integer> NEXT_HUM = new HashMap<>();
-	private static final Map<UUID, Integer> NEXT_KNOCK = new HashMap<>();
+	private static final Map<UUID, Integer> NEXT_HUM = ServerState.track(new HashMap<>());
+	private static final Map<UUID, Integer> NEXT_KNOCK = ServerState.track(new HashMap<>());
 
 	private Level2Ambience() {
 	}

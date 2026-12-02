@@ -1035,6 +1035,9 @@ public final class Level0ClientTest implements FabricClientGameTest {
 			check(Math.abs(after[0] - (Level0Space.PERIOD - 1.5)) < 0.01 && Math.abs(after[1] - (freeZ + 0.5)) < 0.01,
 					mode + " crossing the west edge landed at " + after[0] + ", " + after[1] + " (want " + (Level0Space.PERIOD - 1.5) + ")");
 			check(Math.abs(after[2] - 90) < 0.01, mode + " crossing the edge turned the player to " + after[2]);
+			// The client has none of the chunks it lands among: static covers them until they are in (EdgeStatic).
+			context.waitFor(client -> dev.noclip.backrooms.level0.EdgeStatic.showing(), 20);
+			context.waitFor(client -> !dev.noclip.backrooms.level0.EdgeStatic.showing(), 80);
 		}
 		// The copies are kept the same as the Stage (Level0Mirror): a block set in the Stage is in the copy past the
 		// edge at once, and in a copy loaded only later...

@@ -145,6 +145,18 @@ public final class Headquarters {
 				dev.noclip.backrooms.core.LevelExits.fallInto(newPlayer, "0");
 			}
 		});
+		dev.noclip.backrooms.core.trip.Trips.setOrgHome(Headquarters::send);
+		// A bed in a headquarters: settling with that organisation, not sleeping (2026-12-01).
+		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			if (!is(level) || !(level.getBlockState(hit.getBlockPos()).getBlock() instanceof net.minecraft.world.level.block.BedBlock)) {
+				return InteractionResult.PASS;
+			}
+			if (player instanceof ServerPlayer serverPlayer) {
+				String org = orgAt(hit.getBlockPos().getX(), hit.getBlockPos().getZ());
+				if (org != null) settleHome(serverPlayer, org);
+			}
+			return InteractionResult.SUCCESS;
+		});
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) ->
 				!is(level) || player.isCreative() || !fixed(pos));
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
@@ -184,5 +196,20 @@ public final class Headquarters {
 			String org = zone != null ? zone.org() : orgAt(player.getBlockX(), player.getBlockZ());
 			send(player, org != null && PLANS.containsKey(org) ? org : "meg");
 		}
+	}
+
+	/** Settles the player with this organisation: dying in the Backrooms they wake here (core.trip.Trips.HOME_ORG). */
+	public static void settleHome(ServerPlayer player, String org) {
+		boolean already = org.equals(player.getAttached(dev.noclip.backrooms.core.trip.Trips.HOME_ORG));
+		player.setAttached(dev.noclip.backrooms.core.trip.Trips.HOME_ORG, org);
+		player.level().playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.WOOL_PLACE,
+				net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 0.8F);
+		if (already) {
+			player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.headquarters.settled_already",
+					Component.translatable("org.noclip_backrooms." + org)));
+			return;
+		}
+		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.headquarters.settled",
+				Component.translatable("org.noclip_backrooms." + org)).withStyle(ChatFormatting.GREEN));
 	}
 }

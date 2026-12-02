@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.level1;
 
+import dev.noclip.backrooms.core.ServerState;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -23,7 +24,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 final class LockerBlock extends OldComputerBlock {
 	static final int RESTOCK = 5 * 60 * 20;
-	private static final Map<String, Integer> TAKEN = new HashMap<>();
+	private static final Map<String, Integer> TAKEN = ServerState.track(new HashMap<>());
 
 	LockerBlock(Properties properties, VoxelShape shape) {
 		super(properties, shape);

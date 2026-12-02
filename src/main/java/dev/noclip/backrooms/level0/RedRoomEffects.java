@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.level0;
 
+import dev.noclip.backrooms.core.ServerState;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -19,7 +20,7 @@ import net.minecraft.world.effect.MobEffects;
  */
 final class RedRoomEffects {
 	private static final int CHECK_INTERVAL_TICKS = 40;
-	private static final Map<UUID, Integer> RED_EXPOSURE = new HashMap<>();
+	private static final Map<UUID, Integer> RED_EXPOSURE = ServerState.track(new HashMap<>());
 
 	private RedRoomEffects() {
 	}

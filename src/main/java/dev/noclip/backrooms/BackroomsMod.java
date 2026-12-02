@@ -39,6 +39,7 @@ public final class BackroomsMod implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		dev.noclip.backrooms.core.ServerState.register();
 		dev.noclip.backrooms.core.BackroomsDimensions.register();
 		PlayerRpg.register();
 		dev.noclip.backrooms.core.org.Orgs.register();

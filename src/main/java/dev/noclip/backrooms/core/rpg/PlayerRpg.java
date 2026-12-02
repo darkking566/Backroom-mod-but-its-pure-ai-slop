@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.noclip.backrooms.BackroomsMod;
 import dev.noclip.backrooms.core.Home;
+import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.items.BackroomsItems;
 import dev.noclip.backrooms.monsters.beastlevel5.BeastOfLevel5;
 import dev.noclip.backrooms.weapons.BackroomsFirearmItem;
@@ -86,7 +87,7 @@ public final class PlayerRpg {
 	public static final float BACKROOMS_FOOD_REGEN = 0.25F;
 	/** Vitality's regeneration waits this long after the player was last hurt: you heal by hiding, not mid-fight. */
 	private static final int REGEN_DELAY_TICKS = 100;
-	private static final Map<UUID, Long> LAST_HURT = new HashMap<>();
+	private static final Map<UUID, Long> LAST_HURT = ServerState.track(new HashMap<>());
 
 	private static final int SANITY_TICK_INTERVAL = 10; // 0.5 seconds
 	/** The Backrooms drain rates below are per second (docs/2-玩家能力值/README.md); one step is half a second. */

@@ -50,6 +50,26 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  */
 public final class Trips {
+	/**
+	 * The organisation whose headquarters the player last settled in, in a bed there (the user, 2026-12-01): dying in
+	 * the Backrooms, they wake there instead of in the level they died in. Kept through death and every trip.
+	 */
+	public static final AttachmentType<String> HOME_ORG = AttachmentRegistry.create(BackroomsMod.id("home_org"),
+			builder -> builder.persistent(Codec.STRING).copyOnDeath());
+	/** Sends a player to an organisation's headquarters (set by the headquarters); false if it cannot. */
+	private static java.util.function.BiPredicate<ServerPlayer, String> orgHome = (player, org) -> false;
+
+	public static void setOrgHome(java.util.function.BiPredicate<ServerPlayer, String> home) {
+		orgHome = home;
+	}
+
+	/** Wakes the player in the headquarters they last settled in; false if none, or if that organisation has cut them off. */
+	public static boolean wakeAtHome(ServerPlayer player) {
+		String org = player.getAttached(HOME_ORG);
+		if (org == null || dev.noclip.backrooms.core.org.Orgs.standing(player).banned(org)) return false;
+		return orgHome.test(player, org);
+	}
+
 	/** Where the player settled in the Backrooms for this trip (used only for extraction &amp; base checks, never respawn). */
 	public static final AttachmentType<Settled> SETTLED = AttachmentRegistry.create(BackroomsMod.id("trip_settled"),
 			builder -> builder.persistent(Settled.CODEC).copyOnDeath());

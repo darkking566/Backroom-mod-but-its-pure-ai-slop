@@ -138,7 +138,6 @@ final class Level3Halls {
 		if (gap) return Piece.AIR;
 		if (h <= 2 && (u == 2 || u == w - 3) && (v == 1 || v == d - 2)) return Piece.of(Thing.BARS);
 		if (h != 1) return Piece.AIR;
-		if (u == w - 1 && v % 3 == 1 && v < d - 1) return new Piece(Thing.COT, Level3Plan.WEST, 0);
 		if (u <= 2 && v >= d - 3) return Piece.of(Thing.SUPPLY_CRATE);
 		if (u == 0 && v == 1) return new Piece(Thing.SALVAGE_BENCH, Level3Plan.EAST, 0);
 		if (u == 0 && v == 3) return new Piece(Thing.WORKSHOP_BENCH, Level3Plan.EAST, 0);

@@ -2,6 +2,7 @@ package dev.noclip.backrooms.core.story;
 
 import com.mojang.math.Transformation;
 import dev.noclip.backrooms.core.Home;
+import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.radio.Radio;
 import java.util.HashMap;
 import java.util.Map;
@@ -36,7 +37,7 @@ public final class Omens {
 	public static final String WALL_TAG = "noclip_omen_writing";
 	/** A player is not warned of the same thing more often than this. */
 	private static final int AGAIN_TICKS = 20 * 90;
-	private static final Map<String, Integer> LAST = new HashMap<>();
+	private static final Map<String, Integer> LAST = ServerState.track(new HashMap<>());
 
 	public enum Source { WALL, BROADCAST, RADIO }
 
@@ -137,12 +138,12 @@ public final class Omens {
 		Direction out = best.getOpposite();
 		double x = bestX, z = bestZ;
 		Display.TextDisplay text = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, level);
-		text.setText(line.copy().withColor(0x4A1410));
+		text.setText(Scrawl.of(line.copy()).withColor(0x4A1410));
 		text.setBackgroundColor(0);
 		text.setLineWidth(90);
 		text.setBillboardConstraints(Display.BillboardConstraints.FIXED);
 		float tilt = (float) Math.toRadians((player.getRandom().nextDouble() * 2 - 1) * 8);
-		text.setTransformation(new Transformation(new Vector3f(), new Quaternionf().rotateZ(tilt), new Vector3f(0.9F, 0.9F, 0.9F), new Quaternionf()));
+		text.setTransformation(new Transformation(new Vector3f(), new Quaternionf().rotateZ(tilt), new Vector3f(1.15F, 1.15F, 1.15F), new Quaternionf()));
 		text.snapTo(x, bestY, z, out.toYRot(), 0);
 		level.addFreshEntity(text);
 		text.addTag(WALL_TAG);

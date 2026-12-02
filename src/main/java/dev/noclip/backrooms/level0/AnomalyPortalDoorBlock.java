@@ -1,6 +1,7 @@
 package dev.noclip.backrooms.level0;
 
 import dev.noclip.backrooms.core.LevelExits;
+import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
 import dev.noclip.backrooms.core.rpg.PlayerStats;
 import java.util.HashMap;
@@ -63,8 +64,8 @@ final class AnomalyPortalDoorBlock extends HorizontalDirectionalBlock {
 		}
 	}
 
-	private static final Map<UUID, Long> LAST_INSPECT_POS = new HashMap<>();
-	private static final Map<UUID, Integer> LAST_INSPECT_TICK = new HashMap<>();
+	private static final Map<UUID, Long> LAST_INSPECT_POS = ServerState.track(new HashMap<>());
+	private static final Map<UUID, Integer> LAST_INSPECT_TICK = ServerState.track(new HashMap<>());
 	private static final int CONFIRM_WINDOW_TICKS = 240;
 
 	AnomalyPortalDoorBlock(Properties properties) {

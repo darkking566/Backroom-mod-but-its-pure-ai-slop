@@ -212,13 +212,16 @@ class MazeTest {
 			for (int sz = -5; sz <= 5; sz++) {
 				int ox = sx * sectorBlocks;
 				int oz = sz * sectorBlocks;
-				Maze.Zone zone = Maze.zoneAt(12345L, ox + Maze.CENTER, oz + Maze.CENTER);
+				// The sector's own zone, from its middle room (its edge rooms may be plain buffer rooms, 2026-12-01).
+				int mid = Maze.SECTOR / 2 * Maze.CELL + Maze.CENTER;
+				Maze.Zone zone = Maze.zoneAt(12345L, ox + mid, oz + mid);
 				seen.add(zone);
 
 				if (zone == Maze.Zone.DARKENED) {
 					checkedDarkened = true;
-					for (int x = ox; x < ox + sectorBlocks; x++) {
-						for (int z = oz; z < oz + sectorBlocks; z++) {
+					// Inside the ring of buffer rooms.
+					for (int x = ox + Maze.CELL; x < ox + sectorBlocks - Maze.CELL; x++) {
+						for (int z = oz + Maze.CELL; z < oz + sectorBlocks - Maze.CELL; z++) {
 							assertFalse(Maze.lampWorks(12345L, x, z), "darkened zone had a lit lamp");
 							if (Maze.isPuddle(12345L, x, z)) {
 								sawPuddle = true;
@@ -228,8 +231,8 @@ class MazeTest {
 					}
 				} else if (zone == Maze.Zone.PILLARS) {
 					checkedPillarHall = true;
-					for (int cx = 0; cx < Maze.SECTOR; cx++) {
-						for (int cz = 0; cz < Maze.SECTOR; cz++) {
+					for (int cx = 1; cx < Maze.SECTOR - 1; cx++) {
+						for (int cz = 1; cz < Maze.SECTOR - 1; cz++) {
 							assertTrue(Maze.isWall(12345L, ox + cx * Maze.CELL, oz + cz * Maze.CELL),
 									"pillar hall missing cruciform corner pillar");
 						}
@@ -467,7 +470,8 @@ class MazeTest {
 
 		for (int sx = -5; sx <= 5; sx++) {
 			for (int sz = -5; sz <= 5; sz++) {
-				Maze.Zone zone = Maze.zoneAt(seed, sx * sectorBlocks + Maze.CENTER, sz * sectorBlocks + Maze.CENTER);
+				int mid = Maze.SECTOR / 2 * Maze.CELL + Maze.CENTER;
+				Maze.Zone zone = Maze.zoneAt(seed, sx * sectorBlocks + mid, sz * sectorBlocks + mid);
 				if (zone == Maze.Zone.DARKENED) sawDarkened = true;
 				if (zone == Maze.Zone.RED_ROOM) {
 					sawRedRoom = true;
@@ -684,6 +688,40 @@ class MazeTest {
 		assertEquals(EnumSet.allOf(StaircasePlan.Type.class), seenTypes, "missing staircase types: " + seenTypes);
 		for (int r = 0; r < 4; r++) {
 			assertTrue(seenRots[r] > 0, "missing rotation " + r);
+		}
+	}
+
+	/**
+	 * Zones do not change from one room to the next (the user, 2026-12-01): wherever two different zones meet, one of
+	 * the two rooms is plain Level 0, and the large zones (one design over a sector) never lie side by side. Checked
+	 * round each Stage's edges too, since the Stage repeats.
+	 */
+	@Test
+	void differentZonesMeetAcrossPlainRooms() {
+		Random random = new Random(12);
+		int cells = Maze.STAGE_CELLS;
+		for (int run = 0; run < 300; run++) {
+			long seed = random.nextLong();
+			int stx = run == 0 ? 0 : random.nextInt(2001) - 1000, stz = run == 0 ? 0 : random.nextInt(2001) - 1000;
+			Maze.Zone[] zone = new Maze.Zone[cells * cells];
+			for (int lz = 0; lz < cells; lz++) {
+				for (int lx = 0; lx < cells; lx++) {
+					int cx = stx * cells + lx, cz = stz * cells + lz;
+					zone[lz * cells + lx] = Maze.zoneAt(seed, cx * Maze.CELL + Maze.CENTER, cz * Maze.CELL + Maze.CENTER);
+				}
+			}
+			for (int lz = 0; lz < cells; lz++) {
+				for (int lx = 0; lx < cells; lx++) {
+					Maze.Zone here = zone[lz * cells + lx];
+					Maze.Zone east = zone[lz * cells + Math.floorMod(lx + 1, cells)];
+					Maze.Zone south = zone[Math.floorMod(lz + 1, cells) * cells + lx];
+					for (Maze.Zone there : new Maze.Zone[] {east, south}) {
+						if (here == there || here == Maze.Zone.CLASSIC || there == Maze.Zone.CLASSIC) continue;
+						throw new AssertionError(here + " meets " + there + " with no plain room between, cell (" + lx + ", " + lz
+								+ ") of Stage (" + stx + ", " + stz + "), seed " + seed);
+					}
+				}
+			}
 		}
 	}
 }

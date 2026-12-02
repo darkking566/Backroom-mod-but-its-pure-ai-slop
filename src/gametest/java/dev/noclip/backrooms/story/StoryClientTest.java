@@ -117,6 +117,27 @@ public final class StoryClientTest implements FabricClientGameTest {
 			context.waitTicks(40);
 			check(server.computeOnServer(s -> Level0.is(player(s).level())), "the door at the end of the cable opened");
 			check(server.computeOnServer(s -> level0(s).getBlockState(door).is(StoryBlocks.GUIDE_DOOR)), "the door is gone");
+			// A second knock shakes loose the note the team before left in it (2026-12-01): where to go instead.
+			check(!server.computeOnServer(s -> noteNear(level0(s), door)), "the note fell at the first knock");
+			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+			context.waitTicks(20);
+			BlockPos note = server.computeOnServer(s -> noteNear(level0(s), door) ? findNote(level0(s), door) : null);
+			check(note != null, "no note fell out of the door at the second knock");
+			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_0 run tp @s %.1f %d %.1f %.1f 70",
+					front.getX() + 0.5, STAND_Y, front.getZ() + 0.5, yaw(Vec3.atCenterOf(front), Vec3.atCenterOf(note))));
+			context.waitTicks(10);
+			context.takeScreenshot("story_door_note");
+			server.runOnServer(s -> level0(s).getBlockState(note).useWithoutItem(level0(s), player(s),
+					new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(note), net.minecraft.core.Direction.UP, note, false)));
+			check(server.computeOnServer(s -> {
+				var inv = player(s).getInventory();
+				for (int i = 0; i < inv.getContainerSize(); i++) {
+					var content = inv.getItem(i).get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+					if (content != null && StoryBlocks.DoorNote.TITLE.equals(content.title().raw())) return true;
+				}
+				return false;
+			}), "picking up the note did not put it in the pocket");
+			check(server.computeOnServer(s -> level0(s).getBlockState(note).is(StoryBlocks.DOOR_NOTE)), "the note is gone from the floor for the next one");
 
 			// The words beside the door lie that it is the way out (2026-11-30).
 			Vec3[] lie = server.computeOnServer(s -> writing(level0(s), Vec3.atCenterOf(door), "graffiti.noclip_backrooms.hint."));
@@ -134,14 +155,67 @@ public final class StoryClientTest implements FabricClientGameTest {
 			check(server.computeOnServer(s -> dev.noclip.backrooms.core.story.Omens.warn(player(s), "ceiling",
 					dev.noclip.backrooms.core.story.Omens.Source.RADIO)), "no walkie-talkie warning, though the player carries one");
 			server.runOnServer(s -> dev.noclip.backrooms.core.story.Whispers.whisper(player(s)));
-			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_0 run tp @s %.2f %d %.2f %.1f 0",
-					words[1].x, STAND_Y, words[1].z, yaw(words[1], words[0])));
-			context.waitTicks(5);
-			check(server.computeOnServer(s -> dev.noclip.backrooms.core.story.Omens.warn(player(s), "ceiling",
-					dev.noclip.backrooms.core.story.Omens.Source.WALL)), "nowhere to write a warning, beside a wall");
+			// A warning written on a wall needs a bare wall within a few steps: try where the cable's words are, by the
+			// door's lie, in front of the door.
+			boolean wrote = false;
+			java.util.List<Vec3> spots = new java.util.ArrayList<>();
+			for (Vec3 base : new Vec3[] {words[1], lie[1], Vec3.atBottomCenterOf(front), landing}) {
+				spots.add(base);
+				for (int[] d : new int[][] {{3, 0}, {-3, 0}, {0, 3}, {0, -3}, {5, 5}, {-5, -5}}) spots.add(base.add(d[0], 0, d[1]));
+			}
+			for (Vec3 at : spots) {
+				if (!server.computeOnServer(s -> level0(s).getBlockState(BlockPos.containing(at.x, STAND_Y, at.z)).isAir()
+						&& level0(s).getBlockState(BlockPos.containing(at.x, STAND_Y + 1, at.z)).isAir())) continue;
+				server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_0 run tp @s %.2f %d %.2f %.1f 0",
+						at.x, STAND_Y, at.z, yaw(at, words[0])));
+				context.waitTicks(5);
+				wrote = server.computeOnServer(s -> dev.noclip.backrooms.core.story.Omens.warn(player(s), "ceiling",
+						dev.noclip.backrooms.core.story.Omens.Source.WALL));
+				if (wrote) break;
+			}
+			check(wrote, "nowhere to write a warning, beside a wall");
 			game.getConnection().waitForChunksRender();
 			context.waitTicks(20);
 			context.takeScreenshot("story_omens");
+
+			// The writing is finger-painted (2026-12-01): the scrawl font. Some of it changes once read and looked away from.
+			check(server.computeOnServer(s -> {
+				for (Display.TextDisplay t : level0(s).getEntitiesOfClass(Display.TextDisplay.class, player(s).getBoundingBox().inflate(80),
+						e -> e.entityTags().contains(Level0Guide.WRITING_TAG))) {
+					if (!dev.noclip.backrooms.core.story.Scrawl.FONT.equals(t.getText().getStyle().getFont())
+							&& t.getText().getSiblings().stream().noneMatch(c -> dev.noclip.backrooms.core.story.Scrawl.FONT.equals(c.getStyle().getFont()))) return false;
+				}
+				return true;
+			}), "the cable's writing is not in the scrawl font");
+			java.util.UUID changing = server.computeOnServer(s -> {
+				Display.TextDisplay t = floating(level0(s), player(s), "TEST");
+				t.addTag(dev.noclip.backrooms.core.story.Scrawl.CHANGES_TAG);
+				return t.getUUID();
+			});
+			check(changing != null, "nowhere for the changing writing");
+			// Looking straight at it, level.
+			double towards = server.computeOnServer(s -> yaw(player(s).position(), level0(s).getEntity(changing).position()));
+			server.runCommand(String.format(Locale.ROOT, "execute as @a at @s run tp @s ~ ~ ~ %.1f 0", towards));
+			context.waitTicks(30);
+			server.runCommand("execute as @a at @s run tp @s ~ ~ ~ ~180 0");
+			server.waitFor(s -> level0(s).getEntity(changing) instanceof Display.TextDisplay t
+					&& t.getText().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc
+					&& tc.getKey().startsWith("scrawl.noclip_backrooms.changed."), 200);
+			// New writing, still wet, on a wall behind someone walking on.
+			server.runOnServer(s -> dev.noclip.backrooms.core.story.Scrawl.freshNow(player(s)));
+			java.util.UUID wet = server.computeOnServer(s -> level0(s).getEntitiesOfClass(Display.TextDisplay.class, player(s).getBoundingBox().inflate(12),
+					e -> e.entityTags().contains(dev.noclip.backrooms.core.story.Scrawl.FRESH_TAG)).stream().findFirst().map(e -> e.getUUID()).orElse(null));
+			if (wet != null) {
+				server.runCommand("execute as @a at @s run tp @s ~ ~ ~ facing entity " + wet);
+				context.waitTicks(20);
+				context.takeScreenshot("story_fresh_writing");
+			}
+			// Writing only a flashlight shows is not drawn in the dark.
+			check(server.computeOnServer(s -> {
+				Display.TextDisplay t = floating(level0(s), player(s), "LIGHT");
+				dev.noclip.backrooms.core.story.Scrawl.hideInDark(t);
+				return t.getViewRange() == 0.0F;
+			}), "writing for the flashlight shows in the dark");
 
 			// Every way out of Level 0 has a few words written beside it (level0.ExitHints, 2026-11-30).
 			Vec3 hint = server.computeOnServer(s -> dev.noclip.backrooms.level0.ExitHints.nearest(level0(s), BlockPos.containing(landing), 30));
@@ -208,6 +282,29 @@ public final class StoryClientTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			context.takeScreenshot("story_wanderer_wall");
 			check(!server.computeOnServer(s -> Wanderer.talk(player(s), Wanderer.find(level0(s)))), "the wanderer does not trade afterwards");
+			// Then he goes back to the Manila Room and keeps shop there (2026-12-01): out of sight, he is simply there.
+			java.util.UUID wandererId = server.computeOnServer(s -> Wanderer.find(level0(s)).getUUID());
+			server.runCommand("execute as @a at @s run tp @s ~40 ~ ~");
+			server.waitFor(s -> Wanderer.shop(wandererId) != null, 400);
+			// (Moved there out of sight, he may be in chunks nobody has loaded: go and see.)
+			BlockPos shopAt = server.computeOnServer(s -> Wanderer.shop(wandererId));
+			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_0 run tp @s %.1f %d %.1f",
+					shopAt.getX() + 0.5, shopAt.getY(), shopAt.getZ() + 3.5));
+			game.getConnection().waitForChunksDownload();
+			server.waitFor(s -> level0(s).getEntity(wandererId) instanceof Person w
+					&& w.position().distanceTo(Vec3.atBottomCenterOf(shopAt)) <= 6, 400);
+			check(server.computeOnServer(s -> "manila_room".equals(dev.noclip.backrooms.level0.Level0MissionHelper.sceneAt(level0(s),
+					Wanderer.find(level0(s)).blockPosition()))), "the wanderer is not in the Manila Room");
+			server.runCommand("execute as @a at @e[tag=" + Wanderer.TAG + ",limit=1] run tp @s ^ ^ ^3 facing entity @e[tag="
+					+ Wanderer.TAG + ",limit=1] eyes");
+			game.getConnection().waitForChunksRender();
+			context.waitFor(client -> !dev.noclip.backrooms.level0.EdgeStatic.showing(), 100);
+			context.waitTicks(20);
+			context.takeScreenshot("story_wanderer_shop");
+			check(!server.computeOnServer(s -> Wanderer.talk(player(s), Wanderer.find(level0(s)))), "the wanderer does not trade in the Manila Room");
+			check(server.computeOnServer(s -> level0(s).getEntitiesOfClass(Person.class, new AABB(Wanderer.find(level0(s)).blockPosition()).inflate(20),
+					p -> dev.noclip.backrooms.core.trade.ShopRole.of(p) == dev.noclip.backrooms.core.trade.ShopRole.MARTIAL_MASTER).isEmpty()),
+					"the old master is still in the Manila Room");
 
 			// Nobody answers a call for a pickup (there is no way to the institute for now).
 			check(!server.computeOnServer(s -> dev.noclip.backrooms.core.trip.Extraction.start(player(s), player(s).position(), 6)),
@@ -365,5 +462,26 @@ public final class StoryClientTest implements FabricClientGameTest {
 
 	private static void check(boolean ok, String message) {
 		if (!ok) throw new AssertionError(message);
+	}
+
+	private static boolean noteNear(ServerLevel level, BlockPos door) {
+		return findNote(level, door) != null;
+	}
+
+	private static BlockPos findNote(ServerLevel level, BlockPos door) {
+		for (BlockPos p : BlockPos.betweenClosed(door.offset(-3, -1, -3), door.offset(3, 1, 3))) {
+			if (level.getBlockState(p).is(StoryBlocks.DOOR_NOTE)) return p.immutable();
+		}
+		return null;
+	}
+
+	/** Writing hanging in the air a step and a half in front of the player (what it says on is not what these checks are about). */
+	private static Display.TextDisplay floating(ServerLevel level, ServerPlayer player, String words) {
+		Display.TextDisplay t = new Display.TextDisplay(net.minecraft.world.entity.EntityTypes.TEXT_DISPLAY, level);
+		t.setText(net.minecraft.network.chat.Component.literal(words));
+		Vec3 at = player.getEyePosition().add(player.getLookAngle().multiply(1.5, 0, 1.5));
+		t.snapTo(at.x, at.y, at.z, player.getYRot() + 180, 0);
+		level.addFreshEntity(t);
+		return t;
 	}
 }

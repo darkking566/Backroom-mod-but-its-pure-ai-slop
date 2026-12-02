@@ -1,6 +1,7 @@
 package dev.noclip.backrooms.level1;
 
 import dev.noclip.backrooms.core.LevelExits;
+import dev.noclip.backrooms.core.ServerState;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -23,7 +24,7 @@ final class DoorFrameBlock extends AxisPlacedBlock {
 	private record Passes(BlockPos frame, int count, int lastTick) {
 	}
 
-	private static final Map<UUID, Passes> PASSING = new HashMap<>();
+	private static final Map<UUID, Passes> PASSING = ServerState.track(new HashMap<>());
 	private final String level;
 
 	DoorFrameBlock(Properties properties, VoxelShape shape, String level) {

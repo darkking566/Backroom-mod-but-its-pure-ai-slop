@@ -314,7 +314,6 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 				}
 				if (lx == 1 && lz == 5 && y == FLOOR_Y + 1) yield Level5Blocks.BOILER_LOCKER.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.EAST);
 				if (lx == 1 && lz == 2 && y == FLOOR_Y + 1) yield Level4Blocks.MEG_SUPPLY_CRATE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST);
-				if (lx == 5 && (lz == 4 || lz == 5) && y == FLOOR_Y + 1) yield Level4Blocks.OMEGA_COT.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST);
 				if ((lx == 2 && lz == 1 || lx == 2 && lz == 5) && y == FLOOR_Y + 1) {
 					yield Level4Blocks.OMEGA_BARRICADE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, lz == 1 ? Direction.NORTH : Direction.SOUTH);
 				}

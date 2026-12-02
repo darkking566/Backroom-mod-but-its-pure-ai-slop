@@ -152,7 +152,7 @@ final class Level3Bases {
 			Wallet.add(sp, reward);
 			PlayerRpg.grantXp(sp, (int) (reward / 3));
 			level.playSound(null, person.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.NEUTRAL, 0.8F, 1.1F);
-			sp.sendSystemMessage(Component.translatable("message.noclip_backrooms.level3.archivist_paid", rubbings + notes, reward)
+			sp.sendSystemMessage(Component.translatable("message.noclip_backrooms.level3.archivist_paid", rubbings + notes, Math.max(1, reward / 10))
 					.withStyle(ChatFormatting.GREEN));
 			return InteractionResult.SUCCESS;
 		});

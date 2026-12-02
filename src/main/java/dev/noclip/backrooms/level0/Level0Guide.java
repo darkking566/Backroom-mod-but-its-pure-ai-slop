@@ -162,26 +162,56 @@ public final class Level0Guide {
 	}
 
 	/**
-	 * Writing on a wall, as a text display flat on its face. Near the landing it is scrawled in dried red, crooked and
-	 * shaky; toward the door it is straight and in black marker, as if whoever wrote it had calmed down.
+	 * Writing on a wall, as a text display flat on its face, finger-painted (core.story.Scrawl). Near the landing it is
+	 * dried red; toward the door it is black, and more frantic the nearer the door (2026-12-01): crooked, struck out and
+	 * written again, the same words over and over, a handprint or scratches beside it. Some of it changes once read, some
+	 * only shows in a flashlight's beam. The lies by the door stay plain to read.
 	 */
 	private static void write(ServerLevel level, GuidePlan.Face wall, String line, double along, java.util.Random random) {
 		int[] out = GuidePlan.side(wall.side());
 		Direction facing = SIDE_DIRECTION[wall.side()];
 		double x = Level0Space.template(wall.x()) + 0.5 + out[0] * 0.52, z = Level0Space.template(wall.z()) + 0.5 + out[1] * 0.52;
-		double y = STAND_Y + 1.15 + (random.nextDouble() - 0.5) * 0.5 * (1 - along);
-		float tilt = (float) Math.toRadians((random.nextDouble() * 2 - 1) * 14 * (1 - along));
-		float scale = (float) (0.95 + 0.25 * (1 - along) * random.nextDouble());
+		double messy = 0.4 + 0.6 * along;
+		double y = STAND_Y + 1.15 + (random.nextDouble() - 0.5) * 0.6 * messy;
+		float tilt = (float) Math.toRadians((random.nextDouble() * 2 - 1) * 16 * messy);
+		float scale = (float) (1.2 + 0.35 * messy * random.nextDouble());
 		Display.TextDisplay text = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, level);
 		int colour = along < 0.5 ? 0x6B1C14 : 0x1E1E1E;
-		text.setText(Component.translatable("graffiti.noclip_backrooms." + line).withColor(colour));
+		boolean lie = line.startsWith("hint.");
+		double roll = random.nextDouble();
+		net.minecraft.network.chat.MutableComponent body = dev.noclip.backrooms.core.story.Scrawl.of(Component.translatable("graffiti.noclip_backrooms." + line));
+		int width = 72;
+		if (!lie && along > 0.3 && roll < 0.14) {
+			body = dev.noclip.backrooms.core.story.Scrawl.crossed(random);
+		} else if (!lie && along > 0.45 && roll < 0.3) {
+			body = dev.noclip.backrooms.core.story.Scrawl.repeated(random);
+			width = 64;
+			scale *= 0.7F;
+		}
+		text.setText(body.withColor(colour));
 		text.setBackgroundColor(0);
-		text.setLineWidth(72);
+		text.setLineWidth(width);
 		text.setBillboardConstraints(Display.BillboardConstraints.FIXED);
 		text.setTransformation(new Transformation(new Vector3f(), new Quaternionf().rotateZ(tilt), new Vector3f(scale, scale, scale), new Quaternionf()));
 		text.snapTo(x, y, z, facing.toYRot(), 0);
 		text.addTag(WRITING_TAG);
 		level.addFreshEntity(text);
+		if (lie) return;
+		if (along > 0.15 && random.nextDouble() < 0.22) text.addTag(dev.noclip.backrooms.core.story.Scrawl.CHANGES_TAG);
+		if (random.nextDouble() < 0.2 + 0.3 * along) dev.noclip.backrooms.core.story.Scrawl.mark(level, x, y, z, facing.toYRot(), random, colour);
+		// Now and then a line beside it that only a flashlight shows (not by the landing: nobody has one lit yet).
+		if (along > 0.25 && random.nextDouble() < 0.18) {
+			Display.TextDisplay hidden = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, level);
+			hidden.setText(dev.noclip.backrooms.core.story.Scrawl.lightLine(random).withColor(0x2A0A08));
+			hidden.setBackgroundColor(0);
+			hidden.setLineWidth(70);
+			hidden.setBillboardConstraints(Display.BillboardConstraints.FIXED);
+			Direction along2 = facing.getClockWise();
+			double side = random.nextBoolean() ? 1.6 : -1.6;
+			hidden.snapTo(x + along2.getStepX() * side, y - 0.55, z + along2.getStepZ() * side, facing.toYRot(), 0);
+			level.addFreshEntity(hidden);
+			dev.noclip.backrooms.core.story.Scrawl.hideInDark(hidden);
+		}
 	}
 
 	private static void drop(ServerLevel level, int[] p, ItemStack stack) {
