@@ -133,6 +133,7 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 	private static Map<BlockPos, BlockState> arrange(long seed, int cx, int cz) {
 		Map<BlockPos, BlockState> out = new HashMap<>();
 		int base = FLOOR_Y + 1;
+		Ways ways = ways(seed, cx, cz, base);
 		for (int lx = 0; lx < Level5Plan.CELL; lx++) {
 			for (int lz = 0; lz < Level5Plan.CELL; lz++) {
 				BlockState anchor = raw(seed, cx + lx, base, cz + lz);
@@ -146,7 +147,7 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 						Direction tried = Direction.from2DDataValue((anchor.getValue(Level5FacingBlock.FACING).get2DDataValue() + turn) % 4);
 						for (int part = 0; part < big.width * big.depth && origin == null; part++) {
 							BlockPos candidate = here.subtract(big.cell(BlockPos.ZERO, tried, part));
-							if (fits(seed, cx, cz, big, candidate, tried, here, out, pass)) {
+							if (fits(seed, cx, cz, big, candidate, tried, here, out, pass, ways)) {
 								origin = candidate;
 								facing = tried;
 							}
@@ -162,7 +163,7 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 							for (int oz = 1; oz <= 5; oz++) {
 								BlockPos candidate = new BlockPos(ox, base, oz);
 								int distance = (Math.abs(ox - lx) + Math.abs(oz - lz)) * 4 + turn;
-								if (distance < best && fits(seed, cx, cz, big, candidate, tried, here, out, 1)) {
+								if (distance < best && fits(seed, cx, cz, big, candidate, tried, here, out, 1, ways)) {
 									best = distance;
 									origin = candidate;
 									facing = tried;
@@ -191,7 +192,7 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 	}
 
 	private static boolean fits(long seed, int cx, int cz, Level5BigBlock big, BlockPos origin, Direction facing, BlockPos anchor,
-			Map<BlockPos, BlockState> taken, int pass) {
+			Map<BlockPos, BlockState> taken, int pass, Ways ways) {
 		for (int part = 0; part < big.parts(); part++) {
 			BlockPos p = big.cell(origin, facing, part);
 			int lx = p.getX(), lz = p.getZ();
@@ -208,6 +209,63 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 			BlockState there = raw(seed, cx + lx, p.getY(), cz + lz);
 			if (!there.isAir() && !(pass == 2 && there.is(Level5Blocks.HOTEL_DINING_CHAIR))) return false;
 			if (p.getY() == FLOOR_Y + 1 && raw(seed, cx + lx, FLOOR_Y, cz + lz).isAir()) return false;
+		}
+		return keepsWays(ways, big, origin, facing, taken);
+	}
+
+	/** Which tiles of one 7x7 cell can be walked on ignoring the big pieces, and which border tiles reach which before they spread out. */
+	private record Ways(boolean[] ground, boolean[][] was) {
+	}
+
+	private static boolean borderTile(int i) {
+		return i % 7 == 0 || i % 7 == 6 || i / 7 == 0 || i / 7 == 6;
+	}
+
+	private static boolean[] reach(boolean[] open, int start) {
+		boolean[] seen = new boolean[49];
+		java.util.ArrayDeque<Integer> queue = new java.util.ArrayDeque<>(List.of(start));
+		seen[start] = true;
+		while (!queue.isEmpty()) {
+			int i = queue.pop();
+			for (int next : new int[] {i % 7 > 0 ? i - 1 : -1, i % 7 < 6 ? i + 1 : -1, i - 7, i + 7}) {
+				if (next >= 0 && next < 49 && open[next] && !seen[next]) {
+					seen[next] = true;
+					queue.add(next);
+				}
+			}
+		}
+		return seen;
+	}
+
+	private static Ways ways(long seed, int cx, int cz, int base) {
+		boolean[] ground = new boolean[49], before = new boolean[49];
+		for (int i = 0; i < 49; i++) {
+			BlockState low = raw(seed, cx + i % 7, base, cz + i / 7), high = raw(seed, cx + i % 7, base + 1, cz + i / 7);
+			// before: as the test counts it (pieces in their asked-for places block); ground: pieces not yet arranged do not
+			before[i] = walkable(low) && walkable(high);
+			ground[i] = (walkable(low) || low.getBlock() instanceof Level5BigBlock) && (walkable(high) || high.getBlock() instanceof Level5BigBlock);
+		}
+		boolean[][] was = new boolean[49][];
+		for (int a = 0; a < 49; a++) if (borderTile(a) && before[a]) was[a] = reach(before, a);
+		return new Ways(ground, was);
+	}
+
+	private static boolean walkable(BlockState s) {
+		return s.isAir() || s.getBlock() instanceof DoorBlock || s.is(Level5Blocks.HOTEL_BRASS_BED);
+	}
+
+	/** Placing this piece (with those already placed) must not cut two border openings that could reach each other off from each other. */
+	private static boolean keepsWays(Ways ways, Level5BigBlock big, BlockPos origin, Direction facing, Map<BlockPos, BlockState> taken) {
+		boolean[] open = ways.ground().clone();
+		taken.forEach((t, s) -> { if (!s.isAir()) open[t.getZ() * 7 + t.getX()] = false; });
+		for (int part = 0; part < big.parts(); part++) {
+			BlockPos p = big.cell(origin, facing, part);
+			open[p.getZ() * 7 + p.getX()] = false;
+		}
+		for (int a = 0; a < 49; a++) {
+			if (ways.was()[a] == null || !open[a]) continue;
+			boolean[] is = reach(open, a);
+			for (int b = a + 1; b < 49; b++) if (borderTile(b) && ways.was()[a][b] && open[b] && !is[b]) return false;
 		}
 		return true;
 	}

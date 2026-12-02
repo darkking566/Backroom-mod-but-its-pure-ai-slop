@@ -301,10 +301,10 @@ public final class Level5ClientTest implements FabricClientGameTest {
 						"expected relay dropoff box at MEG Housekeeping outpost");
 				check(l5.getBlockState(new BlockPos(megBaseX + 5, STAND, megBaseZ + 1)).is(Level5Blocks.HOTEL_MAP_TABLE),
 						"expected map table at MEG Housekeeping outpost");
-				check(l5.getBlockState(new BlockPos(megBaseX + 5, STAND, megBaseZ + 5)).is(Level4Blocks.OMEGA_COT)
+				check(l5.getBlockState(new BlockPos(megBaseX + 1, STAND, megBaseZ + 5)).is(Level5Blocks.BOILER_LOCKER)
 						&& l5.getBlockState(new BlockPos(megBaseX + 2, STAND, megBaseZ + 1)).is(Level4Blocks.OMEGA_BARRICADE)
 						&& l5.getBlockState(new BlockPos(megBaseX + 1, STAND, megBaseZ + 2)).is(Level4Blocks.MEG_SUPPLY_CRATE),
-						"outpost needs its cots, barricade and supply crate");
+						"outpost needs its locker, barricade and supply crate");
 				check(l5.getBlockState(new BlockPos(megBaseX, STAND + 1, megBaseZ + 1)).is(Level5Blocks.HOTEL_MEG_SIGN),
 						"outpost needs its M.E.G. sign");
 				check(l5.getBlockState(new BlockPos(megBaseX + 3, STAND + 4, megBaseZ + 3)).is(Level3Blocks.FLOODLIGHT)
