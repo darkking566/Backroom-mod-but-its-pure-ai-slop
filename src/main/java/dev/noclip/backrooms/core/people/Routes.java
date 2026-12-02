@@ -21,13 +21,18 @@ public final class Routes {
 
 	/** The cells to walk from {@code from} to {@code to}, both included, or null. The first cell need not be open. */
 	public static List<BlockPos> find(BlockPos from, BlockPos to, Predicate<BlockPos> open) {
+		return find(from, to::equals, open);
+	}
+
+	/** The way to the nearest cell that is a goal, or null if none can be reached. */
+	public static List<BlockPos> find(BlockPos from, Predicate<BlockPos> goal, Predicate<BlockPos> open) {
 		Map<BlockPos, BlockPos> came = new HashMap<>();
 		var queue = new ArrayDeque<BlockPos>();
 		came.put(from, from);
 		queue.add(from);
 		while (!queue.isEmpty()) {
 			BlockPos at = queue.poll();
-			if (at.equals(to)) {
+			if (goal.test(at)) {
 				var way = new LinkedList<BlockPos>();
 				for (BlockPos step = at; !step.equals(from); step = came.get(step)) way.addFirst(step);
 				way.addFirst(from);

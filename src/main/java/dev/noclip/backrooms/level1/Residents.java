@@ -96,7 +96,7 @@ final class Residents {
 		ServerPlayer player = source.getPlayerOrException();
 		ServerLevel level = Level1.open(source.getServer());
 		long seed = Level1ChunkGenerator.planSeed(level.getChunkSource().randomState());
-		for (int ring = 0; ring < 16; ring++) {
+		for (int ring = 0; ring < 40; ring++) { // some maps have none in 16 rings
 			for (int dx = -ring; dx <= ring; dx++) {
 				for (int dz = -ring; dz <= ring; dz++) {
 					if (Math.max(Math.abs(dx), Math.abs(dz)) != ring || Level1Layout.base(seed, dx, dz) != Base.TRADERS_KEEP) continue;

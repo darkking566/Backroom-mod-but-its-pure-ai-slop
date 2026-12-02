@@ -153,7 +153,8 @@ public class Smiler extends Monster {
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
 		boolean hurt = super.hurtServer(level, source, amount);
-		if (hurt) rageMemory = 120; // Provoking it enrages it for 6 seconds!
+		// Provoking it enrages it for 6 seconds; a fall or a wall is no one's doing
+		if (hurt && source.getEntity() != null) rageMemory = 120;
 		return hurt;
 	}
 

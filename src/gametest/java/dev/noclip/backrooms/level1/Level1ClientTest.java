@@ -48,7 +48,6 @@ public final class Level1ClientTest implements FabricClientGameTest {
 
 			enterThroughFlickeringWall(context, game);
 
-			long seed = server.computeOnServer(s -> Level1ChunkGenerator.planSeed(level1(s).getChunkSource().randomState()));
 			server.runOnServer(s -> {
 				Blackouts.holdOff(20 * 60 * 10);
 				// Marauders are tested on their own below; until then none turn up by chance.
@@ -67,60 +66,119 @@ public final class Level1ClientTest implements FabricClientGameTest {
 				shoot(context, game, arrival.getX() + 0.5, STAND, arrival.getZ() + 0.5, yaw, 5, "level1_arrival_yaw_" + yaw);
 			}
 			shoot(context, game, arrival.getX() + 0.5, STAND, arrival.getZ() + 0.5, 90, -50, "level1_ceiling");
-			if (only("landingNotes")) landingNotes(context, game, seed, arrival);
+			if (only("landingNotes")) landingNotes(context, game, seed(server), arrival);
 
 			if (only("blackout")) blackout(context, game);
 			if (only("crate")) crate(context, game);
 			if (only("marker")) marker(context, game);
-			if (only("views")) views(context, game, seed);
-			if (only("sectors")) sectors(context, game, seed);
+			if (only("views")) views(context, game, seed(server));
+			if (only("sectors")) sectors(context, game, seed(server));
 			if (only("sectorFit")) sectorFit();
 			if (only("pipeFit")) pipeFit();
-			if (only("elevationPois")) elevationPois(context, game, seed);
-			if (only("sectorPois")) sectorPois(context, game, seed);
-			if (only("vignettes")) vignettes(context, game, seed);
-			if (only("easterEggs")) easterEggs(context, game, seed);
-			if (only("exits")) exits(context, game, seed);
-			if (only("events")) events(context, game, seed);
-			if (only("settlements")) settlements(context, game, seed);
-			if (only("wikiSettlements")) wikiSettlements(context, game, seed);
-			if (only("secrets")) secrets(context, game, seed);
-			if (only("items")) items(context, game, seed);
-			if (only("monsters")) monsters(context, game, seed);
-			if (only("people")) people(context, game, seed);
-			if (only("rooms")) rooms(context, game, seed);
-			if (only("hounds")) hounds(context, game, seed);
-			if (only("shepherdSnake")) shepherdSnake(context, game, seed);
+			if (only("elevationPois")) elevationPois(context, game, seed(server));
+			if (only("sectorPois")) sectorPois(context, game, seed(server));
+			if (only("vignettes")) vignettes(context, game, seed(server));
+			if (only("easterEggs")) easterEggs(context, game, seed(server));
+			if (only("exits")) exits(context, game, seed(server));
+			if (only("events")) events(context, game, seed(server));
+			if (only("settlements")) settlements(context, game, seed(server));
+			if (only("wikiSettlements")) wikiSettlements(context, game, seed(server));
+			if (only("secrets")) secrets(context, game, seed(server));
+			if (only("items")) items(context, game, seed(server));
+			if (only("monsters")) monsters(context, game, seed(server));
+			if (only("people")) people(context, game, seed(server));
+			if (only("rooms")) rooms(context, game, seed(server));
+			if (only("hounds")) hounds(context, game, seed(server));
+			if (only("shepherdSnake")) shepherdSnake(context, game, seed(server));
 			if (only("placeFacing")) placeFacing(context, game);
 			if (only("bigProps")) bigProps(context, game);
 			if (only("gardenPlants")) gardenPlants(context, game);
 			if (only("checkBlocks")) checkBlocks(context, game);
-			if (only("leaveThroughDoor")) leaveThroughDoor(context, game, seed);
+			if (only("leaveThroughDoor")) leaveThroughDoor(context, game, seed(server));
 		}
+	}
+
+	/**
+	 * A bite can kill (10 health): then press Respawn, as a player would. Until then the server ignores every click on a
+	 * block (ServerGamePacketListenerImpl.hasClientLoaded), which left later sections unable to place anything.
+	 */
+	private static void respawnIfDead(ClientGameTestContext context, TestSingleplayerContext game) {
+		if (!game.getServer().computeOnServer(s -> player(s).isDeadOrDying())) return;
+		context.runOnClient(mc -> {
+			mc.player.respawn();
+			mc.gui.setScreen(null);
+		});
+		game.getServer().waitFor(s -> !player(s).isDeadOrDying() && player(s).connection.hasClientLoaded(), 200);
+		game.getConnection().waitForChunksDownload();
+	}
+
+	private static String wallDiag(ServerPlayer player) {
+		ServerLevel level = player.level();
+		var walls = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Level1.id("level_0_walls"));
+		int ring = 0, loaded = 0, tagged = 0;
+		var kinds = new java.util.TreeMap<String, Integer>();
+		BlockPos feet = player.blockPosition();
+		for (int dx = -40; dx <= 40; dx++) {
+			for (int dz = -40; dz <= 40; dz++) {
+				double d = Math.sqrt(dx * dx + dz * dz);
+				if (d < 16 || d > 40) continue;
+				ring++;
+				BlockPos at = feet.offset(dx, 0, dz);
+				if (!level.isLoaded(at)) continue;
+				loaded++;
+				BlockState lower = level.getBlockState(at);
+				if (lower.is(walls) && level.getBlockState(at.above()).is(walls)) tagged++;
+				kinds.merge(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lower.getBlock()).getPath(), 1, Integer::sum);
+			}
+		}
+		return "ring " + ring + " loaded " + loaded + " walls " + tagged + " led " + dev.noclip.backrooms.core.story.Wanderer.led(player) + " kinds " + kinds;
 	}
 
 	/** Spends a moment in Level 0, makes a wall flicker, looks at it, and walks into it. */
 	private static void enterThroughFlickeringWall(ClientGameTestContext context, TestSingleplayerContext game) {
 		var server = game.getServer();
 		// Well inside Stage (0,0): Level 0 repeats it past its edges, and walls only open in the Stage itself.
-		server.runCommand("execute as @a in noclip_backrooms:level_0 run tp @s 45.5 33 45.5 0 0");
-		game.getConnection().waitForChunksDownload();
-		context.waitTicks(40);
-		game.getConnection().waitForChunksRender();
-
+		// The map is random: a start in an open zone has no wall in reach, and one over a pit or chasm falls (to its death
+		// once), so try standing spots on the floor, far apart; in creative a fall cannot end the test.
 		// the game itself retries every ten seconds, and walls 16 to 40 blocks out only count once their chunks have loaded
 		BlockPos opened = null;
-		for (int round = 0; round < 10 && opened == null; round++) {
-			opened = server.computeOnServer(s -> {
-				for (int tries = 0; tries < 20; tries++) {
-					BlockPos found = FlickeringWalls.open(player(s));
-					if (found != null) return found;
-				}
-				return null;
+		String where = "";
+		server.runCommand("gamemode creative @a");
+		int[] grid = {45, 105, 165, 225};
+		for (int k = 0; k < grid.length * grid.length && opened == null; k++) {
+			int sx = grid[k % grid.length], sz = grid[k / grid.length];
+			boolean floor = server.computeOnServer(s -> {
+				ServerLevel level0 = dev.noclip.backrooms.level0.Level0.open(s);
+				BlockPos under = new BlockPos(sx, 32, sz); // concrete at 31, a carpet block at 32, people stand at 33
+				return !level0.getBlockState(under).getCollisionShape(level0, under).isEmpty()
+						&& level0.getBlockState(under.above()).getCollisionShape(level0, under.above()).isEmpty()
+						&& level0.getBlockState(under.above(2)).getCollisionShape(level0, under.above(2)).isEmpty();
 			});
-			if (opened == null) context.waitTicks(20);
+			if (!floor) {
+				where += " [" + sx + "," + sz + " no floor: " + server.computeOnServer(s -> {
+					ServerLevel level0 = dev.noclip.backrooms.level0.Level0.open(s);
+					return level0.getBlockState(new BlockPos(sx, 32, sz)) + "/" + level0.getBlockState(new BlockPos(sx, 33, sz)) + "/" + level0.getBlockState(new BlockPos(sx, 34, sz));
+				}) + "]";
+				continue;
+			}
+			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_0 run tp @s %d.5 33 %d.5 0 0", sx, sz));
+			game.getConnection().waitForChunksDownload();
+			context.waitTicks(40);
+			game.getConnection().waitForChunksRender();
+			for (int round = 0; round < 3 && opened == null; round++) {
+				opened = server.computeOnServer(s -> {
+					for (int tries = 0; tries < 20; tries++) {
+						BlockPos found = FlickeringWalls.open(player(s));
+						if (found != null) return found;
+					}
+					return null;
+				});
+				if (opened == null) context.waitTicks(20);
+			}
+			if (opened == null) where += server.computeOnServer(s -> " [" + player(s).position() + " ground " + player(s).onGround() + " in " + player(s).level().dimension().identifier() + " " + wallDiag(player(s)) + "]");
 		}
-		check(opened != null, "no flickering wall opened");
+		check(opened != null, "no flickering wall opened:" + where);
+		server.runCommand("gamemode survival @a");
 		final BlockPos wall = opened;
 		Direction open = server.computeOnServer(s -> {
 			ServerLevel level = player(s).level();
@@ -310,8 +368,9 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		// The zone is not Euclidean: carried a bay or two along the hall, heading kept.
 		// not every hall can carry someone (a corridor zone, a settlement, a pit on the far side): try the first few landings
 		boolean warped = false;
-		for (int dx = 0; dx < 4 && !warped; dx++) {
-			int[] spot = Level1Layout.landing(seed, dx, 0);
+		for (int k = 0; k < 8 && !warped; k++) {
+			// landings a few districts apart: nearby points all round to the same aisle spot
+			int[] spot = Level1Layout.landing(seed, k * 300, -k * 230);
 			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_1 run tp @s %.1f %d %.1f 0 0", spot[0] + 0.5, STAND, spot[1] + 0.5));
 			server.runCommand("gamemode survival @a");
 			context.waitTicks(20);
@@ -864,7 +923,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 			double now = server.computeOnServer(Level1ClientTest::nearestSmiler);
 			check(now > 5.5, "a smiler rushed a player standing still in the dark (" + now + " blocks)");
 			if (now == Double.MAX_VALUE) System.out.println("[smilerdiag] i=" + i + " " + server.computeOnServer(Level1ClientTest::smilerDiag));
-			check(!server.computeOnServer(s -> nearestSmilerEnraged(s)), "a smiler raged at a player standing still in the dark");
+			check(!server.computeOnServer(s -> nearestSmilerEnraged(s)), "a smiler raged at a player standing still in the dark: " + server.computeOnServer(Level1ClientTest::rageDiag));
 			still = now;
 		}
 		server.runCommand("item replace entity @a hotbar.0 with minecraft:torch");
@@ -1451,6 +1510,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		context.waitTicks(8);
 		context.takeScreenshot("level1_hound_coming");
 		server.waitFor(s -> player(s).getHealth() < player(s).getMaxHealth(), 200);
+		respawnIfDead(context, game);
 		server.runCommand("kill @e[type=noclip_backrooms:hound]");
 		server.runOnServer(s -> player(s).setHealth(player(s).getMaxHealth()));
 		context.waitTicks(25);
@@ -1534,10 +1594,16 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		});
 
 		// Also verify it stands tall in a 5-block Level 1 hall.
-		int[] spot = Level1Layout.landing(seed, 0, 0);
+		// after the stay in Level 0 above, Level 1 may have come back as a new map: read its seed again
+		int[] spot = Level1Layout.landing(seed(server), 0, 0);
 		server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_1 run tp @s %.1f %d %.1f 180 0",
 				spot[0] + 0.5, STAND + 1, spot[1] + 0.5));
 		game.getConnection().waitForChunksDownload();
+		// a hall's full height (ceiling at y 38) with nothing hanging in it: random lamps, pipes or cars overhead made it stoop
+		server.runCommand(String.format(Locale.ROOT, "execute in noclip_backrooms:level_1 run fill %d %d %d %d %d %d minecraft:air",
+				spot[0] - 6, STAND, spot[1] - 6, spot[0] + 6, STAND + 4, spot[1] + 6));
+		server.runCommand(String.format(Locale.ROOT, "execute in noclip_backrooms:level_1 run fill %d %d %d %d %d %d noclip_backrooms:garage_floor",
+				spot[0] - 6, STAND - 1, spot[1] - 6, spot[0] + 6, STAND - 1, spot[1] + 6));
 		context.waitTicks(15);
 		server.runOnServer(s -> {
 			var snake = dev.noclip.backrooms.monsters.Monsters.SHEPHERD_SNAKE.create(level1(s), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
@@ -1554,7 +1620,9 @@ public final class Level1ClientTest implements FabricClientGameTest {
 			check(!snakes.isEmpty(), "test shepherd snake missing in level 1");
 			var snake = snakes.getFirst();
 			check(snake.getPose() == net.minecraft.world.entity.Pose.STANDING,
-					"shepherd snake crouched in tall level 1 hall: " + snake.getPose());
+					"shepherd snake crouched in tall level 1 hall: " + snake.getPose() + " at " + snake.position() + " spawned " + spot[0] + "," + spot[1]
+							+ " box " + snake.getBoundingBox() + " standing " + snake.getDimensions(net.minecraft.world.entity.Pose.STANDING) + " column "
+							+ java.util.stream.IntStream.rangeClosed(0, 6).mapToObj(dy -> level1(s).getBlockState(snake.blockPosition().above(dy)).getBlock().toString()).toList());
 			check(snake.stoopAmount() < 0.05F,
 					"shepherd snake stooped in tall level 1 hall: " + snake.stoopAmount());
 		});
@@ -1570,6 +1638,17 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		ServerPlayer player = player(server);
 		return level1(server).getEntitiesOfClass(dev.noclip.backrooms.monsters.smiler.Smiler.class, new AABB(player.blockPosition()).inflate(40),
 				d -> d.entityTags().contains(Smilers.TAG)).stream().anyMatch(dev.noclip.backrooms.monsters.smiler.Smiler::isEnraged);
+	}
+
+	private static String rageDiag(MinecraftServer server) {
+		ServerPlayer player = player(server);
+		StringBuilder out = new StringBuilder("player " + player.blockPosition() + " sprinting " + player.isSprinting() + " ground " + player.onGround()
+				+ " dy " + player.getDeltaMovement().y + " hands " + player.getMainHandItem() + "/" + player.getOffhandItem() + ":");
+		for (var d : level1(server).getEntitiesOfClass(dev.noclip.backrooms.monsters.smiler.Smiler.class, new AABB(player.blockPosition()).inflate(40), d -> d.isEnraged())) {
+			out.append(" [").append(d.blockPosition()).append(" target ").append(d.getTarget()).append(" hurt by ").append(d.getLastHurtByMob())
+					.append(" health ").append(d.getHealth()).append("]");
+		}
+		return out.toString();
 	}
 
 	private static String smilerDiag(MinecraftServer server) {
@@ -1591,7 +1670,8 @@ public final class Level1ClientTest implements FabricClientGameTest {
 	}
 
 	private static int[] nearestBase(long seed, Level1Layout.Base base) {
-		for (int ring = 0; ring < 16; ring++) {
+		// a Cornucopia stands only in Legend sectors (one in ten), on 7% of their districts: 16 rings can hold none
+		for (int ring = 0; ring < 40; ring++) {
 			for (int dx = -ring; dx <= ring; dx++) {
 				for (int dz = -ring; dz <= ring; dz++) {
 					if (Math.max(Math.abs(dx), Math.abs(dz)) == ring && Level1Layout.base(seed, dx, dz) == base) return new int[] {dx, dz};
@@ -2061,11 +2141,24 @@ public final class Level1ClientTest implements FabricClientGameTest {
 			check(level.getBlockState(tail.lootX() == 0 ? lampPos : new BlockPos(tail.lootX(), tail.lootY(), tail.lootZ())).is(dev.noclip.backrooms.props.BackroomsProps.LOCKED_ARMORY_CRATE), "tailchase crate missing");
 			check(level.getBlockState(fusePos).is(dev.noclip.backrooms.props.BackroomsProps.INDUSTRIAL_FUSE_BOX), "tailchase fuse missing");
 			check(level.getBlockState(new BlockPos(wx0 + 3, STAND, wz0 + 4)).is(dev.noclip.backrooms.props.BackroomsProps.WANDERER_REMAINS), "tailchase remains missing");
-			check(level.getBlockState(lampPos).is(Level1Blocks.BROKEN_GARAGE_LIGHT), "tailchase broken light missing");
+			// a fuse box restored earlier in this test (the skywalk, B1) relights every broken lamp within its reach
+			BlockState lamp = level.getBlockState(lampPos);
+			boolean relit = lamp.is(Level1Blocks.GARAGE_LIGHT) && restoredNear(level, lampPos, fusePos);
+			check(lamp.is(Level1Blocks.BROKEN_GARAGE_LIGHT) || relit, "tailchase broken light missing: " + lamp);
+			if (relit) level.setBlockAndUpdate(lampPos, Level1Blocks.BROKEN_GARAGE_LIGHT.defaultBlockState().setValue(AxisPlacedBlock.AXIS, lamp.getValue(AxisPlacedBlock.AXIS)));
 			check(Level1PoiEvents.trigger(level, player(s), fusePos, true), "tailchase fuse box failed to trigger");
 			BlockState restored = level.getBlockState(lampPos);
 			check(restored.is(Level1Blocks.GARAGE_LIGHT) && restored.getValue(Level1LampBlock.LIT), "tailchase overhead light did not restore lit");
 		});
+	}
+
+	/** Whether a fuse box other than {@code own} stands close enough to have relit {@code lamp} (its cooldown may be over by now). */
+	private static boolean restoredNear(ServerLevel level, BlockPos lamp, BlockPos own) {
+		// Level1PoiEvents restores 24 out, 8 below and 18 above the fuse box
+		for (BlockPos at : BlockPos.betweenClosed(lamp.offset(-24, -18, -24), lamp.offset(24, 8, 24))) {
+			if (!at.equals(own) && level.getBlockState(at).is(dev.noclip.backrooms.props.BackroomsProps.INDUSTRIAL_FUSE_BOX)) return true;
+		}
+		return false;
 	}
 
 	private static Level1SectorPois.Poi findSectorPoi(long seed, Level1SectorPois.Kind kind) {
@@ -2353,14 +2446,19 @@ public final class Level1ClientTest implements FabricClientGameTest {
 			String id = BuiltInRegistries.BLOCK.getKey(block).toString();
 			for (int yaw = 0; yaw < 360; yaw += 90) {
 				server.runCommand(clear);
+				// settlers from earlier sections may wander in and stand where the block should go
+				server.runCommand(String.format(Locale.ROOT, "execute in noclip_backrooms:level_1 positioned %d %d %d run kill @e[type=!minecraft:player,distance=..8]", x0, STAND, z0));
 				server.runCommand("item replace entity @a weapon.mainhand with " + id);
 				server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_1 run tp @s %.1f %d %.1f %d 60", x0 + 0.5, STAND, z0 + 0.5, yaw));
 				context.waitTicks(10);
+				// the first click came right after a long teleport and hit nothing the client had drawn yet
+				game.getConnection().waitForChunksRender();
 				context.getInput().lookAt(yaw, 60);
 				context.waitTicks(5);
 				context.getInput().pressMouse(1);
 				context.waitTicks(10);
 				final int look = yaw;
+				final String screen = context.computeOnClient(mc -> mc.gui.screen() + " client " + mc.gameMode.getPlayerMode() + " at " + mc.player.position() + " rot " + mc.player.getYRot() + "/" + mc.player.getXRot() + " hit " + (mc.hitResult == null ? null : mc.hitResult.getType() + " " + mc.hitResult.getLocation()) + " sleeping " + mc.player.isSleeping() + " vehicle " + mc.player.getVehicle() + " using " + mc.player.isUsingItem() + " level " + mc.level.dimension().identifier() + (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult b ? " client block " + mc.level.getBlockState(b.getBlockPos()) + " at " + b.getBlockPos() + " client next to it " + mc.level.getBlockState(b.getBlockPos().relative(b.getDirection())) : "") + " useKey " + mc.options.keyUse.isDown() + " focused " + mc.isWindowActive() + " grabbed " + mc.mouseHandler.isMouseGrabbed());
 				server.runOnServer(s -> {
 					ServerLevel level = level1(s);
 					Direction expected = Direction.fromYRot(look);
@@ -2369,7 +2467,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 					for (BlockPos pos : BlockPos.betweenClosed(x0 - 4, STAND, z0 - 4, x0 + 4, STAND + 1, z0 + 4)) {
 						if (level.getBlockState(pos).is(block)) placed = level.getBlockState(pos);
 					}
-					check(placed != null, id + " was not placed looking " + Direction.fromYRot(look) + ": screen " + context.computeOnClient(mc -> mc.gui.screen()) + ", hand " + player(s).getMainHandItem() + ", mode " + player(s).gameMode() + ", at " + player(s).blockPosition() + " in " + player(s).level().dimension());
+					check(placed != null, id + " was not placed looking " + Direction.fromYRot(look) + ": screen " + screen + ", near " + level1(s).getEntities((net.minecraft.world.entity.Entity) null, new AABB(new BlockPos(x0, STAND, z0)).inflate(4), e -> !(e instanceof ServerPlayer)) + ", ahead on server " + level1(s).getBlockState(new BlockPos(x0, STAND, z0).relative(Direction.fromYRot(look))) + ", hand " + player(s).getMainHandItem() + ", loaded " + player(s).connection.hasClientLoaded() + ", mode " + player(s).gameMode() + ", at " + player(s).blockPosition() + " in " + player(s).level().dimension());
 					check(placed.getValue(OldComputerBlock.FACING) == expected,
 							id + " placed looking " + Direction.fromYRot(look) + " faces " + placed.getValue(OldComputerBlock.FACING) + ", not " + expected);
 				});
@@ -2385,14 +2483,19 @@ public final class Level1ClientTest implements FabricClientGameTest {
 			String id = BuiltInRegistries.BLOCK.getKey(block).toString();
 			for (int yaw = 0; yaw < 180; yaw += 90) {
 				server.runCommand(clear);
+				// settlers from earlier sections may wander in and stand where the block should go
+				server.runCommand(String.format(Locale.ROOT, "execute in noclip_backrooms:level_1 positioned %d %d %d run kill @e[type=!minecraft:player,distance=..8]", x0, STAND, z0));
 				server.runCommand("item replace entity @a weapon.mainhand with " + id);
 				server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_1 run tp @s %.1f %d %.1f %d 60", x0 + 0.5, STAND, z0 + 0.5, yaw));
 				context.waitTicks(10);
+				// the first click came right after a long teleport and hit nothing the client had drawn yet
+				game.getConnection().waitForChunksRender();
 				context.getInput().lookAt(yaw, 60);
 				context.waitTicks(5);
 				context.getInput().pressMouse(1);
 				context.waitTicks(10);
 				final int look = yaw;
+				final String screen = context.computeOnClient(mc -> mc.gui.screen() + " client " + mc.gameMode.getPlayerMode() + " at " + mc.player.position() + " rot " + mc.player.getYRot() + "/" + mc.player.getXRot() + " hit " + (mc.hitResult == null ? null : mc.hitResult.getType() + " " + mc.hitResult.getLocation()) + " sleeping " + mc.player.isSleeping() + " vehicle " + mc.player.getVehicle() + " using " + mc.player.isUsingItem() + " level " + mc.level.dimension().identifier() + (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult b ? " client block " + mc.level.getBlockState(b.getBlockPos()) + " at " + b.getBlockPos() + " client next to it " + mc.level.getBlockState(b.getBlockPos().relative(b.getDirection())) : "") + " useKey " + mc.options.keyUse.isDown() + " focused " + mc.isWindowActive() + " grabbed " + mc.mouseHandler.isMouseGrabbed());
 				server.runOnServer(s -> {
 					ServerLevel level = level1(s);
 					Direction.Axis looking = Direction.fromYRot(look).getAxis();
@@ -2401,7 +2504,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 					for (BlockPos pos : BlockPos.betweenClosed(x0 - 4, STAND, z0 - 4, x0 + 4, STAND + 1, z0 + 4)) {
 						if (level.getBlockState(pos).is(block)) placed = level.getBlockState(pos);
 					}
-					check(placed != null, id + " was not placed looking " + Direction.fromYRot(look) + ": screen " + context.computeOnClient(mc -> mc.gui.screen()) + ", hand " + player(s).getMainHandItem() + ", mode " + player(s).gameMode() + ", at " + player(s).blockPosition() + " in " + player(s).level().dimension());
+					check(placed != null, id + " was not placed looking " + Direction.fromYRot(look) + ": screen " + screen + ", near " + level1(s).getEntities((net.minecraft.world.entity.Entity) null, new AABB(new BlockPos(x0, STAND, z0)).inflate(4), e -> !(e instanceof ServerPlayer)) + ", ahead on server " + level1(s).getBlockState(new BlockPos(x0, STAND, z0).relative(Direction.fromYRot(look))) + ", hand " + player(s).getMainHandItem() + ", loaded " + player(s).connection.hasClientLoaded() + ", mode " + player(s).gameMode() + ", at " + player(s).blockPosition() + " in " + player(s).level().dimension());
 					check(placed.getValue(AxisPlacedBlock.AXIS) == expected,
 							id + " placed looking " + Direction.fromYRot(look) + " lies along " + placed.getValue(AxisPlacedBlock.AXIS) + ", not " + expected);
 				});
@@ -2612,6 +2715,11 @@ public final class Level1ClientTest implements FabricClientGameTest {
 
 	private static ServerPlayer player(MinecraftServer server) {
 		return server.getPlayerList().getPlayers().getFirst();
+	}
+
+	/** The plan seed of the Level 1 open now: left empty for a few seconds (the stairs to Level 0), it comes back as a new one. */
+	private static long seed(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server) {
+		return server.computeOnServer(s -> Level1ChunkGenerator.planSeed(level1(s).getChunkSource().randomState()));
 	}
 
 	private static void check(boolean condition, String message) {

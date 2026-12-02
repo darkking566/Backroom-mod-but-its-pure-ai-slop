@@ -16,7 +16,6 @@ import dev.noclip.backrooms.core.trade.ShopRole;
 import dev.noclip.backrooms.items.BackroomsItems;
 import dev.noclip.backrooms.monsters.deathrat.DeathRat;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -416,20 +415,28 @@ final class CampLife {
 	/** A way to the furthest from the threat of a handful of places nearby; null if none is further than here. */
 	private static List<BlockPos> away(ServerLevel level, Person person, Vec3 threat) {
 		var random = person.getRandom();
-		List<BlockPos> spots = new ArrayList<>();
+		java.util.Set<BlockPos> spots = new java.util.HashSet<>();
+		// At least four blocks further off than here, so a step or two is not taken for getting away.
+		double further = Math.pow(person.position().distanceTo(threat) + 4, 2);
 		for (int attempt = 0; attempt < 30; attempt++) {
 			BlockPos at = person.blockPosition().offset(random.nextInt(21) - 10, 0, random.nextInt(21) - 10);
 			// Never over the district's edge: out there they would no longer be this camp's people.
 			int lx = Math.floorMod(at.getX(), Level1Layout.DISTRICT), lz = Math.floorMod(at.getZ(), Level1Layout.DISTRICT);
 			if (camp(at) != camp(person.blockPosition()) || lx < 6 || lx > 57 || lz < 8 || lz > 55) continue;
-			if (open(level, at) && at.distToCenterSqr(threat) > person.position().distanceToSqr(threat)) spots.add(at);
+			if (open(level, at) && at.distToCenterSqr(threat) > further) spots.add(at);
 		}
-		spots.sort(Comparator.comparingDouble((BlockPos at) -> at.distToCenterSqr(threat)).reversed());
-		for (BlockPos at : spots.subList(0, Math.min(4, spots.size()))) {
-			List<BlockPos> path = Routes.find(person.blockPosition(), at, p -> open(level, p));
-			if (path != null) return path;
+		if (spots.isEmpty()) return null;
+		// The nearest by path may lie off to the side, where the first steps gain nothing (2026-12-02, a trader by a hound):
+		// those straight away from the threat come first.
+		Vec3 from = person.position();
+		var ahead = spots.stream().filter(at -> (at.getX() + 0.5 - from.x) * (from.x - threat.x) + (at.getZ() + 0.5 - from.z) * (from.z - threat.z) > 0)
+				.collect(java.util.stream.Collectors.toSet());
+		if (!ahead.isEmpty()) {
+			List<BlockPos> way = Routes.find(person.blockPosition(), ahead::contains, p -> open(level, p));
+			if (way != null) return way;
 		}
-		return null;
+		// One search for whichever can be reached: the furthest are often behind a wall (2026-12-02, a struck trader stood still).
+		return Routes.find(person.blockPosition(), spots::contains, p -> open(level, p));
 	}
 
 	private static boolean someoneHurt(long camp) {
