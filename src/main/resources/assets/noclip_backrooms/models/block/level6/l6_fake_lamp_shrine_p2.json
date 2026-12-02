@@ -1,0 +1,74 @@
+{
+  "textures": {
+    "glass": "noclip_backrooms:block/level6/l6_prop_bulb_off",
+    "steel": "noclip_backrooms:block/level6/l6_prop_steel_dark",
+    "conc": "noclip_backrooms:block/level6/l6_corridor_concrete",
+    "particle": "noclip_backrooms:block/level6/l6_prop_bulb_off"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        2,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#conc"
+        },
+        "south": {
+          "texture": "#conc"
+        },
+        "east": {
+          "texture": "#conc"
+        },
+        "west": {
+          "texture": "#conc"
+        },
+        "up": {
+          "texture": "#conc"
+        },
+        "down": {
+          "texture": "#conc"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        2,
+        4
+      ],
+      "to": [
+        11,
+        10,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glass"
+        },
+        "south": {
+          "texture": "#glass"
+        },
+        "east": {
+          "texture": "#glass"
+        },
+        "west": {
+          "texture": "#glass"
+        },
+        "up": {
+          "texture": "#glass"
+        },
+        "down": {
+          "texture": "#glass"
+        }
+      }
+    }
+  ]
+}

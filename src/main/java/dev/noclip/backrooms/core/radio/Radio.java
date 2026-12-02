@@ -16,6 +16,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.UnaryOperator;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -33,6 +35,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The M.E.G. radio (docs/1-遊戲玩法/README.md, "M.E.G. 無線電" and "失真無線電"). Carried into the Backrooms,
@@ -52,8 +56,26 @@ public final class Radio {
 	static final float LYING_SANITY = 0.3F;
 	static final double STEALER_RANGE = 32;
 	private static final Map<UUID, Integer> NEXT = new HashMap<>();
+	private static final Map<String, UnaryOperator<String>> INTERFERENCE = new ConcurrentHashMap<>();
 
 	private Radio() {
+	}
+
+	/** Registers per-level static/garbling interference (e.g. Level 6 electronics failure). */
+	public static void registerInterference(String levelKey, UnaryOperator<String> scrambler) {
+		INTERFERENCE.put(levelKey, scrambler);
+	}
+
+	public static boolean hasInterference(@Nullable Level level) {
+		String key = dev.noclip.backrooms.core.BackroomsDimensions.key(level);
+		return key != null && INTERFERENCE.containsKey(key);
+	}
+
+	public static String applyInterference(@Nullable Level level, String text) {
+		String key = dev.noclip.backrooms.core.BackroomsDimensions.key(level);
+		if (key == null) return text;
+		UnaryOperator<String> scrambler = INTERFERENCE.get(key);
+		return scrambler == null ? text : scrambler.apply(text);
 	}
 
 	public static void register() {
@@ -104,8 +126,9 @@ public final class Radio {
 		return MIN_GAP + random.nextInt(MAX_GAP - MIN_GAP + 1);
 	}
 
-	/** Whether the radio may lie to this player now: deep, out of their mind, or a skin stealer listening in. */
+	/** Whether the radio may lie to this player now: deep, out of their mind, jammed level, or a skin stealer listening in. */
 	public static boolean lying(ServerPlayer player) {
+		if (hasInterference(player.level())) return true;
 		if (Floors.of(player).floor() >= LYING_FLOOR) return true;
 		PlayerStats stats = PlayerRpg.get(player);
 		if (stats.maxSanity() > 0 && stats.sanity() / stats.maxSanity() < LYING_SANITY) return true;
@@ -124,6 +147,16 @@ public final class Radio {
 			line = Component.translatable("radio.noclip_backrooms.fake." + random.nextInt(FAKE_LINES), who);
 		} else {
 			line = truth(player, random);
+		}
+		if (hasInterference(player.level())) {
+			String garbled = applyInterference(player.level(), line.getString());
+			player.sendSystemMessage(Component.translatable("radio.noclip_backrooms.prefix").withStyle(ChatFormatting.DARK_AQUA)
+					.append(" ").append(Component.literal(garbled).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC)));
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+					SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 0.22F, 1.9F);
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+					SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.PLAYERS, 0.45F, 0.35F);
+			return true;
 		}
 		player.sendSystemMessage(Component.translatable("radio.noclip_backrooms.prefix").withStyle(ChatFormatting.DARK_AQUA)
 				.append(" ").append(line.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)));

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "noclip_backrooms:block/level6/l6_quiet_bare_bulb"
+    },
+    "lit=true": {
+      "model": "noclip_backrooms:block/level6/l6_quiet_bare_bulb_lit"
+    }
+  }
+}

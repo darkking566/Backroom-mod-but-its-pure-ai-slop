@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level6/l6_corridor_concrete",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_corridor_concrete_1",
+        "weight": 3
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_corridor_concrete_2",
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_corridor_concrete_3",
+        "weight": 2
+      }
+    ]
+  }
+}

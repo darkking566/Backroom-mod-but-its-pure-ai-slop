@@ -1,0 +1,106 @@
+{
+  "textures": {
+    "steel": "noclip_backrooms:block/level6/l6_prop_steel_dark",
+    "scope": "noclip_backrooms:block/level6/l6_prop_scope_face",
+    "reel": "noclip_backrooms:block/level6/l6_prop_tape_reel",
+    "particle": "noclip_backrooms:block/level6/l6_prop_steel_dark"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        3
+      ],
+      "to": [
+        15,
+        5,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        5,
+        5
+      ],
+      "to": [
+        7,
+        6.5,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#reel"
+        },
+        "south": {
+          "texture": "#reel"
+        },
+        "east": {
+          "texture": "#reel"
+        },
+        "west": {
+          "texture": "#reel"
+        },
+        "up": {
+          "texture": "#reel"
+        },
+        "down": {
+          "texture": "#reel"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        5,
+        5
+      ],
+      "to": [
+        14,
+        6.5,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#reel"
+        },
+        "south": {
+          "texture": "#reel"
+        },
+        "east": {
+          "texture": "#reel"
+        },
+        "west": {
+          "texture": "#reel"
+        },
+        "up": {
+          "texture": "#reel"
+        },
+        "down": {
+          "texture": "#reel"
+        }
+      }
+    }
+  ]
+}

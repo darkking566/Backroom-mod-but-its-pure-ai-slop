@@ -1,0 +1,139 @@
+{
+  "textures": {
+    "wood": "noclip_backrooms:block/level6/l6_prop_wood_plank",
+    "frost": "noclip_backrooms:block/level6/l6_prop_frost_crate",
+    "steel": "noclip_backrooms:block/level6/l6_prop_steel_dark",
+    "snow": "noclip_backrooms:block/level6/l6_patchy_snow",
+    "particle": "noclip_backrooms:block/level6/l6_prop_wood_plank"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0.0,
+        2
+      ],
+      "to": [
+        16.0,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "west": {
+          "texture": "#wood"
+        },
+        "up": {
+          "texture": "#wood"
+        },
+        "down": {
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "from": [
+        0.7,
+        0.0,
+        1.7
+      ],
+      "to": [
+        3,
+        16.0,
+        4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        0.0,
+        1.7
+      ],
+      "to": [
+        16.0,
+        16.0,
+        4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        0.7,
+        14,
+        1.7
+      ],
+      "to": [
+        16.0,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#frost"
+        },
+        "south": {
+          "texture": "#frost"
+        },
+        "east": {
+          "texture": "#frost"
+        },
+        "west": {
+          "texture": "#frost"
+        },
+        "up": {
+          "texture": "#frost"
+        },
+        "down": {
+          "texture": "#frost"
+        }
+      }
+    }
+  ]
+}

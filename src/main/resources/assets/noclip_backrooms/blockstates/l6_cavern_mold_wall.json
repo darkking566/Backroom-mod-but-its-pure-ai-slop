@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level6/l6_cavern_mold_wall"
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_cavern_mold_wall",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_cavern_mold_wall",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_cavern_mold_wall",
+        "y": 270
+      }
+    ]
+  }
+}

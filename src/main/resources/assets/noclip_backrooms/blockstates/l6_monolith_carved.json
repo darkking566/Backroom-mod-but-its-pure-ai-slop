@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level6/l6_monolith_carved"
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_monolith_carved_1"
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_monolith_carved_2"
+      }
+    ]
+  }
+}

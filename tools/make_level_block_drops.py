@@ -21,7 +21,7 @@ ITEMS = ROOT / "src/main/resources/assets/noclip_backrooms/items"
 BLOCKSTATES = ROOT / "src/main/resources/assets/noclip_backrooms/blockstates"
 HOLDERS = ["level0/ModBlocks.java", "level0/Level0EventBlocks.java", "level0p1/ZenithBlocks.java", "level1/Level1Blocks.java",
            "level2/Level2Blocks.java", "level3/Level3Blocks.java", "level3/Level3HazardBlocks.java", "level4/Level4Blocks.java",
-           "level5/Level5Blocks.java"]
+           "level5/Level5Blocks.java", "level6/Level6Blocks.java"]
 
 # Beds, chests, workbenches and furniture a player may carry home: they keep dropping themselves, and their textures
 # stay in every level's block atlas (LevelAtlasClientTest counts them as shared).
@@ -42,6 +42,8 @@ KEEP = {
     "hotel_housekeeping_cart", "hotel_linen_shelf", "hotel_kitchen_stove",
     "hotel_prep_island", "hotel_vintage_washer", "hotel_vanity_sink",
     "hotel_vintage_toilet", "hotel_switchboard",
+    # Level 6 carryable equipment
+    "l6_reel_tape_rack", "l6_dirty_sleeping_bag", "l6_survey_tripod_dead",
     # electrical appliances (user, 2026-11-28): carried home like furniture
     "fridge", "stove", "old_computer", "office_photocopier", "office_vending", "vending_machine",
     "office_water_cooler", "water_dispenser", "office_desk_phone", "executive_red_phone", "treadmill", "generator",
@@ -55,6 +57,48 @@ def d(item, lo=1, hi=1, chance=1.0):
 # Valuable parts (copper wire, circuit boards) come with a chance, so pulling down a corridor of lights is not a mint.
 GLASS_LIGHT = [d("glass_tube_shard", 1, 2), d("copper_wire", 1, 1, 0.3)]
 RULES = [
+    # Level 6 Middle-tier structural, 3D relief, and B04 multi-block props
+    (r"l6_dangling_fluorescent|l6_shattered_lamp_debris", GLASS_LIGHT),
+    (r"l6_tar_pipe_bundle|l6_tar_valve_station", [d("iron_pipe", 1, 2), d("pipe_valve", 1, 1, 0.45), d("rusty_screws", 1, 2, 0.5)]),
+    (r"l6_tar_separator_tank|l6_tar_drums|l6_overturned_supply_cart", [d("scrap_metal", 2, 4), d("iron_pipe", 1, 2, 0.5)]),
+    (r"l6_burnt_breaker_cabinet", [d("copper_wire", 1, 2, 0.6), d("old_circuit_board", 1, 1, 0.25), d("scrap_metal", 1, 2)]),
+    (r"l6_rubble_beam_pile", [d("plaster_dust", 2, 3), d("scrap_metal", 1, 2)]),
+    (r"l6_wood_wire_barricade", [d("rotten_wood_strip", 2, 4), d("rusty_nail", 1, 3), d("thin_wire", 1, 2)]),
+    (r"l6_anechoic_recorder_desk", [d("old_circuit_board", 1, 2, 0.5), d("copper_wire", 1, 2), d("scrap_metal", 2, 3)]),
+    (r"l6_foam_bale_stack", [d("mineral_wool", 2, 4)]),
+    (r"l6_expedition_pack", [d("rags", 2, 3), d("scrap_metal", 1, 1, 0.5)]),
+    (r"l6_tripwire_cables|l6_cable_tray_collapse|l6_cable_reel_box", [d("copper_wire", 1, 2, 0.6), d("thin_wire", 1, 2), d("scrap_metal", 1, 2)]),
+    (r"l6_camp_stove_kit|l6_slide_rail_stop", [d("scrap_metal", 1, 2), d("rusty_screws", 1, 2, 0.5)]),
+    (r"l6_mapper_stool_notes", [d("rotten_wood_strip", 1, 2), d("damp_paper_scrap", 2, 3)]),
+    (r"l6_quiet_bare_bulb|l6_fake_lamp_shrine", GLASS_LIGHT),
+    (r"l6_occupant_nest", [d("rags", 2, 4), d("damp_paper_scrap", 1, 2)]),
+    (r"l6_frozen_wheel_lock", [d("scrap_metal", 2, 3), d("iron_pipe", 1, 2)]),
+    (r"l6_frozen_supply_crates", [d("rotten_wood_strip", 2, 4), d("rusty_nail", 1, 2)]),
+    (r"l6_icicle_stalactite", [d("plaster_dust", 1, 1)]),
+    (r"l6_permafrost_turf|l6_permafrost_rock|l6_fragile_crust|l6_jagged_boulder_", [d("plaster_dust", 1, 2)]),
+    (r"l6_patchy_snow|l6_foul_dry_grass", [d("damp_paper_scrap", 1, 1)]),
+    (r"l6_withered_shrub|l6_withered_stump", [d("rotten_wood_strip", 1, 2)]),
+    (r"l6_marked_crystal_cluster", [d("prism_glass", 1, 2), d("plaster_dust", 1, 1)]),
+    (r"l6_almond_ice_", [d("plaster_dust", 1, 1)]),
+    (r"l6_ice_chisel_rig|l6_snow_picnic_table|l6_fallen_branch_pile", [d("rotten_wood_strip", 1, 2), d("scrap_metal", 1, 1, 0.4)]),
+    (r"l6_collapsed_tarp_tent", [d("rags", 2, 4), d("rotten_wood_strip", 1, 2)]),
+    (r"l6_camp_fire_ring", [d("plaster_dust", 1, 2), d("rotten_wood_strip", 1, 1)]),
+    (r"l6_monolith_basalt|l6_monolith_carved|l6_monolith_apex|l6_monolith_rubble_slab", [d("concrete_rubble", 1, 2)]),
+    (r"l6_crystal_pillar_broken", [d("prism_glass", 1, 2), d("concrete_rubble", 1, 2)]),
+    (r"l6_cavern_wet_rock", [d("concrete_rubble", 1, 2)]),
+    (r"l6_cavern_mold_wall|l6_giant_mold_cluster", [d("dry_soil_herbs", 1, 2), d("concrete_rubble", 1, 1, 0.5)]),
+    (r"l6_catwalk_grate|l6_catwalk_loose_grate|l6_catwalk_railing|l6_catwalk_bracket|l6_hanging_chain_long", [d("scrap_metal", 1, 2), d("rusty_screws", 1, 2, 0.5)]),
+    (r"l6_cavern_rope_reel", [d("rags", 1, 2), d("scrap_metal", 1, 2)]),
+    (r"l6_rift_gangplank|l6_piton_helmet_relic", [d("scrap_metal", 1, 2), d("rotten_wood_strip", 1, 2)]),
+    (r"l6_mycelium_curtain", [d("dry_soil_herbs", 1, 1)]),
+    (r"l6_barnacle_wet_stone", [d("concrete_rubble", 1, 2)]),
+    (r"l6_bright_fluorescent_lit", GLASS_LIGHT),
+    (r"l6_lifebuoy_rack", [d("foam_padding", 1, 2), d("rags", 1, 1)]),
+    (r"l6_cable_gutter", [d("copper_wire", 1, 1, 0.45), d("scrap_metal", 1, 1)]),
+    (r"l6_riveted_skirt|l6_anechoic_grate_floor|l6_drain_grate", [d("scrap_metal", 1, 2)]),
+    (r"l6_anechoic_wedge", [d("mineral_wool", 1, 2)]),
+    (r"l6_tar_sludge_layer", [d("plaster_dust", 1, 1)]),
+    (r"l6_corridor_concrete|l6_moldy_plaster|l6_tar_seep_wall|l6_concrete_wainscot|l6_oil_stained_floor|l6_ceiling_slab_stained|l6_ceiling_beam|l6_frost_concrete|l6_bright_white_tile", [d("plaster_dust", 1, 2)]),
     (r"abandoned_(car|van)", [d("scrap_metal", 2, 4), d("tire", 1, 1, 0.5), d("auto_safety_glass", 1, 1, 0.5)]),
     (r"tunnel_map|supply_notice|shipping_list", [d("damp_paper_scrap", 1, 2)]),
     (r"chalk_tally", [d("plaster_dust", 1, 1)]),

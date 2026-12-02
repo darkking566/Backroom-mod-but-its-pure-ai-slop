@@ -1,0 +1,197 @@
+{
+  "textures": {
+    "conc": "noclip_backrooms:block/level6/l6_corridor_concrete",
+    "beam": "noclip_backrooms:block/level6/l6_ceiling_beam",
+    "rust": "noclip_backrooms:block/level6/l6_rusted_catwalk_steel",
+    "particle": "noclip_backrooms:block/level6/l6_corridor_concrete"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0.0,
+        4
+      ],
+      "to": [
+        15,
+        6,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#conc"
+        },
+        "south": {
+          "texture": "#conc"
+        },
+        "east": {
+          "texture": "#conc"
+        },
+        "west": {
+          "texture": "#conc"
+        },
+        "up": {
+          "texture": "#conc"
+        },
+        "down": {
+          "texture": "#conc"
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        0.0,
+        12
+      ],
+      "to": [
+        16.0,
+        5,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#conc"
+        },
+        "south": {
+          "texture": "#conc"
+        },
+        "east": {
+          "texture": "#conc"
+        },
+        "west": {
+          "texture": "#conc"
+        },
+        "up": {
+          "texture": "#conc"
+        },
+        "down": {
+          "texture": "#conc"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        4,
+        6
+      ],
+      "to": [
+        24,
+        8,
+        20
+      ],
+      "faces": {
+        "north": {
+          "texture": "#conc"
+        },
+        "south": {
+          "texture": "#conc"
+        },
+        "east": {
+          "texture": "#conc"
+        },
+        "west": {
+          "texture": "#conc"
+        },
+        "up": {
+          "texture": "#conc"
+        },
+        "down": {
+          "texture": "#conc"
+        }
+      },
+      "rotation": {
+        "origin": [
+          15,
+          6,
+          13
+        ],
+        "axis": "z",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        12,
+        5,
+        3
+      ],
+      "to": [
+        16,
+        9,
+        28
+      ],
+      "faces": {
+        "north": {
+          "texture": "#beam"
+        },
+        "south": {
+          "texture": "#beam"
+        },
+        "east": {
+          "texture": "#beam"
+        },
+        "west": {
+          "texture": "#beam"
+        },
+        "up": {
+          "texture": "#beam"
+        },
+        "down": {
+          "texture": "#beam"
+        }
+      },
+      "rotation": {
+        "origin": [
+          14,
+          7,
+          15
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        9,
+        6,
+        9
+      ],
+      "to": [
+        10.2,
+        22,
+        10.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rust"
+        },
+        "south": {
+          "texture": "#rust"
+        },
+        "east": {
+          "texture": "#rust"
+        },
+        "west": {
+          "texture": "#rust"
+        },
+        "up": {
+          "texture": "#rust"
+        },
+        "down": {
+          "texture": "#rust"
+        }
+      },
+      "rotation": {
+        "origin": [
+          9.5,
+          12,
+          9.5
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    }
+  ]
+}

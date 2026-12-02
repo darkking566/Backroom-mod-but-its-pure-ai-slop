@@ -1,0 +1,42 @@
+{
+  "textures": {
+    "burnt": "noclip_backrooms:block/level6/l6_prop_breaker_burnt",
+    "steel": "noclip_backrooms:block/level6/l6_prop_steel_dark",
+    "red": "noclip_backrooms:block/level6/l6_prop_valve_red",
+    "particle": "noclip_backrooms:block/level6/l6_prop_breaker_burnt"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        0
+      ],
+      "to": [
+        15,
+        16,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#burnt"
+        },
+        "south": {
+          "texture": "#burnt"
+        },
+        "east": {
+          "texture": "#burnt"
+        },
+        "west": {
+          "texture": "#burnt"
+        },
+        "up": {
+          "texture": "#burnt"
+        },
+        "down": {
+          "texture": "#burnt"
+        }
+      }
+    }
+  ]
+}

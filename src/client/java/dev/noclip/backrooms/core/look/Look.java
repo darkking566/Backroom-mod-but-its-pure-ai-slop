@@ -54,6 +54,8 @@ public final class Look {
 	private static KeyMapping toggle;
 	private static DynamicTexture clock;
 	private static boolean enabled = true;
+	/** Test/audit-only switch for taking 1080p full-lit structural audit screenshots (*_lit_audit.png). */
+	private static boolean litAuditMode = false;
 	private static int ticks, recording;
 
 	// Smoothed client-side flashlight projection state
@@ -75,7 +77,10 @@ public final class Look {
 	record Mood(int start, int end, float falloff) {
 		static final Mood LEVEL_0 = new Mood(6, 30, 0.16F), LEVEL_3 = new Mood(6, 32, 0.12F),
 				LEVEL_4 = new Mood(16, 62, 0.05F), LEVEL_5 = new Mood(14, 48, 0.07F),
-				LEVEL_5_BOILER = new Mood(6, 28, 0.13F), DEFAULT = new Mood(9, 44, 0.11F);
+				LEVEL_5_BOILER = new Mood(6, 28, 0.13F),
+				LEVEL_6_UPPER = new Mood(8, 34, 0.12F), LEVEL_6_MID = new Mood(2, 9, 0.35F),
+				LEVEL_6_LOWER = new Mood(2, 8, 0.38F),
+				DEFAULT = new Mood(9, 44, 0.11F);
 		static final Mood ZENITH = new Mood(24, 320, 0.11F);
 		static final Mood GAMMA = new Mood(20, 90, 0.03F);
 
@@ -86,6 +91,7 @@ public final class Look {
 				case "level_3" -> LEVEL_3;
 				case "level_4" -> LEVEL_4;
 				case "level_5" -> LEVEL_5;
+				case "level_6" -> LEVEL_6_MID;
 				default -> DEFAULT;
 			};
 		}
@@ -98,6 +104,11 @@ public final class Look {
 		Mood mood = Mood.of(client.level.dimension().identifier());
 		if (mood == Mood.LEVEL_3 && inGamma) return Mood.GAMMA;
 		if (mood == Mood.LEVEL_5 && inBoiler5) return Mood.LEVEL_5_BOILER;
+		if (mood == Mood.LEVEL_6_MID && client.player != null) {
+			int y = client.player.getBlockY();
+			if (y >= 68) return Mood.LEVEL_6_UPPER;
+			if (y < 36) return Mood.LEVEL_6_LOWER;
+		}
 		return mood;
 	}
 
@@ -134,6 +145,15 @@ public final class Look {
 
 	public static boolean isEnabled() {
 		return enabled;
+	}
+
+	/** Toggles structural lit-audit mode for automated 1080p *_lit_audit.png captures. */
+	public static void setLitAuditMode(boolean on) {
+		litAuditMode = on;
+	}
+
+	public static boolean isLitAuditMode() {
+		return litAuditMode;
 	}
 
 	/** Whether the player is viewing a Backrooms dimension from their own camera. */
@@ -186,6 +206,12 @@ public final class Look {
 	public static void darken(Camera camera, FogData fog, float partialTick) {
 		Minecraft client = Minecraft.getInstance();
 		if (fog == null || !inBackroomsView(client) || shadersActive() || camera.getFluidInCamera() != FogType.NONE) return;
+		if (litAuditMode) {
+			fog.environmentalStart = Math.max(64.0F, fog.renderDistanceEnd * 0.5F);
+			fog.environmentalEnd = Math.max(140.0F, fog.renderDistanceEnd);
+			fog.color.set(0.22F, 0.24F, 0.27F, 1.0F);
+			return;
+		}
 		Mood mood = mood(client);
 		float darkStart = Math.min(fog.environmentalStart, mood.start());
 		float darkEnd = Math.min(fog.environmentalEnd, mood.end());
@@ -202,6 +228,14 @@ public final class Look {
 			r = 0.028F;
 			g = 0.016F;
 			b = 0.010F;
+		} else if (mood == Mood.LEVEL_6_UPPER) {
+			r = 0.075F;
+			g = 0.090F;
+			b = 0.120F;
+		} else if (mood == Mood.LEVEL_6_MID || mood == Mood.LEVEL_6_LOWER) {
+			r = 0.008F;
+			g = 0.010F;
+			b = 0.014F;
 		} else {
 			r = 0.018F;
 			g = 0.016F;
@@ -233,6 +267,10 @@ public final class Look {
 	public static void falloff(LightmapRenderState state) {
 		Minecraft client = Minecraft.getInstance();
 		if (!inBackroomsView(client) || shadersActive()) return;
+		if (litAuditMode) {
+			state.brightness = Math.max(state.brightness, 0.95F);
+			return;
+		}
 		float dark = -mood(client).falloff();
 		float nv = Mth.clamp(state.nightVisionEffectIntensity, 0.0F, 1.0F);
 		state.brightness = nv > 0.0F ? Mth.lerp(nv, dark, Math.max(state.brightness, 0.90F)) : dark;
@@ -312,6 +350,11 @@ public final class Look {
 		}
 
 		double maxRange = infinite ? 24.0 : 18.0;
+		var rule = dev.noclip.backrooms.core.FlashlightRules.evaluate(client.level, player, infinite);
+		if (rule != null) {
+			maxRange = Math.min(maxRange, rule.maxRange());
+			targetStrength *= rule.clientStrengthScale();
+		}
 		Vec3 eye = player.getEyePosition();
 		Vec3 look = player.getLookAngle();
 		BlockHitResult hit = client.level.clip(new ClipContext(eye, eye.add(look.scale(maxRange)),
@@ -358,7 +401,7 @@ public final class Look {
 		int flCyByte = Mth.clamp(Math.round(((smoothCenterY - 0.5F) / 0.24F + 0.5F) * 255.0F), 0, 255);
 		int flDistByte = Mth.clamp(Math.round(smoothDist * 255.0F), 0, 255);
 
-		float effectiveFalloff = mood.falloff() * (1.0F - nightVisionScale(client, 1.0F));
+		float effectiveFalloff = litAuditMode ? 0.0F : mood.falloff() * (1.0F - nightVisionScale(client, 1.0F));
 
 		clock.getPixels().setPixel(0, 0, 0xFF000000 | (ticks >> 8) << 16 | (ticks & 0xFF) << 8 | RANDOM.nextInt(256));
 		clock.getPixels().setPixel(1, 0, 0xFF000000 | Math.min(mood.start(), 255) << 16 | Math.min(mood.end(), 255) << 8 | Math.round(effectiveFalloff * 255));

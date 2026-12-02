@@ -1,0 +1,52 @@
+{
+  "textures": {
+    "steel": "noclip_backrooms:block/level6/l6_prop_cart_metal",
+    "dark": "noclip_backrooms:block/level6/l6_prop_steel_dark",
+    "red": "noclip_backrooms:block/level6/l6_prop_valve_red",
+    "foil": "noclip_backrooms:block/level6/l6_prop_snack_foil",
+    "particle": "noclip_backrooms:block/level6/l6_prop_cart_metal"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        4
+      ],
+      "to": [
+        8,
+        1.4,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#foil"
+        },
+        "south": {
+          "texture": "#foil"
+        },
+        "east": {
+          "texture": "#foil"
+        },
+        "west": {
+          "texture": "#foil"
+        },
+        "up": {
+          "texture": "#foil"
+        },
+        "down": {
+          "texture": "#foil"
+        }
+      },
+      "rotation": {
+        "origin": [
+          4,
+          1,
+          7
+        ],
+        "axis": "y",
+        "angle": 22.5
+      }
+    }
+  ]
+}

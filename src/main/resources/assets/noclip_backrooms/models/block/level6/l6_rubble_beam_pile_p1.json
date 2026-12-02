@@ -1,0 +1,165 @@
+{
+  "textures": {
+    "conc": "noclip_backrooms:block/level6/l6_corridor_concrete",
+    "beam": "noclip_backrooms:block/level6/l6_ceiling_beam",
+    "rust": "noclip_backrooms:block/level6/l6_rusted_catwalk_steel",
+    "particle": "noclip_backrooms:block/level6/l6_corridor_concrete"
+  },
+  "elements": [
+    {
+      "from": [
+        0.0,
+        0.0,
+        12
+      ],
+      "to": [
+        13,
+        5,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#conc"
+        },
+        "south": {
+          "texture": "#conc"
+        },
+        "east": {
+          "texture": "#conc"
+        },
+        "west": {
+          "texture": "#conc"
+        },
+        "up": {
+          "texture": "#conc"
+        },
+        "down": {
+          "texture": "#conc"
+        }
+      }
+    },
+    {
+      "from": [
+        -13,
+        7,
+        12
+      ],
+      "to": [
+        13,
+        8.5,
+        17
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rust"
+        },
+        "south": {
+          "texture": "#rust"
+        },
+        "east": {
+          "texture": "#rust"
+        },
+        "west": {
+          "texture": "#rust"
+        },
+        "up": {
+          "texture": "#rust"
+        },
+        "down": {
+          "texture": "#rust"
+        }
+      },
+      "rotation": {
+        "origin": [
+          0,
+          11,
+          14
+        ],
+        "axis": "z",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        -13,
+        8.5,
+        13.8
+      ],
+      "to": [
+        13,
+        12.5,
+        15.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rust"
+        },
+        "south": {
+          "texture": "#rust"
+        },
+        "east": {
+          "texture": "#rust"
+        },
+        "west": {
+          "texture": "#rust"
+        },
+        "up": {
+          "texture": "#rust"
+        },
+        "down": {
+          "texture": "#rust"
+        }
+      },
+      "rotation": {
+        "origin": [
+          0,
+          11,
+          14
+        ],
+        "axis": "z",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        -13,
+        12.5,
+        12
+      ],
+      "to": [
+        13,
+        14,
+        17
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rust"
+        },
+        "south": {
+          "texture": "#rust"
+        },
+        "east": {
+          "texture": "#rust"
+        },
+        "west": {
+          "texture": "#rust"
+        },
+        "up": {
+          "texture": "#rust"
+        },
+        "down": {
+          "texture": "#rust"
+        }
+      },
+      "rotation": {
+        "origin": [
+          0,
+          11,
+          14
+        ],
+        "axis": "z",
+        "angle": 22.5
+      }
+    }
+  ]
+}

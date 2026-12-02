@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level6/l6_frost_concrete"
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_frost_concrete_1"
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_frost_concrete_2"
+      }
+    ]
+  }
+}

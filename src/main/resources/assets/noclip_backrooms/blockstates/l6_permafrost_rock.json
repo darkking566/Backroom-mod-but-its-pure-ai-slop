@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level6/l6_permafrost_rock"
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_permafrost_rock",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_permafrost_rock",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_permafrost_rock",
+        "y": 270
+      }
+    ]
+  }
+}

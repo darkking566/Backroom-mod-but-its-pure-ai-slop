@@ -1,0 +1,84 @@
+{
+  "textures": {
+    "wood": "noclip_backrooms:block/level6/l6_prop_wood_plank",
+    "cable": "noclip_backrooms:block/level6/l6_prop_cable_black",
+    "steel": "noclip_backrooms:block/level6/l6_prop_steel_dark",
+    "foil": "noclip_backrooms:block/level6/l6_prop_snack_foil",
+    "particle": "noclip_backrooms:block/level6/l6_prop_cable_black"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        12,
+        3,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cable"
+        },
+        "south": {
+          "texture": "#cable"
+        },
+        "east": {
+          "texture": "#cable"
+        },
+        "west": {
+          "texture": "#cable"
+        },
+        "up": {
+          "texture": "#cable"
+        },
+        "down": {
+          "texture": "#cable"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        0,
+        4
+      ],
+      "to": [
+        14,
+        3.5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#foil"
+        },
+        "south": {
+          "texture": "#foil"
+        },
+        "east": {
+          "texture": "#foil"
+        },
+        "west": {
+          "texture": "#foil"
+        },
+        "up": {
+          "texture": "#foil"
+        },
+        "down": {
+          "texture": "#foil"
+        }
+      },
+      "rotation": {
+        "origin": [
+          11,
+          1.5,
+          6
+        ],
+        "axis": "y",
+        "angle": 22.5
+      }
+    }
+  ]
+}

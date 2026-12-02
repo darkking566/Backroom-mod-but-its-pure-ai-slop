@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level6/l6_monolith_rubble_slab"
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_monolith_rubble_slab",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_monolith_rubble_slab",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_monolith_rubble_slab",
+        "y": 270
+      }
+    ]
+  }
+}

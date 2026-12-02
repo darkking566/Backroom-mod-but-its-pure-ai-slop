@@ -1,0 +1,50 @@
+{
+  "textures": {
+    "c": "noclip_backrooms:block/level6/l6_marked_crystal_cluster",
+    "rock": "noclip_backrooms:block/level6/l6_permafrost_rock",
+    "particle": "noclip_backrooms:block/level6/l6_marked_crystal_cluster"
+  },
+  "elements": [
+    {
+      "from": [
+        8,
+        0,
+        8
+      ],
+      "to": [
+        15,
+        12,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#c"
+        },
+        "south": {
+          "texture": "#c"
+        },
+        "east": {
+          "texture": "#c"
+        },
+        "west": {
+          "texture": "#c"
+        },
+        "up": {
+          "texture": "#c"
+        },
+        "down": {
+          "texture": "#c"
+        }
+      },
+      "rotation": {
+        "origin": [
+          11,
+          0,
+          11
+        ],
+        "axis": "z",
+        "angle": 22.5
+      }
+    }
+  ]
+}

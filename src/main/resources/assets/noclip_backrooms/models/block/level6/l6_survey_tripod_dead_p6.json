@@ -1,0 +1,43 @@
+{
+  "textures": {
+    "metal": "noclip_backrooms:block/level6/l6_tripod_metal",
+    "screen": "noclip_backrooms:block/level6/l6_tripod_screen",
+    "crate": "noclip_backrooms:block/level6/l6_prop_frost_crate",
+    "snow": "noclip_backrooms:block/level6/l6_patchy_snow",
+    "particle": "noclip_backrooms:block/level6/l6_tripod_metal"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        1,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "down": {
+          "texture": "#metal"
+        }
+      }
+    }
+  ]
+}

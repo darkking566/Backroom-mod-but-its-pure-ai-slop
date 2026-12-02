@@ -1,0 +1,147 @@
+{
+  "textures": {
+    "burnt": "noclip_backrooms:block/level6/l6_prop_breaker_burnt",
+    "steel": "noclip_backrooms:block/level6/l6_prop_steel_dark",
+    "red": "noclip_backrooms:block/level6/l6_prop_valve_red",
+    "particle": "noclip_backrooms:block/level6/l6_prop_breaker_burnt"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        3
+      ],
+      "to": [
+        15,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#burnt"
+        },
+        "south": {
+          "texture": "#burnt"
+        },
+        "east": {
+          "texture": "#burnt"
+        },
+        "west": {
+          "texture": "#burnt"
+        },
+        "up": {
+          "texture": "#burnt"
+        },
+        "down": {
+          "texture": "#burnt"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        4,
+        2
+      ],
+      "to": [
+        12,
+        12,
+        4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        6,
+        1.5
+      ],
+      "to": [
+        7,
+        10,
+        2.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#red"
+        },
+        "south": {
+          "texture": "#red"
+        },
+        "east": {
+          "texture": "#red"
+        },
+        "west": {
+          "texture": "#red"
+        },
+        "up": {
+          "texture": "#red"
+        },
+        "down": {
+          "texture": "#red"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        0
+      ],
+      "to": [
+        3,
+        14,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      },
+      "rotation": {
+        "origin": [
+          2,
+          7,
+          3
+        ],
+        "axis": "y",
+        "angle": -22.5
+      }
+    }
+  ]
+}

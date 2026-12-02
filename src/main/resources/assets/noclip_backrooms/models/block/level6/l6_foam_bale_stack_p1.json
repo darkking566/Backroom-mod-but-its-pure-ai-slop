@@ -1,0 +1,73 @@
+{
+  "textures": {
+    "foam": "noclip_backrooms:block/level6/l6_anechoic_wedge",
+    "strap": "noclip_backrooms:block/level6/l6_prop_steel_dark",
+    "particle": "noclip_backrooms:block/level6/l6_anechoic_wedge"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        2
+      ],
+      "to": [
+        15,
+        10,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#foam"
+        },
+        "south": {
+          "texture": "#foam"
+        },
+        "east": {
+          "texture": "#foam"
+        },
+        "west": {
+          "texture": "#foam"
+        },
+        "up": {
+          "texture": "#foam"
+        },
+        "down": {
+          "texture": "#foam"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        0,
+        1.8
+      ],
+      "to": [
+        12,
+        10.2,
+        14.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#strap"
+        },
+        "south": {
+          "texture": "#strap"
+        },
+        "east": {
+          "texture": "#strap"
+        },
+        "west": {
+          "texture": "#strap"
+        },
+        "up": {
+          "texture": "#strap"
+        },
+        "down": {
+          "texture": "#strap"
+        }
+      }
+    }
+  ]
+}

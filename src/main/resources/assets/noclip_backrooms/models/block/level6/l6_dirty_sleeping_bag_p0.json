@@ -1,0 +1,73 @@
+{
+  "textures": {
+    "bag": "noclip_backrooms:block/level6/l6_prop_sleeping_bag",
+    "pack": "noclip_backrooms:block/level6/l6_prop_pack_canvas",
+    "particle": "noclip_backrooms:block/level6/l6_prop_sleeping_bag"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        0
+      ],
+      "to": [
+        14,
+        3.5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bag"
+        },
+        "south": {
+          "texture": "#bag"
+        },
+        "east": {
+          "texture": "#bag"
+        },
+        "west": {
+          "texture": "#bag"
+        },
+        "up": {
+          "texture": "#bag"
+        },
+        "down": {
+          "texture": "#bag"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        3.5,
+        2
+      ],
+      "to": [
+        13,
+        5.5,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pack"
+        },
+        "south": {
+          "texture": "#pack"
+        },
+        "east": {
+          "texture": "#pack"
+        },
+        "west": {
+          "texture": "#pack"
+        },
+        "up": {
+          "texture": "#pack"
+        },
+        "down": {
+          "texture": "#pack"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "textures": {
+    "steel": "noclip_backrooms:block/level6/l6_prop_steel_dark",
+    "scope": "noclip_backrooms:block/level6/l6_prop_scope_face",
+    "reel": "noclip_backrooms:block/level6/l6_prop_tape_reel",
+    "particle": "noclip_backrooms:block/level6/l6_prop_steel_dark"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        3
+      ],
+      "to": [
+        14,
+        9,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        1,
+        2.5
+      ],
+      "to": [
+        13,
+        8,
+        3.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#scope"
+        },
+        "south": {
+          "texture": "#scope"
+        },
+        "east": {
+          "texture": "#scope"
+        },
+        "west": {
+          "texture": "#scope"
+        },
+        "up": {
+          "texture": "#scope"
+        },
+        "down": {
+          "texture": "#scope"
+        }
+      }
+    }
+  ]
+}

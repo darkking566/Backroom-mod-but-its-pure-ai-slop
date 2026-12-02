@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level6/l6_cavern_wet_rock"
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_cavern_wet_rock",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_cavern_wet_rock",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_cavern_wet_rock",
+        "y": 270
+      }
+    ]
+  }
+}

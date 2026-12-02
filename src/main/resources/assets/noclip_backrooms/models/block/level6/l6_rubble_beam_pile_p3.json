@@ -1,0 +1,83 @@
+{
+  "textures": {
+    "conc": "noclip_backrooms:block/level6/l6_corridor_concrete",
+    "beam": "noclip_backrooms:block/level6/l6_ceiling_beam",
+    "rust": "noclip_backrooms:block/level6/l6_rusted_catwalk_steel",
+    "particle": "noclip_backrooms:block/level6/l6_corridor_concrete"
+  },
+  "elements": [
+    {
+      "from": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "to": [
+        13,
+        5,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#conc"
+        },
+        "south": {
+          "texture": "#conc"
+        },
+        "east": {
+          "texture": "#conc"
+        },
+        "west": {
+          "texture": "#conc"
+        },
+        "up": {
+          "texture": "#conc"
+        },
+        "down": {
+          "texture": "#conc"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        5,
+        3
+      ],
+      "to": [
+        6.199999999999999,
+        20,
+        4.199999999999999
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rust"
+        },
+        "south": {
+          "texture": "#rust"
+        },
+        "east": {
+          "texture": "#rust"
+        },
+        "west": {
+          "texture": "#rust"
+        },
+        "up": {
+          "texture": "#rust"
+        },
+        "down": {
+          "texture": "#rust"
+        }
+      },
+      "rotation": {
+        "origin": [
+          5.5,
+          11,
+          3.5
+        ],
+        "axis": "z",
+        "angle": -22.5
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level6/l6_fallen_branch_pile"
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_fallen_branch_pile",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_fallen_branch_pile",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_fallen_branch_pile",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "textures": {
+    "wood": "noclip_backrooms:block/level6/l6_seawater_door_wood",
+    "steel": "noclip_backrooms:block/level6/l6_rusted_catwalk_steel",
+    "foam": "noclip_backrooms:block/level6/l6_ocean_foam",
+    "particle": "noclip_backrooms:block/level6/l6_seawater_door_wood"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        -16,
+        5
+      ],
+      "to": [
+        3,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "west": {
+          "texture": "#wood"
+        },
+        "up": {
+          "texture": "#wood"
+        },
+        "down": {
+          "texture": "#wood"
+        }
+      }
+    }
+  ]
+}

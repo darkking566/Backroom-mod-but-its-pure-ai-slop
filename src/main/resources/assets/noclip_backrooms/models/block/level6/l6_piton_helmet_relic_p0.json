@@ -1,0 +1,74 @@
+{
+  "textures": {
+    "steel": "noclip_backrooms:block/level6/l6_rusted_catwalk_steel",
+    "rope": "noclip_backrooms:block/level6/l6_prop_pack_canvas",
+    "helm": "noclip_backrooms:block/level6/l6_cavern_warning_sign",
+    "particle": "noclip_backrooms:block/level6/l6_rusted_catwalk_steel"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        12,
+        5,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#helm"
+        },
+        "south": {
+          "texture": "#helm"
+        },
+        "east": {
+          "texture": "#helm"
+        },
+        "west": {
+          "texture": "#helm"
+        },
+        "up": {
+          "texture": "#helm"
+        },
+        "down": {
+          "texture": "#helm"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        13,
+        1.5,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#helm"
+        },
+        "south": {
+          "texture": "#helm"
+        },
+        "east": {
+          "texture": "#helm"
+        },
+        "west": {
+          "texture": "#helm"
+        },
+        "up": {
+          "texture": "#helm"
+        },
+        "down": {
+          "texture": "#helm"
+        }
+      }
+    }
+  ]
+}

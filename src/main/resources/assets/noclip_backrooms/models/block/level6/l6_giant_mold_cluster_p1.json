@@ -1,0 +1,73 @@
+{
+  "textures": {
+    "cap": "noclip_backrooms:block/level6/l6_abyssal_mold_cap",
+    "wall": "noclip_backrooms:block/level6/l6_cavern_mold_wall",
+    "particle": "noclip_backrooms:block/level6/l6_abyssal_mold_cap"
+  },
+  "elements": [
+    {
+      "from": [
+        -2,
+        0,
+        4
+      ],
+      "to": [
+        13,
+        9,
+        18
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wall"
+        },
+        "south": {
+          "texture": "#wall"
+        },
+        "east": {
+          "texture": "#wall"
+        },
+        "west": {
+          "texture": "#wall"
+        },
+        "up": {
+          "texture": "#wall"
+        },
+        "down": {
+          "texture": "#wall"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        8,
+        6
+      ],
+      "to": [
+        8,
+        17,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wall"
+        },
+        "south": {
+          "texture": "#wall"
+        },
+        "east": {
+          "texture": "#wall"
+        },
+        "west": {
+          "texture": "#wall"
+        },
+        "up": {
+          "texture": "#wall"
+        },
+        "down": {
+          "texture": "#wall"
+        }
+      }
+    }
+  ]
+}

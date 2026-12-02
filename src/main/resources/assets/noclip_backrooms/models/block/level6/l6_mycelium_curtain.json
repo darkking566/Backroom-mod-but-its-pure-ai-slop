@@ -1,0 +1,169 @@
+{
+  "textures": {
+    "mold": "noclip_backrooms:block/level6/l6_abyssal_mold_cap",
+    "wall": "noclip_backrooms:block/level6/l6_cavern_mold_wall",
+    "particle": "noclip_backrooms:block/level6/l6_abyssal_mold_cap"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        4,
+        6
+      ],
+      "to": [
+        4,
+        16,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#mold"
+        },
+        "south": {
+          "texture": "#mold"
+        },
+        "east": {
+          "texture": "#mold"
+        },
+        "west": {
+          "texture": "#mold"
+        },
+        "up": {
+          "texture": "#mold"
+        },
+        "down": {
+          "texture": "#mold"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        1,
+        7
+      ],
+      "to": [
+        9,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wall"
+        },
+        "south": {
+          "texture": "#wall"
+        },
+        "east": {
+          "texture": "#wall"
+        },
+        "west": {
+          "texture": "#wall"
+        },
+        "up": {
+          "texture": "#wall"
+        },
+        "down": {
+          "texture": "#wall"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        6,
+        6
+      ],
+      "to": [
+        14,
+        16,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#mold"
+        },
+        "south": {
+          "texture": "#mold"
+        },
+        "east": {
+          "texture": "#mold"
+        },
+        "west": {
+          "texture": "#mold"
+        },
+        "up": {
+          "texture": "#mold"
+        },
+        "down": {
+          "texture": "#mold"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        10,
+        6.5
+      ],
+      "to": [
+        13,
+        12,
+        7.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#mold"
+        },
+        "south": {
+          "texture": "#mold"
+        },
+        "east": {
+          "texture": "#mold"
+        },
+        "west": {
+          "texture": "#mold"
+        },
+        "up": {
+          "texture": "#mold"
+        },
+        "down": {
+          "texture": "#mold"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        5,
+        7
+      ],
+      "to": [
+        11,
+        7,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wall"
+        },
+        "south": {
+          "texture": "#wall"
+        },
+        "east": {
+          "texture": "#wall"
+        },
+        "west": {
+          "texture": "#wall"
+        },
+        "up": {
+          "texture": "#wall"
+        },
+        "down": {
+          "texture": "#wall"
+        }
+      }
+    }
+  ]
+}

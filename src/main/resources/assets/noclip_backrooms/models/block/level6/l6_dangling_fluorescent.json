@@ -1,0 +1,116 @@
+{
+  "textures": {
+    "lamp": "noclip_backrooms:block/level6/l6_dangling_fluorescent",
+    "particle": "noclip_backrooms:block/level6/l6_dangling_fluorescent"
+  },
+  "elements": [
+    {
+      "from": [
+        2.5,
+        9,
+        7.5
+      ],
+      "to": [
+        3.5,
+        16,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lamp"
+        },
+        "south": {
+          "texture": "#lamp"
+        },
+        "east": {
+          "texture": "#lamp"
+        },
+        "west": {
+          "texture": "#lamp"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        5,
+        5.5
+      ],
+      "to": [
+        15,
+        7.5,
+        10.5
+      ],
+      "rotation": {
+        "origin": [
+          3,
+          9,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5
+      },
+      "faces": {
+        "north": {
+          "texture": "#lamp"
+        },
+        "south": {
+          "texture": "#lamp"
+        },
+        "east": {
+          "texture": "#lamp"
+        },
+        "west": {
+          "texture": "#lamp"
+        },
+        "up": {
+          "texture": "#lamp"
+        },
+        "down": {
+          "texture": "#lamp"
+        }
+      }
+    },
+    {
+      "from": [
+        1.5,
+        3.8,
+        7
+      ],
+      "to": [
+        14.5,
+        5,
+        9
+      ],
+      "rotation": {
+        "origin": [
+          3,
+          9,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5
+      },
+      "faces": {
+        "north": {
+          "texture": "#lamp"
+        },
+        "south": {
+          "texture": "#lamp"
+        },
+        "east": {
+          "texture": "#lamp"
+        },
+        "west": {
+          "texture": "#lamp"
+        },
+        "up": {
+          "texture": "#lamp"
+        },
+        "down": {
+          "texture": "#lamp"
+        }
+      }
+    }
+  ]
+}

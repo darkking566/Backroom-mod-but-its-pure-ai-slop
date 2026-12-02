@@ -1031,3 +1031,7 @@ Freesound.org (`tools/make_ant_audio.py`):
   - Author: **Gamma980** (with inspiration from CharManic, feedback by Egglord1 & Stapel); Chinese translation by **Fire-hillss（火豚）** and **阁楼福克123**
   - Source: https://backrooms.fandom.com/zh/wiki/Level_6
   - License: CC BY-SA 3.0 (Text & concept only; external non-CC0 images on the Fandom page are NOT copied or bundled in this repository)
+
+- **Level 6 Soundscape (`level6.*` in `sounds.json`)**
+  - Pitch- and attenuation-tuned composites of the verified CC0 1.0 Public Domain Freesound recordings already credited above under Level 2, Level 4, Level 5, and Sanity Soundscapes.
+  - License: CC0 1.0 Public Domain

@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level6/l6_tar_sludge_layer"
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_tar_sludge_layer",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_tar_sludge_layer",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_tar_sludge_layer",
+        "y": 270
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_tar_sludge_layer_1"
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_tar_sludge_layer_1",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_tar_sludge_layer_1",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_tar_sludge_layer_1",
+        "y": 270
+      }
+    ]
+  }
+}

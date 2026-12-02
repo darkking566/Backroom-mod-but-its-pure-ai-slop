@@ -1,0 +1,396 @@
+package dev.noclip.backrooms.level6;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Set;
+import net.minecraft.SharedConstants;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Compile-time anti-bareness &amp; structural guard for Level 6 ("Lights Out", docs/5-樓層/012-Level6-熄燈.md).
+ * <p>
+ * Established in Batch B01 and expanded with every subsequent batch (B04..B12) so no bare concrete box,
+ * flat tundra plain, or missing 3D prop can silently slip through {@code gradlew build}.
+ */
+class Level6RichnessGuardTest {
+	static final int MIN_INDOOR_DISTINCT_BLOCKS = 6;
+	static final double MIN_INDOOR_NON_FULL_RATIO = 0.15;
+	static final int MIN_INDOOR_MULTIPART_PROPS = 3;
+	static final double MIN_TUNDRA_HEIGHT_STDDEV = 1.2;
+
+	@BeforeAll
+	static void bootstrapRegistries() {
+		SharedConstants.tryDetectVersion();
+		Bootstrap.bootStrap();
+	}
+
+	@Test
+	void dynamicDimensionResourcesAreValidAndNoStaticDimensionExists() throws Exception {
+		Path staticDim = Path.of("src/main/resources/data/noclip_backrooms/dimension/level_6.json");
+		assertFalse(Files.exists(staticDim),
+				"Level 6 must be a dynamic Fantasy dimension; static dimension/level_6.json is forbidden");
+
+		Path dimTypePath = Path.of("src/main/resources/data/noclip_backrooms/dimension_type/level_6.json");
+		assertTrue(Files.exists(dimTypePath), "dimension_type/level_6.json must exist");
+		JsonObject dimType = JsonParser.parseString(Files.readString(dimTypePath, StandardCharsets.UTF_8)).getAsJsonObject();
+		assertEquals(0, dimType.get("min_y").getAsInt());
+		assertEquals(128, dimType.get("height").getAsInt());
+		assertEquals(128, dimType.get("logical_height").getAsInt());
+		assertFalse(dimType.get("has_ceiling").getAsBoolean(), "Upper tundra must be open to the dark overcast sky");
+		assertTrue(dimType.get("has_skylight").getAsBoolean());
+
+		Path biomePath = Path.of("src/main/resources/data/noclip_backrooms/worldgen/biome/level_6.json");
+		assertTrue(Files.exists(biomePath), "worldgen/biome/level_6.json must exist");
+		JsonObject biome = JsonParser.parseString(Files.readString(biomePath, StandardCharsets.UTF_8)).getAsJsonObject();
+		assertTrue(biome.get("temperature").getAsDouble() < 0.0, "Level 6 tundra biome must be freezing");
+	}
+
+	@Test
+	void threeTierVerticalHeightSkeletonAndConnectionsAreValid() {
+		assertEquals(Level6Layout.Tier.LOWER, Level6Layout.tierAt(Level6Layout.LOWER_CATWALK_Y));
+		assertEquals(Level6Layout.Tier.MIDDLE, Level6Layout.tierAt(Level6Layout.MID_FLOOR_Y));
+		assertEquals(Level6Layout.Tier.UPPER, Level6Layout.tierAt(Level6Layout.UPPER_BASE_Y));
+
+		for (long seed : new long[] {0L, 6L, 20261202L, -987654321L}) {
+			int[] spot = Level6Layout.landing(seed, 0, 0);
+			int lx = spot[0];
+			int lz = spot[1];
+
+			// Middle-tier entry buffer room: solid floor + clear 3-block headroom
+			assertNotEquals(Level6MidTarBuilder.Part.AIR,
+					Level6MidTarBuilder.partAt(seed, lx, Level6Layout.MID_FLOOR_Y, lz),
+					"Middle-tier landing floor must be solid");
+			for (int dy = 1; dy <= 3; dy++) {
+				assertEquals(Level6MidTarBuilder.Part.AIR,
+						Level6MidTarBuilder.partAt(seed, lx, Level6Layout.MID_FLOOR_Y + dy, lz),
+						"Middle-tier landing headroom must be clear at dy=" + dy);
+			}
+
+			// Return exits to Level 5 (ladder) and Level 4 (marker) exist inside the buffer room
+			assertEquals(Level6MidTarBuilder.Part.LADDER,
+					Level6MidTarBuilder.partAt(seed, Level6Layout.RETURN_L5_X, Level6Layout.MID_FLOOR_Y + 1,
+							Level6Layout.RETURN_L5_Z), "Return-to-Level-5 ladder must exist");
+			assertEquals(Level6MidTarBuilder.Part.RETURN_L4,
+					Level6MidTarBuilder.partAt(seed, Level6Layout.RETURN_L4_X, Level6Layout.MID_FLOOR_Y + 1,
+							Level6Layout.RETURN_L4_Z), "Return-to-Level-4 exit marker must exist");
+
+			// Upward shaft connects Middle floor continuously to Upper tundra surface
+			int upSurface = Level6Layout.tundraSurfaceY(seed, Level6Layout.UP_SHAFT_X, Level6Layout.UP_SHAFT_Z);
+			for (int y = Level6Layout.MID_FLOOR_Y + 1; y <= upSurface; y++) {
+				assertTrue(Level6ChunkGenerator.blockAt(seed, Level6Layout.UP_SHAFT_X, y, Level6Layout.UP_SHAFT_Z)
+						.is(Blocks.LADDER), "Upward shaft must remain climbable at y=" + y);
+			}
+			assertTrue(Level6ChunkGenerator.blockAt(seed, Level6Layout.UP_SHAFT_X, upSurface + 1, Level6Layout.UP_SHAFT_Z).isAir(),
+					"Upward shaft top must open to tundra air");
+
+			// Downward shaft connects Middle floor down to Lower catwalk (y=22)
+			for (int y = Level6Layout.LOWER_CATWALK_Y + 1; y <= Level6Layout.MID_FLOOR_Y; y++) {
+				assertTrue(Level6ChunkGenerator.blockAt(seed, Level6Layout.DOWN_SHAFT_X, y, Level6Layout.DOWN_SHAFT_Z)
+						.is(Blocks.LADDER), "Downward shaft must remain climbable at y=" + y);
+			}
+			assertTrue(Level6LowerCatwalkBuilder.hasCatwalkDeck(Level6Layout.DOWN_SHAFT_X, Level6Layout.LOWER_CATWALK_Y,
+					Level6Layout.DOWN_SHAFT_Z), "Lower catwalk platform must support the downward shaft");
+		}
+	}
+
+	@Test
+	void upperTundraNeverGeneratesFlatPlains() {
+		for (long seed : new long[] {13L, 424242L, -11223344L}) {
+			int min = Integer.MAX_VALUE;
+			int max = Integer.MIN_VALUE;
+			double sum = 0.0;
+			double sumSq = 0.0;
+			int n = 0;
+			// Sample a 32x32 wild tundra ridge/valley patch away from landmark basins
+			for (int x = 12; x < 44; x++) {
+				for (int z = 80; z < 112; z++) {
+					int h = Level6Layout.tundraSurfaceY(seed, x, z);
+					assertTrue(h >= Level6Layout.UPPER_MIN_Y + 2 && h <= Level6Layout.UPPER_RIDGE_MAX_Y,
+							"Tundra height out of vertical tier bounds: " + h);
+					min = Math.min(min, h);
+					max = Math.max(max, h);
+					sum += h;
+					sumSq += (double) h * h;
+					n++;
+				}
+			}
+			double mean = sum / n;
+			double stddev = Math.sqrt(Math.max(0.0, (sumSq / n) - mean * mean));
+			assertTrue(max - min >= 5, "32x32 tundra patch must have >= 5 blocks vertical relief, got " + (max - min));
+			assertTrue(stddev > MIN_TUNDRA_HEIGHT_STDDEV,
+					"Tundra height stddev must exceed " + MIN_TUNDRA_HEIGHT_STDDEV + ", got " + stddev);
+			// Rule 3: every 16x16 tundra chunk must have >= 8 natural decoration features
+			for (int cx = 1; cx <= 3; cx++) {
+				for (int cz = 1; cz <= 3; cz++) {
+					int deco = Level6UpperTundraBuilder.decorationCountInChunk(seed, cx, cz);
+					assertTrue(deco >= 8, "Tundra 16x16 chunk (" + cx + "," + cz + ") must have >= 8 decorations, got " + deco);
+				}
+			}
+		}
+		// Verify all 4 fragile sinkholes drop cleanly over walkable Middle-tier corridors (never solid dead walls)
+		for (int[] c : Level6UpperTundraBuilder.SINKHOLE_CENTERS) {
+			assertTrue(Level6MidTarBuilder.isWalkableMiddle(c[0], c[1]),
+					"Sinkhole at (" + c[0] + "," + c[1] + ") must drop into a walkable Middle-tier corridor");
+		}
+	}
+
+	@Test
+	void allEighteenPlannedSpacesRegisteredAndImplementedSpacesPassRichnessRules() {
+		assertEquals(18, Level6Layout.SpaceId.values().length,
+				"Level 6 spec defines exactly 18 spaces/landmarks across the 3 tiers");
+		Set<Level6Layout.SpaceId> implemented = Level6Layout.implementedSpaces();
+		assertTrue(implemented.containsAll(List.of(
+				Level6Layout.SpaceId.BOILER_AIRLOCK,
+				Level6Layout.SpaceId.TAR_VALVE_CHAMBER,
+				Level6Layout.SpaceId.FALLEN_LAMP_CROSSING,
+				Level6Layout.SpaceId.EERIE_STAIRWELL_UP,
+				Level6Layout.SpaceId.BLOCKED_OFF_HALL,
+				Level6Layout.SpaceId.ANECHOIC_OBSERVATION_ROOM,
+				Level6Layout.SpaceId.LOST_SQUAD_CAMP,
+				Level6Layout.SpaceId.SHIFTING_DEAD_END,
+				Level6Layout.SpaceId.TRIPWIRE_CABLE_HALL,
+				Level6Layout.SpaceId.QUIETEST_ROOM,
+				Level6Layout.SpaceId.FROZEN_BLAST_DOOR_HALL)), "B04..B07 rooms must be registered as implemented");
+
+		long seed = 20261202L;
+		for (Level6Layout.SpaceId space : implemented) {
+			if (!space.indoor) continue; // Outdoor tundra/cavern spaces audited by dedicated terrain/density tests
+			int[] b = Level6MidTarBuilder.roomBounds(space);
+			int builderTag = 4;
+			if (b == null) {
+				b = Level6MidB05Builder.roomBounds(space);
+				builderTag = 5;
+			}
+			if (b == null) {
+				b = Level6MidB06Builder.roomBounds(space);
+				builderTag = 6;
+			}
+			if (b == null) {
+				b = Level6MidB07Builder.roomBounds(space);
+				builderTag = 7;
+			}
+			if (b == null) {
+				b = Level6LowerExitsBuilder.roomBounds(space);
+				builderTag = 12;
+			}
+			assertNotNull(b, "Missing bounds for implemented space " + space);
+			int minY = (builderTag == 12) ? Level6LowerExitsBuilder.WHITE_FLOOR_Y : Level6MidTarBuilder.FLOOR_Y;
+			int maxY = (builderTag == 12)
+					? Level6LowerExitsBuilder.WHITE_FLOOR_Y + 4
+					: ((space == Level6Layout.SpaceId.FROZEN_BLAST_DOOR_HALL)
+							? Level6MidB07Builder.VAULT_ROOF_Y : Level6MidTarBuilder.ROOF_Y);
+			var distinct = java.util.EnumSet.noneOf(Level6MidTarBuilder.Part.class);
+			int solidOrRelief = 0;
+			int nonFull = 0;
+			int floorTiles = 0;
+			int bareFloorTiles = 0;
+			for (int x = b[0]; x <= b[1]; x++) {
+				for (int z = b[2]; z <= b[3]; z++) {
+					boolean interior = x > b[0] && x < b[1] && z > b[2] && z < b[3];
+					if (interior) {
+						floorTiles++;
+						Level6MidTarBuilder.Part onFloor = partByTag(builderTag, seed, x, minY + 1, z);
+						Level6MidTarBuilder.Part floorBase = partByTag(builderTag, seed, x, minY, z);
+						if (onFloor == Level6MidTarBuilder.Part.AIR && floorBase == Level6MidTarBuilder.Part.OIL_FLOOR) {
+							bareFloorTiles++;
+						}
+					}
+					for (int y = minY; y <= maxY; y++) {
+						Level6MidTarBuilder.Part p = partByTag(builderTag, seed, x, y, z);
+						if (p != Level6MidTarBuilder.Part.AIR && p != Level6MidTarBuilder.Part.ROCK) {
+							distinct.add(p);
+							solidOrRelief++;
+							if (p.nonFullCube) nonFull++;
+						}
+					}
+				}
+			}
+			double nonFullRatio = solidOrRelief == 0 ? 0.0 : (double) nonFull / solidOrRelief;
+			double barePct = floorTiles == 0 ? 100.0 : (100.0 * bareFloorTiles) / floorTiles;
+			int propCount = switch (builderTag) {
+				case 5 -> Level6MidB05Builder.propGroupCount(space);
+				case 6 -> Level6MidB06Builder.propGroupCount(space);
+				case 7 -> Level6MidB07Builder.propGroupCount(space);
+				case 12 -> Level6LowerExitsBuilder.propGroupCount(space);
+				default -> Level6MidTarBuilder.propGroupCount(space);
+			};
+			RoomAuditReport report = new RoomAuditReport(space, distinct.size(), nonFullRatio, propCount, barePct);
+			report.assertPasses();
+		}
+	}
+
+	private static Level6MidTarBuilder.Part partByTag(int tag, long seed, int x, int y, int z) {
+		return switch (tag) {
+			case 5 -> Level6MidB05Builder.partAt(seed, x, y, z);
+			case 6 -> Level6MidB06Builder.partAt(seed, x, y, z);
+			case 7 -> Level6MidB07Builder.partAt(seed, x, y, z);
+			case 12 -> Level6LowerExitsBuilder.partAt(seed, x, y, z);
+			default -> Level6MidTarBuilder.partAt(seed, x, y, z);
+		};
+	}
+
+	@Test
+	void b04JoggedCorridorsAvoidLongGridSightlinesAndConnectAllRooms() {
+		// Verify Rule 5: straight unobstructed sightlines > 24 blocks <= 20%
+		int totalSamples = 0;
+		int over24 = 0;
+		for (int x = 0; x < Level6Layout.REGION_SIZE; x += 2) {
+			for (int z = 0; z < Level6Layout.REGION_SIZE; z += 2) {
+				if (!Level6MidTarBuilder.inCorridor(x, z)) continue;
+				totalSamples++;
+				int runE = 0;
+				while (runE <= 26 && Level6MidTarBuilder.inCorridor(x + runE, z)) runE++;
+				int runS = 0;
+				while (runS <= 26 && Level6MidTarBuilder.inCorridor(x, z + runS)) runS++;
+				if (runE > 24 || runS > 24) over24++;
+			}
+		}
+		assertTrue(totalSamples > 100, "Corridor network must cover region");
+		double ratio = (double) over24 / totalSamples;
+		assertTrue(ratio <= 0.20, "Straight corridor > 24 blocks ratio " + ratio + " > 0.20");
+
+		// BFS connectivity check: #01 BOILER_AIRLOCK reaches #02 TAR_VALVE_CHAMBER and #03 FALLEN_LAMP_CROSSING
+		boolean[][] seen = new boolean[Level6Layout.REGION_SIZE][Level6Layout.REGION_SIZE];
+		java.util.ArrayDeque<int[]> q = new java.util.ArrayDeque<>();
+		q.add(new int[] {80, 80});
+		seen[80][80] = true;
+		int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+		while (!q.isEmpty()) {
+			int[] cur = q.poll();
+			for (int[] d : dirs) {
+				int nx = cur[0] + d[0], nz = cur[1] + d[1];
+				if (nx < 0 || nx >= Level6Layout.REGION_SIZE || nz < 0 || nz >= Level6Layout.REGION_SIZE) continue;
+				if (seen[nx][nz] || (!Level6MidTarBuilder.isWalkableMiddle(nx, nz)
+						&& !Level6MidB05Builder.isWalkableMiddle(nx, nz)
+						&& !Level6MidB06Builder.isWalkableMiddle(nx, nz)
+						&& !Level6MidB07Builder.isWalkableMiddle(nx, nz))) continue;
+				seen[nx][nz] = true;
+				q.add(new int[] {nx, nz});
+			}
+		}
+		assertTrue(seen[106][80], "Room #02 TAR_VALVE_CHAMBER must be connected to #01 BOILER_AIRLOCK");
+		assertTrue(seen[54][80], "Room #03 FALLEN_LAMP_CROSSING must be connected to #01 BOILER_AIRLOCK");
+		assertTrue(seen[79][54], "Room #04 EERIE_STAIRWELL_UP must be connected to #01 BOILER_AIRLOCK");
+		assertTrue(seen[80][102], "Room #05 BLOCKED_OFF_HALL must be connected to #01 BOILER_AIRLOCK");
+		assertTrue(seen[92][105], "Room #06 ANECHOIC_OBSERVATION_ROOM must be connected to #01 BOILER_AIRLOCK");
+		assertTrue(seen[68][106], "Room #07 LOST_SQUAD_CAMP must be connected to #01 BOILER_AIRLOCK");
+		assertTrue(seen[50][62], "Room #08 SHIFTING_DEAD_END must be connected to #01 BOILER_AIRLOCK");
+		assertTrue(seen[109][62], "Room #09 TRIPWIRE_CABLE_HALL must be connected to #01 BOILER_AIRLOCK");
+		assertTrue(seen[80][125], "Room #10 QUIETEST_ROOM must be connected to #01 BOILER_AIRLOCK");
+		assertTrue(seen[125][80], "Room #11 FROZEN_BLAST_DOOR_HALL must be connected to #01 BOILER_AIRLOCK");
+	}
+
+	@Test
+	void b03MiddleTierBlocksAndLabPbrTexturesMeetBudgetAndPrefixRules() throws Exception {
+		String src = Files.readString(Path.of("src/main/java/dev/noclip/backrooms/level6/Level6Blocks.java"), StandardCharsets.UTF_8);
+		var m = java.util.regex.Pattern.compile("register\\(\"([a-z0-9_]+)\"").matcher(src);
+		List<String> blockIds = new java.util.ArrayList<>();
+		while (m.find()) {
+			blockIds.add(m.group(1));
+		}
+		assertTrue(blockIds.size() >= 19, "B03 requires at least 19 Middle-tier structural & 3D relief blocks, found " + blockIds.size());
+		Path assets = Path.of("src/main/resources/assets/noclip_backrooms");
+		for (String id : blockIds) {
+			assertTrue(id.startsWith("l6_"), "Every Level 6 block ID must start with l6_, found: " + id);
+			assertTrue(Files.exists(assets.resolve("blockstates/" + id + ".json")), "Missing blockstate for " + id);
+			assertTrue(Files.exists(assets.resolve("items/" + id + ".json")), "Missing item definition for " + id);
+			assertTrue(Files.exists(assets.resolve("models/block/level6/" + id + ".json")), "Missing block model for " + id);
+		}
+
+		Path realDir = Path.of("src/main/resources/resourcepacks/realistic/assets/noclip_backrooms/textures/block/level6");
+		assertTrue(Files.isDirectory(realDir), "Realistic level6 texture folder must exist");
+		List<Path> basePngs;
+		try (var stream = Files.list(realDir)) {
+			basePngs = stream
+					.filter(p -> p.getFileName().toString().endsWith(".png"))
+					.filter(p -> !p.getFileName().toString().endsWith("_n.png") && !p.getFileName().toString().endsWith("_s.png"))
+					.toList();
+		}
+		assertTrue(basePngs.size() >= 19, "Expected >= 19 base textures in realistic level6 folder");
+		assertTrue(basePngs.size() <= 110, "Level 6 block atlas budget exceeded: " + basePngs.size() + " > 110");
+		for (Path png : basePngs) {
+			String stem = png.getFileName().toString().replace(".png", "");
+			assertTrue(Files.exists(realDir.resolve(stem + "_n.png")), "Missing labPBR normal map for " + stem);
+			assertTrue(Files.exists(realDir.resolve(stem + "_s.png")), "Missing labPBR specular map for " + stem);
+		}
+	}
+
+	@Test
+	void b15SoundscapeHasRichMultiVariantPoolsAndZeroFloatingFloorProps() throws Exception {
+		// 1. Criterion 4: >= 14 Level 6 sound events, each backed by >= 3 sound variants + non-repeating selector
+		var soundsRoot = com.google.gson.JsonParser.parseString(
+				Files.readString(Path.of("src/main/resources/assets/noclip_backrooms/sounds.json"), StandardCharsets.UTF_8))
+				.getAsJsonObject();
+		int l6Events = 0;
+		for (String key : soundsRoot.keySet()) {
+			if (!key.startsWith("level6.")) continue;
+			l6Events++;
+			var arr = soundsRoot.getAsJsonObject(key).getAsJsonArray("sounds");
+			assertNotNull(arr, "Missing sounds array for " + key);
+			assertTrue(arr.size() >= 3, key + " must have >= 3 sound variants to avoid repetitive audio, found " + arr.size());
+		}
+		assertTrue(l6Events >= 14, "Expected >= 14 distinct Level 6 sound events, found " + l6Events);
+		for (int prev = 0; prev < 4; prev++) {
+			for (int roll = 0; roll < 12; roll++) {
+				assertNotEquals(prev, Level6MicroEvents.pickNonRepeating(roll, prev, 4));
+			}
+		}
+
+		// 2. Criterion 3: No floor prop/debris/gutter in any indoor room floats over empty AIR!
+		long seed = 20261202L;
+		for (Level6Layout.SpaceId space : Level6Layout.implementedSpaces()) {
+			if (!space.indoor) continue;
+			int[] b = Level6MidTarBuilder.roomBounds(space);
+			int tag = 4;
+			if (b == null) { b = Level6MidB05Builder.roomBounds(space); tag = 5; }
+			if (b == null) { b = Level6MidB06Builder.roomBounds(space); tag = 6; }
+			if (b == null) { b = Level6MidB07Builder.roomBounds(space); tag = 7; }
+			if (b == null) { b = Level6LowerExitsBuilder.roomBounds(space); tag = 12; }
+			int floorY = (tag == 12) ? Level6LowerExitsBuilder.WHITE_FLOOR_Y : Level6MidTarBuilder.FLOOR_Y;
+			for (int x = b[0] + 1; x < b[1]; x++) {
+				for (int z = b[2] + 1; z < b[3]; z++) {
+					var above = partByTag(tag, seed, x, floorY + 1, z);
+					if (above == Level6MidTarBuilder.Part.SHATTERED_DEBRIS
+							|| above == Level6MidTarBuilder.Part.TAR_SLUDGE
+							|| above == Level6MidTarBuilder.Part.CABLE_GUTTER
+							|| above.multiPartProp) {
+						var support = partByTag(tag, seed, x, floorY, z);
+						assertNotEquals(Level6MidTarBuilder.Part.AIR, support,
+								"Floating prop/clutter " + above + " over AIR in " + space + " at (" + x + "," + z + ")");
+					}
+				}
+			}
+		}
+	}
+
+	/** Reusable anti-bareness audit record invoked by B04..B12 space tests. */
+	record RoomAuditReport(
+			Level6Layout.SpaceId space,
+			int distinctBlockIds,
+			double nonFullCubeRatio,
+			int multiPartPropCount,
+			double bareFloorPercent) {
+		void assertPasses() {
+			if (space.indoor) {
+				assertTrue(distinctBlockIds >= MIN_INDOOR_DISTINCT_BLOCKS,
+						space + ": distinct block IDs " + distinctBlockIds + " < " + MIN_INDOOR_DISTINCT_BLOCKS);
+				assertTrue(nonFullCubeRatio >= MIN_INDOOR_NON_FULL_RATIO,
+						space + ": non-full-cube ratio " + nonFullCubeRatio + " < " + MIN_INDOOR_NON_FULL_RATIO);
+				assertTrue(multiPartPropCount >= MIN_INDOOR_MULTIPART_PROPS,
+						space + ": multi-part/3D props " + multiPartPropCount + " < " + MIN_INDOOR_MULTIPART_PROPS);
+				assertTrue(bareFloorPercent <= space.maxBareFloorPercent,
+						space + ": bare floor " + bareFloorPercent + "% > " + space.maxBareFloorPercent + "%");
+			}
+		}
+	}
+}

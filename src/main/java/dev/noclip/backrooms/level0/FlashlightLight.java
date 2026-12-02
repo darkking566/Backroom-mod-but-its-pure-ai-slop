@@ -119,15 +119,25 @@ public final class FlashlightLight {
 			}
 		}
 
+		var rule = dev.noclip.backrooms.core.FlashlightRules.evaluate(level, player, infinite);
+		if (rule != null && rule.contactFlicker()) {
+			flicker = true;
+		}
+
 		double range = infinite ? INFINITE_RANGE : STANDARD_RANGE;
+		int maxLightLevel = 15;
+		if (rule != null) {
+			range = Math.min(range, rule.maxRange());
+			maxLightLevel = Math.max(1, Math.min(15, rule.maxLightLevel()));
+		}
 		Vec3 eye = player.getEyePosition();
 		Vec3 look = player.getLookAngle();
 		Vec3 end = eye.add(look.scale(range));
 		BlockHitResult hit = level.clip(new ClipContext(eye, end, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player));
 		double hitDist = hit.getType() == HitResult.Type.BLOCK ? hit.getLocation().distanceTo(eye) : range;
 
-		Map<BlockPos, Integer> nextLights = computeBeamLights(level, player, eye, look, hit, hitDist, range, infinite, flicker);
-		if (emitDust && !flicker && hitDist > 3.0) {
+		Map<BlockPos, Integer> nextLights = computeBeamLights(level, player, eye, look, hit, hitDist, range, infinite, flicker, maxLightLevel);
+		if (emitDust && !flicker && hitDist > 3.0 && rule == null) {
 			emitBeamDust(level, player, eye, look, hitDist, infinite, level.getRandom());
 		}
 
@@ -155,23 +165,23 @@ public final class FlashlightLight {
 	}
 
 	private static Map<BlockPos, Integer> computeBeamLights(ServerLevel level, ServerPlayer player,
-			Vec3 eye, Vec3 look, BlockHitResult hit, double hitDist, double range, boolean infinite, boolean flicker) {
+			Vec3 eye, Vec3 look, BlockHitResult hit, double hitDist, double range, boolean infinite, boolean flicker, int maxLightLevel) {
 		Map<BlockPos, Integer> lights = new LinkedHashMap<>();
 
-		int nearLevel = infinite ? 13 : 12;
+		int nearLevel = Math.min(maxLightLevel, infinite ? 13 : 12);
 		addLightPoint(lights, findValidLightPos(level, player.blockPosition().above()),
-				flicker ? 4 : nearLevel);
+				flicker ? Math.min(maxLightLevel, 4) : nearLevel);
 
 		// Smooth continuous light chain ahead along gaze with no dark mid-beam gap
 		for (double d = 2.6; d < hitDist - 0.8; d += BEAM_STEP) {
 			BlockPos sample = findValidLightPos(level, BlockPos.containing(eye.add(look.scale(d))));
 			int base = infinite ? 14 : 13;
-			int grad = Math.min(15, base + (int) Math.round(2.0 * (d / range)));
-			addLightPoint(lights, sample, flicker ? 4 : grad);
+			int grad = Math.min(maxLightLevel, Math.min(15, base + (int) Math.round(2.0 * (d / range))));
+			addLightPoint(lights, sample, flicker ? Math.min(maxLightLevel, 4) : grad);
 		}
 
 		BlockPos focusPos = findFocusPos(level, eye, look, hit, range);
-		addLightPoint(lights, focusPos, flicker ? 5 : 15);
+		addLightPoint(lights, focusPos, flicker ? Math.min(maxLightLevel, 5) : maxLightLevel);
 		return lights;
 	}
 

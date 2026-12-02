@@ -118,8 +118,13 @@ final class Level5Events {
 			if (pos.getY() <= Level5Layout.DESCENT_FLOOR_Y + 1
 					&& sl.getBlockState(pos).is(Level5Blocks.BOILER_FLOOR_GRATE)
 					&& player instanceof ServerPlayer sp) {
-				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.descent_hatch_locked"));
-				sl.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.7F, 0.65F);
+				if (dev.noclip.backrooms.core.LevelExits.isOpen("6")) {
+					dev.noclip.backrooms.core.LevelExits.use(sp, "6");
+					sl.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.7F, 0.65F);
+				} else {
+					sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.descent_hatch_locked"));
+					sl.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.7F, 0.65F);
+				}
 				return InteractionResult.SUCCESS;
 			}
 			return InteractionResult.PASS;

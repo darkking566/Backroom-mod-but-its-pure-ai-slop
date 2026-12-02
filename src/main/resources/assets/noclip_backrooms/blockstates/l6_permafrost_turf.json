@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level6/l6_permafrost_turf"
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_permafrost_turf",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_permafrost_turf",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_permafrost_turf",
+        "y": 270
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_permafrost_turf_1"
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_permafrost_turf_1",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_permafrost_turf_1",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_permafrost_turf_1",
+        "y": 270
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_permafrost_turf_2"
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_permafrost_turf_2",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_permafrost_turf_2",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_permafrost_turf_2",
+        "y": 270
+      }
+    ]
+  }
+}

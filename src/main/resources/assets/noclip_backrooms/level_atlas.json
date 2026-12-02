@@ -392,6 +392,15 @@
     "block/level5/hotel_piano_keys",
     "block/level5/hotel_porcelain",
     "block/level5/hotel_velvet_crimson",
-    "block/level5/hotel_wood_panel"
+    "block/level5/hotel_wood_panel",
+    "block/level6/l6_patchy_snow",
+    "block/level6/l6_prop_frost_crate",
+    "block/level6/l6_prop_pack_canvas",
+    "block/level6/l6_prop_scope_face",
+    "block/level6/l6_prop_sleeping_bag",
+    "block/level6/l6_prop_steel_dark",
+    "block/level6/l6_prop_tape_reel",
+    "block/level6/l6_tripod_metal",
+    "block/level6/l6_tripod_screen"
   ]
 }

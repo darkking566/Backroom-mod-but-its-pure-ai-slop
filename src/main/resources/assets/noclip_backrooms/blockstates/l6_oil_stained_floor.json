@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level6/l6_oil_stained_floor",
+        "weight": 5
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_oil_stained_floor_1",
+        "weight": 3
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_oil_stained_floor_2",
+        "weight": 2
+      }
+    ]
+  }
+}

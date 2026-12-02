@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noclip_backrooms:block/level6/l6_anechoic_wedge"
+    },
+    "facing=east": {
+      "model": "noclip_backrooms:block/level6/l6_anechoic_wedge",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "noclip_backrooms:block/level6/l6_anechoic_wedge",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noclip_backrooms:block/level6/l6_anechoic_wedge",
+      "y": 270
+    }
+  }
+}

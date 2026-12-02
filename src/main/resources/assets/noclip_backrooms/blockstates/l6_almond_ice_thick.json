@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level6/l6_almond_ice_thick"
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_almond_ice_thick",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_almond_ice_thick",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_almond_ice_thick",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level6/l6_tar_seep_wall"
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_tar_seep_wall_1"
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_tar_seep_wall_2"
+      }
+    ]
+  }
+}

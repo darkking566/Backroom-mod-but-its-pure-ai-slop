@@ -1,0 +1,51 @@
+{
+  "textures": {
+    "basalt": "noclip_backrooms:block/level6/l6_monolith_basalt",
+    "carved": "noclip_backrooms:block/level6/l6_monolith_carved",
+    "crys": "noclip_backrooms:block/level6/l6_marked_crystal_cluster",
+    "particle": "noclip_backrooms:block/level6/l6_monolith_basalt"
+  },
+  "elements": [
+    {
+      "from": [
+        8,
+        -2,
+        2
+      ],
+      "to": [
+        14,
+        11,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crys"
+        },
+        "south": {
+          "texture": "#crys"
+        },
+        "east": {
+          "texture": "#crys"
+        },
+        "west": {
+          "texture": "#crys"
+        },
+        "up": {
+          "texture": "#crys"
+        },
+        "down": {
+          "texture": "#crys"
+        }
+      },
+      "rotation": {
+        "origin": [
+          11,
+          2,
+          5
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    }
+  ]
+}

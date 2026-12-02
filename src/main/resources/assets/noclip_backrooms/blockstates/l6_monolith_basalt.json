@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level6/l6_monolith_basalt"
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_monolith_basalt",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_monolith_basalt",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_monolith_basalt",
+        "y": 270
+      }
+    ]
+  }
+}

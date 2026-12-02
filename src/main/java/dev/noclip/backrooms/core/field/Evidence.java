@@ -71,6 +71,13 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Evidence {
 	static final double CAMERA_RANGE = 16, CLOSE = 8, FLASH_RANGE = 24, NEAR_FLASH = 8;
+	private static final java.util.List<java.util.function.BiConsumer<ServerLevel, ServerPlayer>> FLASH_LISTENERS =
+			new java.util.concurrent.CopyOnWriteArrayList<>();
+
+	/** Registers a level/module listener invoked whenever a player fires the Polaroid camera flash. */
+	public static void registerFlashListener(java.util.function.BiConsumer<ServerLevel, ServerPlayer> listener) {
+		FLASH_LISTENERS.add(listener);
+	}
 	static final int MIN_DISTANCE = 300, SCAN_TICKS = 400;
 	/** What a photo of each creature is worth; anything else hostile 25; a photo of nothing 5. */
 	static final Map<String, Integer> SUBJECTS = Map.ofEntries(Map.entry("smiler", 60), Map.entry("hound", 40), Map.entry("skin_stealer", 80),
@@ -434,6 +441,9 @@ public final class Evidence {
 				String id = BuiltInRegistries.ENTITY_TYPE.getKey(monster.getType()).getPath();
 				boolean seeker = id.equals("smiler") || id.equals("deathmoth");
 				if (seeker || monster.distanceTo(player) <= NEAR_FLASH) monster.setTarget(player);
+			}
+			for (var listener : FLASH_LISTENERS) {
+				listener.accept(level, player);
 			}
 		}
 	}
