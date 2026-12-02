@@ -28,8 +28,8 @@ final class RestBlock extends LongBedBlock {
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.SUCCESS;
-		// The Trader's Keep's bedrolls belong to its own people: no settling there.
-		if (level instanceof net.minecraft.server.level.ServerLevel server && Residents.inKeep(server, pos)) {
+		// The Trader's Keep's bedrolls belong to its own people, and any bed a camp's person is on or heading to is theirs.
+		if (level instanceof net.minecraft.server.level.ServerLevel server && (Residents.inKeep(server, pos) || CampLife.reserved(server, pos, state))) {
 			serverPlayer.sendOverlayMessage(Component.translatable("message.noclip_backrooms.bedroll_taken"));
 			return InteractionResult.SUCCESS;
 		}

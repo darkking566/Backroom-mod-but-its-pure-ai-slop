@@ -126,7 +126,7 @@ for colors in LOOKS.values():
 
 
 # The looks that ever lie down to sleep get a second texture with the eyes shut (the same list: People.SLEEPERS).
-SLEEPERS = ("trader", "mechanic", "clerk", "medic")
+SLEEPERS = ("trader", "mechanic", "clerk", "medic", "colonist", "wanderer")
 
 
 def hexrgb(text):

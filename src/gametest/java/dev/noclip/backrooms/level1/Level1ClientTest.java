@@ -980,11 +980,11 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> Residents.populate(level1(s), keep[0], keep[1]));
 		AABB compound = new AABB(keep[0] * 64 + 14, STAND - 1, keep[1] * 64 + 16, keep[0] * 64 + 50, STAND + 3, keep[1] * 64 + 48);
 		server.runOnServer(s -> {
-			KeepLife.stock(compound(compound)).set(Stock.Good.WATER, Stock.FULL);
-			KeepLife.stock(compound(compound)).set(Stock.Good.FOOD, Stock.FULL);
+			CampLife.stock(compound(compound)).set(Stock.Good.WATER, Stock.FULL);
+			CampLife.stock(compound(compound)).set(Stock.Good.FOOD, Stock.FULL);
 		});
 		// Thirsty, they walk to a locker; someone comes to hold almond water, and the player's side sees it in their hand.
-		server.runOnServer(s -> keepPeople(level1(s), compound).forEach(p -> KeepLife.setNeeds(p, 90, 0, 0)));
+		server.runOnServer(s -> keepPeople(level1(s), compound).forEach(p -> CampLife.setNeeds(p, 90, 0, 0)));
 		var water = dev.noclip.backrooms.level1.Level1Items.ALMOND_WATER;
 		boolean seen = false;
 		for (int i = 0; i < 1200 && !seen; i++) {
@@ -999,13 +999,13 @@ public final class Level1ClientTest implements FabricClientGameTest {
 				.map(p -> new double[] {p.getX(), p.getZ(), p.getYRot()}).orElseThrow());
 		double side = Math.toRadians(at[2] + 70);
 		shoot(context, game, at[0] - Math.sin(side) * 2.2, STAND, at[1] + Math.cos(side) * 2.2, (float) at[2] - 110, 18, "level1_keep_work");
-		server.waitFor(s -> keepPeople(level1(s), compound).stream().anyMatch(p -> KeepLife.needs(p).thirst < 5), 1200);
+		server.waitFor(s -> keepPeople(level1(s), compound).stream().anyMatch(p -> CampLife.needs(p).thirst < 5), 1200);
 
 		// Hungry, they eat; then worn out, they lie down on the bedrolls and get up rested.
-		server.runOnServer(s -> keepPeople(level1(s), compound).forEach(p -> KeepLife.setNeeds(p, 0, 90, 0)));
+		server.runOnServer(s -> keepPeople(level1(s), compound).forEach(p -> CampLife.setNeeds(p, 0, 90, 0)));
 		server.waitFor(s -> keepPeople(level1(s), compound).stream().anyMatch(p -> p.activity() == dev.noclip.backrooms.core.people.Activity.EAT), 1200);
-		server.waitFor(s -> keepPeople(level1(s), compound).stream().allMatch(p -> KeepLife.needs(p).hunger < 50), 2400);
-		server.runOnServer(s -> keepPeople(level1(s), compound).forEach(p -> KeepLife.setNeeds(p, 0, 0, 90)));
+		server.waitFor(s -> keepPeople(level1(s), compound).stream().allMatch(p -> CampLife.needs(p).hunger < 50), 2400);
+		server.runOnServer(s -> keepPeople(level1(s), compound).forEach(p -> CampLife.setNeeds(p, 0, 0, 90)));
 		server.waitFor(s -> keepPeople(level1(s), compound).stream().anyMatch(p -> p.getPose() == net.minecraft.world.entity.Pose.SLEEPING), 1500);
 		double[] bed = server.computeOnServer(s -> keepPeople(level1(s), compound).stream()
 				.filter(p -> p.getPose() == net.minecraft.world.entity.Pose.SLEEPING).findFirst()
@@ -1018,8 +1018,8 @@ public final class Level1ClientTest implements FabricClientGameTest {
 
 		// Out of water, nobody can drink: one of the hands goes out past the barriers and brings some home.
 		server.runOnServer(s -> {
-			keepPeople(level1(s), compound).forEach(p -> KeepLife.setNeeds(p, 0, 0, 0));
-			KeepLife.stock(compound(compound)).set(Stock.Good.WATER, 0);
+			keepPeople(level1(s), compound).forEach(p -> CampLife.setNeeds(p, 0, 0, 0));
+			CampLife.stock(compound(compound)).set(Stock.Good.WATER, 0);
 		});
 		server.waitFor(s -> level1(s).getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class, compound.inflate(24),
 				p -> p.entityTags().contains(Residents.TAG)).stream().anyMatch(p -> !compound.contains(p.position())), 2400);
@@ -1032,12 +1032,12 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		shoot(context, game, out[0] - Math.sin(from) * 2.2, STAND, out[1] + Math.cos(from) * 2.2, (float) out[2] - 110, 18, "level1_keep_search");
 		// Back to the middle: a hand far from every player stands still.
 		shoot(context, game, compound.getCenter().x, STAND, compound.getCenter().z, 0, 20, "level1_keep_return");
-		server.waitFor(s -> KeepLife.stock(compound(compound)).count(Stock.Good.WATER) > 0, 2400);
+		server.waitFor(s -> CampLife.stock(compound(compound)).count(Stock.Good.WATER) > 0, 2400);
 
 		// Watch from the middle of the compound: people far from every player stand still.
 		shoot(context, game, compound.getCenter().x, STAND, compound.getCenter().z, 0, 20, "level1_keep_errand");
 		// A hand lost on an errand does not stop the other from going out.
-		server.runOnServer(s -> KeepLife.stock(compound(compound)).set(Stock.Good.WATER, 0));
+		server.runOnServer(s -> CampLife.stock(compound(compound)).set(Stock.Good.WATER, 0));
 		server.waitFor(s -> level1(s).getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class, compound.inflate(24)).stream()
 				.anyMatch(p -> p.activity() == dev.noclip.backrooms.core.people.Activity.SEARCH), 2400);
 		server.runOnServer(s -> level1(s).getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class, compound.inflate(24),
@@ -1051,12 +1051,12 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		server.runCommand("gamemode survival @a");
 		server.runOnServer(s -> {
 			var people = keepPeople(level1(s), compound.inflate(30));
-			people.forEach(p -> KeepLife.setNeeds(p, 0, 0, 0));
+			people.forEach(p -> CampLife.setNeeds(p, 0, 0, 0));
 			var helped = people.stream().filter(p -> p.getType() == dev.noclip.backrooms.core.people.People.type("trader")).findFirst().orElseThrow();
 			helped.stopActivity();
 			helped.setPose(net.minecraft.world.entity.Pose.STANDING);
 			helped.snapTo(cx, STAND, cz, 180, 0);
-			Stock stock = KeepLife.stock(compound(compound));
+			Stock stock = CampLife.stock(compound(compound));
 			stock.set(Stock.Good.WATER, Stock.LOW);
 			stock.set(Stock.Good.FOOD, Stock.FULL);
 			player(s).getInventory().clearContent();
@@ -1068,13 +1068,106 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		context.getInput().holdKeyFor(options -> options.keyUse, 40);
 		context.waitTicks(10);
 		server.runOnServer(s -> {
-			int stocked = KeepLife.stock(compound(compound)).count(Stock.Good.WATER);
+			int stocked = CampLife.stock(compound(compound)).count(Stock.Good.WATER);
 			int left = player(s).getMainHandItem().getCount();
 			check(stocked == Stock.LOW + 1 && left == 1, "one held click should give one water and drink none: stock " + stocked + ", left " + left);
 			player(s).getInventory().clearContent();
 		});
 		hurtAndKilled(context, game, compound);
+		otherCamps(context, game, seed);
 		server.runOnServer(s -> player(s).setGameMode(mode));
+	}
+
+	/** The compound of the settlement of this kind nearest the origin. */
+	private static AABB campOf(long seed, Level1Layout.Base base) {
+		int[] at = nearestBase(seed, base);
+		return new AABB(at[0] * 64 + 14, STAND - 1, at[1] * 64 + 16, at[0] * 64 + 50, STAND + 3, at[1] * 64 + 48);
+	}
+
+	/** Blink, Hippocrates-1 and Tom's Restaurant: their people have days too, and a camp that loses everyone is not refilled at once. */
+	private static void otherCamps(ClientGameTestContext context, TestSingleplayerContext game, long seed) {
+		var server = game.getServer();
+		var activity = dev.noclip.backrooms.core.people.Activity.class;
+		server.runCommand("gamemode spectator @a");
+
+		// Blink: thirsty, one goes to a locker of the stash; tired, one lies down on a bedroll, which is then theirs.
+		AABB blink = campOf(seed, Level1Layout.Base.BLINK);
+		int[] bAt = nearestBase(seed, Level1Layout.Base.BLINK);
+		shoot(context, game, blink.getCenter().x, STAND, blink.getCenter().z, 0, 20, "level1_blink_life");
+		server.runOnServer(s -> Residents.populate(level1(s), bAt[0], bAt[1]));
+		context.waitTicks(20);
+		server.runOnServer(s -> {
+			check(keepPeople(level1(s), blink).size() == 2, "Blink should have its two people");
+			Stock stock = CampLife.stock(compound(blink));
+			stock.set(Stock.Good.WATER, Stock.FULL);
+			stock.set(Stock.Good.FOOD, Stock.FULL);
+			keepPeople(level1(s), blink).forEach(p -> CampLife.setNeeds(p, 90, 0, 0));
+		});
+		server.waitFor(s -> keepPeople(level1(s), blink).stream().anyMatch(p -> p.activity() == dev.noclip.backrooms.core.people.Activity.LOCKER), 1500);
+		server.runOnServer(s -> keepPeople(level1(s), blink).forEach(p -> CampLife.setNeeds(p, 0, 0, 90)));
+		server.waitFor(s -> keepPeople(level1(s), blink).stream().anyMatch(p -> p.getPose() == net.minecraft.world.entity.Pose.SLEEPING), 1500);
+		server.runOnServer(s -> {
+			var lying = keepPeople(level1(s), blink).stream().filter(p -> p.getPose() == net.minecraft.world.entity.Pose.SLEEPING).findFirst().orElseThrow();
+			BlockPos bed = lying.blockPosition();
+			check(CampLife.reserved(level1(s), bed, level1(s).getBlockState(bed)), "the bedroll someone lies on should be theirs");
+			boolean freeOne = false;
+			for (BlockPos at : BlockPos.betweenClosed(bed.offset(-12, 0, -12), bed.offset(12, 0, 12))) {
+				var state = level1(s).getBlockState(at);
+				if (state.is(Level1Blocks.BEDROLL) && !CampLife.reserved(level1(s), at.immutable(), state)) freeOne = true;
+			}
+			check(freeOne, "a bedroll nobody is on should still be the player's");
+		});
+		server.waitFor(s -> keepPeople(level1(s), blink).stream().noneMatch(p -> p.getPose() == net.minecraft.world.entity.Pose.SLEEPING), 1500);
+
+		// Everyone killed: nobody turns up by themselves at once; the two sent to replace them arrive one at a time.
+		server.runCommand("gamemode creative @a");
+		server.runOnServer(s -> keepPeople(level1(s), blink).forEach(p -> p.hurtServer(level1(s), level1(s).damageSources().genericKill(), Float.MAX_VALUE)));
+		server.runOnServer(s -> Residents.holdOff(s, 0));
+		context.waitTicks(300);
+		server.runOnServer(s -> check(keepPeople(level1(s), blink).isEmpty(), "Blink was refilled at once: " + keepPeople(level1(s), blink).size()));
+		server.runOnServer(s -> Residents.hurryNewcomers());
+		server.waitFor(s -> keepPeople(level1(s), blink).size() == 2, 600);
+		context.waitTicks(200);
+		server.runOnServer(s -> {
+			check(keepPeople(level1(s), blink).size() == 2, "two dead, two newcomers: " + keepPeople(level1(s), blink).size());
+			Residents.holdOff(s, 20 * 60 * 10);
+		});
+		server.runCommand("gamemode spectator @a");
+
+		// Hippocrates-1: a hurt medic is tended by the other.
+		AABB clinic = campOf(seed, Level1Layout.Base.HIPPOCRATES);
+		int[] hAt = nearestBase(seed, Level1Layout.Base.HIPPOCRATES);
+		shoot(context, game, clinic.getCenter().x, STAND, clinic.getCenter().z, 0, 20, "level1_clinic_life");
+		server.runOnServer(s -> Residents.populate(level1(s), hAt[0], hAt[1]));
+		context.waitTicks(20);
+		var hurt = server.computeOnServer(s -> {
+			var medics = keepPeople(level1(s), clinic);
+			check(medics.size() == 2, "the clinic should have its two medics");
+			medics.forEach(p -> CampLife.setNeeds(p, 0, 0, 0));
+			medics.get(0).setHealth(6);
+			return medics.get(0).getUUID();
+		});
+		server.waitFor(s -> keepPeople(level1(s), clinic).stream().anyMatch(p -> !p.getUUID().equals(hurt)
+				&& p.getMainHandItem().is(Level1Items.BANDAGE)), 2400);
+		server.waitFor(s -> keepPeople(level1(s), clinic).stream().filter(p -> p.getUUID().equals(hurt)).allMatch(p -> p.getHealth() == 20), 1200);
+
+		// Tom's Restaurant: no beds, so nobody is ever tired; the thirsty one goes to the counter.
+		AABB diner = campOf(seed, Level1Layout.Base.TOMS);
+		int[] tAt = nearestBase(seed, Level1Layout.Base.TOMS);
+		shoot(context, game, diner.getCenter().x, STAND, diner.getCenter().z, 0, 20, "level1_diner_life");
+		server.runOnServer(s -> Residents.populate(level1(s), tAt[0], tAt[1]));
+		context.waitTicks(20);
+		server.runOnServer(s -> {
+			check(keepPeople(level1(s), diner).size() == 2, "Tom's should have its two people");
+			Stock stock = CampLife.stock(compound(diner));
+			stock.set(Stock.Good.WATER, Stock.FULL);
+			stock.set(Stock.Good.FOOD, Stock.FULL);
+			keepPeople(level1(s), diner).forEach(p -> CampLife.setNeeds(p, 90, 0, 100));
+		});
+		server.waitFor(s -> keepPeople(level1(s), diner).stream().anyMatch(p -> p.activity() == dev.noclip.backrooms.core.people.Activity.LOCKER), 1500);
+		context.takeScreenshot("level1_diner_drink");
+		server.runOnServer(s -> check(keepPeople(level1(s), diner).stream().allMatch(p -> CampLife.needs(p).tired == 0),
+				"without a bed no one should be tired"));
 	}
 
 	/** Wounds and who dresses them, running from a monster and from a player who struck, death and the one who comes after. */
@@ -1088,8 +1181,8 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		var mechanicType = dev.noclip.backrooms.core.people.People.type("mechanic");
 		server.runCommand("gamemode spectator @a");
 		server.runOnServer(s -> {
-			keepPeople(level1(s), around).forEach(p -> KeepLife.setNeeds(p, 0, 0, 0));
-			Stock stock = KeepLife.stock(compound(compound));
+			keepPeople(level1(s), around).forEach(p -> CampLife.setNeeds(p, 0, 0, 0));
+			Stock stock = CampLife.stock(compound(compound));
 			for (Stock.Good good : Stock.Good.values()) stock.set(good, Stock.FULL);
 		});
 		shoot(context, game, cx, STAND, cz, 0, 20, "level1_keep_hurt");
@@ -1109,7 +1202,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 				"level1_keep_tend");
 		shoot(context, game, cx, STAND, cz, 0, 20, "level1_keep_mended");
 		server.waitFor(s -> ((net.minecraft.world.entity.LivingEntity) level1(s).getEntity(hurt)).getHealth() == 20, 1200);
-		check(server.computeOnServer(s -> KeepLife.stock(compound(compound)).count(Stock.Good.MEDICINE)) == Stock.FULL - 1,
+		check(server.computeOnServer(s -> CampLife.stock(compound(compound)).count(Stock.Good.MEDICINE)) == Stock.FULL - 1,
 				"mending should use one bandage");
 
 		// With no medic they dress it themselves, which mends less.
@@ -1118,7 +1211,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 			((net.minecraft.world.entity.LivingEntity) level1(s).getEntity(hurt)).setHealth(6);
 		});
 		server.waitFor(s -> ((net.minecraft.world.entity.LivingEntity) level1(s).getEntity(hurt)).getHealth() == 14, 1200);
-		check(server.computeOnServer(s -> KeepLife.stock(compound(compound)).count(Stock.Good.MEDICINE)) == Stock.FULL - 2,
+		check(server.computeOnServer(s -> CampLife.stock(compound(compound)).count(Stock.Good.MEDICINE)) == Stock.FULL - 2,
 				"dressing one's own should use one bandage");
 
 		// A hound: they run, and it goes for them. (The compound's very middle is on a pillar line.)
@@ -1168,7 +1261,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 			check(trader.getHealth() < 20, "the blow did not land");
 			check(trader.distanceTo(player(s)) > 3, "they did not run from who struck them: " + trader.distanceTo(player(s)));
 			trader.setHealth(20);
-			Stock stock = KeepLife.stock(compound(compound));
+			Stock stock = CampLife.stock(compound(compound));
 			stock.set(Stock.Good.WATER, Stock.LOW);
 			player(s).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Level1Items.ALMOND_WATER, 2));
 			trader.snapTo(ax, STAND, az, 180, 0);
@@ -1177,7 +1270,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		context.getInput().holdKeyFor(options -> options.keyUse, 2);
 		context.waitTicks(10);
 		server.runOnServer(s -> {
-			check(KeepLife.stock(compound(compound)).count(Stock.Good.WATER) == Stock.LOW && player(s).getMainHandItem().getCount() == 2,
+			check(CampLife.stock(compound(compound)).count(Stock.Good.WATER) == Stock.LOW && player(s).getMainHandItem().getCount() == 2,
 					"an angry camp should take nothing");
 			player(s).getInventory().clearContent();
 		});

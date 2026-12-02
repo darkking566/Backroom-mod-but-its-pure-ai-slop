@@ -27,6 +27,10 @@ final class ClinicBedBlock extends LongBedBlock {
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer serverPlayer)) return InteractionResult.SUCCESS;
+		if (CampLife.reserved(server, pos, state)) {
+			serverPlayer.sendOverlayMessage(Component.translatable("message.noclip_backrooms.bedroll_taken"));
+			return InteractionResult.SUCCESS;
+		}
 		int now = server.getServer().getTickCount();
 		Integer last = LAST.get(player.getUUID().toString());
 		if (last != null && now - last < WAIT) {

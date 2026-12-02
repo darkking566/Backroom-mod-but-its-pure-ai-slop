@@ -47,14 +47,15 @@ final class Residents {
 	/** How long until someone comes to take a dead camp member's place. */
 	private static final int NEWCOMER_TICKS = 12000;
 
-	private record Newcomer(int dx, int dz, String who, int due) {
+	/** The level is kept so that one emptied and settled afresh (a new object) forgets who was awaited. */
+	private record Newcomer(ServerLevel level, int dx, int dz, String who, int due) {
 	}
 
 	private static final List<Newcomer> NEWCOMERS = new ArrayList<>();
 
 	/** For tests: whoever is awaited sets out now. */
 	static void hurryNewcomers() {
-		NEWCOMERS.replaceAll(n -> new Newcomer(n.dx(), n.dz(), n.who(), 0));
+		NEWCOMERS.replaceAll(n -> new Newcomer(n.level(), n.dx(), n.dz(), n.who(), 0));
 	}
 
 	private Residents() {
@@ -66,22 +67,22 @@ final class Residents {
 	}
 
 	static void register() {
-		KeepLife.register();
+		CampLife.register();
 		ServerTickEvents.END_SERVER_TICK.register(Residents::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Residents::walk);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			MOVED_IN.clear();
-			KeepLife.clear();
+			CampLife.clear();
 			NEWCOMERS.clear();
 		});
 		// Of the settlements' people only the Trader's Keep's own can die so far; they leave something behind, and in time
 		// another takes their place.
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (!(entity instanceof Person person) || !person.entityTags().contains(TAG)
-					|| !(person.level() instanceof ServerLevel level) || !inKeep(level, person.blockPosition())) return;
-			person.spawnAtLocation(level, KeepLife.died(person));
+					|| !(person.level() instanceof ServerLevel level) || !CampLife.inCamp(level, person.blockPosition())) return;
+			person.spawnAtLocation(level, CampLife.died(person));
 			String who = BuiltInRegistries.ENTITY_TYPE.getKey(person.getType()).getPath().substring("person_".length());
-			NEWCOMERS.add(new Newcomer(Math.floorDiv(person.getBlockX(), Level1Layout.DISTRICT),
+			NEWCOMERS.add(new Newcomer(level, Math.floorDiv(person.getBlockX(), Level1Layout.DISTRICT),
 					Math.floorDiv(person.getBlockZ(), Level1Layout.DISTRICT), who, level.getServer().getTickCount() + NEWCOMER_TICKS));
 		});
 		// For playtesting: there is no other way to find a Trader's Keep.
@@ -115,7 +116,7 @@ final class Residents {
 		ServerLevel level = Level1.active(server);
 		if (level == null) return;
 		long seed = Level1ChunkGenerator.planSeed(level.getChunkSource().randomState());
-		NEWCOMERS.removeIf(newcomer -> now >= newcomer.due() && arrive(level, newcomer));
+		NEWCOMERS.removeIf(newcomer -> newcomer.level() != level || now >= newcomer.due() && arrive(level, newcomer));
 		for (ServerPlayer player : level.players()) {
 			if (player.isSpectator()) continue;
 			int dx0 = Math.floorDiv(player.getBlockX(), Level1Layout.DISTRICT), dz0 = Math.floorDiv(player.getBlockZ(), Level1Layout.DISTRICT);
@@ -150,9 +151,9 @@ final class Residents {
 
 	private static void stroll(ServerLevel level, Person person, int now) {
 		State state = STATES.computeIfAbsent(person.getUUID(), id -> new State());
-		// The Trader's Keep's own people have days of their own (on trial there only); its black market keeps to the old stroll.
-		if (ShopRole.of(person) == null && base(level, person) == Base.TRADERS_KEEP) {
-			KeepLife.tick(level, person, now);
+		// The camps' own people have days of their own (CampLife); the Keep's black market and the rest keep to the old stroll.
+		if (CampLife.lives(level, person)) {
+			CampLife.tick(level, person, now);
 			return;
 		}
 		ServerPlayer near = null;
@@ -181,7 +182,7 @@ final class Residents {
 		return base(level, person.blockPosition());
 	}
 
-	private static Base base(ServerLevel level, BlockPos at) {
+	static Base base(ServerLevel level, BlockPos at) {
 		long seed = Level1ChunkGenerator.planSeed(level.getChunkSource().randomState());
 		return Level1Layout.base(seed, Math.floorDiv(at.getX(), Level1Layout.DISTRICT), Math.floorDiv(at.getZ(), Level1Layout.DISTRICT));
 	}
@@ -215,6 +216,8 @@ final class Residents {
 		Base base = Level1Layout.base(seed, dx, dz);
 		List<String> people = people(base);
 		if (people.isEmpty()) return 0;
+		// A camp that lost people waits for those sent to replace them; it does not start again from scratch.
+		if (NEWCOMERS.stream().anyMatch(n -> n.level() == level && n.dx() == dx && n.dz() == dz)) return 0;
 		int x0 = dx * Level1Layout.DISTRICT, z0 = dz * Level1Layout.DISTRICT;
 		AABB area = new AABB(x0 + BasePlan.MIN_X, Level1ChunkGenerator.FLOOR_Y, z0 + BasePlan.MIN_Z,
 				x0 + BasePlan.MAX_X + 1, Level1ChunkGenerator.FLOOR_Y + 4, z0 + BasePlan.MAX_Z + 1);
@@ -245,7 +248,8 @@ final class Residents {
 		long present = level.getEntitiesOfClass(Person.class, new AABB(x0, Level1ChunkGenerator.FLOOR_Y, z0,
 				x0 + Level1Layout.DISTRICT, Level1ChunkGenerator.FLOOR_Y + 4, z0 + Level1Layout.DISTRICT),
 				p -> p.isAlive() && p.entityTags().contains(TAG) && p.getType() == People.type(newcomer.who())).size();
-		if (present >= people(Base.TRADERS_KEEP).stream().filter(newcomer.who()::equals).count()) return true;
+		Base base = Level1Layout.base(Level1ChunkGenerator.planSeed(level.getChunkSource().randomState()), newcomer.dx(), newcomer.dz());
+		if (present >= people(base).stream().filter(newcomer.who()::equals).count()) return true;
 		for (int lz = BasePlan.MIN_Z; lz < BasePlan.MIN_Z + 8; lz++) {
 			for (int lx = 31; lx <= 33; lx++) {
 				BlockPos at = new BlockPos(x0 + lx, Level1ChunkGenerator.FLOOR_Y + 1, z0 + lz);
@@ -270,7 +274,7 @@ final class Residents {
 			mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.EVENT, null);
 		} else {
 			mob.setNoAi(true);
-			// The Keep's own people lose this once their days begin (KeepLife).
+			// The Keep's own people lose this once their days begin (CampLife).
 			mob.setInvulnerable(true);
 		}
 		// The Keep's medic is the camp's own, not one of Hippocrates-1's.

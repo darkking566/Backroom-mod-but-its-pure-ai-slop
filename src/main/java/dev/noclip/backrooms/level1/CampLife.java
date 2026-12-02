@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -46,14 +47,16 @@ import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The days of the Trader's Keep's own people (trial): they get thirsty, hungry and tired, drink and eat out of the camp's
- * stock at the lockers, sleep on the bedrolls and otherwise work at the furniture. When the stock runs low one of the two
- * hands goes out past the barriers to look for more. A player may add water or a bandage.
+ * The days of the people of Level 1's camps (the Trader's Keep, Blink, Hippocrates-1, Tom's Restaurant): they get thirsty,
+ * hungry and tired, drink and eat out of the camp's stock at the lockers (the counter, at Tom's), sleep in the beds and
+ * otherwise work at the furniture. When the stock runs low one of the camp's hands goes out past the barriers to look
+ * for more. A player may add water or a bandage. The other settlements' people (organisations' men, shop counters) have
+ * no days: they stay as they are.
  *
  * <p>They can be hurt and killed. In order: get away from whatever threatens them, get patched up (by the medic, or by
  * themselves, which is slower and mends less), see to a pressing need, work.
  */
-final class KeepLife {
+final class CampLife {
 	private static final double SPEED = 0.06, RUN = 0.13;
 	/** Below this health they want patching up. */
 	private static final float HURT_BELOW = 14;
@@ -64,6 +67,48 @@ final class KeepLife {
 	/** How long the camp shuns a player who struck one of them. */
 	private static final int HOSTILE_TICKS = 6000;
 	private static final String BANDAGE = "noclip_backrooms:bandage";
+
+	/** What a camp's people have: who goes out for supplies, where they drink and eat, whether there are beds. */
+	private record Camp(Predicate<Person> hand, Predicate<BlockState> supplies, boolean beds) {
+	}
+
+	private static Predicate<Person> looks(String... looks) {
+		return person -> List.of(looks).contains(BuiltInRegistries.ENTITY_TYPE.getKey(person.getType()).getPath().substring("person_".length()));
+	}
+
+	private static final Predicate<BlockState> LOCKERS = block -> block.is(Level1Blocks.SUPPLY_LOCKER);
+	private static final Camp KEEP = new Camp(looks("mechanic", "clerk"), LOCKERS, true);
+	private static final Camp BLINK = new Camp(looks("colonist", "wanderer"), LOCKERS, true);
+	private static final Camp CLINIC = new Camp(looks("medic"), LOCKERS, true);
+	private static final Camp DINER = new Camp(looks("aiko"), block -> block.is(Level1Blocks.TOM_COUNTER), false);
+
+	/** The camp whose district holds this spot, or null if none of the camps with days of their own does. */
+	private static Camp camp(ServerLevel level, BlockPos at) {
+		if (!Level1.is(level)) return null;
+		return switch (Residents.base(level, at)) {
+			case TRADERS_KEEP -> KEEP;
+			case BLINK -> BLINK;
+			case HIPPOCRATES -> CLINIC;
+			case TOMS -> DINER;
+			default -> null;
+		};
+	}
+
+	/** A resident whose days these are (shop counters keep to the old stroll). */
+	static boolean lives(ServerLevel level, Person person) {
+		return person.entityTags().contains(Residents.TAG) && ShopRole.of(person) == null && camp(level, person.blockPosition()) != null;
+	}
+
+	static boolean inCamp(ServerLevel level, BlockPos at) {
+		return camp(level, at) != null;
+	}
+
+	/** Whether the bed at this spot is one of the camp's people's (one is lying on it or on the way to it). */
+	static boolean reserved(ServerLevel level, BlockPos at, BlockState bed) {
+		BlockPos head = LongBedBlock.head(at, bed);
+		return STATES.values().stream().anyMatch(state -> state.want == Want.SLEEP && state.job != null
+				&& BlockPos.containing(state.job.target()).equals(head));
+	}
 	/** Portions one search brings back. */
 	private static final int FOUND = 3;
 	/** The B.N.T.G. pays at most this much favor to one player per stretch of this many ticks. */
@@ -107,7 +152,7 @@ final class KeepLife {
 	/** Per camp, the players it is angry with and until what game time. */
 	private static final Map<Long, Map<UUID, Long>> HOSTILE = new HashMap<>();
 
-	private KeepLife() {
+	private CampLife() {
 	}
 
 	static void clear() {
@@ -127,8 +172,7 @@ final class KeepLife {
 			}
 			if (hand != InteractionHand.MAIN_HAND || !(entity instanceof Person person)
 					|| !(player instanceof ServerPlayer serverPlayer) || !(level instanceof ServerLevel server)
-					|| !person.entityTags().contains(Residents.TAG) || ShopRole.of(person) != null
-					|| !Residents.inKeep(server, person.blockPosition())) return InteractionResult.PASS;
+					|| !lives(server, person)) return InteractionResult.PASS;
 			// One click reaches the server twice (with and without the spot clicked on): answer once.
 			long now = server.getGameTime();
 			Long last = CLICKED.put(serverPlayer.getUUID(), now);
@@ -152,7 +196,7 @@ final class KeepLife {
 
 	private static void struck(ServerPlayer player, Entity entity) {
 		if (!(entity instanceof Person person) || !person.entityTags().contains(Residents.TAG)
-				|| !(person.level() instanceof ServerLevel level) || !Residents.inKeep(level, person.blockPosition())) return;
+				|| !(person.level() instanceof ServerLevel level) || !inCamp(level, person.blockPosition())) return;
 		Long before = HOSTILE.computeIfAbsent(camp(person.blockPosition()), k -> new HashMap<>())
 				.put(player.getUUID(), level.getGameTime() + HOSTILE_TICKS);
 		if (before == null || before <= level.getGameTime()) reply(player, person, "attacked");
@@ -203,11 +247,6 @@ final class KeepLife {
 		});
 	}
 
-	/** The two hands go out for supplies; the traders mind their counters. */
-	private static boolean hand(Person person) {
-		return person.getType() == People.type("mechanic") || person.getType() == People.type("clerk");
-	}
-
 	private static void talk(ServerLevel level, ServerPlayer player, Person person) {
 		Stock stock = stock(person.blockPosition());
 		State state = state(person);
@@ -240,7 +279,7 @@ final class KeepLife {
 		// Only members earn favor (Orgs.reward sees to that).
 		if (paid[1] < FAVOR_CAP) {
 			paid[1]++;
-			Orgs.reward(player, "bntg", 1);
+			if (Residents.inKeep(level, person.blockPosition())) Orgs.reward(player, "bntg", 1);
 		}
 	}
 
@@ -259,12 +298,13 @@ final class KeepLife {
 	private static void intel(ServerLevel level, ServerPlayer player, Person person) {
 		long seed = Level1ChunkGenerator.planSeed(level.getChunkSource().randomState());
 		int x0 = Math.floorDiv(person.getBlockX(), Level1Layout.DISTRICT), z0 = Math.floorDiv(person.getBlockZ(), Level1Layout.DISTRICT);
+		var own = Level1Layout.base(seed, x0, z0);
 		for (int ring = 1; ring < 24; ring++) {
 			for (int dx = -ring; dx <= ring; dx++) {
 				for (int dz = -ring; dz <= ring; dz++) {
 					if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) continue;
 					var base = Level1Layout.base(seed, x0 + dx, z0 + dz);
-					if (base == Level1Layout.Base.NONE || base == Level1Layout.Base.TRADERS_KEEP) continue;
+					if (base == Level1Layout.Base.NONE || base == own) continue;
 					String side = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? "east" : "west") : (dz > 0 ? "south" : "north");
 					int metres = (int) Math.round(Math.hypot(dx, dz) * Level1Layout.DISTRICT);
 					player.sendSystemMessage(Component.translatable("message.noclip_backrooms.camp.intel", person.getDisplayName(),
@@ -291,6 +331,8 @@ final class KeepLife {
 			return;
 		}
 		state.needs.tick();
+		// Nowhere to sleep, so no one is ever tired: that would hide the thirst and hunger behind it.
+		if (!camp(level, person.blockPosition()).beds()) state.needs.tired = 0;
 		if (state.needs.starving() && now % 200 == 0) person.hurtServer(level, level.damageSources().starve(), 1);
 		if (state.patient != null) {
 			// The medic stands to while someone is on the way or under their hands.
@@ -493,7 +535,8 @@ final class KeepLife {
 		if (want == Want.DRINK && stock.count(Good.WATER) == 0 || want == Want.EAT && stock.count(Good.FOOD) == 0) want = Want.NONE;
 		// One hand out at a time, so the camp is never left empty.
 		Good lacking = stock.lacking(someoneHurt(state.camp));
-		if (want == Want.NONE && lacking != null && hand(person)
+		Camp camp = camp(level, person.blockPosition());
+		if (want == Want.NONE && lacking != null && camp.hand().test(person)
 				&& STATES.values().stream().noneMatch(other -> other.camp == state.camp && other.fetching != null)) {
 			state.want = Want.NONE;
 			if (head(level, person, state, searchSpot(level, person), now)) state.fetching = lacking;
@@ -543,8 +586,8 @@ final class KeepLife {
 			if (!BasePlan.inside(Math.floorMod(at.getX(), Level1Layout.DISTRICT), Math.floorMod(at.getZ(), Level1Layout.DISTRICT))) return false;
 			BlockState block = level.getBlockState(at);
 			boolean fits = switch (want) {
-				case DRINK, EAT -> block.is(Level1Blocks.SUPPLY_LOCKER);
-				case SLEEP -> block.is(Level1Blocks.BEDROLL) && block.getValue(LongBedBlock.PART) == BedPart.HEAD;
+				case DRINK, EAT -> camp(level, person.blockPosition()).supplies().test(block);
+				case SLEEP -> block.getBlock() instanceof LongBedBlock && block.getValue(LongBedBlock.PART) == BedPart.HEAD;
 				case NONE -> block.is(WorkSpots.BLOCKS) && !block.is(Level1Blocks.SUPPLY_LOCKER);
 				// Wounds are dressed where they stand or beside the medic, never at a piece of furniture.
 				case HEAL -> false;
@@ -671,13 +714,15 @@ final class KeepLife {
 		BlockPos head = BlockPos.containing(state.job.target());
 		BlockState bed = level.getBlockState(head);
 		if (!(bed.getBlock() instanceof LongBedBlock long2)) return false;
+		// Lying on top of it, whatever its height.
+		double top = bed.getCollisionShape(level, head).max(Direction.Axis.Y) + 0.01;
 		BlockPos foot = long2.partner(head, bed);
 		if (!long2.matches(bed, level.getBlockState(foot))) return false;
 		Direction up = Direction.getNearest(head.getX() - foot.getX(), 0, head.getZ() - foot.getZ(), Direction.NORTH);
 		state.bedside = person.position();
 		// The sleeping figure is drawn lying from its feet toward its head, turned as vanilla turns a sleeper in a bed.
 		float yaw = 90 - up.toYRot();
-		person.snapTo(foot.getX() + 0.5 - up.getStepX() * 0.4, head.getY() + 0.2, foot.getZ() + 0.5 - up.getStepZ() * 0.4, yaw, 0);
+		person.snapTo(foot.getX() + 0.5 - up.getStepX() * 0.4, head.getY() + top, foot.getZ() + 0.5 - up.getStepZ() * 0.4, yaw, 0);
 		person.setYBodyRot(yaw);
 		person.setYHeadRot(yaw);
 		person.setPose(Pose.SLEEPING);
