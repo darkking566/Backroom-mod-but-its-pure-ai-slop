@@ -336,10 +336,12 @@ final class Level5ChunkGenerator extends ChunkGenerator {
 				yield null;
 			}
 			case ORIGINALS_TABLE -> {
-				if (y == FLOOR_Y + 1 && lx == 2 && lz == 2) yield Level5Blocks.HOTEL_DINING_TABLE.defaultBlockState();
-				if (y == FLOOR_Y + 1 && lx == 1 && lz == 2) yield Level5Blocks.HOTEL_DINING_CHAIR.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.EAST);
-				if (y == FLOOR_Y + 1 && lx == 3 && lz == 2) yield Level5Blocks.HOTEL_DINING_CHAIR.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.WEST);
-				if (y == FLOOR_Y + 1 && lx == 2 && lz == 1) yield Level5Blocks.HOTEL_DINING_CHAIR.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.SOUTH);
+				if (y == FLOOR_Y + 1 && lx == 3 && lz == 3) yield Level5Blocks.HOTEL_DINING_TABLE.defaultBlockState();
+				if (y == FLOOR_Y + 2 && lx == 3 && lz == 3) yield Level5Blocks.HOTEL_BANKER_LAMP.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.SOUTH);
+				if (y == FLOOR_Y + 1 && (lx == 3 || lx == 4) && lz == 2) yield Level5Blocks.HOTEL_DINING_CHAIR.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.SOUTH);
+				if (y == FLOOR_Y + 1 && (lx == 3 || lx == 4) && lz == 5) yield Level5Blocks.HOTEL_DINING_CHAIR.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.NORTH);
+				if (y == FLOOR_Y + 1 && lx == 2 && (lz == 3 || lz == 4)) yield Level5Blocks.HOTEL_DINING_CHAIR.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.EAST);
+				if (y == FLOOR_Y + 1 && lx == 5 && (lz == 3 || lz == 4)) yield Level5Blocks.HOTEL_DINING_CHAIR.defaultBlockState().setValue(Level5FacingBlock.FACING, Direction.WEST);
 				yield null;
 			}
 			case SAMANTHA_NOOK -> {
