@@ -512,6 +512,11 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		BlockPos sign = findNear(seed, Tile.OPENING_SIGN);
 		Direction away = Math.floorMod(sign.getX(), 64) == 0 ? Direction.WEST : Direction.NORTH;
 		if (Level1Layout.kindAt(seed, sign.getX() + away.getStepX(), sign.getZ() + away.getStepZ()) == Kind.CORRIDORS) away = away.getOpposite();
+		// some seeds put the sign where that side is wall: take the first side with open floor
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			if (Level1Layout.tile(seed, sign.getX() + away.getStepX(), sign.getZ() + away.getStepZ()).walkable()) break;
+			away = d;
+		}
 		lookBack(context, game, seed, sign, away, "level1_corridor_entrance", -8);
 
 		// Inside the corridors, looking down a passage.
