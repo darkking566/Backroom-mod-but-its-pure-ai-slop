@@ -108,8 +108,20 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		context.waitTicks(40);
 		game.getConnection().waitForChunksRender();
 
-		BlockPos wall = server.computeOnServer(s -> FlickeringWalls.open(player(s)));
-		check(wall != null, "no flickering wall opened");
+		// the game itself retries every ten seconds, and walls 16 to 40 blocks out only count once their chunks have loaded
+		BlockPos opened = null;
+		for (int round = 0; round < 10 && opened == null; round++) {
+			opened = server.computeOnServer(s -> {
+				for (int tries = 0; tries < 20; tries++) {
+					BlockPos found = FlickeringWalls.open(player(s));
+					if (found != null) return found;
+				}
+				return null;
+			});
+			if (opened == null) context.waitTicks(20);
+		}
+		check(opened != null, "no flickering wall opened");
+		final BlockPos wall = opened;
 		Direction open = server.computeOnServer(s -> {
 			ServerLevel level = player(s).level();
 			check(level.getBlockState(wall).is(Level1Blocks.FLICKERING_WALLPAPER), "wall did not change");
@@ -156,7 +168,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 			BlockState left = Level0.open(s).getBlockState(wall);
 			check(!left.is(Level1Blocks.FLICKERING_WALLPAPER), "flickering wall stayed open after use");
 			checkGenerated(player.level(), seed, player.blockPosition());
-			for (var entity : player.level().getAllEntities()) check(!(entity instanceof Mob), "a mob spawned");
+			for (var entity : player.level().getAllEntities()) check(!(entity instanceof Mob) || entity.entityTags().contains(Residents.TAG), "a mob spawned: " + entity); // settlers move in on their own
 		});
 	}
 
@@ -613,11 +625,15 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		// The stairs up, rarest of all, climb back into Level 0.
 		HallPlan.Placed stairs = nearestExit(seed, Level1Exit.STAIRS_UP);
 		int[] bottom = stairs.spot();
+		float healthBefore = server.computeOnServer(s -> player(s).getHealth()); // regrowth in the Backrooms is slow: earlier sections may have left a scratch
 		server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_1 run tp @s %.1f %d %.1f 0 0",
 				bottom[0] + 1.0, STAND, bottom[1] - 0.5));
 		game.getConnection().waitForChunksDownload();
 		context.waitTicks(20);
-		context.getInput().holdKeyFor(options -> options.keyUp, 80);
+		// short steps: once up in Level 0, keep still, or the key held on walks the player into one of its pits
+		for (int steps = 0; steps < 12 && !server.computeOnServer(s -> Level0.is(player(s).level())); steps++) {
+			context.getInput().holdKeyFor(options -> options.keyUp, 10);
+		}
 		server.waitFor(s -> Level0.is(player(s).level()), 200);
 		context.waitTicks(30);
 		game.getConnection().waitForChunksRender();
@@ -625,7 +641,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> {
 			ServerPlayer player = player(s);
 			check(!player.isInWall(), "came up inside a Level 0 wall");
-			check(player.getHealth() == player.getMaxHealth(), "hurt on the stairs");
+			check(player.getHealth() >= healthBefore, "hurt on the stairs: " + player.getHealth() + "/" + player.getMaxHealth() + " last " + player.getLastDamageSource() + " at " + player.blockPosition() + " in " + player.level().dimension());
 		});
 		// Back to Level 1 for the rest of the test.
 		server.runCommand("gamemode spectator @a");
@@ -650,6 +666,12 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		standAndUse(context, game, booth.x0() + 3.5, booth.z0() + 8.5, 180, 45);
 		server.runOnServer(s -> {
 			BlockPos drawer = new BlockPos(booth.x0() + 3, STAND, booth.z0() + 7);
+			if (!level1(s).getBlockState(drawer).is(Level1Blocks.BOOTH_DRAWER)) {
+				long planSeed = Level1ChunkGenerator.planSeed(level1(s).getChunkSource().randomState());
+				check(false, "booth drawer missing at " + drawer + ": now " + level1(s).getBlockState(drawer) + " loaded " + level1(s).isLoaded(drawer)
+						+ " generator says " + Level1ChunkGenerator.blockAt(planSeed, drawer.getX(), drawer.getY(), drawer.getZ())
+						+ " booth " + booth + " player " + player(s).blockPosition() + " mode " + player(s).gameMode());
+			}
 			check(level1(s).getBlockState(drawer).getValue(BoothDrawerBlock.EMPTY), "drawer not emptied");
 			check(level1(s).getBlockState(drawer).getValue(BoothDrawerBlock.FACING) == Direction.SOUTH, "drawer front does not face into the booth");
 			boolean flashlight = false;
@@ -829,6 +851,8 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_1 run tp @s %.1f %d %.1f 180 0",
 				spot[0] + 0.5, STAND, spot[1] + 0.5));
 		server.runCommand("gamemode survival @a");
+		// other creatures of the dark (a crawler killed the player here once) must not end this test
+		server.runCommand("effect give @a minecraft:resistance 600 5 true");
 		context.waitTicks(10);
 		server.runOnServer(s -> Blackouts.startNow());
 		server.waitFor(s -> Blackouts.phase() == Blackouts.Phase.DARK, 200);
@@ -839,13 +863,14 @@ public final class Level1ClientTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			double now = server.computeOnServer(Level1ClientTest::nearestSmiler);
 			check(now > 5.5, "a smiler rushed a player standing still in the dark (" + now + " blocks)");
+			if (now == Double.MAX_VALUE) System.out.println("[smilerdiag] i=" + i + " " + server.computeOnServer(Level1ClientTest::smilerDiag));
 			check(!server.computeOnServer(s -> nearestSmilerEnraged(s)), "a smiler raged at a player standing still in the dark");
 			still = now;
 		}
 		server.runCommand("item replace entity @a hotbar.0 with minecraft:torch");
 		context.waitTicks(30);
 		double drawn = server.computeOnServer(Level1ClientTest::nearestSmiler);
-		check(still - drawn > 2.5, "a torch did not draw the smiler (" + still + " -> " + drawn + ")");
+		check(still - drawn > 2.5, "a torch did not draw the smiler (" + still + " -> " + drawn + ") " + server.computeOnServer(Level1ClientTest::smilerDiag));
 		float[] view = server.computeOnServer(s -> {
 			var face = level1(s).getEntitiesOfClass(dev.noclip.backrooms.monsters.smiler.Smiler.class,
 					new AABB(player(s).blockPosition()).inflate(32), d -> d.entityTags().contains(Smilers.TAG)).getFirst();
@@ -872,6 +897,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		server.waitFor(s -> Blackouts.phase() == Blackouts.Phase.NORMAL, 60);
 		context.waitTicks(5);
 		check(server.computeOnServer(s -> Smilers.count()) == 0, "smilers stayed after the lights came back");
+		server.runCommand("effect clear @a");
 		server.runOnServer(s -> Blackouts.holdOff(20 * 60 * 10));
 	}
 
@@ -1017,14 +1043,18 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		server.waitFor(s -> keepPeople(level1(s), compound).stream().allMatch(p -> CampLife.needs(p).hunger < 50), 2400);
 		server.runOnServer(s -> keepPeople(level1(s), compound).forEach(p -> CampLife.setNeeds(p, 0, 0, 90)));
 		server.waitFor(s -> keepPeople(level1(s), compound).stream().anyMatch(p -> p.getPose() == net.minecraft.world.entity.Pose.SLEEPING), 1500);
+		// follow the first to lie down; the rest are rested, so they do not queue for the beds in turn
+		java.util.UUID sleeper = server.computeOnServer(s -> keepPeople(level1(s), compound).stream()
+				.filter(p -> p.getPose() == net.minecraft.world.entity.Pose.SLEEPING).findFirst().orElseThrow().getUUID());
+		server.runOnServer(s -> keepPeople(level1(s), compound).stream().filter(p -> !p.getUUID().equals(sleeper)).forEach(p -> CampLife.setNeeds(p, 0, 0, 0)));
 		double[] bed = server.computeOnServer(s -> keepPeople(level1(s), compound).stream()
-				.filter(p -> p.getPose() == net.minecraft.world.entity.Pose.SLEEPING).findFirst()
+				.filter(p -> p.getUUID().equals(sleeper) && p.getPose() == net.minecraft.world.entity.Pose.SLEEPING).findFirst()
 				.map(p -> new double[] {p.getX(), p.getZ()}).orElseThrow());
 		check(server.computeOnServer(s -> Residents.inKeep(level1(s), BlockPos.containing(bed[0], STAND, bed[1]))),
 				"the Keep's bedrolls should not be the player's to settle on");
 		shoot(context, game, bed[0] + 2.5, STAND + 0.8, bed[1], 90, 35, "level1_keep_sleep_side");
 		shoot(context, game, bed[0], STAND + 0.8, bed[1] + 2.8, 180, 35, "level1_keep_sleep_end");
-		server.waitFor(s -> keepPeople(level1(s), compound).stream().noneMatch(p -> p.getPose() == net.minecraft.world.entity.Pose.SLEEPING), 1500);
+		server.waitFor(s -> level1(s).getEntity(sleeper) instanceof dev.noclip.backrooms.core.people.Person p && p.getPose() != net.minecraft.world.entity.Pose.SLEEPING, 1500);
 
 		// Out of water, nobody can drink: one of the hands goes out past the barriers and brings some home.
 		server.runOnServer(s -> {
@@ -1272,7 +1302,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> {
 			var trader = (dev.noclip.backrooms.core.people.Person) level1(s).getEntity(hurt);
 			check(trader.getHealth() < 20, "the blow did not land");
-			check(trader.distanceTo(player(s)) > 3, "they did not run from who struck them: " + trader.distanceTo(player(s)));
+			check(trader.distanceTo(player(s)) > 3, "they did not run from who struck them: " + trader.distanceTo(player(s)) + ", activity " + trader.activity() + ", pose " + trader.getPose() + ", at " + trader.blockPosition() + ", player at " + player(s).blockPosition() + ", sees player " + trader.hasLineOfSight(player(s)));
 			trader.setHealth(20);
 			Stock stock = CampLife.stock(compound(compound));
 			stock.set(Stock.Good.WATER, Stock.LOW);
@@ -1540,6 +1570,13 @@ public final class Level1ClientTest implements FabricClientGameTest {
 		ServerPlayer player = player(server);
 		return level1(server).getEntitiesOfClass(dev.noclip.backrooms.monsters.smiler.Smiler.class, new AABB(player.blockPosition()).inflate(40),
 				d -> d.entityTags().contains(Smilers.TAG)).stream().anyMatch(dev.noclip.backrooms.monsters.smiler.Smiler::isEnraged);
+	}
+
+	private static String smilerDiag(MinecraftServer server) {
+		var all = level1(server).getEntitiesOfClass(dev.noclip.backrooms.monsters.smiler.Smiler.class, new AABB(player(server).blockPosition()).inflate(400), d -> true);
+		StringBuilder out = new StringBuilder("phase " + Blackouts.phase() + " active " + Smilers.count() + " player " + player(server).blockPosition() + " smilers:");
+		for (var d : all) out.append(" [").append(d.blockPosition()).append(d.entityTags().contains(Smilers.TAG) ? " tagged" : " untagged").append(d.isAlive() ? "" : " dead").append("]");
+		return out.toString();
 	}
 
 	private static double nearestSmiler(MinecraftServer server) {
@@ -2318,11 +2355,11 @@ public final class Level1ClientTest implements FabricClientGameTest {
 				server.runCommand(clear);
 				server.runCommand("item replace entity @a weapon.mainhand with " + id);
 				server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_1 run tp @s %.1f %d %.1f %d 60", x0 + 0.5, STAND, z0 + 0.5, yaw));
-				context.waitTicks(5);
+				context.waitTicks(10);
 				context.getInput().lookAt(yaw, 60);
-				context.waitTicks(2);
-				context.getInput().pressMouse(1);
 				context.waitTicks(5);
+				context.getInput().pressMouse(1);
+				context.waitTicks(10);
 				final int look = yaw;
 				server.runOnServer(s -> {
 					ServerLevel level = level1(s);
@@ -2332,7 +2369,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 					for (BlockPos pos : BlockPos.betweenClosed(x0 - 4, STAND, z0 - 4, x0 + 4, STAND + 1, z0 + 4)) {
 						if (level.getBlockState(pos).is(block)) placed = level.getBlockState(pos);
 					}
-					check(placed != null, id + " was not placed looking " + Direction.fromYRot(look));
+					check(placed != null, id + " was not placed looking " + Direction.fromYRot(look) + ": screen " + context.computeOnClient(mc -> mc.gui.screen()) + ", hand " + player(s).getMainHandItem() + ", mode " + player(s).gameMode() + ", at " + player(s).blockPosition() + " in " + player(s).level().dimension());
 					check(placed.getValue(OldComputerBlock.FACING) == expected,
 							id + " placed looking " + Direction.fromYRot(look) + " faces " + placed.getValue(OldComputerBlock.FACING) + ", not " + expected);
 				});
@@ -2350,11 +2387,11 @@ public final class Level1ClientTest implements FabricClientGameTest {
 				server.runCommand(clear);
 				server.runCommand("item replace entity @a weapon.mainhand with " + id);
 				server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_1 run tp @s %.1f %d %.1f %d 60", x0 + 0.5, STAND, z0 + 0.5, yaw));
-				context.waitTicks(5);
+				context.waitTicks(10);
 				context.getInput().lookAt(yaw, 60);
-				context.waitTicks(2);
-				context.getInput().pressMouse(1);
 				context.waitTicks(5);
+				context.getInput().pressMouse(1);
+				context.waitTicks(10);
 				final int look = yaw;
 				server.runOnServer(s -> {
 					ServerLevel level = level1(s);
@@ -2364,7 +2401,7 @@ public final class Level1ClientTest implements FabricClientGameTest {
 					for (BlockPos pos : BlockPos.betweenClosed(x0 - 4, STAND, z0 - 4, x0 + 4, STAND + 1, z0 + 4)) {
 						if (level.getBlockState(pos).is(block)) placed = level.getBlockState(pos);
 					}
-					check(placed != null, id + " was not placed looking " + Direction.fromYRot(look));
+					check(placed != null, id + " was not placed looking " + Direction.fromYRot(look) + ": screen " + context.computeOnClient(mc -> mc.gui.screen()) + ", hand " + player(s).getMainHandItem() + ", mode " + player(s).gameMode() + ", at " + player(s).blockPosition() + " in " + player(s).level().dimension());
 					check(placed.getValue(AxisPlacedBlock.AXIS) == expected,
 							id + " placed looking " + Direction.fromYRot(look) + " lies along " + placed.getValue(AxisPlacedBlock.AXIS) + ", not " + expected);
 				});
