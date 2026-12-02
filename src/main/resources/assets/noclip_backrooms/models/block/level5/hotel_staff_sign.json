@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "front": "noclip_backrooms:block/level5/hotel_staff_sign",
+    "particle": "noclip_backrooms:block/level5/hotel_staff_sign",
+    "back": "noclip_backrooms:block/level5/hotel_gilded_molding"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        4,
+        14.5
+      ],
+      "to": [
+        14,
+        12,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front"
+        },
+        "south": {
+          "texture": "#back"
+        },
+        "east": {
+          "texture": "#back"
+        },
+        "west": {
+          "texture": "#back"
+        },
+        "up": {
+          "texture": "#back"
+        },
+        "down": {
+          "texture": "#back"
+        }
+      }
+    }
+  ]
+}

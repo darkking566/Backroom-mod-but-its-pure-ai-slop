@@ -54,12 +54,14 @@ final class Level5PoiPlan {
 		LOCKED_LUXURY_SUITE(PoiRarity.UNCOMMON),
 		ENGINEER_LOG(PoiRarity.UNCOMMON),
 		MOTH_NEST_OUTSKIRTS(PoiRarity.UNCOMMON),
-		// Rare (5)
+		LUGGAGE_ROOM(PoiRarity.UNCOMMON),
+		// Rare (6)
 		ORIGINALS_TABLE(PoiRarity.RARE),
 		SAMANTHA_NOOK(PoiRarity.RARE),
 		STUCK_ELEVATOR(PoiRarity.RARE),
 		PARTY_WALL(PoiRarity.RARE),
 		FURNACE_WHISPERS(PoiRarity.RARE),
+		LOST_AND_FOUND(PoiRarity.RARE),
 		// Ultra-Rare (3)
 		BEAST_OFFICE(PoiRarity.ULTRA_RARE),
 		VESTIBULE(PoiRarity.ULTRA_RARE),
@@ -125,25 +127,30 @@ final class Level5PoiPlan {
 			if (tryPlaceKind(k, plan, rng, byZone, blocked)) commonPlaced++;
 		}
 
-		// 3. Uncommon POIs (#9, #11..#16)
+		// 3. Uncommon POIs (#9, #11..#16 + Luggage Room)
 		PoiKind[] uncommonKinds = {
 				PoiKind.HOTEL_HOME, PoiKind.LOST_HALLWAYS_STUDY, PoiKind.ETERNAL_BANQUET,
-				PoiKind.STARING_GALLERY, PoiKind.LOCKED_LUXURY_SUITE, PoiKind.ENGINEER_LOG, PoiKind.MOTH_NEST_OUTSKIRTS
+				PoiKind.STARING_GALLERY, PoiKind.LOCKED_LUXURY_SUITE, PoiKind.ENGINEER_LOG,
+				PoiKind.MOTH_NEST_OUTSKIRTS, PoiKind.LUGGAGE_ROOM
 		};
 		for (PoiKind k : uncommonKinds) {
-			if (rng.nextInt(100) < 42) tryPlaceKind(k, plan, rng, byZone, blocked);
+			if (rng.nextInt(100) < 32) tryPlaceKind(k, plan, rng, byZone, blocked);
 		}
 
-		// 4. Rare POIs (#18..#21)
-		PoiKind[] rareKinds = {PoiKind.SAMANTHA_NOOK, PoiKind.STUCK_ELEVATOR, PoiKind.PARTY_WALL, PoiKind.FURNACE_WHISPERS};
+		// 4. Rare POIs (#18..#21 + Lost & Found Switchboard)
+		PoiKind[] rareKinds = {
+				PoiKind.SAMANTHA_NOOK, PoiKind.STUCK_ELEVATOR, PoiKind.PARTY_WALL,
+				PoiKind.FURNACE_WHISPERS, PoiKind.LOST_AND_FOUND
+		};
 		for (PoiKind k : rareKinds) {
-			if (rng.nextInt(100) < 34) tryPlaceKind(k, plan, rng, byZone, blocked);
+			if (rng.nextInt(100) < 24) tryPlaceKind(k, plan, rng, byZone, blocked);
 		}
 
-		// 5. Ultra-Rare POIs (#22..#24)
+		// 5. Ultra-Rare POIs (#22..#24): keep origin (0,0) free of ultra-rare Boss rooms
 		PoiKind[] ultraKinds = {PoiKind.BEAST_OFFICE, PoiKind.VESTIBULE, PoiKind.MOTH_QUEEN_BOILER};
 		for (PoiKind k : ultraKinds) {
-			if (rng.nextInt(100) < 18) tryPlaceKind(k, plan, rng, byZone, blocked);
+			if (rx == 0 && rz == 0 && k != PoiKind.VESTIBULE) continue;
+			if (rng.nextInt(100) < 10) tryPlaceKind(k, plan, rng, byZone, blocked);
 		}
 	}
 
@@ -162,6 +169,10 @@ final class Level5PoiPlan {
 		blocked.add(Level5Plan.cell(9, 7));
 		blocked.add(Level5Plan.cell(7, 9));
 		for (int c = 0; c < N * N; c++) {
+			if (plan.hasAtrium382 && Level5Atrium382.inAtriumFootprint((c % N) * CELL + 3, (c / N) * CELL + 3)) {
+				blocked.add(c);
+				continue;
+			}
 			ZoneKind z = plan.zones[c];
 			if (z == ZoneKind.BOILER_PIT || z == ZoneKind.DESCENT
 					|| z == ZoneKind.GRAND_STAIR || z == ZoneKind.PALM_COURT || z == ZoneKind.MIRROR_HALL) {
@@ -180,11 +191,11 @@ final class Level5PoiPlan {
 				? new int[] {Level5Plan.cell(13, 10), Level5Plan.cell(2, 10)}
 				: new int[] {Level5Plan.cell(2, 10), Level5Plan.cell(13, 10)};
 		for (int c : preferred) {
-			if (!blocked.contains(c) && plan.zones[c] == ZoneKind.MAIN_CORRIDOR) return c;
+			if (!blocked.contains(c) && (plan.zones[c] == ZoneKind.MAIN_CORRIDOR || plan.zones[c] == ZoneKind.SERVICE_CORRIDOR)) return c;
 		}
 		for (int i = 1; i < N - 1; i++) {
 			int c = Level5Plan.cell(i, BOILER_START_J - 1);
-			if (!blocked.contains(c) && plan.zones[c] == ZoneKind.MAIN_CORRIDOR) return c;
+			if (!blocked.contains(c) && (plan.zones[c] == ZoneKind.MAIN_CORRIDOR || plan.zones[c] == ZoneKind.SERVICE_CORRIDOR)) return c;
 		}
 		return -1;
 	}
@@ -205,10 +216,14 @@ final class Level5PoiPlan {
 	private boolean tryPlaceKind(PoiKind kind, Level5Plan plan, SplittableRandom rng, Map<ZoneKind, List<Integer>> byZone, Set<Integer> blocked) {
 		ZoneKind[] targets = switch (kind) {
 			case UNCOLLECTED_CART, VANISHING_STAIN, LUGGAGE_BARRICADE, RINGING_PHONE,
-					HOTEL_HOME, STARING_GALLERY, PARTY_WALL, BEAST_OFFICE, VESTIBULE ->
+					HOTEL_HOME, STARING_GALLERY ->
 				new ZoneKind[] {ZoneKind.MAIN_CORRIDOR, ZoneKind.COLUMN_LOBBY};
-			case HALF_PACKED_LUGGAGE, LOCKED_LUXURY_SUITE ->
+			case PARTY_WALL, VESTIBULE, BEAST_OFFICE ->
+				new ZoneKind[] {ZoneKind.MAIN_CORRIDOR};
+			case HALF_PACKED_LUGGAGE ->
 				new ZoneKind[] {ZoneKind.GUEST_ROOM, ZoneKind.SUITE_ROOM, ZoneKind.MAIN_CORRIDOR};
+			case LOCKED_LUXURY_SUITE ->
+				new ZoneKind[] {ZoneKind.SUITE_ROOM, ZoneKind.GUEST_ROOM};
 			case SPINNING_PHONOGRAPH ->
 				new ZoneKind[] {ZoneKind.MAIN_CORRIDOR, ZoneKind.LOUNGE};
 			case LEAKING_PIPE_SPOT, MECHANIC_CORNER, ENGINEER_LOG ->
@@ -225,6 +240,10 @@ final class Level5PoiPlan {
 				new ZoneKind[] {ZoneKind.LIFT_LOBBY};
 			case FURNACE_WHISPERS ->
 				new ZoneKind[] {ZoneKind.FURNACE_ROOM, ZoneKind.BOILER_MACHINERY};
+			case LUGGAGE_ROOM ->
+				new ZoneKind[] {ZoneKind.GUEST_ROOM, ZoneKind.LINEN_CLOSET, ZoneKind.COLUMN_LOBBY};
+			case LOST_AND_FOUND ->
+				new ZoneKind[] {ZoneKind.GUEST_ROOM, ZoneKind.LINEN_CLOSET, ZoneKind.SERVICE_CORRIDOR, ZoneKind.MAIN_CORRIDOR};
 			case MEG_HOUSEKEEPING, ORIGINALS_TABLE ->
 				new ZoneKind[] {};
 		};
@@ -234,10 +253,13 @@ final class Level5PoiPlan {
 			int start = rng.nextInt(list.size());
 			for (int k = 0; k < list.size(); k++) {
 				int c = list.get((start + k) % list.size());
+				boolean needsDeadEnd = kind == PoiKind.VESTIBULE
+						|| kind == PoiKind.PARTY_WALL
+						|| (kind == PoiKind.BEAST_OFFICE && z == ZoneKind.MAIN_CORRIDOR);
 				// The gallery's portrait hangs on the west wall: without one it would float in the doorway.
 				if (!blocked.contains(c)
-						// The vestibule is walled in, so it may only close off a dead end.
-						&& (kind != PoiKind.VESTIBULE || isDeadEnd(plan, c))
+						// Sealed POIs (vestibule, party wall, corridor beast office) may only close off a dead end.
+						&& (!needsDeadEnd || isDeadEnd(plan, c))
 						&& (kind != PoiKind.STARING_GALLERY || plan.edge(c, Level5Plan.WEST) == Level5Plan.Edge.WALL)) {
 					place(kind, c, blocked);
 					return true;

@@ -1,0 +1,137 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "noclip_backrooms:block/level5/hotel_porcelain",
+    "main": "noclip_backrooms:block/level5/hotel_porcelain",
+    "hotel_porcelain": "noclip_backrooms:block/level5/hotel_porcelain",
+    "hotel_wainscot": "noclip_backrooms:block/level5/hotel_wainscot"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        3
+      ],
+      "to": [
+        12,
+        8,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hotel_porcelain"
+        },
+        "south": {
+          "texture": "#hotel_porcelain"
+        },
+        "east": {
+          "texture": "#hotel_porcelain"
+        },
+        "west": {
+          "texture": "#hotel_porcelain"
+        },
+        "up": {
+          "texture": "#hotel_porcelain"
+        },
+        "down": {
+          "texture": "#hotel_porcelain"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        8,
+        10
+      ],
+      "to": [
+        13,
+        16,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hotel_wainscot"
+        },
+        "south": {
+          "texture": "#hotel_wainscot"
+        },
+        "east": {
+          "texture": "#hotel_wainscot"
+        },
+        "west": {
+          "texture": "#hotel_wainscot"
+        },
+        "up": {
+          "texture": "#hotel_wainscot"
+        },
+        "down": {
+          "texture": "#hotel_wainscot"
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "scale": [
+        0.62,
+        0.62,
+        0.62
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.35,
+        0.35,
+        0.35
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    }
+  }
+}

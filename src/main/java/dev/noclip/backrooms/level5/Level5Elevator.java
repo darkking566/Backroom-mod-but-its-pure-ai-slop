@@ -30,6 +30,7 @@ import net.minecraft.world.phys.Vec3;
 final class Level5Elevator {
 	private static final int WARN_TICKS = 20 * 30;
 	private static final Map<UUID, Integer> WARNED_UNTIL = new HashMap<>();
+	private static final Set<UUID> VISITED_FLOOR_7 = java.util.concurrent.ConcurrentHashMap.newKeySet();
 	private static final int[][] FLOOR_OFFSETS = {
 			{1, 0}, {-1, 0}, {0, 1}, {0, -1},
 			{1, 1}, {-1, 1}, {1, -1}, {-1, -1},
@@ -42,7 +43,10 @@ final class Level5Elevator {
 	static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(Level5ElevatorPayload.Open.TYPE, Level5ElevatorPayload.Open.STREAM_CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Level5ElevatorPayload.Select.TYPE, Level5ElevatorPayload.Select.STREAM_CODEC);
-		ServerLifecycleEvents.SERVER_STARTED.register(server -> WARNED_UNTIL.clear());
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+			WARNED_UNTIL.clear();
+			VISITED_FLOOR_7.clear();
+		});
 		UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
 			if (hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp) || !(world instanceof ServerLevel level)
 					|| !Level5.is(level) || !level.getBlockState(hit.getBlockPos()).is(Level5Blocks.HOTEL_BRASS_GATE)) {
@@ -71,6 +75,10 @@ final class Level5Elevator {
 		return until != null && player.level().getServer().getTickCount() <= until;
 	}
 
+	static boolean hasVisitedFloor7(ServerPlayer player) {
+		return VISITED_FLOOR_7.contains(player.getUUID());
+	}
+
 	static void openPanel(ServerPlayer player, BlockPos pos) {
 		ServerPlayNetworking.send(player, new Level5ElevatorPayload.Open(pos, isWarned(player)));
 	}
@@ -89,6 +97,7 @@ final class Level5Elevator {
 
 		if (floor >= 1 && floor <= 12) {
 			WARNED_UNTIL.remove(player.getUUID());
+			if (floor == 7) VISITED_FLOOR_7.add(player.getUUID());
 			int curRx = Math.floorDiv(pos.getX(), Level5Plan.SIZE);
 			int curRz = Math.floorDiv(pos.getZ(), Level5Plan.SIZE);
 			int[] off = FLOOR_OFFSETS[(floor - 1) % FLOOR_OFFSETS.length];

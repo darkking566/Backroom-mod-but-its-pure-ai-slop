@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.level5;
 
+import dev.noclip.backrooms.core.economy.Economy;
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
 import dev.noclip.backrooms.core.rpg.PlayerStats;
 import dev.noclip.backrooms.items.BackroomsItems;
@@ -59,6 +60,7 @@ final class Level5MicroEvents {
 	private static final Map<UUID, Integer> WALL_KNOCK_NEXT = new HashMap<>();
 	private static final Map<UUID, Integer> PHONO_NEXT = new HashMap<>();
 	private static final Map<UUID, Integer> MIRROR_NEXT = new HashMap<>();
+	private static final Map<UUID, Integer> BED_REST_NEXT = new HashMap<>();
 	private static final Map<UUID, Integer> PERIODIC_NEXT = new HashMap<>();
 	private static final Map<UUID, Integer> CHANDELIER_NEXT = new HashMap<>();
 	private static final List<QueuedDoorSlam> QUEUED_SLAMS = new ArrayList<>();
@@ -72,6 +74,7 @@ final class Level5MicroEvents {
 			WALL_KNOCK_NEXT.clear();
 			PHONO_NEXT.clear();
 			MIRROR_NEXT.clear();
+			BED_REST_NEXT.clear();
 			PERIODIC_NEXT.clear();
 			CHANDELIER_NEXT.clear();
 			QUEUED_SLAMS.clear();
@@ -87,8 +90,19 @@ final class Level5MicroEvents {
 			}
 			BlockPos pos = hit.getBlockPos();
 			long seed = Level5ChunkGenerator.planSeed(sl.getChunkSource().randomState());
-			// Never shadow documented POIs handled by Level5PoiEvents.
-			if (Level5PoiPlan.atCell(seed, pos.getX(), pos.getZ()) != null) {
+			// Never shadow Atrium 382 safes/suitcases handled by Level5Atrium382Events.
+			int rx = Math.floorDiv(pos.getX(), Level5Plan.SIZE);
+			int rz = Math.floorDiv(pos.getZ(), Level5Plan.SIZE);
+			if (Level5Plan.of(seed, rx, rz).hasAtrium382
+					&& Level5Atrium382.inAtriumFootprint(Math.floorMod(pos.getX(), Level5Plan.SIZE), Math.floorMod(pos.getZ(), Level5Plan.SIZE))) {
+				Block b = sl.getBlockState(pos).getBlock();
+				if (b == Level5Blocks.HOTEL_ROOM_SAFE || b == Level5Blocks.HOTEL_SUITCASE) {
+					return InteractionResult.PASS;
+				}
+			}
+			// Never shadow documented 1F POIs handled by Level5PoiEvents (2F mezzanine is independent).
+			if (pos.getY() < Level5ChunkGenerator.UPPER_FLOOR_Y
+					&& Level5PoiPlan.atCell(seed, pos.getX(), pos.getZ()) != null) {
 				return InteractionResult.PASS;
 			}
 			return handleMicroInteract(sl, sp, seed, pos, sl.getBlockState(pos));
@@ -153,6 +167,125 @@ final class Level5MicroEvents {
 					? "message.noclip_backrooms.level5.micro.portrait_mirror"
 					: "message.noclip_backrooms.level5.micro.gown_mirror";
 			sp.sendOverlayMessage(Component.translatable(key));
+			return InteractionResult.SUCCESS;
+		}
+
+		if (block == Level5Blocks.HOTEL_ROOM_SAFE) {
+			if (!generated || !Level5PoiEvents.claimOnce(sl, Level5BigBlock.anchor(pos, state))) {
+				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.poi.claimed"));
+				return InteractionResult.SUCCESS;
+			}
+			sl.playSound(null, pos, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 0.7F, 1.15F);
+			boolean upper = pos.getY() >= Level5ChunkGenerator.UPPER_FLOOR_Y;
+			int roll = sl.getRandom().nextInt(100);
+			if (roll < 35) {
+				giveOrDrop(sp, new ItemStack(Level5Items.HOTEL_BRASS_TOKEN));
+				giveOrDrop(sp, new ItemStack(Economy.LOST_COIN, upper ? 3 : 2));
+			} else if (roll < 65) {
+				giveOrDrop(sp, new ItemStack(Level1Items.ALMOND_WATER));
+				giveOrDrop(sp, new ItemStack(Level5Items.HOTEL_ROOM_KEY));
+			} else if (roll < 85) {
+				giveOrDrop(sp, new ItemStack(Level5Items.HOTEL_EAR_PLUGS));
+				giveOrDrop(sp, new ItemStack(Level5Items.HOTEL_SMELLING_SALTS));
+			} else {
+				giveOrDrop(sp, new ItemStack(Level5Items.HOTEL_HAND_BELL));
+			}
+			sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.micro.safe_found"));
+			return InteractionResult.SUCCESS;
+		}
+
+		// Non-POI suitcases and boiler lockers are protected by the treasure tag and cannot be broken,
+		// so they must always respond when searched instead of acting as inert dead blocks.
+		if (block == Level5Blocks.HOTEL_SUITCASE) {
+			if (!generated || !Level5PoiEvents.claimOnce(sl, Level5BigBlock.anchor(pos, state))) {
+				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.poi.claimed"));
+				return InteractionResult.SUCCESS;
+			}
+			sl.playSound(null, pos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.65F, 1.1F);
+			int roll = sl.getRandom().nextInt(100);
+			if (roll < 40) {
+				giveOrDrop(sp, new ItemStack(Economy.LOST_COIN, 1 + sl.getRandom().nextInt(2)));
+				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.poi.luggage_found"));
+			} else if (roll < 70) {
+				giveOrDrop(sp, new ItemStack(sl.getRandom().nextBoolean() ? Level5Items.HOTEL_ROOM_KEY : Level1Items.BANDAGE));
+				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.poi.luggage_found"));
+			} else {
+				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.micro.suitcase_empty"));
+			}
+			return InteractionResult.SUCCESS;
+		}
+
+		if (block == Level5Blocks.BOILER_LOCKER) {
+			if (!generated || !Level5PoiEvents.claimOnce(sl, Level5BigBlock.anchor(pos, state))) {
+				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.poi.claimed"));
+				return InteractionResult.SUCCESS;
+			}
+			sl.playSound(null, pos, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 0.6F, 1.2F);
+			int roll = sl.getRandom().nextInt(100);
+			if (roll < 45) {
+				giveOrDrop(sp, new ItemStack(BackroomsItems.SCRAP_METAL, 1 + sl.getRandom().nextInt(2)));
+				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.poi.luggage_found"));
+			} else if (roll < 75) {
+				ItemStack item = new ItemStack(switch (sl.getRandom().nextInt(3)) {
+					case 0 -> Level5Items.BOILER_HEAT_GLOVES;
+					case 1 -> Level5Items.HOTEL_EAR_PLUGS;
+					default -> Level1Items.BANDAGE;
+				});
+				giveOrDrop(sp, item);
+				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.poi.luggage_found"));
+			} else {
+				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.micro.locker_empty"));
+			}
+			return InteractionResult.SUCCESS;
+		}
+
+		// Any guestroom or suite brass bed lets the wanderer catch a brief rest on a 90s cooldown.
+		if (block == Level5Blocks.HOTEL_BRASS_BED) {
+			if (now < BED_REST_NEXT.getOrDefault(sp.getUUID(), 0)) {
+				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.micro.bed_wait"));
+				return InteractionResult.SUCCESS;
+			}
+			BED_REST_NEXT.put(sp.getUUID(), now + 20 * 90);
+			sp.setHealth(Math.min(sp.getMaxHealth(), sp.getHealth() + 4.0F));
+			PlayerRpg.restoreSanity(sp, 8.0F);
+			sl.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.7F, 0.95F);
+			sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.micro.bed_rest"));
+			return InteractionResult.SUCCESS;
+		}
+
+		if (block == Level5Blocks.HOTEL_GRAND_PIANO) {
+			if (now < PHONO_NEXT.getOrDefault(sp.getUUID(), 0)) return InteractionResult.SUCCESS;
+			PHONO_NEXT.put(sp.getUUID(), now + 20 * 45);
+			sl.playSound(null, pos, SoundEvents.NOTE_BLOCK_HARP.value(), SoundSource.BLOCKS, 0.9F, 0.85F);
+			sl.playSound(null, pos, Level5Sounds.JAZZ, SoundSource.AMBIENT, 0.55F, 0.95F);
+			PlayerRpg.restoreSanity(sp, 3.0F);
+			sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.micro.piano_play"));
+			return InteractionResult.SUCCESS;
+		}
+
+		if (block == Level5Blocks.HOTEL_DAMASK_FACE) {
+			if (now < MIRROR_NEXT.getOrDefault(sp.getUUID(), 0)) return InteractionResult.SUCCESS;
+			MIRROR_NEXT.put(sp.getUUID(), now + 20 * 35);
+			sl.playSound(null, pos, Level5Sounds.WHISPER, SoundSource.AMBIENT, 0.5F, 0.88F);
+			if (!sp.isCreative() && !sp.isSpectator()) {
+				PlayerRpg.drainSanity(sp, 1.5F);
+			}
+			sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.micro.face_wallpaper"));
+			return InteractionResult.SUCCESS;
+		}
+
+		if (block == Level5Blocks.HOTEL_CLAWFOOT_TUB) {
+			ItemStack held = sp.getMainHandItem();
+			if (held.is(net.minecraft.world.item.Items.GLASS_BOTTLE) && generated
+					&& Level5PoiEvents.claimOnce(sl, Level5BigBlock.anchor(pos, state))) {
+				if (!sp.isCreative()) held.shrink(1);
+				giveOrDrop(sp, new ItemStack(Level1Items.ALMOND_WATER));
+				sl.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.8F, 1.0F);
+				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.micro.tub_fill"));
+			} else {
+				sl.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.5F, 1.15F);
+				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level5.micro.tub_stale"));
+			}
 			return InteractionResult.SUCCESS;
 		}
 

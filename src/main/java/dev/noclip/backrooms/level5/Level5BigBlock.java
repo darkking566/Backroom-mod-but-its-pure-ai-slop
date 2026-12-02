@@ -23,7 +23,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Furniture bigger than one cell: W x D x H cells of one block, each drawing its own slice of the model.
  * For facing=north the front is at -Z and PART = (y * D + z) * W + x; PART 0 holds the loot. Breaks as a whole, like a vanilla bed.
  */
-final class Level5BigBlock extends Level5FacingBlock {
+class Level5BigBlock extends Level5FacingBlock {
 	/** One range for every size (the largest is the bed): the state definition is built before our fields are set. */
 	static final IntegerProperty PART = IntegerProperty.create("part", 0, 5);
 	final int width, depth, height;
