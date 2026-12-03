@@ -152,7 +152,7 @@ LOW = {"Chest": (14, 0, 0), "Spine": (6, 0, 0), "Neck": (2, 0, 0), "Head": (4, 0
 
 def cheek_touch(poser):
     rot = LOW
-    pole = (0.95, 0.2, 1.3)
+    pole = (0.0, -1.0, 0.8)  # with the -90 pole angle this drops the elbow down by her side (0.95,0.2,1.3 raised it to shoulder height)
 
     def hand(x, y, z, w=1.0):
         return {"Forearm_L": ((x, y, z), pole, w)}
