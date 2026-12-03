@@ -64,6 +64,7 @@ import dev.noclip.backrooms.monsters.photoshop.PhotoshopModel;
 import dev.noclip.backrooms.monsters.photoshop.PhotoshopRenderer;
 import dev.noclip.backrooms.monsters.samantha.SamanthaModel;
 import dev.noclip.backrooms.monsters.samantha.SamanthaRenderer;
+import dev.noclip.backrooms.monsters.shadowsecretary.ShadowSecretaryRenderer;
 import dev.noclip.backrooms.monsters.shepherdsnake.ShepherdSnakeModel;
 import dev.noclip.backrooms.monsters.shepherdsnake.ShepherdSnakeRenderer;
 import dev.noclip.backrooms.monsters.shriek.ShriekModel;
@@ -192,6 +193,7 @@ public final class BackroomsClient implements ClientModInitializer {
 		EntityRendererRegistry.register(Monsters.PHOTOSHOP, PhotoshopRenderer::new);
 		ModelLayerRegistry.registerModelLayer(SamanthaModel.LAYER, SamanthaModel.RIG::layer);
 		EntityRendererRegistry.register(Monsters.SAMANTHA, SamanthaRenderer::new);
+		EntityRendererRegistry.register(Monsters.SHADOW_SECRETARY, ShadowSecretaryRenderer::new);
 		ModelLayerRegistry.registerModelLayer(RobotModel.LAYER, RobotModel.RIG::layer);
 		for (Robot.Kind kind : Robot.Kind.values()) EntityRendererRegistry.register(Robots.type(kind), context -> new RobotRenderer(context, kind));
 		ModelLayerRegistry.registerModelLayer(PersonModel.LAYER, PersonModel.RIG::layer);

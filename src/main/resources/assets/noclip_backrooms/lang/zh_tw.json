@@ -3815,5 +3815,14 @@
   "subtitles.noclip_backrooms.level6.anechoic_hum": "死寂隔音室低頻嗡鳴",
   "subtitles.noclip_backrooms.level6.radio_garble": "對講機沙沙斷訊聲",
   "subtitles.noclip_backrooms.level6.tape_whir": "盤式磁帶機轉動聲",
-  "subtitles.noclip_backrooms.level6.wall_shift": "遠處混凝土牆移位摩擦聲"
+  "subtitles.noclip_backrooms.level6.wall_shift": "遠處混凝土牆移位摩擦聲",
+  "entity.noclip_backrooms.shadow_secretary": "影祕書",
+  "item.noclip_backrooms.shadow_secretary_spawn_egg": "影祕書 生怪蛋",
+  "message.noclip_backrooms.shadow_secretary.pickup": "影祕書好奇地把你抱了起來……（按 Shift 可輕輕滑下）",
+  "message.noclip_backrooms.shadow_secretary.comfort": "影祕書在你身旁蹲下，安靜地陪了你一會兒……",
+  "message.noclip_backrooms.shadow_secretary.pat": "影祕書彎下腰，冰涼的手掌在你頭頂輕輕拍了拍……",
+  "message.noclip_backrooms.shadow_secretary.cheek": "冰涼的指尖碰了碰你的臉頰，像在確認你還完整。",
+  "message.noclip_backrooms.shadow_secretary.hug": "有什麼從背後輕輕環住了你的肩膀……（動一下或回頭看她，她就會放開）",
+  "message.noclip_backrooms.shadow_secretary.gift_offer": "影祕書蹲了下來，雙手捧著什麼東西遞向你。",
+  "message.noclip_backrooms.shadow_secretary.gift_given": "影祕書把 %s 輕輕塞進你手裡。"
 }

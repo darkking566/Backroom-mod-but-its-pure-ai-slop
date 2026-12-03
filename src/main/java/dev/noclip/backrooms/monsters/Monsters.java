@@ -25,6 +25,8 @@ import dev.noclip.backrooms.monsters.partygoer.Partygoer;
 import dev.noclip.backrooms.monsters.partypooper.Partypooper;
 import dev.noclip.backrooms.monsters.photoshop.Photoshop;
 import dev.noclip.backrooms.monsters.samantha.Samantha;
+import dev.noclip.backrooms.monsters.shadowsecretary.ShadowSecretary;
+import dev.noclip.backrooms.monsters.shadowsecretary.ShadowSecretarySpawns;
 import dev.noclip.backrooms.monsters.shepherdsnake.ShepherdSnake;
 import dev.noclip.backrooms.monsters.shriek.Shriek;
 import dev.noclip.backrooms.monsters.skinstealer.SkinStealer;
@@ -126,6 +128,12 @@ public final class Monsters {
 	public static final EntityType<Samantha> SAMANTHA = register("samantha",
 			EntityType.Builder.of(Samantha::new, MobCategory.CREATURE).sized(0.48F, 0.56F).eyeHeight(0.42F).clientTrackingRange(10));
 	public static final Item SAMANTHA_SPAWN_EGG = registerEgg("samantha_spawn_egg", SAMANTHA);
+	public static final EntityType<ShadowSecretary> SHADOW_SECRETARY = register("shadow_secretary",
+			EntityType.Builder.of(ShadowSecretary::new, MobCategory.CREATURE)
+					.sized(ShadowSecretary.STANDING_WIDTH, ShadowSecretary.STANDING_HEIGHT)
+					.eyeHeight(2.74F)
+					.clientTrackingRange(14));
+	public static final Item SHADOW_SECRETARY_SPAWN_EGG = registerEgg("shadow_secretary_spawn_egg", SHADOW_SECRETARY);
 	public static final EntityType<MothLarva> MOTH_LARVA = register("moth_larva",
 			EntityType.Builder.of(MothLarva::new, MobCategory.MONSTER).sized(0.6F, 0.4F).eyeHeight(0.25F).clientTrackingRange(8));
 	public static final Item MOTH_LARVA_SPAWN_EGG = registerEgg("moth_larva_spawn_egg", MOTH_LARVA);
@@ -266,9 +274,11 @@ public final class Monsters {
 		FabricDefaultAttributeRegistry.register(PRAETOR_MOTH, PraetorMoth.createAttributes());
 		FabricDefaultAttributeRegistry.register(MOTH_QUEEN, MothQueen.createAttributes());
 		FabricDefaultAttributeRegistry.register(SAMANTHA, Samantha.createAttributes());
+		FabricDefaultAttributeRegistry.register(SHADOW_SECRETARY, ShadowSecretary.createAttributes());
 		CannibalCuisine.registerEvents();
 		CannibalAddiction.register();
 		Samantha.registerEvents();
+		ShadowSecretarySpawns.register();
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(output -> {
 			output.accept(HOUND_SPAWN_EGG);
 			output.accept(SMILER_SPAWN_EGG);
@@ -298,6 +308,7 @@ public final class Monsters {
 			output.accept(PRAETOR_MOTH_SPAWN_EGG);
 			output.accept(MOTH_QUEEN_SPAWN_EGG);
 			output.accept(SAMANTHA_SPAWN_EGG);
+			output.accept(SHADOW_SECRETARY_SPAWN_EGG);
 		});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FOOD_AND_DRINKS).register(output -> {
 			output.accept(CANNIBAL_CUISINE_SNACK);

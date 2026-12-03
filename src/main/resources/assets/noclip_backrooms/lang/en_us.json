@@ -3815,5 +3815,14 @@
   "subtitles.noclip_backrooms.level6.anechoic_hum": "Dead-silent chamber hums faintly",
   "subtitles.noclip_backrooms.level6.radio_garble": "Radio crackles with static",
   "subtitles.noclip_backrooms.level6.tape_whir": "Magnetic tape reel whirs",
-  "subtitles.noclip_backrooms.level6.wall_shift": "Heavy concrete grinds in the distance"
+  "subtitles.noclip_backrooms.level6.wall_shift": "Heavy concrete grinds in the distance",
+  "entity.noclip_backrooms.shadow_secretary": "Shadow Secretary",
+  "item.noclip_backrooms.shadow_secretary_spawn_egg": "Shadow Secretary Spawn Egg",
+  "message.noclip_backrooms.shadow_secretary.pickup": "The Shadow Secretary curiously lifts you into her arms... (Press Shift to slip down)",
+  "message.noclip_backrooms.shadow_secretary.comfort": "The Shadow Secretary crouches beside you and stays a while...",
+  "message.noclip_backrooms.shadow_secretary.pat": "The Shadow Secretary bends down and pats the top of your head with a cold palm...",
+  "message.noclip_backrooms.shadow_secretary.cheek": "Cold fingertips brush your cheek, as if checking you are still whole.",
+  "message.noclip_backrooms.shadow_secretary.hug": "Something gently wraps around your shoulders from behind... (move or look back and she lets go)",
+  "message.noclip_backrooms.shadow_secretary.gift_offer": "The Shadow Secretary crouches down, holding something out to you in both hands.",
+  "message.noclip_backrooms.shadow_secretary.gift_given": "The Shadow Secretary gently presses %s into your hands."
 }
