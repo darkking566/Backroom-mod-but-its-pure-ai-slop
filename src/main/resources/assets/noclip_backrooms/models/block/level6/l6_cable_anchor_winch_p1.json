@@ -1,0 +1,203 @@
+{
+  "textures": {
+    "gun": "noclip_backrooms:block/level6/l6_abyss_gunmetal",
+    "reel": "noclip_backrooms:block/level6/l6_abyss_cable_reel",
+    "brass": "noclip_backrooms:block/level6/l6_abyss_brass",
+    "cab": "noclip_backrooms:block/level6/l6_abyss_cable_strut",
+    "particle": "noclip_backrooms:block/level6/l6_abyss_gunmetal"
+  },
+  "elements": [
+    {
+      "from": [
+        0.0,
+        0.0,
+        2
+      ],
+      "to": [
+        14,
+        5,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gun"
+        },
+        "south": {
+          "texture": "#gun"
+        },
+        "east": {
+          "texture": "#gun"
+        },
+        "west": {
+          "texture": "#gun"
+        },
+        "up": {
+          "texture": "#gun"
+        },
+        "down": {
+          "texture": "#gun"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        5,
+        12
+      ],
+      "to": [
+        13,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gun"
+        },
+        "south": {
+          "texture": "#gun"
+        },
+        "east": {
+          "texture": "#gun"
+        },
+        "west": {
+          "texture": "#gun"
+        },
+        "up": {
+          "texture": "#gun"
+        },
+        "down": {
+          "texture": "#gun"
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        8,
+        15
+      ],
+      "to": [
+        9,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#reel"
+        },
+        "south": {
+          "texture": "#reel"
+        },
+        "east": {
+          "texture": "#reel"
+        },
+        "west": {
+          "texture": "#reel"
+        },
+        "up": {
+          "texture": "#reel"
+        },
+        "down": {
+          "texture": "#reel"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        7,
+        14
+      ],
+      "to": [
+        10,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "down": {
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        5,
+        4
+      ],
+      "to": [
+        5,
+        15,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gun"
+        },
+        "south": {
+          "texture": "#gun"
+        },
+        "east": {
+          "texture": "#gun"
+        },
+        "west": {
+          "texture": "#gun"
+        },
+        "up": {
+          "texture": "#gun"
+        },
+        "down": {
+          "texture": "#gun"
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        11,
+        0.0
+      ],
+      "to": [
+        3,
+        16.0,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cab"
+        },
+        "south": {
+          "texture": "#cab"
+        },
+        "east": {
+          "texture": "#cab"
+        },
+        "west": {
+          "texture": "#cab"
+        },
+        "up": {
+          "texture": "#cab"
+        },
+        "down": {
+          "texture": "#cab"
+        }
+      }
+    }
+  ]
+}

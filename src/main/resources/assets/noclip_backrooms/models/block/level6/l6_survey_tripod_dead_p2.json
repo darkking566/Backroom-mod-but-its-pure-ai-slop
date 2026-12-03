@@ -1,7 +1,10 @@
 {
   "textures": {
-    "metal": "noclip_backrooms:block/level6/l6_tripod_metal",
+    "yellow": "noclip_backrooms:block/level6/l6_tripod_metal",
+    "dark": "noclip_backrooms:block/level6/l6_prop_steel_dark",
     "screen": "noclip_backrooms:block/level6/l6_tripod_screen",
+    "lens": "noclip_backrooms:block/level6/l6_prop_gauge_dial",
+    "red": "noclip_backrooms:block/level6/l6_prop_valve_red",
     "crate": "noclip_backrooms:block/level6/l6_prop_frost_crate",
     "snow": "noclip_backrooms:block/level6/l6_patchy_snow",
     "particle": "noclip_backrooms:block/level6/l6_tripod_metal"
@@ -9,43 +12,98 @@
   "elements": [
     {
       "from": [
-        14,
-        0,
-        8
+        15.3,
+        8.2,
+        0.0
       ],
       "to": [
-        17,
-        16,
-        11
+        16.0,
+        9.4,
+        5.5
       ],
       "faces": {
         "north": {
-          "texture": "#metal"
+          "texture": "#dark"
         },
         "south": {
-          "texture": "#metal"
+          "texture": "#dark"
         },
         "east": {
-          "texture": "#metal"
+          "texture": "#dark"
         },
         "west": {
-          "texture": "#metal"
+          "texture": "#dark"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#dark"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#dark"
         }
-      },
-      "rotation": {
-        "origin": [
-          15,
-          8,
-          9
-        ],
-        "axis": "x",
-        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        15.0,
+        8.0,
+        0.0
+      ],
+      "to": [
+        16.0,
+        15.5,
+        1.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "down": {
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "from": [
+        12.0,
+        15.0,
+        0.0
+      ],
+      "to": [
+        16.0,
+        16.0,
+        4.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "down": {
+          "texture": "#dark"
+        }
       }
     }
   ]

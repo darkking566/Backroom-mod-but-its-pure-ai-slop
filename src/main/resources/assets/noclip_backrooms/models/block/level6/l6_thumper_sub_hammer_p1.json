@@ -1,0 +1,107 @@
+{
+  "textures": {
+    "gun": "noclip_backrooms:block/level6/l6_abyss_gunmetal",
+    "brass": "noclip_backrooms:block/level6/l6_abyss_brass",
+    "cab": "noclip_backrooms:block/level6/l6_abyss_cable_strut",
+    "yel": "noclip_backrooms:block/level6/l6_tripod_metal",
+    "particle": "noclip_backrooms:block/level6/l6_abyss_gunmetal"
+  },
+  "elements": [
+    {
+      "from": [
+        0.0,
+        0.0,
+        2
+      ],
+      "to": [
+        14,
+        5,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gun"
+        },
+        "south": {
+          "texture": "#gun"
+        },
+        "east": {
+          "texture": "#gun"
+        },
+        "west": {
+          "texture": "#gun"
+        },
+        "up": {
+          "texture": "#gun"
+        },
+        "down": {
+          "texture": "#gun"
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        5,
+        8
+      ],
+      "to": [
+        8,
+        9,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "down": {
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        5,
+        14
+      ],
+      "to": [
+        12,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gun"
+        },
+        "south": {
+          "texture": "#gun"
+        },
+        "east": {
+          "texture": "#gun"
+        },
+        "west": {
+          "texture": "#gun"
+        },
+        "up": {
+          "texture": "#gun"
+        },
+        "down": {
+          "texture": "#gun"
+        }
+      }
+    }
+  ]
+}

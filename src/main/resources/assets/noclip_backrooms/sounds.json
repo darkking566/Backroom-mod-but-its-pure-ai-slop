@@ -1878,5 +1878,37 @@
       { "name": "noclip_backrooms:level4/elevator", "attenuation_distance": 20, "volume": 0.55, "pitch": 0.48 },
       { "name": "noclip_backrooms:level2/spatial_loop_1", "attenuation_distance": 20, "volume": 0.52, "pitch": 0.65 }
     ]
+  },
+  "level6.abyss_thumper": {
+    "subtitle": "subtitles.noclip_backrooms.level6.abyss_thumper",
+    "sounds": [
+      { "name": "noclip_backrooms:level2/konami_chime", "attenuation_distance": 40, "volume": 0.92, "pitch": 0.55 },
+      { "name": "minecraft:block.bell.resonate", "type": "event", "volume": 0.85, "pitch": 0.52 },
+      { "name": "noclip_backrooms:level2/boiler_door", "attenuation_distance": 40, "volume": 0.82, "pitch": 0.62 }
+    ]
+  },
+  "level6.abyss_sonar_pulse": {
+    "subtitle": "subtitles.noclip_backrooms.level6.abyss_sonar_pulse",
+    "sounds": [
+      { "name": "noclip_backrooms:level2/konami_chime", "attenuation_distance": 56, "volume": 0.85, "pitch": 0.72 },
+      { "name": "noclip_backrooms:sanity/hallucination_cue", "attenuation_distance": 56, "volume": 0.75, "pitch": 0.58 },
+      { "name": "minecraft:block.conduit.activate", "type": "event", "volume": 0.75, "pitch": 0.52 }
+    ]
+  },
+  "level6.abyss_monolith_drone": {
+    "subtitle": "subtitles.noclip_backrooms.level6.abyss_monolith_drone",
+    "sounds": [
+      { "name": "noclip_backrooms:sanity/low_drone_1", "attenuation_distance": 64, "volume": 0.95, "pitch": 0.52 },
+      { "name": "noclip_backrooms:sanity/low_drone_2", "attenuation_distance": 64, "volume": 0.92, "pitch": 0.48 },
+      { "name": "noclip_backrooms:level4/thunder_1", "attenuation_distance": 64, "volume": 0.80, "pitch": 0.50 }
+    ]
+  },
+  "level6.abyss_gate_open": {
+    "subtitle": "subtitles.noclip_backrooms.level6.abyss_gate_open",
+    "sounds": [
+      { "name": "noclip_backrooms:level2/boiler_door", "attenuation_distance": 48, "volume": 1.0, "pitch": 0.42 },
+      { "name": "noclip_backrooms:level4/elevator", "attenuation_distance": 48, "volume": 0.92, "pitch": 0.45 },
+      { "name": "noclip_backrooms:level4/thunder_2", "attenuation_distance": 48, "volume": 0.85, "pitch": 0.52 }
+    ]
   }
 }

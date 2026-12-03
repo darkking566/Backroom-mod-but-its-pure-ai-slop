@@ -44,7 +44,8 @@ def fbm(size: int, seed: int, octaves: int = 4) -> np.ndarray:
     return np.clip(acc / max(norm, 1e-6), 0.0, 1.0)
 
 
-def save_pbr(name: str, rgb: np.ndarray, height: np.ndarray, smooth: np.ndarray, f0: np.ndarray) -> None:
+def save_pbr(name: str, rgb: np.ndarray, height: np.ndarray, smooth: np.ndarray, f0: np.ndarray,
+             emissive: np.ndarray | None = None) -> None:
     h, w, _ = rgb.shape
     u8 = np.clip(rgb, 0, 255).astype(np.uint8)
     Image.fromarray(u8, mode="RGB").save(TEX_BASE / f"{name}.png")
@@ -62,11 +63,12 @@ def save_pbr(name: str, rgb: np.ndarray, height: np.ndarray, smooth: np.ndarray,
         np.clip(h_f * 255, 1, 255).astype(np.uint8),
     ])
     Image.fromarray(n_img, mode="RGBA").save(TEX_REAL / f"{name}_n.png")
+    em = np.zeros((h, w), dtype=np.uint8) if emissive is None else np.clip(emissive * 254, 0, 254).astype(np.uint8)
     s_img = np.dstack([
         np.clip(smooth * 255, 0, 255).astype(np.uint8),
         np.clip(f0 * 255, 0, 255).astype(np.uint8),
         np.full((h, w), 28, dtype=np.uint8),
-        np.zeros((h, w), dtype=np.uint8),
+        em,
     ])
     Image.fromarray(s_img, mode="RGBA").save(TEX_REAL / f"{name}_s.png")
 
@@ -231,10 +233,43 @@ def polish_textures_and_variants() -> None:
     save_pbr("l6_prop_tarp_gray", t_rgb, 0.54 + 0.16 * t_n1 + 0.12 * seam,
              0.26 + 0.35 * t_rime, np.full((P, P), 0.04))
 
+    # 7. Upgrade l6_tripod_metal (weathered M.E.G. survey-ochre yellow painted aluminum + rime frost)
+    m_n1 = fbm(P, 1601, 4)
+    m_wear = np.clip((fbm(P, 1602, 4) - 0.58) * 2.4, 0.0, 1.0)
+    m_rgb = np.zeros((P, P, 3), dtype=np.float32)
+    for c, (yc, sc) in enumerate(((176, 82), (134, 86), (48, 90))):
+        m_rgb[..., c] = (yc * (1.0 - 0.55 * m_wear) + sc * 0.55 * m_wear) * (0.84 + 0.26 * m_n1)
+    save_pbr("l6_tripod_metal", m_rgb, 0.60 + 0.16 * m_n1 - 0.14 * m_wear,
+             0.55 + 0.15 * m_wear, 0.28 + 0.42 * m_wear)
 
-def box(f, t, tex, rot=None):
-    el = {"from": list(f), "to": list(t),
-          "faces": {face: {"texture": f"#{tex}"} for face in ("north", "south", "east", "west", "up", "down")}}
+    # 8. Upgrade l6_tripod_screen (crisp oscilloscope graticule + anomaly spike trace + red low-battery LED + faint CRT glow)
+    s_n1 = fbm(P, 1605, 3)
+    bezel = ((px < 5) | (px >= P - 5) | (py < 5) | (py >= P - 5)).astype(np.float32)
+    grid = (((px % 12 == 6) | (py % 12 == 6)) & (bezel < 0.5)).astype(np.float32)
+    # Jagged monolith resonance spike waveform across center
+    target_y = 34.0 - 16.0 * np.exp(-((px - 28.0) / 5.5) ** 2) + 7.0 * np.sin(px * 0.38) * np.exp(-((px - 34.0) / 18.0) ** 2)
+    trace = ((np.abs(py - target_y) < 1.9) & (px >= 7) & (px < P - 7)).astype(np.float32)
+    low_batt = ((px >= P - 15) & (px <= P - 8) & (py >= 8) & (py <= 13)).astype(np.float32)
+    scr_rgb = np.zeros((P, P, 3), dtype=np.float32)
+    for c, (bg, gr, tr, lb, bz) in enumerate(((14, 26, 78, 214, 38), (30, 62, 224, 44, 42), (34, 68, 212, 38, 46))):
+        v = bg * (0.85 + 0.25 * s_n1)
+        v = np.where(grid > 0.5, gr, v)
+        v = np.where(trace > 0.5, tr, v)
+        v = np.where(low_batt > 0.5, lb, v)
+        scr_rgb[..., c] = np.where(bezel > 0.5, bz, v)
+    em_mask = np.clip(trace * 0.48 + low_batt * 0.42 + (1.0 - bezel) * 0.08, 0.0, 1.0)
+    save_pbr("l6_tripod_screen", scr_rgb, 0.64 - 0.16 * bezel, np.full((P, P), 0.88), np.full((P, P), 0.10),
+             emissive=em_mask)
+
+
+def box(f, t, tex, rot=None, face_uvs=None):
+    faces = {}
+    for face in ("north", "south", "east", "west", "up", "down"):
+        fd = {"texture": f"#{tex}"}
+        if face_uvs and face in face_uvs:
+            fd["uv"] = face_uvs[face]
+        faces[face] = fd
+    el = {"from": list(f), "to": list(t), "faces": faces}
     if rot:
         el["rotation"] = rot
     return el
@@ -646,6 +681,72 @@ def upgrade_3d_models() -> None:
         box([19, 14, 13], [28, 17, 17], "bark", {"origin": [20, 15, 15], "axis": "z", "angle": 22.5}),
     ]
     build_big_prop("l6_withered_stump", 2, 2, 2, stump_tex, stump_elems)
+
+    # 12. l6_survey_tripod_dead (2x2x2: M.E.G. ochre-yellow survey total station + unobstructed north CRT waveform
+    #     display + south optical telescope barrel aimed at the monolith + field battery pack & power lead!)
+    tripod_tex = {
+        "yellow": "noclip_backrooms:block/level6/l6_tripod_metal",
+        "dark": "noclip_backrooms:block/level6/l6_prop_steel_dark",
+        "screen": "noclip_backrooms:block/level6/l6_tripod_screen",
+        "lens": "noclip_backrooms:block/level6/l6_prop_gauge_dial",
+        "red": "noclip_backrooms:block/level6/l6_prop_valve_red",
+        "crate": "noclip_backrooms:block/level6/l6_prop_frost_crate",
+        "snow": "noclip_backrooms:block/level6/l6_patchy_snow",
+    }
+    tripod_elems = [
+        # Three slender telescoping survey legs (ochre-yellow upper struts + dark steel lower spikes)
+        # Front-left leg (west-north)
+        box([8.5, 4, 9.5], [10.8, 16, 11.8], "yellow", {"origin": [10, 15, 11], "axis": "z", "angle": -22.5}),
+        box([6.2, 0, 8.2], [8.0, 6, 10.0], "dark", {"origin": [7, 3, 9], "axis": "z", "angle": -22.5}),
+        # Front-right leg (east-north)
+        box([21.2, 4, 9.5], [23.5, 16, 11.8], "yellow", {"origin": [22, 15, 11], "axis": "z", "angle": 22.5}),
+        box([24.0, 0, 8.2], [25.8, 6, 10.0], "dark", {"origin": [25, 3, 9], "axis": "z", "angle": 22.5}),
+        # Rear leg (center-south, braced toward monolith)
+        box([14.8, 4, 19.5], [17.2, 16, 21.8], "yellow", {"origin": [16, 15, 20], "axis": "x", "angle": 22.5}),
+        box([15.1, 0, 23.8], [16.9, 6, 25.6], "dark", {"origin": [16, 3, 24.5], "axis": "x", "angle": 22.5}),
+
+        # Central spider spreader arms & vertical leveling column (y=8..17.5)
+        box([9.5, 8.2, 11.5], [22.5, 9.4, 12.8], "dark"),
+        box([15.3, 8.2, 12.5], [16.7, 9.4, 21.5], "dark"),
+        box([15.0, 8.0, 15.0], [17.0, 15.5, 17.0], "dark"),
+
+        # External frosted field battery box at foot + red power cable snaking up column!
+        box([20, 0, 18], [28, 6.2, 25], "crate"),
+        box([20.5, 6.2, 18.5], [27.5, 7.2, 24.5], "snow"),
+        box([21.2, 6.2, 19.2], [22.6, 7.8, 20.6], "red"),
+        box([16.8, 6.5, 16.5], [21.5, 7.5, 19.8], "red"),
+
+        # Tribrach leveling baseplate & azimuth turret (y=15.0..18.2)
+        box([12.0, 15.0, 12.0], [20.0, 16.6, 20.0], "dark"),
+        box([11.2, 16.6, 12.5], [20.8, 18.2, 19.5], "yellow"),
+
+        # U-shaped yellow Total-Station Alidade Yoke Uprights (left & right standards, y=18.2..27.2)
+        box([10.5, 18.2, 13.0], [12.5, 27.2, 19.0], "yellow"),
+        box([19.5, 18.2, 13.0], [21.5, 27.2, 19.0], "yellow"),
+        # Top carrying handle arch + light snow dusting
+        box([11.5, 27.2, 14.5], [20.5, 28.8, 17.5], "dark"),
+        box([12.5, 28.8, 14.8], [19.5, 29.5, 17.2], "snow"),
+        # Side horizontal trunnion axle & fine-tuning rotary knobs
+        box([9.4, 22.0, 15.0], [10.6, 24.0, 17.0], "dark"),
+        box([21.4, 22.0, 15.0], [22.6, 24.0, 17.0], "dark"),
+
+        # Central instrument body + UNOBSTRUCTED North-facing CRT Waveform Display (faces player at z=11.4!)
+        box([12.5, 18.8, 12.2], [19.5, 26.5, 19.2], "dark"),
+        # Seamless 2-half full-UV screen on NORTH face (z=11.5..12.2): east half [16..19.2] + west half [12.8..16]
+        box([16.0, 20.4, 11.5], [19.2, 25.8, 12.2], "screen", face_uvs={"north": [0, 0, 8, 16]}),
+        box([12.8, 20.4, 11.5], [16.0, 25.8, 12.2], "screen", face_uvs={"north": [8, 0, 16, 16]}),
+        # Operator control buttons & rotary knob row below screen (z=11.4..12.2, y=19.0..20.1)
+        box([13.2, 19.0, 11.3], [14.4, 20.0, 12.2], "yellow"),
+        box([15.2, 19.0, 11.3], [16.4, 20.0, 12.2], "red"),
+        box([17.4, 19.0, 11.3], [18.8, 20.1, 12.2], "yellow"),
+
+        # SOUTH-facing Optical Sighting Telescope Barrel & Sunshade Hood (aimed at Monolith, z=19.2..25.6!)
+        box([13.8, 21.0, 19.2], [18.2, 25.4, 23.6], "dark"),
+        box([13.3, 20.5, 23.4], [18.7, 25.9, 25.6], "yellow"),
+        box([14.1, 21.3, 24.8], [16.0, 25.1, 25.7], "lens", face_uvs={"south": [0, 0, 8, 16]}),
+        box([16.0, 21.3, 24.8], [17.9, 25.1, 25.7], "lens", face_uvs={"south": [8, 0, 16, 16]}),
+    ]
+    build_big_prop("l6_survey_tripod_dead", 2, 2, 2, tripod_tex, tripod_elems)
 
 
 if __name__ == "__main__":

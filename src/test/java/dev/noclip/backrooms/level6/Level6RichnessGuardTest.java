@@ -373,6 +373,177 @@ class Level6RichnessGuardTest {
 		}
 	}
 
+	@Test
+	void m01MonolithAbyssRarityFiveTierSkeletonAndSafeFallColumn() {
+		long seed = 20261203L;
+		assertFalse(Level6MonolithAbyss.isAbyssRegion(seed, 0, 0), "Origin region (0,0) must stay standard");
+		assertTrue(Level6MonolithAbyss.hasSatelliteMonolith(seed, 0, 0), "Origin region (0,0) keeps satellite #15");
+
+		// Exactly 1 Abyss region per 5x5 super-grid across 4 super-cells
+		for (int gx = -1; gx <= 1; gx++) {
+			for (int gz = -1; gz <= 1; gz++) {
+				int count = 0;
+				for (int ox = 0; ox < Level6MonolithAbyss.SUPER_GRID; ox++) {
+					for (int oz = 0; oz < Level6MonolithAbyss.SUPER_GRID; oz++) {
+						if (Level6MonolithAbyss.isAbyssRegion(seed, gx * 5 + ox, gz * 5 + oz)) count++;
+					}
+				}
+				assertEquals(1, count, "Expected exactly 1 Abyss megastructure in super-cell (" + gx + "," + gz + ")");
+			}
+		}
+
+		// Satellite #15 monolith rarity (~20%) across 100 non-origin, non-abyss regions
+		int satelliteHits = 0;
+		int regularChecked = 0;
+		for (int rx = 1; rx <= 10; rx++) {
+			for (int rz = 1; rz <= 10; rz++) {
+				if (Level6MonolithAbyss.isAbyssRegion(seed, rx, rz)) {
+					assertFalse(Level6MonolithAbyss.hasSatelliteMonolith(seed, rx, rz));
+					continue;
+				}
+				regularChecked++;
+				if (Level6MonolithAbyss.hasSatelliteMonolith(seed, rx, rz)) satelliteHits++;
+			}
+		}
+		assertTrue(satelliteHits >= 8 && satelliteHits <= 35,
+				"Satellite monolith count " + satelliteHits + " / " + regularChecked + " out of ~20% target band");
+
+		// Pick the Abyss region in super-cell (0, 0) and inspect all 5 vertical tiers
+		int[] ar = Level6MonolithAbyss.abyssRegionForSuperCell(seed, 0, 0);
+		int baseX = ar[0] * Level6Layout.REGION_SIZE;
+		int baseZ = ar[1] * Level6Layout.REGION_SIZE;
+		assertTrue(Level6MonolithAbyss.isAbyssRegion(seed, ar[0], ar[1]));
+
+		// Safe landing inside Abyss region lands on solid North ring floor with 3-block headroom
+		int[] spot = Level6Layout.landing(seed, baseX + 80, baseZ + 80);
+		assertEquals(Level6MonolithAbyss.CellKind.RING_FLOOR,
+				Level6MonolithAbyss.classify(seed, spot[0], Level6MonolithAbyss.MID_RING_Y, spot[1]));
+		for (int dy = 1; dy <= 3; dy++) {
+			assertEquals(Level6MonolithAbyss.CellKind.AIR,
+					Level6MonolithAbyss.classify(seed, spot[0], Level6MonolithAbyss.MID_RING_Y + dy, spot[1]),
+					"Abyss landing headroom must be AIR at dy=" + dy);
+		}
+
+		// Central monolith floats 6 blocks above y=5..8 tar pool, spans y=14..98, and encloses a sealed Sanctum
+		for (int y = 5; y <= 8; y++) {
+			assertEquals(Level6MonolithAbyss.CellKind.TAR_POOL,
+					Level6MonolithAbyss.classify(seed, baseX + 80, y, baseZ + 80));
+		}
+		for (int y = 9; y <= 13; y++) {
+			assertEquals(Level6MonolithAbyss.CellKind.AIR,
+					Level6MonolithAbyss.classify(seed, baseX + 80, y, baseZ + 80),
+					"Space under inverted monolith tip must be AIR at y=" + y);
+		}
+		assertTrue(Level6MonolithAbyss.classify(seed, baseX + 80, Level6MonolithAbyss.MONOLITH_TIP_Y, baseZ + 80)
+				== Level6MonolithAbyss.CellKind.MONOLITH_SOLID
+				|| Level6MonolithAbyss.classify(seed, baseX + 80, Level6MonolithAbyss.MONOLITH_TIP_Y, baseZ + 80)
+				== Level6MonolithAbyss.CellKind.MONOLITH_CARVED);
+		assertEquals(Level6MonolithAbyss.CellKind.SANCTUM_AIR,
+				Level6MonolithAbyss.classify(seed, baseX + 80, Level6MonolithAbyss.MID_RING_Y + 3, baseZ + 80));
+		assertEquals(Level6MonolithAbyss.CellKind.SANCTUM_GATE,
+				Level6MonolithAbyss.classify(seed, baseX + 80, Level6MonolithAbyss.MID_RING_Y + 3, baseZ + 71));
+
+		// Broken South bridge gap drops cleanly into y=5..8 tar buffer pool with zero obstructions
+		for (int y = 9; y <= Level6MonolithAbyss.MID_RING_Y; y++) {
+			assertEquals(Level6MonolithAbyss.CellKind.AIR,
+					Level6MonolithAbyss.classify(seed, baseX + 80, y, baseZ + 105),
+					"Broken bridge drop column must be clear AIR at y=" + y);
+		}
+		assertEquals(Level6MonolithAbyss.CellKind.TAR_POOL,
+				Level6MonolithAbyss.classify(seed, baseX + 80, 8, baseZ + 105));
+
+		// Vertical maintenance ladder shaft is continuously climbable from y=8 to y=78
+		for (int y = Level6MonolithAbyss.TAR_POOL_TOP_Y; y <= Level6MonolithAbyss.UPPER_RIM_Y; y++) {
+			assertEquals(Level6MonolithAbyss.CellKind.LADDER,
+					Level6MonolithAbyss.classify(seed, baseX + 92, y, baseZ + 36),
+					"Ladder shaft must be continuous at y=" + y);
+		}
+
+		// 4 cardinal cross-region corridor doorways open at Middle tier y=43
+		int[][] doors = {{80, 29}, {80, 131}, {29, 80}, {131, 80}};
+		for (int[] d : doors) {
+			assertEquals(Level6MonolithAbyss.CellKind.AIR,
+					Level6MonolithAbyss.classify(seed, baseX + d[0], Level6MonolithAbyss.MID_RING_Y + 1, baseZ + d[1]),
+					"Cardinal doorway must be open at (" + d[0] + "," + d[1] + ")");
+		}
+	}
+
+	@Test
+	void m03MonolithAbyssFurnishingHasZeroFloatingPropsAndClearCriticalPaths() {
+		long seed = 20261203L;
+		var props = Level6MonolithAbyssFurnishing.allProps();
+		assertTrue(props.size() >= 150, "Expected rich 5-tier prop furnishing across the megastructure");
+
+		// Verify all 3 acoustic resonator organs + Sanctum resonance core are registered at their canonical origins
+		assertNotNull(Level6MonolithAbyssFurnishing.propAtLocal(
+				Level6MonolithAbyssFurnishing.ORGAN_A_ORIGIN.getX(),
+				Level6MonolithAbyssFurnishing.ORGAN_A_ORIGIN.getY(),
+				Level6MonolithAbyssFurnishing.ORGAN_A_ORIGIN.getZ()), "Organ A (Wind Bell) missing");
+		assertNotNull(Level6MonolithAbyssFurnishing.propAtLocal(
+				Level6MonolithAbyssFurnishing.ORGAN_B_ORIGIN.getX(),
+				Level6MonolithAbyssFurnishing.ORGAN_B_ORIGIN.getY(),
+				Level6MonolithAbyssFurnishing.ORGAN_B_ORIGIN.getZ()), "Organ B (Tuning Fork) missing");
+		assertNotNull(Level6MonolithAbyssFurnishing.propAtLocal(
+				Level6MonolithAbyssFurnishing.ORGAN_C_ORIGIN.getX(),
+				Level6MonolithAbyssFurnishing.ORGAN_C_ORIGIN.getY(),
+				Level6MonolithAbyssFurnishing.ORGAN_C_ORIGIN.getZ()), "Organ C (Sub Hammer) missing");
+		assertNotNull(Level6MonolithAbyssFurnishing.propAtLocal(
+				Level6MonolithAbyssFurnishing.SANCTUM_CORE_ORIGIN.getX(),
+				Level6MonolithAbyssFurnishing.SANCTUM_CORE_ORIGIN.getY(),
+				Level6MonolithAbyssFurnishing.SANCTUM_CORE_ORIGIN.getZ()), "Sanctum Resonance Core missing");
+
+		// Criterion 3: Every single base cell of every 3D prop must sit on solid floor (zero floating!)
+		for (var entry : props.entrySet()) {
+			var pos = entry.getKey();
+			// Landing spot & broken South bridge drop column must stay unobstructed
+			assertFalse(pos.getX() == Level6MonolithAbyss.LANDING_LOCAL_X
+					&& pos.getZ() == Level6MonolithAbyss.LANDING_LOCAL_Z
+					&& pos.getY() >= Level6MonolithAbyss.MID_RING_Y + 1
+					&& pos.getY() <= Level6MonolithAbyss.MID_RING_Y + 3,
+					"Prop blocks Abyss landing spot at " + pos);
+			assertFalse(Math.abs(pos.getX() - Level6MonolithAbyss.CENTER_X) <= 1
+					&& pos.getZ() >= Level6MonolithAbyss.BROKEN_GAP_MIN_Z
+					&& pos.getZ() <= Level6MonolithAbyss.BROKEN_GAP_MAX_Z,
+					"Prop blocks broken South bridge drop column at " + pos);
+
+			if (!props.containsKey(pos.below())) {
+				var below = Level6MonolithAbyss.classifyLocal(seed, pos.getX(), pos.getY() - 1, pos.getZ());
+				assertTrue(below == Level6MonolithAbyss.CellKind.RING_FLOOR
+						|| below == Level6MonolithAbyss.CellKind.BRIDGE_FLOOR
+						|| below == Level6MonolithAbyss.CellKind.MONOLITH_SOLID
+						|| below == Level6MonolithAbyss.CellKind.MONOLITH_CARVED
+						|| below == Level6MonolithAbyss.CellKind.RIM_ROCK,
+						"Floating Abyss prop " + entry.getValue().kind() + " at " + pos + " over " + below);
+			}
+		}
+	}
+
+	@Test
+	void m04MonolithAbyssResonanceStateMachineAndSoundPool() {
+		var prog = new Level6AbyssEvents.AbyssProgress();
+		assertEquals(Level6AbyssEvents.Phase.DORMANT, prog.phase());
+		assertEquals(0, prog.organsActivatedCount());
+
+		assertTrue(prog.activateOrgan(Level6AbyssEvents.ORGAN_A_BIT));
+		assertEquals(Level6AbyssEvents.Phase.TUNING, prog.phase());
+		assertEquals(1, prog.organsActivatedCount());
+		assertFalse(prog.activateOrgan(Level6AbyssEvents.ORGAN_A_BIT), "Duplicate organ click must be ignored");
+
+		assertTrue(prog.activateOrgan(Level6AbyssEvents.ORGAN_C_BIT));
+		assertEquals(Level6AbyssEvents.Phase.TUNING, prog.phase());
+		assertEquals(2, prog.organsActivatedCount());
+
+		assertTrue(prog.activateOrgan(Level6AbyssEvents.ORGAN_B_BIT));
+		assertEquals(Level6AbyssEvents.Phase.RESONATING, prog.phase());
+		assertEquals(3, prog.organsActivatedCount());
+
+		assertFalse(prog.tickResonance(600));
+		assertEquals(Level6AbyssEvents.Phase.RESONATING, prog.phase());
+		assertTrue(prog.tickResonance(600));
+		assertEquals(Level6AbyssEvents.Phase.SANCTUM_OPEN, prog.phase());
+		assertFalse(prog.tickResonance(10), "Sanctum open must fire only once");
+	}
+
 	/** Reusable anti-bareness audit record invoked by B04..B12 space tests. */
 	record RoomAuditReport(
 			Level6Layout.SpaceId space,

@@ -102,6 +102,16 @@ final class Level6UpperLandmarksBuilder {
 		return lx >= 67 && lx <= 93 && lz >= 111 && lz <= 137;
 	}
 
+	static boolean owns(long seed, int x, int z) {
+		int rx = Level6Layout.regionCoord(x);
+		int rz = Level6Layout.regionCoord(z);
+		if (Level6MonolithAbyss.isAbyssRegion(seed, rx, rz)) return false;
+		int lx = Level6Layout.localCoord(x);
+		int lz = Level6Layout.localCoord(z);
+		if (inLakeArea(lx, lz) || inCampArea(lx, lz)) return true;
+		return inMonolithArea(lx, lz) && Level6MonolithAbyss.hasSatelliteMonolith(seed, rx, rz);
+	}
+
 	static boolean owns(int lx, int lz) {
 		return inLakeArea(lx, lz) || inCampArea(lx, lz) || inMonolithArea(lx, lz);
 	}

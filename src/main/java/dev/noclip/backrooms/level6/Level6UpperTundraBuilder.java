@@ -58,7 +58,7 @@ final class Level6UpperTundraBuilder {
 	static BlockState blockAt(long seed, int x, int y, int z) {
 		int lx = Level6Layout.localCoord(x);
 		int lz = Level6Layout.localCoord(z);
-		if (Level6UpperLandmarksBuilder.owns(lx, lz)) {
+		if (Level6UpperLandmarksBuilder.owns(seed, x, z)) {
 			return Level6UpperLandmarksBuilder.blockAt(seed, x, y, z);
 		}
 		int surfaceY = Level6Layout.tundraSurfaceY(seed, x, z);
@@ -114,7 +114,10 @@ final class Level6UpperTundraBuilder {
 			for (int fz = 0; fz <= 1; fz++) {
 				int flx = Level6Layout.localCoord(ox + fx);
 				int flz = Level6Layout.localCoord(oz + fz);
-				if (isReservedLandmark(flx, flz) || inSinkhole(flx, flz) || Level6UpperLandmarksBuilder.owns(flx, flz)) {
+				if (isReservedLandmark(flx, flz) || inSinkhole(flx, flz)
+						|| Level6UpperLandmarksBuilder.owns(seed, ox + fx, oz + fz)
+						|| (Level6MonolithAbyss.isInAbyssWorldRegion(seed, ox + fx, oz + fz)
+								&& Level6MonolithAbyss.inFootprint(flx, flz))) {
 					return null;
 				}
 				if (Level6Layout.tundraSurfaceY(seed, ox + fx, oz + fz) != baseSurf) {

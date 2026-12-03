@@ -160,6 +160,12 @@ public final class Level6Layout {
 	public static int[] landing(long seed, int x, int z) {
 		int rx = regionCoord(x);
 		int rz = regionCoord(z);
+		if (Level6MonolithAbyss.isAbyssRegion(seed, rx, rz)) {
+			return new int[] {
+					rx * REGION_SIZE + Level6MonolithAbyss.LANDING_LOCAL_X,
+					rz * REGION_SIZE + Level6MonolithAbyss.LANDING_LOCAL_Z
+			};
+		}
 		return new int[] {rx * REGION_SIZE + BUFFER_CENTER_X, rz * REGION_SIZE + BUFFER_CENTER_Z};
 	}
 
@@ -168,6 +174,8 @@ public final class Level6Layout {
 	 * Guarantees strong relief (never flat plains) with > 3-block local relief per 16x16 chunk.
 	 */
 	public static int tundraSurfaceY(long seed, int x, int z) {
+		int rx = regionCoord(x);
+		int rz = regionCoord(z);
 		int lx = localCoord(x);
 		int lz = localCoord(z);
 		double phaseA = ((seed & 0xFFFFL) / 65535.0) * Math.PI * 2.0;
@@ -178,12 +186,21 @@ public final class Level6Layout {
 				+ Math.cos((x - z) * 0.19 - phaseB * 0.5) * 2.2;
 		double rawY = Math.clamp(UPPER_BASE_Y + 4.0 + ridge, UPPER_MIN_Y + 2, UPPER_RIDGE_MAX_Y);
 
+		if (Level6MonolithAbyss.isAbyssRegion(seed, rx, rz)) {
+			rawY = blendLandmarkBasin(rawY, lx, lz, Level6MonolithAbyss.CENTER_X, Level6MonolithAbyss.CENTER_Z,
+					Level6MonolithAbyss.OUTER_RADIUS, Level6MonolithAbyss.OUTER_RADIUS + 14.0,
+					Level6MonolithAbyss.UPPER_RIM_Y);
+			return (int) Math.round(rawY);
+		}
+
 		// Smoothly blend surrounding ridges down into surface landmarks so there are zero sheer rectangular cliff cuts!
 		rawY = blendLandmarkBasin(rawY, lx, lz, UP_SHAFT_X, UP_SHAFT_Z, 2.5, 9.0, UPPER_BASE_Y);
 		rawY = blendLandmarkBasin(rawY, lx, lz, 79, 51, 7.5, 16.0, UPPER_BASE_Y);   // #04 Eerie Stairwell bunker
 		rawY = blendLandmarkBasin(rawY, lx, lz, 31, 31, 13.0, 23.0, UPPER_BASE_Y - 1); // #13 Frozen Almond Lake
 		rawY = blendLandmarkBasin(rawY, lx, lz, 120, 30, 8.5, 18.0, UPPER_BASE_Y);  // #14 Snow Picnic Outpost
-		rawY = blendLandmarkBasin(rawY, lx, lz, 80, 124, 13.5, 23.0, UPPER_BASE_Y); // #15 Monolith Clearing
+		if (Level6MonolithAbyss.hasSatelliteMonolith(seed, rx, rz)) {
+			rawY = blendLandmarkBasin(rawY, lx, lz, 80, 124, 13.5, 23.0, UPPER_BASE_Y); // #15 Satellite Monolith Clearing
+		}
 		return (int) Math.round(rawY);
 	}
 

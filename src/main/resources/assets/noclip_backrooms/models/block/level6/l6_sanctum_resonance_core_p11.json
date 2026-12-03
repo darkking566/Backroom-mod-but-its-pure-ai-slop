@@ -1,0 +1,107 @@
+{
+  "textures": {
+    "bas": "noclip_backrooms:block/level6/l6_monolith_basalt",
+    "gly": "noclip_backrooms:block/level6/l6_abyss_glyph_pulse",
+    "brass": "noclip_backrooms:block/level6/l6_abyss_brass",
+    "crys": "noclip_backrooms:block/level6/l6_abyss_crystal_core",
+    "particle": "noclip_backrooms:block/level6/l6_monolith_basalt"
+  },
+  "elements": [
+    {
+      "from": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "to": [
+        5,
+        6,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crys"
+        },
+        "south": {
+          "texture": "#crys"
+        },
+        "east": {
+          "texture": "#crys"
+        },
+        "west": {
+          "texture": "#crys"
+        },
+        "up": {
+          "texture": "#crys"
+        },
+        "down": {
+          "texture": "#crys"
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        6,
+        0.0
+      ],
+      "to": [
+        3,
+        12,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crys"
+        },
+        "south": {
+          "texture": "#crys"
+        },
+        "east": {
+          "texture": "#crys"
+        },
+        "west": {
+          "texture": "#crys"
+        },
+        "up": {
+          "texture": "#crys"
+        },
+        "down": {
+          "texture": "#crys"
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        12,
+        0.0
+      ],
+      "to": [
+        1.5,
+        15,
+        1.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crys"
+        },
+        "south": {
+          "texture": "#crys"
+        },
+        "east": {
+          "texture": "#crys"
+        },
+        "west": {
+          "texture": "#crys"
+        },
+        "up": {
+          "texture": "#crys"
+        },
+        "down": {
+          "texture": "#crys"
+        }
+      }
+    }
+  ]
+}

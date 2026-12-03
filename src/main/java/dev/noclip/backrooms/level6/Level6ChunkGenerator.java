@@ -62,6 +62,11 @@ final class Level6ChunkGenerator extends ChunkGenerator {
 
 	static BlockState blockAt(long seed, int x, int y, int z) {
 		if (y <= Level6Layout.MIN_Y) return BEDROCK;
+
+		// M01 Super Megastructure: The Anechoic Monolith Chasm (104x104 octagonal 5-tier replacement)
+		BlockState abyss = Level6MonolithAbyss.blockAt(seed, x, y, z);
+		if (abyss != null) return abyss;
+
 		int lx = Level6Layout.localCoord(x);
 		int lz = Level6Layout.localCoord(z);
 		int surfaceY = Level6Layout.tundraSurfaceY(seed, x, z);

@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "resonating=false": [
+      {
+        "model": "noclip_backrooms:block/level6/l6_abyss_glyph_stone",
+        "y": 0
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_abyss_glyph_stone",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_abyss_glyph_stone",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_abyss_glyph_stone",
+        "y": 270
+      }
+    ],
+    "resonating=true": [
+      {
+        "model": "noclip_backrooms:block/level6/l6_abyss_glyph_stone_pulse",
+        "y": 0
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_abyss_glyph_stone_pulse",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_abyss_glyph_stone_pulse",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_abyss_glyph_stone_pulse",
+        "y": 270
+      }
+    ]
+  }
+}

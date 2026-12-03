@@ -1,0 +1,139 @@
+{
+  "textures": {
+    "gun": "noclip_backrooms:block/level6/l6_abyss_gunmetal",
+    "brass": "noclip_backrooms:block/level6/l6_abyss_brass",
+    "cab": "noclip_backrooms:block/level6/l6_abyss_cable_strut",
+    "yel": "noclip_backrooms:block/level6/l6_tripod_metal",
+    "particle": "noclip_backrooms:block/level6/l6_abyss_gunmetal"
+  },
+  "elements": [
+    {
+      "from": [
+        9,
+        0.0,
+        14
+      ],
+      "to": [
+        12,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gun"
+        },
+        "south": {
+          "texture": "#gun"
+        },
+        "east": {
+          "texture": "#gun"
+        },
+        "west": {
+          "texture": "#gun"
+        },
+        "up": {
+          "texture": "#gun"
+        },
+        "down": {
+          "texture": "#gun"
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        2,
+        10
+      ],
+      "to": [
+        7,
+        13,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gun"
+        },
+        "south": {
+          "texture": "#gun"
+        },
+        "east": {
+          "texture": "#gun"
+        },
+        "west": {
+          "texture": "#gun"
+        },
+        "up": {
+          "texture": "#gun"
+        },
+        "down": {
+          "texture": "#gun"
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        4,
+        11
+      ],
+      "to": [
+        8,
+        11,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#yel"
+        },
+        "south": {
+          "texture": "#yel"
+        },
+        "east": {
+          "texture": "#yel"
+        },
+        "west": {
+          "texture": "#yel"
+        },
+        "up": {
+          "texture": "#yel"
+        },
+        "down": {
+          "texture": "#yel"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        13,
+        15
+      ],
+      "to": [
+        5,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cab"
+        },
+        "south": {
+          "texture": "#cab"
+        },
+        "east": {
+          "texture": "#cab"
+        },
+        "west": {
+          "texture": "#cab"
+        },
+        "up": {
+          "texture": "#cab"
+        },
+        "down": {
+          "texture": "#cab"
+        }
+      }
+    }
+  ]
+}

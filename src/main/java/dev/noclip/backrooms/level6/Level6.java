@@ -64,5 +64,6 @@ public final class Level6 {
 		LevelExits.open(KEY, Level6Travel::enter);
 		Level6Events.register();
 		Level6MicroEvents.register();
+		Level6AbyssEvents.register();
 	}
 }

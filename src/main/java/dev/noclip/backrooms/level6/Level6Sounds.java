@@ -25,6 +25,10 @@ final class Level6Sounds {
 	static final SoundEvent TAPE_WHIR = register("level6.tape_whir");
 	static final SoundEvent BREATH_CLOSE = register("level6.breath_close");
 	static final SoundEvent WALL_SHIFT = register("level6.wall_shift");
+	static final SoundEvent ABYSS_THUMPER = register("level6.abyss_thumper");
+	static final SoundEvent ABYSS_SONAR_PULSE = register("level6.abyss_sonar_pulse");
+	static final SoundEvent ABYSS_MONOLITH_DRONE = register("level6.abyss_monolith_drone");
+	static final SoundEvent ABYSS_GATE_OPEN = register("level6.abyss_gate_open");
 
 	private Level6Sounds() {
 	}

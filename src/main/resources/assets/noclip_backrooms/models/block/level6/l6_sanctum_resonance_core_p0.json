@@ -1,0 +1,139 @@
+{
+  "textures": {
+    "bas": "noclip_backrooms:block/level6/l6_monolith_basalt",
+    "gly": "noclip_backrooms:block/level6/l6_abyss_glyph_pulse",
+    "brass": "noclip_backrooms:block/level6/l6_abyss_brass",
+    "crys": "noclip_backrooms:block/level6/l6_abyss_crystal_core",
+    "particle": "noclip_backrooms:block/level6/l6_monolith_basalt"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0.0,
+        2
+      ],
+      "to": [
+        16.0,
+        5,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bas"
+        },
+        "south": {
+          "texture": "#bas"
+        },
+        "east": {
+          "texture": "#bas"
+        },
+        "west": {
+          "texture": "#bas"
+        },
+        "up": {
+          "texture": "#bas"
+        },
+        "down": {
+          "texture": "#bas"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        5,
+        5
+      ],
+      "to": [
+        16.0,
+        11,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gly"
+        },
+        "south": {
+          "texture": "#gly"
+        },
+        "east": {
+          "texture": "#gly"
+        },
+        "west": {
+          "texture": "#gly"
+        },
+        "up": {
+          "texture": "#gly"
+        },
+        "down": {
+          "texture": "#gly"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        11,
+        8
+      ],
+      "to": [
+        16.0,
+        15,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bas"
+        },
+        "south": {
+          "texture": "#bas"
+        },
+        "east": {
+          "texture": "#bas"
+        },
+        "west": {
+          "texture": "#bas"
+        },
+        "up": {
+          "texture": "#bas"
+        },
+        "down": {
+          "texture": "#bas"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        15,
+        7
+      ],
+      "to": [
+        9.5,
+        16.0,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "down": {
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

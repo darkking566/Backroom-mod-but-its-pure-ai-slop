@@ -291,6 +291,36 @@ public final class Level6Blocks {
 			unbreakable(MapColor.WOOD, SoundType.WOOD).noOcclusion().lightLevel(s -> 6),
 			p -> new Level6BigBlock(p, 2, 1, 32));
 
+	// --- M02 Super Megastructure (The Anechoic Monolith Chasm) structural blocks & 5 multi-block 3D props ---
+	public static final Block L6_ABYSS_WEDGE_WALL = register("l6_abyss_wedge_wall",
+			Properties.of().mapColor(MapColor.COLOR_BLACK).strength(2.4F, 6.0F).sound(SoundType.WOOL));
+	public static final Block L6_ABYSS_GLYPH_STONE = register("l6_abyss_glyph_stone",
+			Properties.of().mapColor(MapColor.DEEPSLATE).strength(3.8F, 12.0F).sound(SoundType.DEEPSLATE)
+					.lightLevel(s -> s.getValue(AbyssGlyphStoneBlock.RESONATING) ? 4 : 0),
+			AbyssGlyphStoneBlock::new);
+	public static final Block L6_DEEP_TAR_POOL = register("l6_deep_tar_pool",
+			Properties.of().mapColor(MapColor.COLOR_BLACK).strength(-1.0F, 3600000.0F).sound(SoundType.MUD)
+					.noOcclusion().noCollision().noLootTable(),
+			DeepTarPoolBlock::new);
+	public static final Block L6_ABYSS_CABLE_STRUT = register("l6_abyss_cable_strut",
+			metal(MapColor.COLOR_GRAY).noOcclusion(),
+			p -> new SolidShapeBlock(p, Block.box(4, 4, 0, 12, 12, 16)));
+	public static final Block L6_THUMPER_WIND_BELL = register("l6_thumper_wind_bell",
+			unbreakable(MapColor.GOLD, SoundType.METAL).noOcclusion(),
+			p -> new Level6BigBlock(p, 2, 2, 48));
+	public static final Block L6_THUMPER_TUNING_FORK = register("l6_thumper_tuning_fork",
+			unbreakable(MapColor.GOLD, SoundType.METAL).noOcclusion(),
+			p -> new Level6BigBlock(p, 2, 2, 48));
+	public static final Block L6_THUMPER_SUB_HAMMER = register("l6_thumper_sub_hammer",
+			unbreakable(MapColor.COLOR_GRAY, SoundType.METAL).noOcclusion(),
+			p -> new Level6BigBlock(p, 2, 2, 48));
+	public static final Block L6_CABLE_ANCHOR_WINCH = register("l6_cable_anchor_winch",
+			metal(MapColor.COLOR_GRAY).noOcclusion(),
+			p -> new Level6BigBlock(p, 2, 3, 32));
+	public static final Block L6_SANCTUM_RESONANCE_CORE = register("l6_sanctum_resonance_core",
+			unbreakable(MapColor.COLOR_CYAN, SoundType.AMETHYST).noOcclusion().lightLevel(s -> 5),
+			p -> new Level6BigBlock(p, 2, 2, 48));
+
 	private Level6Blocks() {
 	}
 
@@ -509,6 +539,49 @@ public final class Level6Blocks {
 			super.stepOn(level, pos, state, entity);
 			if (!level.isClientSide() && entity instanceof net.minecraft.server.level.ServerPlayer sp) {
 				Level6Events.enterCaveRiftToLevel8(sp, pos);
+			}
+		}
+	}
+
+	/** Carved basalt monolith glyph block that pulses with faint cyan-white light during acoustic resonance. */
+	public static final class AbyssGlyphStoneBlock extends Block {
+		public static final net.minecraft.world.level.block.state.properties.BooleanProperty RESONATING =
+				net.minecraft.world.level.block.state.properties.BooleanProperty.create("resonating");
+
+		AbyssGlyphStoneBlock(Properties properties) {
+			super(properties);
+			registerDefaultState(stateDefinition.any().setValue(RESONATING, false));
+		}
+
+		@Override
+		protected void createBlockStateDefinition(
+				net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
+			builder.add(RESONATING);
+		}
+	}
+
+	/** Deep viscous black tar buffer pool at the bottom of the 114-block chasm: cushions 100-block falls with zero damage. */
+	private static final class DeepTarPoolBlock extends Block {
+		DeepTarPoolBlock(Properties properties) {
+			super(properties);
+		}
+
+		@Override
+		protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+			return Shapes.empty();
+		}
+
+		@Override
+		public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
+			entity.resetFallDistance();
+		}
+
+		@Override
+		protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity,
+				InsideBlockEffectApplier applier, boolean intersects) {
+			entity.resetFallDistance();
+			if (entity instanceof LivingEntity) {
+				entity.makeStuckInBlock(state, new Vec3(0.45, 0.32, 0.45));
 			}
 		}
 	}

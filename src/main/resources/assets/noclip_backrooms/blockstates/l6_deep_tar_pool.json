@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level6/l6_deep_tar_pool",
+        "y": 0
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_deep_tar_pool",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_deep_tar_pool",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_deep_tar_pool",
+        "y": 270
+      }
+    ]
+  }
+}

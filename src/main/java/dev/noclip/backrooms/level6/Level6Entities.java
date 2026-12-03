@@ -86,15 +86,18 @@ public final class Level6Entities {
 				}
 			}
 
-			// Ensure 1 Paranoid Survivor cowers in #07 LOST_SQUAD_CAMP (rx+68, y=43, rz+106) per region
-			List<ParanoidSurvivor> survivors = l6.getEntitiesOfClass(ParanoidSurvivor.class, regionBox, ParanoidSurvivor::isAlive);
-			if (survivors.isEmpty()) {
-				BlockPos campPos = new BlockPos(rx + 68, Level6Layout.MID_FLOOR_Y + 1, rz + 106);
-				if (l6.hasChunkAt(campPos) && l6.getBlockState(campPos).isAir()) {
-					ParanoidSurvivor survivor = PARANOID_SURVIVOR.create(l6, EntitySpawnReason.NATURAL);
-					if (survivor != null) {
-						survivor.setPos(campPos.getX() + 0.5, campPos.getY(), campPos.getZ() + 0.5);
-						l6.addFreshEntity(survivor);
+			// Ensure 1 Paranoid Survivor cowers in #07 LOST_SQUAD_CAMP (rx+68, y=43, rz+106) per standard region
+			long seed = Level6ChunkGenerator.planSeed(l6.getChunkSource().randomState());
+			if (!Level6MonolithAbyss.isAbyssRegion(seed, Level6Layout.regionCoord(rx), Level6Layout.regionCoord(rz))) {
+				List<ParanoidSurvivor> survivors = l6.getEntitiesOfClass(ParanoidSurvivor.class, regionBox, ParanoidSurvivor::isAlive);
+				if (survivors.isEmpty()) {
+					BlockPos campPos = new BlockPos(rx + 68, Level6Layout.MID_FLOOR_Y + 1, rz + 106);
+					if (l6.hasChunkAt(campPos) && l6.getBlockState(campPos).isAir()) {
+						ParanoidSurvivor survivor = PARANOID_SURVIVOR.create(l6, EntitySpawnReason.NATURAL);
+						if (survivor != null) {
+							survivor.setPos(campPos.getX() + 0.5, campPos.getY(), campPos.getZ() + 0.5);
+							l6.addFreshEntity(survivor);
+						}
 					}
 				}
 			}
@@ -103,6 +106,8 @@ public final class Level6Entities {
 
 	private static @Nullable BlockPos findDarkJunctionSpot(ServerLevel level, ServerPlayer player, int rx, int rz) {
 		var rng = level.getRandom();
+		long seed = Level6ChunkGenerator.planSeed(level.getChunkSource().randomState());
+		boolean abyssRegion = Level6MonolithAbyss.isAbyssRegion(seed, Level6Layout.regionCoord(rx), Level6Layout.regionCoord(rz));
 		int floorY = Level6Layout.MID_FLOOR_Y + 1;
 		for (int attempt = 0; attempt < 12; attempt++) {
 			double angle = rng.nextDouble() * Math.PI * 2.0;
@@ -111,8 +116,9 @@ public final class Level6Entities {
 			int wz = (int) Math.floor(player.getZ() + Math.sin(angle) * dist);
 			int lx = Level6Layout.localCoord(wx);
 			int lz = Level6Layout.localCoord(wz);
-			// Never spawn inside #01 BOILER_AIRLOCK entry buffer room
+			// Never spawn inside #01 BOILER_AIRLOCK entry buffer room or inside the open Abyss chasm air volume
 			if (Level6Layout.inEntryBuffer(lx, lz)) continue;
+			if (abyssRegion && Level6MonolithAbyss.inOpenChasm(lx, lz)) continue;
 			if (Level6Layout.regionOrigin(wx) != rx || Level6Layout.regionOrigin(wz) != rz) continue;
 			BlockPos pos = new BlockPos(wx, floorY, wz);
 			if (!level.hasChunkAt(pos)) continue;
