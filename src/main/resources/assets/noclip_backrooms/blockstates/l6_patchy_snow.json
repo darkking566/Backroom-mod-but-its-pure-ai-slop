@@ -1,7 +1,66 @@
 {
   "variants": {
-    "": {
-      "model": "noclip_backrooms:block/level6/l6_patchy_snow"
-    }
+    "": [
+      {
+        "model": "noclip_backrooms:block/level6/l6_patchy_snow"
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_patchy_snow",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_patchy_snow",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_patchy_snow",
+        "y": 270
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_patchy_snow_1"
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_patchy_snow_1",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_patchy_snow_1",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_patchy_snow_1",
+        "y": 270
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_patchy_snow_2"
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_patchy_snow_2",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_patchy_snow_2",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_patchy_snow_2",
+        "y": 270
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_patchy_snow_3"
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_patchy_snow_3",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_patchy_snow_3",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level6/l6_patchy_snow_3",
+        "y": 270
+      }
+    ]
   }
 }
