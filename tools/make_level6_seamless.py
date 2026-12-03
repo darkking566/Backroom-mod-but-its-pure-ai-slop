@@ -10,7 +10,8 @@ This tool regenerates only the natural textures with the same colours and recipe
   variant next to any other, in any rotation, meets with identical pixels;
 - stripe/crack textures (strata, ice veins, drips, basalt seams) lose their random rotation, because a
   rotated stripe can never line up with its neighbour.
-Overrides the matching parts of make_level6_b08/b09/b10/b11/b12/b15; do not rerun those whole.
+Also the mid-tier corridor set (corridor concrete, moldy plaster, oil-stained floor, tar seep wall).
+Overrides the matching parts of make_level6_b03/b08/b09/b10/b11/b12/b15; do not rerun those whole.
 
 Run from repo root (rerunnable, deterministic):
   py -I tools/make_level6_seamless.py
@@ -66,11 +67,14 @@ def flattening(size: int) -> np.ndarray:
     return _FLAT[size]
 
 
-def share_edges(fields: list[np.ndarray], band: float) -> list[np.ndarray]:
-    """Blend each variant into one common, rotation-symmetric border so all variants/rotations meet cleanly."""
+def share_edges(fields: list[np.ndarray], band: float, rotated: bool = False) -> list[np.ndarray]:
+    """Blend each variant into one common border so all variants meet cleanly. Blocks with random Y rotation
+    need that border rotation-symmetric; the others just take the first variant's own (wrapping) edge."""
     ref = fields[0]
-    sym = sum(np.rot90(ref, k) for k in range(4)) / 4.0
     w = edge_weight(ref.shape[0], band)
+    if not rotated:
+        return [np.clip(ref + (f - ref) * w, 0.0, 1.0) for f in fields]
+    sym = sum(np.rot90(ref, k) for k in range(4)) / 4.0
     # the rotation average is flatter and its local mean drifts near the wrap lines: match the band to the field
     inner = w < 0.6
     sym = (sym - sym[inner].mean()) / flattening(ref.shape[0])
@@ -117,6 +121,88 @@ def ridge(n: np.ndarray, width: float) -> np.ndarray:
     return np.exp(-((n - 0.5) / width) ** 2)
 
 
+def mid_corridor(S: int, band: float) -> None:
+    """Mid-tier tar corridor (B03/B15 recipes): stains and mold no longer stop dead at block edges.
+    Variants share their edge band; features only one variant has (drips, scratches) fade out before the edge."""
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
+    w = edge_weight(S, band)
+
+    # Corridor concrete: one base colour (the old per-variant tints made every block a different shade).
+    kinds = ("clean", "drip", "mold", "scratch")
+    n1s = share_edges([pfbm(S, 601 + i, 4) for i in range(4)], band)
+    n2s = share_edges([pfbm(S, 618 + i, 5) for i in range(4)], band)
+    moulds = share_edges([pfbm(S, 694 + i, 4) for i in range(4)], band)
+    rng = np.random.default_rng(605)
+    for i, (kind, n1, n2, m) in enumerate(zip(kinds, n1s, n2s, moulds)):
+        nm = "l6_corridor_concrete" + ("" if i == 0 else f"_{i}")
+        pores = np.clip((0.20 - n2) * 10.0, 0.0, 1.0)
+        rgb = colour((52, 56, 62), lambda c, v: v * (0.82 + 0.34 * n1) - pores * 12.0)
+        height = 0.55 + 0.30 * n1 - 0.25 * pores
+        smooth = 0.24 + 0.08 * n1
+        # a little mold everywhere (same at every edge), a lot only inside the mold variant
+        thr = 0.66 + (0.50 - 0.66) * w if kind == "mold" else np.full((S, S), 0.66)
+        mold = np.clip((m - thr) * 3.5, 0.0, 1.0)
+        if kind == "drip":
+            streaks = np.zeros((S, S), dtype=np.float32)
+            for _ in range(5):
+                cx, top, length = rng.uniform(20, S - 20), rng.uniform(8, 50), rng.uniform(40, 90)
+                along = np.clip((yy - top) / length, 0.0, 1.0) * (yy >= top)
+                streaks = np.maximum(streaks, np.exp(-((xx - cx) / rng.uniform(3, 7)) ** 2) * (1.0 - along) * (yy >= top))
+            streaks *= w
+            rgb *= (1.0 - 0.35 * streaks[..., None])
+            smooth = smooth + 0.25 * streaks
+        if kind == "scratch":
+            for k in range(4):
+                band_k = np.exp(-((yy - (30 + k * 18 + 0.15 * xx)) ** 2) / 4.5) * w
+                rgb -= band_k[..., None] * 18.0
+                height = height - band_k * 0.30
+        for c, mc in enumerate((28, 42, 32)):
+            rgb[..., c] = rgb[..., c] * (1 - mold) + mc * mold
+        save_pbr(nm, rgb, height - 0.12 * mold, smooth * (1 - 0.4 * mold), 0.04)
+
+    # Moldy plaster (single texture): only needs wrapping noise.
+    n1 = pfbm(S, 610, 4)
+    peel = (pfbm(S, 611, 3) > 0.56).astype(np.float32)
+    mold = np.clip((pfbm(S, 612, 4) - 0.48) * 3.0, 0.0, 1.0)
+    rgb = colour(((46, 34, 22), (58, 38, 38), (61, 40, 26)),
+                 lambda c, v: ((v[0] * (1 - peel) + v[1] * peel) * (0.82 + 0.35 * n1)) * (1 - mold) + v[2] * mold)
+    save_pbr("l6_moldy_plaster", rgb, 0.65 - 0.30 * peel + 0.15 * n1, 0.22 + 0.12 * peel, 0.04)
+
+    # Oil-stained floor: stains cross block edges; the variant's sheen eases to a common value at the edge.
+    n1s = share_edges([pfbm(S, 670 + i, 4) for i in range(3)], band)
+    sts = share_edges([pfbm(S, 700 + i, 3) for i in range(3)], band)
+    for i, (n1, st, sheen) in enumerate(zip(n1s, sts, (0.34, 0.55, 0.45))):
+        stain = np.clip((st - 0.50) * 3.0, 0.0, 1.0)
+        rgb = colour((42, 45, 49), lambda c, v: v * (0.82 + 0.32 * n1) * (1 - 0.65 * stain) + 12 * stain)
+        sh = 0.45 + (sheen - 0.45) * w
+        save_pbr("l6_oil_stained_floor" + ("" if i == 0 else f"_{i}"), rgb, 0.55 + 0.18 * n1 - 0.08 * stain,
+                 0.24 + sh * stain, 0.04 + 0.06 * stain)
+
+    # Tar seep wall: no tar band glued to every block's top; drips start anywhere and taper off inside the block.
+    n1s = share_edges([pfbm(S, 1531 + i * 11, 4) for i in range(3)], band)
+    n2s = share_edges([pfbm(S, 1532 + i * 11, 5) for i in range(3)], band)
+    rng = np.random.default_rng(1530)
+    for i, (n1, n2) in enumerate(zip(n1s, n2s)):
+        tar = np.zeros((S, S), dtype=np.float32)
+        wob = pfbm(S, 1540 + i, 4)
+        for _ in range(2 + i):
+            cx, top = rng.uniform(18, S - 18), rng.uniform(6, 50)
+            length, width = rng.uniform(50, S - top - 4), rng.uniform(3.0, 6.0)
+            along = np.clip((yy - top) / length, 0.0, 1.0)
+            body = (yy >= top) & (along < 1.0)
+            # wide seep blob at the source, tapering drip below it
+            wdt = width * (1.0 - 0.6 * along) + 4.0 * np.exp(-((yy - top) / 5.0) ** 2)
+            d = np.abs(xx - (cx + (wob - 0.5) * 6.0))
+            tar = np.maximum(tar, np.clip(1.0 - d / np.maximum(wdt, 1.0), 0.0, 1.0) * body * (1.0 - along ** 3))
+        tar *= w
+        mold = np.clip((n2 - 0.55) * 1.8, 0.0, 1.0) * (1.0 - tar)
+        rgb = colour(((58, 38, 12), (64, 52, 13), (66, 44, 15)),
+                     lambda c, v: (v[0] * (0.80 + 0.34 * n1) * (1.0 - 0.45 * mold) + v[1] * 0.45 * mold)
+                     * (1.0 - 0.88 * tar) + v[2] * 0.88 * tar)
+        save_pbr("l6_tar_seep_wall" + ("" if i == 0 else f"_{i}"), rgb, 0.62 + 0.18 * n1 + 0.14 * tar,
+                 0.28 + 0.64 * tar, 0.05)
+
+
 def main() -> None:
     S, P = 128, 64
     yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
@@ -134,8 +220,8 @@ def main() -> None:
 
     # Permafrost turf (3 variants x 4 rotations, keeps its blockstate).
     names = ["l6_permafrost_turf", "l6_permafrost_turf_1", "l6_permafrost_turf_2"]
-    n1s = share_edges([pfbm(S, 1550 + i * 9, 4) for i in range(3)], band)
-    n2s = share_edges([pfbm(S, 1551 + i * 9, 5) for i in range(3)], band)
+    n1s = share_edges([pfbm(S, 1550 + i * 9, 4) for i in range(3)], band, rotated=True)
+    n2s = share_edges([pfbm(S, 1551 + i * 9, 5) for i in range(3)], band, rotated=True)
     for nm, n1, n2 in zip(names, n1s, n2s):
         rime = np.clip((n2 - 0.62) * 2.0, 0.0, 1.0)
         # soft steps instead of hard (n > x) cuts, so the shared edge band blends without pixel jumps
@@ -147,8 +233,8 @@ def main() -> None:
         save_pbr(nm, rgb, 0.48 + 0.34 * n1 + 0.10 * rime, 0.22 + 0.32 * rime, 0.04)
 
     # Cavern mold wall (one texture, 4 rotations): shared edge band against its own turns.
-    n1, = share_edges([pfbm(S, 1103, 4)], band)
-    n2, = share_edges([pfbm(S, 1104, 4)], band)
+    n1, = share_edges([pfbm(S, 1103, 4)], band, rotated=True)
+    n2, = share_edges([pfbm(S, 1104, 4)], band, rotated=True)
     mold = np.clip((n2 - 0.40) * 3.0, 0.0, 1.0)
     rgb = colour(((38, 34), (42, 52), (46, 36)),
                  lambda c, v: v[0] * (1.0 - mold) * (0.76 + 0.36 * n1) + v[1] * mold * (0.75 + 0.45 * n2))
@@ -216,13 +302,23 @@ def main() -> None:
     rgb = colour(((46, 215), (108, 232), (138, 240)), lambda c, v: v[0] * (1.0 - foam) + v[1] * foam)
     save_pbr("l6_ocean_foam", rgb, 0.60 + 0.22 * foam, 0.92, 0.08)
 
+    mid_corridor(S, band)
+
     # self-check: within a shared group, every variant's every side (any rotation) has the same edge pixels
     groups = (["l6_frost_concrete", "l6_frost_concrete_1", "l6_frost_concrete_2"],
-              ["l6_permafrost_turf", "l6_permafrost_turf_1", "l6_permafrost_turf_2"], ["l6_cavern_mold_wall"])
+              ["l6_permafrost_turf", "l6_permafrost_turf_1", "l6_permafrost_turf_2"], ["l6_cavern_mold_wall"],
+              [f"l6_corridor_concrete{x}" for x in ("", "_1", "_2", "_3")],
+              [f"l6_oil_stained_floor{x}" for x in ("", "_1", "_2")],
+              [f"l6_tar_seep_wall{x}" for x in ("", "_1", "_2")])
+    rotated = {"l6_permafrost_turf", "l6_cavern_mold_wall"}
     for group in groups:
-        rows = [np.rot90(np.asarray(Image.open(TEX_BASE / f"{nm}.png"), dtype=np.float32), k)[0]
-                for nm in group for k in range(4)]
-        assert max(np.abs(r - rows[0]).max() for r in rows) <= 2.0, group
+        texs = [np.asarray(Image.open(TEX_BASE / f"{nm}.png"), dtype=np.float32) for nm in group]
+        if group[0] in rotated:  # any side of any variant meets any other
+            rows = [np.rot90(t, k)[0] for t in texs for k in range(4)]
+            assert max(np.abs(r - rows[0]).max() for r in rows) <= 2.0, group
+        for t in texs:  # each side matches the same side of every variant
+            for k in range(4):
+                assert np.abs(np.rot90(t, k)[0] - np.rot90(texs[0], k)[0]).max() <= 2.0, group
     print("Level 6 natural textures regenerated seamless.")
 
 
