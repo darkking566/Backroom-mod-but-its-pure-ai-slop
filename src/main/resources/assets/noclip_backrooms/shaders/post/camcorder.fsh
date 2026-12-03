@@ -9,6 +9,7 @@
 //   Pixel 3: r = beam center X offset (0.5 = center), g = beam center Y offset (0.5 = center), b = normalized hit distance (0..1)
 
 uniform sampler2D InSampler;
+uniform sampler2D BloomSampler;
 uniform sampler2D ClockSampler;
 
 in vec2 texCoord;
@@ -68,18 +69,9 @@ void main() {
     float litLift = smoothstep(0.04, 0.45, baseLuma);
     color *= 1.0 + falloff * (0.35 + 0.85 * litLift);
 
-    // 3. Luminous lamp bloom (always active when shaders are off so glowing lights keep a real halo even with F7 off).
-    vec3 glow = vec3(0.0);
-    float reach = InSize.y / 540.0;
-    for (int i = 0; i < 12; i++) {
-        float a = float(i) * 0.5236;
-        vec2 dir = vec2(cos(a), sin(a));
-        for (int k = 1; k <= 2; k++) {
-            vec3 s = tap(uv + dir * px * (3.5 + 7.5 * float(k)) * reach);
-            glow += max(s - vec3(0.66), vec3(0.0));
-        }
-    }
-    color += glow * (2.2 / 24.0);
+    // 3. Smooth separable Gaussian lamp bloom (dot-free halo around glowing lamps and eyes even with F7 off).
+    vec3 glow = texture(BloomSampler, clamp(uv, vec2(0.001), vec2(0.999))).rgb;
+    color += glow * 0.63;
 
     // 4. Real-time smooth directional flashlight beam cone (dual hotspot + wide spill + optical reflector ring).
     if (flStrength > 0.005) {

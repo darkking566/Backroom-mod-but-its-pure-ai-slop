@@ -1,8 +1,58 @@
 {
     "targets": {
-        "swap": {}
+        "swap": {},
+        "bloom_a": {},
+        "bloom_b": {}
     },
     "passes": [
+        {
+            "vertex_shader": "minecraft:core/screenquad",
+            "fragment_shader": "noclip_backrooms:post/camcorder_bloom_extract_h",
+            "inputs": [
+                {
+                    "sampler_name": "In",
+                    "target": "minecraft:main",
+                    "bilinear": false
+                }
+            ],
+            "output": "bloom_a"
+        },
+        {
+            "vertex_shader": "minecraft:core/screenquad",
+            "fragment_shader": "noclip_backrooms:post/camcorder_bloom_tight_v",
+            "inputs": [
+                {
+                    "sampler_name": "In",
+                    "target": "bloom_a",
+                    "bilinear": true
+                }
+            ],
+            "output": "bloom_b"
+        },
+        {
+            "vertex_shader": "minecraft:core/screenquad",
+            "fragment_shader": "noclip_backrooms:post/camcorder_bloom_wide_h",
+            "inputs": [
+                {
+                    "sampler_name": "In",
+                    "target": "bloom_b",
+                    "bilinear": true
+                }
+            ],
+            "output": "bloom_a"
+        },
+        {
+            "vertex_shader": "minecraft:core/screenquad",
+            "fragment_shader": "noclip_backrooms:post/camcorder_bloom_wide_v",
+            "inputs": [
+                {
+                    "sampler_name": "In",
+                    "target": "bloom_a",
+                    "bilinear": true
+                }
+            ],
+            "output": "bloom_b"
+        },
         {
             "vertex_shader": "minecraft:core/screenquad",
             "fragment_shader": "noclip_backrooms:post/camcorder",
@@ -10,6 +60,11 @@
                 {
                     "sampler_name": "In",
                     "target": "minecraft:main",
+                    "bilinear": true
+                },
+                {
+                    "sampler_name": "Bloom",
+                    "target": "bloom_b",
                     "bilinear": true
                 },
                 {
