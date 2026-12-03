@@ -115,16 +115,18 @@ def blend_state(keys, f):
 # ---------------------------------------------------------------- clip specs
 
 def head_pat(poser):
-    reach = {"Chest": (14, 0, 0), "Spine": (6, 0, 0), "Neck": (8, 0, 0), "Head": (16, 0, -12)}
+    # Hand_R tilted so the palm lies flat on the head with fingers forward (at 0 the wrist hung and fingertips poked down)
+    reach = {"Chest": (14, 0, 0), "Spine": (6, 0, 0), "Neck": (8, 0, 0), "Head": (16, 0, -12), "Hand_R": (30, 0, -35)}
     pole = (-0.95, 0.25, 1.7)
 
     def hand(z, y=-0.76):
-        return {"Forearm_R": ((-0.05, y, z), pole, 1.0)}
+        # -0.13: with the palm flat the wrist sits that much lower to rest on a 1.8 m player's head
+        return {"Forearm_R": ((-0.05, y, z - 0.13), pole, 1.0)}
 
     keys = [
         (1, {}),
-        (24, {"rot": dict(reach, Hand_R=(0, 0, 0)), "ik": hand(2.08, -0.66)}),
-        (34, {"rot": dict(reach, Hand_R=(0, 0, 0)), "ik": hand(2.0)}),
+        (24, {"rot": dict(reach), "ik": hand(2.08, -0.66)}),
+        (34, {"rot": dict(reach), "ik": hand(2.0)}),
     ]
     f = 34
     for z in (1.96, 2.0, 1.96, 2.0, 1.96, 1.99):
