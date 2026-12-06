@@ -40,6 +40,8 @@ public final class Level7Events {
 			builder -> builder.initializer(() -> false).persistent(Codec.BOOL));
 	/** Game time the player last laid hands on the fortress altar (B20's cultists turn on them). */
 	public static final AttachmentType<Long> ALTAR_TOUCHED = AttachmentRegistry.create(Level7.id("l7_altar_touched"));
+	/** Was inside the gravity seam last second (entering it scrambles your sense of direction once). */
+	public static final AttachmentType<Boolean> IN_SEAM = AttachmentRegistry.create(Level7.id("l7_in_seam"));
 	private static final Identifier SWIM = Level7.id("l7_ultra_pure_water");
 
 	private Level7Events() {
@@ -100,6 +102,7 @@ public final class Level7Events {
 		if (drain > 0.0F && !player.isCreative()) PlayerRpg.drainSanity(player, drain);
 
 		Level7Layout.Band band = Level7Layout.bandAt(player.getBlockY());
+		seam(level, player);
 		boolean sheltered = !outdoors || nearWarmth(level, player.blockPosition());
 		double cold = Level7Survival.nextCold(cold(player), inWater, band, player.isPassenger(), sheltered);
 		if (player.isCreative()) cold = 0.0;
@@ -118,6 +121,21 @@ public final class Level7Events {
 	}
 
 	/** Out of Level 7 (left, died elsewhere, logged back in somewhere else): nothing of the sea stays on you. */
+	/** B11: swimming into the seam between two gravities (Fandom: where people get lost and drown). */
+	private static void seam(ServerLevel level, ServerPlayer player) {
+		long seed = Level7ChunkGenerator.planSeed(level.getChunkSource().randomState());
+		var at = player.blockPosition();
+		boolean in = Level7Layout.inSeam(seed, at.getX(), at.getY(), at.getZ());
+		boolean was = player.hasAttached(IN_SEAM);
+		if (in && !was) {
+			player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 140, 0, true, false, true));
+			player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 30, 0, true, false, true));
+			player.setAttached(IN_SEAM, true);
+		} else if (!in && was) {
+			player.removeAttached(IN_SEAM);
+		}
+	}
+
 	/** B10: an island's old campfire ash or a fortress tar torch within two blocks warms like shelter. */
 	static boolean nearWarmth(ServerLevel level, net.minecraft.core.BlockPos at) {
 		for (var pos : net.minecraft.core.BlockPos.betweenClosed(at.offset(-2, -1, -2), at.offset(2, 1, 2))) {
@@ -132,6 +150,7 @@ public final class Level7Events {
 		if (player.hasAttached(SKIN_DEPOSIT)) player.removeAttached(SKIN_DEPOSIT);
 		if (player.hasAttached(SURFACE_AIR)) player.removeAttached(SURFACE_AIR);
 		if (player.hasAttached(ALTAR_TOUCHED)) player.removeAttached(ALTAR_TOUCHED);
+		if (player.hasAttached(IN_SEAM)) player.removeAttached(IN_SEAM);
 		AttributeInstance swim = player.getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY);
 		if (swim != null && swim.getModifier(SWIM) != null) swim.removeModifier(SWIM);
 	}

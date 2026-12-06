@@ -449,9 +449,87 @@ def tar_torch():
     self_drop(name)
 
 
+def gravity_water():
+    """Animated, see-through sea water (8 frames of drifting ripples, alpha ~170), tinted in Level7Client; one cube
+    model for every pull. Own texture rather than vanilla's, so the level's atlas needs nothing borrowed."""
+    name = "l7_gravity_water"
+    frames = []
+    yy, xx = np.mgrid[0:P, 0:P].astype(np.float32)
+    base = fbm(820)
+    for f in range(8):
+        ph = f / 8 * 2 * np.pi
+        rip = 0.5 + 0.25 * np.sin(xx * 2 * np.pi / 32 + ph + base * 4) + 0.25 * np.sin(yy * 2 * np.pi / 16 - ph + base * 3)
+        g = 150 + 90 * rip
+        frames.append(np.dstack([g, g, g, np.full((P, P), 168.0)]))
+    sheet = np.clip(np.concatenate(frames, axis=0), 0, 255).astype(np.uint8)
+    for d in (TEX, TEX_REAL):
+        Image.fromarray(sheet, mode="RGBA").save(d / f"{name}.png")
+        write_json(d / f"{name}.png.mcmeta", {"animation": {"frametime": 4, "interpolate": True}})
+    tex = f"noclip_backrooms:block/level7/{name}"
+    faces = {f: {"texture": "#water", "tintindex": 0} for f in ("north", "south", "east", "west", "up", "down")}
+    write_json(MODELS / f"{name}.json", {"textures": {"water": tex, "particle": tex},
+                                         "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}]})
+    write_json(ASSETS / "blockstates" / f"{name}.json",
+               {"variants": {f"pull={d}": {"model": f"noclip_backrooms:block/level7/{name}"} for d in
+                             ("down", "up", "north", "south", "west", "east")}})
+
+
+def glitch_shard():
+    """Overlapping glowing triangles and angles (cutout, full emission), on two crossed planes and a tilted third."""
+    name = "l7_glitch_shard"
+    rng = np.random.default_rng(821)
+    img = np.zeros((P, P, 4), np.float32)
+    yy, xx = np.mgrid[0:P, 0:P].astype(np.float32)
+    for _ in range(9):
+        p = rng.uniform(4, 60, (3, 2))
+        def side(a, b):
+            return (b[0] - a[0]) * (yy - a[1]) - (b[1] - a[1]) * (xx - a[0])
+        s1, s2, s3 = side(p[0], p[1]), side(p[1], p[2]), side(p[2], p[0])
+        inside = ((s1 >= 0) & (s2 >= 0) & (s3 >= 0)) | ((s1 <= 0) & (s2 <= 0) & (s3 <= 0))
+        edge = inside & ~(np.roll(inside, 2, 0) & np.roll(inside, -2, 0) & np.roll(inside, 2, 1) & np.roll(inside, -2, 1))
+        col = rng.choice([(150, 255, 245), (230, 250, 255), (120, 200, 255)])
+        img[edge, :3] = col
+        img[edge, 3] = 255
+        img[inside & ~edge & (rng.random((P, P)) > 0.85), :] = (*col, 255)
+    u8 = img.astype(np.uint8)
+    for d in (TEX, TEX_REAL):
+        Image.fromarray(u8, mode="RGBA").save(d / f"{name}.png")
+    tex = f"noclip_backrooms:block/level7/{name}"
+    def plane(fr, to, rot):
+        return {"from": fr, "to": to, "rotation": rot, "light_emission": 15, "shade": False,
+                "faces": {"north": {"texture": "#s"}, "south": {"texture": "#s"}}}
+    write_json(MODELS / f"{name}.json", {"textures": {"s": tex, "particle": tex}, "elements": [
+        plane([0, 0, 8], [16, 16, 8], {"origin": [8, 8, 8], "axis": "y", "angle": 45}),
+        plane([0, 0, 8], [16, 16, 8], {"origin": [8, 8, 8], "axis": "y", "angle": -45}),
+        plane([2, 2, 8], [14, 14, 8], {"origin": [8, 8, 8], "axis": "x", "angle": 22.5})]})
+    write_json(ASSETS / "blockstates" / f"{name}.json",
+               {"variants": {f"waterlogged={w}": {"model": f"noclip_backrooms:block/level7/{name}"} for w in ("false", "true")}})
+
+
+def sideways_boat():
+    """3x1x1: a rowing boat lying on its side against the water wall, keel to the wall, seats and oarlocks facing out."""
+    t = tx(hull="l7_prop_driftwood", dark="l7_prop_dark_wood", steel="l7_prop_bunk_steel")
+    def cell(i):
+        bow = i == 0
+        stern = i == 2
+        e = [box([0 if not bow else 4, 2, 12], [16 if not stern else 13, 14, 16], "hull"),  # bottom planks against the wall
+             box([0 if not bow else 4, 1, 4], [16 if not stern else 13, 3, 16], "hull"),   # lower gunwale side
+             box([0 if not bow else 4, 13, 4], [16 if not stern else 13, 15, 16], "hull")]  # upper gunwale side
+        if i == 1:
+            e.append(box([6, 3, 7], [10, 13, 9], "dark"))  # thwart (a seat), now upright
+            e.append(box([7, 13.5, 3], [9, 15, 5], "steel"))
+        if bow:
+            e.append(box([1, 4, 10], [4, 12, 16], "hull"))
+        if stern:
+            e.append(box([13, 3, 8], [15, 13, 16], "dark"))
+        return e
+    big_prop("l7_sideways_boat", [cell(0), cell(1), cell(2)], t, keep=False)
+
+
 PROPS = [house_bookcase, coffee_table, house_chair, fluorescent_lamp,
          metal_bunk_bed, folding_chair, cabin_bookshelf, rickety_stairs, hull_hatch,
-         driftwood_pile, scrap_pile, campfire_ash, tar_altar, stacked_wardrobe, tar_bedframe, tar_torch]
+         driftwood_pile, scrap_pile, campfire_ash, tar_altar, stacked_wardrobe, tar_bedframe, tar_torch,
+         gravity_water, glitch_shard, sideways_boat]
 
 
 def main() -> None:

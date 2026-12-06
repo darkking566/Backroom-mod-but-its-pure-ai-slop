@@ -156,6 +156,57 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				if (cold > 41.0) throw new IllegalStateException("The old fire did not warm faster than the open air: " + cold);
 			});
 
+			// B11 trial A: the nearest gravity anomaly; a swimmer stays on the standing wall instead of falling to the sea.
+			int[] zone = new int[4];
+			server.runOnServer(s -> {
+				long seed = Level7ChunkGenerator.planSeed(Level7.active(s).getChunkSource().randomState());
+				int best = Integer.MAX_VALUE;
+				for (int rx = -5; rx <= 5; rx++) {
+					for (int rz = -5; rz <= 5; rz++) {
+						var g = Level7Layout.gravityZone(seed, rx, rz);
+						if (g == null || Math.abs(rx) + Math.abs(rz) >= best) continue;
+						best = Math.abs(rx) + Math.abs(rz);
+						zone[0] = rx * Level7Layout.REGION_SIZE + g.wallX();
+						zone[1] = rz * Level7Layout.REGION_SIZE + g.wallZ();
+						zone[2] = g.alongX() ? 1 : 0;
+						zone[3] = g.height();
+					}
+				}
+				if (best == Integer.MAX_VALUE) throw new IllegalStateException("No gravity anomaly within five regions");
+				var l7 = Level7.active(s);
+				var foot = new net.minecraft.core.BlockPos(zone[0], Level7Layout.SURFACE_Y + 4, zone[1]);
+				l7.getChunk(foot);
+				l7.getChunk(foot.offset(14, 0, 14));
+				if (!l7.getBlockState(foot).is(Level7Blocks.GRAVITY_WATER)) throw new IllegalStateException("No water wall at " + foot + ": " + l7.getBlockState(foot));
+				var mirror = new net.minecraft.core.BlockPos(zone[0], Level7Layout.MIRROR_Y, zone[1]);
+				if (!l7.getBlockState(mirror).is(Level7Blocks.GRAVITY_WATER)) throw new IllegalStateException("No mirror sea at " + mirror);
+			});
+			boolean alongX = zone[2] == 1;
+			// side-on to the wall, then looking up at the hanging sea, then down in the seam at its foot
+			shoot(context, game, zone[0] + 0.5 + (alongX ? 0 : 8), Level7Layout.SURFACE_Y + 20, zone[1] + 0.5 + (alongX ? 8 : 0), 0, -70,
+					"l7_b11_mirror_sea");
+			shoot(context, game, zone[0] + (alongX ? 0.5 : 9.5), Level7Layout.SEA_TOP - 8, zone[1] + (alongX ? 9.5 : 0.5), alongX ? 0 : 270, 10,
+					"l7_b11_gravity_seam");
+			double[] wallStart = new double[1];
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				p.setGameMode(GameType.SURVIVAL);
+				p.setAttached(Level7Events.COLD, 0.0);
+				wallStart[0] = Level7Layout.SURFACE_Y + 12;
+				p.teleportTo(Level7.active(s), zone[0] + 0.5, wallStart[0], zone[1] + 0.5, Set.of(), 0, 0, true);
+			});
+			context.waitTicks(60);
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				if (p.getY() < wallStart[0] - 3) throw new IllegalStateException("Fell off the water wall: y " + p.getY() + " from " + wallStart[0]);
+				var in = p.level().getBlockState(p.blockPosition());
+				if (!in.is(Level7Blocks.GRAVITY_WATER)) throw new IllegalStateException("Drifted out of the wall into " + in + " at " + p.blockPosition());
+				p.setGameMode(GameType.SPECTATOR);
+			});
+			// after the swim the wall's chunks are drawn for sure
+			shoot(context, game, zone[0] + (alongX ? 0.5 : 24.5), Level7Layout.SURFACE_Y + 6, zone[1] + (alongX ? 24.5 : 0.5), alongX ? 180 : 90, -12,
+					"l7_b11_water_wall");
+
 			// Inside the house looking at the door, then out over the porch hole looking down at the sea.
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1, Level7Layout.HOUSE_MIN + 1.5, 0, 10, "l7_b02_house_door");
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1.5, Level7Layout.DOOR_Z - 0.5, 0, 70, "l7_b02_porch_down");

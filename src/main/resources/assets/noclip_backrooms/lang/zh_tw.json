@@ -3884,5 +3884,8 @@
   "block.noclip_backrooms.l7_tar_bedframe": "焦油黏死的床架",
   "block.noclip_backrooms.l7_tar_torch": "焦油火把",
   "message.noclip_backrooms.l7_altar.tar": "手拿開時一片黑。焦油上刻著什麼，磨得看不清。",
-  "message.noclip_backrooms.l7_altar.read": "焦油上刻著：「我們把黑暗獻給牠。帶光來的人，會把牠帶上來。」棚屋裡有人在看你。"
+  "message.noclip_backrooms.l7_altar.read": "焦油上刻著：「我們把黑暗獻給牠。帶光來的人，會把牠帶上來。」棚屋裡有人在看你。",
+  "block.noclip_backrooms.l7_gravity_water": "重力異常的水",
+  "block.noclip_backrooms.l7_glitch_shard": "碎成幾何的光",
+  "block.noclip_backrooms.l7_sideways_boat": "側浮的小船"
 }

@@ -88,6 +88,16 @@ public final class Level7Blocks {
 	public static final Block TAR_TORCH = register("l7_tar_torch", Properties.of().mapColor(MapColor.COLOR_BLACK)
 			.strength(0.3F).sound(SoundType.WOOD).noCollision().noOcclusion().lightLevel(s -> 11), Level7TarTorchBlock::new);
 
+	// B11 gravity anomaly: no items, generated only
+	public static final Block GRAVITY_WATER = registerNoItem("l7_gravity_water", Properties.of().mapColor(MapColor.WATER)
+			.strength(-1.0F, 3600000.0F).noCollision().noOcclusion().noLootTable().replaceable().sound(SoundType.EMPTY),
+			Level7GravityWaterBlock::new);
+	public static final Block GLITCH_SHARD = registerNoItem("l7_glitch_shard", Properties.of().mapColor(MapColor.DIAMOND)
+			.strength(-1.0F, 3600000.0F).noCollision().noOcclusion().noLootTable().lightLevel(s -> 6).sound(SoundType.AMETHYST),
+			Level7GlitchShardBlock::new);
+	public static final Block SIDEWAYS_BOAT = register("l7_sideways_boat", furniture(MapColor.WOOD, SoundType.WOOD, 1.5F),
+			p -> new BigPropBlock(p, 3, 1, 16));
+
 	// B05 atmosphere: no item, nothing to break or pick up
 	public static final Block LIGHT_SHAFT = registerNoItem("l7_light_shaft", Properties.of().mapColor(MapColor.NONE)
 			.strength(-1.0F, 3600000.0F).noCollision().noOcclusion().noLootTable().lightLevel(state -> 3)

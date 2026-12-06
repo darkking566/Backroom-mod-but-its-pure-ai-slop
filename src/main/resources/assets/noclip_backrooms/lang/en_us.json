@@ -3884,5 +3884,8 @@
   "block.noclip_backrooms.l7_tar_bedframe": "Tarred Bedframe",
   "block.noclip_backrooms.l7_tar_torch": "Tar Torch",
   "message.noclip_backrooms.l7_altar.tar": "Your hand comes away black. Something is cut into the tar, too worn to read.",
-  "message.noclip_backrooms.l7_altar.read": "Cut into the tar: \"WE GIVE IT THE DARK. WHOEVER BRINGS A LIGHT BRINGS IT UP.\" Someone is watching you from the shanties."
+  "message.noclip_backrooms.l7_altar.read": "Cut into the tar: \"WE GIVE IT THE DARK. WHOEVER BRINGS A LIGHT BRINGS IT UP.\" Someone is watching you from the shanties.",
+  "block.noclip_backrooms.l7_gravity_water": "Anomalous Water",
+  "block.noclip_backrooms.l7_glitch_shard": "Shattered Light",
+  "block.noclip_backrooms.l7_sideways_boat": "Boat Floating Sideways"
 }

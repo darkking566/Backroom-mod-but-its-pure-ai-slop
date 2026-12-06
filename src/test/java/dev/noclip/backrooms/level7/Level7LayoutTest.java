@@ -11,6 +11,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Blocks;
 import org.junit.jupiter.api.BeforeAll;
+import net.minecraft.core.Direction;
 import org.junit.jupiter.api.Test;
 
 /** B02 skeleton of Level 7: dynamic dimension resources, height bands, start shelf and drop, entrance house. */
@@ -139,7 +140,55 @@ class Level7LayoutTest {
 					case STACKED_WARDROBE -> Blocks.BARREL.defaultBlockState();
 					case TAR_BEDFRAME -> Blocks.SPRUCE_SLAB.defaultBlockState();
 					case TAR_WALL -> Blocks.DARK_OAK_PLANKS.defaultBlockState();
+					case SIDEWAYS_BOAT -> Blocks.BIRCH_PLANKS.defaultBlockState();
+					case GRAVITY_WATER -> Blocks.TINTED_GLASS.defaultBlockState();
+					case GLITCH_SHARD -> Blocks.AMETHYST_CLUSTER.defaultBlockState();
 				});
+	}
+
+	@Test
+	void gravityZonesStandAWallHangAMirrorSeaAndHideASeam() {
+		int zones = 0;
+		for (long seed : SEEDS) {
+			for (int rx = -6; rx <= 6; rx++) {
+				for (int rz = -6; rz <= 6; rz++) {
+					var g = Level7Layout.gravityZone(seed, rx, rz);
+					if (g == null) continue;
+					zones++;
+					assertTrue(Math.abs(rx) + Math.abs(rz) >= 2, "far out at sea");
+					assertNull(Level7Layout.island(seed, rx, rz), "no island under an anomaly");
+					assertTrue(g.width() >= 30 && g.width() <= 60 && g.height() >= 24 && g.height() <= 40 && g.mirrorSpan() >= 40 && g.mirrorSpan() <= 80);
+					int ox = rx * Level7Layout.REGION_SIZE, oz = rz * Level7Layout.REGION_SIZE;
+					int wx = ox + g.wallX(), wz = oz + g.wallZ();
+					var wall = Level7ChunkGenerator.blockAt(standIn(), seed, wx, Level7Layout.SURFACE_Y + 10, wz);
+					assertTrue(wall.is(Blocks.TINTED_GLASS), "standing water wall: " + wall);
+					assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, wx, Level7Layout.MIRROR_Y, wz).is(Blocks.TINTED_GLASS), "mirrored sea overhead");
+					assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, wx, Level7Layout.MIRROR_Y - 1, wz).isAir(), "open air under the mirror");
+					assertEquals(Direction.UP, Level7Layout.gravityPull(seed, wx, Level7Layout.MIRROR_Y, wz), "the mirror sea falls upward");
+					var pull = Level7Layout.gravityPull(seed, wx, Level7Layout.SURFACE_Y + 3, wz);
+					assertTrue(pull != null && pull.getAxis().isHorizontal(), "the wall falls sideways into itself");
+					int shards = 0, voids = 0;
+					for (int x = -12; x <= 12; x++) {
+						for (int z = -12; z <= 12; z++) {
+							for (int y = Level7Layout.SEAM_MIN_Y; y <= Level7Layout.SEA_TOP; y += 3) {
+								int px = ox + g.seamX() + x, pz = oz + g.seamZ() + z;
+								if (y <= Level7Layout.seabedY(seed, px, pz)) continue;
+								var b = Level7ChunkGenerator.blockAt(standIn(), seed, px, y, pz);
+								if (b.is(Blocks.AMETHYST_CLUSTER)) shards++;
+								if (b.isAir()) voids++;
+							}
+						}
+					}
+					assertTrue(shards > 20 && voids > 20, "seam glitches: " + shards + " shards, " + voids + " voids");
+					for (var boat : Level7Layout.sidewaysBoats(g)) {
+						assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, ox + boat.x(), boat.y(), oz + boat.z()).is(Blocks.BIRCH_PLANKS), "sideways boat");
+					}
+				}
+			}
+		}
+		assertTrue(zones >= SEEDS.length * 20, "about one far region in five: " + zones);
+		var v = Level7GravityWaterBlock.nudge(new net.minecraft.world.phys.Vec3(0, -0.5, 0), Direction.NORTH);
+		assertTrue(v.y > -0.5 && v.z < 0, "drag, lift and the pull: " + v);
 	}
 
 	@Test

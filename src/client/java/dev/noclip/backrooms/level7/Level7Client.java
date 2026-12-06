@@ -64,6 +64,13 @@ public final class Level7Client {
 				return Look.shadersActive() ? SHAFT_SHADERS : SHAFT_FULL;
 			}
 		}), Level7Blocks.LIGHT_SHAFT);
+		// B11 gravity water: the same cold grey-blue as the sea surface (biome water colour)
+		BlockColorRegistry.register(List.of(new BlockTintSource() {
+			@Override
+			public int color(BlockState state) {
+				return 0xFF3A5C66;
+			}
+		}), Level7Blocks.GRAVITY_WATER);
 		ClientTickEvents.END_CLIENT_TICK.register(Level7Client::tick);
 		HudElementRegistry.addFirst(Level7.id("l7_depth_dark"), Level7Client::depthDark);
 		HudElementRegistry.addLast(Level7.id("l7_skin_deposit"), Level7Client::grit);

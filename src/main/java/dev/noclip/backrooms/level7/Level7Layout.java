@@ -62,7 +62,9 @@ public final class Level7Layout {
 		HULL_HATCH(1, 1, 1), BROKEN_LAMP(1, 1, 1),
 		// B10 islands and the Fortress of Submission
 		DRIFTWOOD_PILE(1, 1, 1), SCRAP_PILE(1, 1, 1), CAMPFIRE_ASH(1, 1, 1),
-		TAR_ALTAR(2, 2, 2), TAR_TORCH(1, 1, 1), STACKED_WARDROBE(1, 1, 2), TAR_BEDFRAME(2, 1, 1), TAR_WALL(1, 1, 1);
+		TAR_ALTAR(2, 2, 2), TAR_TORCH(1, 1, 1), STACKED_WARDROBE(1, 1, 2), TAR_BEDFRAME(2, 1, 1), TAR_WALL(1, 1, 1),
+		// B11 gravity anomaly
+		SIDEWAYS_BOAT(3, 1, 1), GRAVITY_WATER(1, 1, 1), GLITCH_SHARD(1, 1, 1);
 
 		public final int width;
 		public final int depth;
@@ -125,6 +127,7 @@ public final class Level7Layout {
 
 	public static @Nullable Island island(long seed, int rx, int rz) {
 		if (rx == 0 && rz == 0) return new Island(FORT_ISLAND_X, FORT_ISLAND_Z, 17, 9, regionHash(seed, 0, 0), true);
+		if (gravityZone(seed, rx, rz) != null) return null;
 		long h = regionHash(seed, rx, rz);
 		if (Math.floorMod(h, 10) >= 6) return null;
 		int cx = 30 + (int) Math.floorMod(h >>> 8, 101L);
@@ -168,6 +171,85 @@ public final class Level7Layout {
 		double needle = Math.max(0, Math.sin(x * 1.31 + z * 0.77 + ph) * Math.sin(z * 1.17 - x * 0.59)) * 4.0;
 		double h = is.peak() * t * (0.5 + 0.5 * ridge) + needle * Math.sqrt(t) * 1.5;
 		return SEA_TOP + 1 + (int) Math.round(h);
+	}
+
+	/**
+	 * B11 gravity anomaly (structures doc #05/#06, Fandom), far out at sea in about one region in five that is at least
+	 * two regions from the start: a standing water wall 30-60 wide and 24-40 high, two thick, with a boat or two
+	 * stuck sideways on its face; a flat mirrored sea hanging at y = 176 over the same water, 40-80 across; and under
+	 * the wall's foot the 24 x 24 x 16 seam where the two gravities meet.
+	 */
+	public record GravityZone(int wallX, int wallZ, boolean alongX, int width, int height, int mirrorSpan, long hash) {
+		/** The seam's middle: just off the wall's south (or east) face, under the water. */
+		public int seamX() {
+			return alongX ? wallX : wallX + 14;
+		}
+
+		public int seamZ() {
+			return alongX ? wallZ + 14 : wallZ;
+		}
+	}
+
+	public static final int MIRROR_Y = 176;
+	public static final int SEAM_MIN_Y = SEA_TOP - 15;
+
+	public static @Nullable GravityZone gravityZone(long seed, int rx, int rz) {
+		if (Math.abs(rx) + Math.abs(rz) < 2) return null;
+		long h = regionHash(seed ^ 0x6A7B1L, rx, rz);
+		if (Math.floorMod(h, 5) != 0) return null;
+		return new GravityZone(60 + (int) Math.floorMod(h >>> 8, 41L), 60 + (int) Math.floorMod(h >>> 16, 41L), (h & 0x1000000L) != 0,
+				30 + (int) Math.floorMod(h >>> 28, 31L), 24 + (int) Math.floorMod(h >>> 36, 17L), 40 + (int) Math.floorMod(h >>> 44, 41L), h);
+	}
+
+	/** What the anomaly puts at (x, y, z): its water and which way that water's down points, or null. */
+	public static @Nullable Direction gravityPull(long seed, int x, int y, int z) {
+		GravityZone g = gravityZone(seed, regionCoord(x), regionCoord(z));
+		if (g == null) return null;
+		int lx = localCoord(x);
+		int lz = localCoord(z);
+		if (y >= MIRROR_Y && y <= MIRROR_Y + 1) {
+			double ph = (g.hash() >>> 50) / 16384.0;
+			double r = g.mirrorSpan() / 2.0 * (1 + 0.12 * Math.sin(Math.atan2(lz - g.wallZ(), lx - g.wallX()) * 3 + ph));
+			if (Math.hypot(lx - g.wallX(), lz - g.wallZ()) <= r) return Direction.UP;
+			return null;
+		}
+		int along = g.alongX() ? lx - g.wallX() : lz - g.wallZ();
+		int across = g.alongX() ? lz - g.wallZ() : lx - g.wallX();
+		if (y < SURFACE_Y || Math.abs(along) > g.width() / 2 || (across != 0 && across != 1)) return null;
+		int top = SEA_TOP + g.height() - (int) Math.round(3 * Math.abs(Math.sin(along * 0.21 + g.hash() % 7)) + 2 * Math.sin(along * 0.57));
+		if (y > top) return null;
+		// each face falls into the middle of the wall
+		if (g.alongX()) return across == 0 ? Direction.SOUTH : Direction.NORTH;
+		return across == 0 ? Direction.EAST : Direction.WEST;
+	}
+
+	/** Inside the seam's box (for its contents and for the disorientation on entering). */
+	public static boolean inSeam(long seed, int x, int y, int z) {
+		GravityZone g = gravityZone(seed, regionCoord(x), regionCoord(z));
+		if (g == null || y < SEAM_MIN_Y || y > SEA_TOP) return false;
+		return Math.abs(localCoord(x) - g.seamX()) <= 12 && Math.abs(localCoord(z) - g.seamZ()) <= 12;
+	}
+
+	/** Where the sideways boats sit: part 0 of each, on the south (east) face, half way up. */
+	public static java.util.List<Placed> sidewaysBoats(GravityZone g) {
+		var out = new java.util.ArrayList<Placed>();
+		int n = 1 + (int) Math.floorMod(g.hash() >>> 52, 2L);
+		for (int i = 0; i < n; i++) {
+			int off = (i == 0 ? -1 : 1) * (4 + (int) Math.floorMod(g.hash() >>> (54 + i * 3), 7L)) - 1;
+			int y = SURFACE_Y + 6 + (int) Math.floorMod(g.hash() >>> (58 + i), 10L);
+			// facing away from the wall; BigPropBlock lays width toward the facing's left-hand side
+			out.add(g.alongX() ? new Placed(Piece.SIDEWAYS_BOAT, g.wallX() + off + 2, y, g.wallZ() + 2, Direction.SOUTH)
+					: new Placed(Piece.SIDEWAYS_BOAT, g.wallX() + 2, y, g.wallZ() + off, Direction.EAST));
+		}
+		return out;
+	}
+
+	/** Highest block a column may hold (the generator's loop stops there). */
+	public static int columnTop(long seed, int x, int z) {
+		int top = Math.max(SEA_TOP, islandTop(seed, x, z) + 3);
+		if (isStartRegion(x, z)) top = Math.max(top, Math.max(HOUSE_ROOF_Y, FORT_WALL_TOP + 1));
+		if (gravityZone(seed, regionCoord(x), regionCoord(z)) != null) top = Math.max(top, MIRROR_Y + 1);
+		return top;
 	}
 
 	/** The cold-bleaching litter on an island: driftwood, a scrap heap and an old fire's ash, at hashed shore spots. */
@@ -263,7 +345,8 @@ public final class Level7Layout {
 	 * space here together with its bounds in {@link #spaceBounds} and its prop count in {@link #propGroups}.
 		 */
 	public static Set<SpaceId> implementedSpaces() {
-		return EnumSet.of(SpaceId.ENTRANCE_HOUSE, SpaceId.METAL_CABIN, SpaceId.ROCK_ISLAND, SpaceId.FORTRESS_OF_SUBMISSION);
+		return EnumSet.of(SpaceId.ENTRANCE_HOUSE, SpaceId.METAL_CABIN, SpaceId.ROCK_ISLAND, SpaceId.FORTRESS_OF_SUBMISSION,
+				SpaceId.GRAVITY_WATER_WALLS, SpaceId.GRAVITY_SEAM);
 	}
 
 	/** Room box {minX, maxX, minY, maxY, minZ, maxZ} in world coordinates, or null before the space exists. */
@@ -273,6 +356,9 @@ public final class Level7Layout {
 			case METAL_CABIN -> new int[] {CABIN_MIN_X, CABIN_MAX_X, CABIN_FLOOR_Y, CABIN_ROOF_Y, CABIN_MIN_Z, CABIN_MAX_Z};
 			case FORTRESS_OF_SUBMISSION -> new int[] {FORT_MIN_X, FORT_MAX_X, FORT_Y, FORT_WALL_TOP + 1, FORT_MIN_Z, FORT_MAX_Z};
 			// the start region's island; every island is audited for relief by Level7RichnessGuardTest
+			// region-local boxes: the anomaly sits wherever its region's hash puts it (relief and contents: Level7LayoutTest)
+			case GRAVITY_WATER_WALLS -> new int[] {0, REGION_SIZE - 1, SURFACE_Y, MIRROR_Y + 1, 0, REGION_SIZE - 1};
+			case GRAVITY_SEAM -> new int[] {0, REGION_SIZE - 1, SEAM_MIN_Y, SEA_TOP, 0, REGION_SIZE - 1};
 			case ROCK_ISLAND -> new int[] {FORT_ISLAND_X - 17, FORT_ISLAND_X + 17, SEA_TOP, SEA_TOP + 17, FORT_ISLAND_Z - 17, FORT_ISLAND_Z + 17};
 			default -> null;
 		};
@@ -286,6 +372,10 @@ public final class Level7Layout {
 			case METAL_CABIN -> 4;
 			// driftwood, scrap heap, the old fire's ash
 			case ROCK_ISLAND -> 3;
+			// water wall, mirrored sea, sideways boat(s)
+			case GRAVITY_WATER_WALLS -> 3;
+			// voids, glitch shards, the two waters meeting
+			case GRAVITY_SEAM -> 3;
 			// altar, torches, wardrobes, bedframes, ash
 			case FORTRESS_OF_SUBMISSION -> 5;
 			default -> 0;

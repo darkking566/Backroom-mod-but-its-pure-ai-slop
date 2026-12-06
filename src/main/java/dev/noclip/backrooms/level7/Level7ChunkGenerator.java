@@ -88,6 +88,7 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 				case TAR_ALTAR -> Level7Blocks.TAR_ALTAR;
 				case STACKED_WARDROBE -> Level7Blocks.STACKED_WARDROBE;
 				case TAR_BEDFRAME -> Level7Blocks.TAR_BEDFRAME;
+				case SIDEWAYS_BOAT -> Level7Blocks.SIDEWAYS_BOAT;
 				default -> null;
 			};
 			if (block != null) return block.defaultBlockState().setValue(BigPropBlock.FACING, facing).setValue(BigPropBlock.PART, part);
@@ -101,6 +102,8 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 				case HULL_GRATE -> Level7Blocks.HULL_GRATE_FLOOR.defaultBlockState();
 				case TAR_WALL -> Level7Blocks.TAR_FURNITURE_WALL.defaultBlockState();
 				case TAR_TORCH -> Level7Blocks.TAR_TORCH.defaultBlockState();
+				case GRAVITY_WATER -> Level7Blocks.GRAVITY_WATER.defaultBlockState().setValue(Level7GravityWaterBlock.PULL, facing);
+				case GLITCH_SHARD -> Level7Blocks.GLITCH_SHARD.defaultBlockState();
 				// Both halves: a lone head in the cold pool would find no dry cell for its foot and be dropped.
 				case METAL_BUNK_BED -> Level7Blocks.METAL_BUNK_BED.defaultBlockState().setValue(LongBedBlock.FACING, facing)
 						.setValue(LongBedBlock.PART, part == 0 ? net.minecraft.world.level.block.state.properties.BedPart.HEAD
@@ -147,6 +150,18 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		}
 		if (start && Level7Layout.inCabin(lx, lz) && y >= Level7Layout.CABIN_SKIRT_Y && y <= Level7Layout.CABIN_ROOF_Y) {
 			return cabin(m, lx, y, lz);
+		}
+		if (y > Level7Layout.SEA_TOP) {
+			Direction pull = Level7Layout.gravityPull(seed, x, y, z);
+			if (pull != null) return m.pieces().at(Level7Layout.Piece.GRAVITY_WATER, pull, 0);
+			BlockState boat = gravityBoat(m, seed, x, y, z, lx, lz);
+			if (boat != null) return boat;
+		} else if (y > seabed && Level7Layout.inSeam(seed, x, y, z)) {
+			// the seam: little pockets of nothing and overlapping glowing triangles in the water
+			long h = columnHash(seed ^ y * 0x2545F4914F6CDD1DL, x, z);
+			if (Math.floorMod(h, 23) == 0) return AIR;
+			if (Math.floorMod(h, 37) == 0) return m.pieces().at(Level7Layout.Piece.GLITCH_SHARD, Direction.NORTH, 0);
+			return WATER;
 		}
 		int islandTop = Level7Layout.islandTop(seed, x, z);
 		if (islandTop != Integer.MIN_VALUE && y > seabed) {
@@ -220,6 +235,12 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		return doorway ? AIR : m.wall();
 	}
 
+	private static @Nullable BlockState gravityBoat(Palette m, long seed, int x, int y, int z, int lx, int lz) {
+		var g = Level7Layout.gravityZone(seed, Level7Layout.regionCoord(x), Level7Layout.regionCoord(z));
+		if (g == null) return null;
+		return piece(m, Level7Layout.sidewaysBoats(g), lx, y, lz);
+	}
+
 	/** B10: the litter on an island, and on the start region's island the Fortress of Submission. */
 	private static @Nullable BlockState onIsland(Palette m, long seed, int x, int y, int z, int lx, int lz, int islandTop) {
 		var is = Level7Layout.island(seed, Level7Layout.regionCoord(x), Level7Layout.regionCoord(z));
@@ -268,12 +289,10 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		int minX = chunk.getPos().getMinBlockX();
 		int minZ = chunk.getPos().getMinBlockZ();
-		boolean start = Level7Layout.isStartRegion(minX, minZ);
-		// Above the sea there is only the house and the islands, so a column stops at the tallest of them.
-		int base = start ? Math.max(Level7Layout.HOUSE_ROOF_Y, Level7Layout.FORT_WALL_TOP + 1) : Level7Layout.SEA_TOP;
+		// Above the sea a column stops at the tallest thing it can hold.
 		for (int x = 0; x < 16; x++) {
 			for (int z = 0; z < 16; z++) {
-				int top = Math.max(base, Level7Layout.islandTop(seed, minX + x, minZ + z) + 3);
+				int top = Level7Layout.columnTop(seed, minX + x, minZ + z);
 				for (int y = Level7Layout.MIN_Y; y <= top; y++) {
 					BlockState state = blockAt(seed, minX + x, y, minZ + z);
 					if (state.isAir()) continue;

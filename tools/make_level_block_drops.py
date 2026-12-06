@@ -108,7 +108,7 @@ RULES = [
     (r"l7_rope_ladder", [d("rags", 1, 2), d("rotten_wood_strip", 1, 1, 0.5)]),
     (r"l7_cabin_bookshelf", [d("rotten_wood_strip", 2, 3), d("damp_paper_scrap", 2, 4), d("scrap_metal", 1, 1, 0.5)]),
     (r"l7_rickety_stairs|l7_hull_hatch", [d("scrap_metal", 1, 2), d("rusty_screws", 1, 2, 0.5)]),
-    (r"l7_driftwood_pile|l7_tar_bedframe", [d("rotten_wood_strip", 2, 3), d("rusty_nail", 1, 2, 0.5)]),
+    (r"l7_driftwood_pile|l7_tar_bedframe|l7_sideways_boat", [d("rotten_wood_strip", 2, 3), d("rusty_nail", 1, 2, 0.5)]),
     (r"l7_scrap_pile", [d("scrap_metal", 2, 3), d("rusty_screws", 1, 2, 0.5)]),
     (r"l7_campfire_ash|l7_tar_torch", [d("ash_residue", 1, 2), d("rags", 1, 1, 0.3)]),
     (r"l7_tar_altar|l7_stacked_wardrobe", [d("rotten_wood_strip", 2, 4), d("ash_residue", 1, 2), d("rusty_nail", 1, 2, 0.5)]),

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_glitch_shard"
+    },
+    "waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_glitch_shard"
+    }
+  }
+}
