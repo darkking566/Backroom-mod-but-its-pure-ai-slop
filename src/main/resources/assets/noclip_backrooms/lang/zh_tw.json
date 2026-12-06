@@ -3863,5 +3863,12 @@
   "block.noclip_backrooms.l7_seafloor_carpet_scrap": "海底的爛地毯碎屑",
   "block.noclip_backrooms.l7_tar_furniture_wall": "焦油糊住的家具牆",
   "block.noclip_backrooms.l7_light_shaft": "水下光柱",
-  "block.noclip_backrooms.l7_rope_ladder": "繩梯"
+  "block.noclip_backrooms.l7_rope_ladder": "繩梯",
+  "block.noclip_backrooms.l7_house_bookcase": "實心紙書櫃",
+  "block.noclip_backrooms.l7_coffee_table": "小咖啡桌",
+  "block.noclip_backrooms.l7_house_chair": "受潮的椅子",
+  "block.noclip_backrooms.l7_fluorescent_lamp": "螢光吊燈",
+  "message.noclip_backrooms.l7_bookcase.paper": "你抽出一本書。翻不開——書皮裡包的是一整塊實心的紙。",
+  "message.noclip_backrooms.l7_bookcase.notes": "書皮內側有人用鉛筆寫著：「96 以上有光，56 以上灰，再下去全黑。牠怕光。別用兩次。」",
+  "message.noclip_backrooms.l7_bookcase.down": "每一本書背都寫著同一個字。下去 下去 下去 下去 下去 下去"
 }

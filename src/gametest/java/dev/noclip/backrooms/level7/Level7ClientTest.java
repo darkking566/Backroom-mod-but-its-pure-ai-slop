@@ -17,6 +17,7 @@ import net.minecraft.world.level.GameType;
  * B05: depth band shots, light shafts, surface haze, and the skin deposit building outdoors and washing off at sea.
  * B06: cold, warming indoors, stretched breath, buoyancy, swim bonus, frost, abyss pressure, cleared on leaving.
  * B07: walking out of the door plays the plunge and lands harmlessly; the rope ladder climbs back into the doorway.
+ * B08: the furnished house (bookcase, coffee table, chair, flickering tube) in lit and play shots.
  */
 public final class Level7ClientTest implements FabricClientGameTest {
 	@Override
@@ -41,6 +42,34 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				}
 				if (!p.onGround()) throw new IllegalStateException("Arrived standing on nothing at " + p.blockPosition());
 			});
+
+			// B08: the furniture is real pieces, every cell in place; the tube's beat runs; a book can be pulled out.
+			server.runOnServer(s -> {
+				var l7 = Level7.active(s);
+				for (var placed : Level7Layout.HOUSE_PIECES) {
+					for (int part = 0; part < placed.piece().cells(); part++) {
+						var pos = dev.noclip.backrooms.props.BigPropBlock.cell(placed.piece().width, placed.piece().depth,
+								new net.minecraft.core.BlockPos(placed.x(), placed.y(), placed.z()), placed.facing(), part);
+						var state = l7.getBlockState(pos);
+						boolean ok = placed.piece() == Level7Layout.Piece.FLUORESCENT_LAMP ? state.is(Level7Blocks.FLUORESCENT_LAMP)
+								: state.getBlock() instanceof dev.noclip.backrooms.props.BigPropBlock
+										&& state.getValue(dev.noclip.backrooms.props.BigPropBlock.PART) == part;
+						if (!ok) throw new IllegalStateException(placed.piece() + " cell " + part + " missing at " + pos + ": " + state);
+					}
+				}
+				var books = new net.minecraft.core.BlockPos(Level7Layout.HOUSE_MIN + 1, Level7Layout.SLAB_Y + 1, Level7Layout.HOUSE_CENTER - 1);
+				l7.getBlockState(books).useWithoutItem(l7, player(s), new net.minecraft.world.phys.BlockHitResult(
+						net.minecraft.world.phys.Vec3.atCenterOf(books), net.minecraft.core.Direction.EAST, books, false));
+			});
+			var lamp = new net.minecraft.core.BlockPos(Level7Layout.HOUSE_CENTER, Level7Layout.HOUSE_ROOF_Y - 1, Level7Layout.HOUSE_CENTER);
+			boolean[] seen = new boolean[2];
+			for (int i = 0; i < 200 && !(seen[0] && seen[1]); i++) {
+				context.waitTicks(1);
+				server.runOnServer(s -> seen[Level7.active(s).getBlockState(lamp).getValue(Level7LampBlock.ON) ? 1 : 0] = true);
+			}
+			if (!seen[0] || !seen[1]) throw new IllegalStateException("The house tube never flickered in 10 s");
+			shoot(context, game, Level7Layout.HOUSE_MAX - 0.7, Level7Layout.SLAB_Y + 1, Level7Layout.HOUSE_MAX - 0.7, 135, 12, "l7_b08_house_room");
+			shoot(context, game, Level7Layout.HOUSE_CENTER + 1.5, Level7Layout.SLAB_Y + 1, Level7Layout.HOUSE_CENTER - 0.5, 90, 8, "l7_b08_house_bookcase");
 
 			// Inside the house looking at the door, then out over the porch hole looking down at the sea.
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1, Level7Layout.HOUSE_MIN + 1.5, 0, 10, "l7_b02_house_door");

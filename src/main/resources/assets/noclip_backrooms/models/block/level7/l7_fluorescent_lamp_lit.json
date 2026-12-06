@@ -1,0 +1,139 @@
+{
+  "textures": {
+    "housing": "noclip_backrooms:block/level7/l7_prop_lamp_housing",
+    "tube": "noclip_backrooms:block/level7/l7_lamp_tube_lit",
+    "particle": "noclip_backrooms:block/level7/l7_prop_lamp_housing"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        15,
+        5
+      ],
+      "to": [
+        15,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#housing"
+        },
+        "south": {
+          "texture": "#housing"
+        },
+        "east": {
+          "texture": "#housing"
+        },
+        "west": {
+          "texture": "#housing"
+        },
+        "up": {
+          "texture": "#housing"
+        },
+        "down": {
+          "texture": "#housing"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        13.5,
+        5.5
+      ],
+      "to": [
+        14,
+        15,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#housing"
+        },
+        "south": {
+          "texture": "#housing"
+        },
+        "east": {
+          "texture": "#housing"
+        },
+        "west": {
+          "texture": "#housing"
+        },
+        "up": {
+          "texture": "#housing"
+        },
+        "down": {
+          "texture": "#housing"
+        }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        12.5,
+        6
+      ],
+      "to": [
+        13.5,
+        13.5,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tube"
+        },
+        "south": {
+          "texture": "#tube"
+        },
+        "east": {
+          "texture": "#tube"
+        },
+        "west": {
+          "texture": "#tube"
+        },
+        "up": {
+          "texture": "#tube"
+        },
+        "down": {
+          "texture": "#tube"
+        }
+      },
+      "light_emission": 15
+    },
+    {
+      "from": [
+        2.5,
+        12.5,
+        8.5
+      ],
+      "to": [
+        13.5,
+        13.5,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tube"
+        },
+        "south": {
+          "texture": "#tube"
+        },
+        "east": {
+          "texture": "#tube"
+        },
+        "west": {
+          "texture": "#tube"
+        },
+        "up": {
+          "texture": "#tube"
+        },
+        "down": {
+          "texture": "#tube"
+        }
+      },
+      "light_emission": 15
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.level7;
 
+import dev.noclip.backrooms.props.BigPropBlock;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.Registry;
@@ -46,6 +47,16 @@ public final class Level7Blocks {
 	public static final Block ROPE_LADDER = register("l7_rope_ladder", Properties.of().mapColor(MapColor.WOOD)
 			.strength(0.4F).sound(SoundType.LADDER).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY),
 			Level7RopeLadderBlock::new);
+	// B08 entrance house furnishing (props.BigPropBlock: one block model per cell)
+	public static final Block HOUSE_BOOKCASE = register("l7_house_bookcase", furniture(MapColor.WOOD, SoundType.WOOD, 2.0F),
+			Level7BookcaseBlock::new);
+	public static final Block COFFEE_TABLE = register("l7_coffee_table", furniture(MapColor.WOOD, SoundType.WOOD, 1.5F),
+			p -> new BigPropBlock(p, 2, 1, 8));
+	public static final Block HOUSE_CHAIR = register("l7_house_chair", furniture(MapColor.WOOD, SoundType.WOOD, 1.2F),
+			p -> new BigPropBlock(p, 1, 1, 15));
+	public static final Block FLUORESCENT_LAMP = register("l7_fluorescent_lamp", Properties.of().mapColor(MapColor.METAL)
+			.strength(0.6F).sound(SoundType.GLASS).noOcclusion().lightLevel(Level7LampBlock::light), Level7LampBlock::new);
+
 	// B05 atmosphere: no item, nothing to break or pick up
 	public static final Block LIGHT_SHAFT = registerNoItem("l7_light_shaft", Properties.of().mapColor(MapColor.NONE)
 			.strength(-1.0F, 3600000.0F).noCollision().noOcclusion().noLootTable().lightLevel(state -> 3)
@@ -60,6 +71,10 @@ public final class Level7Blocks {
 
 	private static Properties soft(MapColor color) {
 		return Properties.of().mapColor(color).strength(0.8F, 1.0F).sound(SoundType.WOOL);
+	}
+
+	private static Properties furniture(MapColor color, SoundType sound, float strength) {
+		return Properties.of().mapColor(color).strength(strength, strength * 1.5F).sound(sound).noOcclusion();
 	}
 
 	private static Properties concrete(MapColor color) {

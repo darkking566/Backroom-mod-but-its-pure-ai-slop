@@ -1,6 +1,7 @@
 package dev.noclip.backrooms.level7;
 
 import java.util.EnumSet;
+import net.minecraft.core.Direction;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
@@ -52,6 +53,40 @@ public final class Level7Layout {
 
 	public enum Band { SKY, DAYLIGHT, TWILIGHT, MIDNIGHT, ABYSS }
 
+	/** Furniture and props the generator lays out (block-model pieces, props.BigPropBlock), with their footprint. */
+	public enum Piece {
+		HOUSE_BOOKCASE(2, 1, 2), COFFEE_TABLE(2, 1, 1), HOUSE_CHAIR(1, 1, 1), FLUORESCENT_LAMP(1, 1, 1);
+
+		public final int width;
+		public final int depth;
+		public final int height;
+
+		Piece(int width, int depth, int height) {
+			this.width = width;
+			this.depth = depth;
+			this.height = height;
+		}
+
+		public int cells() {
+			return width * depth * height;
+		}
+	}
+
+	/** A piece laid out with its part 0 at (x, y, z) in region-local x/z and world y. */
+	public record Placed(Piece piece, int x, int y, int z, Direction facing) {
+	}
+
+	/**
+	 * B08 entrance house (Wikidot + Fandom): the bookcase of solid paper books on the left wall as you come in, the
+	 * coffee table and its chair, and the flickering tube in the middle of the ceiling. The arrival spot and the
+	 * walk from it to the door stay clear.
+	 */
+	public static final java.util.List<Placed> HOUSE_PIECES = java.util.List.of(
+			new Placed(Piece.HOUSE_BOOKCASE, HOUSE_MIN + 1, SLAB_Y + 1, HOUSE_CENTER - 1, Direction.EAST),
+			new Placed(Piece.COFFEE_TABLE, HOUSE_CENTER + 1, SLAB_Y + 1, HOUSE_CENTER, Direction.NORTH),
+			new Placed(Piece.HOUSE_CHAIR, HOUSE_CENTER + 1, SLAB_Y + 1, HOUSE_CENTER + 1, Direction.NORTH),
+			new Placed(Piece.FLUORESCENT_LAMP, HOUSE_CENTER, HOUSE_ROOF_Y - 1, HOUSE_CENTER, Direction.NORTH));
+
 	/** The 16 regular spaces of docs/5-樓層/014-Level7-深海恐懼症（結構與地標）.md, in its numbering. */
 	public enum SpaceId {
 		ENTRANCE_HOUSE(true), METAL_CABIN(true), ROCK_ISLAND(false), FORTRESS_OF_SUBMISSION(true),
@@ -71,20 +106,25 @@ public final class Level7Layout {
 	/**
 	 * Spaces a batch has finished, so Level7RichnessGuardTest holds them to the anti-bareness rules. A batch adds its
 	 * space here together with its bounds in {@link #spaceBounds} and its prop count in {@link #propGroups}.
-	 * The B02 house is a placeholder shell; it joins in B08 when it is furnished.
-	 */
+		 */
 	public static Set<SpaceId> implementedSpaces() {
-		return EnumSet.noneOf(SpaceId.class);
+		return EnumSet.of(SpaceId.ENTRANCE_HOUSE);
 	}
 
 	/** Room box {minX, maxX, minY, maxY, minZ, maxZ} in world coordinates, or null before the space exists. */
 	public static int @Nullable [] spaceBounds(SpaceId space) {
-		return null;
+		return switch (space) {
+			case ENTRANCE_HOUSE -> new int[] {HOUSE_MIN, HOUSE_MAX, SLAB_Y, HOUSE_ROOF_Y, HOUSE_MIN, HOUSE_MAX};
+			default -> null;
+		};
 	}
 
 	/** Groups of real-size multi-block or 3D props in the space (rule 4 wants at least 3). */
 	public static int propGroups(SpaceId space) {
-		return 0;
+		return switch (space) {
+			case ENTRANCE_HOUSE -> HOUSE_PIECES.size();
+			default -> 0;
+		};
 	}
 
 	private Level7Layout() {

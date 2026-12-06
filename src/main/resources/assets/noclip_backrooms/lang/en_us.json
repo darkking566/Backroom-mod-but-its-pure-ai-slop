@@ -3863,5 +3863,12 @@
   "block.noclip_backrooms.l7_seafloor_carpet_scrap": "Seafloor Carpet Scraps",
   "block.noclip_backrooms.l7_tar_furniture_wall": "Tar-Glued Furniture Wall",
   "block.noclip_backrooms.l7_light_shaft": "Underwater Light Shaft",
-  "block.noclip_backrooms.l7_rope_ladder": "Rope Ladder"
+  "block.noclip_backrooms.l7_rope_ladder": "Rope Ladder",
+  "block.noclip_backrooms.l7_house_bookcase": "Bookcase of Paper Blocks",
+  "block.noclip_backrooms.l7_coffee_table": "Small Coffee Table",
+  "block.noclip_backrooms.l7_house_chair": "Damp Chair",
+  "block.noclip_backrooms.l7_fluorescent_lamp": "Fluorescent Tube Fitting",
+  "message.noclip_backrooms.l7_bookcase.paper": "You pull out a book. It does not open: a block of solid paper in a cover.",
+  "message.noclip_backrooms.l7_bookcase.notes": "Inside the cover someone pencilled: \"Light until 96. Grey until 56. Then black. IT FEARS THE LIGHT. Do not use it twice.\"",
+  "message.noclip_backrooms.l7_bookcase.down": "Every spine says the same word. down down down down down down down"
 }

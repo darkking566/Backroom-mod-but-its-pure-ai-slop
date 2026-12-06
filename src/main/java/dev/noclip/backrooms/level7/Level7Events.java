@@ -47,6 +47,9 @@ public final class Level7Events {
 		ServerTickEvents.END_SERVER_TICK.register(Level7Events::tick);
 	}
 
+	private static final net.minecraft.core.BlockPos HOUSE_LAMP = new net.minecraft.core.BlockPos(
+			Level7Layout.HOUSE_CENTER, Level7Layout.HOUSE_ROOF_Y - 1, Level7Layout.HOUSE_CENTER);
+
 	private static void tick(MinecraftServer server) {
 		boolean second = server.getTickCount() % 20 == 0;
 		if (second) {
@@ -84,6 +87,8 @@ public final class Level7Events {
 	}
 
 	private static void everySecond(ServerLevel level, ServerPlayer player) {
+		// The house tube flickers from when someone is near (the generator cannot schedule its first tick).
+		if (player.blockPosition().closerThan(HOUSE_LAMP, 48)) Level7LampBlock.kick(level, HOUSE_LAMP);
 		boolean inWater = player.isInWater();
 		boolean outdoors = level.canSeeSky(player.blockPosition().above());
 		int before = deposit(player);

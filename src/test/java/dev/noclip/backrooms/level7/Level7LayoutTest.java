@@ -99,7 +99,7 @@ class Level7LayoutTest {
 		for (int ly = Level7Layout.SURFACE_Y; ly <= y; ly++) {
 			assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.DOOR_X, ly, Level7Layout.PORCH_MIN_Z).isAir(), "plunge column at y=" + ly);
 		}
-		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, c, Level7Layout.HOUSE_ROOF_Y, c).is(Blocks.SEA_LANTERN), "ceiling light");
+		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, c, Level7Layout.HOUSE_ROOF_Y - 1, c).is(Blocks.SEA_LANTERN), "tube hanging from the ceiling");
 	}
 
 	@Test
@@ -116,7 +116,38 @@ class Level7LayoutTest {
 				Blocks.BLACKSTONE.defaultBlockState(), Blocks.MOSS_BLOCK.defaultBlockState(), Blocks.SMOOTH_STONE.defaultBlockState(),
 				Blocks.HAY_BLOCK.defaultBlockState(), Blocks.SPONGE.defaultBlockState(), Blocks.POLISHED_ANDESITE.defaultBlockState(),
 				Blocks.STONE.defaultBlockState(), Blocks.STRIPPED_OAK_LOG.defaultBlockState(), Blocks.GLASS.defaultBlockState(),
-				Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, net.minecraft.core.Direction.SOUTH));
+				Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, net.minecraft.core.Direction.SOUTH),
+				(piece, facing, part) -> switch (piece) {
+					case HOUSE_BOOKCASE -> Blocks.BOOKSHELF.defaultBlockState();
+					case COFFEE_TABLE -> Blocks.OAK_SLAB.defaultBlockState();
+					case HOUSE_CHAIR -> Blocks.OAK_STAIRS.defaultBlockState();
+					case FLUORESCENT_LAMP -> Blocks.SEA_LANTERN.defaultBlockState();
+				});
+	}
+
+	@Test
+	void bookcaseReadingDependsOnMindAndSanity() {
+		assertEquals(2, Level7BookcaseBlock.reading(10, 0.1F, 1), "a failing mind reads the repeating word");
+		assertEquals(1, Level7BookcaseBlock.reading(Level7BookcaseBlock.SHARP_MIND, 0.9F, 1), "a sharp one finds the notes");
+		assertEquals(0, Level7BookcaseBlock.reading(0, 0.9F, 1), "otherwise solid paper");
+		assertEquals(1, Level7BookcaseBlock.reading(0, 0.9F, 4), "now and then anyone finds them");
+	}
+
+	@Test
+	void houseIsFurnishedAndTheWalkToTheDoorIsClear() {
+		long seed = 0x5EEDL;
+		int y = Level7Layout.SLAB_Y + 1;
+		int c = Level7Layout.HOUSE_CENTER;
+		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.HOUSE_MIN + 1, y + 1, c).is(Blocks.BOOKSHELF),
+				"bookcase two high on the west (left) wall");
+		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, c + 2, y, c).is(Blocks.OAK_SLAB), "coffee table, two wide");
+		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, c + 1, y, c + 1).is(Blocks.OAK_STAIRS), "chair at the table");
+		for (int z = c; z < Level7Layout.DOOR_Z; z++) {
+			assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.DOOR_X, y, z).isAir(), "walk to the door at z=" + z);
+		}
+		int cells = 0;
+		for (var p : Level7Layout.HOUSE_PIECES) cells += p.piece().cells();
+		assertEquals(4 + 2 + 1 + 1, cells);
 	}
 
 	@Test

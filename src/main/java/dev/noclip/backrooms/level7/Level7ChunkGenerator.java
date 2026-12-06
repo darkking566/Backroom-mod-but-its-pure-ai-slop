@@ -1,6 +1,7 @@
 package dev.noclip.backrooms.level7;
 
 import com.mojang.serialization.MapCodec;
+import dev.noclip.backrooms.props.BigPropBlock;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.BlockPos;
@@ -11,6 +12,7 @@ import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,11 +22,11 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.blending.Blender;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Level 7 B02 skeleton: the 192-high sea, the start shelf with its near-vertical drop, the undulating deep floor,
- * and the entrance house on its concrete ceiling fragment, in the B04 l7_ materials (ladder, post and lamp stay
- * placeholders until B08).
+ * and the entrance house on its concrete ceiling fragment, in the B04 l7_ materials (B08 furnishes the house).
  */
 final class Level7ChunkGenerator extends ChunkGenerator {
 	static final MapCodec<Level7ChunkGenerator> CODEC = BiomeSource.CODEC.fieldOf("biome_source")
@@ -33,7 +35,6 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 	private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 	private static final BlockState WATER = Blocks.WATER.defaultBlockState();
 	private static final BlockState BEDROCK = Blocks.BEDROCK.defaultBlockState();
-	private static final BlockState LAMP = Blocks.SEA_LANTERN.defaultBlockState();
 
 	Level7ChunkGenerator(BiomeSource biomeSource) {
 		super(biomeSource);
@@ -54,7 +55,7 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 	 */
 	record Palette(BlockState basalt, BlockState tideRock, BlockState tarRock, BlockState carpetScrap, BlockState slab,
 			BlockState carpet, BlockState puddle, BlockState wall, BlockState roof, BlockState beam, BlockState shaft,
-			BlockState ladder) {
+			BlockState ladder, Pieces pieces) {
 		static Palette live() {
 			return Live.PALETTE;
 		}
@@ -66,8 +67,39 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 					Level7Blocks.WET_CARPET.defaultBlockState(), Level7Blocks.WET_CARPET_PUDDLE.defaultBlockState(),
 					Level7Blocks.DAMP_CONCRETE_WALL.defaultBlockState(), Level7Blocks.DAMP_CEILING.defaultBlockState(),
 					Level7Blocks.CEILING_BEAM.defaultBlockState(), Level7Blocks.LIGHT_SHAFT.defaultBlockState(),
-					Level7Blocks.ROPE_LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH));
+					Level7Blocks.ROPE_LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH),
+					Palette::livePiece);
 		}
+
+		private static BlockState livePiece(Level7Layout.Piece piece, Direction facing, int part) {
+			Block block = switch (piece) {
+				case HOUSE_BOOKCASE -> Level7Blocks.HOUSE_BOOKCASE;
+				case COFFEE_TABLE -> Level7Blocks.COFFEE_TABLE;
+				case HOUSE_CHAIR -> Level7Blocks.HOUSE_CHAIR;
+				case FLUORESCENT_LAMP -> null;
+			};
+			if (block == null) {
+				return Level7Blocks.FLUORESCENT_LAMP.defaultBlockState().setValue(Level7LampBlock.MODE, Level7LampBlock.Mode.FLICKER);
+			}
+			return block.defaultBlockState().setValue(BigPropBlock.FACING, facing).setValue(BigPropBlock.PART, part);
+		}
+	}
+
+	/** The state of one cell of a laid-out piece. */
+	interface Pieces {
+		BlockState at(Level7Layout.Piece piece, Direction facing, int part);
+	}
+
+	/** The cell of a piece from {@code placed} at (lx, y, lz), or null. */
+	static @Nullable BlockState piece(Palette m, java.util.List<Level7Layout.Placed> placed, int lx, int y, int lz) {
+		for (Level7Layout.Placed p : placed) {
+			var piece = p.piece();
+			for (int part = 0; part < piece.cells(); part++) {
+				BlockPos c = BigPropBlock.cell(piece.width, piece.depth, new BlockPos(p.x(), p.y(), p.z()), p.facing(), part);
+				if (c.getX() == lx && c.getY() == y && c.getZ() == lz) return m.pieces().at(piece, p.facing(), part);
+			}
+		}
+		return null;
 	}
 
 	static BlockState blockAt(long seed, int x, int y, int z) {
@@ -134,10 +166,9 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 			return Level7Layout.inCeilingSlab(seed, x, z) ? m.slab() : AIR;
 		}
 		if (!inHouse || y < Level7Layout.SLAB_Y || y > Level7Layout.HOUSE_ROOF_Y) return AIR;
-		if (y == Level7Layout.HOUSE_ROOF_Y) {
-			if (lx == Level7Layout.HOUSE_CENTER && lz == Level7Layout.HOUSE_CENTER) return LAMP;
-			return lz == Level7Layout.HOUSE_CENTER ? m.beam() : m.roof();
-		}
+		if (y == Level7Layout.HOUSE_ROOF_Y) return lz == Level7Layout.HOUSE_CENTER ? m.beam() : m.roof();
+		BlockState furniture = piece(m, Level7Layout.HOUSE_PIECES, lx, y, lz);
+		if (furniture != null) return furniture;
 		boolean wall = lx == Level7Layout.HOUSE_MIN || lx == Level7Layout.HOUSE_MAX
 				|| lz == Level7Layout.HOUSE_MIN || lz == Level7Layout.HOUSE_MAX;
 		if (!wall) return AIR;
