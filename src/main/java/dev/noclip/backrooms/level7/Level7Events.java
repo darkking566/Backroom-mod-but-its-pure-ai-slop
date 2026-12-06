@@ -7,20 +7,38 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 
 /**
- * Level 7's per-player server tick, once a second. B05: the bone fog settles on bare skin (Fandom: the fog is bone
- * dust that settles on skin; the longer you stay, the worse it gets). Standing out on the open surface raises the
- * deposit, going indoors slowly clears it and getting into the water washes it off; a heavy deposit drains sanity.
- * The deposit lives on the player (synced to their own client for the edge grit), so there is no static state.
+ * Level 7's per-player server tick. Everything lives on the player as attachments (no static state, so switching
+ * worlds leaves nothing behind), and is cleared the moment a player is anywhere but Level 7.
+ * <ul>
+ *   <li>B05 skin deposit: the bone fog settles on bare skin out on the surface (Fandom), drains sanity when heavy.</li>
+ *   <li>B06 hypothermia, the swim bonus of ultra-pure water, surface air stretching the breath (Wikidot), and
+ *       pressure from the twilight band down; buoyancy itself is client-side (Level7Client), as players move there.</li>
+ * </ul>
  */
 public final class Level7Events {
 	public static final AttachmentType<Integer> SKIN_DEPOSIT = AttachmentRegistry.create(Level7.id("l7_skin_deposit"),
 			builder -> builder.initializer(() -> 0).persistent(Codec.INT)
 					.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
+	/** Hypothermia, 0..100 (synced for the client's breath fog and tests). */
+	public static final AttachmentType<Double> COLD = AttachmentRegistry.create(Level7.id("l7_cold"),
+			builder -> builder.initializer(() -> 0.0).persistent(Codec.DOUBLE)
+					.syncWith(ByteBufCodecs.DOUBLE, AttachmentSyncPredicate.targetOnly()));
+	/** Has breathed Level 7's surface air since arriving (Wikidot: it lets you hold your breath far longer). */
+	public static final AttachmentType<Boolean> SURFACE_AIR = AttachmentRegistry.create(Level7.id("l7_surface_air"),
+			builder -> builder.initializer(() -> false).persistent(Codec.BOOL));
+	private static final Identifier SWIM = Level7.id("l7_ultra_pure_water");
 
 	private Level7Events() {
 	}
@@ -30,25 +48,86 @@ public final class Level7Events {
 	}
 
 	private static void tick(MinecraftServer server) {
-		if (server.getTickCount() % 20 != 0) return;
+		boolean second = server.getTickCount() % 20 == 0;
+		if (second) {
+			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				if (!Level7.is(player.level())) leave(player);
+			}
+		}
 		for (ServerLevel level : Level7.activeLevels(server)) {
+			long time = level.getGameTime();
 			for (ServerPlayer player : level.players()) {
 				if (player.isSpectator()) continue;
-				int before = deposit(player);
-				int after = Level7SkinDeposit.next(before, player.isInWater(), outdoorsAboveSea(level, player));
-				if (after != before) player.setAttached(SKIN_DEPOSIT, after);
-				float drain = Level7SkinDeposit.sanityDrain(after);
-				if (drain > 0.0F && !player.isCreative()) PlayerRpg.drainSanity(player, drain);
+				everyTick(level, player, time);
+				if (second) everySecond(level, player);
 			}
 		}
 	}
 
-	public static int deposit(net.minecraft.world.entity.player.Player player) {
+	private static void everyTick(ServerLevel level, ServerPlayer player, long time) {
+		boolean under = player.isUnderWater();
+		if (!under) player.setAttached(SURFACE_AIR, true);
+		else if (Level7Survival.refundAir(time, Boolean.TRUE.equals(player.getAttached(SURFACE_AIR)))
+				&& player.getAirSupply() < player.getMaxAirSupply()) {
+			player.setAirSupply(player.getAirSupply() + 1);
+		}
+		int frost = Level7Survival.frostTicks(cold(player), player.getTicksRequiredToFreeze());
+		if (frost > 0) player.setTicksFrozen(Math.max(player.getTicksFrozen(), frost));
+		if (player.isInWater()) {
+			int pressure = Level7Survival.pressure(Level7Layout.bandAt(player.getBlockY()));
+			if (Level7Survival.pressureHurts(pressure, time, player.getHealth()) && !player.isCreative()) {
+				player.hurtServer(level, level.damageSources().drown(), 1.0F);
+			}
+		}
+	}
+
+	private static void everySecond(ServerLevel level, ServerPlayer player) {
+		boolean inWater = player.isInWater();
+		boolean outdoors = level.canSeeSky(player.blockPosition().above());
+		int before = deposit(player);
+		int after = Level7SkinDeposit.next(before, inWater, outdoors && player.getY() > Level7Layout.SEA_TOP);
+		if (after != before) player.setAttached(SKIN_DEPOSIT, after);
+		float drain = Level7SkinDeposit.sanityDrain(after);
+		if (drain > 0.0F && !player.isCreative()) PlayerRpg.drainSanity(player, drain);
+
+		Level7Layout.Band band = Level7Layout.bandAt(player.getBlockY());
+		double cold = Level7Survival.nextCold(cold(player), inWater, band, player.isPassenger(), !outdoors);
+		if (player.isCreative()) cold = 0.0;
+		player.setAttached(COLD, cold);
+		if (cold >= Level7Survival.HURT_COLD && player.getHealth() > Level7Survival.PRESSURE_FLOOR) {
+			player.hurtServer(level, level.damageSources().freeze(), 0.5F);
+		}
+		int pressure = inWater ? Level7Survival.pressure(band) : 0;
+		int slow = (cold >= Level7Survival.SLOW_COLD ? 1 : 0) + (pressure >= 1 ? 1 : 0) - 1;
+		if (slow >= 0) player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, slow, true, false, true));
+
+		AttributeInstance swim = player.getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY);
+		if (swim != null) {
+			swim.addOrUpdateTransientModifier(new AttributeModifier(SWIM, Level7Survival.SWIM_BONUS, AttributeModifier.Operation.ADD_VALUE));
+		}
+	}
+
+	/** Out of Level 7 (left, died elsewhere, logged back in somewhere else): nothing of the sea stays on you. */
+	private static void leave(ServerPlayer player) {
+		if (player.hasAttached(COLD)) player.removeAttached(COLD);
+		if (player.hasAttached(SKIN_DEPOSIT)) player.removeAttached(SKIN_DEPOSIT);
+		if (player.hasAttached(SURFACE_AIR)) player.removeAttached(SURFACE_AIR);
+		AttributeInstance swim = player.getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY);
+		if (swim != null && swim.getModifier(SWIM) != null) swim.removeModifier(SWIM);
+	}
+
+	public static int deposit(Player player) {
 		Integer d = player.getAttached(SKIN_DEPOSIT);
 		return d == null ? 0 : d;
 	}
 
-	private static boolean outdoorsAboveSea(ServerLevel level, ServerPlayer player) {
-		return player.getY() > Level7Layout.SEA_TOP && level.canSeeSky(player.blockPosition().above());
+	public static double cold(Player player) {
+		Double c = player.getAttached(COLD);
+		return c == null ? 0.0 : c;
+	}
+
+	public static boolean hasSwimBonus(Player player) {
+		AttributeInstance swim = player.getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY);
+		return swim != null && swim.getModifier(SWIM) != null;
 	}
 }

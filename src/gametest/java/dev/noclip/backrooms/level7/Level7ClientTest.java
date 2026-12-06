@@ -15,6 +15,7 @@ import net.minecraft.world.level.GameType;
  * Level 7 B02: arrive through the exit key "7", stand inside the entrance house, step out of the door into the sea
  * without fall damage, climb back up the ladder, leave for Level 6 and see the empty Level 7 deleted.
  * B05: depth band shots, light shafts, surface haze, and the skin deposit building outdoors and washing off at sea.
+ * B06: cold, warming indoors, stretched breath, buoyancy, swim bonus, frost, abyss pressure, cleared on leaving.
  */
 public final class Level7ClientTest implements FabricClientGameTest {
 	@Override
@@ -55,6 +56,7 @@ public final class Level7ClientTest implements FabricClientGameTest {
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, 75, off, 180, 5, "l7_b05_band_twilight");
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, 40, off, 180, 5, "l7_b05_band_midnight");
 			int[] floor = new int[1];
+			server.runOnServer(s -> Level7.active(s).getChunk(Level7Layout.HOUSE_CENTER >> 4, (int) off >> 4));
 			server.runOnServer(s -> floor[0] = Level7.active(s).getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR,
 					Level7Layout.HOUSE_CENTER, (int) off));
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Math.min(Level7Layout.MIDNIGHT_MIN_Y - 1.5, floor[0] + 2.5), off, 180, 20,
@@ -87,6 +89,57 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				if (d > 80) throw new IllegalStateException("The sea did not wash the bone dust off: " + d);
 			});
 
+			// B06: in the open sea the cold builds, the breath barely drops, the water lifts you and you swim faster.
+			double[] start = new double[1];
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				p.setAttached(Level7Events.COLD, 0.0);
+				p.setAirSupply(p.getMaxAirSupply());
+				p.teleportTo(Level7.active(s), Level7Layout.HOUSE_CENTER + 0.5, 110, Level7Layout.HOUSE_CENTER + 52.5, Set.of(), 0, 0, true);
+				start[0] = 110;
+			});
+			context.waitTicks(100);
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				if (Level7Events.cold(p) <= 0.0) throw new IllegalStateException("No cold after 5 s in the sea");
+				if (p.getAirSupply() < p.getMaxAirSupply() - 20) throw new IllegalStateException("Breath not stretched: " + p.getAirSupply());
+				if (p.getY() < start[0] + 1.0) throw new IllegalStateException("The water did not lift an idle swimmer: y=" + p.getY());
+				if (!Level7Events.hasSwimBonus(p)) throw new IllegalStateException("No ultra-pure water swim bonus");
+				// Indoors the cold goes away.
+				p.setAttached(Level7Events.COLD, 40.0);
+				p.teleportTo(Level7.active(s), Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1, Level7Layout.HOUSE_CENTER + 0.5,
+						Set.of(), 0, 0, true);
+			});
+			context.waitTicks(50);
+			server.runOnServer(s -> {
+				if (Level7Events.cold(player(s)) > 34.0) throw new IllegalStateException("No warming indoors: " + Level7Events.cold(player(s)));
+			});
+			// Deep cold shows frost (never a vanilla freeze); abyss pressure takes half hearts but stops before killing.
+			int[] abyss = new int[1];
+			server.runOnServer(s -> Level7.active(s).getChunk((Level7Layout.HOUSE_CENTER + 300) >> 4, (Level7Layout.HOUSE_CENTER + 300) >> 4));
+			server.runOnServer(s -> abyss[0] = Level7.active(s).getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR,
+					Level7Layout.HOUSE_CENTER + 300, Level7Layout.HOUSE_CENTER + 300) + 2);
+			float[] health = new float[1];
+			for (int i = 0; i < 12; i++) {
+				server.runOnServer(s -> {
+					ServerPlayer p = player(s);
+					if (health[0] == 0) health[0] = p.getHealth();
+					p.setAttached(Level7Events.COLD, 96.0);
+					p.teleportTo(Level7.active(s), Level7Layout.HOUSE_CENTER + 300.5, abyss[0], Level7Layout.HOUSE_CENTER + 300.5,
+							Set.of(), 0, 0, true);
+				});
+				context.waitTicks(20);
+			}
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				if (p.getTicksFrozen() <= 0) throw new IllegalStateException("No frost at deep cold");
+				if (p.getHealth() >= health[0]) throw new IllegalStateException("Abyss pressure and deep cold never hurt: " + p.getHealth());
+				if (p.isDeadOrDying()) throw new IllegalStateException("Pressure or cold killed the player");
+				p.setAttached(Level7Events.COLD, 0.0);
+				p.setHealth(p.getMaxHealth());
+				p.setTicksFrozen(0);
+			});
+
 			// Step out of the door in survival: fall 5 blocks into the water, no damage.
 			server.runOnServer(s -> {
 				ServerPlayer p = player(s);
@@ -117,6 +170,13 @@ public final class Level7ClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> player(s).setGameMode(GameType.SPECTATOR));
 			server.runOnServer(s -> LevelExits.use(player(s), "6"));
 			server.waitFor(s -> Level6.is(player(s).level()), 120);
+			context.waitTicks(25);
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				if (p.hasAttached(Level7Events.COLD) || p.hasAttached(Level7Events.SKIN_DEPOSIT) || Level7Events.hasSwimBonus(p)) {
+					throw new IllegalStateException("Level 7 state stayed on the player after leaving");
+				}
+			});
 			server.waitFor(s -> Level7.active(s) == null, 400);
 		} finally {
 			context.runOnClient(c -> Look.setLitAuditMode(false));

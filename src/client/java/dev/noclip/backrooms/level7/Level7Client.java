@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * haze lying on the sea and foam where the still water meets something solid, marine snow, twilight bone chips and
  * bubble strings below, the bone-dust grit at the screen edge (skin deposit), and the light shafts' tint. Without a
  * shader pack everything runs at full strength; with one, the fog is left to the pack and the rest is thinned out.
+ * B06: buoyancy, and the pressure tremor and ringing ears below the daylight band.
  */
 public final class Level7Client {
 	private static final DustParticleOptions BONE_HAZE = new DustParticleOptions(0xB9BFBF, 2.4F);
@@ -65,7 +66,10 @@ public final class Level7Client {
 	private static void tick(Minecraft client) {
 		ClientLevel level = client.level;
 		LocalPlayer player = client.player;
-		if (level == null || player == null || !Level7.is(level) || Look.isLitAuditMode() || client.isPaused()) return;
+		if (level == null || player == null || !Level7.is(level) || client.isPaused()) return;
+		buoy(player);
+		if (Look.isLitAuditMode()) return;
+		pressure(level, player);
 		if ((player.tickCount & 1) != 0) return;
 		RandomSource random = level.getRandom();
 		boolean full = !Look.shadersActive();
@@ -89,6 +93,32 @@ public final class Level7Client {
 			for (int k = 0; k < 2; k++) {
 				level.addParticle(FOAM, x + random.nextDouble(), Level7Layout.SURFACE_Y + 0.05, z + random.nextDouble(), 0.0, 0.0, 0.0);
 			}
+		}
+	}
+
+	/** B06 ultra-pure water: you rise unless you dive (sneak, or swim nose-down). Movement is the client's to make. */
+	private static void buoy(LocalPlayer player) {
+		if (!player.isInWater() || player.isSpectator() || player.getAbilities().flying || player.isPassenger()) return;
+		boolean diving = player.isShiftKeyDown() || (player.isSwimming() && player.getXRot() > 25.0F);
+		var v = player.getDeltaMovement();
+		double vy = Level7Survival.buoyancy(v.y, diving);
+		if (vy != v.y) player.setDeltaMovement(v.x, vy, v.z);
+	}
+
+	/** B06 pressure from the twilight band down: a faint tremor of the view, and ringing ears from midnight down. */
+	private static void pressure(ClientLevel level, LocalPlayer player) {
+		if (!player.isUnderWater() || player.isSpectator()) return;
+		int pressure = Level7Survival.pressure(Level7Layout.bandAt(Mth.floor(player.getEyeY())));
+		if (pressure == 0) return;
+		if ((player.tickCount & 3) == 0) {
+			RandomSource r = level.getRandom();
+			float j = 0.06F * pressure;
+			player.setYRot(player.getYRot() + (r.nextFloat() - 0.5F) * j);
+			player.setXRot(Mth.clamp(player.getXRot() + (r.nextFloat() - 0.5F) * j, -90.0F, 90.0F));
+		}
+		if (pressure >= 2 && player.tickCount % 90 == 0) {
+			level.playLocalSound(player.getX(), player.getEyeY(), player.getZ(), net.minecraft.sounds.SoundEvents.BEACON_AMBIENT,
+					net.minecraft.sounds.SoundSource.AMBIENT, 0.22F, 0.5F, false);
 		}
 	}
 
