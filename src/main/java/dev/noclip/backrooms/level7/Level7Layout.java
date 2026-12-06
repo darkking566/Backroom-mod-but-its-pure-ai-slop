@@ -1,0 +1,121 @@
+package dev.noclip.backrooms.level7;
+
+/**
+ * Level 7 ("Thalassophobia", docs/5-樓層/014-Level7-深海恐懼症.md) height bands and B02 skeleton terrain.
+ * <ul>
+ *   <li>Water fills {@code y <= 127}; the sea surface is the plane {@code y = 128}.</li>
+ *   <li>Daylight {@code 96..127}, twilight {@code 56..95}, midnight {@code 24..55}, abyss {@code 0..23}.</li>
+ *   <li>Start region {@code (0, 0)}: the entrance house sits on a concrete ceiling fragment ({@code y = 133}),
+ *       above the shallow shelf that tops the tall seamount (Wikidot: it lies almost right below the entrance room);
+ *       past the shelf the seabed drops near-vertically into the deep (Fandom).</li>
+ * </ul>
+ */
+public final class Level7Layout {
+	public static final int MIN_Y = 0;
+	public static final int HEIGHT = 192;
+	public static final int MAX_Y = MIN_Y + HEIGHT - 1;
+	public static final int REGION_SIZE = 160;
+
+	/** Top water block; the surface plane is {@code SEA_TOP + 1}. */
+	public static final int SEA_TOP = 127;
+	public static final int SURFACE_Y = SEA_TOP + 1;
+	public static final int DAYLIGHT_MIN_Y = 96;
+	public static final int TWILIGHT_MIN_Y = 56;
+	public static final int MIDNIGHT_MIN_Y = 24;
+
+	/** Entrance house in region (0, 0): 9x9 footprint, floor block (= ceiling slab) at y = 133. */
+	public static final int HOUSE_CENTER = 80;
+	public static final int HOUSE_MIN = HOUSE_CENTER - 4;
+	public static final int HOUSE_MAX = HOUSE_CENTER + 4;
+	public static final int SLAB_Y = 133;
+	public static final int HOUSE_ROOF_Y = SLAB_Y + 4;
+	/** Front door in the south wall; the porch hole right outside drops straight to the sea. */
+	public static final int DOOR_X = HOUSE_CENTER;
+	public static final int DOOR_Z = HOUSE_MAX;
+	public static final int PORCH_MIN_Z = HOUSE_MAX + 1;
+	public static final int PORCH_MAX_Z = HOUSE_MAX + 2;
+	/** Placeholder ladder (B07 makes it the rope ladder) hangs in the porch hole, on a post just south of it. */
+	public static final int LADDER_Z = PORCH_MAX_Z;
+	public static final int POST_Z = PORCH_MAX_Z + 1;
+
+	static final int SHELF_TOP = 123;
+	static final int SHELF_RADIUS = 30;
+	static final int CLIFF_WIDTH = 6;
+	static final int SLAB_RADIUS = 20;
+
+	public enum Band { SKY, DAYLIGHT, TWILIGHT, MIDNIGHT, ABYSS }
+
+	private Level7Layout() {
+	}
+
+	public static Band bandAt(int y) {
+		if (y > SEA_TOP) return Band.SKY;
+		if (y >= DAYLIGHT_MIN_Y) return Band.DAYLIGHT;
+		if (y >= TWILIGHT_MIN_Y) return Band.TWILIGHT;
+		if (y >= MIDNIGHT_MIN_Y) return Band.MIDNIGHT;
+		return Band.ABYSS;
+	}
+
+	public static int regionCoord(int worldCoord) {
+		return Math.floorDiv(worldCoord, REGION_SIZE);
+	}
+
+	public static int localCoord(int worldCoord) {
+		return Math.floorMod(worldCoord, REGION_SIZE);
+	}
+
+	static boolean isStartRegion(int x, int z) {
+		return regionCoord(x) == 0 && regionCoord(z) == 0;
+	}
+
+	/** Where an arriving player stands: inside the entrance house, a step back from the door. */
+	public static double[] arrival() {
+		return new double[] {HOUSE_CENTER + 0.5, SLAB_Y + 1, HOUSE_CENTER + 0.5};
+	}
+
+	/** Top solid block of the seabed column at (x, z). */
+	public static int seabedY(long seed, int x, int z) {
+		int deep = deepFloorY(seed, x, z);
+		if (!isStartRegion(x, z)) return deep;
+		double dx = localCoord(x) - HOUSE_CENTER;
+		double dz = localCoord(z) - HOUSE_CENTER;
+		double d = Math.hypot(dx, dz);
+		double angle = Math.atan2(dz, dx);
+		double phase = ((seed >>> 8) & 0xFFFFL) / 65535.0 * Math.PI * 2.0;
+		double radius = SHELF_RADIUS + 4.0 * Math.sin(3 * angle + phase) + 2.0 * Math.cos(5 * angle - phase);
+		int shelf = SHELF_TOP + (int) Math.round(1.4 * Math.sin(x * 0.31 + phase) + 1.1 * Math.cos(z * 0.27 - phase));
+		if (d <= radius) return shelf;
+		if (d >= radius + CLIFF_WIDTH) return deep;
+		double t = (d - radius) / CLIFF_WIDTH;
+		return (int) Math.round(shelf + (deep - shelf) * t * t * (3.0 - 2.0 * t));
+	}
+
+	/** Undulating abyss floor everywhere outside the start shelf: never flat (tar ridges and troughs). */
+	static int deepFloorY(long seed, int x, int z) {
+		double pa = (seed & 0xFFFFL) / 65535.0 * Math.PI * 2.0;
+		double pb = ((seed >>> 16) & 0xFFFFL) / 65535.0 * Math.PI * 2.0;
+		// Two short diagonal ripples (about 8-12 blocks) keep every 16x16 patch rough; long waves make the ridges.
+		double h = 12.0
+				+ Math.sin(x * 0.043 + pa) * 3.0
+				+ Math.cos(z * 0.051 + pb) * 3.0
+				+ Math.sin((x + z) * 0.13 + pb) * 2.0
+				+ Math.sin(x * 0.61 + z * 0.47 + pa) * 2.0
+				+ Math.cos(x * 0.43 - z * 0.67 + pb) * 1.8;
+		return (int) Math.round(Math.clamp(h, 2.0, 23.0));
+	}
+
+	/** The irregular concrete ceiling fragment the entrance house sits on. */
+	static boolean inCeilingSlab(long seed, int x, int z) {
+		if (!isStartRegion(x, z)) return false;
+		double dx = localCoord(x) - HOUSE_CENTER;
+		double dz = localCoord(z) - HOUSE_CENTER;
+		double angle = Math.atan2(dz, dx);
+		double phase = ((seed >>> 24) & 0xFFFFL) / 65535.0 * Math.PI * 2.0;
+		double radius = SLAB_RADIUS + 3.0 * Math.sin(4 * angle + phase) + 1.5 * Math.cos(7 * angle);
+		return Math.hypot(dx, dz) <= radius;
+	}
+
+	static boolean inPorchHole(int lx, int lz) {
+		return lx >= DOOR_X - 1 && lx <= DOOR_X + 1 && lz >= PORCH_MIN_Z && lz <= PORCH_MAX_Z;
+	}
+}
