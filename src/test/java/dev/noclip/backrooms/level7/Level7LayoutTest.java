@@ -122,7 +122,37 @@ class Level7LayoutTest {
 					case COFFEE_TABLE -> Blocks.OAK_SLAB.defaultBlockState();
 					case HOUSE_CHAIR -> Blocks.OAK_STAIRS.defaultBlockState();
 					case FLUORESCENT_LAMP -> Blocks.SEA_LANTERN.defaultBlockState();
+					case HULL_PLATE -> Blocks.IRON_BLOCK.defaultBlockState();
+					case RIVET_WALL -> Blocks.DEEPSLATE_TILES.defaultBlockState();
+					case HULL_GRATE -> Blocks.CHISELED_STONE_BRICKS.defaultBlockState();
+					case METAL_BUNK_BED -> Blocks.DRIED_KELP_BLOCK.defaultBlockState();
+					case FOLDING_CHAIR -> Blocks.ACACIA_STAIRS.defaultBlockState();
+					case CABIN_BOOKSHELF -> Blocks.CHISELED_BOOKSHELF.defaultBlockState();
+					case RICKETY_STAIRS -> Blocks.STONE_STAIRS.defaultBlockState();
+					case HULL_HATCH -> Blocks.IRON_TRAPDOOR.defaultBlockState();
+					case BROKEN_LAMP -> Blocks.REDSTONE_LAMP.defaultBlockState();
 				});
+	}
+
+	@Test
+	void metalCabinFloatsWithAColdPoolAndAHatch() {
+		long seed = 7L;
+		int fy = Level7Layout.CABIN_FLOOR_Y;
+		int cx = Level7Layout.CABIN_MIN_X + 3;
+		int cz = Level7Layout.HOUSE_CENTER;
+		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, cx, fy, cz).is(Blocks.CHISELED_STONE_BRICKS), "grate floor at the sea top");
+		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, cx, fy + 1, cz).is(Blocks.WATER), "knee-deep pool");
+		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, cx, fy + 2, cz).isAir(), "headroom above the pool");
+		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.CABIN_MIN_X, fy - 1, cz).is(Blocks.IRON_BLOCK), "hull skirt in the sea");
+		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.HATCH_X, Level7Layout.CABIN_ROOF_Y, Level7Layout.HATCH_Z)
+				.is(Blocks.IRON_TRAPDOOR), "roof hatch");
+		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.HATCH_X, fy + 2, Level7Layout.HATCH_Z).is(Blocks.STONE_STAIRS),
+				"top stair right under the hatch");
+		double[] a = Level7Layout.cabinArrival();
+		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, (int) Math.floor(a[0]), (int) a[1], (int) Math.floor(a[2])).isAir(),
+				"arrivals stand on the top stair");
+		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, cx, Level7Layout.CABIN_ROOF_Y + 1, cz).isAir(), "open sky over the roof");
+		assertTrue(Level7HatchBlock.quiet(Level7HatchBlock.QUIET_STRENGTH) && !Level7HatchBlock.quiet(0));
 	}
 
 	@Test
@@ -184,7 +214,9 @@ class Level7LayoutTest {
 	@Test
 	void lightShaftsFallThroughThePorchHoleAndAroundTheSlab() {
 		var m = standIn();
-		assertEquals(m.shaft(), Level7ChunkGenerator.blockAt(m, 0L, Level7Layout.DOOR_X - 1, Level7Layout.SEA_TOP, Level7Layout.PORCH_MIN_Z));
+		assertEquals(m.shaft(), Level7ChunkGenerator.blockAt(m, 0L, Level7Layout.DOOR_X - 1, Level7Layout.SEA_TOP - 1, Level7Layout.PORCH_MIN_Z));
+		assertEquals(Blocks.WATER.defaultBlockState(), Level7ChunkGenerator.blockAt(m, 0L, Level7Layout.DOOR_X - 1, Level7Layout.SEA_TOP, Level7Layout.PORCH_MIN_Z),
+				"the surface water block stays over a shaft");
 		int rim = 0, open = 0;
 		for (long seed : SEEDS) {
 			for (int x = 40; x < 120; x++) {

@@ -71,6 +71,38 @@ public final class Level7ClientTest implements FabricClientGameTest {
 			shoot(context, game, Level7Layout.HOUSE_MAX - 0.7, Level7Layout.SLAB_Y + 1, Level7Layout.HOUSE_MAX - 0.7, 135, 12, "l7_b08_house_room");
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 1.5, Level7Layout.SLAB_Y + 1, Level7Layout.HOUSE_CENTER - 0.5, 90, 8, "l7_b08_house_bookcase");
 
+			// B09: the metal cabin east of the house: bunk bed with its foot, chair, bookshelf, stairs, and the hatch opens.
+			shoot(context, game, Level7Layout.CABIN_MIN_X + 1.2, Level7Layout.CABIN_FLOOR_Y + 2.2, Level7Layout.HOUSE_CENTER + 0.5, 270, 15,
+					"l7_b09_cabin_inside");
+			shoot(context, game, Level7Layout.CABIN_MIN_X - 7.5, Level7Layout.SURFACE_Y + 3, Level7Layout.HOUSE_CENTER - 6.5, 300, 12,
+					"l7_b09_cabin_outside");
+			server.runOnServer(s -> {
+				var l7 = Level7.active(s);
+				var head = new net.minecraft.core.BlockPos(Level7Layout.CABIN_MIN_X + 1, Level7Layout.CABIN_FLOOR_Y + 1, Level7Layout.CABIN_MIN_Z + 1);
+				if (!l7.getBlockState(head).is(Level7Blocks.METAL_BUNK_BED) || !l7.getBlockState(head.south()).is(Level7Blocks.METAL_BUNK_BED)) {
+					throw new IllegalStateException("Bunk bed or its foot missing: " + l7.getBlockState(head) + " / " + l7.getBlockState(head.south()));
+				}
+				for (var placed : Level7Layout.CABIN_PIECES) {
+					if (l7.getBlockState(new net.minecraft.core.BlockPos(placed.x(), placed.y(), placed.z())).isAir()) {
+						throw new IllegalStateException(placed.piece() + " missing in the cabin");
+					}
+				}
+				var hatch = new net.minecraft.core.BlockPos(Level7Layout.HATCH_X, Level7Layout.CABIN_ROOF_Y, Level7Layout.HATCH_Z);
+				var p = player(s);
+				p.setGameMode(GameType.SURVIVAL);
+				double[] a = Level7Layout.cabinArrival();
+				p.teleportTo(l7, a[0], a[1], a[2], Set.of(), 0, -60, true);
+				l7.getBlockState(hatch).useWithoutItem(l7, p, new net.minecraft.world.phys.BlockHitResult(
+						net.minecraft.world.phys.Vec3.atCenterOf(hatch), net.minecraft.core.Direction.DOWN, hatch, false));
+				if (!l7.getBlockState(hatch).getValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN)) {
+					throw new IllegalStateException("The cabin hatch did not open");
+				}
+			});
+			context.waitTicks(10);
+			server.runOnServer(s -> {
+				if (player(s).isInWall()) throw new IllegalStateException("Cabin arrival spot is inside a block");
+			});
+
 			// Inside the house looking at the door, then out over the porch hole looking down at the sea.
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1, Level7Layout.HOUSE_MIN + 1.5, 0, 10, "l7_b02_house_door");
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1.5, Level7Layout.DOOR_Z - 0.5, 0, 70, "l7_b02_porch_down");

@@ -55,7 +55,11 @@ public final class Level7Layout {
 
 	/** Furniture and props the generator lays out (block-model pieces, props.BigPropBlock), with their footprint. */
 	public enum Piece {
-		HOUSE_BOOKCASE(2, 1, 2), COFFEE_TABLE(2, 1, 1), HOUSE_CHAIR(1, 1, 1), FLUORESCENT_LAMP(1, 1, 1);
+		HOUSE_BOOKCASE(2, 1, 2), COFFEE_TABLE(2, 1, 1), HOUSE_CHAIR(1, 1, 1), FLUORESCENT_LAMP(1, 1, 1),
+		// B09 metal cabin: its shell blocks, then its pieces
+		HULL_PLATE(1, 1, 1), RIVET_WALL(1, 1, 1), HULL_GRATE(1, 1, 1),
+		METAL_BUNK_BED(1, 2, 1), FOLDING_CHAIR(1, 1, 1), CABIN_BOOKSHELF(2, 1, 2), RICKETY_STAIRS(1, 1, 1),
+		HULL_HATCH(1, 1, 1), BROKEN_LAMP(1, 1, 1);
 
 		public final int width;
 		public final int depth;
@@ -70,6 +74,41 @@ public final class Level7Layout {
 		public int cells() {
 			return width * depth * height;
 		}
+	}
+
+	/**
+	 * B09 sealed metal cabin (Fandom, the main way in): one only, fixed on the surface about 40 blocks east of the
+	 * house. 7 x 5 footprint; floor at the sea top, an ice-cold knee-deep pool inside, three blocks of headroom, a
+	 * roof hatch reached by a rickety two-step stair. Arrivals from other levels land on its stair landing.
+	 */
+	public static final int CABIN_MIN_X = HOUSE_CENTER + 37;
+	public static final int CABIN_MAX_X = CABIN_MIN_X + 6;
+	public static final int CABIN_MIN_Z = HOUSE_CENTER - 2;
+	public static final int CABIN_MAX_Z = HOUSE_CENTER + 2;
+	public static final int CABIN_FLOOR_Y = SEA_TOP;
+	public static final int CABIN_ROOF_Y = CABIN_FLOOR_Y + 4;
+	/** The rusted skirt hangs this far into the sea, so the cabin reads as a floating hull. */
+	public static final int CABIN_SKIRT_Y = CABIN_FLOOR_Y - 2;
+	public static final int HATCH_X = CABIN_MAX_X - 1;
+	public static final int HATCH_Z = CABIN_MAX_Z - 1;
+
+	public static final java.util.List<Placed> CABIN_PIECES = java.util.List.of(
+			new Placed(Piece.METAL_BUNK_BED, CABIN_MIN_X + 1, CABIN_FLOOR_Y + 1, CABIN_MIN_Z + 1, Direction.NORTH),
+			new Placed(Piece.FOLDING_CHAIR, CABIN_MIN_X + 2, CABIN_FLOOR_Y + 1, CABIN_MAX_Z - 1, Direction.NORTH),
+			new Placed(Piece.CABIN_BOOKSHELF, CABIN_MAX_X - 1, CABIN_FLOOR_Y + 1, CABIN_MIN_Z + 2, Direction.WEST),
+			new Placed(Piece.RICKETY_STAIRS, HATCH_X - 1, CABIN_FLOOR_Y + 1, HATCH_Z, Direction.EAST),
+			new Placed(Piece.HULL_PLATE, HATCH_X, CABIN_FLOOR_Y + 1, HATCH_Z, Direction.NORTH),
+			new Placed(Piece.RICKETY_STAIRS, HATCH_X, CABIN_FLOOR_Y + 2, HATCH_Z, Direction.EAST),
+			new Placed(Piece.HULL_HATCH, HATCH_X, CABIN_ROOF_Y, HATCH_Z, Direction.WEST),
+			new Placed(Piece.BROKEN_LAMP, CABIN_MIN_X + 3, CABIN_ROOF_Y - 1, HOUSE_CENTER, Direction.NORTH));
+
+	/** Where people arriving from other levels appear: on the top stair, under the hatch. */
+	public static double[] cabinArrival() {
+		return new double[] {HATCH_X + 0.5, CABIN_FLOOR_Y + 3, HATCH_Z + 0.5};
+	}
+
+	static boolean inCabin(int lx, int lz) {
+		return lx >= CABIN_MIN_X && lx <= CABIN_MAX_X && lz >= CABIN_MIN_Z && lz <= CABIN_MAX_Z;
 	}
 
 	/** A piece laid out with its part 0 at (x, y, z) in region-local x/z and world y. */
@@ -108,13 +147,14 @@ public final class Level7Layout {
 	 * space here together with its bounds in {@link #spaceBounds} and its prop count in {@link #propGroups}.
 		 */
 	public static Set<SpaceId> implementedSpaces() {
-		return EnumSet.of(SpaceId.ENTRANCE_HOUSE);
+		return EnumSet.of(SpaceId.ENTRANCE_HOUSE, SpaceId.METAL_CABIN);
 	}
 
 	/** Room box {minX, maxX, minY, maxY, minZ, maxZ} in world coordinates, or null before the space exists. */
 	public static int @Nullable [] spaceBounds(SpaceId space) {
 		return switch (space) {
 			case ENTRANCE_HOUSE -> new int[] {HOUSE_MIN, HOUSE_MAX, SLAB_Y, HOUSE_ROOF_Y, HOUSE_MIN, HOUSE_MAX};
+			case METAL_CABIN -> new int[] {CABIN_MIN_X, CABIN_MAX_X, CABIN_FLOOR_Y, CABIN_ROOF_Y, CABIN_MIN_Z, CABIN_MAX_Z};
 			default -> null;
 		};
 	}
@@ -123,6 +163,8 @@ public final class Level7Layout {
 	public static int propGroups(SpaceId space) {
 		return switch (space) {
 			case ENTRANCE_HOUSE -> HOUSE_PIECES.size();
+			// bunk bed, folding chair, bookshelf, the stair with its hatch
+			case METAL_CABIN -> 4;
 			default -> 0;
 		};
 	}

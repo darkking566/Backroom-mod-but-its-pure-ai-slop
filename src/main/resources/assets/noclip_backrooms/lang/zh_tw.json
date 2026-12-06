@@ -3870,5 +3870,10 @@
   "block.noclip_backrooms.l7_fluorescent_lamp": "螢光吊燈",
   "message.noclip_backrooms.l7_bookcase.paper": "你抽出一本書。翻不開——書皮裡包的是一整塊實心的紙。",
   "message.noclip_backrooms.l7_bookcase.notes": "書皮內側有人用鉛筆寫著：「96 以上有光，56 以上灰，再下去全黑。牠怕光。別用兩次。」",
-  "message.noclip_backrooms.l7_bookcase.down": "每一本書背都寫著同一個字。下去 下去 下去 下去 下去 下去"
+  "message.noclip_backrooms.l7_bookcase.down": "每一本書背都寫著同一個字。下去 下去 下去 下去 下去 下去",
+  "block.noclip_backrooms.l7_metal_bunk_bed": "生鏽的金屬雙層床",
+  "block.noclip_backrooms.l7_folding_chair": "折疊椅",
+  "block.noclip_backrooms.l7_cabin_bookshelf": "拼裝書架",
+  "block.noclip_backrooms.l7_rickety_stairs": "搖晃的鐵樓梯",
+  "block.noclip_backrooms.l7_hull_hatch": "艙頂金屬艙蓋"
 }

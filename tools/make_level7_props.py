@@ -137,7 +137,37 @@ TEXTURES = [
     lambda: tube("l7_lamp_tube_lit", (226, 240, 232), 1.0),
     lambda: tube("l7_lamp_tube_dying", (214, 190, 126), 0.55),
     lambda: tube("l7_lamp_tube_off", (120, 126, 124), 0.0),
+    # B09 metal cabin
+    lambda: metal("l7_prop_bunk_steel", 806, (70, 74, 78), rust=0.55, sm=0.45),
+    lambda: fabric("l7_prop_mattress", 807, (112, 104, 84)),
+    lambda: wood("l7_prop_crate_plank", 808, (104, 86, 60), wet=0.9),
+    lambda: hatch("l7_hull_hatch", 809),
 ]
+
+
+def hatch(name, seed):
+    """Round-cornered steel hatch with a hand wheel and a ring of rivets, rust bleeding from every rivet."""
+    yy, xx = np.mgrid[0:P, 0:P].astype(np.float32)
+    n = fbm(seed)
+    r = np.hypot(xx - 31.5, yy - 31.5)
+    rust = np.clip((fbm(seed + 3, 3) - 0.45) * 3.0, 0, 1)
+    base = np.dstack([(66 * (1 - rust) + 104 * rust) * (0.85 + 0.3 * n), (70 * (1 - rust) + 56 * rust) * (0.85 + 0.3 * n),
+                      (72 * (1 - rust) + 38 * rust) * (0.85 + 0.3 * n)])
+    height = 0.45 + 0.1 * n
+    rim = (np.minimum(np.minimum(xx, 63 - xx), np.minimum(yy, 63 - yy)) < 4)
+    base[rim] *= 0.7
+    height = np.where(rim, 0.75, height)
+    wheel = (np.abs(r - 15) < 2.2) | ((r < 15) & ((np.abs(xx - 31.5) < 1.6) | (np.abs(yy - 31.5) < 1.6)))
+    base[wheel] = np.array([118, 40, 32]) * (0.8 + 0.3 * n[wheel, None])
+    height = np.where(wheel, 0.95, height)
+    for a in np.linspace(0, 2 * np.pi, 16, endpoint=False):
+        cx, cy = 31.5 + 25 * np.cos(a), 31.5 + 25 * np.sin(a)
+        dot = np.hypot(xx - cx, yy - cy) < 1.8
+        base[dot] = (150, 146, 138)
+        height = np.where(dot, 1.0, height)
+        streak = (np.abs(xx - cx) < 1.2) & (yy > cy) & (yy < cy + 6)
+        base[streak] = base[streak] * 0.6 + np.array([110, 52, 30]) * 0.4
+    save(name, base, height, 0.4 * (1 - rust), 0.7)
 
 
 # ---------------------------------------------------------------- models
@@ -242,7 +272,82 @@ def fluorescent_lamp():
     self_drop(name)
 
 
-PROPS = [house_bookcase, coffee_table, house_chair, fluorescent_lamp]
+def metal_bunk_bed():
+    """One-cell model for tools/make_long_beds.py, which stretches it two long and cuts head and foot. Two decks
+    in one cell (the cabin has three blocks of headroom); rusted angle-iron posts, stained mattresses."""
+    t = tx(steel="l7_prop_bunk_steel", mat="l7_prop_mattress")
+    e = [box([1, 0, 1], [3, 16, 3], "steel"), box([13, 0, 1], [15, 16, 3], "steel"),
+         box([1, 0, 13], [3, 16, 15], "steel"), box([13, 0, 13], [15, 16, 15], "steel"),
+         box([1, 3, 1], [15, 4, 15], "steel"), box([2, 4, 2], [14, 6, 14], "mat"),
+         box([1, 10, 1], [15, 11, 15], "steel"), box([2, 11, 2], [14, 12.5, 14], "mat"),
+         box([1, 14, 1], [2, 15, 15], "steel"), box([14, 14, 1], [15, 15, 15], "steel")]
+    write_json(MODELS / "l7_metal_bunk_bed.json", {"textures": t, "elements": e})
+    write_json(ASSETS / "items" / "l7_metal_bunk_bed.json",
+               {"model": {"type": "minecraft:model", "model": "noclip_backrooms:block/level7/l7_metal_bunk_bed"}})
+    self_drop("l7_metal_bunk_bed")
+
+
+def folding_chair():
+    """Steel folding chair, back on the +Z side; its seat sags."""
+    t = tx(steel="l7_prop_bunk_steel", seat="l7_prop_mattress")
+    e = [box([3, 0, 3], [4, 8, 4], "steel", ), box([12, 0, 3], [13, 8, 4], "steel"),
+         box([3, 0, 12], [4, 14, 13], "steel"), box([12, 0, 12], [13, 14, 13], "steel"),
+         box([3, 7, 3], [13, 8, 12], "seat"), box([3.5, 9.5, 12], [12.5, 13.5, 12.8], "steel"),
+         box([3, 1, 7], [13, 1.8, 8], "steel")]
+    big_prop("l7_folding_chair", [e], t, keep=True)
+
+
+def cabin_bookshelf():
+    """2x2x1 shelf knocked together from crate planks and steel angle; the same solid paper books."""
+    t = tx(wood="l7_prop_crate_plank", steel="l7_prop_bunk_steel", books="l7_prop_book_spines")
+    def cell(left, top):
+        side = [0, 2] if left else [14, 16]
+        e = [box([side[0], 0, 3], [side[1], 16, 5], "steel"), box([side[0], 0, 12], [side[1], 16, 14], "steel"),
+             box([0, 0, 3], [16, 1.5, 14], "wood"), box([0, 7.5, 3], [16, 9, 14], "wood"),
+             box([1 if left else 0, 1.5, 6], [16 if left else 15, 7.5, 11], "books"),
+             box([1 if left else 0, 9, 6], [16 if left else 15, 14 if not top else 12, 11], "books")]
+        if top:
+            e.append(box([0, 14.5, 3], [16, 16, 14], "wood"))
+        return e
+    big_prop("l7_cabin_bookshelf", [cell(True, False), cell(False, False), cell(True, True), cell(False, True)], t, keep=False)
+
+
+def rickety_stairs():
+    """Vanilla stair shapes in rusted hull plate (the 128 face texture)."""
+    name, tex = "l7_rickety_stairs", "noclip_backrooms:block/level7/l7_rusted_hull_plate"
+    for suffix, parent in (("", "stairs"), ("_inner", "inner_stairs"), ("_outer", "outer_stairs")):
+        write_json(MODELS / f"{name}{suffix}.json", {"parent": f"minecraft:block/{parent}",
+                                                     "textures": {"bottom": tex, "top": tex, "side": tex}})
+    template = json.loads((ASSETS / "blockstates/station_stairs.json").read_text(encoding="utf-8"))
+    text = json.dumps(template).replace("level0p1/station_stairs", f"level7/{name}")
+    write_json(ASSETS / "blockstates" / f"{name}.json", json.loads(text))
+    write_json(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": f"noclip_backrooms:block/level7/{name}"}})
+    self_drop(name)
+
+
+def hull_hatch():
+    """Trapdoor shapes (minecraft template_trapdoor_*), turned by facing."""
+    name = "l7_hull_hatch"
+    tex = f"noclip_backrooms:block/level7/{name}"
+    for part in ("bottom", "top", "open"):
+        write_json(MODELS / f"{name}_{part}.json", {"parent": f"minecraft:block/template_trapdoor_{part}", "textures": {"texture": tex}})
+    variants = {}
+    for facing, rot in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+        for half in ("bottom", "top"):
+            for opened in ("false", "true"):
+                v = {"model": f"noclip_backrooms:block/level7/{name}_{'open' if opened == 'true' else half}"}
+                if rot:
+                    v["y"] = rot
+                for powered in ("false", "true"):
+                    for wl in ("false", "true"):
+                        variants[f"facing={facing},half={half},open={opened},powered={powered},waterlogged={wl}"] = v
+    write_json(ASSETS / "blockstates" / f"{name}.json", {"variants": variants})
+    write_json(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": f"noclip_backrooms:block/level7/{name}_bottom"}})
+    self_drop(name)
+
+
+PROPS = [house_bookcase, coffee_table, house_chair, fluorescent_lamp,
+         metal_bunk_bed, folding_chair, cabin_bookshelf, rickety_stairs, hull_hatch]
 
 
 def main() -> None:

@@ -17,6 +17,7 @@ BEDS = {
     "clinic_bed": ("level1", 0), "hospital_bed": ("level1", 0), "cot": ("level1", 0), "bedroll": ("level1", 2),
     "cot_frame": ("level2", 0), "sleeping_mat": ("level2", 0),
     "meg_cot": ("level3", 2), "omega_cot": ("level4", 2), "camp_sleeping_bag": ("level4", 2),
+    "l7_metal_bunk_bed": ("level7", 2),
 }
 # Textures with a pillow or a mark drawn on them: (the half that keeps it, the plain patch the other half shows)
 ONCE = {

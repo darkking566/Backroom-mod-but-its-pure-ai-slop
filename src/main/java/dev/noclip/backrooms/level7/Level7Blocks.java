@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.level7;
 
+import dev.noclip.backrooms.core.LongBedBlock;
 import dev.noclip.backrooms.props.BigPropBlock;
 import java.util.ArrayList;
 import java.util.List;
@@ -10,6 +11,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.material.MapColor;
@@ -56,6 +59,18 @@ public final class Level7Blocks {
 			p -> new BigPropBlock(p, 1, 1, 15));
 	public static final Block FLUORESCENT_LAMP = register("l7_fluorescent_lamp", Properties.of().mapColor(MapColor.METAL)
 			.strength(0.6F).sound(SoundType.GLASS).noOcclusion().lightLevel(Level7LampBlock::light), Level7LampBlock::new);
+
+	// B09 metal cabin furnishing
+	public static final Block METAL_BUNK_BED = register("l7_metal_bunk_bed", furniture(MapColor.COLOR_GRAY, SoundType.METAL, 2.0F),
+			p -> new LongBedBlock(p, 16, false));
+	public static final Block FOLDING_CHAIR = register("l7_folding_chair", furniture(MapColor.COLOR_GRAY, SoundType.METAL, 1.2F),
+			p -> new BigPropBlock(p, 1, 1, 14));
+	public static final Block CABIN_BOOKSHELF = register("l7_cabin_bookshelf", furniture(MapColor.WOOD, SoundType.WOOD, 1.8F),
+			Level7BookcaseBlock::new);
+	public static final Block RICKETY_STAIRS = register("l7_rickety_stairs", metal(MapColor.TERRACOTTA_BROWN).noOcclusion(),
+			p -> new StairBlock(Blocks.IRON_BLOCK.defaultBlockState(), p));
+	public static final Block HULL_HATCH = register("l7_hull_hatch", metal(MapColor.TERRACOTTA_BROWN).noOcclusion(),
+			Level7HatchBlock::new);
 
 	// B05 atmosphere: no item, nothing to break or pick up
 	public static final Block LIGHT_SHAFT = registerNoItem("l7_light_shaft", Properties.of().mapColor(MapColor.NONE)

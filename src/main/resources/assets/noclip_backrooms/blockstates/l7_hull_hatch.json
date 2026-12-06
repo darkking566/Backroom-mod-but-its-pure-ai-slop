@@ -1,0 +1,244 @@
+{
+  "variants": {
+    "facing=north,half=bottom,open=false,powered=false,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_bottom"
+    },
+    "facing=north,half=bottom,open=false,powered=false,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_bottom"
+    },
+    "facing=north,half=bottom,open=false,powered=true,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_bottom"
+    },
+    "facing=north,half=bottom,open=false,powered=true,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_bottom"
+    },
+    "facing=north,half=bottom,open=true,powered=false,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open"
+    },
+    "facing=north,half=bottom,open=true,powered=false,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open"
+    },
+    "facing=north,half=bottom,open=true,powered=true,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open"
+    },
+    "facing=north,half=bottom,open=true,powered=true,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open"
+    },
+    "facing=north,half=top,open=false,powered=false,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_top"
+    },
+    "facing=north,half=top,open=false,powered=false,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_top"
+    },
+    "facing=north,half=top,open=false,powered=true,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_top"
+    },
+    "facing=north,half=top,open=false,powered=true,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_top"
+    },
+    "facing=north,half=top,open=true,powered=false,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open"
+    },
+    "facing=north,half=top,open=true,powered=false,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open"
+    },
+    "facing=north,half=top,open=true,powered=true,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open"
+    },
+    "facing=north,half=top,open=true,powered=true,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open"
+    },
+    "facing=east,half=bottom,open=false,powered=false,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_bottom",
+      "y": 90
+    },
+    "facing=east,half=bottom,open=false,powered=false,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_bottom",
+      "y": 90
+    },
+    "facing=east,half=bottom,open=false,powered=true,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_bottom",
+      "y": 90
+    },
+    "facing=east,half=bottom,open=false,powered=true,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_bottom",
+      "y": 90
+    },
+    "facing=east,half=bottom,open=true,powered=false,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open",
+      "y": 90
+    },
+    "facing=east,half=bottom,open=true,powered=false,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open",
+      "y": 90
+    },
+    "facing=east,half=bottom,open=true,powered=true,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open",
+      "y": 90
+    },
+    "facing=east,half=bottom,open=true,powered=true,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open",
+      "y": 90
+    },
+    "facing=east,half=top,open=false,powered=false,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_top",
+      "y": 90
+    },
+    "facing=east,half=top,open=false,powered=false,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_top",
+      "y": 90
+    },
+    "facing=east,half=top,open=false,powered=true,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_top",
+      "y": 90
+    },
+    "facing=east,half=top,open=false,powered=true,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_top",
+      "y": 90
+    },
+    "facing=east,half=top,open=true,powered=false,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open",
+      "y": 90
+    },
+    "facing=east,half=top,open=true,powered=false,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open",
+      "y": 90
+    },
+    "facing=east,half=top,open=true,powered=true,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open",
+      "y": 90
+    },
+    "facing=east,half=top,open=true,powered=true,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open",
+      "y": 90
+    },
+    "facing=south,half=bottom,open=false,powered=false,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_bottom",
+      "y": 180
+    },
+    "facing=south,half=bottom,open=false,powered=false,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_bottom",
+      "y": 180
+    },
+    "facing=south,half=bottom,open=false,powered=true,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_bottom",
+      "y": 180
+    },
+    "facing=south,half=bottom,open=false,powered=true,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_bottom",
+      "y": 180
+    },
+    "facing=south,half=bottom,open=true,powered=false,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open",
+      "y": 180
+    },
+    "facing=south,half=bottom,open=true,powered=false,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open",
+      "y": 180
+    },
+    "facing=south,half=bottom,open=true,powered=true,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open",
+      "y": 180
+    },
+    "facing=south,half=bottom,open=true,powered=true,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open",
+      "y": 180
+    },
+    "facing=south,half=top,open=false,powered=false,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_top",
+      "y": 180
+    },
+    "facing=south,half=top,open=false,powered=false,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_top",
+      "y": 180
+    },
+    "facing=south,half=top,open=false,powered=true,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_top",
+      "y": 180
+    },
+    "facing=south,half=top,open=false,powered=true,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_top",
+      "y": 180
+    },
+    "facing=south,half=top,open=true,powered=false,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open",
+      "y": 180
+    },
+    "facing=south,half=top,open=true,powered=false,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open",
+      "y": 180
+    },
+    "facing=south,half=top,open=true,powered=true,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open",
+      "y": 180
+    },
+    "facing=south,half=top,open=true,powered=true,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open",
+      "y": 180
+    },
+    "facing=west,half=bottom,open=false,powered=false,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_bottom",
+      "y": 270
+    },
+    "facing=west,half=bottom,open=false,powered=false,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_bottom",
+      "y": 270
+    },
+    "facing=west,half=bottom,open=false,powered=true,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_bottom",
+      "y": 270
+    },
+    "facing=west,half=bottom,open=false,powered=true,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_bottom",
+      "y": 270
+    },
+    "facing=west,half=bottom,open=true,powered=false,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open",
+      "y": 270
+    },
+    "facing=west,half=bottom,open=true,powered=false,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open",
+      "y": 270
+    },
+    "facing=west,half=bottom,open=true,powered=true,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open",
+      "y": 270
+    },
+    "facing=west,half=bottom,open=true,powered=true,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open",
+      "y": 270
+    },
+    "facing=west,half=top,open=false,powered=false,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_top",
+      "y": 270
+    },
+    "facing=west,half=top,open=false,powered=false,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_top",
+      "y": 270
+    },
+    "facing=west,half=top,open=false,powered=true,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_top",
+      "y": 270
+    },
+    "facing=west,half=top,open=false,powered=true,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_top",
+      "y": 270
+    },
+    "facing=west,half=top,open=true,powered=false,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open",
+      "y": 270
+    },
+    "facing=west,half=top,open=true,powered=false,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open",
+      "y": 270
+    },
+    "facing=west,half=top,open=true,powered=true,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open",
+      "y": 270
+    },
+    "facing=west,half=top,open=true,powered=true,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_hull_hatch_open",
+      "y": 270
+    }
+  }
+}

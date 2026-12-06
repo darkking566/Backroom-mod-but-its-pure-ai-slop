@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "noclip_backrooms:l7_metal_bunk_bed"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "noclip_backrooms:l7_metal_bunk_bed",
+          "properties": {
+            "part": "head"
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "noclip_backrooms:blocks/l7_metal_bunk_bed"
+}

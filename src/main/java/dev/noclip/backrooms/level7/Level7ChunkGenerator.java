@@ -14,7 +14,11 @@ import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import dev.noclip.backrooms.core.LongBedBlock;
 import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -76,12 +80,28 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 				case HOUSE_BOOKCASE -> Level7Blocks.HOUSE_BOOKCASE;
 				case COFFEE_TABLE -> Level7Blocks.COFFEE_TABLE;
 				case HOUSE_CHAIR -> Level7Blocks.HOUSE_CHAIR;
-				case FLUORESCENT_LAMP -> null;
+				case FOLDING_CHAIR -> Level7Blocks.FOLDING_CHAIR;
+				case CABIN_BOOKSHELF -> Level7Blocks.CABIN_BOOKSHELF;
+				default -> null;
 			};
-			if (block == null) {
-				return Level7Blocks.FLUORESCENT_LAMP.defaultBlockState().setValue(Level7LampBlock.MODE, Level7LampBlock.Mode.FLICKER);
-			}
-			return block.defaultBlockState().setValue(BigPropBlock.FACING, facing).setValue(BigPropBlock.PART, part);
+			if (block != null) return block.defaultBlockState().setValue(BigPropBlock.FACING, facing).setValue(BigPropBlock.PART, part);
+			return switch (piece) {
+				case FLUORESCENT_LAMP -> Level7Blocks.FLUORESCENT_LAMP.defaultBlockState()
+						.setValue(Level7LampBlock.MODE, Level7LampBlock.Mode.FLICKER);
+				case BROKEN_LAMP -> Level7Blocks.FLUORESCENT_LAMP.defaultBlockState()
+						.setValue(Level7LampBlock.MODE, Level7LampBlock.Mode.BROKEN).setValue(Level7LampBlock.ON, false);
+				case HULL_PLATE -> Level7Blocks.RUSTED_HULL_PLATE.defaultBlockState();
+				case RIVET_WALL -> Level7Blocks.RIVETED_IRON_WALL.defaultBlockState();
+				case HULL_GRATE -> Level7Blocks.HULL_GRATE_FLOOR.defaultBlockState();
+				// Both halves: a lone head in the cold pool would find no dry cell for its foot and be dropped.
+				case METAL_BUNK_BED -> Level7Blocks.METAL_BUNK_BED.defaultBlockState().setValue(LongBedBlock.FACING, facing)
+						.setValue(LongBedBlock.PART, part == 0 ? net.minecraft.world.level.block.state.properties.BedPart.HEAD
+								: net.minecraft.world.level.block.state.properties.BedPart.FOOT);
+				case RICKETY_STAIRS -> Level7Blocks.RICKETY_STAIRS.defaultBlockState().setValue(StairBlock.FACING, facing);
+				case HULL_HATCH -> Level7Blocks.HULL_HATCH.defaultBlockState().setValue(TrapDoorBlock.FACING, facing)
+						.setValue(TrapDoorBlock.HALF, Half.TOP);
+				default -> throw new IllegalArgumentException(piece.name());
+			};
 		}
 	}
 
@@ -117,6 +137,9 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 			// B07 rope ladder hanging from the threshold down to the shelf.
 			return m.ladder().setValue(BlockStateProperties.WATERLOGGED, y <= Level7Layout.SEA_TOP);
 		}
+		if (start && Level7Layout.inCabin(lx, lz) && y >= Level7Layout.CABIN_SKIRT_Y && y <= Level7Layout.CABIN_ROOF_Y) {
+			return cabin(m, lx, y, lz);
+		}
 		if (y > seabed) {
 			if (y <= Level7Layout.SEA_TOP) return lightShaft(seed, x, y, z, start, lx, lz) ? m.shaft() : WATER;
 			return start ? aboveSea(m, seed, x, y, z, lx, lz) : AIR;
@@ -134,6 +157,7 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 	 */
 	static boolean lightShaft(long seed, int x, int y, int z, boolean start, int lx, int lz) {
 		int depth = Level7Layout.SEA_TOP - y;
+		if (depth < 1) return false; // the top water block stays, or the shaft shows as a cube in the surface
 		if (start) {
 			if (Level7Layout.inPorchHole(lx, lz)) return depth < 12;
 			if (depth >= 8 || Level7Layout.inCeilingSlab(seed, x, z)) return false;
@@ -174,6 +198,21 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		if (!wall) return AIR;
 		boolean doorway = lx == Level7Layout.DOOR_X && lz == Level7Layout.DOOR_Z && y <= Level7Layout.SLAB_Y + 2;
 		return doorway ? AIR : m.wall();
+	}
+
+	/** B09 sealed metal cabin: rusted skirt, grate floor, riveted walls, a knee-deep cold pool, roof with the hatch. */
+	private static BlockState cabin(Palette m, int lx, int y, int lz) {
+		boolean wall = lx == Level7Layout.CABIN_MIN_X || lx == Level7Layout.CABIN_MAX_X
+				|| lz == Level7Layout.CABIN_MIN_Z || lz == Level7Layout.CABIN_MAX_Z;
+		if (y < Level7Layout.CABIN_FLOOR_Y) return wall ? m.pieces().at(Level7Layout.Piece.HULL_PLATE, Direction.NORTH, 0) : WATER;
+		BlockState piece = piece(m, Level7Layout.CABIN_PIECES, lx, y, lz);
+		if (piece != null) return piece;
+		if (y == Level7Layout.CABIN_FLOOR_Y) {
+			return m.pieces().at(wall ? Level7Layout.Piece.HULL_PLATE : Level7Layout.Piece.HULL_GRATE, Direction.NORTH, 0);
+		}
+		if (y == Level7Layout.CABIN_ROOF_Y) return m.pieces().at(Level7Layout.Piece.HULL_PLATE, Direction.NORTH, 0);
+		if (wall) return m.pieces().at(Level7Layout.Piece.RIVET_WALL, Direction.NORTH, 0);
+		return y == Level7Layout.CABIN_FLOOR_Y + 1 ? WATER : AIR;
 	}
 
 	/** Wikidot: the carpet holds shallow water; the deeper puddles sit by the door and in one back corner. */

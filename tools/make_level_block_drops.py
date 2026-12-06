@@ -45,7 +45,7 @@ KEEP = {
     # Level 6 carryable equipment
     "l6_reel_tape_rack", "l6_dirty_sleeping_bag", "l6_survey_tripod_dead",
     # Level 7 carryable furniture
-    "l7_coffee_table", "l7_house_chair",
+    "l7_coffee_table", "l7_house_chair", "l7_metal_bunk_bed", "l7_folding_chair",
     # electrical appliances (user, 2026-11-28): carried home like furniture
     "fridge", "stove", "old_computer", "office_photocopier", "office_vending", "vending_machine",
     "office_water_cooler", "water_dispenser", "office_desk_phone", "executive_red_phone", "treadmill", "generator",
@@ -106,6 +106,8 @@ RULES = [
     (r"l7_rusted_hull_plate|l7_riveted_iron_wall|l7_hull_grate_floor|l7_buoy_steel", [d("scrap_metal", 1, 2), d("rusty_screws", 1, 2, 0.5)]),
     (r"l7_island_basalt|l7_wet_tide_rock|l7_abyss_tar_rock", [d("concrete_rubble", 1, 2)]),
     (r"l7_rope_ladder", [d("rags", 1, 2), d("rotten_wood_strip", 1, 1, 0.5)]),
+    (r"l7_cabin_bookshelf", [d("rotten_wood_strip", 2, 3), d("damp_paper_scrap", 2, 4), d("scrap_metal", 1, 1, 0.5)]),
+    (r"l7_rickety_stairs|l7_hull_hatch", [d("scrap_metal", 1, 2), d("rusty_screws", 1, 2, 0.5)]),
     (r"l7_house_bookcase", [d("rotten_wood_strip", 2, 3), d("damp_paper_scrap", 2, 4), d("rusty_nail", 1, 1, 0.4)]),
     (r"l7_fluorescent_lamp", GLASS_LIGHT),
     (r"l7_tar_furniture_wall", [d("rotten_wood_strip", 2, 3), d("rusty_nail", 1, 2, 0.5)]),

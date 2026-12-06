@@ -3870,5 +3870,10 @@
   "block.noclip_backrooms.l7_fluorescent_lamp": "Fluorescent Tube Fitting",
   "message.noclip_backrooms.l7_bookcase.paper": "You pull out a book. It does not open: a block of solid paper in a cover.",
   "message.noclip_backrooms.l7_bookcase.notes": "Inside the cover someone pencilled: \"Light until 96. Grey until 56. Then black. IT FEARS THE LIGHT. Do not use it twice.\"",
-  "message.noclip_backrooms.l7_bookcase.down": "Every spine says the same word. down down down down down down down"
+  "message.noclip_backrooms.l7_bookcase.down": "Every spine says the same word. down down down down down down down",
+  "block.noclip_backrooms.l7_metal_bunk_bed": "Rusted Metal Bunk Bed",
+  "block.noclip_backrooms.l7_folding_chair": "Folding Chair",
+  "block.noclip_backrooms.l7_cabin_bookshelf": "Patched-Together Bookshelf",
+  "block.noclip_backrooms.l7_rickety_stairs": "Rickety Steel Stairs",
+  "block.noclip_backrooms.l7_hull_hatch": "Cabin Roof Hatch"
 }
