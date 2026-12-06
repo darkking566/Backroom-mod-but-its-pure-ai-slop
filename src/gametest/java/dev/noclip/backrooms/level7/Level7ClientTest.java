@@ -1,6 +1,7 @@
 package dev.noclip.backrooms.level7;
 
 import dev.noclip.backrooms.core.LevelExits;
+import dev.noclip.backrooms.core.look.Look;
 import dev.noclip.backrooms.level6.Level6;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -43,6 +44,8 @@ public final class Level7ClientTest implements FabricClientGameTest {
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1.5, Level7Layout.DOOR_Z - 0.5, 0, 70, "l7_b02_porch_down");
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 45.5, Level7Layout.SURFACE_Y + 14, Level7Layout.HOUSE_CENTER + 45.5, 135, 18, "l7_b02_sea_overview");
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SURFACE_Y + 12, Level7Layout.HOUSE_CENTER + 44.5, 180, 40, "l7_b02_shelf_edge");
+			// B03: underwater lit audit sees through the water; the play shot stays murky.
+			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, 104, Level7Layout.HOUSE_CENTER + 52.5, 180, 15, "l7_b03_underwater_cliff");
 
 			// Step out of the door in survival: fall 5 blocks into the water, no damage.
 			server.runOnServer(s -> {
@@ -75,6 +78,8 @@ public final class Level7ClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> LevelExits.use(player(s), "6"));
 			server.waitFor(s -> Level6.is(player(s).level()), 120);
 			server.waitFor(s -> Level7.active(s) == null, 400);
+		} finally {
+			context.runOnClient(c -> Look.setLitAuditMode(false));
 		}
 	}
 
@@ -89,9 +94,11 @@ public final class Level7ClientTest implements FabricClientGameTest {
 		game.getConnection().waitForChunksDownload();
 		game.getConnection().waitForChunksRender();
 		context.waitTicks(6);
+		context.runOnClient(c -> Look.setLitAuditMode(true));
 		server.runCommand("effect give @a minecraft:night_vision 10 0 true");
 		context.waitTicks(6);
 		context.takeScreenshot(name + "_lit_audit");
+		context.runOnClient(c -> Look.setLitAuditMode(false));
 		server.runCommand("effect clear @a minecraft:night_vision");
 		context.waitTicks(6);
 		context.takeScreenshot(name + "_play");

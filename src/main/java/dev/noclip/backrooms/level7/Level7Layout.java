@@ -1,5 +1,9 @@
 package dev.noclip.backrooms.level7;
 
+import java.util.EnumSet;
+import java.util.Set;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Level 7 ("Thalassophobia", docs/5-樓層/014-Level7-深海恐懼症.md) height bands and B02 skeleton terrain.
  * <ul>
@@ -44,6 +48,41 @@ public final class Level7Layout {
 	static final int SLAB_RADIUS = 20;
 
 	public enum Band { SKY, DAYLIGHT, TWILIGHT, MIDNIGHT, ABYSS }
+
+	/** The 16 regular spaces of docs/5-樓層/014-Level7-深海恐懼症（結構與地標）.md, in its numbering. */
+	public enum SpaceId {
+		ENTRANCE_HOUSE(true), METAL_CABIN(true), ROCK_ISLAND(false), FORTRESS_OF_SUBMISSION(true),
+		GRAVITY_WATER_WALLS(false), GRAVITY_SEAM(false), SURFACE_EXIT_LANDMARKS(false),
+		START_SHELF_AND_CLIFF(false), LEVEL9_RING(false), DRIFT_WRECKAGE(false),
+		JAWED_SKELETONS(false), BITTEN_FISH_BONES(false), UNDERWATER_EXIT_OBJECTS(false),
+		SEAMOUNT_LEVEL8_CAVE(false), MIDNIGHT_BONE_FIELD(false), ABYSS_TAR_AND_FALSE_FLOOR(false);
+
+		/** Indoor spaces are audited as rooms (distinct blocks, 3D props, nothing floating); outdoor ones by relief. */
+		public final boolean indoor;
+
+		SpaceId(boolean indoor) {
+			this.indoor = indoor;
+		}
+	}
+
+	/**
+	 * Spaces a batch has finished, so Level7RichnessGuardTest holds them to the anti-bareness rules. A batch adds its
+	 * space here together with its bounds in {@link #spaceBounds} and its prop count in {@link #propGroups}.
+	 * The B02 house is a placeholder shell; it joins in B08 when it is furnished.
+	 */
+	public static Set<SpaceId> implementedSpaces() {
+		return EnumSet.noneOf(SpaceId.class);
+	}
+
+	/** Room box {minX, maxX, minY, maxY, minZ, maxZ} in world coordinates, or null before the space exists. */
+	public static int @Nullable [] spaceBounds(SpaceId space) {
+		return null;
+	}
+
+	/** Groups of real-size multi-block or 3D props in the space (rule 4 wants at least 3). */
+	public static int propGroups(SpaceId space) {
+		return 0;
+	}
 
 	private Level7Layout() {
 	}

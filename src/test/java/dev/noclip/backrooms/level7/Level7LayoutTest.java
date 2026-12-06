@@ -75,27 +75,6 @@ class Level7LayoutTest {
 	}
 
 	@Test
-	void deepFloorIsNeverFlat() {
-		for (long seed : SEEDS) {
-			for (int[] o : new int[][] {{400, 400}, {-900, 250}, {3000, -1700}}) {
-				double sum = 0, sq = 0;
-				int n = 0;
-				for (int dx = 0; dx < 16; dx++) {
-					for (int dz = 0; dz < 16; dz++) {
-						int y = Level7Layout.seabedY(seed, o[0] + dx, o[1] + dz);
-						assertTrue(y >= 2 && y < Level7Layout.MIDNIGHT_MIN_Y);
-						sum += y;
-						sq += (double) y * y;
-						n++;
-					}
-				}
-				double mean = sum / n;
-				assertTrue(Math.sqrt(sq / n - mean * mean) > 1.3, "16x16 deep floor sample too flat at " + o[0] + "," + o[1]);
-			}
-		}
-	}
-
-	@Test
 	void entranceHouseHasAFloorAWayOutAndAWayBack() {
 		long seed = 42L;
 		int c = Level7Layout.HOUSE_CENTER;

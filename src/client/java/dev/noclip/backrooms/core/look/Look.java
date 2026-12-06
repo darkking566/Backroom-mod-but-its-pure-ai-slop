@@ -205,7 +205,14 @@ public final class Look {
 
 	public static void darken(Camera camera, FogData fog, float partialTick) {
 		Minecraft client = Minecraft.getInstance();
-		if (fog == null || !inBackroomsView(client) || shadersActive() || camera.getFluidInCamera() != FogType.NONE) return;
+		if (fog == null || !inBackroomsView(client) || shadersActive()) return;
+		if (litAuditMode && camera.getFluidInCamera() == FogType.WATER) {
+			// Underwater structural audit shots (Level 7): see the seabed and wrecks through clear water.
+			fog.environmentalStart = 16.0F;
+			fog.environmentalEnd = Math.max(96.0F, fog.renderDistanceEnd * 0.8F);
+			return;
+		}
+		if (camera.getFluidInCamera() != FogType.NONE) return;
 		if (litAuditMode) {
 			fog.environmentalStart = Math.max(64.0F, fog.renderDistanceEnd * 0.5F);
 			fog.environmentalEnd = Math.max(140.0F, fog.renderDistanceEnd);
