@@ -142,7 +142,32 @@ TEXTURES = [
     lambda: fabric("l7_prop_mattress", 807, (112, 104, 84)),
     lambda: wood("l7_prop_crate_plank", 808, (104, 86, 60), wet=0.9),
     lambda: hatch("l7_hull_hatch", 809),
+    # B10 islands and fortress
+    lambda: wood("l7_prop_driftwood", 810, (150, 146, 136), wet=0.3),
+    lambda: tar("l7_prop_tar", 811),
+    lambda: ash("l7_prop_ash", 812),
+    lambda: fabric("l7_prop_tar_rag", 813, (52, 44, 36)),
 ]
+
+
+def tar(name, seed):
+    """Glossy black tar with drips and trapped grit; very smooth (labPBR wet look)."""
+    yy, xx = np.mgrid[0:P, 0:P].astype(np.float32)
+    n = fbm(seed)
+    drip = np.clip(np.sin(xx * 0.7 + n * 6) * 0.5 + 0.5, 0, 1) ** 6
+    rgb = np.dstack([np.full((P, P), 14.0) + 16 * n + 10 * drip] * 3) * np.array([1.0, 1.02, 1.08])
+    save(name, rgb, 0.4 + 0.4 * n + 0.2 * drip, 0.92 - 0.2 * n, 0.04)
+
+
+def ash(name, seed):
+    """Grey-white ash with charcoal stubs; a few embers still glow (emissive in _s)."""
+    n = fbm(seed)
+    rng = np.random.default_rng(seed)
+    char = np.clip((fbm(seed + 1, 3) - 0.62) * 5, 0, 1)
+    ember = (rng.random((P, P)) > 0.985) & (char > 0.3)
+    rgb = np.dstack([150 - 80 * char, 146 - 80 * char, 140 - 80 * char]) * (0.8 + 0.3 * n[..., None])
+    rgb[ember] = (230, 110, 40)
+    save(name, rgb, 0.3 + 0.4 * char, 0.05, 0.02, emissive=ember.astype(np.float32))
 
 
 def hatch(name, seed):
@@ -346,8 +371,87 @@ def hull_hatch():
     self_drop(name)
 
 
+def driftwood_pile():
+    """Sea-bleached planks and a split oar heaped on the rock."""
+    t = tx(wood="l7_prop_driftwood", dark="l7_prop_dark_wood")
+    e = [box([1, 0, 3], [15, 2.5, 6], "wood", ), box([2, 0, 8], [14, 2, 11], "wood"),
+         box([0, 2, 4], [13, 4, 6.5], "dark"), box([3, 2.5, 9], [16, 4.5, 11.5], "wood"),
+         box([5, 4, 5], [7, 9, 7], "wood"), box([2, 4.5, 2], [10, 6, 3.5], "wood")]
+    big_prop("l7_driftwood_pile", [e], t, keep=False)
+
+
+def scrap_pile():
+    """Rusted plates, a bent pipe and a buoy chain."""
+    t = tx(steel="l7_prop_bunk_steel", plate="l7_prop_lamp_housing")
+    e = [box([1, 0, 1], [11, 1.5, 10], "steel"), box([4, 1.5, 5], [15, 3, 14], "plate"),
+         box([2, 1.5, 2], [5, 8, 5], "steel"), box([7, 3, 8], [9, 7, 15], "steel"),
+         box([9, 0, 1], [15, 4, 4], "plate")]
+    big_prop("l7_scrap_pile", [e], t, keep=False)
+
+
+def campfire_ash():
+    """A ring of blackened stones round grey ash and charred sticks; a few embers left."""
+    t = tx(ash="l7_prop_ash", rock="l7_prop_tar", wood="l7_prop_dark_wood")
+    e = [box([3, 0, 3], [13, 1, 13], "ash", 4),
+         box([2, 0, 6], [4, 3, 10], "rock"), box([12, 0, 6], [14, 3, 10], "rock"),
+         box([6, 0, 2], [10, 3, 4], "rock"), box([6, 0, 12], [10, 3, 14], "rock"),
+         box([5, 1, 7], [11, 2.5, 8.5], "wood"), box([7, 1, 5], [8.5, 2.5, 11], "wood")]
+    big_prop("l7_campfire_ash", [e], t, keep=False)
+
+
+def tar_altar():
+    """2x2x2: a wardrobe, a table and chairs piled up and sealed in black tar; a dent on top where offerings go."""
+    t = tx(tar="l7_prop_tar", wood="l7_prop_dark_wood", rag="l7_prop_tar_rag")
+    parts = []
+    for y in range(2):
+        for z in range(2):
+            for x in range(2):
+                x0, x1 = (1, 16) if x == 0 else (0, 15)
+                z0, z1 = (1, 16) if z == 0 else (0, 15)
+                if y == 0:
+                    e = [box([x0, 0, z0], [x1, 16, z1], "tar"),
+                         box([x0 + (2 if x == 0 else 0), 3, z0 - 0.5 if z == 0 else z0], [x1 - (0 if x == 0 else 2), 13, z0 + 1 if z == 0 else z0], "wood")]
+                else:
+                    e = [box([x0 + (2 if x == 0 else 0), 0, z0 + (2 if z == 0 else 0)],
+                             [x1 - (0 if x == 0 else 2), 10, z1 - (0 if z == 0 else 2)], "tar"),
+                         box([4 if x == 0 else 0, 10, 4 if z == 0 else 0], [16 if x == 0 else 12, 12, 16 if z == 0 else 12], "rag")]
+                    if x == 1 and z == 1:
+                        e.append(box([2, 10, 2], [4, 14, 4], "wood"))  # a chair leg sticking out of the tar
+                parts.append(e)
+    big_prop("l7_tar_altar", parts, t, keep=False)
+
+
+def stacked_wardrobe():
+    """Two wardrobes stacked into the wall, doors nailed shut, tar in every seam."""
+    t = tx(wood="l7_prop_dark_wood", tar="l7_prop_tar")
+    low = [box([1, 0, 1], [15, 16, 15], "wood"), box([7.5, 1, 0.5], [8.5, 15, 1], "tar"), box([0.5, 15, 0.5], [15.5, 16, 15.5], "tar")]
+    high = [box([2, 0, 2], [14, 15, 14], "wood"), box([7.5, 1, 1.5], [8.5, 14, 2], "tar"), box([1.5, 0, 1.5], [14.5, 1.5, 14.5], "tar")]
+    big_prop("l7_stacked_wardrobe", [low, high], t, keep=False)
+
+
+def tar_bedframe():
+    """2x1x1 iron-and-wood bedframe tipped onto its side, tarred to the floor."""
+    t = tx(wood="l7_prop_dark_wood", tar="l7_prop_tar", steel="l7_prop_bunk_steel")
+    def cell(left):
+        return [box([0 if not left else 1, 0, 6], [16 if left else 15, 10, 9], "wood"),
+                box([1 if left else 14, 0, 4], [2 if left else 15, 10, 11], "steel"),
+                box([0 if not left else 1, 0, 3], [16 if left else 15, 1, 12], "tar")]
+    big_prop("l7_tar_bedframe", [cell(True), cell(False)], t, keep=False)
+
+
+def tar_torch():
+    name = "l7_tar_torch"
+    t = tx(wood="l7_prop_driftwood", rag="l7_prop_tar_rag", ash="l7_prop_ash")
+    write_json(MODELS / f"{name}.json", {"textures": t, "elements": [
+        box([7, 0, 7], [9, 12, 9], "wood"), box([6, 10, 6], [10, 14, 10], "rag"), box([6.5, 14, 6.5], [9.5, 15, 9.5], "ash", 15)]})
+    write_json(ASSETS / "blockstates" / f"{name}.json", {"variants": {"": {"model": f"noclip_backrooms:block/level7/{name}"}}})
+    write_json(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": f"noclip_backrooms:block/level7/{name}"}})
+    self_drop(name)
+
+
 PROPS = [house_bookcase, coffee_table, house_chair, fluorescent_lamp,
-         metal_bunk_bed, folding_chair, cabin_bookshelf, rickety_stairs, hull_hatch]
+         metal_bunk_bed, folding_chair, cabin_bookshelf, rickety_stairs, hull_hatch,
+         driftwood_pile, scrap_pile, campfire_ash, tar_altar, stacked_wardrobe, tar_bedframe, tar_torch]
 
 
 def main() -> None:

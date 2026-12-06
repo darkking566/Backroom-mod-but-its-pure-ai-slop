@@ -72,6 +72,22 @@ public final class Level7Blocks {
 	public static final Block HULL_HATCH = register("l7_hull_hatch", metal(MapColor.TERRACOTTA_BROWN).noOcclusion(),
 			Level7HatchBlock::new);
 
+	// B10 islands and the Fortress of Submission
+	public static final Block DRIFTWOOD_PILE = register("l7_driftwood_pile", furniture(MapColor.WOOD, SoundType.WOOD, 1.0F),
+			p -> new BigPropBlock(p, 1, 1, 9));
+	public static final Block SCRAP_PILE = register("l7_scrap_pile", furniture(MapColor.METAL, SoundType.METAL, 1.6F),
+			p -> new BigPropBlock(p, 1, 1, 8));
+	public static final Block CAMPFIRE_ASH = register("l7_campfire_ash", furniture(MapColor.COLOR_GRAY, SoundType.SAND, 0.5F)
+			.lightLevel(s -> 3), p -> new BigPropBlock(p, 1, 1, 4));
+	public static final Block TAR_ALTAR = register("l7_tar_altar", furniture(MapColor.COLOR_BLACK, SoundType.HONEY_BLOCK, 3.0F),
+			Level7AltarBlock::new);
+	public static final Block STACKED_WARDROBE = register("l7_stacked_wardrobe", furniture(MapColor.WOOD, SoundType.WOOD, 2.2F),
+			p -> new BigPropBlock(p, 1, 1, 32));
+	public static final Block TAR_BEDFRAME = register("l7_tar_bedframe", furniture(MapColor.WOOD, SoundType.WOOD, 1.8F),
+			p -> new BigPropBlock(p, 2, 1, 10));
+	public static final Block TAR_TORCH = register("l7_tar_torch", Properties.of().mapColor(MapColor.COLOR_BLACK)
+			.strength(0.3F).sound(SoundType.WOOD).noCollision().noOcclusion().lightLevel(s -> 11), Level7TarTorchBlock::new);
+
 	// B05 atmosphere: no item, nothing to break or pick up
 	public static final Block LIGHT_SHAFT = registerNoItem("l7_light_shaft", Properties.of().mapColor(MapColor.NONE)
 			.strength(-1.0F, 3600000.0F).noCollision().noOcclusion().noLootTable().lightLevel(state -> 3)

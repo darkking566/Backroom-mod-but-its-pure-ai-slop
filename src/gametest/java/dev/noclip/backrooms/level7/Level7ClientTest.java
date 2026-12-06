@@ -103,6 +103,59 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				if (player(s).isInWall()) throw new IllegalStateException("Cabin arrival spot is inside a block");
 			});
 
+			// B10: the Fortress of Submission on the nearest island, a plain island, warming by the old fire, the altar.
+			shoot(context, game, Level7Layout.FORT_ISLAND_X + 0.5, Level7Layout.FORT_Y + 9, Level7Layout.FORT_MAX_Z + 14.5, 180, 28,
+					"l7_b10_fortress_overview");
+			shoot(context, game, Level7Layout.FORT_MIN_X + 2.5, Level7Layout.FORT_Y + 1.2, Level7Layout.FORT_MAX_Z - 1.5, 215, 8,
+					"l7_b10_fortress_inside");
+			int[] islandAt = new int[3];
+			server.runOnServer(s -> {
+				var l7 = Level7.active(s);
+				long seed = Level7ChunkGenerator.planSeed(l7.getChunkSource().randomState());
+				for (int[] r : new int[][] {{1, 0}, {0, 1}, {-1, 0}, {1, 1}, {-1, 1}, {1, -1}, {-1, -1}, {0, -1}, {2, 0}, {0, 2}}) {
+					var is = Level7Layout.island(seed, r[0], r[1]);
+					if (is == null) continue;
+					islandAt[0] = r[0] * Level7Layout.REGION_SIZE + is.cx();
+					islandAt[1] = r[1] * Level7Layout.REGION_SIZE + is.cz();
+					islandAt[2] = 1;
+					break;
+				}
+			});
+			if (islandAt[2] == 1) {
+				server.runOnServer(s -> {
+					var l7 = Level7.active(s);
+					long seed = Level7ChunkGenerator.planSeed(l7.getChunkSource().randomState());
+					int top = Level7Layout.islandTop(seed, islandAt[0], islandAt[1]);
+					var pos = new net.minecraft.core.BlockPos(islandAt[0], top, islandAt[1]);
+					l7.getChunk(pos);
+					if (top <= Level7Layout.SEA_TOP || l7.getBlockState(pos).isAir() || l7.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.WATER)) {
+						throw new IllegalStateException("No island rock at " + pos + ": " + l7.getBlockState(pos));
+					}
+				});
+				shoot(context, game, islandAt[0] + 0.5, Level7Layout.SURFACE_Y + 9, islandAt[1] + 26.5, 180, 18, "l7_b10_island");
+			}
+			server.runOnServer(s -> {
+				var l7 = Level7.active(s);
+				ServerPlayer p = player(s);
+				p.setGameMode(GameType.SURVIVAL);
+				var ash = Level7Layout.FORT_PIECES.stream().filter(f -> f.piece() == Level7Layout.Piece.CAMPFIRE_ASH).findFirst().orElseThrow();
+				if (!l7.getBlockState(new net.minecraft.core.BlockPos(ash.x(), ash.y(), ash.z())).is(Level7Blocks.CAMPFIRE_ASH)) {
+					throw new IllegalStateException("No campfire ash in the fortress");
+				}
+				p.teleportTo(l7, ash.x() - 0.5, Level7Layout.FORT_Y + 1, ash.z() + 0.5, Set.of(), 90, 0, true);
+				p.setAttached(Level7Events.COLD, 50.0);
+				var altar = new net.minecraft.core.BlockPos(Level7Layout.FORT_ISLAND_X, Level7Layout.FORT_Y + 1, Level7Layout.FORT_ISLAND_Z);
+				if (!l7.getBlockState(altar).is(Level7Blocks.TAR_ALTAR)) throw new IllegalStateException("No tar altar: " + l7.getBlockState(altar));
+				l7.getBlockState(altar).useWithoutItem(l7, p, new net.minecraft.world.phys.BlockHitResult(
+						net.minecraft.world.phys.Vec3.atCenterOf(altar), net.minecraft.core.Direction.UP, altar, false));
+				if (!p.hasAttached(Level7Events.ALTAR_TOUCHED)) throw new IllegalStateException("Touching the altar left no mark");
+			});
+			context.waitTicks(45);
+			server.runOnServer(s -> {
+				double cold = Level7Events.cold(player(s));
+				if (cold > 41.0) throw new IllegalStateException("The old fire did not warm faster than the open air: " + cold);
+			});
+
 			// Inside the house looking at the door, then out over the porch hole looking down at the sea.
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1, Level7Layout.HOUSE_MIN + 1.5, 0, 10, "l7_b02_house_door");
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1.5, Level7Layout.DOOR_Z - 0.5, 0, 70, "l7_b02_porch_down");

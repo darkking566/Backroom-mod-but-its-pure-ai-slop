@@ -93,6 +93,30 @@ class Level7RichnessGuardTest {
 	}
 
 	@Test
+	void islandsAreNeverFlatTopped() {
+		for (long seed : SEEDS) {
+			for (int rx = -2; rx <= 2; rx++) {
+				for (int rz = -2; rz <= 2; rz++) {
+					var is = Level7Layout.island(seed, rx, rz);
+					if (is == null || is.fortress()) continue;
+					int x0 = rx * Level7Layout.REGION_SIZE + is.cx() - 8, z0 = rz * Level7Layout.REGION_SIZE + is.cz() - 8;
+					double sum = 0, sq = 0;
+					for (int dx = 0; dx < 16; dx++) {
+						for (int dz = 0; dz < 16; dz++) {
+							int y = Math.max(Level7Layout.islandTop(seed, x0 + dx, z0 + dz), Level7Layout.SEA_TOP);
+							sum += y;
+							sq += (double) y * y;
+						}
+					}
+					double mean = sum / 256;
+					double sd = Math.sqrt(Math.max(0, sq / 256 - mean * mean));
+					assertTrue(sd > MIN_RELIEF_STDDEV, "island at region " + rx + "," + rz + " too flat: " + sd);
+				}
+			}
+		}
+	}
+
+	@Test
 	void everyLevel7IdHasThePrefix() throws Exception {
 		Pattern register = Pattern.compile("register\\w*\\(\\s*\"([a-z0-9_./]+)\"");
 		Path dir = Path.of("src/main/java/dev/noclip/backrooms/level7");

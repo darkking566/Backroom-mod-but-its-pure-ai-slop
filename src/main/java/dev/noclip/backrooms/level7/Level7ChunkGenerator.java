@@ -82,6 +82,12 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 				case HOUSE_CHAIR -> Level7Blocks.HOUSE_CHAIR;
 				case FOLDING_CHAIR -> Level7Blocks.FOLDING_CHAIR;
 				case CABIN_BOOKSHELF -> Level7Blocks.CABIN_BOOKSHELF;
+				case DRIFTWOOD_PILE -> Level7Blocks.DRIFTWOOD_PILE;
+				case SCRAP_PILE -> Level7Blocks.SCRAP_PILE;
+				case CAMPFIRE_ASH -> Level7Blocks.CAMPFIRE_ASH;
+				case TAR_ALTAR -> Level7Blocks.TAR_ALTAR;
+				case STACKED_WARDROBE -> Level7Blocks.STACKED_WARDROBE;
+				case TAR_BEDFRAME -> Level7Blocks.TAR_BEDFRAME;
 				default -> null;
 			};
 			if (block != null) return block.defaultBlockState().setValue(BigPropBlock.FACING, facing).setValue(BigPropBlock.PART, part);
@@ -93,6 +99,8 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 				case HULL_PLATE -> Level7Blocks.RUSTED_HULL_PLATE.defaultBlockState();
 				case RIVET_WALL -> Level7Blocks.RIVETED_IRON_WALL.defaultBlockState();
 				case HULL_GRATE -> Level7Blocks.HULL_GRATE_FLOOR.defaultBlockState();
+				case TAR_WALL -> Level7Blocks.TAR_FURNITURE_WALL.defaultBlockState();
+				case TAR_TORCH -> Level7Blocks.TAR_TORCH.defaultBlockState();
 				// Both halves: a lone head in the cold pool would find no dry cell for its foot and be dropped.
 				case METAL_BUNK_BED -> Level7Blocks.METAL_BUNK_BED.defaultBlockState().setValue(LongBedBlock.FACING, facing)
 						.setValue(LongBedBlock.PART, part == 0 ? net.minecraft.world.level.block.state.properties.BedPart.HEAD
@@ -140,6 +148,17 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		if (start && Level7Layout.inCabin(lx, lz) && y >= Level7Layout.CABIN_SKIRT_Y && y <= Level7Layout.CABIN_ROOF_Y) {
 			return cabin(m, lx, y, lz);
 		}
+		int islandTop = Level7Layout.islandTop(seed, x, z);
+		if (islandTop != Integer.MIN_VALUE && y > seabed) {
+			if (y <= islandTop) {
+				// wet tide rock in the splash band, scorched basalt above and below
+				return y >= Level7Layout.SEA_TOP - 1 && y <= Level7Layout.SEA_TOP + 2 ? m.tideRock() : m.basalt();
+			}
+			if (islandTop >= Level7Layout.SURFACE_Y) {
+				BlockState on = onIsland(m, seed, x, y, z, lx, lz, islandTop);
+				if (on != null) return on;
+			}
+		}
 		if (y > seabed) {
 			if (y <= Level7Layout.SEA_TOP) return lightShaft(seed, x, y, z, start, lx, lz) ? m.shaft() : WATER;
 			return start ? aboveSea(m, seed, x, y, z, lx, lz) : AIR;
@@ -159,13 +178,14 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		int depth = Level7Layout.SEA_TOP - y;
 		if (depth < 1) return false; // the top water block stays, or the shaft shows as a cube in the surface
 		if (start) {
+			if (Level7Layout.islandTop(seed, x, z) != Integer.MIN_VALUE) return false;
 			if (Level7Layout.inPorchHole(lx, lz)) return depth < 12;
 			if (depth >= 8 || Level7Layout.inCeilingSlab(seed, x, z)) return false;
 			boolean rim = Level7Layout.inCeilingSlab(seed, x + 1, z) || Level7Layout.inCeilingSlab(seed, x - 1, z)
 					|| Level7Layout.inCeilingSlab(seed, x, z + 1) || Level7Layout.inCeilingSlab(seed, x, z - 1);
 			return rim && Math.floorMod(columnHash(seed, x, z), 3) == 0;
 		}
-		return depth < 20 && Math.floorMod(columnHash(seed, x, z), 700) == 0;
+		return depth < 20 && Math.floorMod(columnHash(seed, x, z), 700) == 0 && Level7Layout.islandTop(seed, x, z) == Integer.MIN_VALUE;
 	}
 
 	static long columnHash(long seed, int x, int z) {
@@ -198,6 +218,22 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		if (!wall) return AIR;
 		boolean doorway = lx == Level7Layout.DOOR_X && lz == Level7Layout.DOOR_Z && y <= Level7Layout.SLAB_Y + 2;
 		return doorway ? AIR : m.wall();
+	}
+
+	/** B10: the litter on an island, and on the start region's island the Fortress of Submission. */
+	private static @Nullable BlockState onIsland(Palette m, long seed, int x, int y, int z, int lx, int lz, int islandTop) {
+		var is = Level7Layout.island(seed, Level7Layout.regionCoord(x), Level7Layout.regionCoord(z));
+		if (is == null) return null;
+		if (is.fortress() && lx >= Level7Layout.FORT_MIN_X && lx <= Level7Layout.FORT_MAX_X
+				&& lz >= Level7Layout.FORT_MIN_Z && lz <= Level7Layout.FORT_MAX_Z) {
+			if (Level7Layout.fortWall(lx, y, lz)) return m.pieces().at(Level7Layout.Piece.TAR_WALL, Direction.NORTH, 0);
+			return piece(m, Level7Layout.FORT_PIECES, lx, y, lz);
+		}
+		if (y != islandTop + 1) return null;
+		for (var p : Level7Layout.islandLitter(seed, is)) {
+			if (p.x() == lx && p.z() == lz) return m.pieces().at(p.piece(), p.facing(), 0);
+		}
+		return null;
 	}
 
 	/** B09 sealed metal cabin: rusted skirt, grate floor, riveted walls, a knee-deep cold pool, roof with the hatch. */
@@ -233,10 +269,11 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		int minX = chunk.getPos().getMinBlockX();
 		int minZ = chunk.getPos().getMinBlockZ();
 		boolean start = Level7Layout.isStartRegion(minX, minZ);
-		// Nothing but air above the sea outside the start region, so only the start region pays for the full column.
-		int top = start ? Level7Layout.HOUSE_ROOF_Y : Level7Layout.SEA_TOP;
+		// Above the sea there is only the house and the islands, so a column stops at the tallest of them.
+		int base = start ? Math.max(Level7Layout.HOUSE_ROOF_Y, Level7Layout.FORT_WALL_TOP + 1) : Level7Layout.SEA_TOP;
 		for (int x = 0; x < 16; x++) {
 			for (int z = 0; z < 16; z++) {
+				int top = Math.max(base, Level7Layout.islandTop(seed, minX + x, minZ + z) + 3);
 				for (int y = Level7Layout.MIN_Y; y <= top; y++) {
 					BlockState state = blockAt(seed, minX + x, y, minZ + z);
 					if (state.isAir()) continue;
@@ -261,10 +298,12 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 
 	@Override
 	public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor heightAccessor, RandomState randomState) {
+		long seed = planSeed(randomState);
+		int island = Level7Layout.islandTop(seed, x, z) + 1;
 		if (type == Heightmap.Types.OCEAN_FLOOR_WG || type == Heightmap.Types.OCEAN_FLOOR) {
-			return Level7Layout.seabedY(planSeed(randomState), x, z) + 1;
+			return Math.max(Level7Layout.seabedY(seed, x, z) + 1, island);
 		}
-		return Level7Layout.SURFACE_Y;
+		return Math.max(Level7Layout.SURFACE_Y, island);
 	}
 
 	@Override

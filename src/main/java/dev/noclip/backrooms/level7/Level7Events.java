@@ -38,6 +38,8 @@ public final class Level7Events {
 	/** Has breathed Level 7's surface air since arriving (Wikidot: it lets you hold your breath far longer). */
 	public static final AttachmentType<Boolean> SURFACE_AIR = AttachmentRegistry.create(Level7.id("l7_surface_air"),
 			builder -> builder.initializer(() -> false).persistent(Codec.BOOL));
+	/** Game time the player last laid hands on the fortress altar (B20's cultists turn on them). */
+	public static final AttachmentType<Long> ALTAR_TOUCHED = AttachmentRegistry.create(Level7.id("l7_altar_touched"));
 	private static final Identifier SWIM = Level7.id("l7_ultra_pure_water");
 
 	private Level7Events() {
@@ -98,7 +100,8 @@ public final class Level7Events {
 		if (drain > 0.0F && !player.isCreative()) PlayerRpg.drainSanity(player, drain);
 
 		Level7Layout.Band band = Level7Layout.bandAt(player.getBlockY());
-		double cold = Level7Survival.nextCold(cold(player), inWater, band, player.isPassenger(), !outdoors);
+		boolean sheltered = !outdoors || nearWarmth(level, player.blockPosition());
+		double cold = Level7Survival.nextCold(cold(player), inWater, band, player.isPassenger(), sheltered);
 		if (player.isCreative()) cold = 0.0;
 		player.setAttached(COLD, cold);
 		if (cold >= Level7Survival.HURT_COLD && player.getHealth() > Level7Survival.PRESSURE_FLOOR) {
@@ -115,10 +118,20 @@ public final class Level7Events {
 	}
 
 	/** Out of Level 7 (left, died elsewhere, logged back in somewhere else): nothing of the sea stays on you. */
+	/** B10: an island's old campfire ash or a fortress tar torch within two blocks warms like shelter. */
+	static boolean nearWarmth(ServerLevel level, net.minecraft.core.BlockPos at) {
+		for (var pos : net.minecraft.core.BlockPos.betweenClosed(at.offset(-2, -1, -2), at.offset(2, 1, 2))) {
+			var state = level.getBlockState(pos);
+			if (state.is(Level7Blocks.CAMPFIRE_ASH) || state.is(Level7Blocks.TAR_TORCH)) return true;
+		}
+		return false;
+	}
+
 	private static void leave(ServerPlayer player) {
 		if (player.hasAttached(COLD)) player.removeAttached(COLD);
 		if (player.hasAttached(SKIN_DEPOSIT)) player.removeAttached(SKIN_DEPOSIT);
 		if (player.hasAttached(SURFACE_AIR)) player.removeAttached(SURFACE_AIR);
+		if (player.hasAttached(ALTAR_TOUCHED)) player.removeAttached(ALTAR_TOUCHED);
 		AttributeInstance swim = player.getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY);
 		if (swim != null && swim.getModifier(SWIM) != null) swim.removeModifier(SWIM);
 	}

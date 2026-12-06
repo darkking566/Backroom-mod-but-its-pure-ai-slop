@@ -59,7 +59,10 @@ public final class Level7Layout {
 		// B09 metal cabin: its shell blocks, then its pieces
 		HULL_PLATE(1, 1, 1), RIVET_WALL(1, 1, 1), HULL_GRATE(1, 1, 1),
 		METAL_BUNK_BED(1, 2, 1), FOLDING_CHAIR(1, 1, 1), CABIN_BOOKSHELF(2, 1, 2), RICKETY_STAIRS(1, 1, 1),
-		HULL_HATCH(1, 1, 1), BROKEN_LAMP(1, 1, 1);
+		HULL_HATCH(1, 1, 1), BROKEN_LAMP(1, 1, 1),
+		// B10 islands and the Fortress of Submission
+		DRIFTWOOD_PILE(1, 1, 1), SCRAP_PILE(1, 1, 1), CAMPFIRE_ASH(1, 1, 1),
+		TAR_ALTAR(2, 2, 2), TAR_TORCH(1, 1, 1), STACKED_WARDROBE(1, 1, 2), TAR_BEDFRAME(2, 1, 1), TAR_WALL(1, 1, 1);
 
 		public final int width;
 		public final int depth;
@@ -101,6 +104,119 @@ public final class Level7Layout {
 			new Placed(Piece.RICKETY_STAIRS, HATCH_X, CABIN_FLOOR_Y + 2, HATCH_Z, Direction.EAST),
 			new Placed(Piece.HULL_HATCH, HATCH_X, CABIN_ROOF_Y, HATCH_Z, Direction.WEST),
 			new Placed(Piece.BROKEN_LAMP, CABIN_MIN_X + 3, CABIN_ROOF_Y - 1, HOUSE_CENTER, Direction.NORTH));
+
+	/**
+	 * B10 rock islands (Wikidot: just as desolate; no plants): at most one per region, in about six regions of ten,
+	 * 18-34 across and 6-16 above the sea, jagged, standing on a rock stack from the seabed. The start region's own
+	 * island, due north of the house and nearer than any other, carries the Fortress of Submission.
+	 */
+	public record Island(int cx, int cz, int radius, int peak, long hash, boolean fortress) {
+	}
+
+	public static final int FORT_ISLAND_X = HOUSE_CENTER;
+	public static final int FORT_ISLAND_Z = 22;
+	/** The fortress stands on a levelled platform, 16 x 14. */
+	public static final int FORT_Y = SEA_TOP + 6;
+	public static final int FORT_MIN_X = FORT_ISLAND_X - 8;
+	public static final int FORT_MAX_X = FORT_ISLAND_X + 7;
+	public static final int FORT_MIN_Z = FORT_ISLAND_Z - 7;
+	public static final int FORT_MAX_Z = FORT_ISLAND_Z + 6;
+	public static final int FORT_WALL_TOP = FORT_Y + 3;
+
+	public static @Nullable Island island(long seed, int rx, int rz) {
+		if (rx == 0 && rz == 0) return new Island(FORT_ISLAND_X, FORT_ISLAND_Z, 17, 9, regionHash(seed, 0, 0), true);
+		long h = regionHash(seed, rx, rz);
+		if (Math.floorMod(h, 10) >= 6) return null;
+		int cx = 30 + (int) Math.floorMod(h >>> 8, 101L);
+		int cz = 30 + (int) Math.floorMod(h >>> 20, 101L);
+		return new Island(cx, cz, 9 + (int) Math.floorMod(h >>> 32, 9L), 6 + (int) Math.floorMod(h >>> 40, 11L), h, false);
+	}
+
+	public static long regionHash(long seed, int rx, int rz) {
+		long h = seed ^ (rx * 0x632BE59BD9B4E019L) ^ (rz * 0x9E3779B97F4A7C15L) ^ 0x7A11L;
+		h ^= h >>> 33;
+		h *= 0xFF51AFD7ED558CCDL;
+		h ^= h >>> 33;
+		h *= 0xC4CEB9FE1A85EC53L;
+		return h ^ (h >>> 33);
+	}
+
+	/**
+	 * Top solid block of the island column at (x, z), or {@link Integer#MIN_VALUE} where there is none. Past the shore
+	 * the rock stack slopes down under the water. The fortress platform is levelled.
+	 */
+	public static int islandTop(long seed, int x, int z) {
+		Island is = island(seed, regionCoord(x), regionCoord(z));
+		if (is == null) return Integer.MIN_VALUE;
+		int lx = localCoord(x);
+		int lz = localCoord(z);
+		if (is.fortress() && lx >= FORT_MIN_X && lx <= FORT_MAX_X && lz >= FORT_MIN_Z && lz <= FORT_MAX_Z) return FORT_Y;
+		double dx = lx - is.cx();
+		double dz = lz - is.cz();
+		double reach = is.radius() * 1.25 * 1.3;
+		if (Math.abs(dx) > reach || Math.abs(dz) > reach) return Integer.MIN_VALUE;
+		double a = Math.atan2(dz, dx);
+		double ph = (is.hash() >>> 12 & 0xFFFF) / 65535.0 * Math.PI * 2;
+		double wobble = is.fortress() ? 0.06 : 0.18;
+		double r = is.radius() * (1 + wobble * Math.sin(3 * a + ph) + wobble * 0.55 * Math.cos(5 * a - ph));
+		double d = Math.hypot(dx, dz) / r;
+		if (d > 1.25) return Integer.MIN_VALUE;
+		if (d > 1.0) return SEA_TOP - (int) Math.round((d - 1.0) * 40);
+		double t = 1.0 - d;
+		// a jagged crown: crossed ridges that grow toward the middle, with a few needle spikes
+		double ridge = Math.abs(Math.sin(x * 0.55 + ph) * Math.cos(z * 0.47 - ph));
+		double needle = Math.max(0, Math.sin(x * 1.31 + z * 0.77 + ph) * Math.sin(z * 1.17 - x * 0.59)) * 4.0;
+		double h = is.peak() * t * (0.5 + 0.5 * ridge) + needle * Math.sqrt(t) * 1.5;
+		return SEA_TOP + 1 + (int) Math.round(h);
+	}
+
+	/** The cold-bleaching litter on an island: driftwood, a scrap heap and an old fire's ash, at hashed shore spots. */
+	public static java.util.List<Placed> islandLitter(long seed, Island is) {
+		var out = new java.util.ArrayList<Placed>();
+		Piece[] kinds = {Piece.DRIFTWOOD_PILE, Piece.SCRAP_PILE, Piece.CAMPFIRE_ASH, Piece.DRIFTWOOD_PILE};
+		for (int i = 0; i < kinds.length; i++) {
+			double a = (is.hash() >>> (8 * i) & 0xFF) / 255.0 * Math.PI * 2;
+			double rr = is.radius() * (i == 2 ? 0.35 : 0.6);
+			int lx = is.cx() + (int) Math.round(Math.cos(a) * rr);
+			int lz = is.cz() + (int) Math.round(Math.sin(a) * rr);
+			if (is.fortress() && lx >= FORT_MIN_X - 1 && lx <= FORT_MAX_X + 1 && lz >= FORT_MIN_Z - 1 && lz <= FORT_MAX_Z + 1) continue;
+			out.add(new Placed(kinds[i], lx, Integer.MIN_VALUE, lz, Direction.from2DDataValue(i)));
+		}
+		return out;
+	}
+
+	/**
+	 * The Fortress of Submission (Wikidot): shanties of stacked furniture glued fast with black tar on the nearest
+	 * island; the tar altar in the middle, tar torches for light, wardrobes and bedframes piled into the walls.
+	 */
+	public static final java.util.List<Placed> FORT_PIECES = java.util.List.of(
+			new Placed(Piece.TAR_ALTAR, FORT_ISLAND_X, FORT_Y + 1, FORT_ISLAND_Z, Direction.SOUTH),
+			new Placed(Piece.TAR_TORCH, FORT_ISLAND_X - 3, FORT_Y + 1, FORT_ISLAND_Z - 3, Direction.NORTH),
+			new Placed(Piece.TAR_TORCH, FORT_ISLAND_X + 2, FORT_Y + 1, FORT_ISLAND_Z - 3, Direction.NORTH),
+			new Placed(Piece.TAR_TORCH, FORT_ISLAND_X - 3, FORT_Y + 1, FORT_ISLAND_Z + 2, Direction.NORTH),
+			new Placed(Piece.TAR_TORCH, FORT_ISLAND_X + 2, FORT_Y + 1, FORT_ISLAND_Z + 2, Direction.NORTH),
+			new Placed(Piece.STACKED_WARDROBE, FORT_MIN_X + 1, FORT_Y + 1, FORT_MIN_Z + 5, Direction.EAST),
+			new Placed(Piece.STACKED_WARDROBE, FORT_MAX_X - 1, FORT_Y + 1, FORT_MAX_Z - 3, Direction.WEST),
+			new Placed(Piece.TAR_BEDFRAME, FORT_MIN_X + 2, FORT_Y + 1, FORT_MAX_Z - 1, Direction.NORTH),
+			new Placed(Piece.TAR_BEDFRAME, FORT_MAX_X - 4, FORT_Y + 1, FORT_MIN_Z + 1, Direction.NORTH),
+			new Placed(Piece.CAMPFIRE_ASH, FORT_MAX_X - 3, FORT_Y + 1, FORT_ISLAND_Z, Direction.NORTH));
+
+	/** Fortress shell: the stacked-furniture ring wall (gaps south and west) and the two shanty roofs. */
+	static boolean fortWall(int lx, int y, int lz) {
+		if (y <= FORT_Y || y > FORT_WALL_TOP + 1) return false;
+		boolean ring = lx == FORT_MIN_X || lx == FORT_MAX_X || lz == FORT_MIN_Z || lz == FORT_MAX_Z;
+		boolean gap = (lz == FORT_MAX_Z && lx >= FORT_ISLAND_X - 1 && lx <= FORT_ISLAND_X)
+				|| (lx == FORT_MIN_X && lz >= FORT_ISLAND_Z - 1 && lz <= FORT_ISLAND_Z);
+		if (ring && !gap) {
+			// ragged top: wardrobes and doors stacked to different heights
+			int top = FORT_WALL_TOP - (Math.floorMod(lx * 7 + lz * 13, 5) == 0 ? 1 : 0) + (Math.floorMod(lx * 3 + lz * 5, 7) == 0 ? 1 : 0);
+			return y <= top;
+		}
+		// shanty roofs leaning off the north wall (west) and the east wall
+		boolean west = lx >= FORT_MIN_X + 1 && lx <= FORT_MIN_X + 4 && lz >= FORT_MIN_Z + 1 && lz <= FORT_MIN_Z + 3;
+		boolean east = lx >= FORT_MAX_X - 3 && lx <= FORT_MAX_X - 1 && lz >= FORT_ISLAND_Z - 2 && lz <= FORT_ISLAND_Z + 2;
+		return (west || east) && y == FORT_WALL_TOP;
+	}
 
 	/** Where people arriving from other levels appear: on the top stair, under the hatch. */
 	public static double[] cabinArrival() {
@@ -147,7 +263,7 @@ public final class Level7Layout {
 	 * space here together with its bounds in {@link #spaceBounds} and its prop count in {@link #propGroups}.
 		 */
 	public static Set<SpaceId> implementedSpaces() {
-		return EnumSet.of(SpaceId.ENTRANCE_HOUSE, SpaceId.METAL_CABIN);
+		return EnumSet.of(SpaceId.ENTRANCE_HOUSE, SpaceId.METAL_CABIN, SpaceId.ROCK_ISLAND, SpaceId.FORTRESS_OF_SUBMISSION);
 	}
 
 	/** Room box {minX, maxX, minY, maxY, minZ, maxZ} in world coordinates, or null before the space exists. */
@@ -155,6 +271,9 @@ public final class Level7Layout {
 		return switch (space) {
 			case ENTRANCE_HOUSE -> new int[] {HOUSE_MIN, HOUSE_MAX, SLAB_Y, HOUSE_ROOF_Y, HOUSE_MIN, HOUSE_MAX};
 			case METAL_CABIN -> new int[] {CABIN_MIN_X, CABIN_MAX_X, CABIN_FLOOR_Y, CABIN_ROOF_Y, CABIN_MIN_Z, CABIN_MAX_Z};
+			case FORTRESS_OF_SUBMISSION -> new int[] {FORT_MIN_X, FORT_MAX_X, FORT_Y, FORT_WALL_TOP + 1, FORT_MIN_Z, FORT_MAX_Z};
+			// the start region's island; every island is audited for relief by Level7RichnessGuardTest
+			case ROCK_ISLAND -> new int[] {FORT_ISLAND_X - 17, FORT_ISLAND_X + 17, SEA_TOP, SEA_TOP + 17, FORT_ISLAND_Z - 17, FORT_ISLAND_Z + 17};
 			default -> null;
 		};
 	}
@@ -165,6 +284,10 @@ public final class Level7Layout {
 			case ENTRANCE_HOUSE -> HOUSE_PIECES.size();
 			// bunk bed, folding chair, bookshelf, the stair with its hatch
 			case METAL_CABIN -> 4;
+			// driftwood, scrap heap, the old fire's ash
+			case ROCK_ISLAND -> 3;
+			// altar, torches, wardrobes, bedframes, ash
+			case FORTRESS_OF_SUBMISSION -> 5;
 			default -> 0;
 		};
 	}

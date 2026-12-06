@@ -3875,5 +3875,14 @@
   "block.noclip_backrooms.l7_folding_chair": "折疊椅",
   "block.noclip_backrooms.l7_cabin_bookshelf": "拼裝書架",
   "block.noclip_backrooms.l7_rickety_stairs": "搖晃的鐵樓梯",
-  "block.noclip_backrooms.l7_hull_hatch": "艙頂金屬艙蓋"
+  "block.noclip_backrooms.l7_hull_hatch": "艙頂金屬艙蓋",
+  "block.noclip_backrooms.l7_driftwood_pile": "漂流木堆",
+  "block.noclip_backrooms.l7_scrap_pile": "沖上岸的廢鐵",
+  "block.noclip_backrooms.l7_campfire_ash": "前人的篝火灰燼",
+  "block.noclip_backrooms.l7_tar_altar": "焦油祭壇",
+  "block.noclip_backrooms.l7_stacked_wardrobe": "焦油封死的衣櫃堆",
+  "block.noclip_backrooms.l7_tar_bedframe": "焦油黏死的床架",
+  "block.noclip_backrooms.l7_tar_torch": "焦油火把",
+  "message.noclip_backrooms.l7_altar.tar": "手拿開時一片黑。焦油上刻著什麼，磨得看不清。",
+  "message.noclip_backrooms.l7_altar.read": "焦油上刻著：「我們把黑暗獻給牠。帶光來的人，會把牠帶上來。」棚屋裡有人在看你。"
 }

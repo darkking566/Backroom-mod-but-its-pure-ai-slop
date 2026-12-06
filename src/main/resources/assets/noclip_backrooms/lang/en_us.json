@@ -3875,5 +3875,14 @@
   "block.noclip_backrooms.l7_folding_chair": "Folding Chair",
   "block.noclip_backrooms.l7_cabin_bookshelf": "Patched-Together Bookshelf",
   "block.noclip_backrooms.l7_rickety_stairs": "Rickety Steel Stairs",
-  "block.noclip_backrooms.l7_hull_hatch": "Cabin Roof Hatch"
+  "block.noclip_backrooms.l7_hull_hatch": "Cabin Roof Hatch",
+  "block.noclip_backrooms.l7_driftwood_pile": "Driftwood Heap",
+  "block.noclip_backrooms.l7_scrap_pile": "Washed-Up Scrap",
+  "block.noclip_backrooms.l7_campfire_ash": "Old Campfire Ash",
+  "block.noclip_backrooms.l7_tar_altar": "Tar Altar",
+  "block.noclip_backrooms.l7_stacked_wardrobe": "Tarred Wardrobe Stack",
+  "block.noclip_backrooms.l7_tar_bedframe": "Tarred Bedframe",
+  "block.noclip_backrooms.l7_tar_torch": "Tar Torch",
+  "message.noclip_backrooms.l7_altar.tar": "Your hand comes away black. Something is cut into the tar, too worn to read.",
+  "message.noclip_backrooms.l7_altar.read": "Cut into the tar: \"WE GIVE IT THE DARK. WHOEVER BRINGS A LIGHT BRINGS IT UP.\" Someone is watching you from the shanties."
 }
