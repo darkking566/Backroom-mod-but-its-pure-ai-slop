@@ -97,7 +97,7 @@ public final class Level6ClientTest implements FabricClientGameTest {
 				// Trigger Sanctum gate opening & glowing glyph bands, verify gate blocks cleared to AIR
 				server.runOnServer(s -> {
 					var l6 = Level6.active(s);
-					Level6AbyssEvents.progressFor(abyss[0], abyss[1]).forceOpen();
+					Level6AbyssEvents.progressFor(l6, abyss[0], abyss[1]).forceOpen();
 					Level6AbyssEvents.openSanctumGate(l6, ax, az);
 					BlockPos gateCheck = new BlockPos(ax + Level6MonolithAbyss.CENTER_X,
 							Level6MonolithAbyss.MID_RING_Y + 3, az + Level6MonolithAbyss.CENTER_Z - 8);

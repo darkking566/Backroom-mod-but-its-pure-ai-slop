@@ -307,19 +307,19 @@ public final class Level6Blocks {
 			p -> new SolidShapeBlock(p, Block.box(4, 4, 0, 12, 12, 16)));
 	public static final Block L6_THUMPER_WIND_BELL = register("l6_thumper_wind_bell",
 			unbreakable(MapColor.GOLD, SoundType.METAL).noOcclusion(),
-			p -> new Level6BigBlock(p, 2, 2, 48));
+			p -> new Level6AbyssOrganBlock(p, Level6AbyssEvents.ORGAN_A_BIT));
 	public static final Block L6_THUMPER_TUNING_FORK = register("l6_thumper_tuning_fork",
 			unbreakable(MapColor.GOLD, SoundType.METAL).noOcclusion(),
-			p -> new Level6BigBlock(p, 2, 2, 48));
+			p -> new Level6AbyssOrganBlock(p, Level6AbyssEvents.ORGAN_B_BIT));
 	public static final Block L6_THUMPER_SUB_HAMMER = register("l6_thumper_sub_hammer",
 			unbreakable(MapColor.COLOR_GRAY, SoundType.METAL).noOcclusion(),
-			p -> new Level6BigBlock(p, 2, 2, 48));
+			p -> new Level6AbyssOrganBlock(p, Level6AbyssEvents.ORGAN_C_BIT));
 	public static final Block L6_CABLE_ANCHOR_WINCH = register("l6_cable_anchor_winch",
 			metal(MapColor.COLOR_GRAY).noOcclusion(),
 			p -> new Level6BigBlock(p, 2, 3, 32));
 	public static final Block L6_SANCTUM_RESONANCE_CORE = register("l6_sanctum_resonance_core",
 			unbreakable(MapColor.COLOR_CYAN, SoundType.AMETHYST).noOcclusion().lightLevel(s -> 5),
-			p -> new Level6BigBlock(p, 2, 2, 48));
+			p -> new Level6AbyssOrganBlock(p, Level6AbyssOrganBlock.SANCTUM_CORE));
 
 	private Level6Blocks() {
 	}

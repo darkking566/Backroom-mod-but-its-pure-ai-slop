@@ -453,7 +453,7 @@ class Level6RichnessGuardTest {
 				Level6MonolithAbyss.classify(seed, baseX + 80, 8, baseZ + 105));
 
 		// Vertical maintenance ladder shaft is continuously climbable from y=8 to y=78
-		for (int y = Level6MonolithAbyss.TAR_POOL_TOP_Y; y <= Level6MonolithAbyss.UPPER_RIM_Y; y++) {
+		for (int y = Level6MonolithAbyss.PIT_FLOOR_Y + 1; y <= Level6MonolithAbyss.UPPER_RIM_Y; y++) {
 			assertEquals(Level6MonolithAbyss.CellKind.LADDER,
 					Level6MonolithAbyss.classify(seed, baseX + 92, y, baseZ + 36),
 					"Ladder shaft must be continuous at y=" + y);
@@ -466,6 +466,71 @@ class Level6RichnessGuardTest {
 					Level6MonolithAbyss.classify(seed, baseX + d[0], Level6MonolithAbyss.MID_RING_Y + 1, baseZ + d[1]),
 					"Cardinal doorway must be open at (" + d[0] + "," + d[1] + ")");
 		}
+	}
+
+	/** Walks every tier from a known spot: no step (diagonal squeezes past posts included) may lead off an edge. */
+	@Test
+	void monolithAbyssTiersHaveNoUnrailedDrops() {
+		long seed = 20261203L;
+		int[] ar = Level6MonolithAbyss.abyssRegionForSuperCell(seed, 0, 0);
+		int bx = ar[0] * Level6Layout.REGION_SIZE;
+		int bz = ar[1] * Level6Layout.REGION_SIZE;
+		assertTrue(walkTier(seed, bx, bz, Level6MonolithAbyss.MID_RING_Y, 80, 31) > 2000, "mid gallery + bridges");
+		assertTrue(walkTier(seed, bx, bz, Level6MonolithAbyss.CABLE_TIER_Y, 80, 33) > 500, "cable gallery");
+		assertTrue(walkTier(seed, bx, bz, Level6MonolithAbyss.UPPER_RIM_Y, 80, 34) > 500, "upper rim");
+		assertTrue(walkTier(seed, bx, bz, Level6MonolithAbyss.LOWER_NET_Y, 84, 40) > 300, "lower net + spokes");
+
+		// The North cable bridge is reachable from the rim, and every railing joins its neighbours
+		assertEquals(Level6MonolithAbyss.CellKind.AIR, Level6MonolithAbyss.classify(seed, bx + 80, 79, bz + 35));
+		assertEquals(Level6MonolithAbyss.CellKind.BRIDGE_FLOOR, Level6MonolithAbyss.classify(seed, bx + 80, 78, bz + 36));
+	}
+
+	private static final java.util.Set<Level6MonolithAbyss.CellKind> FREE = java.util.EnumSet.of(
+			Level6MonolithAbyss.CellKind.AIR, Level6MonolithAbyss.CellKind.SANCTUM_AIR,
+			Level6MonolithAbyss.CellKind.LADDER, Level6MonolithAbyss.CellKind.OUTSIDE);
+
+	private static int walkTier(long seed, int bx, int bz, int floorY, int startX, int startZ) {
+		java.util.ArrayDeque<int[]> queue = new java.util.ArrayDeque<>();
+		java.util.Set<Long> seen = new java.util.HashSet<>();
+		queue.add(new int[] {startX, startZ});
+		seen.add(((long) startX << 32) | startZ);
+		int walked = 0;
+		while (!queue.isEmpty()) {
+			int[] c = queue.poll();
+			walked++;
+			for (int ox = -1; ox <= 1; ox++) {
+				for (int oz = -1; oz <= 1; oz++) {
+					if (ox == 0 && oz == 0) continue;
+					int nx = c[0] + ox, nz = c[1] + oz;
+					if (!free(seed, bx, bz, floorY, nx, nz)) continue;
+					if (ox != 0 && oz != 0 && !free(seed, bx, bz, floorY, c[0] + ox, c[1])
+							&& !free(seed, bx, bz, floorY, c[0], c[1] + oz)
+							&& !(isRail(seed, bx, bz, floorY, c[0] + ox, c[1]) && isRail(seed, bx, bz, floorY, c[0], c[1] + oz))) {
+						continue; // corner closed by a wall, or by a wall and a post
+					}
+					if (!seen.add(((long) nx << 32) | nz)) continue;
+					var floor = Level6MonolithAbyss.classify(seed, bx + nx, floorY, bz + nz);
+					if (floor == Level6MonolithAbyss.CellKind.OUTSIDE || floor == Level6MonolithAbyss.CellKind.LADDER) continue;
+					boolean brokenGap = Math.abs(nx - 80) <= 1 && nz >= Level6MonolithAbyss.BROKEN_GAP_MIN_Z
+							&& nz <= Level6MonolithAbyss.BROKEN_GAP_MAX_Z;
+					if (brokenGap) continue; // the one intended drop, into the tar pool
+					assertTrue(Level6MonolithAbyss.railAttaches(floor) && floor != Level6MonolithAbyss.CellKind.RAILING,
+							"Unrailed drop at local (" + nx + ", " + floorY + ", " + nz + ") over " + floor
+									+ ", reached from (" + c[0] + ", " + c[1] + ")");
+					queue.add(new int[] {nx, nz});
+				}
+			}
+		}
+		return walked;
+	}
+
+	private static boolean free(long seed, int bx, int bz, int floorY, int lx, int lz) {
+		return FREE.contains(Level6MonolithAbyss.classify(seed, bx + lx, floorY + 1, bz + lz))
+				&& FREE.contains(Level6MonolithAbyss.classify(seed, bx + lx, floorY + 2, bz + lz));
+	}
+
+	private static boolean isRail(long seed, int bx, int bz, int floorY, int lx, int lz) {
+		return Level6MonolithAbyss.classify(seed, bx + lx, floorY + 1, bz + lz) == Level6MonolithAbyss.CellKind.RAILING;
 	}
 
 	@Test

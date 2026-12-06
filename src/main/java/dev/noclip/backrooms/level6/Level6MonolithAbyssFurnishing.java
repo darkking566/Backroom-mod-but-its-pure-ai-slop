@@ -93,8 +93,9 @@ public final class Level6MonolithAbyssFurnishing {
 		putBig(map, PropKind.THUMPER_SUB_HAMMER, 2, 2, 3,
 				ORGAN_C_ORIGIN.getX(), ORGAN_C_ORIGIN.getY(), ORGAN_C_ORIGIN.getZ(), Direction.SOUTH);
 		putBig(map, PropKind.PITON_HELMET, 2, 1, 1, 77, 23, 66, Direction.NORTH);
-		putBig(map, PropKind.GIANT_MOLD, 2, 2, 2, 68, 23, 79, Direction.EAST);
-		putBig(map, PropKind.GIANT_MOLD, 2, 2, 2, 90, 23, 79, Direction.WEST);
+		// Beside the East/West spokes (z = 79..81), not on them
+		putBig(map, PropKind.GIANT_MOLD, 2, 2, 2, 68, 23, 76, Direction.EAST);
+		putBig(map, PropKind.GIANT_MOLD, 2, 2, 2, 91, 23, 76, Direction.WEST);
 
 		// --- Inside Monolith: The Monolith Sanctum (lx, lz in [75..85], y = 42..51, props at y = 43) ---
 		putBig(map, PropKind.SANCTUM_RESONANCE_CORE, 2, 2, 3,

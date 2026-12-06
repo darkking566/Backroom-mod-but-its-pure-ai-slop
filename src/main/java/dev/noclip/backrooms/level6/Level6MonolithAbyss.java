@@ -2,6 +2,7 @@ package dev.noclip.backrooms.level6;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -159,9 +160,8 @@ public final class Level6MonolithAbyss {
 		boolean inChasm = inOctagon(lx, lz, CHASM_RADIUS, CHASM_MANHATTAN);
 		if (y <= TAR_POOL_TOP_Y) {
 			if (!inChasm) return CellKind.RIM_ROCK;
-			// Small emergency ladder landing pads at the 4 cardinal chasm corners (r = 42..43)
-			if (isLadderColumn(lx, lz) && y == TAR_POOL_TOP_Y) return CellKind.LADDER;
-			if (isLadderPad(lx, lz) && y <= TAR_POOL_TOP_Y) return CellKind.RING_FLOOR;
+			// Ladders reach the pool bottom: tar has no collision, so anyone who falls in stands at y=5
+			if (isLadderColumn(lx, lz)) return CellKind.LADDER;
 			return CellKind.TAR_POOL;
 		}
 
@@ -169,7 +169,11 @@ public final class Level6MonolithAbyss {
 		if (isLadderColumn(lx, lz) && y > TAR_POOL_TOP_Y && y <= UPPER_RIM_Y + 1) {
 			return y <= UPPER_RIM_Y ? CellKind.LADDER : CellKind.AIR;
 		}
-		if (isLadderBacking(lx, lz) && y > TAR_POOL_TOP_Y && y <= UPPER_RIM_Y) {
+		// U-shaped cage around each ladder where it meets a gallery, so stepping off it never means stepping into the chasm
+		if ((isLadderExit(y) || y == UPPER_RIM_Y + 1 || y == UPPER_RIM_Y + 2) && isLadderCage(lx, lz)) {
+			return CellKind.RAILING;
+		}
+		if (isLadderBacking(lx, lz) && y > TAR_POOL_TOP_Y && y <= UPPER_RIM_Y && !isLadderExit(y)) {
 			return CellKind.RING_WALL;
 		}
 
@@ -194,20 +198,24 @@ public final class Level6MonolithAbyss {
 			int rimTop = flatCampRim ? UPPER_RIM_Y : (UPPER_RIM_Y + (cheb >= 49 ? 1 + rimNoise : 0));
 			if (y < rimTop) return CellKind.RIM_ROCK;
 			if (y == rimTop) return CellKind.RING_FLOOR;
-			if (y <= rimTop + 2 && isInnerRimEdge(lx, lz)) return CellKind.RAILING;
+			// Gaps: the ladder tops out here, and the North cable bridge starts at lx = 80
+			if (y <= rimTop + 2 && isInnerRimEdge(lx, lz) && !isLadderBacking(lx, lz) && !(adx == 0 && dz < 0)) {
+				return CellKind.RAILING;
+			}
 			return CellKind.AIR;
 		}
 
 		// 5. Tier 3: Middle-tier Anechoic Ring Gallery & 4 Suspension Bridges (y = 42..47)
 		if (y >= MID_RING_Y && y <= MID_RING_Y + 5) {
-			// 4 cardinal cross-region corridor doorways punching through outer ring wall (r = 50..52)
-			if (isCardinalCorridorDoorway(lx, lz)) {
-				if (y == MID_RING_Y) return CellKind.RING_FLOOR;
-				if (y <= MID_RING_Y + 4) return CellKind.AIR;
-				return CellKind.RING_WALL;
-			}
 			// Outer observation ring gallery (between chasm edge r=44 and outer wall r=50)
 			if (!inChasm) {
+				// 4 cardinal cross-region corridor doorways punching through outer ring wall (r = 50..52);
+				// only outside the chasm, so the chasm-edge railing in front of them stays whole
+				if (isCardinalCorridorDoorway(lx, lz)) {
+					if (y == MID_RING_Y) return CellKind.RING_FLOOR;
+					if (y <= MID_RING_Y + 4) return CellKind.AIR;
+					return CellKind.RING_WALL;
+				}
 				boolean outerWall = !inOctagon(lx, lz, OUTER_RADIUS - 2, OUTER_MANHATTAN - 2);
 				if (outerWall) return CellKind.RING_WALL;
 				if (y == MID_RING_Y) return CellKind.RING_FLOOR;
@@ -218,12 +226,12 @@ public final class Level6MonolithAbyss {
 			boolean onMonolithCollar = inOctagon(lx, lz, 11, 18) && !inOctagon(lx, lz, 9, 15);
 			if (onMonolithCollar) {
 				if (y == MID_RING_Y) return CellKind.BRIDGE_FLOOR;
-				boolean collarOuter = !inOctagon(lx, lz, 10, 17) && !isMidBridgeFootprint(lx, lz);
+				boolean collarOuter = edgeIn(lx, lz, 11, 18) && !isMidBridgeWalk(lx, lz);
 				if (collarOuter && (y == MID_RING_Y + 1 || y == MID_RING_Y + 2)) return CellKind.RAILING;
 				return CellKind.AIR;
 			}
 			// Inner edge railing along chasm drop (except bridge mouths)
-			if (isChasmEdge(lx, lz) && !isMidBridgeFootprint(lx, lz)) {
+			if (isChasmEdge(lx, lz) && !isMidBridgeWalk(lx, lz)) {
 				if (y == MID_RING_Y) return CellKind.RING_FLOOR;
 				if (y == MID_RING_Y + 1 || y == MID_RING_Y + 2) return CellKind.RAILING;
 				return CellKind.AIR;
@@ -245,6 +253,7 @@ public final class Level6MonolithAbyss {
 				boolean outerWall = !inOctagon(lx, lz, OUTER_RADIUS - 2, OUTER_MANHATTAN - 2);
 				if (outerWall) return CellKind.RING_WALL;
 				if (y == CABLE_TIER_Y) return CellKind.RING_FLOOR;
+				if (y <= CABLE_TIER_Y + 2 && isInnerRimEdge(lx, lz) && !isLadderBacking(lx, lz)) return CellKind.RAILING;
 				return CellKind.AIR;
 			}
 			if (inChasm && isDiagonalCable(dx, dz, y)) {
@@ -260,13 +269,15 @@ public final class Level6MonolithAbyss {
 			}
 			// Octagonal suspended mesh ring circling the inverted monolith tip (r = 10..17)
 			boolean onTipNet = inOctagon(lx, lz, 17, 25) && !inOctagon(lx, lz, 9, 13);
-			boolean onTipRail = onTipNet && (!inOctagon(lx, lz, 16, 24) || inOctagon(lx, lz, 10, 14));
 			// North/South catwalk spines aligning with Level6LowerCatwalkBuilder (lx = 84) + East/West radial spokes
-			boolean onLowerSpoke = (lx >= 83 && lx <= 85 && (lz <= 70 || lz >= 90))
-					|| (adz <= 1 && (lx <= 70 || lx >= 90));
-			if (onTipNet || onLowerSpoke) {
+			boolean nsSpoke = lx >= 83 && lx <= 85 && (lz <= 70 || lz >= 90);
+			boolean ewSpoke = adz <= 1 && (lx <= 70 || lx >= 90);
+			boolean spokeWalk = (nsSpoke && lx == 84) || (ewSpoke && adz == 0);
+			boolean onTipRail = onTipNet && !spokeWalk && edgeIn(lx, lz, 17, 25); // the hanging tip fills the inner hole, no rail needed there
+			boolean onSpokeRail = !onTipNet && inChasm && ((nsSpoke && lx != 84) || (ewSpoke && adz == 1));
+			if (onTipNet || nsSpoke || ewSpoke) {
 				if (y == LOWER_NET_Y) return CellKind.BRIDGE_FLOOR;
-				if ((onTipRail && !onLowerSpoke) && (y == LOWER_NET_Y + 1 || y == LOWER_NET_Y + 2)) {
+				if ((onTipRail || onSpokeRail) && (y == LOWER_NET_Y + 1 || y == LOWER_NET_Y + 2)) {
 					return CellKind.RAILING;
 				}
 				return CellKind.AIR;
@@ -347,14 +358,44 @@ public final class Level6MonolithAbyss {
 		return ns || ew;
 	}
 
+	/** The 1-wide walking line down the middle of a mid-tier bridge: the only gap in the railings it meets. */
+	private static boolean isMidBridgeWalk(int lx, int lz) {
+		return isMidBridgeFootprint(lx, lz) && (lx == CENTER_X || lz == CENTER_Z);
+	}
+
+	/**
+	 * Cells inside the octagon touching the outside, diagonals counted: on the 45-degree sides this makes the edge a
+	 * 4-connected staircase, so iron bars along it join up with no corner gaps a player could squeeze through.
+	 */
+	static boolean edgeIn(int lx, int lz, int radius, int manhattan) {
+		return inOctagon(lx, lz, radius, manhattan) && !allAround(lx, lz, radius, manhattan, true);
+	}
+
+	/** Cells outside the octagon touching it, diagonals counted (see {@link #edgeIn}). */
+	static boolean nearOctagon(int lx, int lz, int radius, int manhattan) {
+		return !inOctagon(lx, lz, radius, manhattan) && !allAround(lx, lz, radius, manhattan, false);
+	}
+
+	private static boolean allAround(int lx, int lz, int radius, int manhattan, boolean inside) {
+		for (int ox = -1; ox <= 1; ox++) {
+			for (int oz = -1; oz <= 1; oz++) {
+				if (inOctagon(lx + ox, lz + oz, radius, manhattan) != inside) return false;
+			}
+		}
+		return true;
+	}
+
 	private static boolean isChasmEdge(int lx, int lz) {
-		return inOctagon(lx, lz, CHASM_RADIUS, CHASM_MANHATTAN)
-				&& !inOctagon(lx, lz, CHASM_RADIUS - 1, CHASM_MANHATTAN - 1);
+		return edgeIn(lx, lz, CHASM_RADIUS, CHASM_MANHATTAN);
 	}
 
 	private static boolean isInnerRimEdge(int lx, int lz) {
-		return inOctagon(lx, lz, CHASM_RADIUS + 1, CHASM_MANHATTAN + 1)
-				&& !inOctagon(lx, lz, CHASM_RADIUS, CHASM_MANHATTAN);
+		return nearOctagon(lx, lz, CHASM_RADIUS, CHASM_MANHATTAN);
+	}
+
+	/** Heights where the wall behind a ladder opens into the mid gallery (y = 42) and the cable gallery (y = 58). */
+	private static boolean isLadderExit(int y) {
+		return y == MID_RING_Y + 1 || y == MID_RING_Y + 2 || y == CABLE_TIER_Y + 1 || y == CABLE_TIER_Y + 2;
 	}
 
 	private static boolean isLadderColumn(int lx, int lz) {
@@ -365,18 +406,21 @@ public final class Level6MonolithAbyss {
 				|| (lx == CENTER_X + CHASM_RADIUS && lz == CENTER_Z + 12);
 	}
 
+	private static boolean isLadderCage(int lx, int lz) {
+		if (isLadderColumn(lx, lz) || !inOctagon(lx, lz, CHASM_RADIUS, CHASM_MANHATTAN)) return false;
+		for (int ox = -1; ox <= 1; ox++) {
+			for (int oz = -1; oz <= 1; oz++) {
+				if (isLadderColumn(lx + ox, lz + oz)) return true;
+			}
+		}
+		return false;
+	}
+
 	private static boolean isLadderBacking(int lx, int lz) {
 		return (lx == CENTER_X + 12 && lz == CENTER_Z - CHASM_RADIUS - 1)
 				|| (lx == CENTER_X - 12 && lz == CENTER_Z + CHASM_RADIUS + 1)
 				|| (lx == CENTER_X - CHASM_RADIUS - 1 && lz == CENTER_Z - 12)
 				|| (lx == CENTER_X + CHASM_RADIUS + 1 && lz == CENTER_Z + 12);
-	}
-
-	private static boolean isLadderPad(int lx, int lz) {
-		return (Math.abs(lx - (CENTER_X + 12)) <= 1 && Math.abs(lz - (CENTER_Z - CHASM_RADIUS)) <= 1)
-				|| (Math.abs(lx - (CENTER_X - 12)) <= 1 && Math.abs(lz - (CENTER_Z + CHASM_RADIUS)) <= 1)
-				|| (Math.abs(lx - (CENTER_X - CHASM_RADIUS)) <= 1 && Math.abs(lz - (CENTER_Z - 12)) <= 1)
-				|| (Math.abs(lx - (CENTER_X + CHASM_RADIUS)) <= 1 && Math.abs(lz - (CENTER_Z + 12)) <= 1);
 	}
 
 	private static Direction ladderFacing(int lx, int lz) {
@@ -460,10 +504,28 @@ public final class Level6MonolithAbyss {
 							: Level6Blocks.L6_ABYSS_WEDGE_WALL.defaultBlockState())
 					: Level6Blocks.L6_PERMAFROST_ROCK.defaultBlockState();
 			case BRIDGE_FLOOR -> Level6Blocks.L6_CATWALK_GRATE.defaultBlockState();
-			case RAILING -> Blocks.IRON_BARS.defaultBlockState();
+			case RAILING -> railing(seed, x, y, z);
 			case CABLE -> Level6Blocks.L6_ABYSS_CABLE_STRUT.defaultBlockState();
+			// shortcut: ladder cells at the gallery exits have no wall behind them; worldgen never checks, but placing and
+			// breaking a block beside one pops it off. Give them a sturdy backing if that bites in play.
 			case LADDER -> Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, ladderFacing(lx, lz));
 			case RIM_ROCK -> Level6Blocks.L6_PERMAFROST_ROCK.defaultBlockState();
+		};
+	}
+
+	/** Worldgen never joins iron bars up by itself: set each side from the neighbouring cells, as Level 2 and 5 do. */
+	private static BlockState railing(long seed, int x, int y, int z) {
+		return Blocks.IRON_BARS.defaultBlockState()
+				.setValue(IronBarsBlock.NORTH, railAttaches(classify(seed, x, y, z - 1)))
+				.setValue(IronBarsBlock.SOUTH, railAttaches(classify(seed, x, y, z + 1)))
+				.setValue(IronBarsBlock.WEST, railAttaches(classify(seed, x - 1, y, z)))
+				.setValue(IronBarsBlock.EAST, railAttaches(classify(seed, x + 1, y, z)));
+	}
+
+	static boolean railAttaches(CellKind kind) {
+		return switch (kind) {
+			case RAILING, RING_WALL, RIM_ROCK, RING_FLOOR, BRIDGE_FLOOR, MONOLITH_SOLID, MONOLITH_CARVED, SANCTUM_GATE -> true;
+			default -> false;
 		};
 	}
 }

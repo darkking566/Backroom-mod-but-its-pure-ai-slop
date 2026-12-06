@@ -3,14 +3,18 @@ package dev.noclip.backrooms.level6;
 import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.economy.Economy;
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
+import com.mojang.serialization.Codec;
+import dev.noclip.backrooms.BackroomsMod;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -57,7 +61,6 @@ public final class Level6AbyssEvents {
 		Phase phase = Phase.DORMANT;
 		int resonanceTicksLeft;
 		int pulseStep;
-		final Set<UUID> claimedRewards = new HashSet<>();
 
 		public Phase phase() {
 			return phase;
@@ -100,33 +103,18 @@ public final class Level6AbyssEvents {
 		}
 	}
 
-	private static final Map<Long, AbyssProgress> REGIONS = ServerState.track(new HashMap<>());
+	/** Keyed by level and its seed too: each visit to Level 6 is a fresh instance with its own layout. */
+	private static final Map<String, AbyssProgress> REGIONS = ServerState.track(new HashMap<>());
+
+	/** Sanctums whose reward the player already took (kept with the player, through death and restarts). */
+	private static final AttachmentType<List<String>> CLAIMED = AttachmentRegistry.create(BackroomsMod.id("l6_abyss_claimed"),
+			builder -> builder.initializer(List::of).persistent(Codec.STRING.listOf()).copyOnDeath());
 
 	private Level6AbyssEvents() {
 	}
 
 	static void register() {
-		UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
-			if (!Level6.is(world)) return InteractionResult.PASS;
-			if (!(world instanceof ServerLevel sl) || !(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
-			BlockPos pos = hit.getBlockPos();
-			BlockState state = sl.getBlockState(pos);
-
-			if (state.is(Level6Blocks.L6_THUMPER_WIND_BELL)) {
-				return handleOrganClick(sl, sp, pos, ORGAN_A_BIT, "message.noclip_backrooms.level6.abyss.organ_a");
-			}
-			if (state.is(Level6Blocks.L6_THUMPER_TUNING_FORK)) {
-				return handleOrganClick(sl, sp, pos, ORGAN_B_BIT, "message.noclip_backrooms.level6.abyss.organ_b");
-			}
-			if (state.is(Level6Blocks.L6_THUMPER_SUB_HAMMER)) {
-				return handleOrganClick(sl, sp, pos, ORGAN_C_BIT, "message.noclip_backrooms.level6.abyss.organ_c");
-			}
-			if (state.is(Level6Blocks.L6_SANCTUM_RESONANCE_CORE)) {
-				return handleSanctumCoreClick(sl, sp, pos);
-			}
-			return InteractionResult.PASS;
-		});
-
+		// Needed: the 60 s resonance countdown and sonar pulses run on their own, between clicks
 		ServerTickEvents.END_SERVER_TICK.register(Level6AbyssEvents::tickServer);
 
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
@@ -143,8 +131,23 @@ public final class Level6AbyssEvents {
 		return ((long) rx << 32) | (rz & 0xFFFFFFFFL);
 	}
 
-	public static AbyssProgress progressFor(int rx, int rz) {
-		return REGIONS.computeIfAbsent(regionKey(rx, rz), k -> new AbyssProgress());
+	public static AbyssProgress progressFor(ServerLevel level, int rx, int rz) {
+		return REGIONS.computeIfAbsent(regionId(level, rx, rz), k -> new AbyssProgress());
+	}
+
+	private static String regionId(ServerLevel level, int rx, int rz) {
+		long seed = Level6ChunkGenerator.planSeed(level.getChunkSource().randomState());
+		return level.dimension() + "|" + Long.toHexString(seed) + "|" + rx + "|" + rz;
+	}
+
+	/** Called by {@link Level6AbyssOrganBlock}: a resonator bit, or {@link Level6AbyssOrganBlock#SANCTUM_CORE}. */
+	static InteractionResult use(ServerLevel level, ServerPlayer player, BlockPos pos, int organ) {
+		return switch (organ) {
+			case ORGAN_A_BIT -> handleOrganClick(level, player, pos, organ, "message.noclip_backrooms.level6.abyss.organ_a");
+			case ORGAN_B_BIT -> handleOrganClick(level, player, pos, organ, "message.noclip_backrooms.level6.abyss.organ_b");
+			case ORGAN_C_BIT -> handleOrganClick(level, player, pos, organ, "message.noclip_backrooms.level6.abyss.organ_c");
+			default -> handleSanctumCoreClick(level, player, pos);
+		};
 	}
 
 	private static InteractionResult handleOrganClick(ServerLevel level, ServerPlayer player, BlockPos pos,
@@ -154,7 +157,7 @@ public final class Level6AbyssEvents {
 		int rz = Level6Layout.regionCoord(pos.getZ());
 		if (!Level6MonolithAbyss.isAbyssRegion(seed, rx, rz)) return InteractionResult.PASS;
 
-		AbyssProgress prog = progressFor(rx, rz);
+		AbyssProgress prog = progressFor(level, rx, rz);
 		boolean newlyActivated = prog.activateOrgan(bit);
 
 		// Play rich acoustic strike + sonar sweep
@@ -185,7 +188,6 @@ public final class Level6AbyssEvents {
 	private static InteractionResult handleSanctumCoreClick(ServerLevel level, ServerPlayer player, BlockPos pos) {
 		int rx = Level6Layout.regionCoord(pos.getX());
 		int rz = Level6Layout.regionCoord(pos.getZ());
-		AbyssProgress prog = progressFor(rx, rz);
 
 		level.playSound(null, pos, Level6Sounds.ABYSS_SONAR_PULSE, SoundSource.BLOCKS, 0.9F, 1.15F);
 		emitLocalSonarRing(level, Vec3.atCenterOf(pos), 6.0, 28);
@@ -193,7 +195,12 @@ public final class Level6AbyssEvents {
 		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.level6.abyss.sanctum_log")
 				.withStyle(ChatFormatting.AQUA, ChatFormatting.ITALIC));
 
-		if (prog.claimedRewards.add(player.getUUID())) {
+		String id = regionId(level, rx, rz);
+		List<String> claimed = player.getAttachedOrCreate(CLAIMED);
+		if (!claimed.contains(id)) {
+			List<String> updated = new ArrayList<>(claimed);
+			updated.add(id);
+			player.setAttached(CLAIMED, List.copyOf(updated));
 			Economy.giveCoins(player, 180);
 			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.level6.abyss.sanctum_reward", 180)
 					.withStyle(ChatFormatting.GOLD));
@@ -219,7 +226,7 @@ public final class Level6AbyssEvents {
 			int lz = Level6Layout.localCoord(sp.getBlockZ());
 			if (!Level6MonolithAbyss.inFootprint(lx, lz)) continue;
 
-			AbyssProgress prog = progressFor(rx, rz);
+			AbyssProgress prog = progressFor(level, rx, rz);
 			long rKey = regionKey(rx, rz);
 
 			// Calm sanity recovery inside the opened Monolith Sanctum
@@ -406,7 +413,7 @@ public final class Level6AbyssEvents {
 			source.sendFailure(Component.literal("你目前不在《零號無響碑淵》區域內（請先執行 /backrooms l6abyss）"));
 			return 0;
 		}
-		AbyssProgress prog = progressFor(rx, rz);
+		AbyssProgress prog = progressFor(l6, rx, rz);
 		prog.forceOpen();
 		openSanctumGate(l6, rx * Level6Layout.REGION_SIZE, rz * Level6Layout.REGION_SIZE);
 		source.sendSuccess(() -> Component.literal("已開啟《碑心無響聖所》北側刻文巨門！"), false);
@@ -421,7 +428,7 @@ public final class Level6AbyssEvents {
 		int rx = Level6Layout.regionCoord(player.getBlockX());
 		int rz = Level6Layout.regionCoord(player.getBlockZ());
 		int[] abyss = Level6MonolithAbyss.abyssRegionForSuperCell(seed, rx, rz);
-		AbyssProgress prog = progressFor(abyss[0], abyss[1]);
+		AbyssProgress prog = progressFor(l6, abyss[0], abyss[1]);
 		source.sendSuccess(() -> Component.literal("最近碑淵區=(" + abyss[0] + "," + abyss[1] + ") 狀態=" + prog.phase()
 				+ " 已啟用諧振器=" + prog.organsActivatedCount() + "/3"), false);
 		return 1;
