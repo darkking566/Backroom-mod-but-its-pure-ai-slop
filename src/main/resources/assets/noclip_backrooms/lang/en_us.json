@@ -3862,5 +3862,6 @@
   "block.noclip_backrooms.l7_abyss_tar_rock": "Abyss Tar Rock",
   "block.noclip_backrooms.l7_seafloor_carpet_scrap": "Seafloor Carpet Scraps",
   "block.noclip_backrooms.l7_tar_furniture_wall": "Tar-Glued Furniture Wall",
-  "block.noclip_backrooms.l7_light_shaft": "Underwater Light Shaft"
+  "block.noclip_backrooms.l7_light_shaft": "Underwater Light Shaft",
+  "block.noclip_backrooms.l7_rope_ladder": "Rope Ladder"
 }

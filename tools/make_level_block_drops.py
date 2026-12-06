@@ -103,6 +103,7 @@ RULES = [
     (r"l7_damp_concrete_wall|l7_damp_ceiling|l7_ceiling_beam|l7_concrete_ceiling_slab", [d("plaster_dust", 1, 2), d("concrete_rubble", 1, 1, 0.4)]),
     (r"l7_rusted_hull_plate|l7_riveted_iron_wall|l7_hull_grate_floor|l7_buoy_steel", [d("scrap_metal", 1, 2), d("rusty_screws", 1, 2, 0.5)]),
     (r"l7_island_basalt|l7_wet_tide_rock|l7_abyss_tar_rock", [d("concrete_rubble", 1, 2)]),
+    (r"l7_rope_ladder", [d("rags", 1, 2), d("rotten_wood_strip", 1, 1, 0.5)]),
     (r"l7_tar_furniture_wall", [d("rotten_wood_strip", 2, 3), d("rusty_nail", 1, 2, 0.5)]),
     (r"abandoned_(car|van)", [d("scrap_metal", 2, 4), d("tire", 1, 1, 0.5), d("auto_safety_glass", 1, 1, 0.5)]),
     (r"tunnel_map|supply_notice|shipping_list", [d("damp_paper_scrap", 1, 2)]),

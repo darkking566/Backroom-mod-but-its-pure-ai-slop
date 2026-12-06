@@ -34,6 +34,12 @@ public final class Level7Client {
 	/** Under shaders the pack draws its own light: the shaft is tinted close to the water so it only hints. */
 	private static final int SHAFT_SHADERS = 0xFF4E646A;
 
+	/** B07 plunge: ticks the camera tips over the threshold and down at the sea (0.7 s). */
+	public static final int FLIP_TICKS = 14;
+	private static int flip;
+	private static float flipFrom;
+	private static int plunges;
+
 	private Level7Client() {
 	}
 
@@ -68,6 +74,7 @@ public final class Level7Client {
 		LocalPlayer player = client.player;
 		if (level == null || player == null || !Level7.is(level) || client.isPaused()) return;
 		buoy(player);
+		plunge(level, player);
 		if (Look.isLitAuditMode()) return;
 		pressure(level, player);
 		if ((player.tickCount & 1) != 0) return;
@@ -93,6 +100,39 @@ public final class Level7Client {
 			for (int k = 0; k < 2; k++) {
 				level.addParticle(FOAM, x + random.nextDouble(), Level7Layout.SURFACE_Y + 0.05, z + random.nextDouble(), 0.0, 0.0, 0.0);
 			}
+		}
+	}
+
+	/** How many times the door plunge has played this session (tests). */
+	public static int plunges() {
+		return plunges;
+	}
+
+	/**
+	 * B07 (2A): stepping over the threshold, the view tips forward and down at the sea rushing up for 0.7 s, then a
+	 * gasp as you hit the water. The fall itself is harmless (Level7Events resets it).
+	 */
+	private static void plunge(ClientLevel level, LocalPlayer player) {
+		if (flip > 0) {
+			flip--;
+			float t = Math.min(1.0F, (FLIP_TICKS - flip) / 8.0F);
+			float eased = t * t * (3.0F - 2.0F * t);
+			player.setXRot(Mth.lerp(eased, flipFrom, 82.0F));
+			if (flip == 0 || player.isInWater()) {
+				flip = 0;
+				level.playLocalSound(player.getX(), player.getEyeY(), player.getZ(), net.minecraft.sounds.SoundEvents.PLAYER_HURT_DROWN,
+						net.minecraft.sounds.SoundSource.PLAYERS, 0.7F, 0.8F, false);
+			}
+			return;
+		}
+		if (player.isSpectator() || player.getAbilities().flying || player.onClimbable() || player.isInWater()) return;
+		if (player.getDeltaMovement().y < -0.08 && player.getY() < Level7Layout.SLAB_Y + 0.6
+				&& Level7Events.inPorchDrop(player.getX(), player.getY(), player.getZ())) {
+			flip = FLIP_TICKS;
+			flipFrom = player.getXRot();
+			plunges++;
+			level.playLocalSound(player.getX(), player.getEyeY(), player.getZ(), net.minecraft.sounds.SoundEvents.PLAYER_SMALL_FALL,
+					net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 0.6F, false);
 		}
 	}
 

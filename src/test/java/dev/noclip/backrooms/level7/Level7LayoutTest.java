@@ -86,9 +86,18 @@ class Level7LayoutTest {
 		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.DOOR_X - 1, y, Level7Layout.PORCH_MIN_Z).isAir(), "porch hole");
 		var below = Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.DOOR_X - 1, Level7Layout.SEA_TOP, Level7Layout.PORCH_MIN_Z);
 		assertTrue(below.is(Blocks.WATER) || below.equals(standIn().shaft()), "sea (or a waterlogged light shaft) right below the porch");
-		for (int ly = Level7Layout.seabedY(seed, Level7Layout.DOOR_X, Level7Layout.LADDER_Z) + 1; ly <= y; ly++) {
-			assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.DOOR_X, ly, Level7Layout.LADDER_Z).is(Blocks.LADDER),
-					"ladder back up at y=" + ly);
+		for (int ly = Level7Layout.seabedY(seed, Level7Layout.LADDER_X, Level7Layout.LADDER_Z) + 1; ly <= y; ly++) {
+			assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.LADDER_X, ly, Level7Layout.LADDER_Z).is(Blocks.LADDER),
+					"rope ladder back up at y=" + ly);
+		}
+		// nothing hangs under the slab but the rope ladder: the house's walls stop at its floor
+		for (int ly = Level7Layout.SURFACE_Y; ly < y; ly++) {
+			assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.HOUSE_MIN, ly, c).isAir(), "under the west wall at y=" + ly);
+		}
+		// it hangs from the threshold beside the door, and the column straight out of the door is open down to the sea
+		assertFalse(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.LADDER_X, y, Level7Layout.DOOR_Z).isAir(), "rope tied to the floor");
+		for (int ly = Level7Layout.SURFACE_Y; ly <= y; ly++) {
+			assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.DOOR_X, ly, Level7Layout.PORCH_MIN_Z).isAir(), "plunge column at y=" + ly);
 		}
 		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, c, Level7Layout.HOUSE_ROOF_Y, c).is(Blocks.SEA_LANTERN), "ceiling light");
 	}
@@ -106,7 +115,8 @@ class Level7LayoutTest {
 		return new Level7ChunkGenerator.Palette(Blocks.BASALT.defaultBlockState(), Blocks.TUFF.defaultBlockState(),
 				Blocks.BLACKSTONE.defaultBlockState(), Blocks.MOSS_BLOCK.defaultBlockState(), Blocks.SMOOTH_STONE.defaultBlockState(),
 				Blocks.HAY_BLOCK.defaultBlockState(), Blocks.SPONGE.defaultBlockState(), Blocks.POLISHED_ANDESITE.defaultBlockState(),
-				Blocks.STONE.defaultBlockState(), Blocks.STRIPPED_OAK_LOG.defaultBlockState(), Blocks.GLASS.defaultBlockState());
+				Blocks.STONE.defaultBlockState(), Blocks.STRIPPED_OAK_LOG.defaultBlockState(), Blocks.GLASS.defaultBlockState(),
+				Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, net.minecraft.core.Direction.SOUTH));
 	}
 
 	@Test
@@ -121,7 +131,7 @@ class Level7LayoutTest {
 					int top = Level7Layout.seabedY(seed, x, z);
 					for (int y = 1; y <= top; y++) {
 						var state = Level7ChunkGenerator.blockAt(m, seed, x, y, z);
-						if (state.is(Blocks.LADDER) || state.is(Blocks.DARK_OAK_LOG)) continue; // B07 rope ladder and post
+						if (state.is(Blocks.LADDER)) continue; // the rope ladder's stand-in
 						assertTrue(palette.contains(state), "not an l7_ material: " + state + " at " + x + "," + y + "," + z);
 						seen.add(state);
 					}

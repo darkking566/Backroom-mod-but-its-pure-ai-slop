@@ -24,7 +24,7 @@ import net.minecraft.world.level.levelgen.blending.Blender;
 /**
  * Level 7 B02 skeleton: the 192-high sea, the start shelf with its near-vertical drop, the undulating deep floor,
  * and the entrance house on its concrete ceiling fragment, in the B04 l7_ materials (ladder, post and lamp stay
- * placeholders until B07/B08).
+ * placeholders until B08).
  */
 final class Level7ChunkGenerator extends ChunkGenerator {
 	static final MapCodec<Level7ChunkGenerator> CODEC = BiomeSource.CODEC.fieldOf("biome_source")
@@ -34,8 +34,6 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 	private static final BlockState WATER = Blocks.WATER.defaultBlockState();
 	private static final BlockState BEDROCK = Blocks.BEDROCK.defaultBlockState();
 	private static final BlockState LAMP = Blocks.SEA_LANTERN.defaultBlockState();
-	private static final BlockState POST = Blocks.DARK_OAK_LOG.defaultBlockState();
-	private static final BlockState LADDER = Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.NORTH);
 
 	Level7ChunkGenerator(BiomeSource biomeSource) {
 		super(biomeSource);
@@ -55,7 +53,8 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 	 * they pass distinct vanilla stand-ins; the game uses {@link #live()}, loaded only on first use.
 	 */
 	record Palette(BlockState basalt, BlockState tideRock, BlockState tarRock, BlockState carpetScrap, BlockState slab,
-			BlockState carpet, BlockState puddle, BlockState wall, BlockState roof, BlockState beam, BlockState shaft) {
+			BlockState carpet, BlockState puddle, BlockState wall, BlockState roof, BlockState beam, BlockState shaft,
+			BlockState ladder) {
 		static Palette live() {
 			return Live.PALETTE;
 		}
@@ -66,7 +65,8 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 					Level7Blocks.SEAFLOOR_CARPET_SCRAP.defaultBlockState(), Level7Blocks.CONCRETE_CEILING_SLAB.defaultBlockState(),
 					Level7Blocks.WET_CARPET.defaultBlockState(), Level7Blocks.WET_CARPET_PUDDLE.defaultBlockState(),
 					Level7Blocks.DAMP_CONCRETE_WALL.defaultBlockState(), Level7Blocks.DAMP_CEILING.defaultBlockState(),
-					Level7Blocks.CEILING_BEAM.defaultBlockState(), Level7Blocks.LIGHT_SHAFT.defaultBlockState());
+					Level7Blocks.CEILING_BEAM.defaultBlockState(), Level7Blocks.LIGHT_SHAFT.defaultBlockState(),
+					Level7Blocks.ROPE_LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH));
 		}
 	}
 
@@ -81,12 +81,9 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		boolean start = Level7Layout.isStartRegion(x, z);
 		int seabed = Level7Layout.seabedY(seed, x, z);
 
-		if (start && lx == Level7Layout.DOOR_X) {
-			// Placeholder ladder (B07: rope ladder) from the shelf up through the porch hole, on a post under the slab.
-			if (lz == Level7Layout.LADDER_Z && y > seabed && y <= Level7Layout.SLAB_Y) {
-				return LADDER.setValue(BlockStateProperties.WATERLOGGED, y <= Level7Layout.SEA_TOP);
-			}
-			if (lz == Level7Layout.POST_Z && y > seabed && y < Level7Layout.SLAB_Y) return POST;
+		if (start && lx == Level7Layout.LADDER_X && lz == Level7Layout.LADDER_Z && y > seabed && y <= Level7Layout.SLAB_Y) {
+			// B07 rope ladder hanging from the threshold down to the shelf.
+			return m.ladder().setValue(BlockStateProperties.WATERLOGGED, y <= Level7Layout.SEA_TOP);
 		}
 		if (y > seabed) {
 			if (y <= Level7Layout.SEA_TOP) return lightShaft(seed, x, y, z, start, lx, lz) ? m.shaft() : WATER;
@@ -136,7 +133,7 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 			if (inHouse) return puddle(lx, lz) ? m.puddle() : m.carpet();
 			return Level7Layout.inCeilingSlab(seed, x, z) ? m.slab() : AIR;
 		}
-		if (!inHouse || y > Level7Layout.HOUSE_ROOF_Y) return AIR;
+		if (!inHouse || y < Level7Layout.SLAB_Y || y > Level7Layout.HOUSE_ROOF_Y) return AIR;
 		if (y == Level7Layout.HOUSE_ROOF_Y) {
 			if (lx == Level7Layout.HOUSE_CENTER && lz == Level7Layout.HOUSE_CENTER) return LAMP;
 			return lz == Level7Layout.HOUSE_CENTER ? m.beam() : m.roof();

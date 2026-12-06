@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_rope_ladder"
+    },
+    "facing=north,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_rope_ladder"
+    },
+    "facing=east,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_rope_ladder",
+      "y": 90
+    },
+    "facing=east,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_rope_ladder",
+      "y": 90
+    },
+    "facing=south,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_rope_ladder",
+      "y": 180
+    },
+    "facing=south,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_rope_ladder",
+      "y": 180
+    },
+    "facing=west,waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_rope_ladder",
+      "y": 270
+    },
+    "facing=west,waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_rope_ladder",
+      "y": 270
+    }
+  }
+}

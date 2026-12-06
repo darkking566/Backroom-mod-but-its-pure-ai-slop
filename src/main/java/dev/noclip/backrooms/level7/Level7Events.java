@@ -65,6 +65,8 @@ public final class Level7Events {
 	}
 
 	private static void everyTick(ServerLevel level, ServerPlayer player, long time) {
+		// B07: the plunge from the door is 5 blocks into deep water; never let it count as a fall, whatever lies below.
+		if (inPorchDrop(player.getX(), player.getY(), player.getZ())) player.resetFallDistance();
 		boolean under = player.isUnderWater();
 		if (!under) player.setAttached(SURFACE_AIR, true);
 		else if (Level7Survival.refundAir(time, Boolean.TRUE.equals(player.getAttached(SURFACE_AIR)))
@@ -114,6 +116,13 @@ public final class Level7Events {
 		if (player.hasAttached(SURFACE_AIR)) player.removeAttached(SURFACE_AIR);
 		AttributeInstance swim = player.getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY);
 		if (swim != null && swim.getModifier(SWIM) != null) swim.removeModifier(SWIM);
+	}
+
+	/** In the open porch hole, between the threshold and the sea. */
+	public static boolean inPorchDrop(double x, double y, double z) {
+		int bx = net.minecraft.util.Mth.floor(x), bz = net.minecraft.util.Mth.floor(z);
+		return Level7Layout.isStartRegion(bx, bz) && Level7Layout.inPorchHole(Level7Layout.localCoord(bx), Level7Layout.localCoord(bz))
+				&& y > Level7Layout.SEA_TOP - 1 && y < Level7Layout.SLAB_Y + 2;
 	}
 
 	public static int deposit(Player player) {

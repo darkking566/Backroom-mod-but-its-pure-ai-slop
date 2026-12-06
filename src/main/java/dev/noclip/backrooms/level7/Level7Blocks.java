@@ -42,6 +42,10 @@ public final class Level7Blocks {
 	public static final Block TAR_FURNITURE_WALL = register("l7_tar_furniture_wall",
 			Properties.of().mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD));
 
+	// B07 entrance: the rope ladder from the threshold to the sea
+	public static final Block ROPE_LADDER = register("l7_rope_ladder", Properties.of().mapColor(MapColor.WOOD)
+			.strength(0.4F).sound(SoundType.LADDER).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY),
+			Level7RopeLadderBlock::new);
 	// B05 atmosphere: no item, nothing to break or pick up
 	public static final Block LIGHT_SHAFT = registerNoItem("l7_light_shaft", Properties.of().mapColor(MapColor.NONE)
 			.strength(-1.0F, 3600000.0F).noCollision().noOcclusion().noLootTable().lightLevel(state -> 3)
@@ -79,9 +83,13 @@ public final class Level7Blocks {
 	}
 
 	private static Block register(String name, Properties properties) {
+		return register(name, properties, Block::new);
+	}
+
+	private static Block register(String name, Properties properties, java.util.function.Function<Properties, Block> factory) {
 		ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, Level7.id(name));
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, Level7.id(name));
-		Block block = new Block(properties.setId(blockKey));
+		Block block = factory.apply(properties.setId(blockKey));
 		Registry.register(BuiltInRegistries.BLOCK, blockKey, block);
 		Registry.register(BuiltInRegistries.ITEM, itemKey,
 				new BlockItem(block, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix()));

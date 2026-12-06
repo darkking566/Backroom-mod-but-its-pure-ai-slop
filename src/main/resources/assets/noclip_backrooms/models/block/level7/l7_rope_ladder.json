@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/ladder",
+  "textures": {
+    "particle": "noclip_backrooms:block/level7/l7_rope_ladder",
+    "texture": "noclip_backrooms:block/level7/l7_rope_ladder"
+  }
+}

@@ -16,6 +16,7 @@ import net.minecraft.world.level.GameType;
  * without fall damage, climb back up the ladder, leave for Level 6 and see the empty Level 7 deleted.
  * B05: depth band shots, light shafts, surface haze, and the skin deposit building outdoors and washing off at sea.
  * B06: cold, warming indoors, stretched breath, buoyancy, swim bonus, frost, abyss pressure, cleared on leaving.
+ * B07: walking out of the door plays the plunge and lands harmlessly; the rope ladder climbs back into the doorway.
  */
 public final class Level7ClientTest implements FabricClientGameTest {
 	@Override
@@ -62,8 +63,10 @@ public final class Level7ClientTest implements FabricClientGameTest {
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Math.min(Level7Layout.MIDNIGHT_MIN_Y - 1.5, floor[0] + 2.5), off, 180, 20,
 					"l7_b05_band_abyss");
 			// light shafts falling through the porch hole, and the bone haze and foam around the post on the surface
-			shoot(context, game, Level7Layout.DOOR_X + 0.5, 125.2, Level7Layout.POST_Z + 3.5, 180, -12, "l7_b05_light_shafts");
-			shoot(context, game, Level7Layout.DOOR_X + 4.5, Level7Layout.SURFACE_Y + 3, Level7Layout.POST_Z + 6.5, 145, 28, "l7_b05_surface_haze");
+			shoot(context, game, Level7Layout.DOOR_X + 0.5, 125.2, Level7Layout.LADDER_Z + 4.5, 180, -12, "l7_b05_light_shafts");
+			shoot(context, game, Level7Layout.DOOR_X + 4.5, Level7Layout.SURFACE_Y + 3, Level7Layout.LADDER_Z + 7.5, 145, 28, "l7_b05_surface_haze");
+
+			shoot(context, game, Level7Layout.LADDER_X - 1.0, Level7Layout.SURFACE_Y + 1.5, Level7Layout.LADDER_Z + 3.5, 205, 5, "l7_b07_rope_ladder");
 
 			// B05: standing outdoors on the slab, bone dust settles on the skin; the sea washes it off; the grit shows.
 			server.runOnServer(s -> {
@@ -140,31 +143,46 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				p.setTicksFrozen(0);
 			});
 
-			// Step out of the door in survival: fall 5 blocks into the water, no damage.
+			// B07 (2A): walk out of the door in survival; the view tips over, the sea takes you, no damage, no snag.
+			int plungesBefore = context.computeOnClient(c -> Level7Client.plunges());
 			server.runOnServer(s -> {
 				ServerPlayer p = player(s);
 				p.setGameMode(GameType.SURVIVAL);
 				p.setHealth(p.getMaxHealth());
-				p.teleportTo(Level7.active(s), Level7Layout.DOOR_X + 0.5, Level7Layout.SLAB_Y + 1, Level7Layout.PORCH_MIN_Z + 0.5,
+				p.teleportTo(Level7.active(s), Level7Layout.DOOR_X + 0.5, Level7Layout.SLAB_Y + 1, Level7Layout.DOOR_Z - 1.5,
 						Set.of(), 0, 0, true);
 			});
-			server.waitFor(s -> player(s).isInWater(), 60);
+			context.waitTicks(10);
+			context.getInput().holdKey(o -> o.keyUp);
+			context.waitTicks(16);
+			context.takeScreenshot("l7_b07_plunge_midair");
+			server.waitFor(s -> player(s).isInWater(), 80);
+			context.getInput().releaseKey(o -> o.keyUp);
 			context.waitTicks(20);
 			server.runOnServer(s -> {
 				ServerPlayer p = player(s);
 				if (p.getHealth() < p.getMaxHealth()) throw new IllegalStateException("Falling into the sea hurt: " + p.getHealth());
 			});
+			if (context.computeOnClient(c -> Level7Client.plunges()) <= plungesBefore) {
+				throw new IllegalStateException("Stepping over the threshold did not play the plunge");
+			}
 
-			// The ladder in the porch hole leads back up to the house floor.
+			// The rope ladder hangs from the threshold to the shelf; climb it facing north and step west into the doorway.
 			server.runOnServer(s -> {
 				var l7 = Level7.active(s);
 				for (int y = Level7Layout.SEA_TOP; y <= Level7Layout.SLAB_Y; y++) {
-					var pos = new net.minecraft.core.BlockPos(Level7Layout.DOOR_X, y, Level7Layout.LADDER_Z);
-					if (!l7.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.LADDER)) {
-						throw new IllegalStateException("No ladder back up at " + pos);
-					}
+					var pos = new net.minecraft.core.BlockPos(Level7Layout.LADDER_X, y, Level7Layout.LADDER_Z);
+					if (!l7.getBlockState(pos).is(Level7Blocks.ROPE_LADDER)) throw new IllegalStateException("No rope ladder at " + pos);
 				}
+				player(s).teleportTo(l7, Level7Layout.LADDER_X + 0.5, Level7Layout.SEA_TOP - 0.5, Level7Layout.LADDER_Z + 0.5, Set.of(), 180, 0, true);
 			});
+			context.waitTicks(5);
+			context.getInput().holdKey(o -> o.keyUp);
+			server.waitFor(s -> player(s).getY() >= Level7Layout.SLAB_Y + 0.5, 200);
+			context.getInput().holdKey(o -> o.keyLeft);
+			server.waitFor(s -> player(s).getZ() < Level7Layout.DOOR_Z + 0.2 && player(s).getY() >= Level7Layout.SLAB_Y + 1, 80);
+			context.getInput().releaseKey(o -> o.keyUp);
+			context.getInput().releaseKey(o -> o.keyLeft);
 
 			// Leave for Level 6; the empty Level 7 is deleted after its idle time.
 			server.runOnServer(s -> player(s).setGameMode(GameType.SPECTATOR));
