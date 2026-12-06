@@ -43,7 +43,21 @@ public final class Level7Client {
 	private Level7Client() {
 	}
 
+	private static final net.minecraft.client.model.geom.ModelLayerLocation INFLATABLE_LAYER =
+			new net.minecraft.client.model.geom.ModelLayerLocation(Level7.id("boat/l7_inflatable_raft"), "main");
+	private static final net.minecraft.client.model.geom.ModelLayerLocation WOODEN_LAYER =
+			new net.minecraft.client.model.geom.ModelLayerLocation(Level7.id("boat/l7_wooden_raft"), "main");
+
 	public static void register() {
+		// B12 rafts: vanilla boat and raft models; textures at textures/entity/boat/<id>.png
+		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(INFLATABLE_LAYER,
+				net.minecraft.client.model.object.boat.BoatModel::createBoatModel);
+		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(WOODEN_LAYER,
+				net.minecraft.client.model.object.boat.RaftModel::createRaftModel);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(Level7Rafts.INFLATABLE,
+				c -> new net.minecraft.client.renderer.entity.BoatRenderer(c, INFLATABLE_LAYER));
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(Level7Rafts.WOODEN,
+				c -> new net.minecraft.client.renderer.entity.RaftRenderer(c, WOODEN_LAYER));
 		Look.registerWaterFog("level_7", new Look.WaterFog() {
 			@Override
 			public void apply(net.minecraft.client.Camera camera, net.minecraft.client.renderer.fog.FogData fog, float nightVision) {

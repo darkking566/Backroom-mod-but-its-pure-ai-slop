@@ -16,6 +16,7 @@ final class Level7Travel {
 		if (level7 == null) return false;
 		double[] at = Level7Layout.arrival();
 		level7.getChunk((int) Math.floor(at[0]) >> 4, (int) Math.floor(at[2]) >> 4);
+		Level7Rafts.ensureLifeboat(level7);
 		player.stopRiding();
 		player.teleportTo(level7, at[0], at[1], at[2], Set.of(), 0, 0, true);
 		player.setDeltaMovement(Vec3.ZERO);
