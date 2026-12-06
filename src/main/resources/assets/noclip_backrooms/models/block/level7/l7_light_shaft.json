@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/tinted_cross",
+  "textures": {
+    "cross": "noclip_backrooms:block/level7/l7_light_shaft"
+  }
+}

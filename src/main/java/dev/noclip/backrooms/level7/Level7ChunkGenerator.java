@@ -55,7 +55,7 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 	 * they pass distinct vanilla stand-ins; the game uses {@link #live()}, loaded only on first use.
 	 */
 	record Palette(BlockState basalt, BlockState tideRock, BlockState tarRock, BlockState carpetScrap, BlockState slab,
-			BlockState carpet, BlockState puddle, BlockState wall, BlockState roof, BlockState beam) {
+			BlockState carpet, BlockState puddle, BlockState wall, BlockState roof, BlockState beam, BlockState shaft) {
 		static Palette live() {
 			return Live.PALETTE;
 		}
@@ -66,7 +66,7 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 					Level7Blocks.SEAFLOOR_CARPET_SCRAP.defaultBlockState(), Level7Blocks.CONCRETE_CEILING_SLAB.defaultBlockState(),
 					Level7Blocks.WET_CARPET.defaultBlockState(), Level7Blocks.WET_CARPET_PUDDLE.defaultBlockState(),
 					Level7Blocks.DAMP_CONCRETE_WALL.defaultBlockState(), Level7Blocks.DAMP_CEILING.defaultBlockState(),
-					Level7Blocks.CEILING_BEAM.defaultBlockState());
+					Level7Blocks.CEILING_BEAM.defaultBlockState(), Level7Blocks.LIGHT_SHAFT.defaultBlockState());
 		}
 	}
 
@@ -89,7 +89,7 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 			if (lz == Level7Layout.POST_Z && y > seabed && y < Level7Layout.SLAB_Y) return POST;
 		}
 		if (y > seabed) {
-			if (y <= Level7Layout.SEA_TOP) return WATER;
+			if (y <= Level7Layout.SEA_TOP) return lightShaft(seed, x, y, z, start, lx, lz) ? m.shaft() : WATER;
 			return start ? aboveSea(m, seed, x, y, z, lx, lz) : AIR;
 		}
 		// The start seamount is scorched basalt with a wet tide-rock skin on the shelf; the deep floor is tar rock,
@@ -97,6 +97,29 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		if (start && seabed > Level7Layout.DAYLIGHT_MIN_Y) return y == seabed ? m.tideRock() : m.basalt();
 		if (y == seabed && y < Level7Layout.TWILIGHT_MIN_Y && carpetScrap(seed, x, z)) return m.carpetScrap();
 		return y > seabed - 4 || !start ? m.tarRock() : m.basalt();
+	}
+
+	/**
+	 * B05 light shafts where the sea is open to the sky: under the porch hole, in a broken ring around the slab's rim
+	 * and, rarely, as a lone column in the open sea (the ship's dome adds its own in B22).
+	 */
+	static boolean lightShaft(long seed, int x, int y, int z, boolean start, int lx, int lz) {
+		int depth = Level7Layout.SEA_TOP - y;
+		if (start) {
+			if (Level7Layout.inPorchHole(lx, lz)) return depth < 12;
+			if (depth >= 8 || Level7Layout.inCeilingSlab(seed, x, z)) return false;
+			boolean rim = Level7Layout.inCeilingSlab(seed, x + 1, z) || Level7Layout.inCeilingSlab(seed, x - 1, z)
+					|| Level7Layout.inCeilingSlab(seed, x, z + 1) || Level7Layout.inCeilingSlab(seed, x, z - 1);
+			return rim && Math.floorMod(columnHash(seed, x, z), 3) == 0;
+		}
+		return depth < 20 && Math.floorMod(columnHash(seed, x, z), 700) == 0;
+	}
+
+	static long columnHash(long seed, int x, int z) {
+		long h = seed ^ (x * 0x9E3779B97F4A7C15L) ^ (z * 0xC2B2AE3D27D4EB4FL);
+		h ^= h >>> 31;
+		h *= 0xBF58476D1CE4E5B9L;
+		return h ^ (h >>> 29);
 	}
 
 	/** Small patches (a few blocks across), about one column in eight. */

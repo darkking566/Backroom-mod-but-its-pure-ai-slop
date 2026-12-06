@@ -1,8 +1,11 @@
 {
+  "attributes": {
+    "minecraft:visual/water_fog_color": "#071116"
+  },
   "carvers": [],
   "downfall": 0.0,
   "effects": {
-    "water_color": "#172830"
+    "water_color": "#13232b"
   },
   "features": [],
   "has_precipitation": false,

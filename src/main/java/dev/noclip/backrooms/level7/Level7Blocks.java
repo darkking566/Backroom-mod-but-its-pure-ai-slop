@@ -42,6 +42,11 @@ public final class Level7Blocks {
 	public static final Block TAR_FURNITURE_WALL = register("l7_tar_furniture_wall",
 			Properties.of().mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD));
 
+	// B05 atmosphere: no item, nothing to break or pick up
+	public static final Block LIGHT_SHAFT = registerNoItem("l7_light_shaft", Properties.of().mapColor(MapColor.NONE)
+			.strength(-1.0F, 3600000.0F).noCollision().noOcclusion().noLootTable().lightLevel(state -> 3)
+			.replaceable().sound(SoundType.GLASS), Level7LightShaftBlock::new);
+
 	private Level7Blocks() {
 	}
 
@@ -63,6 +68,14 @@ public final class Level7Blocks {
 
 	private static Properties rock(MapColor color) {
 		return Properties.of().mapColor(color).strength(2.2F, 6.0F).sound(SoundType.BASALT);
+	}
+
+	private static Block registerNoItem(String name, Properties properties,
+			java.util.function.Function<Properties, Block> factory) {
+		ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, Level7.id(name));
+		Block block = factory.apply(properties.setId(blockKey));
+		Registry.register(BuiltInRegistries.BLOCK, blockKey, block);
+		return block;
 	}
 
 	private static Block register(String name, Properties properties) {

@@ -84,8 +84,8 @@ class Level7LayoutTest {
 		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, c, y + 2, c).isAir());
 		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.DOOR_X, y + 1, Level7Layout.DOOR_Z).isAir(), "doorway");
 		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.DOOR_X - 1, y, Level7Layout.PORCH_MIN_Z).isAir(), "porch hole");
-		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.DOOR_X - 1, Level7Layout.SEA_TOP, Level7Layout.PORCH_MIN_Z)
-				.is(Blocks.WATER), "sea right below the porch");
+		var below = Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.DOOR_X - 1, Level7Layout.SEA_TOP, Level7Layout.PORCH_MIN_Z);
+		assertTrue(below.is(Blocks.WATER) || below.equals(standIn().shaft()), "sea (or a waterlogged light shaft) right below the porch");
 		for (int ly = Level7Layout.seabedY(seed, Level7Layout.DOOR_X, Level7Layout.LADDER_Z) + 1; ly <= y; ly++) {
 			assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.DOOR_X, ly, Level7Layout.LADDER_Z).is(Blocks.LADDER),
 					"ladder back up at y=" + ly);
@@ -106,7 +106,7 @@ class Level7LayoutTest {
 		return new Level7ChunkGenerator.Palette(Blocks.BASALT.defaultBlockState(), Blocks.TUFF.defaultBlockState(),
 				Blocks.BLACKSTONE.defaultBlockState(), Blocks.MOSS_BLOCK.defaultBlockState(), Blocks.SMOOTH_STONE.defaultBlockState(),
 				Blocks.HAY_BLOCK.defaultBlockState(), Blocks.SPONGE.defaultBlockState(), Blocks.POLISHED_ANDESITE.defaultBlockState(),
-				Blocks.STONE.defaultBlockState(), Blocks.STRIPPED_OAK_LOG.defaultBlockState());
+				Blocks.STONE.defaultBlockState(), Blocks.STRIPPED_OAK_LOG.defaultBlockState(), Blocks.GLASS.defaultBlockState());
 	}
 
 	@Test
@@ -138,5 +138,42 @@ class Level7LayoutTest {
 		assertEquals(m.roof(), Level7ChunkGenerator.blockAt(m, 0L, c + 1, Level7Layout.HOUSE_ROOF_Y, c + 2));
 		assertEquals(m.beam(), Level7ChunkGenerator.blockAt(m, 0L, c + 1, Level7Layout.HOUSE_ROOF_Y, c));
 		assertEquals(m.slab(), Level7ChunkGenerator.blockAt(m, 0L, c + 12, Level7Layout.SLAB_Y, c));
+	}
+
+	@Test
+	void lightShaftsFallThroughThePorchHoleAndAroundTheSlab() {
+		var m = standIn();
+		assertEquals(m.shaft(), Level7ChunkGenerator.blockAt(m, 0L, Level7Layout.DOOR_X - 1, Level7Layout.SEA_TOP, Level7Layout.PORCH_MIN_Z));
+		int rim = 0, open = 0;
+		for (long seed : SEEDS) {
+			for (int x = 40; x < 120; x++) {
+				for (int z = 40; z < 120; z++) {
+					if (Level7ChunkGenerator.blockAt(m, seed, x, Level7Layout.SEA_TOP - 2, z).equals(m.shaft())) rim++;
+				}
+			}
+			for (int x = 300; x < 700; x++) {
+				for (int z = 300; z < 700; z++) {
+					if (Level7ChunkGenerator.blockAt(m, seed, x, Level7Layout.SEA_TOP - 1, z).equals(m.shaft())) open++;
+				}
+			}
+		}
+		assertTrue(rim >= SEEDS.length * 12, "slab rim shafts: " + rim);
+		assertTrue(open > SEEDS.length * 120 && open < SEEDS.length * 400, "open-sea shafts (about 1 column in 700): " + open);
+	}
+
+	@Test
+	void waterFogTightensBandByBand() {
+		float[] day = Level7Visuals.waterFog(110), twilight = Level7Visuals.waterFog(75), midnight = Level7Visuals.waterFog(40),
+				abyss = Level7Visuals.waterFog(10);
+		assertTrue(day[1] >= 22 && day[1] <= 30, "daylight " + day[1]);
+		assertTrue(twilight[1] >= 10 && twilight[1] <= 14, "twilight " + twilight[1]);
+		assertTrue(midnight[1] >= 5 && midnight[1] <= 8, "midnight " + midnight[1]);
+		assertTrue(abyss[1] >= 3 && abyss[1] <= 5, "abyss " + abyss[1]);
+		assertTrue(Level7Visuals.waterFog(1)[2] + Level7Visuals.waterFog(1)[3] + Level7Visuals.waterFog(1)[4] < 0.01F, "abyss floor is black");
+		assertTrue(Level7Visuals.brightness(120) > Level7Visuals.brightness(75), "daylight brighter than twilight");
+		assertTrue(Level7Visuals.brightness(75) > Level7Visuals.brightness(40) && Level7Visuals.brightness(40) > Level7Visuals.brightness(10));
+		// a clear step at each band line, not a blur
+		assertTrue(Level7Visuals.waterFog(96)[1] - Level7Visuals.waterFog(95)[1] >= 6);
+		assertTrue(Level7Visuals.waterFog(56)[1] - Level7Visuals.waterFog(55)[1] >= 2);
 	}
 }

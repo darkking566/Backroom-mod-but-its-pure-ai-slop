@@ -5,6 +5,8 @@ import dev.noclip.backrooms.BackroomsMod;
 import dev.noclip.backrooms.level0.FlashlightItem;
 import dev.noclip.backrooms.mixin.client.GameRendererAccess;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -79,7 +81,7 @@ public final class Look {
 				LEVEL_4 = new Mood(16, 62, 0.05F), LEVEL_5 = new Mood(14, 48, 0.07F),
 				LEVEL_5_BOILER = new Mood(6, 28, 0.13F),
 				LEVEL_6_UPPER = new Mood(8, 34, 0.12F), LEVEL_6_MID = new Mood(2, 9, 0.35F),
-				LEVEL_6_LOWER = new Mood(2, 8, 0.38F),
+				LEVEL_6_LOWER = new Mood(2, 8, 0.38F), LEVEL_7 = new Mood(14, 72, 0.08F),
 				DEFAULT = new Mood(9, 44, 0.11F);
 		static final Mood ZENITH = new Mood(24, 320, 0.11F);
 		static final Mood GAMMA = new Mood(20, 90, 0.03F);
@@ -92,9 +94,29 @@ public final class Look {
 				case "level_4" -> LEVEL_4;
 				case "level_5" -> LEVEL_5;
 				case "level_6" -> LEVEL_6_MID;
+				case "level_7" -> LEVEL_7;
 				default -> DEFAULT;
 			};
 		}
+	}
+
+	/** A level's own underwater fog (Level 7's depth bands); registered once at client start. */
+	public interface WaterFog {
+		void apply(Camera camera, FogData fog, float nightVision);
+
+		/** Lightmap brightness under water at this camera height (sky light dies within 15 blocks of water). */
+		default float brightness(double cameraY) {
+			return Float.NaN;
+		}
+	}
+
+	private record LevelWaterFog(String levelPath, WaterFog fog) {
+	}
+
+	private static final List<LevelWaterFog> WATER_FOGS = new ArrayList<>();
+
+	public static void registerWaterFog(String levelPath, WaterFog fog) {
+		WATER_FOGS.add(new LevelWaterFog(levelPath, fog));
 	}
 
 	private static boolean inGamma;
@@ -212,6 +234,13 @@ public final class Look {
 			fog.environmentalEnd = Math.max(96.0F, fog.renderDistanceEnd * 0.8F);
 			return;
 		}
+		if (camera.getFluidInCamera() == FogType.WATER) {
+			String path = dev.noclip.backrooms.core.BackroomsDimensions.basePath(client.level.dimension().identifier());
+			for (LevelWaterFog f : WATER_FOGS) {
+				if (f.levelPath().equals(path)) f.fog().apply(camera, fog, nightVisionScale(client, partialTick));
+			}
+			return;
+		}
 		if (camera.getFluidInCamera() != FogType.NONE) return;
 		if (litAuditMode) {
 			fog.environmentalStart = Math.max(64.0F, fog.renderDistanceEnd * 0.5F);
@@ -239,6 +268,11 @@ public final class Look {
 			r = 0.075F;
 			g = 0.090F;
 			b = 0.120F;
+		} else if (mood == Mood.LEVEL_7) {
+			// bone-ash haze over a dead calm sea (docs: sick bone grey #8C9599, dimmed by the overcast)
+			r = 0.30F;
+			g = 0.33F;
+			b = 0.34F;
 		} else if (mood == Mood.LEVEL_6_MID || mood == Mood.LEVEL_6_LOWER) {
 			r = 0.008F;
 			g = 0.010F;
@@ -277,6 +311,21 @@ public final class Look {
 		if (litAuditMode) {
 			state.brightness = Math.max(state.brightness, 0.95F);
 			return;
+		}
+		Camera camera = client.gameRenderer.mainCamera();
+		if (camera != null && camera.getFluidInCamera() == FogType.WATER) {
+			String path = dev.noclip.backrooms.core.BackroomsDimensions.basePath(client.level.dimension().identifier());
+			for (LevelWaterFog f : WATER_FOGS) {
+				float b = f.levelPath().equals(path) ? f.fog().brightness(camera.position().y) : Float.NaN;
+				if (!Float.isNaN(b)) {
+					float nvw = Mth.clamp(state.nightVisionEffectIntensity, 0.0F, 1.0F);
+					state.brightness = Mth.lerp(nvw, b, Math.max(state.brightness, 0.90F));
+					// sea-green ambient where sky light no longer reaches, fading out with depth
+					float k = Math.max(0.0F, b);
+					state.ambientColor = new org.joml.Vector3f(1.0F * k, 1.6F * k, 1.8F * k);
+					return;
+				}
+			}
 		}
 		float dark = -mood(client).falloff();
 		float nv = Mth.clamp(state.nightVisionEffectIntensity, 0.0F, 1.0F);

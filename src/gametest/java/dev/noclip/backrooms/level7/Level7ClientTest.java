@@ -14,6 +14,7 @@ import net.minecraft.world.level.GameType;
 /**
  * Level 7 B02: arrive through the exit key "7", stand inside the entrance house, step out of the door into the sea
  * without fall damage, climb back up the ladder, leave for Level 6 and see the empty Level 7 deleted.
+ * B05: depth band shots, light shafts, surface haze, and the skin deposit building outdoors and washing off at sea.
  */
 public final class Level7ClientTest implements FabricClientGameTest {
 	@Override
@@ -46,6 +47,45 @@ public final class Level7ClientTest implements FabricClientGameTest {
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SURFACE_Y + 12, Level7Layout.HOUSE_CENTER + 44.5, 180, 40, "l7_b02_shelf_edge");
 			// B03: underwater lit audit sees through the water; the play shot stays murky.
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, 104, Level7Layout.HOUSE_CENTER + 52.5, 180, 15, "l7_b03_underwater_cliff");
+
+			// B05: the four bands seen from the open water off the shelf, looking back at the cliff; each darker and closer.
+			// The cliff foot is at most 36 blocks out; 8 more puts it at daylight-fog distance (the deep bands hide it).
+			double off = Level7Layout.HOUSE_CENTER + 44.5;
+			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, 112, off, 180, 5, "l7_b05_band_daylight");
+			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, 75, off, 180, 5, "l7_b05_band_twilight");
+			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, 40, off, 180, 5, "l7_b05_band_midnight");
+			int[] floor = new int[1];
+			server.runOnServer(s -> floor[0] = Level7.active(s).getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR,
+					Level7Layout.HOUSE_CENTER, (int) off));
+			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Math.min(Level7Layout.MIDNIGHT_MIN_Y - 1.5, floor[0] + 2.5), off, 180, 20,
+					"l7_b05_band_abyss");
+			// light shafts falling through the porch hole, and the bone haze and foam around the post on the surface
+			shoot(context, game, Level7Layout.DOOR_X + 0.5, 125.2, Level7Layout.POST_Z + 3.5, 180, -12, "l7_b05_light_shafts");
+			shoot(context, game, Level7Layout.DOOR_X + 4.5, Level7Layout.SURFACE_Y + 3, Level7Layout.POST_Z + 6.5, 145, 28, "l7_b05_surface_haze");
+
+			// B05: standing outdoors on the slab, bone dust settles on the skin; the sea washes it off; the grit shows.
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				p.setGameMode(GameType.SURVIVAL);
+				p.setAttached(Level7Events.SKIN_DEPOSIT, 0);
+				p.teleportTo(Level7.active(s), Level7Layout.HOUSE_CENTER + 10.5, Level7Layout.SLAB_Y + 1, Level7Layout.HOUSE_CENTER + 0.5,
+						Set.of(), 90, 0, true);
+			});
+			context.waitTicks(70);
+			server.runOnServer(s -> {
+				int d = Level7Events.deposit(player(s));
+				if (d < 2) throw new IllegalStateException("No bone dust settled after 3 s outdoors: " + d);
+				player(s).setAttached(Level7Events.SKIN_DEPOSIT, 85);
+			});
+			context.waitTicks(10);
+			context.takeScreenshot("l7_b05_skin_grit");
+			server.runOnServer(s -> player(s).teleportTo(Level7.active(s), Level7Layout.HOUSE_CENTER + 0.5, 110, Level7Layout.HOUSE_CENTER + 52.5,
+					Set.of(), 180, 0, true));
+			context.waitTicks(50);
+			server.runOnServer(s -> {
+				int d = Level7Events.deposit(player(s));
+				if (d > 80) throw new IllegalStateException("The sea did not wash the bone dust off: " + d);
+			});
 
 			// Step out of the door in survival: fall 5 blocks into the water, no damage.
 			server.runOnServer(s -> {

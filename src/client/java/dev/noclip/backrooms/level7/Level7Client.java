@@ -1,0 +1,164 @@
+package dev.noclip.backrooms.level7;
+
+import dev.noclip.backrooms.core.look.Look;
+import java.util.List;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * Level 7 B05 deep-sea look (docs/5-樓層/014-Level7-深海恐懼症.md, section 二 3): depth-banded water fog, the bone-fog
+ * haze lying on the sea and foam where the still water meets something solid, marine snow, twilight bone chips and
+ * bubble strings below, the bone-dust grit at the screen edge (skin deposit), and the light shafts' tint. Without a
+ * shader pack everything runs at full strength; with one, the fog is left to the pack and the rest is thinned out.
+ */
+public final class Level7Client {
+	private static final DustParticleOptions BONE_HAZE = new DustParticleOptions(0xB9BFBF, 2.4F);
+	private static final DustParticleOptions FOAM = new DustParticleOptions(0xE6ECEA, 0.7F);
+	private static final DustParticleOptions BONE_CHIP = new DustParticleOptions(0xE4DFD0, 0.9F);
+	private static final int SHAFT_FULL = 0xFFFFFFFF;
+	/** Under shaders the pack draws its own light: the shaft is tinted close to the water so it only hints. */
+	private static final int SHAFT_SHADERS = 0xFF4E646A;
+
+	private Level7Client() {
+	}
+
+	public static void register() {
+		Look.registerWaterFog("level_7", new Look.WaterFog() {
+			@Override
+			public void apply(net.minecraft.client.Camera camera, net.minecraft.client.renderer.fog.FogData fog, float nightVision) {
+				float[] f = Level7Visuals.waterFog(camera.position().y);
+				fog.environmentalStart = Mth.lerp(nightVision, f[0], 12.0F);
+				fog.environmentalEnd = Mth.lerp(nightVision, f[1], 48.0F);
+				fog.color.set(Mth.lerp(nightVision, f[2], 0.10F), Mth.lerp(nightVision, f[3], 0.16F), Mth.lerp(nightVision, f[4], 0.19F), 1.0F);
+			}
+
+			@Override
+			public float brightness(double cameraY) {
+				return Level7Visuals.brightness(cameraY);
+			}
+		});
+		BlockColorRegistry.register(List.of(new BlockTintSource() {
+			@Override
+			public int color(BlockState state) {
+				return Look.shadersActive() ? SHAFT_SHADERS : SHAFT_FULL;
+			}
+		}), Level7Blocks.LIGHT_SHAFT);
+		ClientTickEvents.END_CLIENT_TICK.register(Level7Client::tick);
+		HudElementRegistry.addFirst(Level7.id("l7_depth_dark"), Level7Client::depthDark);
+		HudElementRegistry.addLast(Level7.id("l7_skin_deposit"), Level7Client::grit);
+	}
+
+	private static void tick(Minecraft client) {
+		ClientLevel level = client.level;
+		LocalPlayer player = client.player;
+		if (level == null || player == null || !Level7.is(level) || Look.isLitAuditMode() || client.isPaused()) return;
+		if ((player.tickCount & 1) != 0) return;
+		RandomSource random = level.getRandom();
+		boolean full = !Look.shadersActive();
+		double px = player.getX(), py = player.getEyeY(), pz = player.getZ();
+		if (player.isUnderWater()) {
+			underwater(level, random, full, px, py, pz);
+			return;
+		}
+		if (py < Level7Layout.SURFACE_Y - 2 || py > Level7Layout.SURFACE_Y + 40) return;
+		// bone haze: a thin grey layer lying on the water around the player
+		for (int i = 0, n = full ? 5 : 2; i < n; i++) {
+			double x = px + (random.nextDouble() - 0.5) * 36.0, z = pz + (random.nextDouble() - 0.5) * 36.0;
+			level.addParticle(BONE_HAZE, x, Level7Layout.SURFACE_Y + 0.2 + random.nextDouble() * 1.6, z, 0.0, 0.0, 0.0);
+		}
+		// foam where the still sea laps against posts, ladders, rocks and hulls
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		for (int i = 0, n = full ? 14 : 6; i < n; i++) {
+			int x = Mth.floor(px) + random.nextInt(25) - 12, z = Mth.floor(pz) + random.nextInt(25) - 12;
+			if (!level.getBlockState(pos.set(x, Level7Layout.SEA_TOP, z)).is(Blocks.WATER)) continue;
+			if (!touchesSolid(level, pos, x, z)) continue;
+			for (int k = 0; k < 2; k++) {
+				level.addParticle(FOAM, x + random.nextDouble(), Level7Layout.SURFACE_Y + 0.05, z + random.nextDouble(), 0.0, 0.0, 0.0);
+			}
+		}
+	}
+
+	private static boolean touchesSolid(ClientLevel level, BlockPos.MutableBlockPos pos, int x, int z) {
+		for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+			BlockState s = level.getBlockState(pos.set(x + d[0], Level7Layout.SEA_TOP, z + d[1]));
+			if (!s.isAir() && !s.is(Blocks.WATER) && !s.is(Level7Blocks.LIGHT_SHAFT)) return true;
+		}
+		return false;
+	}
+
+	private static void underwater(ClientLevel level, RandomSource random, boolean full, double px, double py, double pz) {
+		Level7Layout.Band band = Level7Layout.bandAt(Mth.floor(py));
+		// marine snow everywhere below the surface
+		for (int i = 0, n = full ? 6 : 3; i < n; i++) {
+			level.addParticle(ParticleTypes.WHITE_ASH, px + (random.nextDouble() - 0.5) * 20.0, py + random.nextDouble() * 8.0 - 2.0,
+					pz + (random.nextDouble() - 0.5) * 20.0, 0.0, -0.01, 0.0);
+		}
+		// Wikidot: the twilight band is where the white bone fragments drift
+		if (band == Level7Layout.Band.TWILIGHT) {
+			for (int i = 0, n = full ? 3 : 1; i < n; i++) {
+				level.addParticle(BONE_CHIP, px + (random.nextDouble() - 0.5) * 14.0, py + 3.0 + random.nextDouble() * 4.0,
+						pz + (random.nextDouble() - 0.5) * 14.0, 0.0, 0.0, 0.0);
+			}
+		}
+		// bubble strings rising out of the tar floor in the deep
+		if ((band == Level7Layout.Band.MIDNIGHT || band == Level7Layout.Band.ABYSS) && random.nextInt(full ? 6 : 12) == 0) {
+			double x = px + (random.nextDouble() - 0.5) * 16.0, z = pz + (random.nextDouble() - 0.5) * 16.0;
+			int floor = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, Mth.floor(x), Mth.floor(z));
+			for (int k = 0; k < 8; k++) {
+				level.addParticle(ParticleTypes.BUBBLE, x, floor + k * 0.6, z, 0.0, 0.08, 0.0);
+			}
+		}
+	}
+
+	/**
+	 * Under a shader pack the pack's own water fog is the same at every depth, so the bands get their darkness from a
+	 * plain screen shade instead (without shaders the banded fog and lightmap do it, and this draws nothing).
+	 */
+	private static void depthDark(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+		Minecraft client = Minecraft.getInstance();
+		if (client.level == null || !Level7.is(client.level) || !Look.shadersActive() || Look.isLitAuditMode()) return;
+		var camera = client.gameRenderer.mainCamera();
+		if (camera == null || camera.getFluidInCamera() != net.minecraft.world.level.material.FogType.WATER) return;
+		int alpha = Math.round(Level7Visuals.shaderShade(camera.position().y) * 255.0F);
+		if (alpha > 0) graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), alpha << 24 | 0x010304);
+	}
+
+	/** The bone dust settling on skin: grey grit gathering at the screen edges, heavier as the deposit grows. */
+	private static void grit(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+		Minecraft client = Minecraft.getInstance();
+		LocalPlayer player = client.player;
+		if (player == null || client.level == null || !Level7.is(client.level) || client.gui.hud.isHidden()) return;
+		int deposit = Level7Events.deposit(player);
+		if (deposit <= 0) return;
+		int w = graphics.guiWidth(), h = graphics.guiHeight();
+		int count = deposit * 9;
+		int alpha = 70 + deposit * 120 / Level7SkinDeposit.MAX;
+		long seed = 0x7B07L;
+		for (int i = 0; i < count; i++) {
+			seed = seed * 6364136223846793005L + 1442695040888963407L;
+			int x = (int) ((seed >>> 33) % w);
+			seed = seed * 6364136223846793005L + 1442695040888963407L;
+			int y = (int) ((seed >>> 33) % h);
+			int edge = Math.min(Math.min(x, w - 1 - x), Math.min(y, h - 1 - y));
+			// grit hugs the border: fewer grains the farther in, nothing past a fifth of the screen
+			if (edge > Math.min(w, h) / 5 || ((seed >>> 20) & 63) < edge * 64 / Math.max(1, Math.min(w, h) / 5)) continue;
+			int size = 1 + (int) ((seed >>> 40) & 1);
+			int grey = 0xB8 + (int) ((seed >>> 44) & 0x1F);
+			graphics.fill(x, y, x + size, y + size, (alpha << 24) | (grey << 16) | ((grey - 4) << 8) | (grey - 10));
+		}
+	}
+}
