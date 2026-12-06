@@ -21,7 +21,7 @@ ITEMS = ROOT / "src/main/resources/assets/noclip_backrooms/items"
 BLOCKSTATES = ROOT / "src/main/resources/assets/noclip_backrooms/blockstates"
 HOLDERS = ["level0/ModBlocks.java", "level0/Level0EventBlocks.java", "level0p1/ZenithBlocks.java", "level1/Level1Blocks.java",
            "level2/Level2Blocks.java", "level3/Level3Blocks.java", "level3/Level3HazardBlocks.java", "level4/Level4Blocks.java",
-           "level5/Level5Blocks.java", "level6/Level6Blocks.java"]
+           "level5/Level5Blocks.java", "level6/Level6Blocks.java", "level7/Level7Blocks.java"]
 
 # Beds, chests, workbenches and furniture a player may carry home: they keep dropping themselves, and their textures
 # stay in every level's block atlas (LevelAtlasClientTest counts them as shared).
@@ -99,6 +99,11 @@ RULES = [
     (r"l6_anechoic_wedge", [d("mineral_wool", 1, 2)]),
     (r"l6_tar_sludge_layer", [d("plaster_dust", 1, 1)]),
     (r"l6_corridor_concrete|l6_moldy_plaster|l6_tar_seep_wall|l6_concrete_wainscot|l6_oil_stained_floor|l6_ceiling_slab_stained|l6_ceiling_beam|l6_frost_concrete|l6_bright_white_tile", [d("plaster_dust", 1, 2)]),
+    (r"l7_wet_carpet|l7_seafloor_carpet_scrap", [d("damp_carpet_fiber", 1, 2), d("rags", 1, 1, 0.3)]),
+    (r"l7_damp_concrete_wall|l7_damp_ceiling|l7_ceiling_beam|l7_concrete_ceiling_slab", [d("plaster_dust", 1, 2), d("concrete_rubble", 1, 1, 0.4)]),
+    (r"l7_rusted_hull_plate|l7_riveted_iron_wall|l7_hull_grate_floor|l7_buoy_steel", [d("scrap_metal", 1, 2), d("rusty_screws", 1, 2, 0.5)]),
+    (r"l7_island_basalt|l7_wet_tide_rock|l7_abyss_tar_rock", [d("concrete_rubble", 1, 2)]),
+    (r"l7_tar_furniture_wall", [d("rotten_wood_strip", 2, 3), d("rusty_nail", 1, 2, 0.5)]),
     (r"abandoned_(car|van)", [d("scrap_metal", 2, 4), d("tire", 1, 1, 0.5), d("auto_safety_glass", 1, 1, 0.5)]),
     (r"tunnel_map|supply_notice|shipping_list", [d("damp_paper_scrap", 1, 2)]),
     (r"chalk_tally", [d("plaster_dust", 1, 1)]),

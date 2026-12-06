@@ -3846,5 +3846,20 @@
   "message.noclip_backrooms.level6.abyss.resonance_start": "★ 三層諧振器對頻完成！全井進入 60 秒聲波共鳴——撐過去，等待碑心巨門開啟！",
   "message.noclip_backrooms.level6.abyss.sanctum_opened": "★ 百格巨碑共鳴歸於平靜——北側刻文石門緩緩滑開，《碑心無響聖所》已開啟！",
   "message.noclip_backrooms.level6.abyss.sanctum_log": "［M.E.G. 聲學組黑盒子］「光在這裡死去了，但聲音仍記得這座碑的形狀。別怕黑暗，聖所裡很安靜……」",
-  "message.noclip_backrooms.level6.abyss.sanctum_reward": "★ 你回收了 M.E.G. 失蹤聲學組的絕密黑盒子紀錄，獲得 %s 枚通用貨幣！"
+  "message.noclip_backrooms.level6.abyss.sanctum_reward": "★ 你回收了 M.E.G. 失蹤聲學組的絕密黑盒子紀錄，獲得 %s 枚通用貨幣！",
+  "block.noclip_backrooms.l7_wet_carpet": "濕透的黃地毯",
+  "block.noclip_backrooms.l7_wet_carpet_puddle": "積水的地毯",
+  "block.noclip_backrooms.l7_damp_concrete_wall": "滲水的混凝土牆",
+  "block.noclip_backrooms.l7_damp_ceiling": "潮濕的天花板",
+  "block.noclip_backrooms.l7_ceiling_beam": "天花板橫樑",
+  "block.noclip_backrooms.l7_concrete_ceiling_slab": "混凝土天花板殘片",
+  "block.noclip_backrooms.l7_rusted_hull_plate": "重鏽的鐵皮",
+  "block.noclip_backrooms.l7_riveted_iron_wall": "鉚釘鐵牆",
+  "block.noclip_backrooms.l7_hull_grate_floor": "鐵格柵地板",
+  "block.noclip_backrooms.l7_buoy_steel": "浮標鋼板",
+  "block.noclip_backrooms.l7_island_basalt": "焦黑的孤島岩",
+  "block.noclip_backrooms.l7_wet_tide_rock": "濕滑的潮間岩",
+  "block.noclip_backrooms.l7_abyss_tar_rock": "深淵焦油岩",
+  "block.noclip_backrooms.l7_seafloor_carpet_scrap": "海底的爛地毯碎屑",
+  "block.noclip_backrooms.l7_tar_furniture_wall": "焦油糊住的家具牆"
 }

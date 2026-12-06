@@ -54,6 +54,7 @@ public final class Level7 {
 	public static void register() {
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("level_7"), Level7ChunkGenerator.CODEC);
 		BackroomsDimensions.registerSpec(KEY, Level7ChunkGenerator::new);
+		Level7Blocks.register();
 		LevelExits.open(KEY, Level7Travel::enter);
 	}
 }

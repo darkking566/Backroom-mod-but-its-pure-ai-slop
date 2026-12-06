@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level7/l7_damp_ceiling",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_damp_ceiling_1",
+        "weight": 3
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_damp_ceiling_8",
+        "weight": 1
+      }
+    ]
+  }
+}

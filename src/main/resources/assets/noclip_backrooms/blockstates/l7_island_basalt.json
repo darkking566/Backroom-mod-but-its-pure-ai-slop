@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level7/l7_island_basalt",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_island_basalt_9",
+        "weight": 2
+      }
+    ]
+  }
+}

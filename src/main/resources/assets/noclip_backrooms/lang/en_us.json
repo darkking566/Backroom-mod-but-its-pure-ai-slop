@@ -3846,5 +3846,20 @@
   "message.noclip_backrooms.level6.abyss.resonance_start": "* All 3 resonators locked! 60-second full-chasm resonance underway — hold out until the Sanctum gate opens!",
   "message.noclip_backrooms.level6.abyss.sanctum_opened": "* The monolith settles into stillness — the North carved gate slides open into the Monolith Sanctum!",
   "message.noclip_backrooms.level6.abyss.sanctum_log": "[M.E.G. Acoustic Black Box] 'Light died down here, yet sound still remembers the shape of this stone. Rest easy inside the Sanctum...'",
-  "message.noclip_backrooms.level6.abyss.sanctum_reward": "* Recovered M.E.G. Acoustic Squad black-box records: +%s coins!"
+  "message.noclip_backrooms.level6.abyss.sanctum_reward": "* Recovered M.E.G. Acoustic Squad black-box records: +%s coins!",
+  "block.noclip_backrooms.l7_wet_carpet": "Soaked Yellow Carpet",
+  "block.noclip_backrooms.l7_wet_carpet_puddle": "Puddled Carpet",
+  "block.noclip_backrooms.l7_damp_concrete_wall": "Damp Concrete Wall",
+  "block.noclip_backrooms.l7_damp_ceiling": "Damp Ceiling",
+  "block.noclip_backrooms.l7_ceiling_beam": "Ceiling Beam",
+  "block.noclip_backrooms.l7_concrete_ceiling_slab": "Concrete Ceiling Slab",
+  "block.noclip_backrooms.l7_rusted_hull_plate": "Rusted Hull Plate",
+  "block.noclip_backrooms.l7_riveted_iron_wall": "Riveted Iron Wall",
+  "block.noclip_backrooms.l7_hull_grate_floor": "Hull Grate Floor",
+  "block.noclip_backrooms.l7_buoy_steel": "Buoy Steel",
+  "block.noclip_backrooms.l7_island_basalt": "Scorched Island Basalt",
+  "block.noclip_backrooms.l7_wet_tide_rock": "Wet Tide Rock",
+  "block.noclip_backrooms.l7_abyss_tar_rock": "Abyss Tar Rock",
+  "block.noclip_backrooms.l7_seafloor_carpet_scrap": "Seafloor Carpet Scraps",
+  "block.noclip_backrooms.l7_tar_furniture_wall": "Tar-Glued Furniture Wall"
 }

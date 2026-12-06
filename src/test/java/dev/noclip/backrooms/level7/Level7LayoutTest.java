@@ -79,25 +79,64 @@ class Level7LayoutTest {
 		long seed = 42L;
 		int c = Level7Layout.HOUSE_CENTER;
 		int y = Level7Layout.SLAB_Y;
-		assertFalse(Level7ChunkGenerator.blockAt(seed, c, y, c).isAir(), "house floor");
-		assertTrue(Level7ChunkGenerator.blockAt(seed, c, y + 1, c).isAir(), "standing room inside");
-		assertTrue(Level7ChunkGenerator.blockAt(seed, c, y + 2, c).isAir());
-		assertTrue(Level7ChunkGenerator.blockAt(seed, Level7Layout.DOOR_X, y + 1, Level7Layout.DOOR_Z).isAir(), "doorway");
-		assertTrue(Level7ChunkGenerator.blockAt(seed, Level7Layout.DOOR_X - 1, y, Level7Layout.PORCH_MIN_Z).isAir(), "porch hole");
-		assertTrue(Level7ChunkGenerator.blockAt(seed, Level7Layout.DOOR_X - 1, Level7Layout.SEA_TOP, Level7Layout.PORCH_MIN_Z)
+		assertFalse(Level7ChunkGenerator.blockAt(standIn(), seed, c, y, c).isAir(), "house floor");
+		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, c, y + 1, c).isAir(), "standing room inside");
+		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, c, y + 2, c).isAir());
+		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.DOOR_X, y + 1, Level7Layout.DOOR_Z).isAir(), "doorway");
+		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.DOOR_X - 1, y, Level7Layout.PORCH_MIN_Z).isAir(), "porch hole");
+		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.DOOR_X - 1, Level7Layout.SEA_TOP, Level7Layout.PORCH_MIN_Z)
 				.is(Blocks.WATER), "sea right below the porch");
 		for (int ly = Level7Layout.seabedY(seed, Level7Layout.DOOR_X, Level7Layout.LADDER_Z) + 1; ly <= y; ly++) {
-			assertTrue(Level7ChunkGenerator.blockAt(seed, Level7Layout.DOOR_X, ly, Level7Layout.LADDER_Z).is(Blocks.LADDER),
+			assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.DOOR_X, ly, Level7Layout.LADDER_Z).is(Blocks.LADDER),
 					"ladder back up at y=" + ly);
 		}
-		assertTrue(Level7ChunkGenerator.blockAt(seed, c, Level7Layout.HOUSE_ROOF_Y, c).is(Blocks.SEA_LANTERN), "ceiling light");
+		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, c, Level7Layout.HOUSE_ROOF_Y, c).is(Blocks.SEA_LANTERN), "ceiling light");
 	}
 
 	@Test
 	void outsideTheStartRegionThereIsNothingAboveTheSea() {
 		for (int y = Level7Layout.SURFACE_Y; y <= Level7Layout.MAX_Y; y += 7) {
-			assertTrue(Level7ChunkGenerator.blockAt(9L, 500, y, 500).isAir());
+			assertTrue(Level7ChunkGenerator.blockAt(standIn(), 9L, 500, y, 500).isAir());
 		}
-		assertTrue(Level7ChunkGenerator.blockAt(9L, 500, Level7Layout.SEA_TOP, 500).is(Blocks.WATER));
+		assertTrue(Level7ChunkGenerator.blockAt(standIn(), 9L, 500, Level7Layout.SEA_TOP, 500).is(Blocks.WATER));
+	}
+
+	/** Distinct vanilla stand-ins for the l7_ materials: unit tests cannot register blocks. */
+	static Level7ChunkGenerator.Palette standIn() {
+		return new Level7ChunkGenerator.Palette(Blocks.BASALT.defaultBlockState(), Blocks.TUFF.defaultBlockState(),
+				Blocks.BLACKSTONE.defaultBlockState(), Blocks.MOSS_BLOCK.defaultBlockState(), Blocks.SMOOTH_STONE.defaultBlockState(),
+				Blocks.HAY_BLOCK.defaultBlockState(), Blocks.SPONGE.defaultBlockState(), Blocks.POLISHED_ANDESITE.defaultBlockState(),
+				Blocks.STONE.defaultBlockState(), Blocks.STRIPPED_OAK_LOG.defaultBlockState());
+	}
+
+	@Test
+	void terrainAndHouseUseTheLevel7Materials() {
+		var m = standIn();
+		var palette = java.util.List.of(m.basalt(), m.tideRock(), m.tarRock(), m.carpetScrap(), m.slab(), m.carpet(), m.puddle(),
+				m.wall(), m.roof(), m.beam());
+		java.util.Set<net.minecraft.world.level.block.state.BlockState> seen = new java.util.HashSet<>();
+		for (long seed : SEEDS) {
+			for (int x = -40; x < 200; x += 3) {
+				for (int z = -40; z < 200; z += 5) {
+					int top = Level7Layout.seabedY(seed, x, z);
+					for (int y = 1; y <= top; y++) {
+						var state = Level7ChunkGenerator.blockAt(m, seed, x, y, z);
+						if (state.is(Blocks.LADDER) || state.is(Blocks.DARK_OAK_LOG)) continue; // B07 rope ladder and post
+						assertTrue(palette.contains(state), "not an l7_ material: " + state + " at " + x + "," + y + "," + z);
+						seen.add(state);
+					}
+				}
+			}
+		}
+		for (var b : java.util.List.of(m.basalt(), m.tideRock(), m.tarRock(), m.carpetScrap())) {
+			assertTrue(seen.contains(b), "terrain never uses " + b);
+		}
+		int c = Level7Layout.HOUSE_CENTER;
+		assertEquals(m.carpet(), Level7ChunkGenerator.blockAt(m, 0L, c + 1, Level7Layout.SLAB_Y, c + 1), "house floor");
+		assertEquals(m.puddle(), Level7ChunkGenerator.blockAt(m, 0L, Level7Layout.DOOR_X, Level7Layout.SLAB_Y, Level7Layout.DOOR_Z - 1), "puddle by the door");
+		assertEquals(m.wall(), Level7ChunkGenerator.blockAt(m, 0L, Level7Layout.HOUSE_MIN, Level7Layout.SLAB_Y + 1, c));
+		assertEquals(m.roof(), Level7ChunkGenerator.blockAt(m, 0L, c + 1, Level7Layout.HOUSE_ROOF_Y, c + 2));
+		assertEquals(m.beam(), Level7ChunkGenerator.blockAt(m, 0L, c + 1, Level7Layout.HOUSE_ROOF_Y, c));
+		assertEquals(m.slab(), Level7ChunkGenerator.blockAt(m, 0L, c + 12, Level7Layout.SLAB_Y, c));
 	}
 }

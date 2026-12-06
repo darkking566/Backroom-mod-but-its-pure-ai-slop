@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level7/l7_abyss_tar_rock",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_abyss_tar_rock_9",
+        "weight": 2
+      }
+    ]
+  }
+}

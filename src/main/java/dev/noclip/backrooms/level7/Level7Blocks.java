@@ -1,0 +1,78 @@
+package dev.noclip.backrooms.level7;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import net.minecraft.world.level.material.MapColor;
+
+/**
+ * Level 7 ("Thalassophobia") B04 base material pack, docs/5-樓層/014-Level7-深海恐懼症（物件與材質）.md: the entrance
+ * house, metal cabin and rock/seabed groups. Textures come from tools/make_level7_b04_assets.py; breaking one gives
+ * materials through tools/make_level_block_drops.py.
+ */
+public final class Level7Blocks {
+	public static final List<Block> ALL = new ArrayList<>();
+
+	// Entrance house
+	public static final Block WET_CARPET = register("l7_wet_carpet", soft(MapColor.COLOR_YELLOW));
+	public static final Block WET_CARPET_PUDDLE = register("l7_wet_carpet_puddle", soft(MapColor.COLOR_YELLOW));
+	public static final Block DAMP_CONCRETE_WALL = register("l7_damp_concrete_wall", concrete(MapColor.STONE));
+	public static final Block DAMP_CEILING = register("l7_damp_ceiling", concrete(MapColor.STONE));
+	public static final Block CEILING_BEAM = register("l7_ceiling_beam", concrete(MapColor.COLOR_GRAY));
+	public static final Block CONCRETE_CEILING_SLAB = register("l7_concrete_ceiling_slab", concrete(MapColor.COLOR_LIGHT_GRAY));
+	// Metal cabin
+	public static final Block RUSTED_HULL_PLATE = register("l7_rusted_hull_plate", metal(MapColor.TERRACOTTA_BROWN));
+	public static final Block RIVETED_IRON_WALL = register("l7_riveted_iron_wall", metal(MapColor.COLOR_GRAY));
+	public static final Block HULL_GRATE_FLOOR = register("l7_hull_grate_floor", metal(MapColor.COLOR_GRAY));
+	public static final Block BUOY_STEEL = register("l7_buoy_steel", metal(MapColor.COLOR_RED));
+	// Rock islands, fortress and seabed
+	public static final Block ISLAND_BASALT = register("l7_island_basalt", rock(MapColor.COLOR_BLACK));
+	public static final Block WET_TIDE_ROCK = register("l7_wet_tide_rock", rock(MapColor.DEEPSLATE));
+	public static final Block ABYSS_TAR_ROCK = register("l7_abyss_tar_rock", rock(MapColor.COLOR_BLACK));
+	public static final Block SEAFLOOR_CARPET_SCRAP = register("l7_seafloor_carpet_scrap",
+			Properties.of().mapColor(MapColor.COLOR_GREEN).strength(1.2F, 4.0F).sound(SoundType.MUD));
+	public static final Block TAR_FURNITURE_WALL = register("l7_tar_furniture_wall",
+			Properties.of().mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD));
+
+	private Level7Blocks() {
+	}
+
+	/** Loads the class, so the static fields above register. */
+	public static void register() {
+	}
+
+	private static Properties soft(MapColor color) {
+		return Properties.of().mapColor(color).strength(0.8F, 1.0F).sound(SoundType.WOOL);
+	}
+
+	private static Properties concrete(MapColor color) {
+		return Properties.of().mapColor(color).strength(2.0F, 6.0F).sound(SoundType.STONE);
+	}
+
+	private static Properties metal(MapColor color) {
+		return Properties.of().mapColor(color).strength(2.6F, 7.0F).sound(SoundType.METAL);
+	}
+
+	private static Properties rock(MapColor color) {
+		return Properties.of().mapColor(color).strength(2.2F, 6.0F).sound(SoundType.BASALT);
+	}
+
+	private static Block register(String name, Properties properties) {
+		ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, Level7.id(name));
+		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, Level7.id(name));
+		Block block = new Block(properties.setId(blockKey));
+		Registry.register(BuiltInRegistries.BLOCK, blockKey, block);
+		Registry.register(BuiltInRegistries.ITEM, itemKey,
+				new BlockItem(block, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix()));
+		ALL.add(block);
+		return block;
+	}
+}

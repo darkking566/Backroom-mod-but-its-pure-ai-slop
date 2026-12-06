@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level7/l7_wet_tide_rock",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_wet_tide_rock_1",
+        "weight": 2
+      }
+    ]
+  }
+}

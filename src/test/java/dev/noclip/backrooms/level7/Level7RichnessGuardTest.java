@@ -54,7 +54,7 @@ class Level7RichnessGuardTest {
 					space + " needs at least " + MIN_PROP_GROUPS + " real-size prop groups, has " + Level7Layout.propGroups(space));
 			if (!space.indoor) continue;
 			for (long seed : SEEDS) {
-				auditRoom(space.name(), b, (x, y, z) -> Level7ChunkGenerator.blockAt(seed, x, y, z));
+				auditRoom(space.name(), b, (x, y, z) -> Level7ChunkGenerator.blockAt(Level7LayoutTest.standIn(), seed, x, y, z));
 			}
 		}
 	}
