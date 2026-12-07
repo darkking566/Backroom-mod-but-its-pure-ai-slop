@@ -175,6 +175,19 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				shoot(context, game, at[0], Level7Layout.SURFACE_Y + at[8], at[1] + 44, 180, at[8] > 30 ? 18 : 28, name);
 				shoot(context, game, at[3], at[4], at[5], (float) at[6], (float) at[7], name + "_cache");
 			}
+			// /backrooms l7 <place>: lands beside the nearest one, in Level 7
+			for (String place : new String[] {"rust_tower", "gravity", "ring", "exit_false_floor"}) {
+				server.runCommand("execute as @p run backrooms l7 " + place);
+				context.waitTicks(5);
+				server.runOnServer(s -> {
+					ServerPlayer p = player(s);
+					long seed = Level7ChunkGenerator.planSeed(Level7.active(s).getChunkSource().randomState());
+					int[] r = Level7Places.find(seed, place);
+					if (!Level7.is(p.level()) || r == null) throw new IllegalStateException("/backrooms l7 " + place + " went nowhere");
+					double ex = r[0] * Level7Layout.REGION_SIZE + Level7Places.view(seed, place, r[0], r[1]).x();
+					if (Math.abs(p.getX() - ex) > 1) throw new IllegalStateException("/backrooms l7 " + place + " landed at " + p.blockPosition());
+				});
+			}
 			server.runOnServer(s -> {
 				var l7 = Level7.active(s);
 				ServerPlayer p = player(s);
