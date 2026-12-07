@@ -17,7 +17,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from make_level6_seamless import pfbm, ridge, share_edges  # noqa: E402
+from make_level6_seamless import edge_weight, pfbm, ridge, share_edges  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "src/main/resources/assets/noclip_backrooms"
@@ -37,6 +37,11 @@ def photo(asset: str, seed: int) -> np.ndarray:
     if not files:
         return pfbm(S, seed, 5) - 0.5
     g = np.asarray(Image.open(files[0]).convert("L").resize((S, S), Image.Resampling.LANCZOS), dtype=np.float32) / 255.0
+    # each seed its own view of the (tileable) photo: rolled and maybe mirrored, both keep it tiling, so variants differ
+    rng = np.random.default_rng(seed)
+    g = np.roll(g, (int(rng.integers(S)), int(rng.integers(S))), axis=(0, 1))
+    if rng.random() < 0.5:
+        g = g[:, ::-1]
     g = g - g.mean()
     return g / max(float(np.abs(g).max()), 1e-6) * 0.5
 
@@ -127,8 +132,8 @@ def spots(seed):  # 9 spots: small dark drips
 def wet_carpet(seed, dirt=None):
     g = photo("Carpet016", seed)
     pile = pfbm(S, seed + 3, 2, grids=(64, 128))
-    damp = pfbm(S, seed + 5, 3, grids=(4, 8, 16))
-    rgb = tint((176, 152, 88), (104, 92, 58), damp * 0.8 + 0.2) * (1.0 + g[..., None] * 0.35 + (pile[..., None] - 0.5) * 0.18)
+    damp = pfbm(S, seed + 5, 3, grids=(8, 16, 32))  # blotches smaller than a block, so no one shape repeats per block
+    rgb = tint((176, 152, 88), (104, 92, 58), damp * 0.55 + 0.3) * (1.0 + g[..., None] * 0.35 + (pile[..., None] - 0.5) * 0.18)
     smooth = 0.18 + damp * 0.28
     if dirt is not None:
         rgb = rgb * (1.0 - dirt[..., None] * np.array([0.42, 0.40, 0.30]))
@@ -138,7 +143,7 @@ def wet_carpet(seed, dirt=None):
 
 def wet_carpet_puddle(seed):
     rgb, h, smooth, f0, por = wet_carpet(seed)
-    pool = np.clip((pfbm(S, seed + 11, 3, grids=(4, 8)) - 0.47) * 9.0, 0, 1)
+    pool = np.clip((pfbm(S, seed + 11, 3, grids=(8, 16)) - 0.5) * 7.0, 0, 1)
     rgb = rgb * (1.0 - pool[..., None] * 0.38) + pool[..., None] * np.array([18.0, 26.0, 28.0])
     return rgb, h * (1.0 - pool) + 0.2 * pool, smooth * (1 - pool) + 0.93 * pool, 0.02 + pool * 0.0, por * (1 - pool) + 0.3 * pool
 
@@ -174,13 +179,11 @@ def ceiling_slab(seed):
 
 def rusted_hull(seed):
     g = photo("Rust004", seed)
-    n = pfbm(S, seed + 1, 4)
+    n = pfbm(S, seed + 1, 4, grids=(8, 16, 32, 64))
     rust = np.clip((n - 0.35) * 2.2, 0, 1)
     rgb = tint((92, 98, 100), (128, 66, 34), rust) * (1.0 + g[..., None] * 0.45)
-    seam = np.minimum(Y % 64, 63 - Y % 64) < 1
-    rgb = np.where(seam[..., None], rgb * 0.55, rgb)
     wet_edge = np.clip(1.0 - np.abs(n - 0.62) * 22.0, 0, 1)  # the doc: rough rust, but shiny water-stain rims
-    return rgb, np.where(seam, 0.25, 0.55 + g * 0.4), 0.10 + wet_edge * 0.55, 230 / 255, 0.0
+    return rgb, 0.55 + g * 0.4, 0.10 + wet_edge * 0.55, 230 / 255, 0.0
 
 
 def riveted_iron(seed):
@@ -247,7 +250,7 @@ def abyss_tar_rock(seed):  # the doc: oily, pure black, slick
 def seafloor_carpet_scrap(seed):  # rotten green synthetic fibre mixed with silt
     rgb, h, smooth, f0, por = abyss_tar_rock(seed)
     fibre = photo("Carpet016", seed + 20)
-    patch = np.clip((pfbm(S, seed + 21, 3, grids=(4, 8, 16)) - 0.48) * 5, 0, 1)
+    patch = np.clip((pfbm(S, seed + 21, 3, grids=(8, 16, 32)) - 0.48) * 4, 0, 1)
     carpet = tint((84, 96, 52), (58, 58, 40), pfbm(S, seed + 22, 4)) * (1.0 + fibre[..., None] * 0.5)
     silt = np.array([92.0, 88.0, 74.0])
     carpet = carpet + (silt - carpet) * (pfbm(S, seed + 23, 2, grids=(32, 64))[..., None] * 0.35)
@@ -258,10 +261,12 @@ def seafloor_carpet_scrap(seed):  # rotten green synthetic fibre mixed with silt
 def tar_furniture_wall(seed):  # furniture boards stuck together with black tar (Fortress of Submission)
     g = photo("Wood051", seed)
     board = ((Y + 16) // 32).astype(int) % 4  # rows 0 and 127 share one board
-    shade = np.array([1.0, 0.82, 0.95, 0.74])[board % 4]
+    rest = np.random.default_rng(seed).permutation([0.82, 0.95, 0.74])
+    shade = np.array([1.0, *rest])[board % 4]
     wood = np.array([112.0, 80.0, 52.0]) * (shade[..., None] + g[..., None] * 0.45)
     gap = np.minimum((Y + 16) % 32, 31 - (Y + 16) % 32) < 1.5
-    tar = np.clip((pfbm(S, seed + 4, 4, grids=(4, 8, 16, 32)) - 0.45) * 4, 0, 1)
+    tar = np.clip((pfbm(S, seed + 4, 3, grids=(8, 16, 32)) - 0.52) * 4, 0, 1)
+    tar = tar * edge_weight(S, 7.0)  # splats stay off the shared border, else the same one sits on every block corner
     tar = np.maximum(tar, gap.astype(np.float32))
     rgb = wood * (1 - tar[..., None]) + np.array([12.0, 11.0, 10.0]) * tar[..., None]
     return rgb, (0.55 + g * 0.3) * (1 - tar) + 0.65 * tar, 0.12 * (1 - tar) + 0.85 * tar, 0.04, 0.3
@@ -293,33 +298,47 @@ def block(name, variants, weights=None):
 
 
 def main():
+    # clean alternates _v1/_v2 (own big stains, own photo view) so a wall or floor does not repeat block by block;
+    # numbered ones are the dirt kinds of docs/6-畫面規範/風格規範.md
+    v = lambda seed, k: seed + 1000 * k  # noqa: E731
     made = []
-    made += block("l7_wet_carpet", [("", wet_carpet(701)), ("_1", wet_carpet(701, stain(702)))], [6, 3])
-    made += block("l7_wet_carpet_puddle", [("", wet_carpet_puddle(711))])
-    wall = damp_concrete(721)
+    made += block("l7_wet_carpet", [("", wet_carpet(701)), ("_v1", wet_carpet(v(701, 1))), ("_v2", wet_carpet(v(701, 2))),
+                                    ("_1", wet_carpet(v(701, 1), stain(702)))], [4, 4, 4, 2])
+    made += block("l7_wet_carpet_puddle", [("", wet_carpet_puddle(711)), ("_v1", wet_carpet_puddle(v(711, 1))),
+                                           ("_v2", wet_carpet_puddle(v(711, 2)))], [1, 1, 1])
     made += block("l7_damp_concrete_wall", [
-        ("", wall),
-        ("_1", with_dirt(damp_concrete(721), stain(722), (70, 74, 70))),
-        ("_3", with_dirt(damp_concrete(721), streaks(723), (62, 64, 58))),
-        ("_8", with_dirt(damp_concrete(721), mould(724), (40, 56, 36), 0.1))], [6, 2, 2, 1])
+        ("", damp_concrete(721)), ("_v1", damp_concrete(v(721, 1))), ("_v2", damp_concrete(v(721, 2))),
+        ("_1", with_dirt(damp_concrete(v(721, 1)), stain(722), (70, 74, 70))),
+        ("_3", with_dirt(damp_concrete(v(721, 2)), streaks(723), (62, 64, 58))),
+        ("_8", with_dirt(damp_concrete(721), mould(724), (40, 56, 36), 0.1))], [5, 5, 5, 2, 2, 1])
+    ceil = (132, 134, 128)
     made += block("l7_damp_ceiling", [
-        ("", damp_concrete(731, (132, 134, 128))),
-        ("_1", with_dirt(damp_concrete(731, (132, 134, 128)), stain(732), (84, 86, 78))),
-        ("_8", with_dirt(damp_concrete(731, (132, 134, 128)), mould(733), (40, 54, 36), 0.1))], [6, 3, 1])
-    made += block("l7_ceiling_beam", [("", ceiling_beam(741))])
+        ("", damp_concrete(731, ceil)), ("_v1", damp_concrete(v(731, 1), ceil)), ("_v2", damp_concrete(v(731, 2), ceil)),
+        ("_1", with_dirt(damp_concrete(v(731, 1), ceil), stain(732), (84, 86, 78))),
+        ("_8", with_dirt(damp_concrete(v(731, 2), ceil), mould(733), (40, 54, 36), 0.1))], [5, 5, 5, 3, 1])
+    made += block("l7_ceiling_beam", [("", ceiling_beam(741)), ("_v1", ceiling_beam(v(741, 1)))], [1, 1])
     made += block("l7_concrete_ceiling_slab", [
-        ("", ceiling_slab(751)), ("_1", with_dirt(ceiling_slab(751), stain(752), (78, 80, 74)))], [6, 2])
+        ("", ceiling_slab(751)), ("_v1", ceiling_slab(v(751, 1))),
+        ("_1", with_dirt(ceiling_slab(v(751, 1)), stain(752), (78, 80, 74)))], [5, 5, 2])
     made += block("l7_rusted_hull_plate", [
-        ("", rusted_hull(761)), ("_1", with_dirt(rusted_hull(761), stain(762), (60, 40, 28), 0.4))], [6, 2])
-    made += block("l7_riveted_iron_wall", [("", riveted_iron(771))])
+        ("", rusted_hull(761)), ("_v1", rusted_hull(v(761, 1))), ("_v2", rusted_hull(v(761, 2))),
+        ("_1", with_dirt(rusted_hull(v(761, 1)), stain(762), (60, 40, 28), 0.4))], [5, 5, 5, 2])
+    made += block("l7_riveted_iron_wall", [("", riveted_iron(771)), ("_v1", riveted_iron(v(771, 1)))], [1, 1])
     made += block("l7_hull_grate_floor", [("", hull_grate(781))])
     made += block("l7_buoy_steel", [("", buoy_steel(791))])
     made += block("l7_island_basalt", [
-        ("", island_basalt(801)), ("_9", with_dirt(island_basalt(801), spots(802), (20, 20, 22), 0.0))], [6, 2])
-    made += block("l7_wet_tide_rock", [("", wet_tide_rock(811)), ("_1", with_dirt(wet_tide_rock(811), stain(812), (40, 46, 48)))], [6, 2])
-    made += block("l7_abyss_tar_rock", [("", abyss_tar_rock(821)), ("_9", with_dirt(abyss_tar_rock(821), spots(822), (4, 4, 5), 0.3))], [6, 2])
-    made += block("l7_seafloor_carpet_scrap", [("", seafloor_carpet_scrap(831))])
-    made += block("l7_tar_furniture_wall", [("", tar_furniture_wall(841))])
+        ("", island_basalt(801)), ("_v1", island_basalt(v(801, 1))), ("_v2", island_basalt(v(801, 2))),
+        ("_9", with_dirt(island_basalt(v(801, 1)), spots(802), (20, 20, 22), 0.0))], [5, 5, 5, 2])
+    made += block("l7_wet_tide_rock", [
+        ("", wet_tide_rock(811)), ("_v1", wet_tide_rock(v(811, 1))), ("_v2", wet_tide_rock(v(811, 2))),
+        ("_1", with_dirt(wet_tide_rock(v(811, 1)), stain(812), (40, 46, 48)))], [5, 5, 5, 2])
+    made += block("l7_abyss_tar_rock", [
+        ("", abyss_tar_rock(821)), ("_v1", abyss_tar_rock(v(821, 1))), ("_v2", abyss_tar_rock(v(821, 2))),
+        ("_9", with_dirt(abyss_tar_rock(v(821, 1)), spots(822), (4, 4, 5), 0.3))], [5, 5, 5, 2])
+    made += block("l7_seafloor_carpet_scrap", [("", seafloor_carpet_scrap(831)), ("_v1", seafloor_carpet_scrap(v(831, 1))),
+                                               ("_v2", seafloor_carpet_scrap(v(831, 2))), ("_v3", seafloor_carpet_scrap(v(831, 3)))], [1, 1, 1, 1])
+    made += block("l7_tar_furniture_wall", [("", tar_furniture_wall(841)), ("_v1", tar_furniture_wall(v(841, 1))),
+                                            ("_v2", tar_furniture_wall(v(841, 2)))], [1, 1, 1])
     self_check(made)
     print(f"wrote {len(made)} textures for 15 blocks")
 

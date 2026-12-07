@@ -1,7 +1,14 @@
 {
   "variants": {
-    "": {
-      "model": "noclip_backrooms:block/level7/l7_ceiling_beam"
-    }
+    "": [
+      {
+        "model": "noclip_backrooms:block/level7/l7_ceiling_beam",
+        "weight": 1
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_ceiling_beam_v1",
+        "weight": 1
+      }
+    ]
   }
 }

@@ -3,7 +3,15 @@
     "": [
       {
         "model": "noclip_backrooms:block/level7/l7_rusted_hull_plate",
-        "weight": 6
+        "weight": 5
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_rusted_hull_plate_v1",
+        "weight": 5
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_rusted_hull_plate_v2",
+        "weight": 5
       },
       {
         "model": "noclip_backrooms:block/level7/l7_rusted_hull_plate_1",

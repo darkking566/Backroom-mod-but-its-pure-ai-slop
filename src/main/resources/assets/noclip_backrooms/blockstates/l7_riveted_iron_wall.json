@@ -1,7 +1,14 @@
 {
   "variants": {
-    "": {
-      "model": "noclip_backrooms:block/level7/l7_riveted_iron_wall"
-    }
+    "": [
+      {
+        "model": "noclip_backrooms:block/level7/l7_riveted_iron_wall",
+        "weight": 1
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_riveted_iron_wall_v1",
+        "weight": 1
+      }
+    ]
   }
 }

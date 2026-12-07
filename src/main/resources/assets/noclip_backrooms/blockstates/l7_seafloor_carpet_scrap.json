@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "noclip_backrooms:block/level7/l7_seafloor_carpet_scrap"
-    }
+    "": [
+      {
+        "model": "noclip_backrooms:block/level7/l7_seafloor_carpet_scrap",
+        "weight": 1
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_seafloor_carpet_scrap_v1",
+        "weight": 1
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_seafloor_carpet_scrap_v2",
+        "weight": 1
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_seafloor_carpet_scrap_v3",
+        "weight": 1
+      }
+    ]
   }
 }

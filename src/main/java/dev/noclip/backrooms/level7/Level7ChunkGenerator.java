@@ -524,7 +524,7 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 				if (lx == cx && lz == cz && y == r.maxY() - 4) return wet(Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true), water);
 			}
 			case "l7_ship_06" -> { // the grand staircase, a spiral round a post with steps missing
-				if (lx == cx && lz == cz) return m.beam();
+				if (lx == cx && lz == cz) return hull(m);  // not the beam: its bands would ring the post every block
 				int k = y - r.minY() - 1;
 				double a = k * Math.PI / 4;
 				if (k % 5 != 3 && lx == cx + (int) Math.round(2.4 * Math.cos(a)) && lz == cz + (int) Math.round(2.4 * Math.sin(a))) {

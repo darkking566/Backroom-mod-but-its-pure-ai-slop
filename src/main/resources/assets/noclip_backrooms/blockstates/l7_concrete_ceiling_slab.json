@@ -3,7 +3,11 @@
     "": [
       {
         "model": "noclip_backrooms:block/level7/l7_concrete_ceiling_slab",
-        "weight": 6
+        "weight": 5
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_concrete_ceiling_slab_v1",
+        "weight": 5
       },
       {
         "model": "noclip_backrooms:block/level7/l7_concrete_ceiling_slab_1",
