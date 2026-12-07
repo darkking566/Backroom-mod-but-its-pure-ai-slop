@@ -481,9 +481,10 @@ def gravity_water():
         Image.fromarray(sheet, mode="RGBA").save(d / f"{name}.png")
         write_json(d / f"{name}.png.mcmeta", {"animation": {"frametime": 4, "interpolate": True}})
     tex = f"noclip_backrooms:block/level7/{name}"
-    faces = {f: {"texture": "#water", "tintindex": 0} for f in ("north", "south", "east", "west", "up", "down")}
+    # cullface: the faces between two cells of it vanish (they drew a glass grid); no shade: from below it is water, not a black lid
+    faces = {f: {"texture": "#water", "tintindex": 0, "cullface": f} for f in ("north", "south", "east", "west", "up", "down")}
     write_json(MODELS / f"{name}.json", {"textures": {"water": tex, "particle": tex},
-                                         "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}]})
+                                         "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "shade": False, "faces": faces}]})
     write_json(ASSETS / "blockstates" / f"{name}.json",
                {"variants": {f"pull={d}": {"model": f"noclip_backrooms:block/level7/{name}"} for d in
                              ("down", "up", "north", "south", "west", "east")}})

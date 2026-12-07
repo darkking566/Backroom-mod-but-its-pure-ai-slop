@@ -282,11 +282,8 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 			BlockState boat = gravityBoat(m, seed, x, y, z, lx, lz);
 			if (boat != null) return boat;
 		} else if (col.gravity && y > seabed && Level7Layout.inSeam(seed, x, y, z)) {
-			// the seam: little pockets of nothing and overlapping glowing triangles in the water
-			long h = columnHash(seed ^ y * 0x2545F4914F6CDD1DL, x, z);
-			if (Math.floorMod(h, 23) == 0) return AIR;
-			if (Math.floorMod(h, 37) == 0) return m.pieces().at(Level7Layout.Piece.GLITCH_SHARD, Direction.NORTH, 0);
-			return WATER;
+			// the seam: one sheet of overlapping glowing triangles hanging in the water
+			return Level7Layout.onSeamSheet(seed, x, y, z) ? m.pieces().at(Level7Layout.Piece.GLITCH_SHARD, Direction.NORTH, 0) : WATER;
 		}
 		int islandTop = col.islandTop;
 		if (col.island != null && y > seabed) {

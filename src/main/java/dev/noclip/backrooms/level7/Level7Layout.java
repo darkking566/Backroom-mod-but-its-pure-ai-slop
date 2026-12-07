@@ -200,12 +200,36 @@ public final class Level7Layout {
 				30 + (int) Math.floorMod(h >>> 28, 31L), 24 + (int) Math.floorMod(h >>> 36, 17L), 40 + (int) Math.floorMod(h >>> 44, 41L), h);
 	}
 
+	/**
+	 * 2026-12-07 (user: the anomaly did not read): 3 to 5 streams of sea water falling upward, 2 x 2, from the surface into
+	 * the mirrored sea, so it shows where that sea comes from; swim into one and it carries you up. Region-local corners.
+	 */
+	public static java.util.List<int[]> risingStreams(GravityZone g) {
+		var out = new java.util.ArrayList<int[]>();
+		int n = 3 + (int) Math.floorMod(g.hash() >>> 20, 3L);
+		double ph = (g.hash() >>> 24 & 0xFF) / 255.0 * Math.PI * 2;
+		for (int k = 0; k < n; k++) {
+			double a = ph + k * Math.PI * 2 / n;
+			int x = g.wallX() + (int) Math.round(Math.cos(a) * g.mirrorSpan() * 0.3);
+			int z = g.wallZ() + (int) Math.round(Math.sin(a) * g.mirrorSpan() * 0.3);
+			int across = g.alongX() ? z - g.wallZ() : x - g.wallX();
+			if (across >= -3 && across <= 3) continue; // never in or against the wall
+			out.add(new int[] {x, z});
+		}
+		return out;
+	}
+
 	/** What the anomaly puts at (x, y, z): its water and which way that water's down points, or null. */
 	public static @Nullable Direction gravityPull(long seed, int x, int y, int z) {
 		GravityZone g = gravityZone(seed, regionCoord(x), regionCoord(z));
 		if (g == null) return null;
 		int lx = localCoord(x);
 		int lz = localCoord(z);
+		if (y >= SURFACE_Y && y < MIRROR_Y) {
+			for (int[] s : risingStreams(g)) {
+				if (lx - s[0] >= 0 && lx - s[0] <= 1 && lz - s[1] >= 0 && lz - s[1] <= 1) return Direction.UP;
+			}
+		}
 		if (y >= MIRROR_Y && y <= MIRROR_Y + 1) {
 			double ph = (g.hash() >>> 50) / 16384.0;
 			double r = g.mirrorSpan() / 2.0 * (1 + 0.12 * Math.sin(Math.atan2(lz - g.wallZ(), lx - g.wallX()) * 3 + ph));
@@ -220,6 +244,18 @@ public final class Level7Layout {
 		// each face falls into the middle of the wall
 		if (g.alongX()) return across == 0 ? Direction.SOUTH : Direction.NORTH;
 		return across == 0 ? Direction.EAST : Direction.WEST;
+	}
+
+	/**
+	 * The seam made visible (2026-12-07; its scattered pockets of nothing read as dark boxes): one shimmering sheet of
+	 * glitch shards through the seam's middle, parallel to the wall, where the two downs meet.
+	 */
+	public static boolean onSeamSheet(long seed, int x, int y, int z) {
+		GravityZone g = gravityZone(seed, regionCoord(x), regionCoord(z));
+		if (g == null || !inSeam(seed, x, y, z)) return false;
+		int lx = localCoord(x), lz = localCoord(z);
+		boolean plane = g.alongX() ? lz == g.seamZ() : lx == g.seamX();
+		return plane && Math.floorMod((g.alongX() ? lx : lz) * 7 + y * 3 + (int) (g.hash() & 15), 3) != 0;
 	}
 
 	/** Inside the seam's box (for its contents and for the disorientation on entering). */
@@ -595,9 +631,9 @@ public final class Level7Layout {
 			// each kind: its cache plus furniture or litter (reef: stash, ash, driftwood, bones; tower: locker, scrap,
 			// lamp; house: chest, table, chair, bookcase; ceiling: cabinet, bookcase, table, chairs, lamp)
 			case ROCK_ISLAND -> 4;
-			// water wall, mirrored sea, sideways boat(s)
-			case GRAVITY_WATER_WALLS -> 3;
-			// voids, glitch shards, the two waters meeting
+			// water wall, mirrored sea, the streams falling up into it, sideways boat(s)
+			case GRAVITY_WATER_WALLS -> 4;
+			// the shimmering sheet of shards, the two waters meeting, the rising streams above it
 			case GRAVITY_SEAM -> 3;
 			// the shelf's loose boulders, tar spots and washed-down carpet; the cliff drop
 			case START_SHELF_AND_CLIFF -> 3;

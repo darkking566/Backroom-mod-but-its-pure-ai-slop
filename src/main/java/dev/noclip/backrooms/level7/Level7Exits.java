@@ -61,14 +61,27 @@ public final class Level7Exits {
 		int c = Level7Layout.HOUSE_CENTER;
 		add(out, chunk, ExitSigns.onWall("l7.west", new BlockPos(Level7Layout.HOUSE_MIN, Level7Layout.SLAB_Y + 2, c - 2), Direction.WEST, 80));
 		for (int r = 30; r < 90; r++) {
-			if (Level7Layout.seabedY(seed, c, c - r) < 23) {
-				add(out, chunk, ExitSigns.onWall("l7.abyss_sleep", new BlockPos(c, 23, c - r + 1), Direction.NORTH, 90));
+			if (Level7Layout.seabedY(seed, c, c - r) < Level7Layout.MIDNIGHT_MIN_Y - 1) {
+				add(out, chunk, ExitSigns.onWall("l7.abyss_sleep", new BlockPos(c, Level7Layout.MIDNIGHT_MIN_Y - 1, c - r + 1), Direction.NORTH, 90));
 				break;
 			}
 		}
 		ExitSigns.Hint tar = tarWords(seed);
 		if (tar != null) add(out, chunk, tar);
 		int rx = Math.floorDiv(chunk.getMinBlockX(), Level7Layout.REGION_SIZE), rz = Math.floorDiv(chunk.getMinBlockZ(), Level7Layout.REGION_SIZE);
+		var g = Level7Layout.gravityZone(seed, rx, rz);
+		if (g != null) {
+			// 2026-12-07: say what the anomaly is, on the wall's face and on one rising stream
+			int ox = rx * Level7Layout.REGION_SIZE, oz = rz * Level7Layout.REGION_SIZE;
+			add(out, chunk, g.alongX()
+					? ExitSigns.onWall("l7.gravity_wall", new BlockPos(ox + g.wallX(), Level7Layout.SURFACE_Y + 2, oz + g.wallZ() + 1), Direction.SOUTH, 80)
+					: ExitSigns.onWall("l7.gravity_wall", new BlockPos(ox + g.wallX() + 1, Level7Layout.SURFACE_Y + 2, oz + g.wallZ()), Direction.EAST, 80));
+			var streams = Level7Layout.risingStreams(g);
+			if (!streams.isEmpty()) {
+				int[] s = streams.get(0);
+				add(out, chunk, ExitSigns.onWall("l7.gravity_rise", new BlockPos(ox + s[0], Level7Layout.SURFACE_Y + 2, oz + s[1] + 1), Direction.SOUTH, 60));
+			}
+		}
 		var site = Level7Layout.exitSite(seed, rx, rz);
 		if (site != null) {
 			int x = rx * Level7Layout.REGION_SIZE + site.x(), z = rz * Level7Layout.REGION_SIZE + site.z();

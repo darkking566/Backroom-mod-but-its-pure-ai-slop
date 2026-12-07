@@ -3922,6 +3922,8 @@
   "graffiti.noclip_backrooms.exit.l7.tau": "（車窗霧氣上畫著）上車",
   "graffiti.noclip_backrooms.exit.l7.fog": "危險：勿駛入霧區",
   "graffiti.noclip_backrooms.exit.l7.arch": "（水面倒影的字）穿過去",
+  "graffiti.noclip_backrooms.exit.l7.gravity_wall": "這裡的水往旁邊掉。別游進牆裡。",
+  "graffiti.noclip_backrooms.exit.l7.gravity_rise": "水往上流。上面那片也是海。",
   "graffiti.noclip_backrooms.exit.l7.abyss_sleep": "別在下面睡著",
   "graffiti.noclip_backrooms.exit.l7.west": "西邊，一直往西",
   "message.noclip_backrooms.l7_glare": "海面上站著一團光。別盯著它看。",

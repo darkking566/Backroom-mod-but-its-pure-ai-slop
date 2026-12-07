@@ -388,7 +388,14 @@ class Level7LayoutTest {
 							}
 						}
 					}
-					assertTrue(shards > 20 && voids > 20, "seam glitches: " + shards + " shards, " + voids + " voids");
+					assertTrue(shards > 20 && voids == 0, "seam: a sheet of shards and no dry pockets: " + shards + " shards, " + voids + " voids");
+					var streams = Level7Layout.risingStreams(g);
+					assertTrue(streams.size() >= 2, "water falling upward into the mirror");
+					for (int[] st : streams) {
+						for (int y : new int[] {Level7Layout.SURFACE_Y, (Level7Layout.SURFACE_Y + Level7Layout.MIRROR_Y) / 2, Level7Layout.MIRROR_Y - 1}) {
+							assertEquals(Direction.UP, Level7Layout.gravityPull(seed, ox + st[0] + 1, y, oz + st[1]), "rising stream at y=" + y);
+						}
+					}
 					for (var boat : Level7Layout.sidewaysBoats(g)) {
 						assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, ox + boat.x(), boat.y(), oz + boat.z()).is(Blocks.BIRCH_PLANKS), "sideways boat");
 					}
