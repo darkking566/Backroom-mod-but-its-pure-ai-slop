@@ -163,13 +163,16 @@ public final class Level7ClientTest implements FabricClientGameTest {
 							at[5] = cz;
 							at[6] = Math.toDegrees(Math.atan2(-(tx - cx), tz - cz));
 							at[7] = Math.toDegrees(Math.atan2(cy - ty, Math.hypot(tx - cx, tz - cz)));
-							at[8] = kind == Level7Layout.IslandKind.RUST_TOWER ? 34 : 12;
+							at[8] = kind == Level7Layout.IslandKind.RUST_TOWER ? 34 : 26;
 						}
 					}
 				});
 				if (at[2] != 1) throw new IllegalStateException("No " + kind + " island within nine regions");
 				String name = "l7_island_" + kind.name().toLowerCase(java.util.Locale.ROOT);
-				shoot(context, game, at[0], Level7Layout.SURFACE_Y + at[8], at[1] + 34, 180, 18, name);
+				double ox = at[0], oy = Level7Layout.SURFACE_Y + at[8], oz = at[1] + 44; // far teleport: let the chunks arrive before the first shot
+				server.runOnServer(s -> { player(s).setGameMode(GameType.SPECTATOR); player(s).teleportTo(Level7.active(s), ox, oy, oz, Set.of(), 180, 0, true); });
+				context.waitTicks(80);
+				shoot(context, game, at[0], Level7Layout.SURFACE_Y + at[8], at[1] + 44, 180, at[8] > 30 ? 18 : 28, name);
 				shoot(context, game, at[3], at[4], at[5], (float) at[6], (float) at[7], name + "_cache");
 			}
 			server.runOnServer(s -> {
@@ -446,16 +449,16 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				for (int z = c7 + 40; z < c7 + 300 && open[0] == 0; z += 4) {
 					l7.getChunk((c7) >> 4, z >> 4);
 					l7.getChunk((c7) >> 4, (z + 20) >> 4);
-					if (l7.noCollision(new net.minecraft.world.phys.AABB(c7 - 2, 35, z - 2, c7 + 10, 45, z + 16))
-							&& l7.getFluidState(new net.minecraft.core.BlockPos(c7, 40, z)).is(net.minecraft.tags.FluidTags.WATER)) open[0] = z;
+					if (l7.noCollision(new net.minecraft.world.phys.AABB(c7 - 2, -145, z - 2, c7 + 10, -135, z + 16))
+							&& l7.getFluidState(new net.minecraft.core.BlockPos(c7, -140, z)).is(net.minecraft.tags.FluidTags.WATER)) open[0] = z;
 				}
 				if (open[0] == 0) throw new IllegalStateException("No open midnight water south of the house");
 			});
-			double tx = c7 + 0.5, ty = 38, tz = open[0] + 12.5, px = c7 + 0.5, pz = open[0] + 0.5;
+			double tx = c7 + 0.5, ty = -142, tz = open[0] + 12.5, px = c7 + 0.5, pz = open[0] + 0.5;
 			ThingOfLevel7[] thing = new ThingOfLevel7[1];
 			server.runOnServer(s -> {
 				ServerPlayer p = player(s);
-				p.teleportTo(Level7.active(s), px, 40, pz, Set.of(), 180, 0, true);
+				p.teleportTo(Level7.active(s), px, -140, pz, Set.of(), 180, 0, true);
 				p.setGameMode(GameType.SURVIVAL);
 				p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 1200, 4));
 				for (int i = 0; i < 20 && thing[0] == null; i++) thing[0] = Level7Thing.spawnNear(Level7.active(s), p);
@@ -467,7 +470,7 @@ public final class Level7ClientTest implements FabricClientGameTest {
 			for (int i = 0; i < 8; i++) { // keeping still 12 blocks off: not seen
 				server.runOnServer(s -> {
 					thing[0].snapTo(tx, ty, tz, 0, 0);
-					player(s).teleportTo(Level7.active(s), px, 40, pz, Set.of(), 180, 0, true);
+					player(s).teleportTo(Level7.active(s), px, -140, pz, Set.of(), 180, 0, true);
 				});
 				context.waitTicks(5);
 			}
@@ -478,7 +481,7 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				double x = px + i * 0.8;
 				server.runOnServer(s -> {
 					thing[0].snapTo(tx, ty, tz, 0, 0);
-					player(s).teleportTo(Level7.active(s), x, 40, pz, Set.of(), 180, 0, true);
+					player(s).teleportTo(Level7.active(s), x, -140, pz, Set.of(), 180, 0, true);
 				});
 				context.waitTicks(5);
 			}
@@ -739,8 +742,8 @@ public final class Level7ClientTest implements FabricClientGameTest {
 			// The cliff foot is at most 36 blocks out; 8 more puts it at daylight-fog distance (the deep bands hide it).
 			double off = Level7Layout.HOUSE_CENTER + 44.5;
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, 112, off, 180, 5, "l7_b05_band_daylight");
-			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, 75, off, 180, 5, "l7_b05_band_twilight");
-			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, 40, off, 180, 5, "l7_b05_band_midnight");
+			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, (Level7Layout.TWILIGHT_MIN_Y + Level7Layout.DAYLIGHT_MIN_Y) / 2, off, 180, 5, "l7_b05_band_twilight");
+			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, (Level7Layout.MIDNIGHT_MIN_Y + Level7Layout.TWILIGHT_MIN_Y) / 2, off, 180, 5, "l7_b05_band_midnight");
 			int[] floor = new int[1];
 			server.runOnServer(s -> Level7.active(s).getChunk(Level7Layout.HOUSE_CENTER >> 4, (int) off >> 4));
 			server.runOnServer(s -> floor[0] = Level7.active(s).getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR,
