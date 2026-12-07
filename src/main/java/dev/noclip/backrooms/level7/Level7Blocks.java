@@ -119,6 +119,15 @@ public final class Level7Blocks {
 	public static final Block BONE_FRAGMENTS = register("l7_bone_fragments", Properties.of().mapColor(MapColor.SAND)
 			.strength(0.4F).sound(SoundType.BONE_BLOCK).noCollision().noOcclusion(), Level7BoneFragmentsBlock::new);
 
+	// B14 midnight and abyss: green carpet fibres, bubbling seams, sunken tables and chairs
+	public static final Block CARPET_FIBER = register("l7_carpet_fiber", soft(MapColor.COLOR_GREEN).noCollision().noOcclusion()
+			.strength(0.2F), Level7CarpetFiberBlock::new);
+	public static final Block BUBBLE_VENT = register("l7_bubble_vent", rock(MapColor.COLOR_BLACK), Level7BubbleVentBlock::new);
+	public static final Block BURIED_TABLE = register("l7_buried_table", furniture(MapColor.WOOD, SoundType.WOOD, 1.5F),
+			p -> new SunkenBigPropBlock(p, 2, 1, 9));
+	public static final Block BURIED_CHAIR = register("l7_buried_chair", furniture(MapColor.WOOD, SoundType.WOOD, 1.2F),
+			p -> new SunkenBigPropBlock(p, 1, 1, 12));
+
 	// B05 atmosphere: no item, nothing to break or pick up
 	public static final Block LIGHT_SHAFT = registerNoItem("l7_light_shaft", Properties.of().mapColor(MapColor.NONE)
 			.strength(-1.0F, 3600000.0F).noCollision().noOcclusion().noLootTable().lightLevel(state -> 3)

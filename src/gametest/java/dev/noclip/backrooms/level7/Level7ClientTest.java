@@ -299,6 +299,51 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				shoot(context, game, ledge[3] + 0.5, fishTop + 5, ledge[4] + 9.5, 180, 25, "l7_b13_fish_ledge");
 			}
 
+			// B14: the seamount's face and apron, the Level 8 cave (mouth, then its dry pocket), an abyss heap, a midnight field
+			int c7 = Level7Layout.HOUSE_CENTER;
+			shoot(context, game, c7 + 0.5, 42, c7 - 44.5, 0, -25, "l7_b14_seamount_face");
+			shoot(context, game, c7 + 40.5, 33, c7 + 0.5, 90, 8, "l7_b14_cave_mouth");
+			shoot(context, game, c7 + 19.5, 47, c7 + 0.5, 90, 12, "l7_b14_cave_dry_pocket");
+			server.runOnServer(s -> {
+				var dry = new net.minecraft.core.BlockPos(c7 + 14, 47, c7);
+				var st = Level7.active(s).getBlockState(dry);
+				if (st.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) throw new IllegalStateException("The cave's air pocket flooded: " + st);
+			});
+			int[] deep = new int[6];
+			server.runOnServer(s -> {
+				long seed = Level7ChunkGenerator.planSeed(Level7.active(s).getChunkSource().randomState());
+				for (int x = 170; x < 600 && deep[2] == 0; x += 4) {
+					for (int z = -300; z < 300 && deep[2] == 0; z += 4) {
+						if (Level7Layout.abyssHeap(seed, x, z) > 9) {
+							deep[0] = x;
+							deep[1] = z;
+							deep[2] = Level7Layout.seabedY(seed, x, z);
+						}
+					}
+				}
+				for (int r = 1; r <= 4 && deep[5] == 0; r++) {
+					for (int rx = -r; rx <= r && deep[5] == 0; rx++) {
+						for (int rz = -r; rz <= r && deep[5] == 0; rz++) {
+							var l = Level7Layout.boneLedge(seed, rx, rz);
+							if (l == null || l.kind() != Level7Layout.LedgeKind.MIDNIGHT) continue;
+							deep[3] = rx * Level7Layout.REGION_SIZE + l.x();
+							deep[4] = rz * Level7Layout.REGION_SIZE + l.z();
+							deep[5] = l.top();
+						}
+					}
+				}
+			});
+			if (deep[2] != 0) {
+				server.runOnServer(s -> player(s).teleportTo(Level7.active(s), deep[0] + 0.5, deep[2] + 6, deep[1] + 16.5, Set.of(), 180, 20, true));
+				context.waitTicks(60);
+				shoot(context, game, deep[0] + 0.5, deep[2] + 6, deep[1] + 16.5, 180, 20, "l7_b14_abyss_heap");
+			}
+			if (deep[5] != 0) {
+				server.runOnServer(s -> player(s).teleportTo(Level7.active(s), deep[3] + 0.5, deep[5] + 7, deep[4] + 18.5, Set.of(), 180, 25, true));
+				context.waitTicks(60);
+				shoot(context, game, deep[3] + 0.5, deep[5] + 7, deep[4] + 18.5, 180, 25, "l7_b14_midnight_field");
+			}
+
 			// Inside the house looking at the door, then out over the porch hole looking down at the sea.
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1, Level7Layout.HOUSE_MIN + 1.5, 0, 10, "l7_b02_house_door");
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1.5, Level7Layout.DOOR_Z - 0.5, 0, 70, "l7_b02_porch_down");

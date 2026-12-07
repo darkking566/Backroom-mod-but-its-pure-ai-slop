@@ -150,6 +150,8 @@ TEXTURES = [
     # B13 twilight bones
     lambda: bone("l7_prop_bone", 814, (214, 206, 182)),
     lambda: bone("l7_prop_bone_stained", 815, (150, 150, 118), bitten=True),
+    # B14 midnight floor
+    lambda: fabric("l7_prop_rotten_fiber", 816, (66, 90, 56)),
 ]
 
 
@@ -719,12 +721,53 @@ def bone_fragments():
     self_drop(name)
 
 
+def carpet_fiber():
+    """Flat clumps of green rotten fibre, ragged at the edges (not a whole carpet)."""
+    name = "l7_carpet_fiber"
+    t = tx(fiber="l7_prop_rotten_fiber")
+    e = [box([1, 0, 2], [11, 0.6, 9], "fiber"), box([6, 0, 7], [15, 0.8, 14], "fiber"), box([2, 0, 10], [6, 0.5, 15], "fiber"),
+         box([9, 0.4, 3], [13, 1.2, 6], "fiber")]
+    write_json(MODELS / f"{name}.json", {"textures": t, "elements": e})
+    write_json(ASSETS / "blockstates" / f"{name}.json",
+               {"variants": {f"waterlogged={w}": {"model": f"noclip_backrooms:block/level7/{name}"} for w in ("false", "true")}})
+    write_json(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": f"noclip_backrooms:block/level7/{name}"}})
+    self_drop(name)
+
+
+def bubble_vent():
+    """The abyss tar rock with a black split across its top, lipped with tar."""
+    name = "l7_bubble_vent"
+    t = {"rock": "noclip_backrooms:block/level7/l7_abyss_tar_rock", "tar": "noclip_backrooms:block/level7/l7_prop_tar",
+         "particle": "noclip_backrooms:block/level7/l7_abyss_tar_rock"}
+    e = [box([0, 0, 0], [16, 16, 16], "rock"), box([2, 16, 6], [14, 16.6, 7], "tar"), box([3, 16, 9], [13, 16.6, 10], "tar"),
+         box([5, 15.9, 7], [11, 16.2, 9], "tar")]
+    write_json(MODELS / f"{name}.json", {"textures": t, "elements": e})
+    write_json(ASSETS / "blockstates" / f"{name}.json", {"variants": {"": {"model": f"noclip_backrooms:block/level7/{name}"}}})
+    write_json(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": f"noclip_backrooms:block/level7/{name}"}})
+    self_drop(name)
+
+
+def buried_table():
+    """2x1x1 a dining table sunk to its top in the silt, tipped, one leg in the air."""
+    t = tx(wood="l7_prop_dark_wood", fiber="l7_prop_rotten_fiber")
+    b = [([1, 0, 2], [31, 6, 14], "wood"), ([0, 6, 1], [32, 8, 15], "wood"), ([4, 6, 4], [14, 8.4, 11], "fiber")]
+    loose = [(1, rot(box([10, 8, 10], [12, 18, 12], "wood"), 22.5, "x", [11, 8, 11]))]
+    sculpt("l7_buried_table", (2, 1, 1), b, t, loose=loose)
+
+
+def buried_chair():
+    """A chair buried to the seat, its back leaning out of the floor."""
+    t = tx(wood="l7_prop_dark_wood")
+    b = [([3, 0, 3], [13, 5, 13], "wood"), ([3, 5, 11], [13, 16, 13], "wood"), ([5, 9, 10.5], [11, 13, 11], "wood")]
+    sculpt("l7_buried_chair", (1, 1, 1), b, t)
+
+
 PROPS = [house_bookcase, coffee_table, house_chair, fluorescent_lamp,
          metal_bunk_bed, folding_chair, cabin_bookshelf, rickety_stairs, hull_hatch,
          driftwood_pile, scrap_pile, campfire_ash, tar_altar, stacked_wardrobe, tar_bedframe, tar_torch,
          gravity_water, glitch_shard, sideways_boat, broken_skiff, wreck_crate,
          jawed_skull, giant_ribcage, finned_leg, fish_skull, fish_spine, fish_tail, twisted_i_beam, electrical_box,
-         bone_fragments]
+         bone_fragments, carpet_fiber, bubble_vent, buried_table, buried_chair]
 
 
 def main() -> None:

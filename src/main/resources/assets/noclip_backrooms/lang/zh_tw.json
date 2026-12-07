@@ -3902,5 +3902,9 @@
   "block.noclip_backrooms.l7_fish_tail": "巨魚尾骨",
   "block.noclip_backrooms.l7_twisted_i_beam": "扭曲工字鋼",
   "block.noclip_backrooms.l7_electrical_box": "破電箱",
-  "block.noclip_backrooms.l7_bone_fragments": "骨片"
+  "block.noclip_backrooms.l7_bone_fragments": "骨片",
+  "block.noclip_backrooms.l7_carpet_fiber": "泡爛的地毯纖維",
+  "block.noclip_backrooms.l7_bubble_vent": "冒泡的岩縫",
+  "block.noclip_backrooms.l7_buried_table": "半埋的桌子",
+  "block.noclip_backrooms.l7_buried_chair": "半埋的椅子"
 }

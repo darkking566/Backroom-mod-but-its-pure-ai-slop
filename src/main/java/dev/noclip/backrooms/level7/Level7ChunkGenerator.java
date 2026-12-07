@@ -100,6 +100,8 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 				case FISH_TAIL -> Level7Blocks.FISH_TAIL;
 				case TWISTED_I_BEAM -> Level7Blocks.TWISTED_I_BEAM;
 				case ELECTRICAL_BOX -> Level7Blocks.ELECTRICAL_BOX;
+				case BURIED_TABLE -> Level7Blocks.BURIED_TABLE;
+				case BURIED_CHAIR -> Level7Blocks.BURIED_CHAIR;
 				default -> null;
 			};
 			if (block instanceof SunkenBigPropBlock) {
@@ -120,6 +122,8 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 				case GRAVITY_WATER -> Level7Blocks.GRAVITY_WATER.defaultBlockState().setValue(Level7GravityWaterBlock.PULL, facing);
 				case GLITCH_SHARD -> Level7Blocks.GLITCH_SHARD.defaultBlockState();
 				case BONE_FRAGMENTS -> Level7Blocks.BONE_FRAGMENTS.defaultBlockState();
+				case CARPET_FIBER -> Level7Blocks.CARPET_FIBER.defaultBlockState();
+				case BUBBLE_VENT -> Level7Blocks.BUBBLE_VENT.defaultBlockState();
 				// Both halves: a lone head in the cold pool would find no dry cell for its foot and be dropped.
 				case METAL_BUNK_BED -> Level7Blocks.METAL_BUNK_BED.defaultBlockState().setValue(LongBedBlock.FACING, facing)
 						.setValue(LongBedBlock.PART, part == 0 ? net.minecraft.world.level.block.state.properties.BedPart.HEAD
@@ -167,6 +171,12 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		if (start && Level7Layout.inCabin(lx, lz) && y >= Level7Layout.CABIN_SKIRT_Y && y <= Level7Layout.CABIN_ROOF_Y) {
 			return cabin(m, lx, y, lz);
 		}
+		if (start && Level7Layout.inLevel8Cave(lx, y, lz)) return cave(seed, x, y, z, lx, lz);
+		if (!start && y < 40) {
+			// B14 eroded bones half-sunk in the abyss floor
+			BlockState bone = piece(m, Level7Layout.abyssBones(seed, Level7Layout.regionCoord(x), Level7Layout.regionCoord(z)), lx, y, lz);
+			if (bone != null) return bone;
+		}
 		if (y > Level7Layout.SEA_TOP) {
 			Direction pull = Level7Layout.gravityPull(seed, x, y, z);
 			if (pull != null) return m.pieces().at(Level7Layout.Piece.GRAVITY_WATER, pull, 0);
@@ -206,22 +216,37 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 				return m.basalt();
 			}
 		}
+		if (y == seabed + 1 && seabed < Level7Layout.TWILIGHT_MIN_Y && carpetScrap(seed, x + 2, z - 1)
+				&& Math.floorMod(columnHash(seed ^ 0xF1BEL, x, z), 3) == 0) {
+			// B14 green carpet fibres drifted together round the scraps
+			return m.pieces().at(Level7Layout.Piece.CARPET_FIBER, Direction.NORTH, 0);
+		}
 		if (y > seabed) {
 			if (y <= Level7Layout.SEA_TOP) return lightShaft(seed, x, y, z, start, lx, lz) ? m.shaft() : WATER;
 			return start ? aboveSea(m, seed, x, y, z, lx, lz) : AIR;
 		}
+		if (start) {
+			BlockState rim = caveRim(m, seed, x, y, z, lx, lz);
+			if (rim != null) return rim;
+		}
 		// The start seamount is scorched basalt with a wet tide-rock skin on the shelf; the deep floor is tar rock,
 		// with rotten carpet scraps in patches below the twilight band (Wikidot: the seabed may be carpeted).
 		if (start && seabed > Level7Layout.DAYLIGHT_MIN_Y) {
-			if (y != seabed) return m.basalt();
+			if (y != seabed) return band(x, y, z) < 2 ? m.tarRock() : m.basalt();
 			// B12 shelf litter: tar spots and carpet torn off somewhere above, washed down here
 			long h = columnHash(seed ^ 0x5E1FL, x, z);
 			if (Math.floorMod(h, 13) == 0) return m.tarRock();
 			if (Math.floorMod(h, 19) == 0) return m.carpetScrap();
 			return m.tideRock();
 		}
+		if (y == seabed && y < Level7Layout.MIDNIGHT_MIN_Y && !start && Math.floorMod(columnHash(seed ^ 0xB0BBL, x, z), 120) == 0) {
+			return m.pieces().at(Level7Layout.Piece.BUBBLE_VENT, Direction.NORTH, 0); // B14 bubbling seam
+		}
 		if (y == seabed && y < Level7Layout.TWILIGHT_MIN_Y && carpetScrap(seed, x, z)) return m.carpetScrap();
-		return y > seabed - 4 || !start ? m.tarRock() : m.basalt();
+		if (y > seabed - 4) return m.tarRock();
+		// B14 layers: tar streaks through the seamount's basalt; rock bands through the abyss tar heaps
+		if (start) return band(x, y, z) < 2 ? m.tarRock() : m.basalt();
+		return band(x, y, z) == 0 ? m.basalt() : m.tarRock();
 	}
 
 	/**
@@ -280,6 +305,41 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		return wreck == null ? null : piece(m, wreck, lx, y, lz);
 	}
 
+	/** Wavy horizontal strata, 0..10. */
+	private static int band(int x, int y, int z) {
+		return Math.floorMod(y * 3 + (int) (4 * Math.sin(x * 0.11 + z * 0.13)), 11);
+	}
+
+	private static final BlockState DRIPSTONE = Blocks.DRIPSTONE_BLOCK.defaultBlockState();
+
+	private static BlockState spike(Direction tip) {
+		return Blocks.POINTED_DRIPSTONE.defaultBlockState().setValue(BlockStateProperties.VERTICAL_DIRECTION, tip); // default: a tip
+	}
+
+	/** B14 inside the Level 8 cave: water up to the waterline, dry air with dripstone above it. */
+	private static BlockState cave(long seed, int x, int y, int z, int lx, int lz) {
+		if (y <= Level7Layout.CAVE_WATERLINE) return WATER;
+		long h = columnHash(seed ^ 0xD81BL ^ y * 0x9E3779B97F4A7C15L, x, z);
+		if (!Level7Layout.inLevel8Cave(lx, y + 1, lz) && Math.floorMod(h, 3) == 0) return spike(Direction.DOWN);
+		if (!Level7Layout.inLevel8Cave(lx, y - 1, lz) && Math.floorMod(h, 5) == 0) return spike(Direction.UP);
+		return AIR;
+	}
+
+	/** The rock around the Level 8 cave: tar and carpet on the mouth's floor, dry dripstone round the air pocket. */
+	private static @Nullable BlockState caveRim(Palette m, long seed, int x, int y, int z, int lx, int lz) {
+		if (lx < Level7Layout.CHAMBER_MIN_X - 1 || lx > Level7Layout.TUNNEL_END_X + 1 || Math.abs(lz - Level7Layout.HOUSE_CENTER) > 8
+				|| y < 21 || y > Level7Layout.CHAMBER_MAX_Y + 1) return null;
+		if (Level7Layout.inLevel8Cave(lx, y + 1, lz)) {
+			if (Level7Layout.inCaveMouth(lx)) return Math.floorMod(columnHash(seed ^ 0xCA7EL, x, z), 3) == 0 ? m.carpetScrap() : m.tarRock();
+			return y >= Level7Layout.CAVE_WATERLINE ? DRIPSTONE : null;
+		}
+		if (y < Level7Layout.CAVE_WATERLINE) return null;
+		boolean wall = Level7Layout.inLevel8Cave(lx - 1, y, lz) || Level7Layout.inLevel8Cave(lx + 1, y, lz)
+				|| Level7Layout.inLevel8Cave(lx, y, lz - 1) || Level7Layout.inLevel8Cave(lx, y, lz + 1)
+				|| Level7Layout.inLevel8Cave(lx, y - 1, lz);
+		return wall ? DRIPSTONE : null;
+	}
+
 	private static @Nullable BlockState onLedge(Palette m, long seed, int x, int y, int z, int lx, int lz, int ledge) {
 		var l = Level7Layout.boneLedge(seed, Level7Layout.regionCoord(x), Level7Layout.regionCoord(z));
 		if (l == null || y > l.top() + 14) return null;
@@ -288,8 +348,10 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 			if (prop != null) return prop;
 		}
 		long h = columnHash(seed ^ 0xF4A6L ^ y * 0x2545F4914F6CDD1DL, x, z);
-		boolean lying = y == ledge + 1 && Math.floorMod(h, 7) == 0;
-		boolean drifting = y > l.top() + 3 && Math.floorMod(h, 160) == 0;
+		boolean midnight = l.kind() == Level7Layout.LedgeKind.MIDNIGHT;
+		if (midnight && y == ledge + 1 && Math.floorMod(h, 4) == 1) return m.pieces().at(Level7Layout.Piece.CARPET_FIBER, Direction.NORTH, 0);
+		boolean lying = y == ledge + 1 && Math.floorMod(h, midnight ? 11 : 7) == 0;
+		boolean drifting = !midnight && y > l.top() + 3 && Math.floorMod(h, 160) == 0;
 		return lying || drifting ? m.pieces().at(Level7Layout.Piece.BONE_FRAGMENTS, Direction.NORTH, 0) : null;
 	}
 

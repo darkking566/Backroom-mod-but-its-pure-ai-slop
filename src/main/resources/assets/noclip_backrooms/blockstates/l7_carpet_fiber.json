@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "waterlogged=false": {
+      "model": "noclip_backrooms:block/level7/l7_carpet_fiber"
+    },
+    "waterlogged=true": {
+      "model": "noclip_backrooms:block/level7/l7_carpet_fiber"
+    }
+  }
+}

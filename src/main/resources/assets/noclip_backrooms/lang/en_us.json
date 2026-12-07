@@ -3902,5 +3902,9 @@
   "block.noclip_backrooms.l7_fish_tail": "Fish Tail Bones",
   "block.noclip_backrooms.l7_twisted_i_beam": "Twisted I-Beam",
   "block.noclip_backrooms.l7_electrical_box": "Broken Electrical Box",
-  "block.noclip_backrooms.l7_bone_fragments": "Bone Fragments"
+  "block.noclip_backrooms.l7_bone_fragments": "Bone Fragments",
+  "block.noclip_backrooms.l7_carpet_fiber": "Rotten Carpet Fibre",
+  "block.noclip_backrooms.l7_bubble_vent": "Bubbling Seam",
+  "block.noclip_backrooms.l7_buried_table": "Half-buried Table",
+  "block.noclip_backrooms.l7_buried_chair": "Half-buried Chair"
 }

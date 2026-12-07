@@ -1,0 +1,136 @@
+{
+  "textures": {
+    "fiber": "noclip_backrooms:block/level7/l7_prop_rotten_fiber",
+    "particle": "noclip_backrooms:block/level7/l7_prop_rotten_fiber"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        2
+      ],
+      "to": [
+        11,
+        0.6,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fiber"
+        },
+        "south": {
+          "texture": "#fiber"
+        },
+        "east": {
+          "texture": "#fiber"
+        },
+        "west": {
+          "texture": "#fiber"
+        },
+        "up": {
+          "texture": "#fiber"
+        },
+        "down": {
+          "texture": "#fiber"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        0,
+        7
+      ],
+      "to": [
+        15,
+        0.8,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fiber"
+        },
+        "south": {
+          "texture": "#fiber"
+        },
+        "east": {
+          "texture": "#fiber"
+        },
+        "west": {
+          "texture": "#fiber"
+        },
+        "up": {
+          "texture": "#fiber"
+        },
+        "down": {
+          "texture": "#fiber"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        10
+      ],
+      "to": [
+        6,
+        0.5,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fiber"
+        },
+        "south": {
+          "texture": "#fiber"
+        },
+        "east": {
+          "texture": "#fiber"
+        },
+        "west": {
+          "texture": "#fiber"
+        },
+        "up": {
+          "texture": "#fiber"
+        },
+        "down": {
+          "texture": "#fiber"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        0.4,
+        3
+      ],
+      "to": [
+        13,
+        1.2,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fiber"
+        },
+        "south": {
+          "texture": "#fiber"
+        },
+        "east": {
+          "texture": "#fiber"
+        },
+        "west": {
+          "texture": "#fiber"
+        },
+        "up": {
+          "texture": "#fiber"
+        },
+        "down": {
+          "texture": "#fiber"
+        }
+      }
+    }
+  ]
+}

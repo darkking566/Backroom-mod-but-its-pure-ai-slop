@@ -69,7 +69,9 @@ public final class Level7Layout {
 		BROKEN_SKIFF(3, 1, 1), WRECK_CRATE(1, 1, 1),
 		// B13 twilight bone ledges
 		JAWED_SKULL(2, 2, 2), GIANT_RIBCAGE(3, 2, 2), FINNED_LEG(3, 1, 1), FISH_SKULL(3, 2, 2), FISH_SPINE(4, 1, 2),
-		FISH_TAIL(2, 1, 3), TWISTED_I_BEAM(3, 1, 1), ELECTRICAL_BOX(1, 1, 1), BONE_FRAGMENTS(1, 1, 1);
+		FISH_TAIL(2, 1, 3), TWISTED_I_BEAM(3, 1, 1), ELECTRICAL_BOX(1, 1, 1), BONE_FRAGMENTS(1, 1, 1),
+		// B14 midnight and abyss
+		CARPET_FIBER(1, 1, 1), BUBBLE_VENT(1, 1, 1), BURIED_TABLE(2, 1, 1), BURIED_CHAIR(1, 1, 1);
 
 		public final int width;
 		public final int depth;
@@ -240,7 +242,7 @@ public final class Level7Layout {
 	 * the bones rest on steep-sided rock spurs whose flat top is in the band: jawed, fin-legged skeletons (one always
 	 * 54 south of the house) or a bitten giant fish with rusted scrap to hide behind (小小's ground, B19).
 	 */
-	public enum LedgeKind { SKELETONS, FISH }
+	public enum LedgeKind { SKELETONS, FISH, MIDNIGHT }
 
 	public record BoneLedge(LedgeKind kind, int x, int z, int top, long hash) {
 	}
@@ -248,17 +250,22 @@ public final class Level7Layout {
 	/** Flat top radius and how fast the flanks drop (blocks down per block out). */
 	static final int LEDGE_FLAT = 11;
 	static final int LEDGE_SLOPE = 5;
+	static final int MIDNIGHT_FLAT = 16;
 
 	public static @Nullable BoneLedge boneLedge(long seed, int rx, int rz) {
 		long h = regionHash(seed ^ 0xB0E5L, rx, rz);
 		if (rx == 0 && rz == 0) return new BoneLedge(LedgeKind.SKELETONS, HOUSE_CENTER, HOUSE_CENTER + 54, 66, h);
 		if (island(seed, rx, rz) != null || gravityZone(seed, rx, rz) != null) return null;
-		int k = (int) Math.floorMod(h, 4L);
-		if (k > 1) return null;
+		int k = (int) Math.floorMod(h, 6L);
+		if (k > 2) return null;
 		int cx = 40 + (int) Math.floorMod(h >>> 8, 81L);
 		int cz = 40 + (int) Math.floorMod(h >>> 20, 81L);
-		return k == 0 ? new BoneLedge(LedgeKind.SKELETONS, cx, cz, 60 + (int) Math.floorMod(h >>> 32, 11L), h)
-				: new BoneLedge(LedgeKind.FISH, cx, cz, 72 + (int) Math.floorMod(h >>> 32, 15L), h);
+		return switch (k) {
+			case 0 -> new BoneLedge(LedgeKind.SKELETONS, cx, cz, 60 + (int) Math.floorMod(h >>> 32, 11L), h);
+			case 1 -> new BoneLedge(LedgeKind.FISH, cx, cz, 72 + (int) Math.floorMod(h >>> 32, 15L), h);
+			// B14 #15: a broad low mound on the floor, its top in the midnight band
+			default -> new BoneLedge(LedgeKind.MIDNIGHT, cx, cz, 30 + (int) Math.floorMod(h >>> 32, 13L), h);
+		};
 	}
 
 	/** Top rock of the bone ledge at (x, z), or {@link Integer#MIN_VALUE} off it (the caller clips at the seabed). */
@@ -268,10 +275,11 @@ public final class Level7Layout {
 		double dx = localCoord(x) - l.x();
 		double dz = localCoord(z) - l.z();
 		double d = Math.hypot(dx, dz);
-		if (d <= LEDGE_FLAT - 1) return l.top();
-		double rim = LEDGE_FLAT + 1.5 * Math.sin(Math.atan2(dz, dx) * 4 + Math.floorMod(l.hash() >>> 40, 7L));
+		int flat = l.kind() == LedgeKind.MIDNIGHT ? MIDNIGHT_FLAT : LEDGE_FLAT;
+		if (d <= flat - 1) return l.top();
+		double rim = flat + 1.5 * Math.sin(Math.atan2(dz, dx) * 4 + Math.floorMod(l.hash() >>> 40, 7L));
 		int rough = (int) Math.round(1.2 * Math.sin(x * 0.9 + z * 0.7));
-		if (d <= rim) return l.top() - (d > LEDGE_FLAT - 0.5 ? 1 : 0);
+		if (d <= rim) return l.top() - (d > flat - 0.5 ? 1 : 0);
 		int top = l.top() - (int) Math.ceil((d - rim) * LEDGE_SLOPE) + rough;
 		return top < MIN_Y ? Integer.MIN_VALUE : top;
 	}
@@ -295,6 +303,25 @@ public final class Level7Layout {
 					new Placed(Piece.FINNED_LEG, x - 5, y, z + 4, Direction.NORTH),
 					new Placed(Piece.GIANT_RIBCAGE, x - 6, y, z + 7, Direction.NORTH));
 		}
+		if (l.kind() == LedgeKind.MIDNIGHT) {
+			// #15: a fish skeleton nobody could name (two heads, its spine bent back on itself), more skeletons, and
+			// half-buried tables and chairs; the green carpet fibres are scattered by the generator
+			return java.util.List.of(
+					new Placed(Piece.FISH_SKULL, x - 11, y, z - 3, Direction.NORTH),
+					new Placed(Piece.FISH_SPINE, x - 8, y, z - 2, Direction.NORTH),
+					new Placed(Piece.FISH_SPINE, x - 4, y, z - 2, Direction.EAST),
+					new Placed(Piece.FISH_SPINE, x - 4, y, z + 2, Direction.SOUTH),
+					new Placed(Piece.FISH_SKULL, x - 8, y, z + 4, Direction.SOUTH),
+					new Placed(Piece.FISH_TAIL, x - 4, y, z - 6, Direction.EAST),
+					new Placed(Piece.JAWED_SKULL, x + 6, y, z - 9, Direction.WEST),
+					new Placed(Piece.GIANT_RIBCAGE, x + 3, y, z - 12, Direction.NORTH),
+					new Placed(Piece.FINNED_LEG, x + 9, y, z + 7, Direction.EAST),
+					new Placed(Piece.GIANT_RIBCAGE, x + 8, y, z + 10, Direction.SOUTH),
+					new Placed(Piece.BURIED_TABLE, x + 2, y, z + 3, Direction.NORTH),
+					new Placed(Piece.BURIED_CHAIR, x + 4, y, z + 4, Direction.WEST),
+					new Placed(Piece.BURIED_CHAIR, x + 1, y, z + 1, Direction.SOUTH),
+					new Placed(Piece.BURIED_TABLE, x - 11, y, z + 8, Direction.EAST));
+		}
 		return java.util.List.of(
 				new Placed(Piece.FISH_SKULL, x - 7, y, z - 1, Direction.NORTH),
 				new Placed(Piece.FISH_SPINE, x - 4, y, z, Direction.NORTH),
@@ -308,6 +335,70 @@ public final class Level7Layout {
 				new Placed(Piece.HULL_PLATE, x, y, z + 7, Direction.NORTH),
 				new Placed(Piece.HULL_PLATE, x + 1, y, z + 7, Direction.NORTH),
 				new Placed(Piece.HULL_PLATE, x, y + 1, z + 7, Direction.NORTH));
+	}
+
+	/**
+	 * B14 #14: the start seamount's sheer face drops from the shelf into the midnight band, then a scree apron with
+	 * ridges flares out to the deep floor. The Level 8 cave (Wikidot) is cut into its east side at the bottom of the
+	 * midnight band: a tar- and carpet-strewn mouth, a rising tunnel, and a 14 x 12 x 18 chamber whose top is a
+	 * dry pocket of air and dripstone (B15 opens the way on to Level 8 from its dry ledge).
+	 */
+	static final int TALUS_TOP = 38;
+	static final int APRON_WIDTH = 34;
+	public static final int CAVE_WATERLINE = 44;
+	static final int CHAMBER_MIN_X = HOUSE_CENTER + 12, CHAMBER_MAX_X = HOUSE_CENTER + 25;
+	static final int CHAMBER_MIN_Z = HOUSE_CENTER - 6, CHAMBER_MAX_Z = HOUSE_CENTER + 5;
+	static final int CHAMBER_MIN_Y = 34, CHAMBER_MAX_Y = 51;
+	/** West of this the chamber floor is the dry ledge just above the waterline. */
+	public static final int DRY_LEDGE_MAX_X = HOUSE_CENTER + 16;
+	static final int TUNNEL_END_X = HOUSE_CENTER + 76;
+
+	/** Inside the Level 8 cave (start region, region-local coordinates). */
+	public static boolean inLevel8Cave(int lx, int y, int lz) {
+		if (lx < CHAMBER_MIN_X || lx > TUNNEL_END_X || y < 22 || y > CHAMBER_MAX_Y || Math.abs(lz - HOUSE_CENTER) > 7) return false;
+		if (lx <= CHAMBER_MAX_X && lz >= CHAMBER_MIN_Z && lz <= CHAMBER_MAX_Z && y <= CHAMBER_MAX_Y) {
+			if (y < (lx <= DRY_LEDGE_MAX_X ? CAVE_WATERLINE + 1 : CHAMBER_MIN_Y)) return false;
+			boolean shell = lx == CHAMBER_MIN_X || lz == CHAMBER_MIN_Z || lz == CHAMBER_MAX_Z || y == CHAMBER_MAX_Y;
+			return !shell || Math.floorMod(lx * 73 + y * 31 + lz * 17, 3) != 0; // rough walls
+		}
+		if (lx < CHAMBER_MAX_X) return false;
+		double t = (lx - CHAMBER_MAX_X) / (double) (TUNNEL_END_X - CHAMBER_MAX_X);
+		double cy = 39 - 13 * t;
+		double cz = HOUSE_CENTER + 2 * Math.sin(lx * 0.15);
+		double ny = (y - cy) / 2.6, nz = (lz - cz) / 3.0;
+		return ny * ny + nz * nz <= 1.0;
+	}
+
+	/** The cave's mouth half (tar and carpet on its floor), as opposed to the dry dripstone chamber. */
+	public static boolean inCaveMouth(int lx) {
+		return lx > CHAMBER_MAX_X + 6;
+	}
+
+	/** B14 #16: tar-and-rock heaps on the abyss floor, one at most per 32-block cell (5 to a region side), wholly inside it. */
+	static double abyssHeap(long seed, int x, int z) {
+		// not under a bone ledge (same test as boneLedge, without its island and anomaly checks), nor the start
+		int rx = regionCoord(x), rz = regionCoord(z);
+		if (rx == 0 && rz == 0 || Math.floorMod(regionHash(seed ^ 0xB0E5L, rx, rz), 6L) <= 2) return 0;
+		long h = regionHash(seed ^ 0x4EA9L, Math.floorDiv(x, 32), Math.floorDiv(z, 32));
+		if (Math.floorMod(h, 5) > 1) return 0;
+		int r = 7 + (int) Math.floorMod(h >>> 8, 6L);
+		int cx = r + (int) Math.floorMod(h >>> 16, (long) (32 - 2 * r)), cz = r + (int) Math.floorMod(h >>> 28, (long) (32 - 2 * r));
+		double d = Math.hypot(Math.floorMod(x, 32) - cx, Math.floorMod(z, 32) - cz) / r;
+		if (d >= 1) return 0;
+		return (6 + Math.floorMod(h >>> 40, 9L)) * Math.pow(1 - d, 1.3) + 1.5 * Math.sin(x * 0.8 + z * 0.55) * (1 - d);
+	}
+
+	/** B14 #16: a few skeleton pieces worn down by the pressure, lying half-sunk in the abyss floor. */
+	public static java.util.List<Placed> abyssBones(long seed, int rx, int rz) {
+		long h = regionHash(seed ^ 0xAB15L, rx, rz);
+		if (rx == 0 && rz == 0 || Math.floorMod(h, 3) != 0 || island(seed, rx, rz) != null
+				|| Math.floorMod(regionHash(seed ^ 0xB0E5L, rx, rz), 6L) <= 2) return java.util.List.of();
+		int cx = 30 + (int) Math.floorMod(h >>> 8, 100L), cz = 30 + (int) Math.floorMod(h >>> 20, 100L);
+		int x0 = rx * REGION_SIZE, z0 = rz * REGION_SIZE;
+		return java.util.List.of(
+				new Placed(Piece.GIANT_RIBCAGE, cx, seabedY(seed, x0 + cx, z0 + cz), cz, Direction.from2DDataValue((int) (h >>> 32 & 3))),
+				new Placed(Piece.FINNED_LEG, cx + 5, seabedY(seed, x0 + cx + 5, z0 + cz + 3), cz + 3, Direction.NORTH),
+				new Placed(Piece.JAWED_SKULL, cx - 4, seabedY(seed, x0 + cx - 4, z0 + cz - 3), cz - 3, Direction.EAST));
 	}
 
 	/** Where the sideways boats sit: part 0 of each, on the south (east) face, half way up. */
@@ -451,7 +542,8 @@ public final class Level7Layout {
 	public static Set<SpaceId> implementedSpaces() {
 		return EnumSet.of(SpaceId.ENTRANCE_HOUSE, SpaceId.METAL_CABIN, SpaceId.ROCK_ISLAND, SpaceId.FORTRESS_OF_SUBMISSION,
 				SpaceId.GRAVITY_WATER_WALLS, SpaceId.GRAVITY_SEAM, SpaceId.START_SHELF_AND_CLIFF, SpaceId.DRIFT_WRECKAGE,
-				SpaceId.JAWED_SKELETONS, SpaceId.BITTEN_FISH_BONES);
+				SpaceId.JAWED_SKELETONS, SpaceId.BITTEN_FISH_BONES, SpaceId.SEAMOUNT_LEVEL8_CAVE, SpaceId.MIDNIGHT_BONE_FIELD,
+				SpaceId.ABYSS_TAR_AND_FALSE_FLOOR);
 	}
 
 	/** Room box {minX, maxX, minY, maxY, minZ, maxZ} in world coordinates, or null before the space exists. */
@@ -465,6 +557,9 @@ public final class Level7Layout {
 			case GRAVITY_WATER_WALLS -> new int[] {0, REGION_SIZE - 1, SURFACE_Y, MIRROR_Y + 1, 0, REGION_SIZE - 1};
 			case GRAVITY_SEAM -> new int[] {0, REGION_SIZE - 1, SEAM_MIN_Y, SEA_TOP, 0, REGION_SIZE - 1};
 			case DRIFT_WRECKAGE -> new int[] {0, REGION_SIZE - 1, 110, SEA_TOP, 0, REGION_SIZE - 1};
+			case SEAMOUNT_LEVEL8_CAVE -> new int[] {CHAMBER_MIN_X, TUNNEL_END_X, 22, CHAMBER_MAX_Y, HOUSE_CENTER - 7, HOUSE_CENTER + 7};
+			case MIDNIGHT_BONE_FIELD -> new int[] {0, REGION_SIZE - 1, MIDNIGHT_MIN_Y, TWILIGHT_MIN_Y - 1, 0, REGION_SIZE - 1};
+			case ABYSS_TAR_AND_FALSE_FLOOR -> new int[] {0, REGION_SIZE - 1, MIN_Y, MIDNIGHT_MIN_Y - 1, 0, REGION_SIZE - 1};
 			case JAWED_SKELETONS, BITTEN_FISH_BONES -> new int[] {0, REGION_SIZE - 1, TWILIGHT_MIN_Y, DAYLIGHT_MIN_Y - 1, 0, REGION_SIZE - 1};
 			case START_SHELF_AND_CLIFF -> new int[] {HOUSE_CENTER - 36, HOUSE_CENTER + 36, SHELF_TOP - 3, SEA_TOP, HOUSE_CENTER - 36, HOUSE_CENTER + 36};
 			case ROCK_ISLAND -> new int[] {FORT_ISLAND_X - 17, FORT_ISLAND_X + 17, SEA_TOP, SEA_TOP + 17, FORT_ISLAND_Z - 17, FORT_ISLAND_Z + 17};
@@ -492,6 +587,12 @@ public final class Level7Layout {
 			case JAWED_SKELETONS -> 4;
 			// the fish skeleton, I-beam, electrical box, scrap heap, hull-plate cover
 			case BITTEN_FISH_BONES -> 5;
+			// tar and carpet at the mouth, the tunnel, the dry chamber's dripstone
+			case SEAMOUNT_LEVEL8_CAVE -> 3;
+			// the nameless fish, more skeletons, half-buried tables and chairs, carpet fibres
+			case MIDNIGHT_BONE_FIELD -> 4;
+			// tar heaps, bubbling vents, eroded bones (B15 adds the false floor)
+			case ABYSS_TAR_AND_FALSE_FLOOR -> 3;
 			// altar, torches, wardrobes, bedframes, ash
 			case FORTRESS_OF_SUBMISSION -> 5;
 			default -> 0;
@@ -538,9 +639,16 @@ public final class Level7Layout {
 		double radius = SHELF_RADIUS + 4.0 * Math.sin(3 * angle + phase) + 2.0 * Math.cos(5 * angle - phase);
 		int shelf = SHELF_TOP + (int) Math.round(1.4 * Math.sin(x * 0.31 + phase) + 1.1 * Math.cos(z * 0.27 - phase));
 		if (d <= radius) return shelf;
-		if (d >= radius + CLIFF_WIDTH) return deep;
-		double t = (d - radius) / CLIFF_WIDTH;
-		return (int) Math.round(shelf + (deep - shelf) * t * t * (3.0 - 2.0 * t));
+		double ridge = 2.5 * Math.sin(angle * 7 + phase) + 1.5 * Math.sin(angle * 13 - 2 * phase);
+		double talus = TALUS_TOP + ridge;
+		if (d <= radius + CLIFF_WIDTH) {
+			double t = (d - radius) / CLIFF_WIDTH;
+			return (int) Math.round(shelf + (talus - shelf) * t * t * (3.0 - 2.0 * t));
+		}
+		double t = (d - radius - CLIFF_WIDTH) / APRON_WIDTH;
+		if (t >= 1) return deep;
+		double scree = 1.4 * Math.sin(x * 0.7 + z * 0.3) + 1.1 * Math.cos(x * 0.29 - z * 0.83);
+		return (int) Math.round(Math.max(deep, talus + (deep - talus) * Math.pow(t, 0.7) + scree * (1 - t)));
 	}
 
 	/** Undulating abyss floor everywhere outside the start shelf: never flat (tar ridges and troughs). */
@@ -554,7 +662,7 @@ public final class Level7Layout {
 				+ Math.sin((x + z) * 0.13 + pb) * 2.0
 				+ Math.sin(x * 0.61 + z * 0.47 + pa) * 2.0
 				+ Math.cos(x * 0.43 - z * 0.67 + pb) * 1.8;
-		return (int) Math.round(Math.clamp(h, 2.0, 23.0));
+		return (int) Math.round(Math.clamp(h, 2.0, 23.0) + abyssHeap(seed, x, z));
 	}
 
 	/** The irregular concrete ceiling fragment the entrance house sits on. */

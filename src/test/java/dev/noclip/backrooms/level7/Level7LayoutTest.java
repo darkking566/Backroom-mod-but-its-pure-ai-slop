@@ -156,6 +156,10 @@ class Level7LayoutTest {
 					case TWISTED_I_BEAM -> Blocks.IRON_BARS.defaultBlockState();
 					case ELECTRICAL_BOX -> Blocks.LODESTONE.defaultBlockState();
 					case BONE_FRAGMENTS -> Blocks.SNOW.defaultBlockState();
+					case CARPET_FIBER -> Blocks.MOSS_CARPET.defaultBlockState();
+					case BUBBLE_VENT -> Blocks.MAGMA_BLOCK.defaultBlockState();
+					case BURIED_TABLE -> Blocks.CRAFTING_TABLE.defaultBlockState();
+					case BURIED_CHAIR -> Blocks.BIRCH_STAIRS.defaultBlockState();
 				});
 	}
 
@@ -193,7 +197,7 @@ class Level7LayoutTest {
 	@Test
 	void twilightLedgesCarryBonesOnRock() {
 		var m = standIn();
-		int fish = 0, skeletons = 0;
+		int fish = 0, skeletons = 0, midnight = 0;
 		for (long seed : SEEDS) {
 			var start = Level7Layout.boneLedge(seed, 0, 0);
 			assertEquals(Level7Layout.LedgeKind.SKELETONS, start.kind(), "a skeleton ledge always lies south of the house");
@@ -201,10 +205,15 @@ class Level7LayoutTest {
 				for (int rz = -4; rz <= 4; rz++) {
 					var l = Level7Layout.boneLedge(seed, rx, rz);
 					if (l == null) continue;
-					if (l.kind() == Level7Layout.LedgeKind.FISH) fish++; else skeletons++;
+					if (l.kind() == Level7Layout.LedgeKind.FISH) fish++;
+					if (l.kind() == Level7Layout.LedgeKind.SKELETONS) skeletons++;
+					if (l.kind() == Level7Layout.LedgeKind.MIDNIGHT) midnight++;
 					int ox = rx * Level7Layout.REGION_SIZE, oz = rz * Level7Layout.REGION_SIZE;
-					assertEquals(Level7Layout.Band.TWILIGHT, Level7Layout.bandAt(l.top() + 1), "ledge top in the twilight band");
-					assertTrue(Level7Layout.ledgeTop(seed, ox + l.x() + Level7Layout.LEDGE_FLAT + 8, oz + l.z()) < l.top() - 25, "steep flanks");
+					boolean deep = l.kind() == Level7Layout.LedgeKind.MIDNIGHT;
+					assertEquals(deep ? Level7Layout.Band.MIDNIGHT : Level7Layout.Band.TWILIGHT, Level7Layout.bandAt(l.top() + 1), "ledge top band");
+					if (!deep) {
+						assertTrue(Level7Layout.ledgeTop(seed, ox + l.x() + Level7Layout.LEDGE_FLAT + 8, oz + l.z()) < l.top() - 25, "steep flanks");
+					}
 					for (var p : Level7Layout.ledgeProps(l)) {
 						for (int part = 0; part < p.piece().cells(); part++) {
 							var c = BigPropBlock.cell(p.piece().width, p.piece().depth, new BlockPos(p.x(), p.y(), p.z()), p.facing(), part);
@@ -218,7 +227,60 @@ class Level7LayoutTest {
 				}
 			}
 		}
-		assertTrue(fish > 0 && skeletons > SEEDS.length, "both kinds: fish " + fish + ", skeletons " + skeletons);
+		assertTrue(fish > 0 && midnight > 0 && skeletons > SEEDS.length, "all kinds: fish " + fish + ", skeletons " + skeletons + ", midnight " + midnight);
+	}
+
+	@Test
+	void seamountApronLevel8CaveAndAbyssFloor() {
+		var m = standIn();
+		int heaps = 0, vents = 0, bones = 0;
+		for (long seed : SEEDS) {
+			// the apron flares from the cliff foot in the midnight band to the deep floor
+			int c = Level7Layout.HOUSE_CENTER;
+			boolean midnightApron = false;
+			for (int r = 30; r < 80; r++) {
+				int y = Level7Layout.seabedY(seed, c, c - r);
+				if (Level7Layout.bandAt(y) == Level7Layout.Band.MIDNIGHT) midnightApron = true;
+			}
+			assertTrue(midnightApron, "the mountain's apron lies in the midnight band");
+			// the cave: a water-filled tunnel, a chamber with dry air and dripstone over its pool
+			int pool = 0, air = 0, spikes = 0, mouthTar = 0;
+			for (int lx = Level7Layout.CHAMBER_MIN_X; lx <= Level7Layout.TUNNEL_END_X; lx++) {
+				for (int lz = c - 7; lz <= c + 7; lz++) {
+					for (int y = 22; y <= Level7Layout.CHAMBER_MAX_Y; y++) {
+						var b = Level7ChunkGenerator.blockAt(m, seed, lx, y, lz);
+						if (!Level7Layout.inLevel8Cave(lx, y, lz)) {
+							if (Level7Layout.inCaveMouth(lx) && Level7Layout.inLevel8Cave(lx, y + 1, lz) && b.equals(m.carpetScrap())) mouthTar++;
+							continue;
+						}
+						if (y <= Level7Layout.CAVE_WATERLINE) {
+							assertTrue(b.is(Blocks.WATER), "cave below the waterline is water: " + b);
+							pool++;
+						} else if (b.isAir()) air++;
+						else if (b.is(Blocks.POINTED_DRIPSTONE)) spikes++;
+					}
+				}
+			}
+			assertTrue(pool > 400 && air > 150 && spikes > 10 && mouthTar > 3,
+					"cave: pool " + pool + ", air " + air + ", dripstone " + spikes + ", carpet at the mouth " + mouthTar);
+			for (int x = 160; x < 640; x += 2) {
+				for (int z = 160; z < 640; z += 2) {
+					if (Level7Layout.abyssHeap(seed, x, z) > 5) heaps++;
+					int bed = Level7Layout.seabedY(seed, x, z);
+					if (Level7ChunkGenerator.blockAt(m, seed, x, bed, z).is(Blocks.MAGMA_BLOCK)) vents++;
+				}
+			}
+			for (int rx = 1; rx < 5; rx++) {
+				for (int rz = 1; rz < 5; rz++) {
+					for (var p : Level7Layout.abyssBones(seed, rx, rz)) {
+						bones++;
+						var b = Level7ChunkGenerator.blockAt(m, seed, rx * Level7Layout.REGION_SIZE + p.x(), p.y(), rz * Level7Layout.REGION_SIZE + p.z());
+						assertEquals(m.pieces().at(p.piece(), p.facing(), 0), b, p.piece() + " half-sunk in the abyss");
+					}
+				}
+			}
+		}
+		assertTrue(heaps > 100 && vents > 20 && bones > 0, "abyss: heaps " + heaps + ", vents " + vents + ", bones " + bones);
 	}
 
 	@Test
@@ -364,6 +426,10 @@ class Level7LayoutTest {
 					for (int y = 1; y <= top; y++) {
 						var state = Level7ChunkGenerator.blockAt(m, seed, x, y, z);
 						if (state.is(Blocks.LADDER)) continue; // the rope ladder's stand-in
+						// B14 the Level 8 cave's water, air and dripstone, the abyss vents and half-sunk bones
+						if (state.is(Blocks.WATER) || state.isAir() || state.is(Blocks.POINTED_DRIPSTONE) || state.is(Blocks.DRIPSTONE_BLOCK)
+								|| state.is(Blocks.MAGMA_BLOCK) || state.is(Blocks.BONE_BLOCK) || state.is(Blocks.BIRCH_FENCE)
+								|| state.is(Blocks.SKELETON_SKULL)) continue;
 						assertTrue(palette.contains(state), "not an l7_ material: " + state + " at " + x + "," + y + "," + z);
 						seen.add(state);
 					}
