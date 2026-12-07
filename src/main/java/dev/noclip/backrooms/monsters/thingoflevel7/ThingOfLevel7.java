@@ -43,7 +43,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class ThingOfLevel7 extends Monster {
 	/** The pact with Tiny: it never comes up into the twilight band. */
-	public static final int PACT_Y = 56;
+	public static final int PACT_Y = -72; // = Level7Layout.TWILIGHT_MIN_Y
 	static final double SEE_LIT = 48, SEE_DARK = 16, SEE_STILL = 4;
 	static final int CIRCLE_TICKS = 100, ROAR_TICKS = 30, CHARGE_TICKS = 70, LURE_MIN = 240, LURE_MAX = 360;
 	static final double CRUISE = 0.22, CIRCLE_SPEED = 0.35, CHARGE_SPEED = 0.85;

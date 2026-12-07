@@ -41,7 +41,7 @@ import org.jspecify.annotations.Nullable;
  * line ({@link #PACT_Y}) and never follows anyone below it. From land you can talk to it when it has surfaced.
  */
 public class Tiny extends Monster {
-	public static final int PACT_Y = 56;
+	public static final int PACT_Y = -72; // = Level7Layout.TWILIGHT_MIN_Y
 	/** The top water block of Level 7's sea. */
 	public static final int SEA_TOP = 127;
 	static final double HEAR_SURFACE = 96, HEAR_UNDER = 24, HEAR_STILL = 8;

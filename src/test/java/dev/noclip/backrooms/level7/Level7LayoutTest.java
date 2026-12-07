@@ -44,10 +44,10 @@ class Level7LayoutTest {
 		assertEquals(Level7Layout.Band.DAYLIGHT, Level7Layout.bandAt(127));
 		assertEquals(Level7Layout.Band.DAYLIGHT, Level7Layout.bandAt(96));
 		assertEquals(Level7Layout.Band.TWILIGHT, Level7Layout.bandAt(95));
-		assertEquals(Level7Layout.Band.TWILIGHT, Level7Layout.bandAt(56));
-		assertEquals(Level7Layout.Band.MIDNIGHT, Level7Layout.bandAt(55));
-		assertEquals(Level7Layout.Band.MIDNIGHT, Level7Layout.bandAt(24));
-		assertEquals(Level7Layout.Band.ABYSS, Level7Layout.bandAt(23));
+		assertEquals(Level7Layout.Band.TWILIGHT, Level7Layout.bandAt(-72));
+		assertEquals(Level7Layout.Band.MIDNIGHT, Level7Layout.bandAt(-73));
+		assertEquals(Level7Layout.Band.MIDNIGHT, Level7Layout.bandAt(-200));
+		assertEquals(Level7Layout.Band.ABYSS, Level7Layout.bandAt(-201));
 	}
 
 	@Test
@@ -68,7 +68,8 @@ class Level7LayoutTest {
 				for (int r = 0; r < 70; r++) {
 					int y = Level7Layout.seabedY(seed, c + dir[0] * r, c + dir[1] * r);
 					if (y >= 118) lastShelf = r;
-					if (firstDeep < 0 && y < Level7Layout.TWILIGHT_MIN_Y) firstDeep = r;
+					// below the talus the apron falls on for 300 more blocks; the cliff itself is what must be sheer
+					if (firstDeep < 0 && y < Level7Layout.TALUS_TOP + 18) firstDeep = r;
 				}
 				assertTrue(firstDeep > 0, "the deep must be reached");
 				assertTrue(firstDeep - lastShelf <= Level7Layout.CLIFF_WIDTH + 1,
@@ -528,17 +529,20 @@ class Level7LayoutTest {
 
 	@Test
 	void waterFogTightensBandByBand() {
-		float[] day = Level7Visuals.waterFog(110), twilight = Level7Visuals.waterFog(75), midnight = Level7Visuals.waterFog(40),
-				abyss = Level7Visuals.waterFog(10);
+		int tw = (Level7Layout.DAYLIGHT_MIN_Y + Level7Layout.TWILIGHT_MIN_Y) / 2, mid = (Level7Layout.TWILIGHT_MIN_Y + Level7Layout.MIDNIGHT_MIN_Y) / 2;
+		int deep = Level7Layout.MIDNIGHT_MIN_Y - 30;
+		float[] day = Level7Visuals.waterFog(110), twilight = Level7Visuals.waterFog(tw), midnight = Level7Visuals.waterFog(mid),
+				abyss = Level7Visuals.waterFog(deep);
 		assertTrue(day[1] >= 22 && day[1] <= 30, "daylight " + day[1]);
 		assertTrue(twilight[1] >= 10 && twilight[1] <= 14, "twilight " + twilight[1]);
 		assertTrue(midnight[1] >= 5 && midnight[1] <= 8, "midnight " + midnight[1]);
 		assertTrue(abyss[1] >= 3 && abyss[1] <= 5, "abyss " + abyss[1]);
-		assertTrue(Level7Visuals.waterFog(1)[2] + Level7Visuals.waterFog(1)[3] + Level7Visuals.waterFog(1)[4] < 0.01F, "abyss floor is black");
-		assertTrue(Level7Visuals.brightness(120) > Level7Visuals.brightness(75), "daylight brighter than twilight");
-		assertTrue(Level7Visuals.brightness(75) > Level7Visuals.brightness(40) && Level7Visuals.brightness(40) > Level7Visuals.brightness(10));
+		float[] floor = Level7Visuals.waterFog(Level7Layout.FLOOR_MEAN);
+		assertTrue(floor[2] + floor[3] + floor[4] < 0.01F, "abyss floor is black");
+		assertTrue(Level7Visuals.brightness(120) > Level7Visuals.brightness(tw), "daylight brighter than twilight");
+		assertTrue(Level7Visuals.brightness(tw) > Level7Visuals.brightness(mid) && Level7Visuals.brightness(mid) > Level7Visuals.brightness(deep));
 		// a clear step at each band line, not a blur
 		assertTrue(Level7Visuals.waterFog(96)[1] - Level7Visuals.waterFog(95)[1] >= 6);
-		assertTrue(Level7Visuals.waterFog(56)[1] - Level7Visuals.waterFog(55)[1] >= 2);
+		assertTrue(Level7Visuals.waterFog(Level7Layout.TWILIGHT_MIN_Y)[1] - Level7Visuals.waterFog(Level7Layout.TWILIGHT_MIN_Y - 1)[1] >= 2);
 	}
 }

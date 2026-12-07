@@ -66,7 +66,7 @@ public final class Level7Thing {
 		for (int i = 0; i < 10; i++) {
 			double a = random.nextDouble() * Math.PI * 2, d = 36 + random.nextDouble() * 12;
 			double x = player.getX() + Math.cos(a) * d, z = player.getZ() + Math.sin(a) * d;
-			double y = Mth.clamp(player.getY() - 6 + random.nextInt(9) - 4, 4, ThingOfLevel7.PACT_Y - 5);
+			double y = Mth.clamp(player.getY() - 6 + random.nextInt(9) - 4, Level7Layout.MIN_Y + 6, ThingOfLevel7.PACT_Y - 5);
 			ThingOfLevel7 thing = Monsters.THING_OF_LEVEL7.create(level, EntitySpawnReason.EVENT);
 			if (thing == null) return null;
 			thing.snapTo(x, y, z, random.nextFloat() * 360, 0);

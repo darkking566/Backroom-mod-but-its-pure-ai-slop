@@ -192,12 +192,34 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		return blockAt(Palette.live(), seed, x, y, z);
 	}
 
+	/** What a column's blocks all need, worked out once per column instead of once per block (the sea is 480 tall). */
+	private record Column(long seed, int x, int z, int seabed, int ringTop, Level7Layout.@Nullable ExitSite site, boolean wreck,
+			List<Level7Layout.Placed> bones, int islandTop, int ledge, boolean gravity) {
+	}
+
+	private static final ThreadLocal<Column[]> LAST_COLUMN = ThreadLocal.withInitial(() -> new Column[1]);
+
+	private static Column column(long seed, int x, int z) {
+		Column[] last = LAST_COLUMN.get();
+		Column c = last[0];
+		if (c != null && c.seed == seed && c.x == x && c.z == z) return c;
+		int rx = Level7Layout.regionCoord(x), rz = Level7Layout.regionCoord(z);
+		boolean start = rx == 0 && rz == 0;
+		c = new Column(seed, x, z, Level7Layout.seabedY(seed, x, z), start ? Integer.MIN_VALUE : Level7Layout.ringFloor(x, z),
+				start ? null : Level7Layout.exitSite(seed, rx, rz), !start && Level7Shipwreck.isShipwreckRegion(seed, rx, rz),
+				start ? List.of() : Level7Layout.abyssBones(seed, rx, rz), Level7Layout.islandTop(seed, x, z), Level7Layout.ledgeTop(seed, x, z),
+				!start && Level7Layout.gravityZone(seed, rx, rz) != null);
+		last[0] = c;
+		return c;
+	}
+
 	static BlockState blockAt(Palette m, long seed, int x, int y, int z) {
 		if (y <= Level7Layout.MIN_Y) return BEDROCK;
 		int lx = Level7Layout.localCoord(x);
 		int lz = Level7Layout.localCoord(z);
 		boolean start = Level7Layout.isStartRegion(x, z);
-		int seabed = Level7Layout.seabedY(seed, x, z);
+		Column col = column(seed, x, z);
+		int seabed = col.seabed;
 
 		if (start && lx == Level7Layout.LADDER_X && lz == Level7Layout.LADDER_Z && y > seabed && y <= Level7Layout.SLAB_Y) {
 			// B07 rope ladder hanging from the threshold down to the shelf.
@@ -213,24 +235,24 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		}
 		if (start && Level7Layout.inLevel8Cave(lx, y, lz)) return cave(seed, x, y, z, lx, lz);
 		if (!start) {
-			int ringTop = Level7Layout.ringFloor(x, z);
+			int ringTop = col.ringTop;
 			if (ringTop != Integer.MIN_VALUE) {
 				BlockState r = ring(m, seed, x, y, z, lx, lz, ringTop, seabed);
 				if (r != null) return r;
 			}
-			var site = Level7Layout.exitSite(seed, Level7Layout.regionCoord(x), Level7Layout.regionCoord(z));
+			var site = col.site;
 			if (site != null) {
 				BlockState o = exitObject(m, seed, site, x, y, z, lx, lz, seabed);
 				if (o != null) return o;
 			}
-			if (Level7Shipwreck.isShipwreckRegion(seed, Level7Layout.regionCoord(x), Level7Layout.regionCoord(z))) {
+			if (col.wreck) {
 				BlockState s = ship(m, seed, x, y, z, lx, lz, seabed);
 				if (s != null) return s;
 			}
 		}
-		if (!start && y < 40) {
+		if (!start && y < Level7Layout.TWILIGHT_MIN_Y) {
 			// B14 eroded bones half-sunk in the abyss floor
-			BlockState bone = piece(m, Level7Layout.abyssBones(seed, Level7Layout.regionCoord(x), Level7Layout.regionCoord(z)), lx, y, lz);
+			BlockState bone = piece(m, col.bones, lx, y, lz);
 			if (bone != null) return bone;
 		}
 		if (y > Level7Layout.SEA_TOP) {
@@ -238,14 +260,14 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 			if (pull != null) return m.pieces().at(Level7Layout.Piece.GRAVITY_WATER, pull, 0);
 			BlockState boat = gravityBoat(m, seed, x, y, z, lx, lz);
 			if (boat != null) return boat;
-		} else if (y > seabed && Level7Layout.inSeam(seed, x, y, z)) {
+		} else if (col.gravity && y > seabed && Level7Layout.inSeam(seed, x, y, z)) {
 			// the seam: little pockets of nothing and overlapping glowing triangles in the water
 			long h = columnHash(seed ^ y * 0x2545F4914F6CDD1DL, x, z);
 			if (Math.floorMod(h, 23) == 0) return AIR;
 			if (Math.floorMod(h, 37) == 0) return m.pieces().at(Level7Layout.Piece.GLITCH_SHARD, Direction.NORTH, 0);
 			return WATER;
 		}
-		int islandTop = Level7Layout.islandTop(seed, x, z);
+		int islandTop = col.islandTop;
 		if (islandTop != Integer.MIN_VALUE && y > seabed) {
 			if (y <= islandTop) {
 				// wet tide rock in the splash band, scorched basalt above and below
@@ -256,7 +278,7 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 				if (on != null) return on;
 			}
 		}
-		int ledge = Level7Layout.ledgeTop(seed, x, z);
+		int ledge = col.ledge;
 		if (ledge > seabed && y > seabed) {
 			// B13 bone ledge: tar-skinned basalt spur, bones and scrap on its flat top, fragments lying and drifting
 			if (y <= ledge) return y > ledge - 2 ? m.tarRock() : m.basalt();

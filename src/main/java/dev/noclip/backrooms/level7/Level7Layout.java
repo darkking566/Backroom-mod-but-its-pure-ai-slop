@@ -9,15 +9,17 @@ import org.jspecify.annotations.Nullable;
  * Level 7 ("Thalassophobia", docs/5-樓層/014-Level7-深海恐懼症.md) height bands and B02 skeleton terrain.
  * <ul>
  *   <li>Water fills {@code y <= 127}; the sea surface is the plane {@code y = 128}.</li>
- *   <li>Daylight {@code 96..127}, twilight {@code 56..95}, midnight {@code 24..55}, abyss {@code 0..23}.</li>
+ *   <li>Daylight {@code 96..127}, twilight {@code -72..95}, midnight {@code -200..-73}, abyss below, its floor near
+ *       {@code y = -250} (2026-12-07: the sea was made far deeper; the bands keep their order and grew with it).</li>
  *   <li>Start region {@code (0, 0)}: the entrance house sits on a concrete ceiling fragment ({@code y = 133}),
  *       above the shallow shelf that tops the tall seamount (Wikidot: it lies almost right below the entrance room);
  *       past the shelf the seabed drops near-vertically into the deep (Fandom).</li>
  * </ul>
  */
 public final class Level7Layout {
-	public static final int MIN_Y = 0;
-	public static final int HEIGHT = 192;
+	/** 2026-12-07: the sea floor pushed about 270 deeper (user: 巨幅拉伸到海底的距離); the surface stays at y = 127. */
+	public static final int MIN_Y = -288;
+	public static final int HEIGHT = 480;
 	public static final int MAX_Y = MIN_Y + HEIGHT - 1;
 	public static final int REGION_SIZE = 160;
 
@@ -25,8 +27,10 @@ public final class Level7Layout {
 	public static final int SEA_TOP = 127;
 	public static final int SURFACE_Y = SEA_TOP + 1;
 	public static final int DAYLIGHT_MIN_Y = 96;
-	public static final int TWILIGHT_MIN_Y = 56;
-	public static final int MIDNIGHT_MIN_Y = 24;
+	public static final int TWILIGHT_MIN_Y = -72;
+	public static final int MIDNIGHT_MIN_Y = -200;
+	/** Mean height of the open abyss floor. */
+	static final int FLOOR_MEAN = -250;
 
 	/** Entrance house in region (0, 0): 9x9 footprint, floor block (= ceiling slab) at y = 133. */
 	public static final int HOUSE_CENTER = 80;
@@ -257,10 +261,10 @@ public final class Level7Layout {
 		int cx = 40 + (int) Math.floorMod(h >>> 8, 81L);
 		int cz = 40 + (int) Math.floorMod(h >>> 20, 81L);
 		return switch (k) {
-			case 0 -> new BoneLedge(LedgeKind.SKELETONS, cx, cz, 60 + (int) Math.floorMod(h >>> 32, 11L), h);
-			case 1 -> new BoneLedge(LedgeKind.FISH, cx, cz, 72 + (int) Math.floorMod(h >>> 32, 15L), h);
-			// B14 #15: a broad low mound on the floor, its top in the midnight band
-			default -> new BoneLedge(LedgeKind.MIDNIGHT, cx, cz, 30 + (int) Math.floorMod(h >>> 32, 13L), h);
+			case 0 -> new BoneLedge(LedgeKind.SKELETONS, cx, cz, 20 + (int) Math.floorMod(h >>> 32, 31L), h);
+			case 1 -> new BoneLedge(LedgeKind.FISH, cx, cz, 48 + (int) Math.floorMod(h >>> 32, 31L), h);
+			// B14 #15: a broad mound off the floor, its top in the midnight band
+			default -> new BoneLedge(LedgeKind.MIDNIGHT, cx, cz, -170 + (int) Math.floorMod(h >>> 32, 41L), h);
 		};
 	}
 
@@ -276,7 +280,9 @@ public final class Level7Layout {
 		double rim = flat + 1.5 * Math.sin(Math.atan2(dz, dx) * 4 + Math.floorMod(l.hash() >>> 40, 7L));
 		int rough = (int) Math.round(1.2 * Math.sin(x * 0.9 + z * 0.7));
 		if (d <= rim) return l.top() - (d > flat - 0.5 ? 1 : 0);
-		int top = l.top() - (int) Math.ceil((d - rim) * LEDGE_SLOPE) + rough;
+		// the flank steepens with depth, so even a spur 300 tall stays inside its region
+		double out = d - rim;
+		int top = l.top() - (int) Math.ceil(out * LEDGE_SLOPE + out * out * 0.9) + rough;
 		return top < MIN_Y ? Integer.MIN_VALUE : top;
 	}
 
@@ -370,18 +376,19 @@ public final class Level7Layout {
 		return lx > CHAMBER_MAX_X + 6;
 	}
 
-	/** B14 #16: tar-and-rock heaps on the abyss floor, one at most per 32-block cell (5 to a region side), wholly inside it. */
+	/** B14 #16: tar-and-rock mounds on the abyss floor, in one 32-block cell of five, wholly inside it. */
 	static double abyssHeap(long seed, int x, int z) {
 		// not under a bone ledge (same test as boneLedge, without its island and anomaly checks), nor the start
 		int rx = regionCoord(x), rz = regionCoord(z);
 		if (rx == 0 && rz == 0 || Math.floorMod(regionHash(seed ^ 0xB0E5L, rx, rz), 6L) <= 2 || Level7Shipwreck.isShipwreckRegion(seed, rx, rz)) return 0;
 		long h = regionHash(seed ^ 0x4EA9L, Math.floorDiv(x, 32), Math.floorDiv(z, 32));
-		if (Math.floorMod(h, 5) > 1) return 0;
+		if (Math.floorMod(h, 5) > 0) return 0;
 		int r = 7 + (int) Math.floorMod(h >>> 8, 6L);
 		int cx = r + (int) Math.floorMod(h >>> 16, (long) (32 - 2 * r)), cz = r + (int) Math.floorMod(h >>> 28, (long) (32 - 2 * r));
 		double d = Math.hypot(Math.floorMod(x, 32) - cx, Math.floorMod(z, 32) - cz) / r;
 		if (d >= 1) return 0;
-		return (6 + Math.floorMod(h >>> 40, 9L)) * Math.pow(1 - d, 1.3) + 1.5 * Math.sin(x * 0.8 + z * 0.55) * (1 - d);
+		double k = 1 - d * d;
+		return (6 + Math.floorMod(h >>> 40, 9L)) * k * k; // a smooth tar mound, not a cone
 	}
 
 	/** B14 #16: a few skeleton pieces worn down by the pressure, lying half-sunk in the abyss floor. */
@@ -682,18 +689,70 @@ public final class Level7Layout {
 		return (int) Math.round(Math.max(deep, talus + (deep - talus) * Math.pow(t, 0.7) + scree * (1 - t)));
 	}
 
-	/** Undulating abyss floor everywhere outside the start shelf: never flat (tar ridges and troughs). */
+	/**
+	 * The open abyss floor (2026-12-07 rework; the old short ripples read as rows of bumps): broad basins and rises,
+	 * a few long ridges, rare trenches, some mid-size swell and a little grit so no 16 x 16 patch is flat. The wreck's
+	 * region rises into a plateau that holds the hull where it always lay, near y = 10.
+	 */
 	static int deepFloorY(long seed, int x, int z) {
-		double pa = (seed & 0xFFFFL) / 65535.0 * Math.PI * 2.0;
-		double pb = ((seed >>> 16) & 0xFFFFL) / 65535.0 * Math.PI * 2.0;
-		// Two short diagonal ripples (about 8-12 blocks) keep every 16x16 patch rough; long waves make the ridges.
-		double h = 12.0
-				+ Math.sin(x * 0.043 + pa) * 3.0
-				+ Math.cos(z * 0.051 + pb) * 3.0
-				+ Math.sin((x + z) * 0.13 + pb) * 2.0
-				+ Math.sin(x * 0.61 + z * 0.47 + pa) * 2.0
-				+ Math.cos(x * 0.43 - z * 0.67 + pb) * 1.8;
-		return (int) Math.round(Math.clamp(h, 2.0, 23.0) + abyssHeap(seed, x, z));
+		double basin = fbm(seed ^ 0xBA51L, x, z, 260, 2) * 26;
+		double ridge = Math.pow(Math.max(0, 1 - Math.abs(valueNoise(seed ^ 0x41D6EL, x, z, 150)) * 4), 2) * 34;
+		double trench = Math.pow(Math.max(0, 1 - Math.abs(valueNoise(seed ^ 0x7E4C4L, x, z, 340)) * 14), 2) * -28;
+		double swell = fbm(seed ^ 0x5E11L, x, z, 40, 2) * 11;
+		double grit = fbm(seed ^ 0x6417L, x, z, 20, 2) * 10.0;
+		double h = FLOOR_MEAN + basin + ridge + trench + swell + grit + boulder(seed, x, z);
+		int rx = regionCoord(x), rz = regionCoord(z);
+		if (Level7Shipwreck.isShipwreckRegion(seed, rx, rz)) {
+			// the plateau: an irregular blob round the region's middle, flat-ish near y = 8..16, cliffs down to the abyss
+			double dx = localCoord(x) - REGION_SIZE / 2.0, dz = localCoord(z) - REGION_SIZE / 2.0;
+			double a = Math.atan2(dz, dx);
+			double edge = 74 + 6 * Math.sin(3 * a + (seed & 7)) + 4 * Math.cos(5 * a - (seed >>> 3 & 7));
+			double t = Math.clamp((edge + 14 - Math.hypot(dx, dz)) / 14, 0, 1);
+			double top = 12 + fbm(seed ^ 0x9147L, x, z, 30, 2) * 4 + grit;
+			h = h + (top - h) * (t * t * (3 - 2 * t));
+		}
+		// a soft bottom: the deepest trenches flatten out above the bedrock instead of being cut off flat
+		double low = MIN_Y + 12;
+		if (h < low) h = low - (low - h) * 0.5;
+		return (int) Math.round(h + abyssHeap(seed, x, z));
+	}
+
+	/** Loose rock on the floor: in three 9-block cells of four, one rounded boulder 3-6 across and 1-4 high. */
+	static double boulder(long seed, int x, int z) {
+		long h = regionHash(seed ^ 0xB0D1L, Math.floorDiv(x, 9), Math.floorDiv(z, 9));
+		if (Math.floorMod(h, 4) == 0) return 0;
+		double r = 1.6 + (h >>> 8 & 15) / 15.0 * 1.6;
+		double cx = 3 + (h >>> 16 & 7) * 0.45, cz = 3 + (h >>> 24 & 7) * 0.45;
+		double d = Math.hypot(Math.floorMod(x, 9) - cx, Math.floorMod(z, 9) - cz) / r;
+		return d >= 1 ? 0 : (1 + (h >>> 32 & 3)) * Math.sqrt(1 - d * d);
+	}
+
+	/** Smooth gradient noise, roughly -1..1, with the given cell size (stateless: hashed gradients, quintic blend). */
+	static double valueNoise(long seed, int x, int z, int cell) {
+		// each noise gets its own lattice offset, so no two octaves line up
+		x += (int) (seed & 1023);
+		z += (int) (seed >>> 10 & 1023);
+		int gx = Math.floorDiv(x, cell), gz = Math.floorDiv(z, cell);
+		double fx = (double) Math.floorMod(x, cell) / cell, fz = (double) Math.floorMod(z, cell) / cell;
+		double sx = fx * fx * fx * (fx * (fx * 6 - 15) + 10), sz = fz * fz * fz * (fz * (fz * 6 - 15) + 10);
+		double a = grad(seed, gx, gz, fx, fz), b = grad(seed, gx + 1, gz, fx - 1, fz);
+		double c = grad(seed, gx, gz + 1, fx, fz - 1), d = grad(seed, gx + 1, gz + 1, fx - 1, fz - 1);
+		return Math.clamp(((a + (b - a) * sx) * (1 - sz) + (c + (d - c) * sx) * sz) * 1.4, -1, 1);
+	}
+
+	private static double grad(long seed, int gx, int gz, double dx, double dz) {
+		double angle = (regionHash(seed, gx, gz) >>> 11) * 0x1.0p-53 * Math.PI * 2;
+		return Math.cos(angle) * dx + Math.sin(angle) * dz;
+	}
+
+	static double fbm(long seed, int x, int z, int cell, int octaves) {
+		double sum = 0, amp = 1, norm = 0;
+		for (int o = 0; o < octaves; o++) {
+			sum += valueNoise(seed + o * 0x9E37L, x, z, Math.max(2, cell >> o)) * amp;
+			norm += amp;
+			amp *= 0.5;
+		}
+		return sum / norm;
 	}
 
 	/** The irregular concrete ceiling fragment the entrance house sits on. */
