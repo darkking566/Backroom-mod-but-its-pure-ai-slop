@@ -47,6 +47,11 @@
           "type": "minecraft:item",
           "name": "noclip_backrooms:scrap_metal",
           "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noclip_backrooms:l7_air_horn",
+          "weight": 2
         }
       ]
     },

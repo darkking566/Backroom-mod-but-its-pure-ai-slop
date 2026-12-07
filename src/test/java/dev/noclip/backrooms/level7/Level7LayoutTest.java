@@ -171,6 +171,9 @@ class Level7LayoutTest {
 					case ORANGE_HAZE -> Blocks.STRUCTURE_VOID.defaultBlockState();
 					case FOG_CORE -> Blocks.BARRIER.defaultBlockState();
 					case ARCH_GATE -> Blocks.LIGHT.defaultBlockState();
+					case CAPTAIN_SAFE -> Blocks.GOLD_BLOCK.defaultBlockState();
+					case DRAIN_VALVE -> Blocks.EMERALD_BLOCK.defaultBlockState();
+					case HOLD_CAR -> Blocks.REDSTONE_BLOCK.defaultBlockState();
 				});
 	}
 

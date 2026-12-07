@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.Blocks;
  * the abyss (83) or anywhere else (351), rowing on west of the house (880), something touching your feet in the deep
  * (7.1), the glare that sometimes stands on the sea (7.7); and the words beside every way out (core.ExitSigns).
  */
-final class Level7Exits {
+public final class Level7Exits {
 	/** Seconds spent at the edge of passing out (cold or pressure holding you at the health floor). */
 	static final AttachmentType<Integer> FAINT = AttachmentRegistry.create(Level7.id("l7_faint"));
 	static final int FAINT_SECONDS = 15;
@@ -33,6 +33,8 @@ final class Level7Exits {
 	static final int WEST_ROW = 600;
 	/** Scratched into rock and wood: pale on the dark. */
 	private static final int CARVED = 0xD8D2C0;
+	/** The Thing's own words: wet black tar. */
+	static final int TAR = 0x0E0D0C;
 
 	private Level7Exits() {
 	}
@@ -64,6 +66,8 @@ final class Level7Exits {
 				break;
 			}
 		}
+		ExitSigns.Hint tar = tarWords(seed);
+		if (tar != null) add(out, chunk, tar);
 		int rx = Math.floorDiv(chunk.getMinBlockX(), Level7Layout.REGION_SIZE), rz = Math.floorDiv(chunk.getMinBlockZ(), Level7Layout.REGION_SIZE);
 		var site = Level7Layout.exitSite(seed, rx, rz);
 		if (site != null) {
@@ -75,6 +79,25 @@ final class Level7Exits {
 			}
 		}
 		return out;
+	}
+
+	/**
+	 * B17: the Thing cannot speak but writes (old:entity-20): in tar on the Level 8 tunnel's north wall, as far out
+	 * towards the sea as the wall is still rock (where the seabed drops the tunnel runs through open water).
+	 */
+	public static ExitSigns.Hint tarWords(long seed) {
+		int c = Level7Layout.HOUSE_CENTER;
+		ExitSigns.Hint best = null;
+		for (int x = Level7Layout.CHAMBER_MAX_X + 7; x < Level7Layout.TUNNEL_END_X; x++) {
+			double t = (x - Level7Layout.CHAMBER_MAX_X) / (double) (Level7Layout.TUNNEL_END_X - Level7Layout.CHAMBER_MAX_X);
+			int y = (int) Math.round(39 - 13 * t);
+			int z = c;
+			if (!Level7Layout.inLevel8Cave(x, y, z)) continue;
+			while (z > c - 12 && Level7Layout.inLevel8Cave(x, y, z - 1)) z--;
+			if (Level7Layout.seabedY(seed, x, z - 1) <= y + 1) break;
+			best = ExitSigns.onWall("l7.tar_out", new BlockPos(x, y, z - 1), Direction.SOUTH, 90).inColor(TAR);
+		}
+		return best;
 	}
 
 	private static void add(List<ExitSigns.Hint> out, ChunkPos chunk, ExitSigns.Hint hint) {
@@ -103,8 +126,9 @@ final class Level7Exits {
 			LevelExits.use(player, "880");
 		}
 		var random = level.getRandom();
-		// 7.1 (Fandom): in the deep, something brushes the soles of your feet (B17: only while the Thing is far off)
-		if (inWater && (band == Level7Layout.Band.MIDNIGHT || band == Level7Layout.Band.ABYSS) && random.nextInt(900) == 0) {
+		// 7.1 (Fandom): in the deep, something brushes the soles of your feet; never while the Thing is close (that is not 7.1)
+		if (inWater && (band == Level7Layout.Band.MIDNIGHT || band == Level7Layout.Band.ABYSS) && random.nextInt(900) == 0
+				&& !Level7Thing.near(level, player.position(), 64)) {
 			level.playSound(null, player.blockPosition(), SoundEvents.ELDER_GUARDIAN_FLOP, SoundSource.AMBIENT, 0.8F, 0.4F);
 			player.push(0, 0.25, 0);
 			player.hurtMarked = true;

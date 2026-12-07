@@ -46,8 +46,19 @@ public final class ExitSigns {
 	/** Two hints closer than this are the same one (two columns of one wide door, say). */
 	private static final double SAME = 1.6;
 
-	/** Words to write: graffiti.noclip_backrooms.exit.&lt;key&gt;, where, which way they face, flat on the floor or not. */
-	public record Hint(String key, Vec3 at, Direction facing, boolean floor, int width) {
+	/**
+	 * Words to write: graffiti.noclip_backrooms.exit.&lt;key&gt;, where, which way they face, flat on the floor or not;
+	 * {@code color} -1 writes them in the level's colour.
+	 */
+	public record Hint(String key, Vec3 at, Direction facing, boolean floor, int width, int color) {
+		public Hint(String key, Vec3 at, Direction facing, boolean floor, int width) {
+			this(key, at, facing, floor, width, -1);
+		}
+
+		/** The same words in another colour (written by something else: tar, blood). */
+		public Hint inColor(int rgb) {
+			return new Hint(key, at, facing, floor, width, rgb);
+		}
 	}
 
 	/** One way out: what is written beside it, and every block it is made of (a door's lower and upper half). */
@@ -215,7 +226,8 @@ public final class ExitSigns {
 		}
 	}
 
-	private static void write(ServerLevel level, Hint hint, int color) {
+	private static void write(ServerLevel level, Hint hint, int levelColor) {
+		int color = hint.color() >= 0 ? hint.color() : levelColor;
 		Vec3 at = hint.at();
 		AABB around = new AABB(at.x - SAME, at.y - SAME, at.z - SAME, at.x + SAME, at.y + SAME, at.z + SAME);
 		if (!level.getEntitiesOfClass(Display.TextDisplay.class, around, e -> e.entityTags().contains(TAG)).isEmpty()) return;

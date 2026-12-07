@@ -58,6 +58,10 @@ public final class Level7 {
 		Level7Rafts.register();
 		Level7Events.register();
 		Level7Exits.register();
+		Level7Thing.register();
+		Level7Tiny.register();
+		Level7Cultists.register();
+		Level7Ship.register();
 		LevelExits.open(KEY, Level7Travel::enter);
 	}
 }

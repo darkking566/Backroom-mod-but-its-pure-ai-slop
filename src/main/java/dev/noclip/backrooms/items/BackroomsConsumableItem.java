@@ -32,6 +32,10 @@ import net.minecraft.world.phys.Vec3;
 
 /** Functional survival consumables, utility gear, geodes, scrolls, extraction anchor, and the Backrooms Compendium. */
 public final class BackroomsConsumableItem extends Item {
+	/** Told where a phosphor flare burns (Level 7: the Thing turns to bite the light). Added to once at startup. */
+	public static final java.util.List<java.util.function.BiConsumer<net.minecraft.server.level.ServerLevel, Vec3>> FLARE_LISTENERS =
+			new java.util.concurrent.CopyOnWriteArrayList<>();
+
 	public enum Kind {
 		COMPENDIUM,
 		FIELD_BANDAGE,
@@ -161,6 +165,7 @@ public final class BackroomsConsumableItem extends Item {
 					m.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 2));
 				}
 				server.playSound(null, pos.x, pos.y, pos.z, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 0.9F, 1.3F);
+				for (var listener : FLARE_LISTENERS) listener.accept(server, pos);
 				if (!player.isCreative()) stack.shrink(1);
 				player.getCooldowns().addCooldown(stack, 30);
 			}

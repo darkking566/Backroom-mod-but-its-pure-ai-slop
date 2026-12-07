@@ -114,6 +114,9 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 				case BURIED_CHAIR -> Level7Blocks.BURIED_CHAIR;
 				case RUSTED_CAR -> Level7Blocks.RUSTED_CAR;
 				case WARNING_BUOY -> Level7Blocks.WARNING_BUOY;
+				case CAPTAIN_SAFE -> Level7Blocks.CAPTAIN_SAFE;
+				case DRAIN_VALVE -> Level7Blocks.DRAIN_VALVE;
+				case HOLD_CAR -> Level7Blocks.HOLD_CAR;
 				default -> null;
 			};
 			if (block instanceof SunkenBigPropBlock) {
@@ -206,6 +209,10 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 			if (site != null) {
 				BlockState o = exitObject(m, seed, site, x, y, z, lx, lz, seabed);
 				if (o != null) return o;
+			}
+			if (Level7Shipwreck.isShipwreckRegion(seed, Level7Layout.regionCoord(x), Level7Layout.regionCoord(z))) {
+				BlockState s = ship(m, seed, x, y, z, lx, lz, seabed);
+				if (s != null) return s;
 			}
 		}
 		if (!start && y < 40) {
@@ -418,6 +425,136 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 			}
 		}
 		return null;
+	}
+
+	// B22 the Sunken Colossus (Level7Shipwreck)
+
+	private static final BlockState CHAIN = Blocks.IRON_CHAIN.defaultBlockState();
+	private static final BlockState COPPER = Blocks.COPPER_BLOCK.waxed().pick(net.minecraft.world.level.block.WeatheringCopper.WeatherState.OXIDIZED)
+			.defaultBlockState();
+
+	private static BlockState wet(BlockState state, boolean water) {
+		return state.hasProperty(BlockStateProperties.WATERLOGGED) ? state.setValue(BlockStateProperties.WATERLOGGED, water) : state;
+	}
+
+	/** The wreck's cell at (lx, y, lz) of its region, or null where it has nothing. */
+	private static @Nullable BlockState ship(Palette m, long seed, int x, int y, int z, int lx, int lz, int seabed) {
+		var room = Level7Shipwreck.room(lx, y, lz);
+		if (room != null) {
+			boolean water = y <= room.waterline() && y <= Level7Layout.SEA_TOP;
+			BlockState p = piece(m, Level7Shipwreck.ROOM_PIECES, lx, y, lz);
+			return p != null ? wet(p, water) : shipRoom(m, room, seed, x, y, z, lx, lz, water);
+		}
+		if (Level7Shipwreck.ZONES.get(8).contains(lx, y, lz)) {
+			BlockState p = piece(m, Level7Shipwreck.GASH_PIECES, lx, y, lz);
+			if (p != null) return p;
+		}
+		Boolean deck = Level7Shipwreck.onDeck(lx, y, lz);
+		if (deck != null) return deck ? hull(m) : y <= Level7Layout.SEA_TOP ? WATER : AIR;
+		BlockState prop = propeller(seed, x, y, z, lx, lz);
+		if (prop != null) return prop;
+		if (lx == Level7Shipwreck.ANCHOR_X && lz == Level7Shipwreck.ANCHOR_Z && y > seabed && y <= Level7Shipwreck.ANCHOR_TOP) {
+			return wet(CHAIN, y <= Level7Layout.SEA_TOP);
+		}
+		if (y == seabed + 1 && lz == Level7Shipwreck.ANCHOR_Z && Math.abs(lx - Level7Shipwreck.ANCHOR_X) <= 1) return hull(m); // the anchor's arms
+		if (y < 30 && lx >= 96 && lx <= 118) {
+			BlockState bone = piece(m, Level7Shipwreck.crypt(seed, x - lx, z - lz), lx, y, lz);
+			if (bone != null) return bone;
+		}
+		return switch (Level7Shipwreck.part(lx, y, lz)) {
+			case SHELL -> hull(m);
+			case INSIDE -> Level7Shipwreck.walkway(lx, y, lz) ? m.pieces().at(Level7Layout.Piece.HULL_GRATE, Direction.NORTH, 0)
+					: y <= Level7Layout.SEA_TOP ? WATER : AIR;
+			case OUTSIDE -> Level7Shipwreck.platform(lx, y, lz) ? m.pieces().at(Level7Layout.Piece.HULL_GRATE, Direction.NORTH, 0) : null;
+		};
+	}
+
+	private static BlockState hull(Palette m) {
+		return m.pieces().at(Level7Layout.Piece.HULL_PLATE, Direction.NORTH, 0);
+	}
+
+	/** #10 the copper propeller torn off the stern, standing on its edge on the floor: four blades round a hub. */
+	private static @Nullable BlockState propeller(long seed, int x, int y, int z, int lx, int lz) {
+		int dz = Math.abs(lz - Level7Layout.HOUSE_CENTER);
+		if (dz > 1 || Math.abs(lx - Level7Shipwreck.PROP_X) > Level7Shipwreck.PROP_R) return null;
+		int hubY = Math.max(Level7Shipwreck.PROP_Y, Level7Layout.seabedY(seed, x - lx + Level7Shipwreck.PROP_X, z) + Level7Shipwreck.PROP_R);
+		double dx = lx - Level7Shipwreck.PROP_X, dy = y - hubY, r = Math.hypot(dx, dy);
+		if (r <= 1.6) return COPPER;
+		if (r > Level7Shipwreck.PROP_R || dz > 0) return null;
+		double a = Math.atan2(dy, dx);
+		for (int k = 0; k < 4; k++) {
+			double off = a - (0.4 + k * Math.PI / 2);
+			if (Math.cos(off) > 0 && Math.abs(r * Math.sin(off)) <= 1.6 - 0.1 * r) return COPPER;
+		}
+		return null;
+	}
+
+	/** A room of the wreck: riveted walls, grated or carpeted floor, its own furnishing; water up to its waterline. */
+	private static BlockState shipRoom(Palette m, Level7Shipwreck.Room r, long seed, int x, int y, int z, int lx, int lz, boolean water) {
+		BlockState fill = water ? WATER : AIR;
+		String id = r.scene();
+		int cx = (r.minX() + r.maxX()) / 2, cz = (r.minZ() + r.maxZ()) / 2;
+		BlockState grate = m.pieces().at(Level7Layout.Piece.HULL_GRATE, Direction.NORTH, 0);
+		BlockState rivet = m.pieces().at(Level7Layout.Piece.RIVET_WALL, Direction.NORTH, 0);
+		if (y == r.minY()) {
+			if (r.hatch() && Math.abs(lx - (r.minX() + 3)) <= 1 && Math.abs(lz - cz) <= 1) return WATER; // the way in, from below
+			if (r.wall(lx, y + 1, lz) && (lx == r.minX() || lx == r.maxX() || lz == r.minZ() || lz == r.maxZ())) return rivet;
+			if (id.equals("l7_ship_11")) return Math.floorMod(columnHash(seed ^ 0xCA97L, x, z), 7) == 0 ? m.tarRock() : m.carpet();
+			return id.equals("l7_ship_04") ? m.carpet() : grate;
+		}
+		if (y == r.maxY()) {
+			int dome = id.equals("l7_ship_04") ? 3 : id.equals("l7_ship_06") ? 2 : -1;
+			if (dome > 0 && Math.hypot(lx - cx, lz - cz) <= dome + 0.5) return GLASS;
+			return hull(m);
+		}
+		boolean xWall = lx == r.minX() || lx == r.maxX(), zWall = lz == r.minZ() || lz == r.maxZ();
+		if (xWall || zWall) {
+			int up = y - r.minY();
+			if (!r.hatch() && xWall && Math.abs(lz - cz) <= 1 && up <= 2) return fill;              // doors fore and aft
+			if (id.equals("l7_ship_03")) {
+				if (lz == r.maxZ() && Math.abs(lx - Level7Shipwreck.BOARD_DOOR_X) <= 1 && up <= 2) return fill;  // to the boarding door
+				if (lx == r.minX() && up >= 2 && up <= 4 && Math.abs(lz - cz) <= 5) return GLASS;   // the bridge's front windows
+			}
+			if (id.equals("l7_ship_05") && lz == r.minZ() && (up == 2 || up == 3) && lx % 2 == 0) return GLASS;  // promenade windows
+			return rivet;
+		}
+		switch (id) {
+			case "l7_ship_04" -> { // chandelier
+				if (lx == cx && lz == cz && y >= r.maxY() - 3) return wet(CHAIN, water);
+				if (lx == cx && lz == cz && y == r.maxY() - 4) return wet(Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true), water);
+			}
+			case "l7_ship_06" -> { // the grand staircase, a spiral round a post with steps missing
+				if (lx == cx && lz == cz) return m.beam();
+				int k = y - r.minY() - 1;
+				double a = k * Math.PI / 4;
+				if (k % 5 != 3 && lx == cx + (int) Math.round(2.4 * Math.cos(a)) && lz == cz + (int) Math.round(2.4 * Math.sin(a))) {
+					return Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.from2DDataValue(k & 3))
+							.setValue(BlockStateProperties.WATERLOGGED, water);
+				}
+			}
+			case "l7_ship_07" -> { // two grated decks, the top one with a way up, and the engine's pistons
+				if (y == Level7Shipwreck.ENGINE_GRATE_Y) return grate;
+				if (y == Level7Shipwreck.ENGINE_TOP_GRATE_Y) return lx >= r.maxX() - 2 && lz >= r.maxZ() - 2 ? fill : grate;
+				if ((lx == 77 || lx == 80) && (lz == 76 || lz == 84) && y < Level7Shipwreck.ENGINE_TOP_GRATE_Y) {
+					return y == Level7Shipwreck.ENGINE_GRATE_Y - 1 || y == Level7Shipwreck.ENGINE_TOP_GRATE_Y - 1
+							? Blocks.PISTON.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.DOWN) : hull(m);
+				}
+			}
+			case "l7_ship_08" -> { // containers, and the chains the car hangs from
+				if (y <= r.minY() + 2 && lx >= 91 && lx <= 95 && (lz >= 75 && lz <= 77 || lz >= 83 && lz <= 87)) {
+					return (lz < cz ? Blocks.DYED_TERRACOTTA.blue() : Blocks.DYED_TERRACOTTA.red()).defaultBlockState();
+				}
+				if (y >= 63 && (lx == 89 && lz == 79 || lx == 91 && lz == 80)) return wet(CHAIN, water);
+			}
+			case "l7_ship_11" -> {
+				if (lx == r.minX() + 1 && lz == r.minZ() + 1 && y == r.minY() + 1) return Blocks.JUKEBOX.defaultBlockState();
+			}
+			default -> {
+			}
+		}
+		// most of the wreck is dark; now and then a sea pickle glows dim green on a flooded floor
+		if (water && y == r.minY() + 1 && Math.floorMod(columnHash(seed ^ 0x91C7L, x, z), 41) == 0) return Blocks.SEA_PICKLE.defaultBlockState();
+		return fill;
 	}
 
 	private static final BlockState PINK = Blocks.DYED_TERRACOTTA.pink().defaultBlockState();

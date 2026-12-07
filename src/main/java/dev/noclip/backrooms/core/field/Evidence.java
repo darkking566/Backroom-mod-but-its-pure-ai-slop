@@ -78,6 +78,20 @@ public final class Evidence {
 	public static void registerFlashListener(java.util.function.BiConsumer<ServerLevel, ServerPlayer> listener) {
 		FLASH_LISTENERS.add(listener);
 	}
+	/** A level's own photo spots (core does not know the levels): what is in frame from this eye and look, or null. */
+	public interface SceneSpot {
+		@org.jspecify.annotations.Nullable Spot at(ServerLevel level, ServerPlayer player, Vec3 eye, Vec3 look);
+	}
+
+	/** A scene a level reports: its id ({@code scene.noclip_backrooms.<id>} names it), its worth and how far off it is. */
+	public record Spot(String id, int value, double distance) {
+	}
+
+	private static final java.util.List<SceneSpot> SCENE_SPOTS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+	public static void registerSceneSpot(SceneSpot spot) {
+		SCENE_SPOTS.add(spot);
+	}
 	static final int MIN_DISTANCE = 300, SCAN_TICKS = 400;
 	/** What a photo of each creature is worth; anything else hostile 25; a photo of nothing 5. */
 	static final Map<String, Integer> SUBJECTS = Map.ofEntries(Map.entry("smiler", 60), Map.entry("hound", 40), Map.entry("skin_stealer", 80),
@@ -284,6 +298,10 @@ public final class Evidence {
 			}
 			Vec3 eye = player.getEyePosition();
 			Vec3 look = player.getLookAngle();
+			for (SceneSpot spot : SCENE_SPOTS) {
+				Spot s = spot.at(level, player, eye, look);
+				if (s != null) return new SceneShot(s.id(), s.value(), s.distance());
+			}
 			double minDot = PhotoImage.minDot(28, zoom);
 			BlockPos origin = player.blockPosition();
 			int r = (int) CAMERA_RANGE;

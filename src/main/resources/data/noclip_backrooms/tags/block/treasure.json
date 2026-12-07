@@ -23,6 +23,7 @@
     "minecraft:chest",
     "minecraft:trapped_chest",
     "minecraft:barrel",
-    "noclip_backrooms:l7_wreck_crate"
+    "noclip_backrooms:l7_wreck_crate",
+    "noclip_backrooms:l7_captain_safe"
   ]
 }

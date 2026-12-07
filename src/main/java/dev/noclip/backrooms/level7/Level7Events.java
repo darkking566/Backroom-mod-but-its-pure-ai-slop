@@ -111,6 +111,10 @@ public final class Level7Events {
 			player.hurtServer(level, level.damageSources().freeze(), 0.5F);
 		}
 		Level7Exits.everySecond(level, player, band, cold);
+		Level7Thing.everySecond(level, player);
+		Level7Tiny.everySecond(level, player);
+		Level7Cultists.everySecond(level, player);
+		Level7Micro.everySecond(level, player, band);
 		int pressure = inWater ? Level7Survival.pressure(band) : 0;
 		int slow = (cold >= Level7Survival.SLOW_COLD ? 1 : 0) + (pressure >= 1 ? 1 : 0) - 1;
 		if (slow >= 0) player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, slow, true, false, true));
@@ -152,6 +156,7 @@ public final class Level7Events {
 		if (player.hasAttached(SURFACE_AIR)) player.removeAttached(SURFACE_AIR);
 		if (player.hasAttached(ALTAR_TOUCHED)) player.removeAttached(ALTAR_TOUCHED);
 		if (player.hasAttached(IN_SEAM)) player.removeAttached(IN_SEAM);
+		Level7Cultists.leave(player);
 		AttributeInstance swim = player.getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY);
 		if (swim != null && swim.getModifier(SWIM) != null) swim.removeModifier(SWIM);
 	}

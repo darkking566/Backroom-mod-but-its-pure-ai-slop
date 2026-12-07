@@ -125,6 +125,13 @@ public final class Level7Blocks {
 	public static final Block BUBBLE_VENT = register("l7_bubble_vent", rock(MapColor.COLOR_BLACK), Level7BubbleVentBlock::new);
 	public static final Block BURIED_TABLE = register("l7_buried_table", furniture(MapColor.WOOD, SoundType.WOOD, 1.5F),
 			p -> new SunkenBigPropBlock(p, 2, 1, 9));
+	// B22 the sunken colossus: the captain's safe (treasure, opened), the drain valve (#08), the car hanging in the hold
+	public static final Block CAPTAIN_SAFE = register("l7_captain_safe", furniture(MapColor.COLOR_GRAY, SoundType.METAL, 3.0F),
+			p -> new BigPropBlock(p, 1, 1, 15));
+	public static final Block DRAIN_VALVE = register("l7_drain_valve", furniture(MapColor.COLOR_BROWN, SoundType.METAL, 3.0F),
+			Level7DrainValveBlock::new);
+	public static final Block HOLD_CAR = register("l7_hold_car", furniture(MapColor.COLOR_RED, SoundType.METAL, 3.0F),
+			p -> new SunkenBigPropBlock(p, 3, 2, 26));
 	public static final Block BURIED_CHAIR = register("l7_buried_chair", furniture(MapColor.WOOD, SoundType.WOOD, 1.2F),
 			p -> new SunkenBigPropBlock(p, 1, 1, 12));
 

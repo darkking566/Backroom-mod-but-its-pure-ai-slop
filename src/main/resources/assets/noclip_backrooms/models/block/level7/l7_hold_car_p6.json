@@ -1,0 +1,74 @@
+{
+  "textures": {
+    "paint": "noclip_backrooms:block/level7/l7_prop_car_paint",
+    "glass": "noclip_backrooms:block/level7/l7_lamp_tube_off",
+    "dark": "noclip_backrooms:block/level7/l7_prop_tar",
+    "particle": "noclip_backrooms:block/level7/l7_prop_car_paint"
+  },
+  "elements": [
+    {
+      "from": [
+        10,
+        0,
+        3
+      ],
+      "to": [
+        16,
+        8,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glass"
+        },
+        "south": {
+          "texture": "#glass"
+        },
+        "east": {
+          "texture": "#glass"
+        },
+        "west": {
+          "texture": "#glass"
+        },
+        "up": {
+          "texture": "#glass"
+        },
+        "down": {
+          "texture": "#glass"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        8,
+        4
+      ],
+      "to": [
+        16,
+        10,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#paint"
+        },
+        "south": {
+          "texture": "#paint"
+        },
+        "east": {
+          "texture": "#paint"
+        },
+        "west": {
+          "texture": "#paint"
+        },
+        "up": {
+          "texture": "#paint"
+        },
+        "down": {
+          "texture": "#paint"
+        }
+      }
+    }
+  ]
+}

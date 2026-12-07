@@ -1,0 +1,1635 @@
+{
+ "texture_atlas": {
+  "width": 128,
+  "height": 128
+ },
+ "parts": [
+  {
+   "name": "Body",
+   "parent": "root",
+   "pivot_mc": [
+    0,
+    7,
+    0
+   ],
+   "rest_rot_rad_mc": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin_mc": [
+      -7,
+      -13,
+      -3.5
+     ],
+     "size_mc": [
+      14,
+      13,
+      7
+     ],
+     "uv_region": [
+      0,
+      0
+     ]
+    },
+    {
+     "origin_mc": [
+      -6,
+      -11,
+      -4.5
+     ],
+     "size_mc": [
+      3,
+      3,
+      3
+     ],
+     "uv_region": [
+      96,
+      22
+     ]
+    },
+    {
+     "origin_mc": [
+      3,
+      -4,
+      2
+     ],
+     "size_mc": [
+      3,
+      3,
+      3
+     ],
+     "uv_region": [
+      96,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Head",
+   "parent": "Body",
+   "pivot_mc": [
+    0,
+    -13,
+    0
+   ],
+   "rest_rot_rad_mc": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin_mc": [
+      -4,
+      -9,
+      -4
+     ],
+     "size_mc": [
+      8,
+      9,
+      8
+     ],
+     "uv_region": [
+      44,
+      0
+     ]
+    },
+    {
+     "origin_mc": [
+      -4,
+      -8,
+      -4.3
+     ],
+     "size_mc": [
+      8,
+      7,
+      1
+     ],
+     "uv_region": [
+      52,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ShellL",
+   "parent": "Head",
+   "pivot_mc": [
+    -4,
+    -4.5,
+    -4
+   ],
+   "rest_rot_rad_mc": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin_mc": [
+      0,
+      -4,
+      -1.5
+     ],
+     "size_mc": [
+      4,
+      8,
+      1
+     ],
+     "uv_region": [
+      40,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ShellR",
+   "parent": "Head",
+   "pivot_mc": [
+    4,
+    -4.5,
+    -4
+   ],
+   "rest_rot_rad_mc": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin_mc": [
+      -4,
+      -4,
+      -1.5
+     ],
+     "size_mc": [
+      4,
+      8,
+      1
+     ],
+     "uv_region": [
+      40,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ArmL",
+   "parent": "Body",
+   "pivot_mc": [
+    9,
+    -12,
+    0
+   ],
+   "rest_rot_rad_mc": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin_mc": [
+      -2,
+      -1,
+      -2
+     ],
+     "size_mc": [
+      4,
+      15,
+      4
+     ],
+     "uv_region": [
+      22,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ArmR",
+   "parent": "Body",
+   "pivot_mc": [
+    -9,
+    -12,
+    0
+   ],
+   "rest_rot_rad_mc": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin_mc": [
+      -2,
+      -1,
+      -2
+     ],
+     "size_mc": [
+      4,
+      15,
+      4
+     ],
+     "uv_region": [
+      22,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Spear",
+   "parent": "ArmR",
+   "pivot_mc": [
+    0,
+    13,
+    0
+   ],
+   "rest_rot_rad_mc": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin_mc": [
+      -0.5,
+      -0.5,
+      -22
+     ],
+     "size_mc": [
+      1,
+      1,
+      36
+     ],
+     "uv_region": [
+      0,
+      48
+     ]
+    },
+    {
+     "origin_mc": [
+      -1,
+      -1,
+      -27
+     ],
+     "size_mc": [
+      2,
+      2,
+      5
+     ],
+     "uv_region": [
+      80,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "name": "LegL",
+   "parent": "Body",
+   "pivot_mc": [
+    3.5,
+    0,
+    0
+   ],
+   "rest_rot_rad_mc": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin_mc": [
+      -2.5,
+      0,
+      -2.5
+     ],
+     "size_mc": [
+      5,
+      17,
+      5
+     ],
+     "uv_region": [
+      0,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "name": "LegR",
+   "parent": "Body",
+   "pivot_mc": [
+    -3.5,
+    0,
+    0
+   ],
+   "rest_rot_rad_mc": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin_mc": [
+      -2.5,
+      0,
+      -2.5
+     ],
+     "size_mc": [
+      5,
+      17,
+      5
+     ],
+     "uv_region": [
+      0,
+      22
+     ]
+    },
+    {
+     "origin_mc": [
+      -3,
+      9,
+      -3
+     ],
+     "size_mc": [
+      3,
+      3,
+      3
+     ],
+     "uv_region": [
+      96,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Skin",
+   "parent": "Body",
+   "pivot_mc": [
+    1,
+    -12,
+    3.5
+   ],
+   "rest_rot_rad_mc": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin_mc": [
+      -3,
+      0,
+      0
+     ],
+     "size_mc": [
+      6,
+      14,
+      1
+     ],
+     "uv_region": [
+      76,
+      0
+     ]
+    }
+   ]
+  }
+ ],
+ "animations": {
+  "tread": {
+   "loop": true,
+   "keyframes": [
+    {
+     "time_sec": 0,
+     "joints": {
+      "Body": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "Head": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ArmL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        -0.5
+       ]
+      },
+      "ArmR": {
+       "rot_rad_mc": [
+        -0.35,
+        0,
+        0.1
+       ]
+      },
+      "Spear": {
+       "rot_rad_mc": [
+        1.45,
+        0,
+        0
+       ]
+      },
+      "LegL": {
+       "rot_rad_mc": [
+        0.3,
+        0,
+        0
+       ]
+      },
+      "LegR": {
+       "rot_rad_mc": [
+        -0.3,
+        0,
+        0
+       ]
+      },
+      "Skin": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "time_sec": 1.0,
+     "joints": {
+      "Body": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "Head": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ArmL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        -0.3
+       ]
+      },
+      "ArmR": {
+       "rot_rad_mc": [
+        -0.35,
+        0,
+        0.1
+       ]
+      },
+      "Spear": {
+       "rot_rad_mc": [
+        1.45,
+        0,
+        0
+       ]
+      },
+      "LegL": {
+       "rot_rad_mc": [
+        -0.3,
+        0,
+        0
+       ]
+      },
+      "LegR": {
+       "rot_rad_mc": [
+        0.3,
+        0,
+        0
+       ]
+      },
+      "Skin": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "time_sec": 2.0,
+     "joints": {
+      "Body": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "Head": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ArmL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        -0.5
+       ]
+      },
+      "ArmR": {
+       "rot_rad_mc": [
+        -0.35,
+        0,
+        0.1
+       ]
+      },
+      "Spear": {
+       "rot_rad_mc": [
+        1.45,
+        0,
+        0
+       ]
+      },
+      "LegL": {
+       "rot_rad_mc": [
+        0.3,
+        0,
+        0
+       ]
+      },
+      "LegR": {
+       "rot_rad_mc": [
+        -0.3,
+        0,
+        0
+       ]
+      },
+      "Skin": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "swim": {
+   "loop": true,
+   "keyframes": [
+    {
+     "time_sec": 0,
+     "joints": {
+      "Body": {
+       "rot_rad_mc": [
+        1.35,
+        0,
+        0
+       ]
+      },
+      "Head": {
+       "rot_rad_mc": [
+        -1.1,
+        0,
+        0
+       ]
+      },
+      "ShellL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ArmL": {
+       "rot_rad_mc": [
+        -2.6,
+        0,
+        0
+       ]
+      },
+      "ArmR": {
+       "rot_rad_mc": [
+        -0.9,
+        0,
+        0.1
+       ]
+      },
+      "Spear": {
+       "rot_rad_mc": [
+        1.45,
+        0,
+        0
+       ]
+      },
+      "LegL": {
+       "rot_rad_mc": [
+        0.4,
+        0,
+        0
+       ]
+      },
+      "LegR": {
+       "rot_rad_mc": [
+        -0.4,
+        0,
+        0
+       ]
+      },
+      "Skin": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "time_sec": 0.4,
+     "joints": {
+      "Body": {
+       "rot_rad_mc": [
+        1.35,
+        0,
+        0
+       ]
+      },
+      "Head": {
+       "rot_rad_mc": [
+        -1.1,
+        0,
+        0
+       ]
+      },
+      "ShellL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ArmL": {
+       "rot_rad_mc": [
+        -1.2,
+        0,
+        -0.6
+       ]
+      },
+      "ArmR": {
+       "rot_rad_mc": [
+        -0.9,
+        0,
+        0.1
+       ]
+      },
+      "Spear": {
+       "rot_rad_mc": [
+        1.45,
+        0,
+        0
+       ]
+      },
+      "LegL": {
+       "rot_rad_mc": [
+        -0.4,
+        0,
+        0
+       ]
+      },
+      "LegR": {
+       "rot_rad_mc": [
+        0.4,
+        0,
+        0
+       ]
+      },
+      "Skin": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "time_sec": 0.8,
+     "joints": {
+      "Body": {
+       "rot_rad_mc": [
+        1.35,
+        0,
+        0
+       ]
+      },
+      "Head": {
+       "rot_rad_mc": [
+        -1.1,
+        0,
+        0
+       ]
+      },
+      "ShellL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ArmL": {
+       "rot_rad_mc": [
+        -2.6,
+        0,
+        0
+       ]
+      },
+      "ArmR": {
+       "rot_rad_mc": [
+        -0.9,
+        0,
+        0.1
+       ]
+      },
+      "Spear": {
+       "rot_rad_mc": [
+        1.45,
+        0,
+        0
+       ]
+      },
+      "LegL": {
+       "rot_rad_mc": [
+        0.4,
+        0,
+        0
+       ]
+      },
+      "LegR": {
+       "rot_rad_mc": [
+        -0.4,
+        0,
+        0
+       ]
+      },
+      "Skin": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "thrust": {
+   "loop": false,
+   "keyframes": [
+    {
+     "time_sec": 0,
+     "joints": {
+      "Body": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "Head": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ArmL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ArmR": {
+       "rot_rad_mc": [
+        -0.4,
+        0,
+        0.1
+       ]
+      },
+      "Spear": {
+       "rot_rad_mc": [
+        1.45,
+        0,
+        0
+       ]
+      },
+      "LegL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "LegR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "Skin": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "time_sec": 0.2,
+     "joints": {
+      "Body": {
+       "rot_rad_mc": [
+        0,
+        0.25,
+        0
+       ]
+      },
+      "Head": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ArmL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ArmR": {
+       "rot_rad_mc": [
+        -0.2,
+        0,
+        0.1
+       ]
+      },
+      "Spear": {
+       "rot_rad_mc": [
+        1.45,
+        0,
+        0
+       ]
+      },
+      "LegL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "LegR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "Skin": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "time_sec": 0.35,
+     "joints": {
+      "Body": {
+       "rot_rad_mc": [
+        0.15,
+        -0.35,
+        0
+       ]
+      },
+      "Head": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ArmL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ArmR": {
+       "rot_rad_mc": [
+        -1.55,
+        0,
+        0
+       ]
+      },
+      "Spear": {
+       "rot_rad_mc": [
+        1.45,
+        0,
+        0
+       ]
+      },
+      "LegL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "LegR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "Skin": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "time_sec": 0.7,
+     "joints": {
+      "Body": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "Head": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ArmL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ArmR": {
+       "rot_rad_mc": [
+        -0.4,
+        0,
+        0.1
+       ]
+      },
+      "Spear": {
+       "rot_rad_mc": [
+        1.45,
+        0,
+        0
+       ]
+      },
+      "LegL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "LegR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "Skin": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "tar": {
+   "loop": false,
+   "keyframes": [
+    {
+     "time_sec": 0,
+     "joints": {
+      "Body": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "Head": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ArmL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ArmR": {
+       "rot_rad_mc": [
+        -0.35,
+        0,
+        0.1
+       ]
+      },
+      "Spear": {
+       "rot_rad_mc": [
+        1.45,
+        0,
+        0
+       ]
+      },
+      "LegL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "LegR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "Skin": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "time_sec": 0.25,
+     "joints": {
+      "Body": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0.15
+       ]
+      },
+      "Head": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ArmL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        -1.4
+       ]
+      },
+      "ArmR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        1.2
+       ]
+      },
+      "Spear": {
+       "rot_rad_mc": [
+        1.45,
+        0,
+        0
+       ]
+      },
+      "LegL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "LegR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "Skin": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "time_sec": 0.5,
+     "joints": {
+      "Body": {
+       "rot_rad_mc": [
+        0,
+        0,
+        -0.15
+       ]
+      },
+      "Head": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ArmL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        -1.2
+       ]
+      },
+      "ArmR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        1.0
+       ]
+      },
+      "Spear": {
+       "rot_rad_mc": [
+        1.45,
+        0,
+        0
+       ]
+      },
+      "LegL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "LegR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "Skin": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "time_sec": 1.0,
+     "joints": {
+      "Body": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "Head": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ShellR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ArmL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ArmR": {
+       "rot_rad_mc": [
+        -0.35,
+        0,
+        0.1
+       ]
+      },
+      "Spear": {
+       "rot_rad_mc": [
+        1.45,
+        0,
+        0
+       ]
+      },
+      "LegL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "LegR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "Skin": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "open": {
+   "loop": true,
+   "keyframes": [
+    {
+     "time_sec": 0,
+     "joints": {
+      "Body": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "Head": {
+       "rot_rad_mc": [
+        -0.2,
+        0,
+        0
+       ]
+      },
+      "ShellL": {
+       "rot_rad_mc": [
+        0,
+        1.35,
+        0
+       ]
+      },
+      "ShellR": {
+       "rot_rad_mc": [
+        0,
+        -1.35,
+        0
+       ]
+      },
+      "ArmL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ArmR": {
+       "rot_rad_mc": [
+        -0.35,
+        0,
+        0.1
+       ]
+      },
+      "Spear": {
+       "rot_rad_mc": [
+        1.45,
+        0,
+        0
+       ]
+      },
+      "LegL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "LegR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "Skin": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "time_sec": 1.0,
+     "joints": {
+      "Body": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "Head": {
+       "rot_rad_mc": [
+        -0.25,
+        0,
+        0
+       ]
+      },
+      "ShellL": {
+       "rot_rad_mc": [
+        0,
+        1.45,
+        0
+       ]
+      },
+      "ShellR": {
+       "rot_rad_mc": [
+        0,
+        -1.45,
+        0
+       ]
+      },
+      "ArmL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "ArmR": {
+       "rot_rad_mc": [
+        -0.35,
+        0,
+        0.1
+       ]
+      },
+      "Spear": {
+       "rot_rad_mc": [
+        1.45,
+        0,
+        0
+       ]
+      },
+      "LegL": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "LegR": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      },
+      "Skin": {
+       "rot_rad_mc": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    }
+   ]
+  }
+ }
+}

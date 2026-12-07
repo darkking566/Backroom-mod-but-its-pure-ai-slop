@@ -28,6 +28,8 @@ import dev.noclip.backrooms.monsters.samantha.Samantha;
 import dev.noclip.backrooms.monsters.shadowsecretary.ShadowSecretary;
 import dev.noclip.backrooms.monsters.shadowsecretary.ShadowSecretarySpawns;
 import dev.noclip.backrooms.monsters.shepherdsnake.ShepherdSnake;
+import dev.noclip.backrooms.monsters.thingoflevel7.ThingOfLevel7;
+import dev.noclip.backrooms.monsters.tiny.Tiny;
 import dev.noclip.backrooms.monsters.shriek.Shriek;
 import dev.noclip.backrooms.monsters.skinstealer.SkinStealer;
 import dev.noclip.backrooms.monsters.smiler.Smiler;
@@ -86,6 +88,12 @@ public final class Monsters {
 	public static final EntityType<ShepherdSnake> SHEPHERD_SNAKE = register("shepherd_snake",
 			EntityType.Builder.of(ShepherdSnake::new, MobCategory.MONSTER).sized(2.4F, 3.8F).eyeHeight(3.4F).clientTrackingRange(16));
 	public static final Item SHEPHERD_SNAKE_SPAWN_EGG = registerEgg("shepherd_snake_spawn_egg", SHEPHERD_SNAKE);
+	public static final EntityType<ThingOfLevel7> THING_OF_LEVEL7 = register("thing_of_level7",
+			EntityType.Builder.of(ThingOfLevel7::new, MobCategory.MONSTER).sized(3.0F, 3.0F).eyeHeight(2.0F).clientTrackingRange(16));
+	public static final Item THING_OF_LEVEL7_SPAWN_EGG = registerEgg("thing_of_level7_spawn_egg", THING_OF_LEVEL7);
+	public static final EntityType<Tiny> TINY = register("tiny_level7",
+			EntityType.Builder.of(Tiny::new, MobCategory.MONSTER).sized(0.9F, 2.4F).eyeHeight(2.1F).clientTrackingRange(16));
+	public static final Item TINY_SPAWN_EGG = registerEgg("tiny_level7_spawn_egg", TINY);
 	public static final EntityType<Nguithrxurh> NGUITHRXURH = register("nguithrxurh",
 			EntityType.Builder.of(Nguithrxurh::new, MobCategory.MONSTER).sized(1.65F, 1.05F).eyeHeight(0.62F).clientTrackingRange(12));
 	public static final Item NGUITHRXURH_SPAWN_EGG = registerEgg("nguithrxurh_spawn_egg", NGUITHRXURH);
@@ -256,6 +264,8 @@ public final class Monsters {
 		FabricDefaultAttributeRegistry.register(SHRIEK, Shriek.createAttributes());
 		FabricDefaultAttributeRegistry.register(CRAWLER, Crawler.createAttributes());
 		FabricDefaultAttributeRegistry.register(SHEPHERD_SNAKE, ShepherdSnake.createAttributes());
+		FabricDefaultAttributeRegistry.register(THING_OF_LEVEL7, ThingOfLevel7.createAttributes());
+		FabricDefaultAttributeRegistry.register(TINY, Tiny.createAttributes());
 		FabricDefaultAttributeRegistry.register(NGUITHRXURH, Nguithrxurh.createAttributes());
 		FabricDefaultAttributeRegistry.register(DEATHMOTH, Deathmoth.createAttributes());
 		FabricDefaultAttributeRegistry.register(FACELING, Faceling.createAttributes());
@@ -290,6 +300,8 @@ public final class Monsters {
 			output.accept(SHRIEK_SPAWN_EGG);
 			output.accept(CRAWLER_SPAWN_EGG);
 			output.accept(SHEPHERD_SNAKE_SPAWN_EGG);
+			output.accept(THING_OF_LEVEL7_SPAWN_EGG);
+			output.accept(TINY_SPAWN_EGG);
 			output.accept(NGUITHRXURH_SPAWN_EGG);
 			output.accept(DEATHMOTH_SPAWN_EGG);
 			output.accept(FACELING_SPAWN_EGG);

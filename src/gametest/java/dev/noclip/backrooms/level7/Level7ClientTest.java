@@ -1,15 +1,20 @@
 package dev.noclip.backrooms.level7;
 
 import dev.noclip.backrooms.core.LevelExits;
+import dev.noclip.backrooms.monsters.thingoflevel7.ThingOfLevel7;
+import dev.noclip.backrooms.monsters.tiny.Tiny;
 import dev.noclip.backrooms.core.look.Look;
 import dev.noclip.backrooms.level6.Level6;
 import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Level 7 B02: arrive through the exit key "7", stand inside the entrance house, step out of the door into the sea
@@ -399,6 +404,308 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				shoot(context, game, at[0] + 0.5, cy, at[1] + 20.5, 180, 10, "l7_b15_" + kind.name().toLowerCase());
 			}
 
+			// B16-B17: the Thing of Level 7. Comes with its tag; sees what moves, not what keeps still; lets go past the pact
+			// line; turns to a flare; cannot be hurt; is never saved; too wide for the crevice; its tar words by the cave.
+			if (ThingOfLevel7.seeRange(true, true, false) != 48 || ThingOfLevel7.seeRange(true, false, false) != 16
+					|| ThingOfLevel7.seeRange(false, true, false) != 4 || ThingOfLevel7.seeRange(true, true, true) != 24) {
+				throw new IllegalStateException("Thing sight ranges are off");
+			}
+			// open midnight water off the shelf: room for the diver and, 12 blocks south, for the Thing
+			int[] open = new int[1];
+			server.runOnServer(s -> {
+				var l7 = Level7.active(s);
+				for (int z = c7 + 40; z < c7 + 300 && open[0] == 0; z += 4) {
+					l7.getChunk((c7) >> 4, z >> 4);
+					l7.getChunk((c7) >> 4, (z + 20) >> 4);
+					if (l7.noCollision(new net.minecraft.world.phys.AABB(c7 - 2, 35, z - 2, c7 + 10, 45, z + 16))
+							&& l7.getFluidState(new net.minecraft.core.BlockPos(c7, 40, z)).is(net.minecraft.tags.FluidTags.WATER)) open[0] = z;
+				}
+				if (open[0] == 0) throw new IllegalStateException("No open midnight water south of the house");
+			});
+			double tx = c7 + 0.5, ty = 38, tz = open[0] + 12.5, px = c7 + 0.5, pz = open[0] + 0.5;
+			ThingOfLevel7[] thing = new ThingOfLevel7[1];
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				p.teleportTo(Level7.active(s), px, 40, pz, Set.of(), 180, 0, true);
+				p.setGameMode(GameType.SURVIVAL);
+				p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 1200, 4));
+				for (int i = 0; i < 20 && thing[0] == null; i++) thing[0] = Level7Thing.spawnNear(Level7.active(s), p);
+				if (thing[0] == null) throw new IllegalStateException("No room for the Thing anywhere off the shelf");
+				if (!thing[0].entityTags().contains(Level7Thing.TAG)) throw new IllegalStateException("Thing spawned without its tag");
+				thing[0].snapTo(tx, ty, tz, 0, 0);
+				if (thing[0].shouldBeSaved()) throw new IllegalStateException("The Thing would be saved with the level");
+			});
+			for (int i = 0; i < 8; i++) { // keeping still 12 blocks off: not seen
+				server.runOnServer(s -> {
+					thing[0].snapTo(tx, ty, tz, 0, 0);
+					player(s).teleportTo(Level7.active(s), px, 40, pz, Set.of(), 180, 0, true);
+				});
+				context.waitTicks(5);
+			}
+			server.runOnServer(s -> {
+				if (thing[0].target() != null) throw new IllegalStateException("The Thing saw a diver who kept still");
+			});
+			for (int i = 0; i < 10; i++) { // swimming across in the dark 12 blocks off: seen
+				double x = px + i * 0.8;
+				server.runOnServer(s -> {
+					thing[0].snapTo(tx, ty, tz, 0, 0);
+					player(s).teleportTo(Level7.active(s), x, 40, pz, Set.of(), 180, 0, true);
+				});
+				context.waitTicks(5);
+			}
+			server.runOnServer(s -> {
+				if (!player(s).getUUID().equals(thing[0].target())) throw new IllegalStateException("The Thing did not see a moving diver: " + thing[0].mode());
+				player(s).teleportTo(Level7.active(s), px, ThingOfLevel7.PACT_Y + 4, pz, Set.of(), 180, 0, true);
+			});
+			context.waitTicks(25);
+			server.runOnServer(s -> {
+				if (thing[0].target() != null) throw new IllegalStateException("The Thing followed past the pact line");
+				if (thing[0].getY() + thing[0].getBbHeight() > ThingOfLevel7.PACT_Y) throw new IllegalStateException("The Thing is above the line");
+				var at = thing[0].position().add(6, 2, 0);
+				for (var listener : dev.noclip.backrooms.items.BackroomsConsumableItem.FLARE_LISTENERS) listener.accept(Level7.active(s), at);
+				if (thing[0].mode() != ThingOfLevel7.Mode.LURED) throw new IllegalStateException("A flare did not draw the Thing");
+				float health = thing[0].getHealth();
+				thing[0].hurtServer(Level7.active(s), s.overworld().damageSources().playerAttack(player(s)), 50);
+				if (thing[0].getHealth() < health) throw new IllegalStateException("The Thing was hurt");
+				var crevice = new net.minecraft.core.BlockPos(c7 + 12, 45, c7);
+				if (Level7.active(s).noCollision(dev.noclip.backrooms.monsters.Monsters.THING_OF_LEVEL7.getSpawnAABB(crevice.getX() + 0.5, crevice.getY(), crevice.getZ() + 0.5))) {
+					throw new IllegalStateException("The Thing would fit through the crevice");
+				}
+				player(s).setGameMode(GameType.SPECTATOR);
+				thing[0].setNoAi(true);
+				thing[0].snapTo(tx, ty, tz, 90, 0);
+			});
+			shoot(context, game, tx - 6, ty + 3, tz + 18, 200, 10, "l7_b16_thing_side");
+			shoot(context, game, tx - 30, ty + 6, tz - 4, 280, 8, "l7_b16_thing_length");
+			dev.noclip.backrooms.core.ExitSigns.Hint[] tars = new dev.noclip.backrooms.core.ExitSigns.Hint[1];
+			server.runOnServer(s -> tars[0] = Level7Exits.tarWords(Level7ChunkGenerator.planSeed(Level7.active(s).getChunkSource().randomState())));
+			var tar = tars[0];
+			if (tar == null) throw new IllegalStateException("No rock wall in the Level 8 tunnel to write on");
+			shoot(context, game, tar.at().x, tar.at().y, tar.at().z + 2.5, 180, 0, "l7_b17_tar_words");
+			context.waitTicks(40);
+			server.runOnServer(s -> {
+				var words = Level7.active(s).getEntitiesOfClass(net.minecraft.world.entity.Display.TextDisplay.class,
+						new net.minecraft.world.phys.AABB(tar.at(), tar.at()).inflate(2), e -> e.entityTags().contains(dev.noclip.backrooms.core.ExitSigns.TAG));
+				if (words.isEmpty()) throw new IllegalStateException("No tar words in the Level 8 tunnel at " + tar.at());
+				var wall = net.minecraft.core.BlockPos.containing(tar.at()).relative(net.minecraft.core.Direction.NORTH);
+				if (Level7.active(s).getBlockState(wall).getCollisionShape(Level7.active(s), wall).isEmpty()) {
+					throw new IllegalStateException("Tar words hang in the open water at " + tar.at());
+				}
+				thing[0].discard();
+			});
+
+			// B18-B19: Tiny. Hears what moves (the surface loudest), not what keeps still; lets go of anyone on land or down
+			// past the pact line; hitting it only opens its mouth; the horn drives it off; from land it talks.
+			if (Tiny.hearRange(true, true, 0) != 96 || Tiny.hearRange(true, false, 0) != 24 || Tiny.hearRange(false, false, 0) != 8
+					|| Tiny.hearRange(true, false, 1) != 36) {
+				throw new IllegalStateException("Tiny's hearing ranges are off");
+			}
+			int[] day = new int[1];
+			server.runOnServer(s -> {
+				var l7 = Level7.active(s);
+				for (int z = c7 + 50; z < c7 + 300 && day[0] == 0; z += 4) {
+					l7.getChunk(c7 >> 4, z >> 4);
+					l7.getChunk(c7 >> 4, (z + 16) >> 4);
+					if (l7.noCollision(new net.minecraft.world.phys.AABB(c7 - 2, 104, z - 2, c7 + 10, 116, z + 14))
+							&& l7.getFluidState(new net.minecraft.core.BlockPos(c7, 110, z)).is(net.minecraft.tags.FluidTags.WATER)) day[0] = z;
+				}
+				if (day[0] == 0) throw new IllegalStateException("No open daylight water south of the house");
+			});
+			double kx = c7 + 0.5, ky = 108, kz = day[0] + 10.5, wx = c7 + 0.5, wz = day[0] + 0.5;
+			Tiny[] tiny = new Tiny[1];
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				p.teleportTo(Level7.active(s), wx, 110, wz, Set.of(), 180, 0, true);
+				p.setGameMode(GameType.SURVIVAL);
+				p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 1200, 4));
+				Level7.active(s).getEntities(dev.noclip.backrooms.monsters.Monsters.TINY, e -> true).forEach(net.minecraft.world.entity.Entity::discard);
+				for (int i = 0; i < 20 && tiny[0] == null; i++) tiny[0] = Level7Tiny.spawnNear(Level7.active(s), p);
+				if (tiny[0] == null) throw new IllegalStateException("No room for Tiny anywhere");
+				if (!tiny[0].entityTags().contains(Level7Tiny.TAG)) throw new IllegalStateException("Tiny spawned without its tag");
+				if (tiny[0].shouldBeSaved()) throw new IllegalStateException("Tiny would be saved with the level");
+			});
+			java.util.function.BiConsumer<Double, Double> hold = (x, y) -> server.runOnServer(s -> {
+				tiny[0].snapTo(kx, ky, kz, 0, 0);
+				player(s).teleportTo(Level7.active(s), x, y, wz, Set.of(), 180, 0, true);
+			});
+			for (int i = 0; i < 8; i++) {
+				hold.accept(wx, 110.0);
+				context.waitTicks(5);
+			}
+			server.runOnServer(s -> {
+				if (tiny[0].target() != null) throw new IllegalStateException("Tiny heard a swimmer who kept still");
+			});
+			for (int i = 0; i < 10; i++) {
+				hold.accept(wx + i * 0.8, 110.0);
+				context.waitTicks(5);
+			}
+			server.runOnServer(s -> {
+				if (!player(s).getUUID().equals(tiny[0].target())) throw new IllegalStateException("Tiny did not hear a moving swimmer: " + tiny[0].mode());
+			});
+			for (int i = 0; i < 4; i++) { // on land (the house floor): let go
+				server.runOnServer(s -> {
+					tiny[0].snapTo(kx, ky, kz, 0, 0);
+					player(s).teleportTo(Level7.active(s), c7 + 0.5, Level7Layout.SLAB_Y + 1, c7 + 0.5, Set.of(), 180, 0, true);
+				});
+				context.waitTicks(5);
+			}
+			server.runOnServer(s -> {
+				if (tiny[0].target() != null) throw new IllegalStateException("Tiny kept after someone on land");
+			});
+			for (int i = 0; i < 10; i++) {
+				hold.accept(wx + i * 0.8, 110.0);
+				context.waitTicks(5);
+			}
+			for (int i = 0; i < 6; i++) { // down past the pact line: let go, and it stays above
+				hold.accept(wx + i * 0.8, (double) Tiny.PACT_Y - 10);
+				context.waitTicks(5);
+			}
+			server.runOnServer(s -> {
+				if (tiny[0].target() != null) throw new IllegalStateException("Tiny followed below the pact line");
+				player(s).teleportTo(Level7.active(s), wx, 110, wz, Set.of(), 180, 0, true);
+				tiny[0].hurtServer(Level7.active(s), s.overworld().damageSources().playerAttack(player(s)), 50);
+				if (tiny[0].getHealth() < tiny[0].getMaxHealth()) throw new IllegalStateException("Tiny was hurt");
+				if (tiny[0].mode() != Tiny.Mode.MAW) throw new IllegalStateException("Hitting Tiny did not open its mouth: " + tiny[0].mode());
+				if (Level7Tiny.sound(Level7.active(s), player(s)) < 1 || tiny[0].mode() != Tiny.Mode.FLEE) {
+					throw new IllegalStateException("The horn did not drive Tiny off");
+				}
+			});
+			context.waitTicks(40);
+			server.runOnServer(s -> {
+				if (tiny[0].distanceTo(player(s)) < 12) throw new IllegalStateException("Tiny did not back off from the horn");
+				if (tiny[0].getY() < Tiny.PACT_Y) throw new IllegalStateException("Tiny went below the pact line");
+				player(s).teleportTo(Level7.active(s), c7 + 0.5, Level7Layout.SLAB_Y + 1, c7 + 0.5, Set.of(), 180, 0, true);
+			});
+			context.waitTicks(5); // out of the water only once a tick has seen it
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				var said = tiny[0].interact(p, net.minecraft.world.InteractionHand.MAIN_HAND, tiny[0].position());
+				if (!said.consumesAction()) throw new IllegalStateException("Tiny did not talk to someone on land: " + said);
+				p.setGameMode(GameType.SPECTATOR);
+				tiny[0].setNoAi(true);
+				tiny[0].snapTo(kx, ky, kz, 180, 0);
+			});
+			shoot(context, game, kx, ky + 1.5, kz - 5, 0, 5, "l7_b18_tiny_daylight");
+			server.runOnServer(s -> tiny[0].snapTo(kx, Tiny.PACT_Y + 3, kz, 180, 0));
+			shoot(context, game, kx, Tiny.PACT_Y + 4.5, kz - 5, 0, 5, "l7_b18_tiny_twilight");
+			server.runOnServer(s -> tiny[0].discard());
+
+			// B20: the fortress cultists. 4 to 9 of them with their tag; a warning, then the nearest drive you out, then let
+			// you go off the island; the altar's mark turns them all.
+			Vec3 fort = Level7Cultists.centre();
+			server.runOnServer(s -> {
+				var l7 = Level7.active(s);
+				ServerPlayer p = player(s);
+				p.teleportTo(l7, fort.x, fort.y + 0.2, fort.z, Set.of(), 0, 0, true);
+				l7.getChunk(net.minecraft.core.BlockPos.containing(fort));
+				Level7Cultists.fill(l7, Level7Cultists.at(l7).size());
+				var cultists = Level7Cultists.at(l7);
+				int want = Level7Cultists.count(Level7ChunkGenerator.planSeed(l7.getChunkSource().randomState()));
+				if (want < 4 || want > 9 || cultists.size() != want) throw new IllegalStateException("Fortress has " + cultists.size() + " cultists, wanted " + want);
+				if (!cultists.stream().allMatch(e -> e.entityTags().contains(Level7Cultists.TAG))) throw new IllegalStateException("Cultist without its tag");
+				p.setGameMode(GameType.SURVIVAL);
+				p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 1200, 4));
+				p.removeAttached(Level7Events.ALTAR_TOUCHED);
+				p.removeAttached(Level7Cultists.INSIDE);
+				Level7Cultists.everySecond(l7, p);
+				if (p.getAttachedOrElse(Level7Cultists.INSIDE, 0) < 1) throw new IllegalStateException("No warning inside the fortress");
+				if (cultists.stream().anyMatch(e -> e.getTarget() == p)) throw new IllegalStateException("Cultists attacked before warning");
+				for (int i = 0; i < Level7Cultists.GRACE + 1; i++) {
+					p.teleportTo(l7, fort.x, fort.y + 0.2, fort.z, Set.of(), 0, 0, true);
+					Level7Cultists.everySecond(l7, p);
+				}
+				if (cultists.stream().noneMatch(e -> e.getTarget() == p)) throw new IllegalStateException("Cultists did not drive out someone who stayed");
+				p.teleportTo(l7, fort.x, Level7Layout.SURFACE_Y, fort.z + 30, Set.of(), 0, 0, true);
+				Level7Cultists.everySecond(l7, p);
+				if (cultists.stream().anyMatch(e -> e.getTarget() == p) || p.hasAttached(Level7Cultists.INSIDE)) {
+					throw new IllegalStateException("Cultists kept after someone who left the island");
+				}
+				p.setAttached(Level7Events.ALTAR_TOUCHED, l7.getGameTime());
+				Level7Cultists.everySecond(l7, p);
+				if (!cultists.stream().allMatch(e -> e.getTarget() == p)) throw new IllegalStateException("The altar's mark did not turn every cultist");
+				p.removeAttached(Level7Events.ALTAR_TOUCHED);
+				p.removeAttached(Level7Cultists.INSIDE);
+				for (var e : cultists) e.setTarget(null);
+				p.setGameMode(GameType.SPECTATOR);
+			});
+			shoot(context, game, fort.x + 0.5, fort.y + 4, fort.z + 14, 180, 18, "l7_b20_fortress_cultists");
+
+			// B21: every small event can be made to happen, and leaves its mark; the hatch's shriek calls the Thing over.
+			server.runOnServer(s -> {
+				var l7 = Level7.active(s);
+				ServerPlayer p = player(s);
+				p.teleportTo(l7, c7 + 0.5, Level7Layout.SURFACE_Y + 0.1, c7 + 60.5, Set.of(), 0, 0, true);
+			});
+			context.waitTicks(80); // the sea round about has its entities loaded
+			server.runOnServer(s -> {
+				var l7 = Level7.active(s);
+				ServerPlayer p = player(s);
+				p.setGameMode(GameType.SURVIVAL);
+				int before = Level7Events.deposit(p);
+				for (var event : Level7Micro.Event.values()) {
+					Level7Micro.odds(l7, p, Level7Layout.bandAt(p.getBlockY()), event);
+					if (!Level7Micro.fire(l7, p, event)) throw new IllegalStateException("Small event " + event + " could not happen");
+				}
+				if (Level7Events.deposit(p) <= before) throw new IllegalStateException("The low call did not thicken the bone haze");
+				for (String tag : new String[] {Level7Micro.FAR_BOAT_TAG, Level7Micro.DINGHY_TAG}) {
+					if (l7.getEntities((net.minecraft.world.entity.Entity) null, p.getBoundingBox().inflate(100), e -> e.entityTags().contains(tag)).isEmpty()) {
+						throw new IllegalStateException("No " + tag + " on the sea");
+					}
+				}
+				var listener = Level7Thing.spawnNear(l7, p);
+				if (listener != null && Level7Thing.hear(l7, listener.position().add(10, 0, 0), 48) < 1) throw new IllegalStateException("The Thing did not hear the hatch");
+				if (listener != null) listener.discard();
+				p.setGameMode(GameType.SPECTATOR);
+			});
+			shoot(context, game, c7 + 0.5, Level7Layout.SURFACE_Y + 3, c7 + 60.5, 0, 10, "l7_b21_far_boat");
+
+			// B22: the Sunken Colossus. Platform, bridge, the banquet hall's air pocket and the captain's dry cabin are there;
+			// every photo spot names itself; the drain valve empties the engine room's lower deck, then fills it again.
+			int[] colossus = new int[2];
+			server.runOnServer(s -> {
+				int[] r = Level7Shipwreck.nearest(Level7Ship.seed(Level7.active(s)));
+				colossus[0] = r[0] * Level7Layout.REGION_SIZE;
+				colossus[1] = r[1] * Level7Layout.REGION_SIZE;
+			});
+			int sx = colossus[0], sz = colossus[1];
+			server.runOnServer(s -> {
+				var l7 = Level7.active(s);
+				ServerPlayer p = player(s);
+				p.setGameMode(GameType.SURVIVAL);
+				if (!l7.getBlockState(new BlockPos(sx + 30, Level7Layout.SURFACE_Y, sz + 97)).is(Level7Blocks.HULL_GRATE_FLOOR)) throw new IllegalStateException("No boarding platform");
+				if (!l7.getBlockState(new BlockPos(sx + 124, 18, sz + 78)).isAir()) throw new IllegalStateException("The captain's cabin is not dry");
+				if (!l7.getBlockState(new BlockPos(sx + 44, 120, sz + 78)).isAir()) throw new IllegalStateException("No air under the banquet hall's dome");
+				if (!l7.getBlockState(new BlockPos(sx + 44, 114, sz + 78)).is(Blocks.WATER)) throw new IllegalStateException("The banquet hall is not flooded");
+				if (!l7.getBlockState(new BlockPos(sx + 128, 16, sz + 80)).is(Level7Blocks.CAPTAIN_SAFE)) throw new IllegalStateException("No captain's safe");
+				p.setAttached(Level7Ship.PHOTOGRAPHED, 0);
+				for (var spotZone : Level7Shipwreck.ZONES) {
+					var eye = new Vec3(sx + (spotZone.minX() + spotZone.maxX() + 1) / 2.0, (spotZone.minY() + spotZone.maxY() + 1) / 2.0,
+							sz + (spotZone.minZ() + spotZone.maxZ() + 1) / 2.0);
+					var spot = Level7Ship.spot(l7, p, eye, new Vec3(0, 0, 1));
+					if (spot == null || !spot.id().equals(spotZone.id())) throw new IllegalStateException("Spot " + spotZone.id() + " read as " + spot);
+				}
+				if (p.getAttachedOrElse(Level7Ship.PHOTOGRAPHED, 0) != 0xFFF) throw new IllegalStateException("Not all 12 spots counted");
+				BlockPos valve = new BlockPos(sx + Level7Shipwreck.VALVE_X, Level7Shipwreck.VALVE_Y, sz + Level7Shipwreck.VALVE_Z);
+				BlockPos deck = valve.offset(-6, 2, 0);
+				if (!l7.getBlockState(valve).is(Level7Blocks.DRAIN_VALVE)) throw new IllegalStateException("No drain valve at " + valve);
+				if (!l7.getBlockState(deck).is(Blocks.WATER)) throw new IllegalStateException("Engine room's lower deck not flooded: " + l7.getBlockState(deck));
+				Level7Ship.drain(l7, valve, true);
+				if (!l7.getBlockState(deck).isAir()) throw new IllegalStateException("The valve did not drain the lower deck");
+				Level7Ship.drain(l7, valve, false);
+				if (!l7.getBlockState(deck).is(Blocks.WATER)) throw new IllegalStateException("The lower deck did not fill again");
+				p.setGameMode(GameType.SPECTATOR);
+			});
+			shoot(context, game, sx - 9.5, 140, sz + 110.5, 221, -8, "l7_b22_bow");
+			shoot(context, game, sx + 30.5, Level7Layout.SURFACE_Y + 1, sz + 98.5, 180, 0, "l7_b22_boarding");
+			shoot(context, game, sx + 34.5, 129, sz + 80.5, 90, 0, "l7_b22_bridge");
+			shoot(context, game, sx + 47.5, 119, sz + 80.5, 90, 25, "l7_b22_banquet");
+			shoot(context, game, sx + 57.5, 94, sz + 82.5, 150, -55, "l7_b22_staircase");
+			shoot(context, game, sx + 81.5, 75, sz + 80.5, 90, 10, "l7_b22_engine");
+			shoot(context, game, sx + 95.5, 59, sz + 80.5, 90, -10, "l7_b22_hold");
+			shoot(context, game, sx + 90.5, 64, sz + 50.5, 0, 0, "l7_b22_gash");
+			shoot(context, game, sx + 146.5, 26, sz + 96.5, 180, 0, "l7_b22_propeller");
+			shoot(context, game, sx + 119.5, 17, sz + 80.5, 270, 10, "l7_b22_captain");
+
 			// Inside the house looking at the door, then out over the porch hole looking down at the sea.
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1, Level7Layout.HOUSE_MIN + 1.5, 0, 10, "l7_b02_house_door");
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1.5, Level7Layout.DOOR_Z - 0.5, 0, 70, "l7_b02_porch_down");
@@ -483,7 +790,15 @@ public final class Level7ClientTest implements FabricClientGameTest {
 			for (int i = 0; i < 12; i++) {
 				server.runOnServer(s -> {
 					ServerPlayer p = player(s);
-					if (health[0] == 0) health[0] = p.getHealth();
+					if (health[0] == 0) {
+						p.setHealth(p.getMaxHealth());
+						p.getFoodData().setFoodLevel(10); // below natural regeneration, which would heal the hurt back
+						p.getFoodData().setSaturation(0);
+						health[0] = p.getHealth();
+					}
+					// The deep's monsters (B16-B19) would otherwise come for the test player here and kill them.
+					Level7.active(s).getEntities(dev.noclip.backrooms.monsters.Monsters.TINY, e -> true).forEach(net.minecraft.world.entity.Entity::discard);
+					Level7.active(s).getEntities(dev.noclip.backrooms.monsters.Monsters.THING_OF_LEVEL7, e -> true).forEach(net.minecraft.world.entity.Entity::discard);
 					p.setAttached(Level7Events.COLD, 96.0);
 					p.teleportTo(Level7.active(s), Level7Layout.HOUSE_CENTER + 300.5, abyss[0], Level7Layout.HOUSE_CENTER + 300.5,
 							Set.of(), 0, 0, true);
@@ -493,7 +808,9 @@ public final class Level7ClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> {
 				ServerPlayer p = player(s);
 				if (p.getTicksFrozen() <= 0) throw new IllegalStateException("No frost at deep cold");
-				if (p.getHealth() >= health[0]) throw new IllegalStateException("Abyss pressure and deep cold never hurt: " + p.getHealth());
+				if (p.getHealth() >= health[0]) throw new IllegalStateException("Abyss pressure and deep cold never hurt: " + p.getHealth() + " from " + health[0]
+						+ " in " + p.level().dimension().identifier() + " y=" + p.getY() + " water=" + p.isInWater() + " riding=" + p.isPassenger()
+						+ " cold=" + Level7Events.cold(p) + " invulnerable=" + p.invulnerableTime + " mode=" + p.gameMode());
 				if (p.isDeadOrDying()) throw new IllegalStateException("Pressure or cold killed the player");
 				p.setAttached(Level7Events.COLD, 0.0);
 				p.setHealth(p.getMaxHealth());

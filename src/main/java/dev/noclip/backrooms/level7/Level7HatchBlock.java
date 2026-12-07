@@ -17,8 +17,8 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * The metal cabin's roof hatch (structures doc #02): opened by hand. A strong arm lifts it silently; anyone else
- * wrenches it with a rusted shriek that carries over the water ({@link #LOUD_RANGE} blocks, which B17's Thing of
- * Level 7 listens for through the vanilla game event).
+ * wrenches it with a rusted shriek that carries over the water ({@link #LOUD_RANGE} blocks; the Thing of Level 7
+ * comes to look, Level7Thing#hear).
  */
 public final class Level7HatchBlock extends TrapDoorBlock {
 	/** Strength points that open it without a sound. */
@@ -44,6 +44,7 @@ public final class Level7HatchBlock extends TrapDoorBlock {
 			level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 1.6F, 0.55F);
 			level.playSound(null, pos, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.6F, 0.5F);
 			level.gameEvent(player, GameEvent.BLOCK_OPEN, pos);
+			if (level instanceof net.minecraft.server.level.ServerLevel server) Level7Thing.hear(server, net.minecraft.world.phys.Vec3.atCenterOf(pos), LOUD_RANGE);
 		}
 		return InteractionResult.SUCCESS;
 	}

@@ -101,6 +101,7 @@ RULES = [
     (r"l6_anechoic_wedge", [d("mineral_wool", 1, 2)]),
     (r"l6_tar_sludge_layer", [d("plaster_dust", 1, 1)]),
     (r"l6_corridor_concrete|l6_moldy_plaster|l6_tar_seep_wall|l6_concrete_wainscot|l6_oil_stained_floor|l6_ceiling_slab_stained|l6_ceiling_beam|l6_frost_concrete|l6_bright_white_tile", [d("plaster_dust", 1, 2)]),
+    (r"l7_hold_car", [d("tire", 1, 2), d("auto_safety_glass", 1, 1), d("scrap_metal", 2, 4)]),
     (r"l7_wet_carpet|l7_seafloor_carpet_scrap|l7_carpet_fiber", [d("damp_carpet_fiber", 1, 2), d("rags", 1, 1, 0.3)]),
     (r"l7_damp_concrete_wall|l7_damp_ceiling|l7_ceiling_beam|l7_concrete_ceiling_slab", [d("plaster_dust", 1, 2), d("concrete_rubble", 1, 1, 0.4)]),
     (r"l7_rusted_hull_plate|l7_riveted_iron_wall|l7_hull_grate_floor|l7_buoy_steel", [d("scrap_metal", 1, 2), d("rusty_screws", 1, 2, 0.5)]),

@@ -14,10 +14,15 @@ public final class PersonRenderer extends MobRenderer<Person, PersonRenderer.Sta
 	private final Identifier texture, asleep;
 
 	public PersonRenderer(EntityRendererProvider.Context context, String look) {
+		this(context, look, look);
+	}
+
+	/** The figure of {@code look} in the clothes of {@code clothes} (a texture under people/ of the same layout). */
+	public PersonRenderer(EntityRendererProvider.Context context, String look, String clothes) {
 		super(context, new PersonModel(context.bakeLayer(PersonModel.LAYER), look), 0.45F);
 		addLayer(new ItemInHandLayer<>(this));
-		texture = BackroomsMod.id("textures/entity/people/" + look + ".png");
-		asleep = People.SLEEPERS.contains(look) ? BackroomsMod.id("textures/entity/people/" + look + "_asleep.png") : texture;
+		texture = BackroomsMod.id("textures/entity/people/" + clothes + ".png");
+		asleep = People.SLEEPERS.contains(clothes) ? BackroomsMod.id("textures/entity/people/" + clothes + "_asleep.png") : texture;
 	}
 
 	@Override

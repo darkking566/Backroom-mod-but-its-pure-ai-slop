@@ -74,7 +74,9 @@ public final class Level7Layout {
 		CARPET_FIBER(1, 1, 1), BUBBLE_VENT(1, 1, 1), BURIED_TABLE(2, 1, 1), BURIED_CHAIR(1, 1, 1),
 		// B15 exits
 		RUSTED_CAR(3, 2, 2), WARNING_BUOY(1, 1, 2), L8_CREVICE(1, 1, 2), NOT_AN_EXIT_DOOR(1, 1, 2), RING_DOOR(1, 1, 2),
-		HOSPITAL_DOOR(1, 1, 2), MODERN_DOOR(1, 1, 2), FALSE_FLOOR(1, 1, 1), ORANGE_HAZE(1, 1, 1), FOG_CORE(1, 1, 1), ARCH_GATE(1, 1, 1);
+		HOSPITAL_DOOR(1, 1, 2), MODERN_DOOR(1, 1, 2), FALSE_FLOOR(1, 1, 1), ORANGE_HAZE(1, 1, 1), FOG_CORE(1, 1, 1), ARCH_GATE(1, 1, 1),
+		// B22 the sunken colossus
+		CAPTAIN_SAFE(1, 1, 1), DRAIN_VALVE(1, 1, 1), HOLD_CAR(3, 2, 2);
 
 		public final int width;
 		public final int depth;
@@ -138,7 +140,7 @@ public final class Level7Layout {
 	public static @Nullable Island island(long seed, int rx, int rz) {
 		if (rx == 0 && rz == 0) return new Island(FORT_ISLAND_X, FORT_ISLAND_Z, 17, 9, regionHash(seed, 0, 0), true);
 		if (isRingRegion(rx, rz)) return null;
-		if (gravityZone(seed, rx, rz) != null) return null;
+		if (gravityZone(seed, rx, rz) != null || Level7Shipwreck.isShipwreckRegion(seed, rx, rz)) return null;
 		long h = regionHash(seed, rx, rz);
 		if (Math.floorMod(h, 10) >= 6) return null;
 		int cx = 30 + (int) Math.floorMod(h >>> 8, 101L);
@@ -205,7 +207,7 @@ public final class Level7Layout {
 	public static final int SEAM_MIN_Y = SEA_TOP - 15;
 
 	public static @Nullable GravityZone gravityZone(long seed, int rx, int rz) {
-		if (Math.abs(rx) + Math.abs(rz) < 2) return null;
+		if (Math.abs(rx) + Math.abs(rz) < 2 || Level7Shipwreck.isShipwreckRegion(seed, rx, rz)) return null;
 		long h = regionHash(seed ^ 0x6A7B1L, rx, rz);
 		if (Math.floorMod(h, 5) != 0) return null;
 		return new GravityZone(60 + (int) Math.floorMod(h >>> 8, 41L), 60 + (int) Math.floorMod(h >>> 16, 41L), (h & 0x1000000L) != 0,
@@ -259,7 +261,7 @@ public final class Level7Layout {
 	public static @Nullable BoneLedge boneLedge(long seed, int rx, int rz) {
 		long h = regionHash(seed ^ 0xB0E5L, rx, rz);
 		if (rx == 0 && rz == 0) return new BoneLedge(LedgeKind.SKELETONS, HOUSE_CENTER, HOUSE_CENTER + 54, 66, h);
-		if (island(seed, rx, rz) != null || gravityZone(seed, rx, rz) != null || isRingRegion(rx, rz)) return null;
+		if (island(seed, rx, rz) != null || gravityZone(seed, rx, rz) != null || isRingRegion(rx, rz) || Level7Shipwreck.isShipwreckRegion(seed, rx, rz)) return null;
 		int k = (int) Math.floorMod(h, 6L);
 		if (k > 2) return null;
 		int cx = 40 + (int) Math.floorMod(h >>> 8, 81L);
@@ -382,7 +384,7 @@ public final class Level7Layout {
 	static double abyssHeap(long seed, int x, int z) {
 		// not under a bone ledge (same test as boneLedge, without its island and anomaly checks), nor the start
 		int rx = regionCoord(x), rz = regionCoord(z);
-		if (rx == 0 && rz == 0 || Math.floorMod(regionHash(seed ^ 0xB0E5L, rx, rz), 6L) <= 2) return 0;
+		if (rx == 0 && rz == 0 || Math.floorMod(regionHash(seed ^ 0xB0E5L, rx, rz), 6L) <= 2 || Level7Shipwreck.isShipwreckRegion(seed, rx, rz)) return 0;
 		long h = regionHash(seed ^ 0x4EA9L, Math.floorDiv(x, 32), Math.floorDiv(z, 32));
 		if (Math.floorMod(h, 5) > 1) return 0;
 		int r = 7 + (int) Math.floorMod(h >>> 8, 6L);
@@ -395,7 +397,7 @@ public final class Level7Layout {
 	/** B14 #16: a few skeleton pieces worn down by the pressure, lying half-sunk in the abyss floor. */
 	public static java.util.List<Placed> abyssBones(long seed, int rx, int rz) {
 		long h = regionHash(seed ^ 0xAB15L, rx, rz);
-		if (rx == 0 && rz == 0 || isRingRegion(rx, rz) || Math.floorMod(h, 3) != 0 || island(seed, rx, rz) != null
+		if (rx == 0 && rz == 0 || isRingRegion(rx, rz) || Math.floorMod(h, 3) != 0 || island(seed, rx, rz) != null || Level7Shipwreck.isShipwreckRegion(seed, rx, rz)
 				|| Math.floorMod(regionHash(seed ^ 0xB0E5L, rx, rz), 6L) <= 2) return java.util.List.of();
 		int cx = 30 + (int) Math.floorMod(h >>> 8, 100L), cz = 30 + (int) Math.floorMod(h >>> 20, 100L);
 		int x0 = rx * REGION_SIZE, z0 = rz * REGION_SIZE;
@@ -449,7 +451,7 @@ public final class Level7Layout {
 	public static final int HOSPITAL_Y = 70;
 
 	public static @Nullable ExitSite exitSite(long seed, int rx, int rz) {
-		if (rx == 0 && rz == 0 || isRingRegion(rx, rz) || island(seed, rx, rz) != null || gravityZone(seed, rx, rz) != null
+		if (rx == 0 && rz == 0 || isRingRegion(rx, rz) || island(seed, rx, rz) != null || gravityZone(seed, rx, rz) != null || Level7Shipwreck.isShipwreckRegion(seed, rx, rz)
 				|| Math.floorMod(regionHash(seed ^ 0xB0E5L, rx, rz), 6L) <= 2) return null;
 		long h = regionHash(seed ^ 0xE817L, rx, rz);
 		if (Math.floorMod(h, 3) != 0) return null;
@@ -485,7 +487,8 @@ public final class Level7Layout {
 	 * slowly down to y = 110.
 	 */
 	public static java.util.@Nullable List<Placed> driftWreckage(long seed, int rx, int rz) {
-		if (rx == 0 && rz == 0 || island(seed, rx, rz) != null || gravityZone(seed, rx, rz) != null) return null;
+		if (rx == 0 && rz == 0 || island(seed, rx, rz) != null || gravityZone(seed, rx, rz) != null
+				|| Level7Shipwreck.isShipwreckRegion(seed, rx, rz)) return null;
 		long h = regionHash(seed ^ 0xD81F7L, rx, rz);
 		if (Math.floorMod(h, 4) != 0) return null;
 		int cx = 40 + (int) Math.floorMod(h >>> 8, 81L);
@@ -508,6 +511,8 @@ public final class Level7Layout {
 		int top = Math.max(SEA_TOP, islandTop(seed, x, z) + 3);
 		if (isStartRegion(x, z)) top = Math.max(top, Math.max(HOUSE_ROOF_Y, FORT_WALL_TOP + 1));
 		if (gravityZone(seed, regionCoord(x), regionCoord(z)) != null) top = Math.max(top, MIRROR_Y + 1);
+		// B22 the wreck's bow, funnels and mast stand up to y = 170 near its region's west side
+		if (localCoord(x) <= 60 && Level7Shipwreck.isShipwreckRegion(seed, regionCoord(x), regionCoord(z))) top = Math.max(top, Level7Shipwreck.TOP_Y);
 		return top;
 	}
 

@@ -155,6 +155,7 @@ TEXTURES = [
     # B15 exits
     lambda: metal("l7_prop_buoy_paint", 817, (196, 92, 36), rust=0.5, sm=0.4),
     lambda: metal("l7_prop_car_paint", 818, (70, 88, 96), rust=0.75, sm=0.35),
+    lambda: metal("l7_prop_brass", 830, (176, 140, 64), rust=0.2, sm=0.6),
 ]
 
 
@@ -580,7 +581,8 @@ def wreck_crate():
             {"type": "minecraft:item", "name": "noclip_backrooms:rags", "weight": 4,
              "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]},
             {"type": "minecraft:item", "name": "noclip_backrooms:damp_paper_scrap", "weight": 3},
-            {"type": "minecraft:item", "name": "noclip_backrooms:scrap_metal", "weight": 2}]},
+            {"type": "minecraft:item", "name": "noclip_backrooms:scrap_metal", "weight": 2},
+            {"type": "minecraft:item", "name": "noclip_backrooms:l7_air_horn", "weight": 2}]},
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "noclip_backrooms:l7_wooden_raft"}],
          "conditions": [{"condition": "minecraft:random_chance", "chance": 0.35}]}],
         "random_sequence": "noclip_backrooms:blocks/l7_wreck_crate"})
@@ -590,6 +592,45 @@ def wreck_crate():
         if "noclip_backrooms:l7_wreck_crate" not in data["values"]:
             data["values"].append("noclip_backrooms:l7_wreck_crate")
             write_json(path, data)
+
+
+def treasure_tags(block):
+    for tag in ("treasure", "treasure_open_on_use"):
+        path = ROOT / f"src/main/resources/data/noclip_backrooms/tags/block/{tag}.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if f"noclip_backrooms:{block}" not in data["values"]:
+            data["values"].append(f"noclip_backrooms:{block}")
+            write_json(path, data)
+
+
+def captain_safe():
+    """B22 the captain's safe in the wreck's stern: dark steel, a brass dial; opened by using it (core.Treasure)."""
+    t = tx(steel="l7_prop_bunk_steel", brass="l7_prop_brass")
+    e = [box([1, 0, 2], [15, 14, 15], "steel"), box([4, 4, 1.5], [12, 12, 2], "steel"),
+         box([6, 6, 1], [10, 10, 1.5], "brass"), box([7.5, 7.5, 0.5], [8.5, 9.5, 1], "brass"),
+         box([12, 3, 1], [13, 11, 2], "brass"), box([1, 14, 2], [15, 15, 15], "steel")]
+    big_prop("l7_captain_safe", [e], t, keep=False)
+    count = lambda lo, hi: [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}}]
+    write_json(LOOT / "l7_captain_safe.json", {"type": "minecraft:block", "pools": [
+        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "noclip_backrooms:lost_coin", "functions": count(6, 14)}]},
+        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "noclip_backrooms:phosphor_flare", "functions": count(2, 3)}]},
+        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "noclip_backrooms:l7_air_horn"}]},
+        {"rolls": {"type": "minecraft:uniform", "min": 1, "max": 2}, "entries": [
+            {"type": "minecraft:item", "name": "noclip_backrooms:thermal_core", "weight": 2},
+            {"type": "minecraft:item", "name": "noclip_backrooms:scrap_metal", "weight": 3, "functions": count(2, 4)},
+            {"type": "minecraft:item", "name": "noclip_backrooms:damp_paper_scrap", "weight": 3}]}],
+        "random_sequence": "noclip_backrooms:blocks/l7_captain_safe"})
+    treasure_tags("l7_captain_safe")
+
+
+def drain_valve():
+    """B22 micro-event #8: a rusted wheel valve on a stub of pipe, fixed to a bulkhead."""
+    t = tx(steel="l7_prop_bunk_steel", brass="l7_prop_brass")
+    e = [box([6, 6, 11], [10, 10, 16], "steel"), box([7, 7, 9], [9, 9, 11], "steel"),
+         box([3, 7.5, 8.5], [13, 8.5, 9.5], "brass"), box([7.5, 3, 8.5], [8.5, 13, 9.5], "brass"),
+         box([3, 3, 8.5], [13, 4, 9.5], "brass"), box([3, 12, 8.5], [13, 13, 9.5], "brass"),
+         box([3, 4, 8.5], [4, 12, 9.5], "brass"), box([12, 4, 8.5], [13, 12, 9.5], "brass")]
+    big_prop("l7_drain_valve", [e], t, keep=False)
 
 
 def sculpt(name, size, boxes, textures, keep=False, loose=()):
@@ -802,6 +843,7 @@ def exits():
          ([3, 0, 2], [9, 5, 8], "dark"), ([39, 0, 2], [45, 5, 8], "dark"), ([3, 0, 24], [9, 5, 30], "dark"), ([39, 0, 24], [45, 5, 30], "dark"),
          ([0, 6, 3], [1.5, 10, 29], "dark"), ([46.5, 6, 3], [48, 10, 29], "dark")]
     sculpt("l7_rusted_car", (3, 2, 2), b, t)
+    sculpt("l7_hold_car", (3, 2, 2), b, t)  # B22: the same car, hanging in the wreck's hold (no exit)
     write_json(LOOT / "l7_rusted_car.json", {"type": "minecraft:block", "pools": []})
     # warning buoy for the orange fog: a float and a mast with a lamp
     t = tx(paint="l7_prop_buoy_paint", lamp="l7_lamp_tube_dying", steel="l7_prop_bunk_steel")
@@ -826,7 +868,7 @@ PROPS = [house_bookcase, coffee_table, house_chair, fluorescent_lamp,
          driftwood_pile, scrap_pile, campfire_ash, tar_altar, stacked_wardrobe, tar_bedframe, tar_torch,
          gravity_water, glitch_shard, sideways_boat, broken_skiff, wreck_crate,
          jawed_skull, giant_ribcage, finned_leg, fish_skull, fish_spine, fish_tail, twisted_i_beam, electrical_box,
-         bone_fragments, carpet_fiber, bubble_vent, buried_table, buried_chair, exits]
+         bone_fragments, carpet_fiber, bubble_vent, buried_table, buried_chair, exits, captain_safe, drain_valve]
 
 
 def main() -> None:
