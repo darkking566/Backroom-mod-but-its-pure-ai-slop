@@ -22,6 +22,7 @@
     "noclip_backrooms:boiler_locker",
     "minecraft:chest",
     "minecraft:trapped_chest",
-    "minecraft:barrel"
+    "minecraft:barrel",
+    "noclip_backrooms:l7_wreck_crate"
   ]
 }

@@ -68,6 +68,8 @@ public final class Level7GravityWaterBlock extends Block {
 
 	@Override
 	protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean intersects) {
+		// once per tick: the body overlaps up to six cells, and stacked lift floated swimmers off short walls
+		if (!pos.equals(BlockPos.containing(entity.getBoundingBox().getCenter()))) return;
 		entity.setDeltaMovement(nudge(entity.getDeltaMovement(), state.getValue(PULL)));
 		entity.resetFallDistance();
 	}

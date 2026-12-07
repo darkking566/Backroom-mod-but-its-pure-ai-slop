@@ -3887,5 +3887,11 @@
   "message.noclip_backrooms.l7_altar.read": "Cut into the tar: \"WE GIVE IT THE DARK. WHOEVER BRINGS A LIGHT BRINGS IT UP.\" Someone is watching you from the shanties.",
   "block.noclip_backrooms.l7_gravity_water": "Anomalous Water",
   "block.noclip_backrooms.l7_glitch_shard": "Shattered Light",
-  "block.noclip_backrooms.l7_sideways_boat": "Boat Floating Sideways"
+  "block.noclip_backrooms.l7_sideways_boat": "Boat Floating Sideways",
+  "item.noclip_backrooms.l7_inflatable_raft": "Emergency Inflatable Raft",
+  "item.noclip_backrooms.l7_wooden_raft": "Lashed Driftwood Raft",
+  "entity.noclip_backrooms.l7_inflatable_raft": "Emergency Inflatable Raft",
+  "entity.noclip_backrooms.l7_wooden_raft": "Lashed Driftwood Raft",
+  "block.noclip_backrooms.l7_broken_skiff": "Half-Sunk Skiff",
+  "block.noclip_backrooms.l7_wreck_crate": "Swollen Wreck Crate"
 }

@@ -89,6 +89,8 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 				case STACKED_WARDROBE -> Level7Blocks.STACKED_WARDROBE;
 				case TAR_BEDFRAME -> Level7Blocks.TAR_BEDFRAME;
 				case SIDEWAYS_BOAT -> Level7Blocks.SIDEWAYS_BOAT;
+				case BROKEN_SKIFF -> Level7Blocks.BROKEN_SKIFF;
+				case WRECK_CRATE -> Level7Blocks.WRECK_CRATE;
 				default -> null;
 			};
 			if (block != null) return block.defaultBlockState().setValue(BigPropBlock.FACING, facing).setValue(BigPropBlock.PART, part);
@@ -174,13 +176,29 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 				if (on != null) return on;
 			}
 		}
+		if (y > seabed && y <= Level7Layout.SEA_TOP) {
+			BlockState drift = drift(m, seed, x, y, z, lx, lz);
+			if (drift != null) return drift;
+			// loose boulders on the shelf, never in the ladder's column or under the house
+			if (start && y == seabed + 1 && seabed > Level7Layout.DAYLIGHT_MIN_Y && Math.floorMod(columnHash(seed ^ 0xB01DL, x, z), 37) == 0
+					&& !(lx == Level7Layout.LADDER_X && lz == Level7Layout.LADDER_Z)) {
+				return m.basalt();
+			}
+		}
 		if (y > seabed) {
 			if (y <= Level7Layout.SEA_TOP) return lightShaft(seed, x, y, z, start, lx, lz) ? m.shaft() : WATER;
 			return start ? aboveSea(m, seed, x, y, z, lx, lz) : AIR;
 		}
 		// The start seamount is scorched basalt with a wet tide-rock skin on the shelf; the deep floor is tar rock,
 		// with rotten carpet scraps in patches below the twilight band (Wikidot: the seabed may be carpeted).
-		if (start && seabed > Level7Layout.DAYLIGHT_MIN_Y) return y == seabed ? m.tideRock() : m.basalt();
+		if (start && seabed > Level7Layout.DAYLIGHT_MIN_Y) {
+			if (y != seabed) return m.basalt();
+			// B12 shelf litter: tar spots and carpet torn off somewhere above, washed down here
+			long h = columnHash(seed ^ 0x5E1FL, x, z);
+			if (Math.floorMod(h, 13) == 0) return m.tarRock();
+			if (Math.floorMod(h, 19) == 0) return m.carpetScrap();
+			return m.tideRock();
+		}
 		if (y == seabed && y < Level7Layout.TWILIGHT_MIN_Y && carpetScrap(seed, x, z)) return m.carpetScrap();
 		return y > seabed - 4 || !start ? m.tarRock() : m.basalt();
 	}
@@ -233,6 +251,12 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		if (!wall) return AIR;
 		boolean doorway = lx == Level7Layout.DOOR_X && lz == Level7Layout.DOOR_Z && y <= Level7Layout.SLAB_Y + 2;
 		return doorway ? AIR : m.wall();
+	}
+
+	private static @Nullable BlockState drift(Palette m, long seed, int x, int y, int z, int lx, int lz) {
+		if (y < 110) return null;
+		var wreck = Level7Layout.driftWreckage(seed, Level7Layout.regionCoord(x), Level7Layout.regionCoord(z));
+		return wreck == null ? null : piece(m, wreck, lx, y, lz);
 	}
 
 	private static @Nullable BlockState gravityBoat(Palette m, long seed, int x, int y, int z, int lx, int lz) {

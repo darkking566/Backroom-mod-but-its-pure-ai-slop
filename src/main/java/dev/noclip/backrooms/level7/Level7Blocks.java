@@ -98,6 +98,12 @@ public final class Level7Blocks {
 	public static final Block SIDEWAYS_BOAT = register("l7_sideways_boat", furniture(MapColor.WOOD, SoundType.WOOD, 1.5F),
 			p -> new BigPropBlock(p, 3, 1, 16));
 
+	// B12 drift wreckage: the crate is treasure, opened (not broken) for its loot (core.Treasure)
+	public static final Block BROKEN_SKIFF = register("l7_broken_skiff", furniture(MapColor.WOOD, SoundType.WOOD, 1.5F),
+			p -> new BigPropBlock(p, 3, 1, 8));
+	public static final Block WRECK_CRATE = register("l7_wreck_crate", furniture(MapColor.WOOD, SoundType.WOOD, 1.5F),
+			p -> new BigPropBlock(p, 1, 1, 14));
+
 	// B05 atmosphere: no item, nothing to break or pick up
 	public static final Block LIGHT_SHAFT = registerNoItem("l7_light_shaft", Properties.of().mapColor(MapColor.NONE)
 			.strength(-1.0F, 3600000.0F).noCollision().noOcclusion().noLootTable().lightLevel(state -> 3)

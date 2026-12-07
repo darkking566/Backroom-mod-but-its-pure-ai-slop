@@ -64,7 +64,9 @@ public final class Level7Layout {
 		DRIFTWOOD_PILE(1, 1, 1), SCRAP_PILE(1, 1, 1), CAMPFIRE_ASH(1, 1, 1),
 		TAR_ALTAR(2, 2, 2), TAR_TORCH(1, 1, 1), STACKED_WARDROBE(1, 1, 2), TAR_BEDFRAME(2, 1, 1), TAR_WALL(1, 1, 1),
 		// B11 gravity anomaly
-		SIDEWAYS_BOAT(3, 1, 1), GRAVITY_WATER(1, 1, 1), GLITCH_SHARD(1, 1, 1);
+		SIDEWAYS_BOAT(3, 1, 1), GRAVITY_WATER(1, 1, 1), GLITCH_SHARD(1, 1, 1),
+		// B12 drift wreckage
+		BROKEN_SKIFF(3, 1, 1), WRECK_CRATE(1, 1, 1);
 
 		public final int width;
 		public final int depth;
@@ -244,6 +246,30 @@ public final class Level7Layout {
 		return out;
 	}
 
+	/**
+	 * B12 drift wreckage (structures doc #10, original): a 12 x 8 spill on the surface in a few regions only (the
+	 * daylight band stays the emptiest sea), with a half-sunk skiff, crates to open, driftwood, and furniture sinking
+	 * slowly down to y = 110.
+	 */
+	public static java.util.@Nullable List<Placed> driftWreckage(long seed, int rx, int rz) {
+		if (rx == 0 && rz == 0 || island(seed, rx, rz) != null || gravityZone(seed, rx, rz) != null) return null;
+		long h = regionHash(seed ^ 0xD81F7L, rx, rz);
+		if (Math.floorMod(h, 4) != 0) return null;
+		int cx = 40 + (int) Math.floorMod(h >>> 8, 81L);
+		int cz = 40 + (int) Math.floorMod(h >>> 20, 81L);
+		var out = new java.util.ArrayList<Placed>();
+		out.add(new Placed(Piece.BROKEN_SKIFF, cx + 1, SEA_TOP, cz, Direction.from2DDataValue((int) (h >>> 30 & 3))));
+		out.add(new Placed(Piece.WRECK_CRATE, cx - 4, SEA_TOP, cz - 2, Direction.NORTH));
+		out.add(new Placed(Piece.WRECK_CRATE, cx + 4, SEA_TOP, cz + 3, Direction.EAST));
+		if ((h & 0x400000000L) != 0) out.add(new Placed(Piece.WRECK_CRATE, cx - 1, SEA_TOP, cz + 3, Direction.SOUTH));
+		out.add(new Placed(Piece.DRIFTWOOD_PILE, cx - 5, SEA_TOP, cz + 2, Direction.NORTH));
+		out.add(new Placed(Piece.DRIFTWOOD_PILE, cx + 5, SEA_TOP, cz - 3, Direction.WEST));
+		// sinking furniture: a wardrobe tumbling, a bedframe further down
+		out.add(new Placed(Piece.STACKED_WARDROBE, cx - 2, SEA_TOP - 7, cz - 3, Direction.EAST));
+		out.add(new Placed(Piece.TAR_BEDFRAME, cx + 2, 110, cz + 1, Direction.NORTH));
+		return out;
+	}
+
 	/** Highest block a column may hold (the generator's loop stops there). */
 	public static int columnTop(long seed, int x, int z) {
 		int top = Math.max(SEA_TOP, islandTop(seed, x, z) + 3);
@@ -346,7 +372,7 @@ public final class Level7Layout {
 		 */
 	public static Set<SpaceId> implementedSpaces() {
 		return EnumSet.of(SpaceId.ENTRANCE_HOUSE, SpaceId.METAL_CABIN, SpaceId.ROCK_ISLAND, SpaceId.FORTRESS_OF_SUBMISSION,
-				SpaceId.GRAVITY_WATER_WALLS, SpaceId.GRAVITY_SEAM);
+				SpaceId.GRAVITY_WATER_WALLS, SpaceId.GRAVITY_SEAM, SpaceId.START_SHELF_AND_CLIFF, SpaceId.DRIFT_WRECKAGE);
 	}
 
 	/** Room box {minX, maxX, minY, maxY, minZ, maxZ} in world coordinates, or null before the space exists. */
@@ -359,6 +385,8 @@ public final class Level7Layout {
 			// region-local boxes: the anomaly sits wherever its region's hash puts it (relief and contents: Level7LayoutTest)
 			case GRAVITY_WATER_WALLS -> new int[] {0, REGION_SIZE - 1, SURFACE_Y, MIRROR_Y + 1, 0, REGION_SIZE - 1};
 			case GRAVITY_SEAM -> new int[] {0, REGION_SIZE - 1, SEAM_MIN_Y, SEA_TOP, 0, REGION_SIZE - 1};
+			case DRIFT_WRECKAGE -> new int[] {0, REGION_SIZE - 1, 110, SEA_TOP, 0, REGION_SIZE - 1};
+			case START_SHELF_AND_CLIFF -> new int[] {HOUSE_CENTER - 36, HOUSE_CENTER + 36, SHELF_TOP - 3, SEA_TOP, HOUSE_CENTER - 36, HOUSE_CENTER + 36};
 			case ROCK_ISLAND -> new int[] {FORT_ISLAND_X - 17, FORT_ISLAND_X + 17, SEA_TOP, SEA_TOP + 17, FORT_ISLAND_Z - 17, FORT_ISLAND_Z + 17};
 			default -> null;
 		};
@@ -376,6 +404,10 @@ public final class Level7Layout {
 			case GRAVITY_WATER_WALLS -> 3;
 			// voids, glitch shards, the two waters meeting
 			case GRAVITY_SEAM -> 3;
+			// the shelf's loose boulders, tar spots and washed-down carpet; the cliff drop
+			case START_SHELF_AND_CLIFF -> 3;
+			// skiff, crates, driftwood, sinking furniture
+			case DRIFT_WRECKAGE -> 4;
 			// altar, torches, wardrobes, bedframes, ash
 			case FORTRESS_OF_SUBMISSION -> 5;
 			default -> 0;

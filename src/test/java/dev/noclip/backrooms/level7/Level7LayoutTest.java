@@ -143,7 +143,40 @@ class Level7LayoutTest {
 					case SIDEWAYS_BOAT -> Blocks.BIRCH_PLANKS.defaultBlockState();
 					case GRAVITY_WATER -> Blocks.TINTED_GLASS.defaultBlockState();
 					case GLITCH_SHARD -> Blocks.AMETHYST_CLUSTER.defaultBlockState();
+					case BROKEN_SKIFF -> Blocks.JUNGLE_PLANKS.defaultBlockState();
+					case WRECK_CRATE -> Blocks.COMPOSTER.defaultBlockState();
 				});
+	}
+
+	@Test
+	void shelfIsLitteredAndDriftWreckageIsRare() {
+		int tar = 0, carpet = 0, boulders = 0, wrecks = 0, regions = 0;
+		var m = standIn();
+		for (long seed : SEEDS) {
+			for (int x = Level7Layout.HOUSE_CENTER - 25; x <= Level7Layout.HOUSE_CENTER + 25; x++) {
+				for (int z = Level7Layout.HOUSE_CENTER - 25; z <= Level7Layout.HOUSE_CENTER + 25; z++) {
+					int bed = Level7Layout.seabedY(seed, x, z);
+					var top = Level7ChunkGenerator.blockAt(m, seed, x, bed, z);
+					if (top.equals(m.tarRock())) tar++;
+					if (top.equals(m.carpetScrap())) carpet++;
+					if (Level7ChunkGenerator.blockAt(m, seed, x, bed + 1, z).equals(m.basalt())) boulders++;
+				}
+			}
+			for (int rx = -4; rx <= 4; rx++) {
+				for (int rz = -4; rz <= 4; rz++) {
+					regions++;
+					var w = Level7Layout.driftWreckage(seed, rx, rz);
+					if (w == null) continue;
+					wrecks++;
+					for (var p : w) {
+						var b = Level7ChunkGenerator.blockAt(m, seed, rx * Level7Layout.REGION_SIZE + p.x(), p.y(), rz * Level7Layout.REGION_SIZE + p.z());
+						assertFalse(b.isAir() || b.is(Blocks.WATER), p.piece() + " missing in the wreckage");
+					}
+				}
+			}
+		}
+		assertTrue(tar > 50 && carpet > 30 && boulders > 20, "shelf litter: tar " + tar + ", carpet " + carpet + ", boulders " + boulders);
+		assertTrue(wrecks > 0 && wrecks < regions / 5, "wreckage only in a few regions: " + wrecks + " of " + regions);
 	}
 
 	@Test

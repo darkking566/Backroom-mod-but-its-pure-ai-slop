@@ -526,10 +526,50 @@ def sideways_boat():
     big_prop("l7_sideways_boat", [cell(0), cell(1), cell(2)], t, keep=False)
 
 
+def broken_skiff():
+    """3x1x1 half-sunk rowing skiff, stove in at the middle, bow tipped up; it sits in the top water block."""
+    t = tx(hull="l7_prop_driftwood", dark="l7_prop_dark_wood")
+    def cell(i):
+        e = [box([0 if i else 3, 0, 2], [16 if i < 2 else 12, 2, 14], "hull"),
+             box([0 if i else 3, 2, 2], [16 if i < 2 else 12, 7 if i != 1 else 4, 3.5], "hull"),
+             box([0 if i else 3, 2, 12.5], [16 if i < 2 else 12, 7, 14], "hull")]
+        if i == 0:
+            e.append(box([1, 2, 4], [4, 8, 12], "hull"))
+        if i == 2:
+            e.append(box([5, 2, 4], [7, 6, 12], "dark"))
+        return e
+    big_prop("l7_broken_skiff", [cell(0), cell(1), cell(2)], t, keep=False)
+
+
+def wreck_crate():
+    """Swollen shipping crate, its lid nailed down; opened by using it (core.Treasure), so no self-drop."""
+    t = tx(wood="l7_prop_crate_plank", steel="l7_prop_bunk_steel")
+    e = [box([1, 0, 1], [15, 13, 15], "wood"), box([0.5, 12, 0.5], [15.5, 14, 15.5], "wood"),
+         box([0.5, 2, 0.5], [15.5, 3.5, 15.5], "steel"), box([0.5, 9, 0.5], [15.5, 10.5, 15.5], "steel")]
+    big_prop("l7_wreck_crate", [e], t, keep=False)
+    write_json(LOOT / "l7_wreck_crate.json", {"type": "minecraft:block", "pools": [
+        {"rolls": {"type": "minecraft:uniform", "min": 2, "max": 4}, "entries": [
+            {"type": "minecraft:item", "name": "noclip_backrooms:rotten_wood_strip", "weight": 5,
+             "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}}]},
+            {"type": "minecraft:item", "name": "noclip_backrooms:rags", "weight": 4,
+             "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]},
+            {"type": "minecraft:item", "name": "noclip_backrooms:damp_paper_scrap", "weight": 3},
+            {"type": "minecraft:item", "name": "noclip_backrooms:scrap_metal", "weight": 2}]},
+        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "noclip_backrooms:l7_wooden_raft"}],
+         "conditions": [{"condition": "minecraft:random_chance", "chance": 0.35}]}],
+        "random_sequence": "noclip_backrooms:blocks/l7_wreck_crate"})
+    for tag in ("treasure", "treasure_open_on_use"):
+        path = ROOT / f"src/main/resources/data/noclip_backrooms/tags/block/{tag}.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if "noclip_backrooms:l7_wreck_crate" not in data["values"]:
+            data["values"].append("noclip_backrooms:l7_wreck_crate")
+            write_json(path, data)
+
+
 PROPS = [house_bookcase, coffee_table, house_chair, fluorescent_lamp,
          metal_bunk_bed, folding_chair, cabin_bookshelf, rickety_stairs, hull_hatch,
          driftwood_pile, scrap_pile, campfire_ash, tar_altar, stacked_wardrobe, tar_bedframe, tar_torch,
-         gravity_water, glitch_shard, sideways_boat]
+         gravity_water, glitch_shard, sideways_boat, broken_skiff, wreck_crate]
 
 
 def main() -> None:

@@ -207,6 +207,61 @@ public final class Level7ClientTest implements FabricClientGameTest {
 			shoot(context, game, zone[0] + (alongX ? 0.5 : 24.5), Level7Layout.SURFACE_Y + 6, zone[1] + (alongX ? 24.5 : 0.5), alongX ? 180 : 90, -12,
 					"l7_b11_water_wall");
 
+			// B12 (3A): the lifeboat waits under the ladder; board it, paddle off, no cold builds on board.
+			server.runOnServer(s -> player(s).teleportTo(Level7.active(s), Level7Layout.LADDER_X + 0.5, Level7Layout.SURFACE_Y + 3,
+					Level7Layout.LADDER_Z + 0.5, Set.of(), 0, 0, true));
+			context.waitTicks(40); // the ladder's chunk and its entities load back in
+			double[] boatStart = new double[2];
+			server.runOnServer(s -> {
+				var l7 = Level7.active(s);
+				var boats = l7.getEntities(Level7Rafts.INFLATABLE, new net.minecraft.world.phys.AABB(
+						Level7Layout.LADDER_X - 12, 115, Level7Layout.LADDER_Z - 12, Level7Layout.LADDER_X + 12, 135, Level7Layout.LADDER_Z + 12), e -> true);
+				if (boats.isEmpty()) throw new IllegalStateException("No lifeboat under the rope ladder");
+				var boat = boats.getFirst();
+				ServerPlayer p = player(s);
+				p.setGameMode(GameType.SURVIVAL);
+				p.setAttached(Level7Events.COLD, 0.0);
+				p.teleportTo(l7, boat.getX(), boat.getY() + 0.5, boat.getZ(), Set.of(), 180, 10, true);
+				if (!p.startRiding(boat, true, true)) throw new IllegalStateException("Could not board the lifeboat");
+				boatStart[0] = boat.getX();
+				boatStart[1] = boat.getZ();
+			});
+			context.waitTicks(10);
+			context.getInput().holdKey(o -> o.keyUp);
+			context.waitTicks(60);
+			context.getInput().releaseKey(o -> o.keyUp);
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				var boat = p.getVehicle();
+				if (boat == null) throw new IllegalStateException("Fell out of the lifeboat");
+				if (Math.hypot(boat.getX() - boatStart[0], boat.getZ() - boatStart[1]) < 3) throw new IllegalStateException("The lifeboat did not move");
+				if (Level7Events.cold(p) > 0.0) throw new IllegalStateException("Cold built up on board: " + Level7Events.cold(p));
+				boatStart[0] = boat.getX();
+				boatStart[1] = boat.getZ();
+				p.stopRiding();
+				p.setGameMode(GameType.SPECTATOR);
+			});
+			shoot(context, game, boatStart[0] + 0.5, Level7Layout.SURFACE_Y + 3, boatStart[1] + 3.5, 180, 45, "l7_b12_lifeboat");
+			int[] wreck = new int[3];
+			server.runOnServer(s -> {
+				long seed = Level7ChunkGenerator.planSeed(Level7.active(s).getChunkSource().randomState());
+				for (int rx = -4; rx <= 4 && wreck[2] == 0; rx++) {
+					for (int rz = -4; rz <= 4 && wreck[2] == 0; rz++) {
+						var w = Level7Layout.driftWreckage(seed, rx, rz);
+						if (w == null) continue;
+						wreck[0] = rx * Level7Layout.REGION_SIZE + w.getFirst().x();
+						wreck[1] = rz * Level7Layout.REGION_SIZE + w.getFirst().z();
+						wreck[2] = 1;
+						var at = new net.minecraft.core.BlockPos(wreck[0], Level7Layout.SEA_TOP, wreck[1]);
+						Level7.active(s).getChunk(at);
+						if (!Level7.active(s).getBlockState(at).is(Level7Blocks.BROKEN_SKIFF)) throw new IllegalStateException("No skiff at " + at + ": " + Level7.active(s).getBlockState(at));
+					}
+				}
+			});
+			if (wreck[2] == 1) {
+				shoot(context, game, wreck[0] + 0.5, Level7Layout.SURFACE_Y + 4, wreck[1] + 3.5, 180, 55, "l7_b12_drift_wreckage");
+			}
+
 			// Inside the house looking at the door, then out over the porch hole looking down at the sea.
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1, Level7Layout.HOUSE_MIN + 1.5, 0, 10, "l7_b02_house_door");
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1.5, Level7Layout.DOOR_Z - 0.5, 0, 70, "l7_b02_porch_down");

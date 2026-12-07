@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "R R",
+    "WWW"
+  ],
+  "key": {
+    "W": "noclip_backrooms:rotten_wood_strip",
+    "R": "noclip_backrooms:rags"
+  },
+  "result": {
+    "id": "noclip_backrooms:l7_wooden_raft",
+    "count": 1
+  }
+}
