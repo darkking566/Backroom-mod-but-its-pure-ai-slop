@@ -12,7 +12,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -36,7 +35,7 @@ public class BigPropBlock extends HorizontalDirectionalBlock {
 	public final int depth;
 	public final int height;
 	/** Top of the piece in pixels above its base, for the outline and collision of the top layer. */
-	private final int topPx;
+	protected final int topPx;
 
 	public BigPropBlock(Properties properties, int width, int depth, int topPx) {
 		super(properties);
@@ -125,13 +124,13 @@ public class BigPropBlock extends HorizontalDirectionalBlock {
 	protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
 			Direction dir, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
 		int p = state.getValue(PART);
-		if (p >= parts()) return Blocks.AIR.defaultBlockState();
+		if (p >= parts()) return state.getFluidState().createLegacyBlock();
 		Direction facing = state.getValue(FACING);
 		BlockPos base = origin(pos, state);
 		for (int i = 0; i < parts(); i++) {
 			if (i == p) continue;
 			if (cell(base, facing, i).equals(neighborPos) && (!neighborState.is(this) || neighborState.getValue(PART) != i)) {
-				return Blocks.AIR.defaultBlockState();
+				return state.getFluidState().createLegacyBlock(); // a sunken piece leaves its water
 			}
 		}
 		return state;
@@ -147,7 +146,7 @@ public class BigPropBlock extends HorizontalDirectionalBlock {
 				if (at.equals(pos)) continue;
 				BlockState s = level.getBlockState(at);
 				if (s.is(this) && s.getValue(PART) == i) {
-					level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_ALL);
+					level.setBlock(at, s.getFluidState().createLegacyBlock(), Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_ALL);
 				}
 			}
 		}

@@ -1,0 +1,41 @@
+{
+  "textures": {
+    "bone": "noclip_backrooms:block/level7/l7_prop_bone_stained",
+    "pale": "noclip_backrooms:block/level7/l7_prop_bone",
+    "particle": "noclip_backrooms:block/level7/l7_prop_bone_stained"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bone"
+        },
+        "south": {
+          "texture": "#bone"
+        },
+        "east": {
+          "texture": "#bone"
+        },
+        "west": {
+          "texture": "#bone"
+        },
+        "up": {
+          "texture": "#bone"
+        },
+        "down": {
+          "texture": "#bone"
+        }
+      }
+    }
+  ]
+}

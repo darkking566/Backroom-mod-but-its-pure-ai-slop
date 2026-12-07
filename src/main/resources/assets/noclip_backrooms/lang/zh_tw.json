@@ -3893,5 +3893,14 @@
   "entity.noclip_backrooms.l7_inflatable_raft": "應急充氣救生艇",
   "entity.noclip_backrooms.l7_wooden_raft": "簡陋木筏",
   "block.noclip_backrooms.l7_broken_skiff": "半沉的破木艇",
-  "block.noclip_backrooms.l7_wreck_crate": "泡脹的漂流木箱"
+  "block.noclip_backrooms.l7_wreck_crate": "泡脹的漂流木箱",
+  "block.noclip_backrooms.l7_jawed_skull": "巨顎頭骨",
+  "block.noclip_backrooms.l7_giant_ribcage": "巨大肋骨架",
+  "block.noclip_backrooms.l7_finned_leg": "鰭足腿骨",
+  "block.noclip_backrooms.l7_fish_skull": "被咬的巨魚頭骨",
+  "block.noclip_backrooms.l7_fish_spine": "被咬的巨魚脊骨",
+  "block.noclip_backrooms.l7_fish_tail": "巨魚尾骨",
+  "block.noclip_backrooms.l7_twisted_i_beam": "扭曲工字鋼",
+  "block.noclip_backrooms.l7_electrical_box": "破電箱",
+  "block.noclip_backrooms.l7_bone_fragments": "骨片"
 }

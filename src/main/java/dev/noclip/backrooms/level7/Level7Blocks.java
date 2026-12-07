@@ -2,6 +2,7 @@ package dev.noclip.backrooms.level7;
 
 import dev.noclip.backrooms.core.LongBedBlock;
 import dev.noclip.backrooms.props.BigPropBlock;
+import dev.noclip.backrooms.props.SunkenBigPropBlock;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.Registry;
@@ -104,6 +105,20 @@ public final class Level7Blocks {
 	public static final Block WRECK_CRATE = register("l7_wreck_crate", furniture(MapColor.WOOD, SoundType.WOOD, 1.5F),
 			p -> new BigPropBlock(p, 1, 1, 14));
 
+	// B13 twilight bone ledges: bones lie under water (sunken cells keep their water); scrap to hide behind
+	public static final Block JAWED_SKULL = register("l7_jawed_skull", bone(), p -> new SunkenBigPropBlock(p, 2, 2, 28));
+	public static final Block GIANT_RIBCAGE = register("l7_giant_ribcage", bone(), p -> new SunkenBigPropBlock(p, 3, 2, 24));
+	public static final Block FINNED_LEG = register("l7_finned_leg", bone(), p -> new SunkenBigPropBlock(p, 3, 1, 6));
+	public static final Block FISH_SKULL = register("l7_fish_skull", bone(), p -> new SunkenBigPropBlock(p, 3, 2, 26));
+	public static final Block FISH_SPINE = register("l7_fish_spine", bone(), p -> new SunkenBigPropBlock(p, 4, 1, 22));
+	public static final Block FISH_TAIL = register("l7_fish_tail", bone(), p -> new SunkenBigPropBlock(p, 2, 1, 44));
+	public static final Block TWISTED_I_BEAM = register("l7_twisted_i_beam", furniture(MapColor.COLOR_BROWN, SoundType.METAL, 3.0F),
+			p -> new SunkenBigPropBlock(p, 3, 1, 8));
+	public static final Block ELECTRICAL_BOX = register("l7_electrical_box", furniture(MapColor.COLOR_GRAY, SoundType.METAL, 2.0F),
+			p -> new SunkenBigPropBlock(p, 1, 1, 14));
+	public static final Block BONE_FRAGMENTS = register("l7_bone_fragments", Properties.of().mapColor(MapColor.SAND)
+			.strength(0.4F).sound(SoundType.BONE_BLOCK).noCollision().noOcclusion(), Level7BoneFragmentsBlock::new);
+
 	// B05 atmosphere: no item, nothing to break or pick up
 	public static final Block LIGHT_SHAFT = registerNoItem("l7_light_shaft", Properties.of().mapColor(MapColor.NONE)
 			.strength(-1.0F, 3600000.0F).noCollision().noOcclusion().noLootTable().lightLevel(state -> 3)
@@ -122,6 +137,10 @@ public final class Level7Blocks {
 
 	private static Properties furniture(MapColor color, SoundType sound, float strength) {
 		return Properties.of().mapColor(color).strength(strength, strength * 1.5F).sound(sound).noOcclusion();
+	}
+
+	private static Properties bone() {
+		return Properties.of().mapColor(MapColor.SAND).strength(1.2F, 2.0F).sound(SoundType.BONE_BLOCK).noOcclusion();
 	}
 
 	private static Properties concrete(MapColor color) {

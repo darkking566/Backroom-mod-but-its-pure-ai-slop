@@ -147,6 +147,9 @@ TEXTURES = [
     lambda: tar("l7_prop_tar", 811),
     lambda: ash("l7_prop_ash", 812),
     lambda: fabric("l7_prop_tar_rag", 813, (52, 44, 36)),
+    # B13 twilight bones
+    lambda: bone("l7_prop_bone", 814, (214, 206, 182)),
+    lambda: bone("l7_prop_bone_stained", 815, (150, 150, 118), bitten=True),
 ]
 
 
@@ -157,6 +160,24 @@ def tar(name, seed):
     drip = np.clip(np.sin(xx * 0.7 + n * 6) * 0.5 + 0.5, 0, 1) ** 6
     rgb = np.dstack([np.full((P, P), 14.0) + 16 * n + 10 * drip] * 3) * np.array([1.0, 1.02, 1.08])
     save(name, rgb, 0.4 + 0.4 * n + 0.2 * drip, 0.92 - 0.2 * n, 0.04)
+
+
+def bone(name, seed, base, bitten=False):
+    """Porous yellowed bone: pits, hairline cracks, and (bitten) deep gouges where something chewed it."""
+    yy, xx = np.mgrid[0:P, 0:P].astype(np.float32)
+    n = fbm(seed)
+    rng = np.random.default_rng(seed)
+    pits = rng.random((P, P)) > 0.97
+    crack = np.clip(1 - np.abs(np.sin(xx * 0.35 + fbm(seed + 2, 3) * 9)) * 18, 0, 1)
+    rgb = np.dstack([np.full((P, P), c, np.float32) for c in base]) * (0.82 + 0.3 * n[..., None])
+    rgb *= 1 - 0.35 * crack[..., None]
+    rgb[pits] *= 0.55
+    height = 0.6 + 0.3 * n - 0.4 * crack - 0.3 * pits
+    if bitten:
+        gouge = np.clip(1 - np.abs(np.sin((xx + yy * 0.6) * 0.42)) * 7, 0, 1) * (fbm(seed + 4, 2) > 0.45)
+        rgb *= 1 - 0.55 * gouge[..., None]
+        height -= 0.5 * gouge
+    save(name, rgb, height, 0.15 + 0.25 * n, 0.03)
 
 
 def ash(name, seed):
@@ -566,10 +587,144 @@ def wreck_crate():
             write_json(path, data)
 
 
+def sculpt(name, size, boxes, textures, keep=False, loose=()):
+    """A BigProp drawn as whole-piece boxes in pixels (x < 16*w, y < 16*h, z < 16*d), cut into one model per cell.
+    loose: (cell, element) pairs added as they are (rotated elements, which cannot be cut)."""
+    w, d, h = size
+    parts = []
+    for y in range(h):
+        for z in range(d):
+            for x in range(w):
+                o = (16 * x, 16 * y, 16 * z)
+                e = []
+                for fr, to, tex in boxes:
+                    a = [max(fr[i], o[i]) - o[i] for i in range(3)]
+                    b = [min(to[i], o[i] + 16) - o[i] for i in range(3)]
+                    if all(b[i] - a[i] > 0.01 for i in range(3)):
+                        e.append(box(a, b, tex))
+                parts.append(e)
+    for cell, el in loose:
+        parts[cell].append(el)
+    assert all(parts), f"{name}: every cell needs something to draw"
+    big_prop(name, parts, textures, keep=keep)
+
+
+def rot(el, angle, axis, origin):
+    el["rotation"] = {"angle": angle, "axis": axis, "origin": origin}
+    return el
+
+
+def jawed_skull():
+    """2x2x2: the huge lower jaw thrust forward (-z), long needle teeth up and down, a small cranium behind."""
+    t = tx(bone="l7_prop_bone", dark="l7_prop_bone_stained")
+    b = [([1, 0, 0], [31, 5, 18], "bone"), ([3, 5, 2], [29, 6.5, 16], "dark"),        # the huge lower jaw, gum line
+         ([1, 0, 18], [6, 16, 22], "bone"), ([26, 0, 18], [31, 16, 22], "bone"),   # hinges rising to the skull
+         ([8, 12, 8], [24, 16, 20], "bone"), ([10, 15, 18], [22, 25, 28], "bone"),  # short snout, small cranium
+         ([11, 19, 17.5], [14.5, 22, 18.5], "dark"), ([17.5, 19, 17.5], [21, 22, 18.5], "dark"),  # sockets
+         ([13, 1, 26], [19, 9, 31], "bone")]                                       # neck stump
+    for i, x in enumerate([2 + 2.5 * k for k in range(11)]):
+        b.append(([x, 5, 0.5], [x + 1.2, 17 if i % 2 else 12, 1.7], "bone"))      # lower teeth, long needles and short
+        b.append(([x + 1.2, 9, 8.5], [x + 2.2, 12, 9.5], "bone"))                  # upper teeth hanging from the snout
+    sculpt("l7_jawed_skull", (2, 2, 2), b, t)
+
+
+def giant_ribcage():
+    """3x2x2: spine along the top, ribs arching down both sides, some snapped off."""
+    t = tx(bone="l7_prop_bone", dark="l7_prop_bone_stained")
+    b = [([0, 20, 14], [48, 25, 18], "bone")]
+    for i, x in enumerate(range(3, 46, 6)):
+        b.append(([x - 1, 19, 13], [x + 3, 26, 19], "dark"))                      # vertebra
+        short = 12 if i % 3 == 1 else 2
+        b += [([x, 20, 5], [x + 2, 22, 14], "bone"), ([x, 20, 18], [x + 2, 22, 27], "bone"),
+              ([x, short, 4], [x + 2, 21, 6], "bone"), ([x, 2, 26], [x + 2, 21, 28], "bone"),
+              ([x, 2, 6], [x + 2, 4, 9], "bone"), ([x, 2, 23], [x + 2, 4, 26], "bone")]
+    sculpt("l7_giant_ribcage", (3, 2, 2), b, t)
+
+
+def finned_leg():
+    """3x1x1 lying limb: thigh, knee, shin, and a foot spread into a fin of thin rays."""
+    t = tx(bone="l7_prop_bone", dark="l7_prop_bone_stained")
+    b = [([0, 0, 6], [17, 4, 10], "bone"), ([16, 0, 5], [21, 5, 11], "dark"), ([20, 0.5, 6.5], [34, 3.5, 9.5], "bone"),
+         ([33, 0, 5], [36, 3, 11], "dark"), ([34, 0.4, 3], [44, 0.9, 13], "dark")]
+    loose = [(2, rot(box([2, 0.5, 7.5], [15, 1.5, 8.5], "bone"), a, "y", [2, 1, 8])) for a in (-22.5, 0, 22.5)]
+    loose += [(2, rot(box([2, 0.5, 7.5], [13, 1.5, 8.5], "bone"), a, "y", [2, 1, 8])) for a in (-45, 45)]
+    sculpt("l7_finned_leg", (3, 1, 1), b, t, loose=loose)
+
+
+def fish_skull():
+    """3x2x2: a long gaping fish head, lower jaw out front, a forest of teeth, one great eye socket."""
+    t = tx(bone="l7_prop_bone_stained", pale="l7_prop_bone")
+    b = [([0, 0, 6], [40, 3, 26], "bone"), ([2, 3, 8], [36, 5, 24], "pale"),
+         ([28, 0, 4], [48, 26, 28], "bone"), ([30, 14, 3.5], [40, 22, 4.5], "pale"), ([30, 14, 27.5], [40, 22, 28.5], "pale"),
+         ([4, 14, 8], [30, 18, 24], "bone"), ([20, 18, 10], [30, 24, 22], "bone")]
+    for x in range(2, 36, 3):
+        b += [([x, 3, 7], [x + 1, 11, 8], "pale"), ([x, 3, 24], [x + 1, 11, 25], "pale"),
+              ([x + 1.5, 9, 9], [x + 2.5, 14, 10], "pale"), ([x + 1.5, 9, 22], [x + 2.5, 14, 23], "pale")]
+    sculpt("l7_fish_skull", (3, 2, 2), b, t)
+
+
+def fish_spine():
+    """4x1x2: backbone with vertebrae, ribs hanging and spines standing; bitten through in places."""
+    t = tx(bone="l7_prop_bone_stained", pale="l7_prop_bone")
+    b = [([0, 9, 6], [64, 13, 10], "bone")]
+    for i, x in enumerate(range(1, 63, 4)):
+        b.append(([x, 8, 5], [x + 2, 14, 11], "pale"))
+        if i % 5 == 3:
+            continue  # a bite took these
+        b += [([x, 0, 2], [x + 1, 9, 3], "bone"), ([x, 0, 13], [x + 1, 9, 14], "bone"),
+              ([x + 0.5, 13, 7.5], [x + 1.5, 26 - (i % 3) * 4, 8.5], "pale")]
+    sculpt("l7_fish_spine", (4, 1, 2), b, t)
+
+
+def fish_tail():
+    """2x1x3: the end of the spine and a tall forked tail fin of rays."""
+    t = tx(bone="l7_prop_bone_stained", pale="l7_prop_bone")
+    b = [([0, 9, 6], [16, 13, 10], "bone"), ([14, 6, 5], [18, 16, 11], "pale")]
+    b += [([x, 13, 7.5], [x + 1, 20 + x * 1.8, 8.5], "pale") for x in (2, 6, 10, 14)]  # the last dorsal spines, rising
+    for k in range(5):
+        x = 17 + k * 3
+        b += [([x, 14, 7.5], [x + 1.5, min(47, 22 + k * 6), 8.5], "pale"), ([x, max(0, 8 - k * 2), 7.5], [x + 1.5, 9, 8.5], "pale")]
+        b.append(([x - 1, 16, 7.9], [x + 2, min(46, 21 + k * 6), 8.1], "bone"))  # the dried webbing
+    sculpt("l7_fish_tail", (2, 1, 3), b, t)
+
+
+def twisted_i_beam():
+    """3x1x1 I-beam bent at its far end, scaled with rust."""
+    t = tx(steel="l7_rusted_hull_plate")
+    b = [([0, 0, 3], [32, 1, 13], "steel"), ([0, 7, 3], [32, 8, 13], "steel"), ([0, 1, 7], [32, 7, 9], "steel")]
+    loose = [(2, rot(box([0, 0, 3], [15, 1, 13], "steel"), 22.5, "y", [0, 0, 8])),
+             (2, rot(box([0, 7, 3], [15, 8, 13], "steel"), 22.5, "y", [0, 0, 8])),
+             (2, rot(box([0, 1, 7], [15, 7, 9], "steel"), 22.5, "y", [0, 0, 8]))]
+    sculpt("l7_twisted_i_beam", (3, 1, 1), b, t, loose=loose)
+
+
+def electrical_box():
+    """A torn-off ship's junction box, its door hanging open, cable stubs out of the top."""
+    t = tx(steel="l7_prop_bunk_steel", dark="l7_prop_tar")
+    b = [([2, 0, 4], [14, 14, 13], "steel"), ([3, 1, 3.5], [13, 13, 4], "dark"), ([6, 14, 7], [8, 16, 9], "dark"), ([9, 14, 8], [10.5, 15.5, 9.5], "dark")]
+    loose = [(0, rot(box([2, 1, 2.5], [12, 13, 3.5], "steel"), -45, "y", [2, 7, 3.5]))]
+    sculpt("l7_electrical_box", (1, 1, 1), b, t, loose=loose)
+
+
+def bone_fragments():
+    """Loose white fragments on the rock (and drifting): a handful of chips and one splinter."""
+    name = "l7_bone_fragments"
+    t = tx(bone="l7_prop_bone")
+    e = [box([2, 0, 3], [6, 1.5, 5], "bone"), box([9, 0, 2], [11, 1, 7], "bone"), box([5, 0, 10], [8, 2, 12], "bone"),
+         box([11, 0, 11], [14, 1, 13], "bone"), rot(box([3, 0.5, 7], [12, 1.5, 8], "bone"), 22.5, "y", [8, 1, 8])]
+    write_json(MODELS / f"{name}.json", {"textures": t, "elements": e})
+    write_json(ASSETS / "blockstates" / f"{name}.json",
+               {"variants": {f"waterlogged={w}": {"model": f"noclip_backrooms:block/level7/{name}"} for w in ("false", "true")}})
+    write_json(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": f"noclip_backrooms:block/level7/{name}"}})
+    self_drop(name)
+
+
 PROPS = [house_bookcase, coffee_table, house_chair, fluorescent_lamp,
          metal_bunk_bed, folding_chair, cabin_bookshelf, rickety_stairs, hull_hatch,
          driftwood_pile, scrap_pile, campfire_ash, tar_altar, stacked_wardrobe, tar_bedframe, tar_torch,
-         gravity_water, glitch_shard, sideways_boat, broken_skiff, wreck_crate]
+         gravity_water, glitch_shard, sideways_boat, broken_skiff, wreck_crate,
+         jawed_skull, giant_ribcage, finned_leg, fish_skull, fish_spine, fish_tail, twisted_i_beam, electrical_box,
+         bone_fragments]
 
 
 def main() -> None:

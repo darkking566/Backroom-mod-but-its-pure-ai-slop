@@ -9,6 +9,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
+import dev.noclip.backrooms.props.BigPropBlock;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import org.junit.jupiter.api.BeforeAll;
 import net.minecraft.core.Direction;
@@ -145,6 +147,15 @@ class Level7LayoutTest {
 					case GLITCH_SHARD -> Blocks.AMETHYST_CLUSTER.defaultBlockState();
 					case BROKEN_SKIFF -> Blocks.JUNGLE_PLANKS.defaultBlockState();
 					case WRECK_CRATE -> Blocks.COMPOSTER.defaultBlockState();
+					case JAWED_SKULL -> Blocks.SKELETON_SKULL.defaultBlockState();
+					case GIANT_RIBCAGE -> Blocks.BONE_BLOCK.defaultBlockState();
+					case FINNED_LEG -> Blocks.BIRCH_FENCE.defaultBlockState();
+					case FISH_SKULL -> Blocks.CALCITE.defaultBlockState();
+					case FISH_SPINE -> Blocks.DIORITE.defaultBlockState();
+					case FISH_TAIL -> Blocks.SMOOTH_QUARTZ.defaultBlockState();
+					case TWISTED_I_BEAM -> Blocks.IRON_BARS.defaultBlockState();
+					case ELECTRICAL_BOX -> Blocks.LODESTONE.defaultBlockState();
+					case BONE_FRAGMENTS -> Blocks.SNOW.defaultBlockState();
 				});
 	}
 
@@ -177,6 +188,37 @@ class Level7LayoutTest {
 		}
 		assertTrue(tar > 50 && carpet > 30 && boulders > 20, "shelf litter: tar " + tar + ", carpet " + carpet + ", boulders " + boulders);
 		assertTrue(wrecks > 0 && wrecks < regions / 5, "wreckage only in a few regions: " + wrecks + " of " + regions);
+	}
+
+	@Test
+	void twilightLedgesCarryBonesOnRock() {
+		var m = standIn();
+		int fish = 0, skeletons = 0;
+		for (long seed : SEEDS) {
+			var start = Level7Layout.boneLedge(seed, 0, 0);
+			assertEquals(Level7Layout.LedgeKind.SKELETONS, start.kind(), "a skeleton ledge always lies south of the house");
+			for (int rx = -4; rx <= 4; rx++) {
+				for (int rz = -4; rz <= 4; rz++) {
+					var l = Level7Layout.boneLedge(seed, rx, rz);
+					if (l == null) continue;
+					if (l.kind() == Level7Layout.LedgeKind.FISH) fish++; else skeletons++;
+					int ox = rx * Level7Layout.REGION_SIZE, oz = rz * Level7Layout.REGION_SIZE;
+					assertEquals(Level7Layout.Band.TWILIGHT, Level7Layout.bandAt(l.top() + 1), "ledge top in the twilight band");
+					assertTrue(Level7Layout.ledgeTop(seed, ox + l.x() + Level7Layout.LEDGE_FLAT + 8, oz + l.z()) < l.top() - 25, "steep flanks");
+					for (var p : Level7Layout.ledgeProps(l)) {
+						for (int part = 0; part < p.piece().cells(); part++) {
+							var c = BigPropBlock.cell(p.piece().width, p.piece().depth, new BlockPos(p.x(), p.y(), p.z()), p.facing(), part);
+							var b = Level7ChunkGenerator.blockAt(m, seed, ox + c.getX(), c.getY(), oz + c.getZ());
+							assertEquals(m.pieces().at(p.piece(), p.facing(), part), b, p.piece() + " cell " + part + " on the ledge");
+							if (c.getY() == l.top() + 1) {
+								assertEquals(m.tarRock(), Level7ChunkGenerator.blockAt(m, seed, ox + c.getX(), l.top(), oz + c.getZ()), p.piece() + " rests on rock");
+							}
+						}
+					}
+				}
+			}
+		}
+		assertTrue(fish > 0 && skeletons > SEEDS.length, "both kinds: fish " + fish + ", skeletons " + skeletons);
 	}
 
 	@Test

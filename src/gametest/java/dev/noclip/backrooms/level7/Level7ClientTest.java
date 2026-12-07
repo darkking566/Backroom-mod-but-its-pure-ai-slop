@@ -262,6 +262,43 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				shoot(context, game, wreck[0] + 0.5, Level7Layout.SURFACE_Y + 4, wreck[1] + 3.5, 180, 55, "l7_b12_drift_wreckage");
 			}
 
+			// B13: the skeleton ledge south of the house, then the nearest bitten-fish ledge
+			int[] ledge = new int[5];
+			server.runOnServer(s -> {
+				long seed = Level7ChunkGenerator.planSeed(Level7.active(s).getChunkSource().randomState());
+				var l = Level7Layout.boneLedge(seed, 0, 0);
+				ledge[0] = l.x();
+				ledge[1] = l.z();
+				ledge[2] = l.top();
+				var skull = new net.minecraft.core.BlockPos(l.x() - 8, l.top() + 1, l.z() - 5);
+				Level7.active(s).getChunk(skull);
+				var at = Level7.active(s).getBlockState(skull);
+				if (!at.is(Level7Blocks.JAWED_SKULL) || !at.getFluidState().isSource()) throw new IllegalStateException("No sunken skull at " + skull + ": " + at);
+				for (int r = 1; r <= 4 && ledge[4] == 0; r++) {
+					for (int rx = -r; rx <= r && ledge[4] == 0; rx++) {
+						for (int rz = -r; rz <= r && ledge[4] == 0; rz++) {
+							var f = Level7Layout.boneLedge(seed, rx, rz);
+							if (f == null || f.kind() != Level7Layout.LedgeKind.FISH) continue;
+							ledge[3] = rx * Level7Layout.REGION_SIZE + f.x();
+							ledge[4] = rz * Level7Layout.REGION_SIZE + f.z() + 1;
+							ledge[2] = ledge[2] << 8 | f.top();
+						}
+					}
+				}
+			});
+			int skelTop = ledge[2] >> 8, fishTop = ledge[2] & 0xFF;
+			shoot(context, game, ledge[0] + 0.5, skelTop + 6, ledge[1] + 9.5, 180, 25, "l7_b13_skeleton_ledge");
+			shoot(context, game, ledge[0] - 9.5, skelTop + 3, ledge[1] - 0.5, 225, 20, "l7_b13_skeleton_close");
+			if (ledge[4] != 0) {
+				server.runOnServer(s -> player(s).teleportTo(Level7.active(s), ledge[3] + 0.5, fishTop + 5, ledge[4] + 9.5, Set.of(), 180, 25, true));
+				context.waitTicks(60);
+				server.runOnServer(s -> {
+					var skull = new net.minecraft.core.BlockPos(ledge[3] - 7, fishTop + 1, ledge[4] - 2);
+					if (!Level7.active(s).getBlockState(skull).is(Level7Blocks.FISH_SKULL)) throw new IllegalStateException("No fish skull at " + skull);
+				});
+				shoot(context, game, ledge[3] + 0.5, fishTop + 5, ledge[4] + 9.5, 180, 25, "l7_b13_fish_ledge");
+			}
+
 			// Inside the house looking at the door, then out over the porch hole looking down at the sea.
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1, Level7Layout.HOUSE_MIN + 1.5, 0, 10, "l7_b02_house_door");
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1.5, Level7Layout.DOOR_Z - 0.5, 0, 70, "l7_b02_porch_down");

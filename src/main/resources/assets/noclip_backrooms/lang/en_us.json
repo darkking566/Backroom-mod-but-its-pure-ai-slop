@@ -3893,5 +3893,14 @@
   "entity.noclip_backrooms.l7_inflatable_raft": "Emergency Inflatable Raft",
   "entity.noclip_backrooms.l7_wooden_raft": "Lashed Driftwood Raft",
   "block.noclip_backrooms.l7_broken_skiff": "Half-Sunk Skiff",
-  "block.noclip_backrooms.l7_wreck_crate": "Swollen Wreck Crate"
+  "block.noclip_backrooms.l7_wreck_crate": "Swollen Wreck Crate",
+  "block.noclip_backrooms.l7_jawed_skull": "Jawed Skull",
+  "block.noclip_backrooms.l7_giant_ribcage": "Giant Ribcage",
+  "block.noclip_backrooms.l7_finned_leg": "Finned Leg Bone",
+  "block.noclip_backrooms.l7_fish_skull": "Bitten Fish Skull",
+  "block.noclip_backrooms.l7_fish_spine": "Bitten Fish Spine",
+  "block.noclip_backrooms.l7_fish_tail": "Fish Tail Bones",
+  "block.noclip_backrooms.l7_twisted_i_beam": "Twisted I-Beam",
+  "block.noclip_backrooms.l7_electrical_box": "Broken Electrical Box",
+  "block.noclip_backrooms.l7_bone_fragments": "Bone Fragments"
 }

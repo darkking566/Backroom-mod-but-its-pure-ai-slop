@@ -66,7 +66,10 @@ public final class Level7Layout {
 		// B11 gravity anomaly
 		SIDEWAYS_BOAT(3, 1, 1), GRAVITY_WATER(1, 1, 1), GLITCH_SHARD(1, 1, 1),
 		// B12 drift wreckage
-		BROKEN_SKIFF(3, 1, 1), WRECK_CRATE(1, 1, 1);
+		BROKEN_SKIFF(3, 1, 1), WRECK_CRATE(1, 1, 1),
+		// B13 twilight bone ledges
+		JAWED_SKULL(2, 2, 2), GIANT_RIBCAGE(3, 2, 2), FINNED_LEG(3, 1, 1), FISH_SKULL(3, 2, 2), FISH_SPINE(4, 1, 2),
+		FISH_TAIL(2, 1, 3), TWISTED_I_BEAM(3, 1, 1), ELECTRICAL_BOX(1, 1, 1), BONE_FRAGMENTS(1, 1, 1);
 
 		public final int width;
 		public final int depth;
@@ -232,6 +235,81 @@ public final class Level7Layout {
 		return Math.abs(localCoord(x) - g.seamX()) <= 12 && Math.abs(localCoord(z) - g.seamZ()) <= 12;
 	}
 
+	/**
+	 * B13 twilight bone ledges (structures doc #11 / #12, Wikidot). The deep floor lies far below the twilight band, so
+	 * the bones rest on steep-sided rock spurs whose flat top is in the band: jawed, fin-legged skeletons (one always
+	 * 54 south of the house) or a bitten giant fish with rusted scrap to hide behind (小小's ground, B19).
+	 */
+	public enum LedgeKind { SKELETONS, FISH }
+
+	public record BoneLedge(LedgeKind kind, int x, int z, int top, long hash) {
+	}
+
+	/** Flat top radius and how fast the flanks drop (blocks down per block out). */
+	static final int LEDGE_FLAT = 11;
+	static final int LEDGE_SLOPE = 5;
+
+	public static @Nullable BoneLedge boneLedge(long seed, int rx, int rz) {
+		long h = regionHash(seed ^ 0xB0E5L, rx, rz);
+		if (rx == 0 && rz == 0) return new BoneLedge(LedgeKind.SKELETONS, HOUSE_CENTER, HOUSE_CENTER + 54, 66, h);
+		if (island(seed, rx, rz) != null || gravityZone(seed, rx, rz) != null) return null;
+		int k = (int) Math.floorMod(h, 4L);
+		if (k > 1) return null;
+		int cx = 40 + (int) Math.floorMod(h >>> 8, 81L);
+		int cz = 40 + (int) Math.floorMod(h >>> 20, 81L);
+		return k == 0 ? new BoneLedge(LedgeKind.SKELETONS, cx, cz, 60 + (int) Math.floorMod(h >>> 32, 11L), h)
+				: new BoneLedge(LedgeKind.FISH, cx, cz, 72 + (int) Math.floorMod(h >>> 32, 15L), h);
+	}
+
+	/** Top rock of the bone ledge at (x, z), or {@link Integer#MIN_VALUE} off it (the caller clips at the seabed). */
+	public static int ledgeTop(long seed, int x, int z) {
+		BoneLedge l = boneLedge(seed, regionCoord(x), regionCoord(z));
+		if (l == null) return Integer.MIN_VALUE;
+		double dx = localCoord(x) - l.x();
+		double dz = localCoord(z) - l.z();
+		double d = Math.hypot(dx, dz);
+		if (d <= LEDGE_FLAT - 1) return l.top();
+		double rim = LEDGE_FLAT + 1.5 * Math.sin(Math.atan2(dz, dx) * 4 + Math.floorMod(l.hash() >>> 40, 7L));
+		int rough = (int) Math.round(1.2 * Math.sin(x * 0.9 + z * 0.7));
+		if (d <= rim) return l.top() - (d > LEDGE_FLAT - 0.5 ? 1 : 0);
+		int top = l.top() - (int) Math.ceil((d - rim) * LEDGE_SLOPE) + rough;
+		return top < MIN_Y ? Integer.MIN_VALUE : top;
+	}
+
+	/** The bones and scrap on a ledge, on its flat top (region-local x / z). */
+	public static java.util.List<Placed> ledgeProps(BoneLedge l) {
+		int x = l.x(), z = l.z(), y = l.top() + 1;
+		if (l.kind() == LedgeKind.SKELETONS) {
+			return java.util.List.of(
+					// lying whole along x
+					new Placed(Piece.JAWED_SKULL, x - 8, y, z - 5, Direction.NORTH),
+					new Placed(Piece.GIANT_RIBCAGE, x - 6, y, z - 5, Direction.NORTH),
+					new Placed(Piece.FINNED_LEG, x - 3, y, z - 5, Direction.NORTH),
+					new Placed(Piece.FINNED_LEG, x - 3, y, z - 4, Direction.NORTH),
+					// a second turned along z
+					new Placed(Piece.JAWED_SKULL, x + 4, y, z - 8, Direction.EAST),
+					new Placed(Piece.GIANT_RIBCAGE, x + 4, y, z - 6, Direction.EAST),
+					new Placed(Piece.FINNED_LEG, x + 4, y, z - 3, Direction.EAST),
+					// a third pulled apart
+					new Placed(Piece.JAWED_SKULL, x + 2, y, z + 6, Direction.SOUTH),
+					new Placed(Piece.FINNED_LEG, x - 5, y, z + 4, Direction.NORTH),
+					new Placed(Piece.GIANT_RIBCAGE, x - 6, y, z + 7, Direction.NORTH));
+		}
+		return java.util.List.of(
+				new Placed(Piece.FISH_SKULL, x - 7, y, z - 1, Direction.NORTH),
+				new Placed(Piece.FISH_SPINE, x - 4, y, z, Direction.NORTH),
+				new Placed(Piece.FISH_SPINE, x, y, z, Direction.NORTH),
+				new Placed(Piece.FISH_TAIL, x + 4, y, z, Direction.NORTH),
+				new Placed(Piece.TWISTED_I_BEAM, x - 3, y, z + 4, Direction.NORTH),
+				new Placed(Piece.ELECTRICAL_BOX, x + 2, y, z + 5, Direction.NORTH),
+				new Placed(Piece.SCRAP_PILE, x + 5, y, z + 3, Direction.NORTH),
+				// a low wall of hull plates: stay still behind it and 小小 does not notice you (B19)
+				new Placed(Piece.HULL_PLATE, x - 1, y, z + 7, Direction.NORTH),
+				new Placed(Piece.HULL_PLATE, x, y, z + 7, Direction.NORTH),
+				new Placed(Piece.HULL_PLATE, x + 1, y, z + 7, Direction.NORTH),
+				new Placed(Piece.HULL_PLATE, x, y + 1, z + 7, Direction.NORTH));
+	}
+
 	/** Where the sideways boats sit: part 0 of each, on the south (east) face, half way up. */
 	public static java.util.List<Placed> sidewaysBoats(GravityZone g) {
 		var out = new java.util.ArrayList<Placed>();
@@ -372,7 +450,8 @@ public final class Level7Layout {
 		 */
 	public static Set<SpaceId> implementedSpaces() {
 		return EnumSet.of(SpaceId.ENTRANCE_HOUSE, SpaceId.METAL_CABIN, SpaceId.ROCK_ISLAND, SpaceId.FORTRESS_OF_SUBMISSION,
-				SpaceId.GRAVITY_WATER_WALLS, SpaceId.GRAVITY_SEAM, SpaceId.START_SHELF_AND_CLIFF, SpaceId.DRIFT_WRECKAGE);
+				SpaceId.GRAVITY_WATER_WALLS, SpaceId.GRAVITY_SEAM, SpaceId.START_SHELF_AND_CLIFF, SpaceId.DRIFT_WRECKAGE,
+				SpaceId.JAWED_SKELETONS, SpaceId.BITTEN_FISH_BONES);
 	}
 
 	/** Room box {minX, maxX, minY, maxY, minZ, maxZ} in world coordinates, or null before the space exists. */
@@ -386,6 +465,7 @@ public final class Level7Layout {
 			case GRAVITY_WATER_WALLS -> new int[] {0, REGION_SIZE - 1, SURFACE_Y, MIRROR_Y + 1, 0, REGION_SIZE - 1};
 			case GRAVITY_SEAM -> new int[] {0, REGION_SIZE - 1, SEAM_MIN_Y, SEA_TOP, 0, REGION_SIZE - 1};
 			case DRIFT_WRECKAGE -> new int[] {0, REGION_SIZE - 1, 110, SEA_TOP, 0, REGION_SIZE - 1};
+			case JAWED_SKELETONS, BITTEN_FISH_BONES -> new int[] {0, REGION_SIZE - 1, TWILIGHT_MIN_Y, DAYLIGHT_MIN_Y - 1, 0, REGION_SIZE - 1};
 			case START_SHELF_AND_CLIFF -> new int[] {HOUSE_CENTER - 36, HOUSE_CENTER + 36, SHELF_TOP - 3, SEA_TOP, HOUSE_CENTER - 36, HOUSE_CENTER + 36};
 			case ROCK_ISLAND -> new int[] {FORT_ISLAND_X - 17, FORT_ISLAND_X + 17, SEA_TOP, SEA_TOP + 17, FORT_ISLAND_Z - 17, FORT_ISLAND_Z + 17};
 			default -> null;
@@ -408,6 +488,10 @@ public final class Level7Layout {
 			case START_SHELF_AND_CLIFF -> 3;
 			// skiff, crates, driftwood, sinking furniture
 			case DRIFT_WRECKAGE -> 4;
+			// three skeletons (skull, ribcage, fin legs) and the drifting bone fragments
+			case JAWED_SKELETONS -> 4;
+			// the fish skeleton, I-beam, electrical box, scrap heap, hull-plate cover
+			case BITTEN_FISH_BONES -> 5;
 			// altar, torches, wardrobes, bedframes, ash
 			case FORTRESS_OF_SUBMISSION -> 5;
 			default -> 0;

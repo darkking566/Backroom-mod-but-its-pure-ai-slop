@@ -2,6 +2,7 @@ package dev.noclip.backrooms.level7;
 
 import com.mojang.serialization.MapCodec;
 import dev.noclip.backrooms.props.BigPropBlock;
+import dev.noclip.backrooms.props.SunkenBigPropBlock;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.BlockPos;
@@ -91,8 +92,20 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 				case SIDEWAYS_BOAT -> Level7Blocks.SIDEWAYS_BOAT;
 				case BROKEN_SKIFF -> Level7Blocks.BROKEN_SKIFF;
 				case WRECK_CRATE -> Level7Blocks.WRECK_CRATE;
+				case JAWED_SKULL -> Level7Blocks.JAWED_SKULL;
+				case GIANT_RIBCAGE -> Level7Blocks.GIANT_RIBCAGE;
+				case FINNED_LEG -> Level7Blocks.FINNED_LEG;
+				case FISH_SKULL -> Level7Blocks.FISH_SKULL;
+				case FISH_SPINE -> Level7Blocks.FISH_SPINE;
+				case FISH_TAIL -> Level7Blocks.FISH_TAIL;
+				case TWISTED_I_BEAM -> Level7Blocks.TWISTED_I_BEAM;
+				case ELECTRICAL_BOX -> Level7Blocks.ELECTRICAL_BOX;
 				default -> null;
 			};
+			if (block instanceof SunkenBigPropBlock) {
+				return block.defaultBlockState().setValue(BigPropBlock.FACING, facing).setValue(BigPropBlock.PART, part)
+						.setValue(BlockStateProperties.WATERLOGGED, true);
+			}
 			if (block != null) return block.defaultBlockState().setValue(BigPropBlock.FACING, facing).setValue(BigPropBlock.PART, part);
 			return switch (piece) {
 				case FLUORESCENT_LAMP -> Level7Blocks.FLUORESCENT_LAMP.defaultBlockState()
@@ -106,6 +119,7 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 				case TAR_TORCH -> Level7Blocks.TAR_TORCH.defaultBlockState();
 				case GRAVITY_WATER -> Level7Blocks.GRAVITY_WATER.defaultBlockState().setValue(Level7GravityWaterBlock.PULL, facing);
 				case GLITCH_SHARD -> Level7Blocks.GLITCH_SHARD.defaultBlockState();
+				case BONE_FRAGMENTS -> Level7Blocks.BONE_FRAGMENTS.defaultBlockState();
 				// Both halves: a lone head in the cold pool would find no dry cell for its foot and be dropped.
 				case METAL_BUNK_BED -> Level7Blocks.METAL_BUNK_BED.defaultBlockState().setValue(LongBedBlock.FACING, facing)
 						.setValue(LongBedBlock.PART, part == 0 ? net.minecraft.world.level.block.state.properties.BedPart.HEAD
@@ -175,6 +189,13 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 				BlockState on = onIsland(m, seed, x, y, z, lx, lz, islandTop);
 				if (on != null) return on;
 			}
+		}
+		int ledge = Level7Layout.ledgeTop(seed, x, z);
+		if (ledge > seabed && y > seabed) {
+			// B13 bone ledge: tar-skinned basalt spur, bones and scrap on its flat top, fragments lying and drifting
+			if (y <= ledge) return y > ledge - 2 ? m.tarRock() : m.basalt();
+			BlockState bones = onLedge(m, seed, x, y, z, lx, lz, ledge);
+			if (bones != null) return bones;
 		}
 		if (y > seabed && y <= Level7Layout.SEA_TOP) {
 			BlockState drift = drift(m, seed, x, y, z, lx, lz);
@@ -257,6 +278,19 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		if (y < 110) return null;
 		var wreck = Level7Layout.driftWreckage(seed, Level7Layout.regionCoord(x), Level7Layout.regionCoord(z));
 		return wreck == null ? null : piece(m, wreck, lx, y, lz);
+	}
+
+	private static @Nullable BlockState onLedge(Palette m, long seed, int x, int y, int z, int lx, int lz, int ledge) {
+		var l = Level7Layout.boneLedge(seed, Level7Layout.regionCoord(x), Level7Layout.regionCoord(z));
+		if (l == null || y > l.top() + 14) return null;
+		if (y <= l.top() + 3) {
+			BlockState prop = piece(m, Level7Layout.ledgeProps(l), lx, y, lz);
+			if (prop != null) return prop;
+		}
+		long h = columnHash(seed ^ 0xF4A6L ^ y * 0x2545F4914F6CDD1DL, x, z);
+		boolean lying = y == ledge + 1 && Math.floorMod(h, 7) == 0;
+		boolean drifting = y > l.top() + 3 && Math.floorMod(h, 160) == 0;
+		return lying || drifting ? m.pieces().at(Level7Layout.Piece.BONE_FRAGMENTS, Direction.NORTH, 0) : null;
 	}
 
 	private static @Nullable BlockState gravityBoat(Palette m, long seed, int x, int y, int z, int lx, int lz) {
@@ -344,7 +378,7 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		long seed = planSeed(randomState);
 		int island = Level7Layout.islandTop(seed, x, z) + 1;
 		if (type == Heightmap.Types.OCEAN_FLOOR_WG || type == Heightmap.Types.OCEAN_FLOOR) {
-			return Math.max(Level7Layout.seabedY(seed, x, z) + 1, island);
+			return Math.max(Math.max(Level7Layout.seabedY(seed, x, z), Level7Layout.ledgeTop(seed, x, z)) + 1, island);
 		}
 		return Math.max(Level7Layout.SURFACE_Y, island);
 	}
