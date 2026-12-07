@@ -59,6 +59,36 @@ class Level7RichnessGuardTest {
 		}
 	}
 
+	/** The sunken colossus is not one of the 16 regular spaces, but its rooms and cabins get the same rules. */
+	@Test
+	void shipwreckRoomsAndCabinsPassTheRoomRules() {
+		var m = Level7LayoutTest.standIn();
+		for (long seed : SEEDS) {
+			int[] r = Level7Shipwreck.nearest(seed);
+			int x0 = r[0] * Level7Layout.REGION_SIZE, z0 = r[1] * Level7Layout.REGION_SIZE;
+			Sampler world = (x, y, z) -> Level7ChunkGenerator.blockAt(m, seed, x0 + x, y, z0 + z);
+			for (var room : Level7Shipwreck.ROOMS) {
+				auditRoom(room.scene() + " (seed " + seed + ")", bounds(room), world);
+				long groups = Level7Shipwreck.ROOM_PIECES.stream().filter(p -> room.contains(p.x(), p.y(), p.z())).count()
+						+ Level7Shipwreck.ENGINE_PIPES.stream().filter(p -> room.contains(p.x(), p.y(), p.z())).count();
+				assertTrue(groups >= MIN_PROP_GROUPS, room.scene() + " has only " + groups + " prop groups");
+			}
+			int furnished = 0;
+			for (int i = 0; i < Level7Shipwreck.CABINS.size(); i++) {
+				var kind = Level7Shipwreck.cabinKind(seed, r[0], r[1], i);
+				if (kind == Level7Shipwreck.CabinKind.NONE) continue;
+				furnished++;
+				auditRoom("cabin " + i + " " + kind + " (seed " + seed + ")", bounds(Level7Shipwreck.CABINS.get(i)), world);
+				assertTrue(Level7Shipwreck.furnishing(i, kind).size() >= MIN_PROP_GROUPS, kind + " needs " + MIN_PROP_GROUPS + " prop groups");
+			}
+			assertTrue(furnished >= Level7Shipwreck.CABINS.size() / 2, "most cabin slots hold a cabin, seed " + seed);
+		}
+	}
+
+	private static int[] bounds(Level7Shipwreck.Room r) {
+		return new int[] {r.minX(), r.maxX(), r.minY(), r.maxY(), r.minZ(), r.maxZ()};
+	}
+
 	@Test
 	void roomAuditRejectsABareBoxAndAcceptsAFurnishedOne() {
 		int[] box = {0, 6, 0, 4, 0, 6};

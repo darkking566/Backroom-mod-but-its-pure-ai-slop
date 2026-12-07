@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noclip_backrooms:block/level7/l7_ship_log"
+    },
+    "facing=east": {
+      "model": "noclip_backrooms:block/level7/l7_ship_log",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "noclip_backrooms:block/level7/l7_ship_log",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noclip_backrooms:block/level7/l7_ship_log",
+      "y": 270
+    }
+  }
+}

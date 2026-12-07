@@ -156,7 +156,27 @@ TEXTURES = [
     lambda: metal("l7_prop_buoy_paint", 817, (196, 92, 36), rust=0.5, sm=0.4),
     lambda: metal("l7_prop_car_paint", 818, (70, 88, 96), rust=0.75, sm=0.35),
     lambda: metal("l7_prop_brass", 830, (176, 140, 64), rust=0.2, sm=0.6),
+    # wreck refit: velvet, container steel, crystal drops, emergency lenses, the crew's wet paper
+    lambda: fabric("l7_prop_velvet", 831, (118, 26, 30)),
+    lambda: corrugated("l7_prop_container", 832, (52, 84, 104)),
+    lambda: tube("l7_prop_crystal", (214, 226, 230), 0.7),
+    lambda: tube("l7_emergency_lens_green", (46, 196, 92), 1.0),
+    lambda: tube("l7_emergency_lens_red", (214, 44, 32), 1.0),
+    lambda: tube("l7_emergency_lens_dim_green", (34, 120, 62), 0.45),
+    lambda: tube("l7_emergency_lens_dim_red", (130, 34, 26), 0.45),
+    lambda: tube("l7_emergency_lens_off", (40, 44, 42), 0.0),
+    lambda: fabric("l7_prop_wet_paper", 833, (196, 190, 168)),
 ]
+
+
+def corrugated(name, seed, base):
+    """Shipping-container steel: vertical ribs every 4 px, paint gone to rust in runs from the top."""
+    yy, xx = np.mgrid[0:P, 0:P].astype(np.float32)
+    rib = 0.5 + 0.5 * np.cos(xx * 2 * np.pi / 4)
+    n = fbm(seed)
+    run = np.clip((fbm(seed + 3, 3) * (1.2 - yy / P) - 0.45) * 3, 0, 1)
+    rgb = np.dstack([(base[c] * (1 - run) + (110, 58, 32)[c] * run) * (0.8 + 0.2 * rib) * (0.9 + 0.2 * n) for c in range(3)])
+    save(name, rgb, 0.4 + 0.4 * rib, 0.35 * (1 - run), 0.5 * (1 - run))
 
 
 def tar(name, seed):
@@ -806,6 +826,144 @@ def buried_chair():
     sculpt("l7_buried_chair", (1, 1, 1), b, t)
 
 
+def helm_wheel():
+    """1x1x2 the bridge's brass-hubbed helm on its pedestal, the wheel standing across z (the helmsman on +z)."""
+    t = tx(wood="l7_prop_dark_wood", brass="l7_prop_brass")
+    b = [([5, 0, 5], [11, 2, 11], "brass"), ([6.5, 2, 6.5], [9.5, 16, 9.5], "wood"), ([6, 16, 6], [10, 18, 10], "brass"),
+         ([2, 18, 7], [14, 20, 9], "wood"), ([2, 28, 7], [14, 30, 9], "wood"),
+         ([2, 18, 7], [4, 30, 9], "wood"), ([12, 18, 7], [14, 30, 9], "wood"),
+         ([7.5, 20, 7.5], [8.5, 28, 8.5], "wood"), ([4, 23.5, 7.5], [12, 24.5, 8.5], "wood"),
+         ([6.5, 22.5, 6], [9.5, 25.5, 10], "brass"),
+         ([7.5, 30, 7.5], [8.5, 32, 8.5], "wood"), ([7.5, 16, 7.5], [8.5, 18, 8.5], "wood"),
+         ([0, 23.5, 7.5], [2, 24.5, 8.5], "wood"), ([14, 23.5, 7.5], [16, 24.5, 8.5], "wood")]
+    sculpt("l7_helm_wheel", (1, 1, 2), b, t)
+
+
+def engine_telegraph():
+    """1x1x2 the engine-order telegraph: a brass column with a round dial head and its lever, gone green."""
+    t = tx(brass="l7_prop_brass", dial="l7_prop_lamp_housing", steel="l7_prop_bunk_steel")
+    b = [([4, 0, 4], [12, 2, 12], "steel"), ([6, 2, 6], [10, 18, 10], "brass"), ([3, 18, 5], [13, 30, 11], "brass"),
+         ([4, 19, 4.5], [12, 29, 5], "dial"), ([4, 19, 11], [12, 29, 11.5], "dial"),
+         ([7.5, 24, 3], [8.5, 31, 4.5], "steel"), ([6.5, 30, 3], [9.5, 32, 4.5], "brass")]
+    sculpt("l7_engine_telegraph", (1, 1, 2), b, t)
+
+
+def lifeboat_davit():
+    """1x2x3 an empty lifeboat davit: a steel post that curves out over +z, its fall hanging slack."""
+    t = tx(steel="l7_prop_bunk_steel", rope="l7_prop_tar_rag")
+    b = [([5, 0, 3], [11, 2, 11], "steel"), ([6, 2, 5], [10, 36, 9], "steel"), ([6, 34, 9], [10, 38, 20], "steel"),
+         ([6, 30, 20], [10, 36, 24], "steel"), ([6.5, 26, 21], [9.5, 30, 23], "steel"),
+         ([7.5, 10, 21.5], [8.5, 26, 22.5], "rope"), ([6.5, 8, 21], [9.5, 10, 23], "steel")]
+    sculpt("l7_lifeboat_davit", (1, 2, 3), b, t)
+
+
+def crystal_chandelier():
+    """2x2x2 the banquet chandelier: a brass ring hung from the ceiling, strings of crystal drops round it."""
+    t = tx(brass="l7_prop_brass", crystal="l7_prop_crystal")
+    b = [([15, 22, 15], [17, 32, 17], "brass"), ([8, 20, 8], [24, 22, 10], "brass"), ([8, 20, 22], [24, 22, 24], "brass"),
+         ([8, 20, 10], [10, 22, 22], "brass"), ([22, 20, 10], [24, 22, 22], "brass"),
+         ([14, 12, 14], [18, 22, 18], "brass")]
+    for x, z, low in ((8, 8, 6), (15, 8, 9), (22, 8, 5), (8, 15, 8), (22, 15, 7), (8, 22, 4), (15, 22, 8), (22, 22, 6),
+                      (12, 12, 3), (19, 19, 2), (12, 19, 5), (19, 12, 4)):
+        b.append(([x + 0.5, low, z + 0.5], [x + 1.5, 20, z + 1.5], "crystal"))
+        b.append(([x, low - 2, z], [x + 2, low, z + 2], "crystal"))
+    sculpt("l7_crystal_chandelier", (2, 2, 2), b, t)
+
+
+def velvet_chair():
+    """Red velvet dining armchair from the banquet hall, dark wood legs, the velvet gone black where it is wet."""
+    t = tx(wood="l7_prop_dark_wood", seat="l7_prop_velvet")
+    e = [box([3, 0, 3], [4.5, 7, 4.5], "wood"), box([11.5, 0, 3], [13, 7, 4.5], "wood"),
+         box([3, 0, 11.5], [4.5, 7, 13], "wood"), box([11.5, 0, 11.5], [13, 7, 13], "wood"),
+         box([2.5, 7, 2.5], [13.5, 9.5, 13.5], "seat"), box([3, 9.5, 11.5], [13, 19, 13.5], "seat"),
+         box([2.5, 9.5, 3], [4, 12, 11.5], "wood"), box([12, 9.5, 3], [13.5, 12, 11.5], "wood")]
+    big_prop("l7_velvet_chair", [e], t, keep=True)
+
+
+def ship_pipe():
+    """A run of two pipes along z with a flanged joint, steel and green brass; laid end to end along a wall."""
+    t = tx(steel="l7_prop_bunk_steel", brass="l7_prop_brass")
+    e = [box([2, 2, 0], [7, 7, 16], "steel"), box([9, 4, 0], [13, 8, 16], "brass"),
+         box([1, 1, 6], [8, 8, 8], "steel"), box([8.5, 3.5, 10], [13.5, 8.5, 11.5], "brass"),
+         box([3, 0, 7], [6, 2, 8], "steel")]
+    big_prop("l7_ship_pipe", [e], t, keep=False)
+
+
+def shipping_container():
+    """3x2x2 an old corrugated cargo container, doors at the +x end with their locking bars."""
+    t = tx(box="l7_prop_container", steel="l7_prop_bunk_steel")
+    b = [([0, 0, 0], [48, 31, 32], "box"), ([0, 0, 0], [48, 1, 32], "steel"), ([0, 30, 0], [48, 32, 32], "steel"),
+         ([47.5, 2, 6], [48.3, 29, 7], "steel"), ([47.5, 2, 25], [48.3, 29, 26], "steel"),
+         ([47.5, 14, 4], [48.3, 15, 28], "steel")]
+    sculpt("l7_shipping_container", (3, 2, 2), b, t)
+
+
+def wrecked_bunk():
+    """1x2x1 a crew bunk gone over in the flood: steel frame, two decks, mattresses sodden and slipping."""
+    t = tx(steel="l7_prop_bunk_steel", mat="l7_prop_mattress")
+    b = [([1, 0, 1], [3, 16, 3], "steel"), ([13, 0, 1], [15, 16, 3], "steel"), ([1, 0, 29], [3, 16, 31], "steel"),
+         ([13, 0, 29], [15, 13, 31], "steel"), ([1, 3, 1], [15, 4, 31], "steel"), ([2, 4, 3], [14, 6, 30], "mat"),
+         ([1, 10, 1], [15, 11, 31], "steel"), ([2, 11, 2], [14, 12.5, 22], "mat"), ([2, 6, 22], [14, 7.5, 29], "mat")]
+    sculpt("l7_wrecked_bunk", (1, 2, 1), b, t)
+
+
+def ship_crate():
+    """The wreck's crate: the drift crate's model and loot, but it keeps its water; opened by using it."""
+    name = "l7_ship_crate"
+    t = tx(wood="l7_prop_crate_plank", steel="l7_prop_bunk_steel")
+    e = [box([1, 0, 1], [15, 13, 15], "wood"), box([0.5, 12, 0.5], [15.5, 14, 15.5], "wood"),
+         box([0.5, 2, 0.5], [15.5, 3.5, 15.5], "steel"), box([0.5, 9, 0.5], [15.5, 10.5, 15.5], "steel")]
+    big_prop(name, [e], t, keep=False)
+    table = json.loads((LOOT / "l7_wreck_crate.json").read_text(encoding="utf-8"))
+    table["pools"][0]["entries"].append({"type": "minecraft:item", "name": "noclip_backrooms:thermal_core", "weight": 1})
+    table["random_sequence"] = f"noclip_backrooms:blocks/{name}"
+    write_json(LOOT / f"{name}.json", table)
+    treasure_tags(name)
+
+
+def emergency_light():
+    """A wall-hung emergency lamp in a wire cage, green or red; lit, dim (dying), off (broken or between flickers)."""
+    name = "l7_emergency_light"
+    models = {}
+    for key in ("green", "red", "dim_green", "dim_red", "off"):
+        m = f"{name}_{key}"
+        emit = {"green": 9, "red": 9, "dim_green": 5, "dim_red": 5}.get(key, 0)
+        write_json(MODELS / f"{m}.json", {"textures": {"plate": "noclip_backrooms:block/level7/l7_prop_bunk_steel",
+                                                       "lens": f"noclip_backrooms:block/level7/l7_emergency_lens_{key}",
+                                                       "particle": "noclip_backrooms:block/level7/l7_prop_bunk_steel"},
+                                          "elements": [box([4, 4, 0], [12, 12, 1], "plate"), box([5.5, 5.5, 1], [10.5, 10.5, 4], "lens", emit),
+                                                       box([5, 7.5, 1], [11, 8.5, 4.5], "plate"), box([7.5, 5, 1], [8.5, 11, 4.5], "plate")]})
+        models[key] = f"noclip_backrooms:block/level7/{m}"
+    variants = {}
+    for facing, rot in (("south", 0), ("west", 90), ("north", 180), ("east", 270)):
+        for color in ("green", "red"):
+            for mode in ("lit", "broken", "flicker", "dying"):
+                for on in ("true", "false"):
+                    key = "off" if mode == "broken" or (mode == "flicker" and on == "false") else ("dim_" + color if mode == "dying" else color)
+                    v = {"model": models[key]}
+                    if rot:
+                        v["y"] = rot
+                    variants[f"color={color},facing={facing},mode={mode},on={on}"] = v
+    write_json(ASSETS / "blockstates" / f"{name}.json", {"variants": variants})
+    write_json(MODELS / f"{name}.json", {"parent": models["green"]})
+    write_json(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": models["green"]}})
+    self_drop(name)
+
+
+def ship_log():
+    """A crewman's sodden page or a log book lying on the floor; read by using it, cannot be taken."""
+    name = "l7_ship_log"
+    write_json(MODELS / f"{name}.json", {"textures": tx(paper="l7_prop_wet_paper", cover="l7_prop_velvet"), "elements": [
+        box([3, 0, 4], [13, 0.6, 12], "paper"), box([4, 0.6, 5], [12, 1.0, 11], "paper"), box([3, 0, 3.5], [13, 0.4, 4.2], "cover")]})
+    variants = {}
+    for facing, rot in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+        v = {"model": f"noclip_backrooms:block/level7/{name}"}
+        if rot:
+            v["y"] = rot
+        variants[f"facing={facing}"] = v
+    write_json(ASSETS / "blockstates" / f"{name}.json", {"variants": variants})
+
+
 def exit_door(name, textures, frame, panel, extra=()):
     """Two-high way out, 3px thick in the middle of its block; lower and upper models, rotated by facing."""
     for upper in (False, True):
@@ -868,7 +1026,9 @@ PROPS = [house_bookcase, coffee_table, house_chair, fluorescent_lamp,
          driftwood_pile, scrap_pile, campfire_ash, tar_altar, stacked_wardrobe, tar_bedframe, tar_torch,
          gravity_water, glitch_shard, sideways_boat, broken_skiff, wreck_crate,
          jawed_skull, giant_ribcage, finned_leg, fish_skull, fish_spine, fish_tail, twisted_i_beam, electrical_box,
-         bone_fragments, carpet_fiber, bubble_vent, buried_table, buried_chair, exits, captain_safe, drain_valve]
+         bone_fragments, carpet_fiber, bubble_vent, buried_table, buried_chair, exits, captain_safe, drain_valve,
+         helm_wheel, engine_telegraph, lifeboat_davit, crystal_chandelier, velvet_chair, ship_pipe, shipping_container,
+         wrecked_bunk, ship_crate, emergency_light, ship_log]
 
 
 def main() -> None:

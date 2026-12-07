@@ -22,7 +22,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * states). A flickering one really goes dark and back on a buzzing, uneven beat; the beat starts when it is placed,
  * on its first random tick, or when {@link #kick} finds it idle (the generator cannot schedule ticks).
  */
-public final class Level7LampBlock extends Block {
+public class Level7LampBlock extends Block {
 	public enum Mode implements StringRepresentable {
 		LIT, BROKEN, FLICKER, DYING;
 

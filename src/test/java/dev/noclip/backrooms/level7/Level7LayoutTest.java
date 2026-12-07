@@ -173,6 +173,17 @@ class Level7LayoutTest {
 					case ARCH_GATE -> Blocks.LIGHT.defaultBlockState();
 					case CAPTAIN_SAFE -> Blocks.GOLD_BLOCK.defaultBlockState();
 					case DRAIN_VALVE -> Blocks.EMERALD_BLOCK.defaultBlockState();
+					case HELM_WHEEL -> Blocks.LECTERN.defaultBlockState();
+					case ENGINE_TELEGRAPH -> Blocks.BELL.defaultBlockState();
+					case LIFEBOAT_DAVIT -> Blocks.IRON_CHAIN.defaultBlockState();
+					case CRYSTAL_CHANDELIER -> Blocks.GLOWSTONE.defaultBlockState();
+					case VELVET_CHAIR -> Blocks.CONCRETE.red().defaultBlockState();
+					case SHIP_PIPE -> Blocks.CONCRETE.cyan().defaultBlockState();
+					case SHIPPING_CONTAINER -> Blocks.CONCRETE.blue().defaultBlockState();
+					case WRECKED_BUNK -> Blocks.CONCRETE.gray().defaultBlockState();
+					case SHIP_CRATE -> Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.OPEN, true);
+					case EMERGENCY_LIGHT -> Blocks.VERDANT_FROGLIGHT.defaultBlockState();
+					case SHIP_LOG -> Blocks.CARPET.white().defaultBlockState();
 					case HOLD_CAR -> Blocks.REDSTONE_BLOCK.defaultBlockState();
 				});
 	}

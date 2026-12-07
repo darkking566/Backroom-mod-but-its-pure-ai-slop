@@ -84,6 +84,42 @@ class Level7ShipwreckTest {
 		}
 	}
 
+	/** No cabin, piece or debris ever closes the passage through the bulkhead doors, in any wreck. */
+	@Test
+	void theBulkheadPassageStaysOpen() {
+		var m = Level7LayoutTest.standIn();
+		for (long seed = 1; seed <= 4; seed++) {
+			int[] r = Level7Shipwreck.nearest(seed);
+			int x0 = r[0] * Level7Layout.REGION_SIZE, z0 = r[1] * Level7Layout.REGION_SIZE;
+			for (int lx = 0; lx < Level7Layout.REGION_SIZE; lx++) {
+				for (int y = 8; y < 150; y++) {
+					double n = Level7Shipwreck.across(lx, y);
+					if (n < -9 || n > -5) continue;
+					for (int lz = Level7Shipwreck.CZ - 1; lz <= Level7Shipwreck.CZ + 1; lz++) {
+						if (Level7Shipwreck.part(lx, y, lz) != Level7Shipwreck.Part.INSIDE || Level7Shipwreck.room(lx, y, lz) != null) continue;
+						assertEquals(-1, Level7Shipwreck.slotAt(lx, y, lz), "a cabin in the passage at " + lx + "," + y + "," + lz);
+						var s = Level7ChunkGenerator.blockAt(m, seed, x0 + lx, y, z0 + lz);
+						assertTrue(s.is(Blocks.WATER) || s.isAir(), "passage blocked by " + s + " at " + lx + "," + y + "," + lz + " seed " + seed);
+					}
+				}
+			}
+		}
+	}
+
+	/** Two wrecks in one world are not furnished alike. */
+	@Test
+	void wrecksDiffer() {
+		long seed = 3L;
+		int[] a = Level7Shipwreck.nearest(seed);
+		int bx = a[0] + 5, bz = a[1];
+		while (!Level7Shipwreck.isShipwreckRegion(seed, bx, bz)) bz++;
+		int same = 0;
+		for (int i = 0; i < Level7Shipwreck.CABINS.size(); i++) {
+			if (Level7Shipwreck.cabinKind(seed, a[0], a[1], i) == Level7Shipwreck.cabinKind(seed, bx, bz, i)) same++;
+		}
+		assertTrue(same < Level7Shipwreck.CABINS.size() * 2 / 3, "cabins alike in " + same + " of " + Level7Shipwreck.CABINS.size());
+	}
+
 	@Test
 	void generatorDrawsTheWreck() {
 		long seed = 7L;

@@ -117,6 +117,15 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 				case CAPTAIN_SAFE -> Level7Blocks.CAPTAIN_SAFE;
 				case DRAIN_VALVE -> Level7Blocks.DRAIN_VALVE;
 				case HOLD_CAR -> Level7Blocks.HOLD_CAR;
+				case HELM_WHEEL -> Level7Blocks.HELM_WHEEL;
+				case ENGINE_TELEGRAPH -> Level7Blocks.ENGINE_TELEGRAPH;
+				case LIFEBOAT_DAVIT -> Level7Blocks.LIFEBOAT_DAVIT;
+				case CRYSTAL_CHANDELIER -> Level7Blocks.CRYSTAL_CHANDELIER;
+				case VELVET_CHAIR -> Level7Blocks.VELVET_CHAIR;
+				case SHIP_PIPE -> Level7Blocks.SHIP_PIPE;
+				case SHIPPING_CONTAINER -> Level7Blocks.SHIPPING_CONTAINER;
+				case WRECKED_BUNK -> Level7Blocks.WRECKED_BUNK;
+				case SHIP_CRATE -> Level7Blocks.SHIP_CRATE;
 				default -> null;
 			};
 			if (block instanceof SunkenBigPropBlock) {
@@ -146,6 +155,11 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 				case ORANGE_HAZE -> Level7Blocks.ORANGE_HAZE.defaultBlockState();
 				case FOG_CORE -> Level7Blocks.FOG_CORE.defaultBlockState();
 				case ARCH_GATE -> Level7Blocks.ARCH_GATE.defaultBlockState();
+				case EMERGENCY_LIGHT -> Level7Blocks.EMERGENCY_LIGHT.defaultBlockState().setValue(Level7EmergencyLightBlock.FACING, facing)
+						.setValue(Level7EmergencyLightBlock.COLOR, Level7EmergencyLightBlock.Colour.values()[part & 1])
+						.setValue(Level7LampBlock.MODE, Level7LampBlock.Mode.values()[part >> 1]);
+				case SHIP_LOG -> Level7Blocks.SHIP_LOG.defaultBlockState().setValue(Level7ShipLogBlock.FACING, facing)
+						.setValue(Level7ShipLogBlock.VARIANT, part);
 				// Both halves: a lone head in the cold pool would find no dry cell for its foot and be dropped.
 				case METAL_BUNK_BED -> Level7Blocks.METAL_BUNK_BED.defaultBlockState().setValue(LongBedBlock.FACING, facing)
 						.setValue(LongBedBlock.PART, part == 0 ? net.minecraft.world.level.block.state.properties.BedPart.HEAD
@@ -167,6 +181,8 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 	static @Nullable BlockState piece(Palette m, java.util.List<Level7Layout.Placed> placed, int lx, int y, int lz) {
 		for (Level7Layout.Placed p : placed) {
 			var piece = p.piece();
+			// no piece reaches more than 3 cells from its origin across, or below it
+			if (Math.abs(p.x() - lx) > 3 || Math.abs(p.z() - lz) > 3 || y < p.y() || y >= p.y() + piece.height) continue;
 			for (int part = 0; part < piece.cells(); part++) {
 				BlockPos c = BigPropBlock.cell(piece.width, piece.depth, new BlockPos(p.x(), p.y(), p.z()), p.facing(), part);
 				if (c.getX() == lx && c.getY() == y && c.getZ() == lz) return m.pieces().at(piece, p.facing(), part);
@@ -439,11 +455,19 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 
 	/** The wreck's cell at (lx, y, lz) of its region, or null where it has nothing. */
 	private static @Nullable BlockState ship(Palette m, long seed, int x, int y, int z, int lx, int lz, int seabed) {
+		int rx = Math.floorDiv(x - lx, Level7Layout.REGION_SIZE), rz = Math.floorDiv(z - lz, Level7Layout.REGION_SIZE);
 		var room = Level7Shipwreck.room(lx, y, lz);
 		if (room != null) {
 			boolean water = y <= room.waterline() && y <= Level7Layout.SEA_TOP;
 			BlockState p = piece(m, Level7Shipwreck.ROOM_PIECES, lx, y, lz);
+			if (p == null && room.scene().equals("l7_ship_07")) p = piece(m, Level7Shipwreck.ENGINE_PIPES, lx, y, lz);
+			if (p == null) p = roomMarks(m, seed, rx, rz, lx, y, lz);
 			return p != null ? wet(p, water) : shipRoom(m, room, seed, x, y, z, lx, lz, water);
+		}
+		int slot = Level7Shipwreck.slotAt(lx, y, lz);
+		if (slot >= 0) {
+			var kind = Level7Shipwreck.cabinKind(seed, rx, rz, slot);
+			if (kind != Level7Shipwreck.CabinKind.NONE) return cabin(m, seed, rx, rz, slot, kind, lx, y, lz);
 		}
 		if (Level7Shipwreck.ZONES.get(8).contains(lx, y, lz)) {
 			BlockState p = piece(m, Level7Shipwreck.GASH_PIECES, lx, y, lz);
@@ -453,18 +477,22 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		if (deck != null) return deck ? hull(m) : y <= Level7Layout.SEA_TOP ? WATER : AIR;
 		BlockState prop = propeller(seed, x, y, z, lx, lz);
 		if (prop != null) return prop;
-		if (lx == Level7Shipwreck.ANCHOR_X && lz == Level7Shipwreck.ANCHOR_Z && y > seabed && y <= Level7Shipwreck.ANCHOR_TOP) {
+		if (lx == Level7Shipwreck.ANCHOR_X && lz == Level7Shipwreck.ANCHOR_Z && y > seabed + 7 && y <= Level7Shipwreck.ANCHOR_TOP) {
 			return wet(CHAIN, y <= Level7Layout.SEA_TOP);
 		}
-		if (y == seabed + 1 && lz == Level7Shipwreck.ANCHOR_Z && Math.abs(lx - Level7Shipwreck.ANCHOR_X) <= 1) return hull(m); // the anchor's arms
+		BlockState anchor = anchor(m, y - seabed, lx - Level7Shipwreck.ANCHOR_X, lz - Level7Shipwreck.ANCHOR_Z);
+		if (anchor != null) return anchor;
 		if (y < 30 && lx >= 96 && lx <= 118) {
 			BlockState bone = piece(m, Level7Shipwreck.crypt(seed, x - lx, z - lz), lx, y, lz);
 			if (bone != null) return bone;
 		}
 		return switch (Level7Shipwreck.part(lx, y, lz)) {
 			case SHELL -> hull(m);
-			case INSIDE -> Level7Shipwreck.walkway(lx, y, lz) ? m.pieces().at(Level7Layout.Piece.HULL_GRATE, Direction.NORTH, 0)
-					: y <= Level7Layout.SEA_TOP ? WATER : AIR;
+			case INSIDE -> {
+				if (Level7Shipwreck.walkway(lx, y, lz)) yield m.pieces().at(Level7Layout.Piece.HULL_GRATE, Direction.NORTH, 0);
+				BlockState debris = hullDebris(m, seed, x, y, z, lx, lz);
+				yield debris != null ? debris : y <= Level7Layout.SEA_TOP ? WATER : AIR;
+			}
 			case OUTSIDE -> Level7Shipwreck.platform(lx, y, lz) ? m.pieces().at(Level7Layout.Piece.HULL_GRATE, Direction.NORTH, 0) : null;
 		};
 	}
@@ -485,6 +513,100 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		for (int k = 0; k < 4; k++) {
 			double off = a - (0.4 + k * Math.PI / 2);
 			if (Math.cos(off) > 0 && Math.abs(r * Math.sin(off)) <= 1.6 - 0.1 * r) return COPPER;
+		}
+		return null;
+	}
+
+	/** #01 the anchor on the floor under its chain: shank, stock across the top, arms curling up into flukes. */
+	private static @Nullable BlockState anchor(Palette m, int up, int dx, int dz) {
+		if (up < 1 || up > 7 || Math.abs(dx) > 3 || Math.abs(dz) > 4) return null;
+		boolean shank = dx == 0 && dz == 0 && up <= 6;
+		boolean stock = up == 6 && dz == 0 && Math.abs(dx) <= 3;
+		boolean crown = up == 1 && dx == 0 && Math.abs(dz) <= 3;
+		boolean arm = dx == 0 && (up == 2 && Math.abs(dz) == 3 || up == 3 && Math.abs(dz) == 4);
+		boolean fluke = up == 3 && Math.abs(dz) == 3 && Math.abs(dx) <= 1;
+		if (shank || stock || crown || arm || fluke) return hull(m);
+		return up == 7 && dx == 0 && dz == 0 ? m.pieces().at(Level7Layout.Piece.RIVET_WALL, Direction.NORTH, 0) : null;
+	}
+
+	/** An emergency lamp: its colour and state ride in the piece's part (state << 1 | red). */
+	private static BlockState lamp(Palette m, Direction facing, boolean red, int roll) {
+		var mode = roll < 7 ? Level7LampBlock.Mode.LIT : roll < 12 ? Level7LampBlock.Mode.FLICKER : roll < 16 ? Level7LampBlock.Mode.DYING
+				: Level7LampBlock.Mode.BROKEN;
+		return m.pieces().at(Level7Layout.Piece.EMERGENCY_LIGHT, facing, mode.ordinal() << 1 | (red ? 1 : 0));
+	}
+
+	/** The photo rooms' emergency lamps and pages, each wreck's own state and wording. */
+	private static @Nullable BlockState roomMarks(Palette m, long seed, int rx, int rz, int lx, int y, int lz) {
+		for (int i = 0; i < Level7Shipwreck.ROOM_LAMPS.size(); i++) {
+			var l = Level7Shipwreck.ROOM_LAMPS.get(i);
+			if (l.x() == lx && l.y() == y && l.z() == lz) return lamp(m, l.facing(), l.red(), Level7Shipwreck.roll(seed, rx, rz, 100 + i, 20));
+		}
+		for (int i = 0; i < Level7Shipwreck.ROOM_PAGES.size(); i++) {
+			var p = Level7Shipwreck.ROOM_PAGES.get(i);
+			if (p.x() == lx && p.y() == y && p.z() == lz) {
+				return m.pieces().at(Level7Layout.Piece.SHIP_LOG, Direction.from2DDataValue(Level7Shipwreck.roll(seed, rx, rz, 150 + i, 4)),
+						p.first() + Level7Shipwreck.roll(seed, rx, rz, 200 + i, p.count()));
+			}
+		}
+		return null;
+	}
+
+	/** A side cabin off the open hull (Level7Shipwreck.SLOTS): riveted walls, a door to the hull, its kind's things. */
+	private static BlockState cabin(Palette m, long seed, int rx, int rz, int slot, Level7Shipwreck.CabinKind kind, int lx, int y, int lz) {
+		var r = Level7Shipwreck.CABINS.get(slot);
+		boolean water = y <= Level7Layout.SEA_TOP;
+		BlockState fill = water ? WATER : AIR;
+		BlockState p = piece(m, Level7Shipwreck.furnishing(slot, kind), lx, y, lz);
+		if (p != null) return wet(p, water);
+		boolean high = Level7Shipwreck.doorHigh(slot);
+		// back into the door-at-z=7 frame
+		int fx = high ? lx - r.minX() : r.maxX() - lx, fy = y - r.minY(), fz = high ? lz - r.minZ() : r.maxZ() - lz;
+		int[] lp = Level7Shipwreck.CABIN_LAMP, gp = Level7Shipwreck.CABIN_LOG;
+		if (fx == lp[0] && fy == lp[1] && fz == lp[2]) {
+			return wet(lamp(m, high ? Direction.SOUTH : Direction.NORTH, Level7Shipwreck.roll(seed, rx, rz, 300 + slot, 5) < 2,
+					Level7Shipwreck.roll(seed, rx, rz, 350 + slot, 20)), water);
+		}
+		if (fx == gp[0] && fy == gp[1] && fz == gp[2] && (kind != Level7Shipwreck.CabinKind.COLLAPSED || Level7Shipwreck.roll(seed, rx, rz, 450 + slot, 2) == 0)) {
+			return wet(m.pieces().at(Level7Layout.Piece.SHIP_LOG, Direction.from2DDataValue(Level7Shipwreck.roll(seed, rx, rz, 500 + slot, 4)),
+					12 + Level7Shipwreck.roll(seed, rx, rz, 400 + slot, 12)), water);
+		}
+		boolean collapsed = kind == Level7Shipwreck.CabinKind.COLLAPSED;
+		if (fy == Level7Shipwreck.CABIN_H - 1) {
+			return collapsed && fx >= 3 && fx <= 6 && fz >= 2 && fz <= 4 ? fill : hull(m);  // the roof, stove in over a collapsed cabin
+		}
+		if (fz == 7 && fy >= 1 && fy <= 2 && (fx == 3 || fx == 4)) return fill;               // the door, to the open hull
+		if (fx == 0 || fx == 7 || fz == 0 || fz == 7) return m.pieces().at(Level7Layout.Piece.RIVET_WALL, Direction.NORTH, 0);
+		if (fy == 0) {
+			if (kind == Level7Shipwreck.CabinKind.LOUNGE) return m.carpet();
+			if (collapsed && (fx + fz) % 3 == 0) return m.tarRock();
+			return m.pieces().at(Level7Layout.Piece.HULL_GRATE, Direction.NORTH, 0);
+		}
+		if (collapsed && fy == 1 && fx >= 4 && fz >= 2 && fz <= 3) return hull(m);              // what came down through the roof
+		return fill;
+	}
+
+	/**
+	 * The open hull between rooms and cabins, the same in no two wrecks: chains hanging from the deck side, and on the
+	 * keel side whatever the flood dropped there. The bulkhead-door passage and the photo zones stay clear.
+	 */
+	private static @Nullable BlockState hullDebris(Palette m, long seed, int x, int y, int z, int lx, int lz) {
+		double n = Level7Shipwreck.across(lx, y);
+		if (Math.abs(lz - Level7Shipwreck.CZ) <= 2 && n >= -10 && n <= -4) return null;
+		if (Level7Shipwreck.zone(lx, y, lz) != null) return null;
+		boolean water = y <= Level7Layout.SEA_TOP;
+		if (n > 7 && Math.floorMod(columnHash(seed ^ 0xC4A1L, x, z), 47) == 0) return wet(CHAIN, water);
+		if (n < -6 && Level7Shipwreck.part(lx, y - 1, lz) == Level7Shipwreck.Part.SHELL) {
+			int h = (int) Math.floorMod(columnHash(seed ^ 0xDEB7L, x, z) + y * 0x9E37L, 97L);
+			var piece = switch (h) {
+				case 0, 1 -> Level7Layout.Piece.CARPET_FIBER;
+				case 2 -> Level7Layout.Piece.BURIED_CHAIR;
+				case 3 -> Level7Layout.Piece.ELECTRICAL_BOX;
+				case 4 -> Level7Layout.Piece.SHIP_CRATE;
+				case 5 -> Level7Layout.Piece.SHIP_PIPE;
+				default -> null;
+			};
+			if (piece != null) return wet(m.pieces().at(piece, Direction.from2DDataValue(h), 0), water);
 		}
 		return null;
 	}
@@ -519,9 +641,8 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 			return rivet;
 		}
 		switch (id) {
-			case "l7_ship_04" -> { // chandelier
-				if (lx == cx && lz == cz && y >= r.maxY() - 3) return wet(CHAIN, water);
-				if (lx == cx && lz == cz && y == r.maxY() - 4) return wet(Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true), water);
+			case "l7_ship_04" -> { // the crystal chandelier's chain
+				if (lx == cx && lz == cz && y >= r.maxY() - 1) return wet(CHAIN, water);
 			}
 			case "l7_ship_06" -> { // the grand staircase, a spiral round a post with steps missing
 				if (lx == cx && lz == cz) return hull(m);  // not the beam: its bands would ring the post every block
@@ -544,6 +665,8 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 				if (y <= r.minY() + 2 && lx >= 91 && lx <= 95 && (lz >= 75 && lz <= 77 || lz >= 83 && lz <= 87)) {
 					return (lz < cz ? Blocks.DYED_TERRACOTTA.blue() : Blocks.DYED_TERRACOTTA.red()).defaultBlockState();
 				}
+				if (y == r.maxY() - 1 && (lz == 74 || lz == 86) && lx >= 87 && lx <= 95) return hull(m);        // gantry rails
+				if (y == r.maxY() - 1 && lx >= 89 && lx <= 91 && lz > 74 && lz < 86) return hull(m);          // its girder
 				if (y >= 63 && (lx == 89 && lz == 79 || lx == 91 && lz == 80)) return wet(CHAIN, water);
 			}
 			case "l7_ship_11" -> {

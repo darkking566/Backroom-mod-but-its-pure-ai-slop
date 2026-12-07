@@ -78,8 +78,24 @@ public final class Level7Exits {
 				add(out, chunk, ExitSigns.onWall("l7.fog", new BlockPos(x, Level7Layout.SURFACE_Y, z + 26), Direction.SOUTH, 70));
 			}
 		}
+		if (Level7Shipwreck.isShipwreckRegion(seed, rx, rz)) shipWalls(out, chunk, seed, rx, rz);
 		return out;
 	}
+
+	/** The crew's writing in the wreck: on the back wall of about a third of its cabins, and in the engine room. */
+	private static void shipWalls(List<ExitSigns.Hint> out, ChunkPos chunk, long seed, int rx, int rz) {
+		int x0 = rx * Level7Layout.REGION_SIZE, z0 = rz * Level7Layout.REGION_SIZE;
+		for (int i = 0; i < Level7Shipwreck.CABINS.size(); i++) {
+			if (Level7Shipwreck.cabinKind(seed, rx, rz, i) == Level7Shipwreck.CabinKind.NONE || Level7Shipwreck.roll(seed, rx, rz, 600 + i, 3) != 0) continue;
+			int[] wall = Level7Shipwreck.cabinPoint(i, 2, 2, 0);
+			add(out, chunk, ExitSigns.onWall("l7.ship_wall." + Level7Shipwreck.roll(seed, rx, rz, 650 + i, SHIP_WALL_LINES),
+					new BlockPos(x0 + wall[0], wall[1], z0 + wall[2]), Level7Shipwreck.doorHigh(i) ? Direction.SOUTH : Direction.NORTH, 60).inColor(SHIP_INK));
+		}
+		add(out, chunk, ExitSigns.onWall("l7.ship_wall." + Level7Shipwreck.roll(seed, rx, rz, 700, SHIP_WALL_LINES),
+				new BlockPos(x0 + 71, 75, z0 + 80), Direction.EAST, 70).inColor(SHIP_INK));
+	}
+
+	static final int SHIP_WALL_LINES = 10, SHIP_INK = 0x3A1712;
 
 	/**
 	 * B17: the Thing cannot speak but writes (old:entity-20): in tar on the Level 8 tunnel's north wall, as far out

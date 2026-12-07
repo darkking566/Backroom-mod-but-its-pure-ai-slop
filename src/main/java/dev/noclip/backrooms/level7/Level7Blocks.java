@@ -132,6 +132,31 @@ public final class Level7Blocks {
 			Level7DrainValveBlock::new);
 	public static final Block HOLD_CAR = register("l7_hold_car", furniture(MapColor.COLOR_RED, SoundType.METAL, 3.0F),
 			p -> new SunkenBigPropBlock(p, 3, 2, 26));
+	// the wreck refit: the bridge's helm and telegraph, the promenade's davits, the banquet chandelier and chairs, the
+	// engine room's pipes, the hold's containers; the emergency lamps and the pages of the ship's story
+	public static final Block HELM_WHEEL = register("l7_helm_wheel", furniture(MapColor.COLOR_BROWN, SoundType.WOOD, 2.0F),
+			p -> new SunkenBigPropBlock(p, 1, 1, 32));
+	public static final Block ENGINE_TELEGRAPH = register("l7_engine_telegraph", furniture(MapColor.GOLD, SoundType.METAL, 2.5F),
+			p -> new SunkenBigPropBlock(p, 1, 1, 32));
+	public static final Block LIFEBOAT_DAVIT = register("l7_lifeboat_davit", furniture(MapColor.COLOR_GRAY, SoundType.METAL, 3.0F),
+			p -> new SunkenBigPropBlock(p, 1, 2, 38));
+	public static final Block CRYSTAL_CHANDELIER = register("l7_crystal_chandelier", furniture(MapColor.GOLD, SoundType.GLASS, 1.5F)
+			.lightLevel(s -> 7), p -> new SunkenBigPropBlock(p, 2, 2, 32));
+	public static final Block VELVET_CHAIR = register("l7_velvet_chair", furniture(MapColor.COLOR_RED, SoundType.WOOL, 1.2F),
+			p -> new SunkenBigPropBlock(p, 1, 1, 16));
+	public static final Block SHIP_PIPE = register("l7_ship_pipe", furniture(MapColor.COLOR_GRAY, SoundType.METAL, 2.5F),
+			p -> new SunkenBigPropBlock(p, 1, 1, 9));
+	public static final Block SHIPPING_CONTAINER = register("l7_shipping_container", furniture(MapColor.COLOR_BLUE, SoundType.METAL, 4.0F),
+			p -> new SunkenBigPropBlock(p, 3, 2, 32));
+	public static final Block WRECKED_BUNK = register("l7_wrecked_bunk", furniture(MapColor.COLOR_GRAY, SoundType.METAL, 2.0F),
+			p -> new SunkenBigPropBlock(p, 1, 2, 16));
+	/** The wreck's crates keep their water (the drift crate does not): opened by using it, like it (core.Treasure). */
+	public static final Block SHIP_CRATE = register("l7_ship_crate", furniture(MapColor.WOOD, SoundType.WOOD, 1.5F),
+			p -> new SunkenBigPropBlock(p, 1, 1, 14));
+	public static final Block EMERGENCY_LIGHT = register("l7_emergency_light", Properties.of().mapColor(MapColor.METAL)
+			.strength(0.6F).sound(SoundType.GLASS).noOcclusion().lightLevel(Level7EmergencyLightBlock::light), Level7EmergencyLightBlock::new);
+	public static final Block SHIP_LOG = registerNoItem("l7_ship_log", Properties.of().mapColor(MapColor.WOOL)
+			.strength(-1.0F, 3600000.0F).noCollision().noOcclusion().noLootTable().sound(SoundType.WOOL), Level7ShipLogBlock::new);
 	public static final Block BURIED_CHAIR = register("l7_buried_chair", furniture(MapColor.WOOD, SoundType.WOOD, 1.2F),
 			p -> new SunkenBigPropBlock(p, 1, 1, 12));
 

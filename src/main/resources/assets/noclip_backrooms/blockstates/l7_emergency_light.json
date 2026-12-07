@@ -1,0 +1,244 @@
+{
+  "variants": {
+    "color=green,facing=south,mode=lit,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_green"
+    },
+    "color=green,facing=south,mode=lit,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_green"
+    },
+    "color=green,facing=south,mode=broken,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_off"
+    },
+    "color=green,facing=south,mode=broken,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_off"
+    },
+    "color=green,facing=south,mode=flicker,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_green"
+    },
+    "color=green,facing=south,mode=flicker,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_off"
+    },
+    "color=green,facing=south,mode=dying,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_dim_green"
+    },
+    "color=green,facing=south,mode=dying,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_dim_green"
+    },
+    "color=red,facing=south,mode=lit,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_red"
+    },
+    "color=red,facing=south,mode=lit,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_red"
+    },
+    "color=red,facing=south,mode=broken,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_off"
+    },
+    "color=red,facing=south,mode=broken,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_off"
+    },
+    "color=red,facing=south,mode=flicker,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_red"
+    },
+    "color=red,facing=south,mode=flicker,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_off"
+    },
+    "color=red,facing=south,mode=dying,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_dim_red"
+    },
+    "color=red,facing=south,mode=dying,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_dim_red"
+    },
+    "color=green,facing=west,mode=lit,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_green",
+      "y": 90
+    },
+    "color=green,facing=west,mode=lit,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_green",
+      "y": 90
+    },
+    "color=green,facing=west,mode=broken,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_off",
+      "y": 90
+    },
+    "color=green,facing=west,mode=broken,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_off",
+      "y": 90
+    },
+    "color=green,facing=west,mode=flicker,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_green",
+      "y": 90
+    },
+    "color=green,facing=west,mode=flicker,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_off",
+      "y": 90
+    },
+    "color=green,facing=west,mode=dying,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_dim_green",
+      "y": 90
+    },
+    "color=green,facing=west,mode=dying,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_dim_green",
+      "y": 90
+    },
+    "color=red,facing=west,mode=lit,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_red",
+      "y": 90
+    },
+    "color=red,facing=west,mode=lit,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_red",
+      "y": 90
+    },
+    "color=red,facing=west,mode=broken,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_off",
+      "y": 90
+    },
+    "color=red,facing=west,mode=broken,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_off",
+      "y": 90
+    },
+    "color=red,facing=west,mode=flicker,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_red",
+      "y": 90
+    },
+    "color=red,facing=west,mode=flicker,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_off",
+      "y": 90
+    },
+    "color=red,facing=west,mode=dying,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_dim_red",
+      "y": 90
+    },
+    "color=red,facing=west,mode=dying,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_dim_red",
+      "y": 90
+    },
+    "color=green,facing=north,mode=lit,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_green",
+      "y": 180
+    },
+    "color=green,facing=north,mode=lit,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_green",
+      "y": 180
+    },
+    "color=green,facing=north,mode=broken,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_off",
+      "y": 180
+    },
+    "color=green,facing=north,mode=broken,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_off",
+      "y": 180
+    },
+    "color=green,facing=north,mode=flicker,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_green",
+      "y": 180
+    },
+    "color=green,facing=north,mode=flicker,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_off",
+      "y": 180
+    },
+    "color=green,facing=north,mode=dying,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_dim_green",
+      "y": 180
+    },
+    "color=green,facing=north,mode=dying,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_dim_green",
+      "y": 180
+    },
+    "color=red,facing=north,mode=lit,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_red",
+      "y": 180
+    },
+    "color=red,facing=north,mode=lit,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_red",
+      "y": 180
+    },
+    "color=red,facing=north,mode=broken,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_off",
+      "y": 180
+    },
+    "color=red,facing=north,mode=broken,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_off",
+      "y": 180
+    },
+    "color=red,facing=north,mode=flicker,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_red",
+      "y": 180
+    },
+    "color=red,facing=north,mode=flicker,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_off",
+      "y": 180
+    },
+    "color=red,facing=north,mode=dying,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_dim_red",
+      "y": 180
+    },
+    "color=red,facing=north,mode=dying,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_dim_red",
+      "y": 180
+    },
+    "color=green,facing=east,mode=lit,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_green",
+      "y": 270
+    },
+    "color=green,facing=east,mode=lit,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_green",
+      "y": 270
+    },
+    "color=green,facing=east,mode=broken,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_off",
+      "y": 270
+    },
+    "color=green,facing=east,mode=broken,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_off",
+      "y": 270
+    },
+    "color=green,facing=east,mode=flicker,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_green",
+      "y": 270
+    },
+    "color=green,facing=east,mode=flicker,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_off",
+      "y": 270
+    },
+    "color=green,facing=east,mode=dying,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_dim_green",
+      "y": 270
+    },
+    "color=green,facing=east,mode=dying,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_dim_green",
+      "y": 270
+    },
+    "color=red,facing=east,mode=lit,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_red",
+      "y": 270
+    },
+    "color=red,facing=east,mode=lit,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_red",
+      "y": 270
+    },
+    "color=red,facing=east,mode=broken,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_off",
+      "y": 270
+    },
+    "color=red,facing=east,mode=broken,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_off",
+      "y": 270
+    },
+    "color=red,facing=east,mode=flicker,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_red",
+      "y": 270
+    },
+    "color=red,facing=east,mode=flicker,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_off",
+      "y": 270
+    },
+    "color=red,facing=east,mode=dying,on=true": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_dim_red",
+      "y": 270
+    },
+    "color=red,facing=east,mode=dying,on=false": {
+      "model": "noclip_backrooms:block/level7/l7_emergency_light_dim_red",
+      "y": 270
+    }
+  }
+}

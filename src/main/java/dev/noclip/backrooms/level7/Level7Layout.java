@@ -76,7 +76,10 @@ public final class Level7Layout {
 		RUSTED_CAR(3, 2, 2), WARNING_BUOY(1, 1, 2), L8_CREVICE(1, 1, 2), NOT_AN_EXIT_DOOR(1, 1, 2), RING_DOOR(1, 1, 2),
 		HOSPITAL_DOOR(1, 1, 2), MODERN_DOOR(1, 1, 2), FALSE_FLOOR(1, 1, 1), ORANGE_HAZE(1, 1, 1), FOG_CORE(1, 1, 1), ARCH_GATE(1, 1, 1),
 		// B22 the sunken colossus
-		CAPTAIN_SAFE(1, 1, 1), DRAIN_VALVE(1, 1, 1), HOLD_CAR(3, 2, 2);
+		CAPTAIN_SAFE(1, 1, 1), DRAIN_VALVE(1, 1, 1), HOLD_CAR(3, 2, 2),
+		// the wreck refit (part carries a lamp's colour and state, or a page's variant, for the last two)
+		HELM_WHEEL(1, 1, 2), ENGINE_TELEGRAPH(1, 1, 2), LIFEBOAT_DAVIT(1, 2, 3), CRYSTAL_CHANDELIER(2, 2, 2), VELVET_CHAIR(1, 1, 1),
+		SHIP_PIPE(1, 1, 1), SHIPPING_CONTAINER(3, 2, 2), WRECKED_BUNK(1, 2, 1), SHIP_CRATE(1, 1, 1), EMERGENCY_LIGHT(1, 1, 1), SHIP_LOG(1, 1, 1);
 
 		public final int width;
 		public final int depth;
