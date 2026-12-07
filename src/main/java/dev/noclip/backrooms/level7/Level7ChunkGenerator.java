@@ -125,6 +125,10 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 				case SHIPPING_CONTAINER -> Level7Blocks.SHIPPING_CONTAINER;
 				case WRECKED_BUNK -> Level7Blocks.WRECKED_BUNK;
 				case SHIP_CRATE -> Level7Blocks.SHIP_CRATE;
+				case OFFICE_CABINET -> Level7Blocks.OFFICE_CABINET;
+				case HOUSE_CHEST -> Level7Blocks.HOUSE_CHEST;
+				case TOWER_LOCKER -> Level7Blocks.TOWER_LOCKER;
+				case REEF_CACHE -> Level7Blocks.REEF_CACHE;
 				default -> null;
 			};
 			if (block instanceof SunkenBigPropBlock) {
@@ -194,7 +198,23 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 
 	/** What a column's blocks all need, worked out once per column instead of once per block (the sea is 480 tall). */
 	private record Column(long seed, int x, int z, int seabed, int ringTop, Level7Layout.@Nullable ExitSite site, boolean wreck,
-			List<Level7Layout.Placed> bones, int islandTop, int ledge, boolean gravity) {
+			List<Level7Layout.Placed> bones, int islandTop, int ledge, boolean gravity, Level7Layout.@Nullable Island island,
+			List<Level7Layout.Placed> islandPieces) {
+	}
+
+	/** An island's pieces, kept for the region the last column was in (each column would rebuild the same list). */
+	private static final ThreadLocal<Object[]> LAST_ISLAND = ThreadLocal.withInitial(() -> new Object[2]);
+
+	private static List<Level7Layout.Placed> islandPieces(long seed, Level7Layout.Island island) {
+		Object[] last = LAST_ISLAND.get();
+		if (island.equals(last[0])) {
+			@SuppressWarnings("unchecked") var pieces = (List<Level7Layout.Placed>) last[1];
+			return pieces;
+		}
+		var pieces = Level7Layout.islandPieces(seed, island);
+		last[0] = island;
+		last[1] = pieces;
+		return pieces;
 	}
 
 	private static final ThreadLocal<Column[]> LAST_COLUMN = ThreadLocal.withInitial(() -> new Column[1]);
@@ -205,10 +225,11 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		if (c != null && c.seed == seed && c.x == x && c.z == z) return c;
 		int rx = Level7Layout.regionCoord(x), rz = Level7Layout.regionCoord(z);
 		boolean start = rx == 0 && rz == 0;
+		var island = Level7Layout.island(seed, rx, rz);
 		c = new Column(seed, x, z, Level7Layout.seabedY(seed, x, z), start ? Integer.MIN_VALUE : Level7Layout.ringFloor(x, z),
 				start ? null : Level7Layout.exitSite(seed, rx, rz), !start && Level7Shipwreck.isShipwreckRegion(seed, rx, rz),
 				start ? List.of() : Level7Layout.abyssBones(seed, rx, rz), Level7Layout.islandTop(seed, x, z), Level7Layout.ledgeTop(seed, x, z),
-				!start && Level7Layout.gravityZone(seed, rx, rz) != null);
+				!start && Level7Layout.gravityZone(seed, rx, rz) != null, island, island == null ? List.of() : islandPieces(seed, island));
 		last[0] = c;
 		return c;
 	}
@@ -268,15 +289,13 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 			return WATER;
 		}
 		int islandTop = col.islandTop;
-		if (islandTop != Integer.MIN_VALUE && y > seabed) {
-			if (y <= islandTop) {
-				// wet tide rock in the splash band, scorched basalt above and below
-				return y >= Level7Layout.SEA_TOP - 1 && y <= Level7Layout.SEA_TOP + 2 ? m.tideRock() : m.basalt();
-			}
-			if (islandTop >= Level7Layout.SURFACE_Y) {
-				BlockState on = onIsland(m, seed, x, y, z, lx, lz, islandTop);
-				if (on != null) return on;
-			}
+		if (col.island != null && y > seabed) {
+			BlockState built = Level7Islands.block(m, col.island, x, y, z, lx, lz, islandTop, col.islandPieces);
+			if (built != null) return built;
+		}
+		if (islandTop != Integer.MIN_VALUE && y > seabed && y <= islandTop) {
+			// wet tide rock in the splash band, scorched basalt above and below
+			return y >= Level7Layout.SEA_TOP - 1 && y <= Level7Layout.SEA_TOP + 2 ? m.tideRock() : m.basalt();
 		}
 		int ledge = col.ledge;
 		if (ledge > seabed && y > seabed) {
@@ -803,17 +822,6 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		var g = Level7Layout.gravityZone(seed, Level7Layout.regionCoord(x), Level7Layout.regionCoord(z));
 		if (g == null) return null;
 		return piece(m, Level7Layout.sidewaysBoats(g), lx, y, lz);
-	}
-
-	/** B10: the litter on an island. */
-	private static @Nullable BlockState onIsland(Palette m, long seed, int x, int y, int z, int lx, int lz, int islandTop) {
-		var is = Level7Layout.island(seed, Level7Layout.regionCoord(x), Level7Layout.regionCoord(z));
-		if (is == null) return null;
-		if (y != islandTop + 1) return null;
-		for (var p : Level7Layout.islandLitter(seed, is)) {
-			if (p.x() == lx && p.z() == lz) return m.pieces().at(p.piece(), p.facing(), 0);
-		}
-		return null;
 	}
 
 	/** B09 sealed metal cabin: rusted skirt, grate floor, riveted walls, a knee-deep cold pool, roof with the hatch. */

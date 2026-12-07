@@ -82,7 +82,9 @@ public final class Level7Layout {
 		CAPTAIN_SAFE(1, 1, 1), DRAIN_VALVE(1, 1, 1), HOLD_CAR(3, 2, 2),
 		// the wreck refit (part carries a lamp's colour and state, or a page's variant, for the last two)
 		HELM_WHEEL(1, 1, 2), ENGINE_TELEGRAPH(1, 1, 2), LIFEBOAT_DAVIT(1, 2, 3), CRYSTAL_CHANDELIER(2, 2, 2), VELVET_CHAIR(1, 1, 1),
-		SHIP_PIPE(1, 1, 1), SHIPPING_CONTAINER(3, 2, 2), WRECKED_BUNK(1, 2, 1), SHIP_CRATE(1, 1, 1), EMERGENCY_LIGHT(1, 1, 1), SHIP_LOG(1, 1, 1);
+		SHIP_PIPE(1, 1, 1), SHIPPING_CONTAINER(3, 2, 2), WRECKED_BUNK(1, 2, 1), SHIP_CRATE(1, 1, 1), EMERGENCY_LIGHT(1, 1, 1), SHIP_LOG(1, 1, 1),
+		// 2026-12-07 island caches
+		OFFICE_CABINET(1, 1, 1), HOUSE_CHEST(1, 1, 1), TOWER_LOCKER(1, 1, 1), REEF_CACHE(1, 1, 1);
 
 		public final int width;
 		public final int depth;
@@ -126,21 +128,33 @@ public final class Level7Layout {
 			new Placed(Piece.BROKEN_LAMP, CABIN_MIN_X + 3, CABIN_ROOF_Y - 1, HOUSE_CENTER, Direction.NORTH));
 
 	/**
-	 * B10 rock islands (Wikidot: just as desolate; no plants): at most one per region, in about six regions of ten,
-	 * 18-34 across and 6-16 above the sea, jagged, standing on a rock stack from the seabed. The start region has none
-	 * (the Fortress of Submission and its cultists were removed, user 2026-12-07).
+	 * Islands (2026-12-07 rework, user: fewer, each different and worth landing on): one in about seven regions, of four
+	 * kinds, each with its own cache ({@link Level7Islands}). The start region has none (the Fortress of Submission and
+	 * its cultists were removed the same day).
 	 */
-	public record Island(int cx, int cz, int radius, int peak, long hash) {
+	public enum IslandKind { REEF, CEILING, SUNKEN_HOUSE, RUST_TOWER }
+
+	public record Island(IslandKind kind, int cx, int cz, int radius, int peak, long hash) {
+	}
+
+	/**
+	 * The old six-in-ten island slot. The far-sea features (bone ledges, exits, abyss bones, drift wreckage) still keep
+	 * out of it, so they stay as common as before even though most slots now hold open sea.
+	 */
+	static boolean islandSlot(long seed, int rx, int rz) {
+		if (rx == 0 && rz == 0 || isRingRegion(rx, rz)) return false;
+		if (gravityZone(seed, rx, rz) != null || Level7Shipwreck.isShipwreckRegion(seed, rx, rz)) return false;
+		return Math.floorMod(regionHash(seed, rx, rz), 10) < 6;
 	}
 
 	public static @Nullable Island island(long seed, int rx, int rz) {
-		if (rx == 0 && rz == 0 || isRingRegion(rx, rz)) return null;
-		if (gravityZone(seed, rx, rz) != null || Level7Shipwreck.isShipwreckRegion(seed, rx, rz)) return null;
+		if (!islandSlot(seed, rx, rz)) return null;
 		long h = regionHash(seed, rx, rz);
-		if (Math.floorMod(h, 10) >= 6) return null;
-		int cx = 30 + (int) Math.floorMod(h >>> 8, 101L);
-		int cz = 30 + (int) Math.floorMod(h >>> 20, 101L);
-		return new Island(cx, cz, 9 + (int) Math.floorMod(h >>> 32, 9L), 6 + (int) Math.floorMod(h >>> 40, 11L), h);
+		if (Math.floorMod(h >>> 48, 4L) != 0) return null;
+		IslandKind kind = IslandKind.values()[(int) Math.floorMod(h >>> 52, 4L)];
+		int cx = 40 + (int) Math.floorMod(h >>> 8, 81L);
+		int cz = 40 + (int) Math.floorMod(h >>> 20, 81L);
+		return new Island(kind, cx, cz, 9 + (int) Math.floorMod(h >>> 32, 7L), 14 + (int) Math.floorMod(h >>> 40, 9L), h);
 	}
 
 	public static long regionHash(long seed, int rx, int rz) {
@@ -152,32 +166,10 @@ public final class Level7Layout {
 		return h ^ (h >>> 33);
 	}
 
-	/**
-	 * Top solid block of the island column at (x, z), or {@link Integer#MIN_VALUE} where there is none. Past the shore
-	 * the rock stack slopes down under the water.
-	 */
+	/** Top rock of the island column at (x, z), or {@link Integer#MIN_VALUE} (the caller fills it from the seabed). */
 	public static int islandTop(long seed, int x, int z) {
 		Island is = island(seed, regionCoord(x), regionCoord(z));
-		if (is == null) return Integer.MIN_VALUE;
-		int lx = localCoord(x);
-		int lz = localCoord(z);
-		double dx = lx - is.cx();
-		double dz = lz - is.cz();
-		double reach = is.radius() * 1.25 * 1.3;
-		if (Math.abs(dx) > reach || Math.abs(dz) > reach) return Integer.MIN_VALUE;
-		double a = Math.atan2(dz, dx);
-		double ph = (is.hash() >>> 12 & 0xFFFF) / 65535.0 * Math.PI * 2;
-		double wobble = 0.18;
-		double r = is.radius() * (1 + wobble * Math.sin(3 * a + ph) + wobble * 0.55 * Math.cos(5 * a - ph));
-		double d = Math.hypot(dx, dz) / r;
-		if (d > 1.25) return Integer.MIN_VALUE;
-		if (d > 1.0) return SEA_TOP - (int) Math.round((d - 1.0) * 40);
-		double t = 1.0 - d;
-		// a jagged crown: crossed ridges that grow toward the middle, with a few needle spikes
-		double ridge = Math.abs(Math.sin(x * 0.55 + ph) * Math.cos(z * 0.47 - ph));
-		double needle = Math.max(0, Math.sin(x * 1.31 + z * 0.77 + ph) * Math.sin(z * 1.17 - x * 0.59)) * 4.0;
-		double h = is.peak() * t * (0.5 + 0.5 * ridge) + needle * Math.sqrt(t) * 1.5;
-		return SEA_TOP + 1 + (int) Math.round(h);
+		return is == null ? Integer.MIN_VALUE : Level7Islands.rockTop(is, localCoord(x), localCoord(z));
 	}
 
 	/**
@@ -255,7 +247,7 @@ public final class Level7Layout {
 	public static @Nullable BoneLedge boneLedge(long seed, int rx, int rz) {
 		long h = regionHash(seed ^ 0xB0E5L, rx, rz);
 		if (rx == 0 && rz == 0) return new BoneLedge(LedgeKind.SKELETONS, HOUSE_CENTER, HOUSE_CENTER + 54, 66, h);
-		if (island(seed, rx, rz) != null || gravityZone(seed, rx, rz) != null || isRingRegion(rx, rz) || Level7Shipwreck.isShipwreckRegion(seed, rx, rz)) return null;
+		if (islandSlot(seed, rx, rz) || gravityZone(seed, rx, rz) != null || isRingRegion(rx, rz) || Level7Shipwreck.isShipwreckRegion(seed, rx, rz)) return null;
 		int k = (int) Math.floorMod(h, 6L);
 		if (k > 2) return null;
 		int cx = 40 + (int) Math.floorMod(h >>> 8, 81L);
@@ -394,7 +386,7 @@ public final class Level7Layout {
 	/** B14 #16: a few skeleton pieces worn down by the pressure, lying half-sunk in the abyss floor. */
 	public static java.util.List<Placed> abyssBones(long seed, int rx, int rz) {
 		long h = regionHash(seed ^ 0xAB15L, rx, rz);
-		if (rx == 0 && rz == 0 || isRingRegion(rx, rz) || Math.floorMod(h, 3) != 0 || island(seed, rx, rz) != null || Level7Shipwreck.isShipwreckRegion(seed, rx, rz)
+		if (rx == 0 && rz == 0 || isRingRegion(rx, rz) || Math.floorMod(h, 3) != 0 || islandSlot(seed, rx, rz) || Level7Shipwreck.isShipwreckRegion(seed, rx, rz)
 				|| Math.floorMod(regionHash(seed ^ 0xB0E5L, rx, rz), 6L) <= 2) return java.util.List.of();
 		int cx = 30 + (int) Math.floorMod(h >>> 8, 100L), cz = 30 + (int) Math.floorMod(h >>> 20, 100L);
 		int x0 = rx * REGION_SIZE, z0 = rz * REGION_SIZE;
@@ -448,7 +440,7 @@ public final class Level7Layout {
 	public static final int HOSPITAL_Y = 70;
 
 	public static @Nullable ExitSite exitSite(long seed, int rx, int rz) {
-		if (rx == 0 && rz == 0 || isRingRegion(rx, rz) || island(seed, rx, rz) != null || gravityZone(seed, rx, rz) != null || Level7Shipwreck.isShipwreckRegion(seed, rx, rz)
+		if (rx == 0 && rz == 0 || isRingRegion(rx, rz) || islandSlot(seed, rx, rz) || gravityZone(seed, rx, rz) != null || Level7Shipwreck.isShipwreckRegion(seed, rx, rz)
 				|| Math.floorMod(regionHash(seed ^ 0xB0E5L, rx, rz), 6L) <= 2) return null;
 		long h = regionHash(seed ^ 0xE817L, rx, rz);
 		if (Math.floorMod(h, 3) != 0) return null;
@@ -484,7 +476,7 @@ public final class Level7Layout {
 	 * slowly down to y = 110.
 	 */
 	public static java.util.@Nullable List<Placed> driftWreckage(long seed, int rx, int rz) {
-		if (rx == 0 && rz == 0 || island(seed, rx, rz) != null || gravityZone(seed, rx, rz) != null
+		if (rx == 0 && rz == 0 || islandSlot(seed, rx, rz) || gravityZone(seed, rx, rz) != null
 				|| Level7Shipwreck.isShipwreckRegion(seed, rx, rz)) return null;
 		long h = regionHash(seed ^ 0xD81F7L, rx, rz);
 		if (Math.floorMod(h, 4) != 0) return null;
@@ -506,6 +498,8 @@ public final class Level7Layout {
 	/** Highest block a column may hold (the generator's loop stops there). */
 	public static int columnTop(long seed, int x, int z) {
 		int top = Math.max(SEA_TOP, islandTop(seed, x, z) + 3);
+		Island is = island(seed, regionCoord(x), regionCoord(z));
+		if (is != null) top = Math.max(top, Level7Islands.columnTop(is, localCoord(x), localCoord(z)));
 		if (isStartRegion(x, z)) top = Math.max(top, HOUSE_ROOF_Y);
 		if (gravityZone(seed, regionCoord(x), regionCoord(z)) != null) top = Math.max(top, MIRROR_Y + 1);
 		// B22 the wreck's bow, funnels and mast stand up to y = 170 near its region's west side
@@ -513,18 +507,9 @@ public final class Level7Layout {
 		return top;
 	}
 
-	/** The cold-bleaching litter on an island: driftwood, a scrap heap and an old fire's ash, at hashed shore spots. */
-	public static java.util.List<Placed> islandLitter(long seed, Island is) {
-		var out = new java.util.ArrayList<Placed>();
-		Piece[] kinds = {Piece.DRIFTWOOD_PILE, Piece.SCRAP_PILE, Piece.CAMPFIRE_ASH, Piece.DRIFTWOOD_PILE};
-		for (int i = 0; i < kinds.length; i++) {
-			double a = (is.hash() >>> (8 * i) & 0xFF) / 255.0 * Math.PI * 2;
-			double rr = is.radius() * (i == 2 ? 0.35 : 0.6);
-			int lx = is.cx() + (int) Math.round(Math.cos(a) * rr);
-			int lz = is.cz() + (int) Math.round(Math.sin(a) * rr);
-			out.add(new Placed(kinds[i], lx, Integer.MIN_VALUE, lz, Direction.from2DDataValue(i)));
-		}
-		return out;
+	/** Everything placed on an island: its cache, furniture and litter, region-local x / z with world y. */
+	public static java.util.List<Placed> islandPieces(long seed, Island is) {
+		return Level7Islands.pieces(is);
 	}
 
 	/** Where people arriving from other levels appear: on the top stair, under the hatch. */
@@ -595,8 +580,8 @@ public final class Level7Layout {
 			case ABYSS_TAR_AND_FALSE_FLOOR -> new int[] {0, REGION_SIZE - 1, MIN_Y, MIDNIGHT_MIN_Y - 1, 0, REGION_SIZE - 1};
 			case JAWED_SKELETONS, BITTEN_FISH_BONES -> new int[] {0, REGION_SIZE - 1, TWILIGHT_MIN_Y, DAYLIGHT_MIN_Y - 1, 0, REGION_SIZE - 1};
 			case START_SHELF_AND_CLIFF -> new int[] {HOUSE_CENTER - 36, HOUSE_CENTER + 36, SHELF_TOP - 3, SEA_TOP, HOUSE_CENTER - 36, HOUSE_CENTER + 36};
-			// region-local: islands sit wherever their region's hash puts them (relief: Level7RichnessGuardTest)
-			case ROCK_ISLAND -> new int[] {0, REGION_SIZE - 1, SEA_TOP, SEA_TOP + 17, 0, REGION_SIZE - 1};
+			// region-local: islands sit wherever their region's hash puts them (Level7LayoutTest checks each kind)
+			case ROCK_ISLAND -> new int[] {0, REGION_SIZE - 1, SEA_TOP - 8, SEA_TOP + 48, 0, REGION_SIZE - 1};
 			default -> null;
 		};
 	}
@@ -607,8 +592,9 @@ public final class Level7Layout {
 			case ENTRANCE_HOUSE -> HOUSE_PIECES.size();
 			// bunk bed, folding chair, bookshelf, the stair with its hatch
 			case METAL_CABIN -> 4;
-			// driftwood, scrap heap, the old fire's ash
-			case ROCK_ISLAND -> 3;
+			// each kind: its cache plus furniture or litter (reef: stash, ash, driftwood, bones; tower: locker, scrap,
+			// lamp; house: chest, table, chair, bookcase; ceiling: cabinet, bookcase, table, chairs, lamp)
+			case ROCK_ISLAND -> 4;
 			// water wall, mirrored sea, sideways boat(s)
 			case GRAVITY_WATER_WALLS -> 3;
 			// voids, glitch shards, the two waters meeting

@@ -989,6 +989,71 @@ def exits():
         write_json(ASSETS / "blockstates" / f"{name}.json", {"variants": {"": {"model": f"noclip_backrooms:block/level7/{name}"}}})
 
 
+def island_loot(name, pools, bonus=None):
+    """An island's own cache: opened by using it (core.Treasure), so no self-drop; each island kind has its own finds."""
+    def item(n, w, lo=1, hi=1):
+        e = {"type": "minecraft:item", "name": f"noclip_backrooms:{n}", "weight": w}
+        if hi > 1:
+            e["functions"] = [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}}]
+        return e
+    table = {"type": "minecraft:block", "pools": [{"rolls": {"type": "minecraft:uniform", "min": 2, "max": 4},
+                                                   "entries": [item(*e) for e in pools]}],
+             "random_sequence": f"noclip_backrooms:blocks/{name}"}
+    if bonus:
+        table["pools"].append({"rolls": 1, "entries": [item(bonus[0], 1)],
+                               "conditions": [{"condition": "minecraft:random_chance", "chance": bonus[1]}]})
+    write_json(LOOT / f"{name}.json", table)
+    treasure_tags(name)
+
+
+def office_cabinet():
+    """Ceiling-fragment island: a steel filing cabinet, three drawers, one hanging open."""
+    name = "l7_office_cabinet"
+    t = tx(steel="l7_prop_bunk_steel", paper="l7_prop_wet_paper", dark="l7_prop_tar")
+    e = [box([2, 0, 3], [14, 15, 15], "steel"),
+         box([3, 10.5, 2.5], [13, 14, 3], "steel"), box([3, 6, 2.5], [13, 9.5, 3], "steel"),
+         box([3, 1, -1], [13, 5, 3], "steel"), box([4, 4, -0.5], [12, 5.5, 2], "paper"),
+         box([7, 12, 2], [9, 12.5, 2.5], "dark"), box([7, 7.5, 2], [9, 8, 2.5], "dark"), box([7, 3, -1.5], [9, 3.5, -1], "dark")]
+    big_prop(name, [e], t, keep=False)
+    island_loot(name, [("damp_paper_scrap", 5, 1, 3), ("almond_water", 3), ("battery_cell", 3), ("bandage", 2),
+                       ("flashlight_battery_pack", 1)], ("l7_wet_photo", 0.2))
+
+
+def house_chest():
+    """Sunken-house island: a blanket chest on the flooded ground floor, iron bands, the lid swollen shut."""
+    name = "l7_house_chest"
+    t = tx(wood="l7_prop_dark_wood", steel="l7_prop_bunk_steel")
+    e = [box([1, 0, 3], [15, 9, 13], "wood"), box([0.5, 8.5, 2.5], [15.5, 11, 13.5], "wood"),
+         box([3, 0, 2.5], [4.5, 11.2, 13.7], "steel"), box([11.5, 0, 2.5], [13, 11.2, 13.7], "steel"),
+         box([7, 6, 2], [9, 9, 2.5], "steel")]
+    big_prop(name, [e], t, keep=False)
+    island_loot(name, [("rags", 4, 1, 3), ("bandage", 3), ("almond_water", 2), ("rotten_wood_strip", 3, 1, 3),
+                       ("thermal_core", 1)], ("l7_inflatable_raft", 0.4))
+
+
+def tower_locker():
+    """Rusted-tower island: a tradesman's steel toolbox on the lamp platform."""
+    name = "l7_tower_locker"
+    t = tx(steel="l7_prop_bunk_steel", red="l7_prop_container", dark="l7_prop_tar")
+    e = [box([1, 0, 4], [15, 8, 12], "red"), box([1.5, 8, 4.5], [14.5, 9, 11.5], "steel"),
+         box([5, 9, 7.5], [6, 12, 8.5], "steel"), box([10, 9, 7.5], [11, 12, 8.5], "steel"), box([5, 11, 7.5], [11, 12, 8.5], "steel"),
+         box([7, 5, 3.5], [9, 7, 4], "dark")]
+    big_prop(name, [e], t, keep=False)
+    island_loot(name, [("scrap_metal", 4, 1, 3), ("rusty_screws", 4, 1, 2), ("battery_cell", 3), ("l7_air_horn", 2),
+                       ("flashlight", 1)])
+
+
+def reef_cache():
+    """Reef island: someone's stash in the grotto, a canvas bundle lashed to a driftwood plank."""
+    name = "l7_reef_cache"
+    t = tx(rag="l7_prop_tar_rag", wood="l7_prop_driftwood", rope="l7_prop_ash")
+    e = [box([1, 0, 2], [15, 2, 14], "wood"), box([2.5, 2, 3.5], [13.5, 9, 12.5], "rag"),
+         box([4, 9, 5], [12, 11, 11], "rag"), box([5, 0, 1.5], [6.5, 10, 14.5], "rope"), box([10, 0, 1.5], [11.5, 10, 14.5], "rope")]
+    big_prop(name, [e], t, keep=False)
+    island_loot(name, [("rotten_wood_strip", 3, 1, 3), ("rags", 3, 1, 2), ("almond_water", 2), ("thermal_core", 2),
+                       ("bandage", 1)], ("l7_wooden_raft", 0.5))
+
+
 PROPS = [house_bookcase, coffee_table, house_chair, fluorescent_lamp,
          metal_bunk_bed, folding_chair, cabin_bookshelf, rickety_stairs, hull_hatch,
          driftwood_pile, scrap_pile, campfire_ash, stacked_wardrobe, tar_bedframe,
@@ -996,7 +1061,7 @@ PROPS = [house_bookcase, coffee_table, house_chair, fluorescent_lamp,
          jawed_skull, giant_ribcage, finned_leg, fish_skull, fish_spine, fish_tail, twisted_i_beam, electrical_box,
          bone_fragments, carpet_fiber, bubble_vent, buried_table, buried_chair, exits, captain_safe, drain_valve,
          helm_wheel, engine_telegraph, lifeboat_davit, crystal_chandelier, velvet_chair, ship_pipe, shipping_container,
-         wrecked_bunk, ship_crate, emergency_light, ship_log]
+         wrecked_bunk, ship_crate, emergency_light, ship_log, office_cabinet, house_chest, tower_locker, reef_cache]
 
 
 def main() -> None:

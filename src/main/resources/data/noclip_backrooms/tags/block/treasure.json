@@ -25,6 +25,10 @@
     "minecraft:barrel",
     "noclip_backrooms:l7_wreck_crate",
     "noclip_backrooms:l7_captain_safe",
-    "noclip_backrooms:l7_ship_crate"
+    "noclip_backrooms:l7_ship_crate",
+    "noclip_backrooms:l7_office_cabinet",
+    "noclip_backrooms:l7_house_chest",
+    "noclip_backrooms:l7_tower_locker",
+    "noclip_backrooms:l7_reef_cache"
   ]
 }

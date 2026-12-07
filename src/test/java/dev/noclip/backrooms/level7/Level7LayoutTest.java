@@ -183,6 +183,10 @@ class Level7LayoutTest {
 					case EMERGENCY_LIGHT -> Blocks.VERDANT_FROGLIGHT.defaultBlockState();
 					case SHIP_LOG -> Blocks.CARPET.white().defaultBlockState();
 					case HOLD_CAR -> Blocks.REDSTONE_BLOCK.defaultBlockState();
+					case OFFICE_CABINET -> Blocks.FLETCHING_TABLE.defaultBlockState();
+					case HOUSE_CHEST -> Blocks.TRAPPED_CHEST.defaultBlockState();
+					case TOWER_LOCKER -> Blocks.SMITHING_TABLE.defaultBlockState();
+					case REEF_CACHE -> Blocks.JUKEBOX.defaultBlockState();
 				});
 	}
 
@@ -397,30 +401,53 @@ class Level7LayoutTest {
 	}
 
 	@Test
-	void islandsAreJaggedAndLittered() {
-		int islands = 0;
+	void islandsAreFewOfFourKindsAndEverythingOnThemStands() {
+		var m = standIn();
+		var caches = java.util.Map.of(Level7Layout.IslandKind.REEF, Level7Layout.Piece.REEF_CACHE,
+				Level7Layout.IslandKind.CEILING, Level7Layout.Piece.OFFICE_CABINET,
+				Level7Layout.IslandKind.SUNKEN_HOUSE, Level7Layout.Piece.HOUSE_CHEST,
+				Level7Layout.IslandKind.RUST_TOWER, Level7Layout.Piece.TOWER_LOCKER);
+		var kinds = java.util.EnumSet.noneOf(Level7Layout.IslandKind.class);
+		int islands = 0, regions = 0;
 		for (long seed : SEEDS) {
-			for (int rx = -3; rx <= 3; rx++) {
-				for (int rz = -3; rz <= 3; rz++) {
+			for (int rx = -6; rx <= 6; rx++) {
+				for (int rz = -6; rz <= 6; rz++) {
+					regions++;
 					var is = Level7Layout.island(seed, rx, rz);
 					if (is == null) continue;
 					islands++;
-					int wx = rx * Level7Layout.REGION_SIZE + is.cx();
-					int wz = rz * Level7Layout.REGION_SIZE + is.cz();
-					assertTrue(is.radius() >= 9 && is.radius() <= 17 && is.peak() >= 6 && is.peak() <= 16, "18-34 across, 6-16 high");
-					assertTrue(Level7Layout.islandTop(seed, wx, wz) > Level7Layout.SEA_TOP, "island stands above the sea");
-					// litter stands on the rock, never on air or water
-					for (var p : Level7Layout.islandLitter(seed, is)) {
-						int x = rx * Level7Layout.REGION_SIZE + p.x(), z = rz * Level7Layout.REGION_SIZE + p.z();
-						int top = Level7Layout.islandTop(seed, x, z);
-						if (top < Level7Layout.SURFACE_Y) continue;
-						var at = Level7ChunkGenerator.blockAt(standIn(), seed, x, top + 1, z);
-						assertFalse(at.isAir() || at.is(Blocks.WATER), "litter at " + x + "," + z + " missing: " + at);
+					kinds.add(is.kind());
+					int x0 = rx * Level7Layout.REGION_SIZE, z0 = rz * Level7Layout.REGION_SIZE;
+					var pieces = Level7Layout.islandPieces(seed, is);
+					assertEquals(1, pieces.stream().filter(p -> p.piece() == caches.get(is.kind())).count(), is.kind() + " has its own cache");
+					assertTrue(pieces.size() >= 3, is.kind() + " has furniture or litter round its cache");
+					for (var p : pieces) {
+						for (int part = 0; part < p.piece().cells(); part++) {
+							var c = BigPropBlock.cell(p.piece().width, p.piece().depth, new BlockPos(p.x(), p.y(), p.z()), p.facing(), part);
+							var at = Level7ChunkGenerator.blockAt(m, seed, x0 + c.getX(), c.getY(), z0 + c.getZ());
+							assertEquals(m.pieces().at(p.piece(), p.facing(), part), at, is.kind() + " " + p.piece() + " part " + part + " at " + c);
+						}
+						var under = Level7ChunkGenerator.blockAt(m, seed, x0 + p.x(), p.y() - 1, z0 + p.z());
+						assertFalse(under.isAir() || under.is(Blocks.WATER), is.kind() + " " + p.piece() + " floats over " + under);
+					}
+					int[] lamp = Level7Islands.lamp(is);
+					if (lamp != null) {
+						var at = Level7ChunkGenerator.blockAt(m, seed, x0 + lamp[0], lamp[1], z0 + lamp[2]);
+						assertEquals(m.pieces().at(Level7Layout.Piece.EMERGENCY_LIGHT, net.minecraft.core.Direction.from2DDataValue(lamp[3]), lamp[4]), at,
+								is.kind() + " lamp");
+						var wall = net.minecraft.core.Direction.from2DDataValue(lamp[3]).getOpposite();
+						var behind = Level7ChunkGenerator.blockAt(m, seed, x0 + lamp[0] + wall.getStepX(), lamp[1], z0 + lamp[2] + wall.getStepZ());
+						assertFalse(behind.isAir() || behind.is(Blocks.WATER), is.kind() + " lamp hangs on nothing");
+					}
+					if (is.kind() == Level7Layout.IslandKind.REEF) {
+						var cache = pieces.get(0);
+						assertTrue(Level7ChunkGenerator.blockAt(m, seed, x0 + cache.x(), cache.y() + 1, z0 + cache.z()).isAir(), "the grotto has headroom");
 					}
 				}
 			}
 		}
-		assertTrue(islands > SEEDS.length * 49 / 3, "islands in about six regions of ten: " + islands);
+		assertEquals(java.util.EnumSet.allOf(Level7Layout.IslandKind.class), kinds, "all four kinds turn up");
+		assertTrue(islands > regions * 0.08 && islands < regions * 0.25, "about one region in seven: " + islands + " of " + regions);
 	}
 
 	@Test

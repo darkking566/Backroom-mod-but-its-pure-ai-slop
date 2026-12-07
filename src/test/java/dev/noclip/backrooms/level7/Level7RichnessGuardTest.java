@@ -126,10 +126,11 @@ class Level7RichnessGuardTest {
 	@Test
 	void islandsAreNeverFlatTopped() {
 		for (long seed : SEEDS) {
-			for (int rx = -2; rx <= 2; rx++) {
-				for (int rz = -2; rz <= 2; rz++) {
+			for (int rx = -5; rx <= 5; rx++) {
+				for (int rz = -5; rz <= 5; rz++) {
 					var is = Level7Layout.island(seed, rx, rz);
-					if (is == null) continue;
+					// the slab and the house are built, not rock: Level7LayoutTest checks what stands on them
+					if (is == null || is.kind() == Level7Layout.IslandKind.CEILING || is.kind() == Level7Layout.IslandKind.SUNKEN_HOUSE) continue;
 					int x0 = rx * Level7Layout.REGION_SIZE + is.cx() - 8, z0 = rz * Level7Layout.REGION_SIZE + is.cz() - 8;
 					double sum = 0, sq = 0;
 					for (int dx = 0; dx < 16; dx++) {

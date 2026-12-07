@@ -108,8 +108,8 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				if (player(s).isInWall()) throw new IllegalStateException("Cabin arrival spot is inside a block");
 			});
 
-			// B10: the nearest island, warming by its old fire.
-			int[] islandAt = new int[5];
+			// B10 / 2026-12-07: the nearest reef, warming by the old fire in its grotto.
+			int[] islandAt = new int[6];
 			server.runOnServer(s -> {
 				var l7 = Level7.active(s);
 				long seed = Level7ChunkGenerator.planSeed(l7.getChunkSource().randomState());
@@ -118,7 +118,7 @@ public final class Level7ClientTest implements FabricClientGameTest {
 					for (int rz = -6; rz <= 6; rz++) {
 						var is = Level7Layout.island(seed, rx, rz);
 						if (is == null || Math.abs(rx) + Math.abs(rz) >= best) continue;
-						var ash = Level7Layout.islandLitter(seed, is).stream().filter(f -> f.piece() == Level7Layout.Piece.CAMPFIRE_ASH).findFirst();
+						var ash = Level7Layout.islandPieces(seed, is).stream().filter(f -> f.piece() == Level7Layout.Piece.CAMPFIRE_ASH).findFirst();
 						if (ash.isEmpty()) continue;
 						best = Math.abs(rx) + Math.abs(rz);
 						islandAt[0] = rx * Level7Layout.REGION_SIZE + is.cx();
@@ -126,29 +126,58 @@ public final class Level7ClientTest implements FabricClientGameTest {
 						islandAt[2] = 1;
 						islandAt[3] = rx * Level7Layout.REGION_SIZE + ash.get().x();
 						islandAt[4] = rz * Level7Layout.REGION_SIZE + ash.get().z();
+						islandAt[5] = ash.get().y();
 					}
 				}
 				if (islandAt[2] != 1) throw new IllegalStateException("No island with an old fire within six regions");
 			});
-			{
+			// 2026-12-07: the nearest island of each kind, from off its south shore, and a look at where it keeps its cache.
+			for (var kind : Level7Layout.IslandKind.values()) {
+				double[] at = new double[9];
 				server.runOnServer(s -> {
 					var l7 = Level7.active(s);
 					long seed = Level7ChunkGenerator.planSeed(l7.getChunkSource().randomState());
-					int top = Level7Layout.islandTop(seed, islandAt[0], islandAt[1]);
-					var pos = new net.minecraft.core.BlockPos(islandAt[0], top, islandAt[1]);
-					l7.getChunk(pos);
-					if (top <= Level7Layout.SEA_TOP || l7.getBlockState(pos).isAir() || l7.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.WATER)) {
-						throw new IllegalStateException("No island rock at " + pos + ": " + l7.getBlockState(pos));
+					int best = Integer.MAX_VALUE;
+					for (int rx = -9; rx <= 9; rx++) {
+						for (int rz = -9; rz <= 9; rz++) {
+							var is = Level7Layout.island(seed, rx, rz);
+							if (is == null || is.kind() != kind || Math.abs(rx) + Math.abs(rz) >= best) continue;
+							best = Math.abs(rx) + Math.abs(rz);
+							int x0 = rx * Level7Layout.REGION_SIZE, z0 = rz * Level7Layout.REGION_SIZE;
+							var cache = Level7Layout.islandPieces(seed, is).stream()
+									.filter(p -> p.piece().name().endsWith("CACHE") || p.piece().name().endsWith("CABINET")
+											|| p.piece().name().endsWith("CHEST") || p.piece().name().endsWith("LOCKER")).findFirst().orElseThrow();
+							double tx = x0 + cache.x() + 0.5, ty = cache.y() + 0.5, tz = z0 + cache.z() + 0.5;
+							double ux = x0 + is.cx() + 0.5 - tx, uz = z0 + is.cz() + 0.5 - tz, ul = Math.max(1e-6, Math.hypot(ux, uz));
+							double cx = tx + ux / ul * 2.2, cy = ty + 1.1, cz = tz + uz / ul * 2.2;
+							if (kind == Level7Layout.IslandKind.RUST_TOWER) {
+								cx = tx + 1.6;
+								cy = ty + 1.8;
+								cz = tz + 2.2;
+							}
+							at[0] = x0 + is.cx() + 0.5;
+							at[1] = z0 + is.cz() + 0.5;
+							at[2] = 1;
+							at[3] = cx;
+							at[4] = cy;
+							at[5] = cz;
+							at[6] = Math.toDegrees(Math.atan2(-(tx - cx), tz - cz));
+							at[7] = Math.toDegrees(Math.atan2(cy - ty, Math.hypot(tx - cx, tz - cz)));
+							at[8] = kind == Level7Layout.IslandKind.RUST_TOWER ? 34 : 12;
+						}
 					}
 				});
-				shoot(context, game, islandAt[0] + 0.5, Level7Layout.SURFACE_Y + 9, islandAt[1] + 26.5, 180, 18, "l7_b10_island");
+				if (at[2] != 1) throw new IllegalStateException("No " + kind + " island within nine regions");
+				String name = "l7_island_" + kind.name().toLowerCase(java.util.Locale.ROOT);
+				shoot(context, game, at[0], Level7Layout.SURFACE_Y + at[8], at[1] + 34, 180, 18, name);
+				shoot(context, game, at[3], at[4], at[5], (float) at[6], (float) at[7], name + "_cache");
 			}
 			server.runOnServer(s -> {
 				var l7 = Level7.active(s);
 				ServerPlayer p = player(s);
 				p.setGameMode(GameType.SURVIVAL);
 				long seed = Level7ChunkGenerator.planSeed(l7.getChunkSource().randomState());
-				int ay = Level7Layout.islandTop(seed, islandAt[3], islandAt[4]) + 1;
+				int ay = islandAt[5];
 				var ash = new net.minecraft.core.BlockPos(islandAt[3], ay, islandAt[4]);
 				l7.getChunk(ash);
 				if (!l7.getBlockState(ash).is(Level7Blocks.CAMPFIRE_ASH)) throw new IllegalStateException("No campfire ash at " + ash + ": " + l7.getBlockState(ash));

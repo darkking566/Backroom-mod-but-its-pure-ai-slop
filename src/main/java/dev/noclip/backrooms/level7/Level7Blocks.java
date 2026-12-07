@@ -155,6 +155,16 @@ public final class Level7Blocks {
 	public static final Block BURIED_CHAIR = register("l7_buried_chair", furniture(MapColor.WOOD, SoundType.WOOD, 1.2F),
 			p -> new SunkenBigPropBlock(p, 1, 1, 12));
 
+	// 2026-12-07 island kinds, each with its own cache (core.Treasure: opened by using it)
+	public static final Block OFFICE_CABINET = register("l7_office_cabinet", furniture(MapColor.METAL, SoundType.METAL, 2.0F),
+			p -> new BigPropBlock(p, 1, 1, 15));
+	public static final Block HOUSE_CHEST = register("l7_house_chest", furniture(MapColor.WOOD, SoundType.WOOD, 1.5F),
+			p -> new SunkenBigPropBlock(p, 1, 1, 11));
+	public static final Block TOWER_LOCKER = register("l7_tower_locker", furniture(MapColor.COLOR_BLUE, SoundType.METAL, 1.8F),
+			p -> new BigPropBlock(p, 1, 1, 12));
+	public static final Block REEF_CACHE = register("l7_reef_cache", furniture(MapColor.WOOL, SoundType.WOOL, 1.0F),
+			p -> new BigPropBlock(p, 1, 1, 11));
+
 	// B15 ways out (generated only, unbreakable) and the fog's buoys
 	public static final Block L8_CREVICE = exitDoor("l7_level8_crevice", "8");
 	public static final Block NOT_AN_EXIT_DOOR = exitDoor("l7_not_an_exit_door", "4");
