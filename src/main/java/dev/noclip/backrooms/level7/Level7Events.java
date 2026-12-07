@@ -110,6 +110,7 @@ public final class Level7Events {
 		if (cold >= Level7Survival.HURT_COLD && player.getHealth() > Level7Survival.PRESSURE_FLOOR) {
 			player.hurtServer(level, level.damageSources().freeze(), 0.5F);
 		}
+		Level7Exits.everySecond(level, player, band, cold);
 		int pressure = inWater ? Level7Survival.pressure(band) : 0;
 		int slow = (cold >= Level7Survival.SLOW_COLD ? 1 : 0) + (pressure >= 1 ? 1 : 0) - 1;
 		if (slow >= 0) player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, slow, true, false, true));

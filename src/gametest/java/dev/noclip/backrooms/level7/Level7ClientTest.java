@@ -344,6 +344,61 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				shoot(context, game, deep[3] + 0.5, deep[5] + 7, deep[4] + 18.5, 180, 25, "l7_b14_midnight_field");
 			}
 
+			// B15: the crevice on to Level 8 and its carved words; the Level 9 ring; far-sea exit objects
+			shoot(context, game, c7 + 15.5, 46, c7 + 0.5, 90, 10, "l7_b15_level8_crevice");
+			context.waitTicks(60);
+			server.runOnServer(s -> {
+				var l7 = Level7.active(s);
+				var crevice = new net.minecraft.core.BlockPos(c7 + 12, 45, c7);
+				if (!l7.getBlockState(crevice).is(Level7Blocks.L8_CREVICE)) throw new IllegalStateException("No crevice at " + crevice);
+				var words = l7.getEntitiesOfClass(net.minecraft.world.entity.Display.TextDisplay.class, new net.minecraft.world.phys.AABB(crevice).inflate(4),
+						e -> e.entityTags().contains(dev.noclip.backrooms.core.ExitSigns.TAG));
+				if (words.isEmpty()) throw new IllegalStateException("No words beside the crevice");
+				ServerPlayer p = player(s);
+				var ringDoor = new net.minecraft.core.BlockPos(-Level7Layout.REGION_SIZE + Level7Layout.RING_X, Level7Layout.RING_FLOOR + 3, Level7Layout.RING_Z);
+				l7.getChunk(ringDoor);
+				if (!l7.getBlockState(ringDoor).is(Level7Blocks.RING_DOOR)) throw new IllegalStateException("No door on the ring's platform");
+				// one refusal only: the core shows (and counts) a refusal at most once every few seconds per player
+				for (String key : new String[] {"8"}) {
+					if (dev.noclip.backrooms.core.LevelExits.isOpen(key)) continue;
+					int before = dev.noclip.backrooms.core.LevelExits.refusals();
+					var pos = key.equals("8") ? crevice : new net.minecraft.core.BlockPos(-Level7Layout.REGION_SIZE + Level7Layout.RING_X,
+							Level7Layout.RING_FLOOR + 3, Level7Layout.RING_Z);
+					l7.getChunk(pos);
+					var state = l7.getBlockState(pos);
+					p.setGameMode(GameType.SURVIVAL);
+					state.useWithoutItem(l7, p, new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.EAST, pos, false));
+					p.setGameMode(GameType.SPECTATOR);
+					if (dev.noclip.backrooms.core.LevelExits.refusals() <= before) throw new IllegalStateException("Exit to " + key + " did nothing: " + state);
+				}
+			});
+			int ringX = -Level7Layout.REGION_SIZE + Level7Layout.RING_X;
+			server.runOnServer(s -> player(s).teleportTo(Level7.active(s), ringX + 0.5, Level7Layout.RING_FLOOR + 6, Level7Layout.RING_Z + 16.5, Set.of(), 180, 15, true));
+			context.waitTicks(60);
+			shoot(context, game, ringX + 0.5, Level7Layout.RING_FLOOR + 6, Level7Layout.RING_Z + 16.5, 180, 15, "l7_b15_level9_ring");
+			for (var kind : new Level7Layout.ExitKind[] {Level7Layout.ExitKind.HOSPITAL, Level7Layout.ExitKind.MODERN_HOUSE, Level7Layout.ExitKind.PINK_ARCH}) {
+				int[] at = new int[3];
+				server.runOnServer(s -> {
+					long seed = Level7ChunkGenerator.planSeed(Level7.active(s).getChunkSource().randomState());
+					for (int r = 1; r <= 8 && at[2] == 0; r++) {
+						for (int rx = -r; rx <= r && at[2] == 0; rx++) {
+							for (int rz = -r; rz <= r && at[2] == 0; rz++) {
+								var site = Level7Layout.exitSite(seed, rx, rz);
+								if (site == null || site.kind() != kind) continue;
+								at[0] = rx * Level7Layout.REGION_SIZE + site.x();
+								at[1] = rz * Level7Layout.REGION_SIZE + site.z();
+								at[2] = site.y();
+							}
+						}
+					}
+				});
+				if (at[2] == 0) continue;
+				double cy = kind == Level7Layout.ExitKind.HOSPITAL ? at[2] + 5 : Level7Layout.SURFACE_Y + 3;
+				server.runOnServer(s -> player(s).teleportTo(Level7.active(s), at[0] + 0.5, cy, at[1] + 20.5, Set.of(), 180, 10, true));
+				context.waitTicks(60);
+				shoot(context, game, at[0] + 0.5, cy, at[1] + 20.5, 180, 10, "l7_b15_" + kind.name().toLowerCase());
+			}
+
 			// Inside the house looking at the door, then out over the porch hole looking down at the sea.
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1, Level7Layout.HOUSE_MIN + 1.5, 0, 10, "l7_b02_house_door");
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1.5, Level7Layout.DOOR_Z - 0.5, 0, 70, "l7_b02_porch_down");

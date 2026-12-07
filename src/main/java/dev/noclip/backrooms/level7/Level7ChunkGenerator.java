@@ -76,6 +76,16 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 					Palette::livePiece);
 		}
 
+		private static Block exitDoor(Level7Layout.Piece piece) {
+			return switch (piece) {
+				case L8_CREVICE -> Level7Blocks.L8_CREVICE;
+				case NOT_AN_EXIT_DOOR -> Level7Blocks.NOT_AN_EXIT_DOOR;
+				case RING_DOOR -> Level7Blocks.RING_DOOR;
+				case HOSPITAL_DOOR -> Level7Blocks.HOSPITAL_DOOR;
+				default -> Level7Blocks.MODERN_DOOR;
+			};
+		}
+
 		private static BlockState livePiece(Level7Layout.Piece piece, Direction facing, int part) {
 			Block block = switch (piece) {
 				case HOUSE_BOOKCASE -> Level7Blocks.HOUSE_BOOKCASE;
@@ -102,6 +112,8 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 				case ELECTRICAL_BOX -> Level7Blocks.ELECTRICAL_BOX;
 				case BURIED_TABLE -> Level7Blocks.BURIED_TABLE;
 				case BURIED_CHAIR -> Level7Blocks.BURIED_CHAIR;
+				case RUSTED_CAR -> Level7Blocks.RUSTED_CAR;
+				case WARNING_BUOY -> Level7Blocks.WARNING_BUOY;
 				default -> null;
 			};
 			if (block instanceof SunkenBigPropBlock) {
@@ -124,6 +136,13 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 				case BONE_FRAGMENTS -> Level7Blocks.BONE_FRAGMENTS.defaultBlockState();
 				case CARPET_FIBER -> Level7Blocks.CARPET_FIBER.defaultBlockState();
 				case BUBBLE_VENT -> Level7Blocks.BUBBLE_VENT.defaultBlockState();
+				case L8_CREVICE, NOT_AN_EXIT_DOOR, RING_DOOR, HOSPITAL_DOOR, MODERN_DOOR -> exitDoor(piece).defaultBlockState()
+						.setValue(BlockStateProperties.HORIZONTAL_FACING, facing).setValue(Level7ExitDoorBlock.UPPER, part == 1)
+						.setValue(BlockStateProperties.WATERLOGGED, piece != Level7Layout.Piece.L8_CREVICE && piece != Level7Layout.Piece.MODERN_DOOR);
+				case FALSE_FLOOR -> Level7Blocks.FALSE_FLOOR.defaultBlockState();
+				case ORANGE_HAZE -> Level7Blocks.ORANGE_HAZE.defaultBlockState();
+				case FOG_CORE -> Level7Blocks.FOG_CORE.defaultBlockState();
+				case ARCH_GATE -> Level7Blocks.ARCH_GATE.defaultBlockState();
 				// Both halves: a lone head in the cold pool would find no dry cell for its foot and be dropped.
 				case METAL_BUNK_BED -> Level7Blocks.METAL_BUNK_BED.defaultBlockState().setValue(LongBedBlock.FACING, facing)
 						.setValue(LongBedBlock.PART, part == 0 ? net.minecraft.world.level.block.state.properties.BedPart.HEAD
@@ -171,7 +190,24 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		if (start && Level7Layout.inCabin(lx, lz) && y >= Level7Layout.CABIN_SKIRT_Y && y <= Level7Layout.CABIN_ROOF_Y) {
 			return cabin(m, lx, y, lz);
 		}
+		if (start && lx == Level7Layout.CHAMBER_MIN_X && lz == Level7Layout.HOUSE_CENTER
+				&& (y == Level7Layout.CAVE_WATERLINE + 1 || y == Level7Layout.CAVE_WATERLINE + 2)) {
+			// B15 the crack in the dry chamber's far wall that goes on to Level 8
+			return m.pieces().at(Level7Layout.Piece.L8_CREVICE, Direction.EAST, y - Level7Layout.CAVE_WATERLINE - 1);
+		}
 		if (start && Level7Layout.inLevel8Cave(lx, y, lz)) return cave(seed, x, y, z, lx, lz);
+		if (!start) {
+			int ringTop = Level7Layout.ringFloor(x, z);
+			if (ringTop != Integer.MIN_VALUE) {
+				BlockState r = ring(m, seed, x, y, z, lx, lz, ringTop, seabed);
+				if (r != null) return r;
+			}
+			var site = Level7Layout.exitSite(seed, Level7Layout.regionCoord(x), Level7Layout.regionCoord(z));
+			if (site != null) {
+				BlockState o = exitObject(m, seed, site, x, y, z, lx, lz, seabed);
+				if (o != null) return o;
+			}
+		}
 		if (!start && y < 40) {
 			// B14 eroded bones half-sunk in the abyss floor
 			BlockState bone = piece(m, Level7Layout.abyssBones(seed, Level7Layout.regionCoord(x), Level7Layout.regionCoord(z)), lx, y, lz);
@@ -303,6 +339,135 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		if (y < 110) return null;
 		var wreck = Level7Layout.driftWreckage(seed, Level7Layout.regionCoord(x), Level7Layout.regionCoord(z));
 		return wreck == null ? null : piece(m, wreck, lx, y, lz);
+	}
+
+	/** B15 the Level 9 ring: raised floor, pillars, pipes, platform and door, and 小小's nest litter. */
+	private static @Nullable BlockState ring(Palette m, long seed, int x, int y, int z, int lx, int lz, int top, int seabed) {
+		if (y <= seabed) return null;
+		if (y <= top) return y > top - 2 ? m.tarRock() : m.basalt();
+		if (top != Level7Layout.RING_FLOOR) return null;
+		int dx = lx - Level7Layout.RING_X, dz = lz - Level7Layout.RING_Z;
+		double d = Math.hypot(dx, dz);
+		if (dx == 0 && dz == 0 && (y == top + 3 || y == top + 4)) {
+			return m.pieces().at(Level7Layout.Piece.RING_DOOR, Direction.EAST, y - top - 3);
+		}
+		if (d <= 3.2 && y <= top + 2) return m.slab();
+		double angle = Math.atan2(dz, dx);
+		double sector = Math.abs(angle - Math.round(angle / (Math.PI / 4)) * (Math.PI / 4));
+		boolean pillar = Math.abs(d - 11) < 0.8 && sector * d < 0.8;
+		if (pillar && y <= top + 10) return y % 4 == 0 ? m.tideRock() : m.basalt();
+		boolean pipeRing = Math.abs(d - 11) < 0.55 && (y == top + 8 || y == top + 3);
+		boolean spoke = y == top + 1 && d > 3.2 && d < 11 && (dx == 0 || dz == 0);
+		if (pipeRing || spoke) return m.pieces().at(Level7Layout.Piece.HULL_PLATE, Direction.NORTH, 0);
+		if (y == top + 7 && Math.abs(d - 11) < 0.55 && Math.floorMod(columnHash(seed ^ 0x51C1L, x, z), 4) == 0) {
+			return m.pieces().at(Level7Layout.Piece.CARPET_FIBER, Direction.NORTH, 0); // dried skins hung over the pipe
+		}
+		if (y == top + 1 && d < 11) {
+			long h = columnHash(seed ^ 0x9E57L, x, z);
+			if (Math.floorMod(h, 6) == 0) return m.pieces().at(Level7Layout.Piece.BONE_FRAGMENTS, Direction.NORTH, 0);
+			if (Math.floorMod(h, 9) == 1) return m.tarRock();
+		}
+		return null;
+	}
+
+	/** B15 the far-sea exit objects; null where the object leaves the sea as it is. */
+	private static @Nullable BlockState exitObject(Palette m, long seed, Level7Layout.ExitSite site, int x, int y, int z, int lx, int lz, int seabed) {
+		int dx = lx - site.x(), dz = lz - site.z(), by = site.y();
+		switch (site.kind()) {
+			case NOT_AN_EXIT_DOOR -> {
+				if (dx == 0 && dz == 0 && (y == by || y == by + 1)) return m.pieces().at(Level7Layout.Piece.NOT_AN_EXIT_DOOR, Direction.SOUTH, y - by);
+			}
+			case RUSTED_CAR -> {
+				if (Math.abs(dx) < 4 && Math.abs(dz) < 4 && y >= by && y <= by + 1) {
+					return piece(m, java.util.List.of(new Level7Layout.Placed(Level7Layout.Piece.RUSTED_CAR, site.x() - 1, by, site.z(),
+							Direction.NORTH)), lx, y, lz);
+				}
+			}
+			case HOSPITAL -> {
+				return hospital(m, dx, y - by, dz);
+			}
+			case MODERN_HOUSE -> {
+				return modernHouse(m, dx, y, dz, lx, lz, site);
+			}
+			case PINK_ARCH -> {
+				if (Math.abs(dz) > 1 || Math.abs(dx) > 6) return null;
+				double r = Math.hypot(dx, y - Level7Layout.SURFACE_Y);
+				if (y >= Level7Layout.SEA_TOP - 2 && r >= 4 && r <= 6.2) return PINK;
+				if (dz == 0 && y >= Level7Layout.SURFACE_Y && r < 4) return m.pieces().at(Level7Layout.Piece.ARCH_GATE, Direction.NORTH, 0);
+			}
+			case ORANGE_FOG -> {
+				double d = Math.hypot(dx, dz);
+				for (int k = 0; k < 8; k++) {
+					double a = k * Math.PI / 4;
+					int bx = (int) Math.round(Math.cos(a) * 26), bz = (int) Math.round(Math.sin(a) * 26);
+					if (dx == bx && dz == bz && (y == Level7Layout.SEA_TOP || y == Level7Layout.SURFACE_Y)) {
+						return m.pieces().at(Level7Layout.Piece.WARNING_BUOY, Direction.NORTH, y - Level7Layout.SEA_TOP);
+					}
+				}
+				if (y < Level7Layout.SURFACE_Y || y > Level7Layout.SURFACE_Y + 3 || d > 24) return null;
+				if (d <= 3) return m.pieces().at(Level7Layout.Piece.FOG_CORE, Direction.NORTH, 0);
+				if (Math.floorMod(columnHash(seed ^ 0x0F06L ^ y * 31L, x, z), 5) == 0) return m.pieces().at(Level7Layout.Piece.ORANGE_HAZE, Direction.NORTH, 0);
+			}
+			case FALSE_FLOOR -> {
+				if (y != seabed) return null;
+				if (Math.abs(dx) <= 12 && Math.abs(dz) <= 12) return m.pieces().at(Level7Layout.Piece.FALSE_FLOOR, Direction.NORTH, 0);
+				// carpet scraps laid in an arrow pointing at it from the west
+				boolean shaft = dz == 0 && dx >= -19 && dx <= -14;
+				boolean head = dx == -15 && Math.abs(dz) == 1 || dx == -16 && Math.abs(dz) == 2;
+				if (shaft || head) return m.carpetScrap();
+			}
+		}
+		return null;
+	}
+
+	private static final BlockState PINK = Blocks.DYED_TERRACOTTA.pink().defaultBlockState();
+	private static final BlockState QUARTZ = Blocks.SMOOTH_QUARTZ.defaultBlockState();
+	private static final BlockState GLASS = Blocks.GLASS.defaultBlockState();
+
+	/** 24 x 16 x 12 two-storey hospital (x -12..11, z -8..7), its door in the middle of the south front. */
+	private static @Nullable BlockState hospital(Palette m, int dx, int dy, int dz) {
+		if (dx < -12 || dx > 11 || dz < -8 || dz > 7 || dy < 0 || dy > 11) return null;
+		if (dx == 0 && dz == 7 && (dy == 1 || dy == 2)) return m.pieces().at(Level7Layout.Piece.HOSPITAL_DOOR, Direction.SOUTH, dy - 1);
+		if (dy == 0 || dy == 11) return dy == 0 ? m.slab() : m.roof();
+		if (dy == 6) return dx >= 8 && dx <= 9 && dz >= -1 && dz <= 0 ? null : m.slab(); // a stairwell hole between the floors
+		boolean shell = dx == -12 || dx == 11 || dz == -8 || dz == 7;
+		if (shell) {
+			int fy = dy % 6;
+			boolean window = (fy == 2 || fy == 3) && Math.floorMod(dx, 3) == 0 && dx > -12 && dx < 11 && (dz == -8 || dz == 7);
+			return window ? null : m.wall();
+		}
+		// rows of beds along the north wall, a counter by the door downstairs
+		int fy = dy % 6;
+		if (fy == 1 && dz >= -7 && dz <= -6 && Math.floorMod(dx, 4) == 0 && dx > -12 && dx < 10) {
+			return m.pieces().at(Level7Layout.Piece.METAL_BUNK_BED, Direction.NORTH, dz == -7 ? 0 : 1);
+		}
+		if (dy == 1 && dz == 4 && dx >= -4 && dx <= -3) return m.pieces().at(Level7Layout.Piece.COFFEE_TABLE, Direction.NORTH, dx + 4);
+		return null;
+	}
+
+	/** The modernist house on its pontoon (x -6..5, z -4..4), canoes moored round it. */
+	private static @Nullable BlockState modernHouse(Palette m, int dx, int y, int dz, int lx, int lz, Level7Layout.ExitSite site) {
+		int base = Level7Layout.SEA_TOP;
+		if (y == base && Math.abs(dx) <= 9 && Math.abs(dz) <= 7) {
+			var canoes = java.util.List.of(
+					new Level7Layout.Placed(Level7Layout.Piece.BROKEN_SKIFF, site.x() - 7, base, site.z() - 6, Direction.NORTH),
+					new Level7Layout.Placed(Level7Layout.Piece.BROKEN_SKIFF, site.x() + 2, base, site.z() - 6, Direction.NORTH),
+					new Level7Layout.Placed(Level7Layout.Piece.BROKEN_SKIFF, site.x() + 7, base, site.z() - 3, Direction.EAST),
+					new Level7Layout.Placed(Level7Layout.Piece.BROKEN_SKIFF, site.x() - 8, base, site.z() + 4, Direction.EAST),
+					new Level7Layout.Placed(Level7Layout.Piece.BROKEN_SKIFF, site.x() + 4, base, site.z() + 6, Direction.NORTH));
+			BlockState canoe = piece(m, canoes, lx, y, lz);
+			if (canoe != null) return canoe;
+		}
+		if (dx < -6 || dx > 5 || dz < -4 || dz > 4 || y < base || y > base + 6) {
+			return y == base + 6 && dx >= -7 && dx <= 6 && dz >= -5 && dz <= 5 ? m.slab() : null; // the roof's overhang
+		}
+		if (y == base) return m.pieces().at(Level7Layout.Piece.HULL_PLATE, Direction.NORTH, 0); // pontoon
+		if (y == base + 1 || y == base + 6) return m.slab();
+		if (dx == 0 && dz == 4 && (y == base + 2 || y == base + 3)) return m.pieces().at(Level7Layout.Piece.MODERN_DOOR, Direction.SOUTH, y - base - 2);
+		boolean shell = dx == -6 || dx == 5 || dz == -4 || dz == 4;
+		if (!shell) return y == base + 2 && dx == -3 && dz == -2 ? m.pieces().at(Level7Layout.Piece.HOUSE_CHAIR, Direction.SOUTH, 0) : AIR;
+		boolean corner = (dx == -6 || dx == 5) && (dz == -4 || dz == 4);
+		return corner || y == base + 5 || dz == -4 ? QUARTZ : GLASS; // glass walls south, east and west
 	}
 
 	/** Wavy horizontal strata, 0..10. */

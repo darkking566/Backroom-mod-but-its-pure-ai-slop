@@ -128,6 +128,22 @@ public final class Level7Blocks {
 	public static final Block BURIED_CHAIR = register("l7_buried_chair", furniture(MapColor.WOOD, SoundType.WOOD, 1.2F),
 			p -> new SunkenBigPropBlock(p, 1, 1, 12));
 
+	// B15 ways out (generated only, unbreakable) and the fog's buoys
+	public static final Block L8_CREVICE = exitDoor("l7_level8_crevice", "8");
+	public static final Block NOT_AN_EXIT_DOOR = exitDoor("l7_not_an_exit_door", "4");
+	public static final Block RING_DOOR = exitDoor("l7_ring_door", "9");
+	public static final Block HOSPITAL_DOOR = exitDoor("l7_hospital_door", "49");
+	public static final Block MODERN_DOOR = exitDoor("l7_modern_house_door", "833");
+	public static final Block RUSTED_CAR = registerNoItem("l7_rusted_car", Properties.of().mapColor(MapColor.COLOR_BROWN)
+			.strength(-1.0F, 3600000.0F).noOcclusion().noLootTable().sound(SoundType.METAL), Level7ExitCarBlock::new);
+	public static final Block WARNING_BUOY = register("l7_warning_buoy", furniture(MapColor.COLOR_ORANGE, SoundType.METAL, 2.0F)
+			.lightLevel(s -> 7), p -> new SunkenBigPropBlock(p, 1, 1, 26));
+	public static final Block FALSE_FLOOR = touch("l7_false_floor", "7.5", -1, false, 0, 0);
+	public static final Block ORANGE_HAZE = touch("l7_orange_haze", null, 0xD8762A, true, 0, 0);
+	public static final Block FOG_CORE = touch("l7_fog_core", "38", 0xE8842E, true, 0, 0);
+	public static final Block ARCH_GATE = touch("l7_arch_gate", "128", -1, true, 0, 0);
+	public static final Block GLARE = touch("l7_glare", "7.7", -1, false, 600, 15);
+
 	// B05 atmosphere: no item, nothing to break or pick up
 	public static final Block LIGHT_SHAFT = registerNoItem("l7_light_shaft", Properties.of().mapColor(MapColor.NONE)
 			.strength(-1.0F, 3600000.0F).noCollision().noOcclusion().noLootTable().lightLevel(state -> 3)
@@ -146,6 +162,17 @@ public final class Level7Blocks {
 
 	private static Properties furniture(MapColor color, SoundType sound, float strength) {
 		return Properties.of().mapColor(color).strength(strength, strength * 1.5F).sound(sound).noOcclusion();
+	}
+
+	private static Block exitDoor(String name, String level) {
+		return registerNoItem(name, Properties.of().mapColor(MapColor.WOOD).strength(-1.0F, 3600000.0F).noOcclusion().noLootTable()
+				.sound(SoundType.WOOD), p -> new Level7ExitDoorBlock(p, level));
+	}
+
+	private static Block touch(String name, String level, int haze, boolean invisible, int lifetime, int light) {
+		return registerNoItem(name, Properties.of().mapColor(MapColor.NONE).strength(-1.0F, 3600000.0F).noCollision().noOcclusion()
+				.noLootTable().replaceable().lightLevel(s -> light).sound(SoundType.EMPTY),
+				p -> new Level7TouchExitBlock(p, level, haze, invisible, lifetime));
 	}
 
 	private static Properties bone() {

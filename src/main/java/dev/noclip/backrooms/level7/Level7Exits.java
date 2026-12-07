@@ -1,0 +1,126 @@
+package dev.noclip.backrooms.level7;
+
+import dev.noclip.backrooms.core.ExitSigns;
+import dev.noclip.backrooms.core.LevelExits;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+
+/**
+ * B15 the ways out of Level 7 that are not a block (docs/5-樓層/014-Level7-深海恐懼症.md, section 五 2): passing out in
+ * the abyss (83) or anywhere else (351), rowing on west of the house (880), something touching your feet in the deep
+ * (7.1), the glare that sometimes stands on the sea (7.7); and the words beside every way out (core.ExitSigns).
+ */
+final class Level7Exits {
+	/** Seconds spent at the edge of passing out (cold or pressure holding you at the health floor). */
+	static final AttachmentType<Integer> FAINT = AttachmentRegistry.create(Level7.id("l7_faint"));
+	static final int FAINT_SECONDS = 15;
+	/** How far west of the house the row to 880 goes on. */
+	static final int WEST_ROW = 600;
+	/** Scratched into rock and wood: pale on the dark. */
+	private static final int CARVED = 0xD8D2C0;
+
+	private Level7Exits() {
+	}
+
+	static void register() {
+		ExitSigns.level(Level7::is, CARVED)
+				.wall("l7.level8", Level7Blocks.L8_CREVICE)
+				.custom("l7.not_an_exit", (level, pos, state, exit) -> ExitSigns.onWall(exit.key(), pos.above(),
+						state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING), 70),
+						Level7Blocks.NOT_AN_EXIT_DOOR)
+				.wall("l7.ring_door", Level7Blocks.RING_DOOR)
+				.wall("l7.hospital", Level7Blocks.HOSPITAL_DOOR)
+				.wall("l7.modern_house", Level7Blocks.MODERN_DOOR)
+				.custom("l7.tau", (level, pos, state, exit) -> state.getValue(dev.noclip.backrooms.props.BigPropBlock.PART) == 0
+						? ExitSigns.onWall(exit.key(), pos.above(), Direction.NORTH, 70) : null, Level7Blocks.RUSTED_CAR)
+				.extra(Level7Exits::planned)
+				.register();
+	}
+
+	/** Words not tied to an exit block: on the house's west wall, the mountain at the abyss, the arch, the fog's buoy. */
+	private static List<ExitSigns.Hint> planned(ServerLevel level, ChunkPos chunk) {
+		long seed = Level7ChunkGenerator.planSeed(level.getChunkSource().randomState());
+		List<ExitSigns.Hint> out = new ArrayList<>();
+		int c = Level7Layout.HOUSE_CENTER;
+		add(out, chunk, ExitSigns.onWall("l7.west", new BlockPos(Level7Layout.HOUSE_MIN, Level7Layout.SLAB_Y + 2, c - 2), Direction.WEST, 80));
+		for (int r = 30; r < 90; r++) {
+			if (Level7Layout.seabedY(seed, c, c - r) < 23) {
+				add(out, chunk, ExitSigns.onWall("l7.abyss_sleep", new BlockPos(c, 23, c - r + 1), Direction.NORTH, 90));
+				break;
+			}
+		}
+		int rx = Math.floorDiv(chunk.getMinBlockX(), Level7Layout.REGION_SIZE), rz = Math.floorDiv(chunk.getMinBlockZ(), Level7Layout.REGION_SIZE);
+		var site = Level7Layout.exitSite(seed, rx, rz);
+		if (site != null) {
+			int x = rx * Level7Layout.REGION_SIZE + site.x(), z = rz * Level7Layout.REGION_SIZE + site.z();
+			if (site.kind() == Level7Layout.ExitKind.PINK_ARCH) {
+				add(out, chunk, ExitSigns.onFloor("l7.arch", new BlockPos(x, Level7Layout.SURFACE_Y, z), Direction.SOUTH));
+			} else if (site.kind() == Level7Layout.ExitKind.ORANGE_FOG) {
+				add(out, chunk, ExitSigns.onWall("l7.fog", new BlockPos(x, Level7Layout.SURFACE_Y, z + 26), Direction.SOUTH, 70));
+			}
+		}
+		return out;
+	}
+
+	private static void add(List<ExitSigns.Hint> out, ChunkPos chunk, ExitSigns.Hint hint) {
+		int x = (int) Math.floor(hint.at().x), z = (int) Math.floor(hint.at().z);
+		if (x >> 4 == chunk.x() && z >> 4 == chunk.z()) out.add(hint);
+	}
+
+	/** Once a second for each player in Level 7. */
+	static void everySecond(ServerLevel level, ServerPlayer player, Level7Layout.Band band, double cold) {
+		if (player.isCreative()) return;
+		boolean inWater = player.isInWater();
+		boolean held = player.getHealth() <= Level7Survival.PRESSURE_FLOOR + 0.5F
+				&& (cold >= Level7Survival.HURT_COLD || inWater && band == Level7Layout.Band.ABYSS);
+		int faint = held ? player.getAttachedOrElse(FAINT, 0) + 1 : 0;
+		if (faint >= FAINT_SECONDS - 5 && faint < FAINT_SECONDS) {
+			player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0, true, false, false));
+		}
+		if (faint >= FAINT_SECONDS) {
+			faint = 0;
+			LevelExits.fallInto(player, band == Level7Layout.Band.ABYSS ? "83" : "351");
+		}
+		player.setAttached(FAINT, faint);
+
+		// 880 (Wikidot, unconfirmed): keep rowing west of the house and the sea lets you go
+		if (player.getVehicle() instanceof AbstractBoat && player.getX() < Level7Layout.HOUSE_CENTER - WEST_ROW) {
+			LevelExits.use(player, "880");
+		}
+		var random = level.getRandom();
+		// 7.1 (Fandom): in the deep, something brushes the soles of your feet (B17: only while the Thing is far off)
+		if (inWater && (band == Level7Layout.Band.MIDNIGHT || band == Level7Layout.Band.ABYSS) && random.nextInt(900) == 0) {
+			level.playSound(null, player.blockPosition(), SoundEvents.ELDER_GUARDIAN_FLOP, SoundSource.AMBIENT, 0.8F, 0.4F);
+			player.push(0, 0.25, 0);
+			player.hurtMarked = true;
+			LevelExits.fallInto(player, "7.1");
+		}
+		// 7.7 (Fandom): now and then a glare stands on the sea some way off, and the whole level hears about it
+		if (!inWater && player.getY() >= Level7Layout.SEA_TOP && random.nextInt(1200) == 0) glare(level, player);
+	}
+
+	static void glare(ServerLevel level, ServerPlayer player) {
+		var random = level.getRandom();
+		double a = random.nextDouble() * Math.PI * 2;
+		BlockPos at = BlockPos.containing(player.getX() + Math.cos(a) * 20, Level7Layout.SURFACE_Y, player.getZ() + Math.sin(a) * 20);
+		if (!level.getBlockState(at).isAir() || !level.getBlockState(at.below()).is(Blocks.WATER)) return;
+		level.setBlockAndUpdate(at, Level7Blocks.GLARE.defaultBlockState());
+		Component whisper = Component.translatable("message.noclip_backrooms.l7_glare").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
+		for (ServerPlayer p : level.players()) p.sendSystemMessage(whisper);
+	}
+}

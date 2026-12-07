@@ -152,6 +152,9 @@ TEXTURES = [
     lambda: bone("l7_prop_bone_stained", 815, (150, 150, 118), bitten=True),
     # B14 midnight floor
     lambda: fabric("l7_prop_rotten_fiber", 816, (66, 90, 56)),
+    # B15 exits
+    lambda: metal("l7_prop_buoy_paint", 817, (196, 92, 36), rust=0.5, sm=0.4),
+    lambda: metal("l7_prop_car_paint", 818, (70, 88, 96), rust=0.75, sm=0.35),
 ]
 
 
@@ -762,12 +765,68 @@ def buried_chair():
     sculpt("l7_buried_chair", (1, 1, 1), b, t)
 
 
+def exit_door(name, textures, frame, panel, extra=()):
+    """Two-high way out, 3px thick in the middle of its block; lower and upper models, rotated by facing."""
+    for upper in (False, True):
+        e = [box([0, 0, 6.5], [16, 16, 9.5], frame), box([2, 0 if not upper else 0, 6], [14, 16 if not upper else 14, 10], panel)]
+        if upper:
+            e.append(box([0, 14, 6.5], [16, 16, 9.5], frame))
+        for fr, to, tex, on_upper in extra:
+            if on_upper == upper:
+                e.append(box(fr, to, tex))
+        write_json(MODELS / f"{name}_{'upper' if upper else 'lower'}.json", {"textures": textures, "elements": e})
+    variants = {}
+    for facing, rot_y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+        for upper in ("false", "true"):
+            v = {"model": f"noclip_backrooms:block/level7/{name}_{'upper' if upper == 'true' else 'lower'}"}
+            if rot_y:
+                v["y"] = rot_y
+            variants[f"facing={facing},upper={upper}"] = v
+    write_json(ASSETS / "blockstates" / f"{name}.json", {"variants": variants})
+
+
+def exits():
+    exit_door("l7_level8_crevice", {"rock": "minecraft:block/dripstone_block", "gap": "noclip_backrooms:block/level7/l7_prop_tar",
+                                    "particle": "minecraft:block/dripstone_block"}, "gap", "gap",
+              [([0, 0, 5], [4, 16, 11], "rock", False), ([12, 0, 5], [16, 16, 11], "rock", False),
+               ([0, 0, 5], [5, 16, 11], "rock", True), ([11, 0, 5], [16, 16, 11], "rock", True)])
+    exit_door("l7_not_an_exit_door", tx(frame="l7_prop_dark_wood", panel="l7_prop_veneer"), "frame", "panel",
+              [([11, 1, 5], [13, 3, 6], "frame", True)])
+    exit_door("l7_ring_door", tx(frame="l7_prop_driftwood", panel="l7_prop_crate_plank"), "frame", "panel")
+    exit_door("l7_hospital_door", tx(frame="l7_prop_bunk_steel", panel="l7_lamp_tube_off"), "frame", "panel",
+              [([1, 7, 5.5], [15, 8.5, 10.5], "frame", False)])
+    exit_door("l7_modern_house_door", tx(frame="l7_prop_lamp_housing", panel="l7_prop_veneer"), "frame", "panel")
+    # the rusted car (Tau): 3x2x2 compact saloon, windows misted
+    t = tx(paint="l7_prop_car_paint", glass="l7_lamp_tube_off", dark="l7_prop_tar")
+    b = [([1, 3, 1], [47, 13, 31], "paint"), ([10, 13, 3], [38, 24, 29], "glass"), ([11, 24, 4], [37, 26, 28], "paint"),
+         ([3, 0, 2], [9, 5, 8], "dark"), ([39, 0, 2], [45, 5, 8], "dark"), ([3, 0, 24], [9, 5, 30], "dark"), ([39, 0, 24], [45, 5, 30], "dark"),
+         ([0, 6, 3], [1.5, 10, 29], "dark"), ([46.5, 6, 3], [48, 10, 29], "dark")]
+    sculpt("l7_rusted_car", (3, 2, 2), b, t)
+    write_json(LOOT / "l7_rusted_car.json", {"type": "minecraft:block", "pools": []})
+    # warning buoy for the orange fog: a float and a mast with a lamp
+    t = tx(paint="l7_prop_buoy_paint", lamp="l7_lamp_tube_dying", steel="l7_prop_bunk_steel")
+    b = [([3, 0, 3], [13, 12, 13], "paint"), ([2, 9, 2], [14, 11, 14], "steel"), ([7, 12, 7], [9, 22, 9], "steel"), ([6, 22, 6], [10, 26, 10], "lamp")]
+    sculpt("l7_warning_buoy", (1, 1, 2), b, t)
+    for name in ("l7_rusted_car",):
+        (ASSETS / "items" / f"{name}.json").unlink(missing_ok=True)
+    # pass-through exits: the false floor looks like the abyss floor; the others draw nothing (or glare)
+    rock = "noclip_backrooms:block/level7/l7_abyss_tar_rock"
+    for name, model in (("l7_false_floor", {"textures": {"all": rock, "particle": rock}, "elements": [box([0, 0, 0], [16, 16, 16], "all")]}),
+                        ("l7_orange_haze", {"textures": {"particle": rock}, "elements": []}),
+                        ("l7_fog_core", {"textures": {"particle": rock}, "elements": []}),
+                        ("l7_arch_gate", {"textures": {"particle": rock}, "elements": []}),
+                        ("l7_glare", {"textures": tx(lit="l7_lamp_tube_lit"), "elements": [
+                            box([4, 0, 4], [12, 8, 12], "lit", 15), box([6, 8, 6], [10, 12, 10], "lit", 15), box([2, 2, 6], [14, 6, 10], "lit", 15)]})):
+        write_json(MODELS / f"{name}.json", model)
+        write_json(ASSETS / "blockstates" / f"{name}.json", {"variants": {"": {"model": f"noclip_backrooms:block/level7/{name}"}}})
+
+
 PROPS = [house_bookcase, coffee_table, house_chair, fluorescent_lamp,
          metal_bunk_bed, folding_chair, cabin_bookshelf, rickety_stairs, hull_hatch,
          driftwood_pile, scrap_pile, campfire_ash, tar_altar, stacked_wardrobe, tar_bedframe, tar_torch,
          gravity_water, glitch_shard, sideways_boat, broken_skiff, wreck_crate,
          jawed_skull, giant_ribcage, finned_leg, fish_skull, fish_spine, fish_tail, twisted_i_beam, electrical_box,
-         bone_fragments, carpet_fiber, bubble_vent, buried_table, buried_chair]
+         bone_fragments, carpet_fiber, bubble_vent, buried_table, buried_chair, exits]
 
 
 def main() -> None:

@@ -71,7 +71,10 @@ public final class Level7Layout {
 		JAWED_SKULL(2, 2, 2), GIANT_RIBCAGE(3, 2, 2), FINNED_LEG(3, 1, 1), FISH_SKULL(3, 2, 2), FISH_SPINE(4, 1, 2),
 		FISH_TAIL(2, 1, 3), TWISTED_I_BEAM(3, 1, 1), ELECTRICAL_BOX(1, 1, 1), BONE_FRAGMENTS(1, 1, 1),
 		// B14 midnight and abyss
-		CARPET_FIBER(1, 1, 1), BUBBLE_VENT(1, 1, 1), BURIED_TABLE(2, 1, 1), BURIED_CHAIR(1, 1, 1);
+		CARPET_FIBER(1, 1, 1), BUBBLE_VENT(1, 1, 1), BURIED_TABLE(2, 1, 1), BURIED_CHAIR(1, 1, 1),
+		// B15 exits
+		RUSTED_CAR(3, 2, 2), WARNING_BUOY(1, 1, 2), L8_CREVICE(1, 1, 2), NOT_AN_EXIT_DOOR(1, 1, 2), RING_DOOR(1, 1, 2),
+		HOSPITAL_DOOR(1, 1, 2), MODERN_DOOR(1, 1, 2), FALSE_FLOOR(1, 1, 1), ORANGE_HAZE(1, 1, 1), FOG_CORE(1, 1, 1), ARCH_GATE(1, 1, 1);
 
 		public final int width;
 		public final int depth;
@@ -134,6 +137,7 @@ public final class Level7Layout {
 
 	public static @Nullable Island island(long seed, int rx, int rz) {
 		if (rx == 0 && rz == 0) return new Island(FORT_ISLAND_X, FORT_ISLAND_Z, 17, 9, regionHash(seed, 0, 0), true);
+		if (isRingRegion(rx, rz)) return null;
 		if (gravityZone(seed, rx, rz) != null) return null;
 		long h = regionHash(seed, rx, rz);
 		if (Math.floorMod(h, 10) >= 6) return null;
@@ -255,7 +259,7 @@ public final class Level7Layout {
 	public static @Nullable BoneLedge boneLedge(long seed, int rx, int rz) {
 		long h = regionHash(seed ^ 0xB0E5L, rx, rz);
 		if (rx == 0 && rz == 0) return new BoneLedge(LedgeKind.SKELETONS, HOUSE_CENTER, HOUSE_CENTER + 54, 66, h);
-		if (island(seed, rx, rz) != null || gravityZone(seed, rx, rz) != null) return null;
+		if (island(seed, rx, rz) != null || gravityZone(seed, rx, rz) != null || isRingRegion(rx, rz)) return null;
 		int k = (int) Math.floorMod(h, 6L);
 		if (k > 2) return null;
 		int cx = 40 + (int) Math.floorMod(h >>> 8, 81L);
@@ -391,7 +395,7 @@ public final class Level7Layout {
 	/** B14 #16: a few skeleton pieces worn down by the pressure, lying half-sunk in the abyss floor. */
 	public static java.util.List<Placed> abyssBones(long seed, int rx, int rz) {
 		long h = regionHash(seed ^ 0xAB15L, rx, rz);
-		if (rx == 0 && rz == 0 || Math.floorMod(h, 3) != 0 || island(seed, rx, rz) != null
+		if (rx == 0 && rz == 0 || isRingRegion(rx, rz) || Math.floorMod(h, 3) != 0 || island(seed, rx, rz) != null
 				|| Math.floorMod(regionHash(seed ^ 0xB0E5L, rx, rz), 6L) <= 2) return java.util.List.of();
 		int cx = 30 + (int) Math.floorMod(h >>> 8, 100L), cz = 30 + (int) Math.floorMod(h >>> 20, 100L);
 		int x0 = rx * REGION_SIZE, z0 = rz * REGION_SIZE;
@@ -399,6 +403,66 @@ public final class Level7Layout {
 				new Placed(Piece.GIANT_RIBCAGE, cx, seabedY(seed, x0 + cx, z0 + cz), cz, Direction.from2DDataValue((int) (h >>> 32 & 3))),
 				new Placed(Piece.FINNED_LEG, cx + 5, seabedY(seed, x0 + cx + 5, z0 + cz + 3), cz + 3, Direction.NORTH),
 				new Placed(Piece.JAWED_SKULL, cx - 4, seabedY(seed, x0 + cx - 4, z0 + cz - 3), cz - 3, Direction.EAST));
+	}
+
+	/**
+	 * B15 #09 the ring of pipes and stone pillars on the way to Level 9 (Wikidot): about 150 west of the house, on a
+	 * raised floor at y = 108, 22 across, a round stone platform in the middle with a wooden door on it. 小小's nest:
+	 * tar in layers, bone chips, dried skins hanging on the pipes. Its region has nothing else in it.
+	 */
+	public static final int RING_RX = -1, RING_RZ = 0, RING_X = 90, RING_Z = 80, RING_FLOOR = 108;
+	static final int RING_RADIUS = 11;
+
+	public static boolean isRingRegion(int rx, int rz) {
+		return rx == RING_RX && rz == RING_RZ;
+	}
+
+	/** Top of the ring's raised floor at a world column, or MIN_VALUE off it. */
+	public static int ringFloor(int x, int z) {
+		if (!isRingRegion(regionCoord(x), regionCoord(z))) return Integer.MIN_VALUE;
+		double d = Math.hypot(localCoord(x) - RING_X, localCoord(z) - RING_Z);
+		if (d <= RING_RADIUS + 3) return RING_FLOOR;
+		return RING_FLOOR - (int) Math.ceil((d - RING_RADIUS - 3) * LEDGE_SLOPE) + (int) Math.round(Math.sin(x * 0.9 + z * 0.7));
+	}
+
+	/**
+	 * B15 #07 / #13 the far-sea exit objects (Fandom), one in about every sixth empty region: the floating door marked
+	 * "not an exit" (Level 4), the rusted car (Tau), the full-size hospital (49) in the twilight water; the modernist
+	 * house ringed with canoes (833), the pink stone arch (128) and the orange fog behind its buoys (38) on the surface;
+	 * a false patch of abyss floor (7.5).
+	 */
+	public enum ExitKind {
+		NOT_AN_EXIT_DOOR("4"), RUSTED_CAR("tau"), HOSPITAL("49"), MODERN_HOUSE("833"), PINK_ARCH("128"), ORANGE_FOG("38"),
+		FALSE_FLOOR("7.5");
+
+		public final String level;
+
+		ExitKind(String level) {
+			this.level = level;
+		}
+	}
+
+	/** Centre of the object, region-local x / z; y is its base. */
+	public record ExitSite(ExitKind kind, int x, int y, int z) {
+	}
+
+	public static final int HOSPITAL_Y = 70;
+
+	public static @Nullable ExitSite exitSite(long seed, int rx, int rz) {
+		if (rx == 0 && rz == 0 || isRingRegion(rx, rz) || island(seed, rx, rz) != null || gravityZone(seed, rx, rz) != null
+				|| Math.floorMod(regionHash(seed ^ 0xB0E5L, rx, rz), 6L) <= 2) return null;
+		long h = regionHash(seed ^ 0xE817L, rx, rz);
+		if (Math.floorMod(h, 3) != 0) return null;
+		ExitKind kind = ExitKind.values()[(int) Math.floorMod(h >>> 8, (long) ExitKind.values().length)];
+		int cx = 50 + (int) Math.floorMod(h >>> 16, 61L), cz = 50 + (int) Math.floorMod(h >>> 28, 61L);
+		int y = switch (kind) {
+			case NOT_AN_EXIT_DOOR -> 82;
+			case RUSTED_CAR -> 76;
+			case HOSPITAL -> HOSPITAL_Y;
+			case MODERN_HOUSE, PINK_ARCH, ORANGE_FOG -> SEA_TOP;
+			case FALSE_FLOOR -> MIN_Y;
+		};
+		return new ExitSite(kind, cx, y, cz);
 	}
 
 	/** Where the sideways boats sit: part 0 of each, on the south (east) face, half way up. */
@@ -543,7 +607,7 @@ public final class Level7Layout {
 		return EnumSet.of(SpaceId.ENTRANCE_HOUSE, SpaceId.METAL_CABIN, SpaceId.ROCK_ISLAND, SpaceId.FORTRESS_OF_SUBMISSION,
 				SpaceId.GRAVITY_WATER_WALLS, SpaceId.GRAVITY_SEAM, SpaceId.START_SHELF_AND_CLIFF, SpaceId.DRIFT_WRECKAGE,
 				SpaceId.JAWED_SKELETONS, SpaceId.BITTEN_FISH_BONES, SpaceId.SEAMOUNT_LEVEL8_CAVE, SpaceId.MIDNIGHT_BONE_FIELD,
-				SpaceId.ABYSS_TAR_AND_FALSE_FLOOR);
+				SpaceId.ABYSS_TAR_AND_FALSE_FLOOR, SpaceId.LEVEL9_RING, SpaceId.SURFACE_EXIT_LANDMARKS, SpaceId.UNDERWATER_EXIT_OBJECTS);
 	}
 
 	/** Room box {minX, maxX, minY, maxY, minZ, maxZ} in world coordinates, or null before the space exists. */
@@ -557,6 +621,9 @@ public final class Level7Layout {
 			case GRAVITY_WATER_WALLS -> new int[] {0, REGION_SIZE - 1, SURFACE_Y, MIRROR_Y + 1, 0, REGION_SIZE - 1};
 			case GRAVITY_SEAM -> new int[] {0, REGION_SIZE - 1, SEAM_MIN_Y, SEA_TOP, 0, REGION_SIZE - 1};
 			case DRIFT_WRECKAGE -> new int[] {0, REGION_SIZE - 1, 110, SEA_TOP, 0, REGION_SIZE - 1};
+			case LEVEL9_RING -> new int[] {RING_X - 14, RING_X + 14, RING_FLOOR - 2, RING_FLOOR + 12, RING_Z - 14, RING_Z + 14};
+			case SURFACE_EXIT_LANDMARKS -> new int[] {0, REGION_SIZE - 1, SEA_TOP - 2, SEA_TOP + 10, 0, REGION_SIZE - 1};
+			case UNDERWATER_EXIT_OBJECTS -> new int[] {0, REGION_SIZE - 1, HOSPITAL_Y, DAYLIGHT_MIN_Y - 1, 0, REGION_SIZE - 1};
 			case SEAMOUNT_LEVEL8_CAVE -> new int[] {CHAMBER_MIN_X, TUNNEL_END_X, 22, CHAMBER_MAX_Y, HOUSE_CENTER - 7, HOUSE_CENTER + 7};
 			case MIDNIGHT_BONE_FIELD -> new int[] {0, REGION_SIZE - 1, MIDNIGHT_MIN_Y, TWILIGHT_MIN_Y - 1, 0, REGION_SIZE - 1};
 			case ABYSS_TAR_AND_FALSE_FLOOR -> new int[] {0, REGION_SIZE - 1, MIN_Y, MIDNIGHT_MIN_Y - 1, 0, REGION_SIZE - 1};
@@ -587,12 +654,18 @@ public final class Level7Layout {
 			case JAWED_SKELETONS -> 4;
 			// the fish skeleton, I-beam, electrical box, scrap heap, hull-plate cover
 			case BITTEN_FISH_BONES -> 5;
+			// pillars, pipes, the platform and its door, the nest litter
+			case LEVEL9_RING -> 4;
+			// the modernist house with its canoes, the pink arch, the fog and its buoys
+			case SURFACE_EXIT_LANDMARKS -> 3;
+			// the door, the car, the hospital (with its beds and counter)
+			case UNDERWATER_EXIT_OBJECTS -> 3;
 			// tar and carpet at the mouth, the tunnel, the dry chamber's dripstone
 			case SEAMOUNT_LEVEL8_CAVE -> 3;
 			// the nameless fish, more skeletons, half-buried tables and chairs, carpet fibres
 			case MIDNIGHT_BONE_FIELD -> 4;
-			// tar heaps, bubbling vents, eroded bones (B15 adds the false floor)
-			case ABYSS_TAR_AND_FALSE_FLOOR -> 3;
+			// tar heaps, bubbling vents, eroded bones, the false floor
+			case ABYSS_TAR_AND_FALSE_FLOOR -> 4;
 			// altar, torches, wardrobes, bedframes, ash
 			case FORTRESS_OF_SUBMISSION -> 5;
 			default -> 0;

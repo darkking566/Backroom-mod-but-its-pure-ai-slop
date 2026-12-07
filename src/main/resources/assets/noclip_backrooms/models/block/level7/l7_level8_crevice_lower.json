@@ -1,0 +1,137 @@
+{
+  "textures": {
+    "rock": "minecraft:block/dripstone_block",
+    "gap": "noclip_backrooms:block/level7/l7_prop_tar",
+    "particle": "minecraft:block/dripstone_block"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        6.5
+      ],
+      "to": [
+        16,
+        16,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gap"
+        },
+        "south": {
+          "texture": "#gap"
+        },
+        "east": {
+          "texture": "#gap"
+        },
+        "west": {
+          "texture": "#gap"
+        },
+        "up": {
+          "texture": "#gap"
+        },
+        "down": {
+          "texture": "#gap"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        6
+      ],
+      "to": [
+        14,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gap"
+        },
+        "south": {
+          "texture": "#gap"
+        },
+        "east": {
+          "texture": "#gap"
+        },
+        "west": {
+          "texture": "#gap"
+        },
+        "up": {
+          "texture": "#gap"
+        },
+        "down": {
+          "texture": "#gap"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        5
+      ],
+      "to": [
+        4,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rock"
+        },
+        "south": {
+          "texture": "#rock"
+        },
+        "east": {
+          "texture": "#rock"
+        },
+        "west": {
+          "texture": "#rock"
+        },
+        "up": {
+          "texture": "#rock"
+        },
+        "down": {
+          "texture": "#rock"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        0,
+        5
+      ],
+      "to": [
+        16,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rock"
+        },
+        "south": {
+          "texture": "#rock"
+        },
+        "east": {
+          "texture": "#rock"
+        },
+        "west": {
+          "texture": "#rock"
+        },
+        "up": {
+          "texture": "#rock"
+        },
+        "down": {
+          "texture": "#rock"
+        }
+      }
+    }
+  ]
+}

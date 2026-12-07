@@ -160,6 +160,17 @@ class Level7LayoutTest {
 					case BUBBLE_VENT -> Blocks.MAGMA_BLOCK.defaultBlockState();
 					case BURIED_TABLE -> Blocks.CRAFTING_TABLE.defaultBlockState();
 					case BURIED_CHAIR -> Blocks.BIRCH_STAIRS.defaultBlockState();
+					case RUSTED_CAR -> Blocks.RAW_IRON_BLOCK.defaultBlockState();
+					case WARNING_BUOY -> Blocks.TARGET.defaultBlockState();
+					case L8_CREVICE -> Blocks.CRYING_OBSIDIAN.defaultBlockState();
+					case NOT_AN_EXIT_DOOR -> Blocks.OAK_DOOR.defaultBlockState();
+					case RING_DOOR -> Blocks.SPRUCE_DOOR.defaultBlockState();
+					case HOSPITAL_DOOR -> Blocks.IRON_DOOR.defaultBlockState();
+					case MODERN_DOOR -> Blocks.BIRCH_DOOR.defaultBlockState();
+					case FALSE_FLOOR -> Blocks.GILDED_BLACKSTONE.defaultBlockState();
+					case ORANGE_HAZE -> Blocks.STRUCTURE_VOID.defaultBlockState();
+					case FOG_CORE -> Blocks.BARRIER.defaultBlockState();
+					case ARCH_GATE -> Blocks.LIGHT.defaultBlockState();
 				});
 	}
 
@@ -228,6 +239,51 @@ class Level7LayoutTest {
 			}
 		}
 		assertTrue(fish > 0 && midnight > 0 && skeletons > SEEDS.length, "all kinds: fish " + fish + ", skeletons " + skeletons + ", midnight " + midnight);
+	}
+
+	@Test
+	void everyExitHasItsCarrier() {
+		var m = standIn();
+		var kinds = java.util.EnumSet.noneOf(Level7Layout.ExitKind.class);
+		for (long seed : SEEDS) {
+			int c = Level7Layout.HOUSE_CENTER;
+			assertTrue(Level7ChunkGenerator.blockAt(m, seed, Level7Layout.CHAMBER_MIN_X, Level7Layout.CAVE_WATERLINE + 1, c).is(Blocks.CRYING_OBSIDIAN),
+					"the crevice on to Level 8 in the dry chamber");
+			assertTrue(Level7ChunkGenerator.blockAt(m, seed, Level7Layout.CHAMBER_MIN_X + 1, Level7Layout.CAVE_WATERLINE + 1, c).isAir(),
+					"room to stand in front of it");
+			int rx = -Level7Layout.REGION_SIZE + Level7Layout.RING_X, rz = Level7Layout.RING_Z;
+			assertEquals(Level7Layout.RING_FLOOR, Level7Layout.ringFloor(rx, rz));
+			assertTrue(Level7ChunkGenerator.blockAt(m, seed, rx, Level7Layout.RING_FLOOR + 3, rz).is(Blocks.SPRUCE_DOOR), "the door on the ring's platform");
+			assertTrue(c - rx >= 140 && c - rx <= 160, "the ring lies about 150 west of the house");
+			for (int x = -8; x <= 8; x++) {
+				for (int z = -8; z <= 8; z++) {
+					var site = Level7Layout.exitSite(seed, x, z);
+					if (site == null) continue;
+					kinds.add(site.kind());
+					int wx = x * Level7Layout.REGION_SIZE + site.x(), wz = z * Level7Layout.REGION_SIZE + site.z();
+					var at = switch (site.kind()) {
+						case NOT_AN_EXIT_DOOR -> Level7ChunkGenerator.blockAt(m, seed, wx, site.y(), wz);
+						case RUSTED_CAR -> Level7ChunkGenerator.blockAt(m, seed, wx - 1, site.y(), wz);
+						case HOSPITAL -> Level7ChunkGenerator.blockAt(m, seed, wx, site.y() + 1, wz + 7);
+						case MODERN_HOUSE -> Level7ChunkGenerator.blockAt(m, seed, wx, Level7Layout.SEA_TOP + 2, wz + 4);
+						case PINK_ARCH -> Level7ChunkGenerator.blockAt(m, seed, wx, Level7Layout.SURFACE_Y, wz);
+						case ORANGE_FOG -> Level7ChunkGenerator.blockAt(m, seed, wx, Level7Layout.SURFACE_Y, wz);
+						case FALSE_FLOOR -> Level7ChunkGenerator.blockAt(m, seed, wx, Level7Layout.seabedY(seed, wx, wz), wz);
+					};
+					var want = switch (site.kind()) {
+						case NOT_AN_EXIT_DOOR -> Blocks.OAK_DOOR;
+						case RUSTED_CAR -> Blocks.RAW_IRON_BLOCK;
+						case HOSPITAL -> Blocks.IRON_DOOR;
+						case MODERN_HOUSE -> Blocks.BIRCH_DOOR;
+						case PINK_ARCH -> Blocks.LIGHT;
+						case ORANGE_FOG -> Blocks.BARRIER;
+						case FALSE_FLOOR -> Blocks.GILDED_BLACKSTONE;
+					};
+					assertTrue(at.is(want), site.kind() + " at " + wx + "," + wz + " has " + at);
+				}
+			}
+		}
+		assertEquals(java.util.EnumSet.allOf(Level7Layout.ExitKind.class), kinds, "every far-sea exit appears somewhere");
 	}
 
 	@Test
@@ -429,7 +485,7 @@ class Level7LayoutTest {
 						// B14 the Level 8 cave's water, air and dripstone, the abyss vents and half-sunk bones
 						if (state.is(Blocks.WATER) || state.isAir() || state.is(Blocks.POINTED_DRIPSTONE) || state.is(Blocks.DRIPSTONE_BLOCK)
 								|| state.is(Blocks.MAGMA_BLOCK) || state.is(Blocks.BONE_BLOCK) || state.is(Blocks.BIRCH_FENCE)
-								|| state.is(Blocks.SKELETON_SKULL)) continue;
+								|| state.is(Blocks.SKELETON_SKULL) || state.is(Blocks.CRYING_OBSIDIAN) || state.is(Blocks.GILDED_BLACKSTONE)) continue;
 						assertTrue(palette.contains(state), "not an l7_ material: " + state + " at " + x + "," + y + "," + z);
 						seen.add(state);
 					}
