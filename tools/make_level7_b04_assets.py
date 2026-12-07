@@ -258,20 +258,6 @@ def seafloor_carpet_scrap(seed):  # rotten green synthetic fibre mixed with silt
     return rgb, h * (1 - patch) + (0.55 + fibre * 0.3) * patch, smooth * (1 - patch) + 0.3 * patch, f0, 0.9
 
 
-def tar_furniture_wall(seed):  # furniture boards stuck together with black tar (Fortress of Submission)
-    g = photo("Wood051", seed)
-    board = ((Y + 16) // 32).astype(int) % 4  # rows 0 and 127 share one board
-    rest = np.random.default_rng(seed).permutation([0.82, 0.95, 0.74])
-    shade = np.array([1.0, *rest])[board % 4]
-    wood = np.array([112.0, 80.0, 52.0]) * (shade[..., None] + g[..., None] * 0.45)
-    gap = np.minimum((Y + 16) % 32, 31 - (Y + 16) % 32) < 1.5
-    tar = np.clip((pfbm(S, seed + 4, 3, grids=(8, 16, 32)) - 0.52) * 4, 0, 1)
-    tar = tar * edge_weight(S, 7.0)  # splats stay off the shared border, else the same one sits on every block corner
-    tar = np.maximum(tar, gap.astype(np.float32))
-    rgb = wood * (1 - tar[..., None]) + np.array([12.0, 11.0, 10.0]) * tar[..., None]
-    return rgb, (0.55 + g * 0.3) * (1 - tar) + 0.65 * tar, 0.12 * (1 - tar) + 0.85 * tar, 0.04, 0.3
-
-
 # ------------------------------------------------------------------ build
 
 def share(fields_list):
@@ -337,10 +323,8 @@ def main():
         ("_9", with_dirt(abyss_tar_rock(v(821, 1)), spots(822), (4, 4, 5), 0.3))], [5, 5, 5, 2])
     made += block("l7_seafloor_carpet_scrap", [("", seafloor_carpet_scrap(831)), ("_v1", seafloor_carpet_scrap(v(831, 1))),
                                                ("_v2", seafloor_carpet_scrap(v(831, 2))), ("_v3", seafloor_carpet_scrap(v(831, 3)))], [1, 1, 1, 1])
-    made += block("l7_tar_furniture_wall", [("", tar_furniture_wall(841)), ("_v1", tar_furniture_wall(v(841, 1))),
-                                            ("_v2", tar_furniture_wall(v(841, 2)))], [1, 1, 1])
     self_check(made)
-    print(f"wrote {len(made)} textures for 15 blocks")
+    print(f"wrote {len(made)} textures for 14 blocks")
 
 
 def self_check(names):

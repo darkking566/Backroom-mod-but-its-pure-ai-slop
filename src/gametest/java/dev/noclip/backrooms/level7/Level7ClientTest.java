@@ -108,25 +108,29 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				if (player(s).isInWall()) throw new IllegalStateException("Cabin arrival spot is inside a block");
 			});
 
-			// B10: the Fortress of Submission on the nearest island, a plain island, warming by the old fire, the altar.
-			shoot(context, game, Level7Layout.FORT_ISLAND_X + 0.5, Level7Layout.FORT_Y + 9, Level7Layout.FORT_MAX_Z + 14.5, 180, 28,
-					"l7_b10_fortress_overview");
-			shoot(context, game, Level7Layout.FORT_MIN_X + 2.5, Level7Layout.FORT_Y + 1.2, Level7Layout.FORT_MAX_Z - 1.5, 215, 8,
-					"l7_b10_fortress_inside");
-			int[] islandAt = new int[3];
+			// B10: the nearest island, warming by its old fire.
+			int[] islandAt = new int[5];
 			server.runOnServer(s -> {
 				var l7 = Level7.active(s);
 				long seed = Level7ChunkGenerator.planSeed(l7.getChunkSource().randomState());
-				for (int[] r : new int[][] {{1, 0}, {0, 1}, {-1, 0}, {1, 1}, {-1, 1}, {1, -1}, {-1, -1}, {0, -1}, {2, 0}, {0, 2}}) {
-					var is = Level7Layout.island(seed, r[0], r[1]);
-					if (is == null) continue;
-					islandAt[0] = r[0] * Level7Layout.REGION_SIZE + is.cx();
-					islandAt[1] = r[1] * Level7Layout.REGION_SIZE + is.cz();
-					islandAt[2] = 1;
-					break;
+				int best = Integer.MAX_VALUE;
+				for (int rx = -6; rx <= 6; rx++) {
+					for (int rz = -6; rz <= 6; rz++) {
+						var is = Level7Layout.island(seed, rx, rz);
+						if (is == null || Math.abs(rx) + Math.abs(rz) >= best) continue;
+						var ash = Level7Layout.islandLitter(seed, is).stream().filter(f -> f.piece() == Level7Layout.Piece.CAMPFIRE_ASH).findFirst();
+						if (ash.isEmpty()) continue;
+						best = Math.abs(rx) + Math.abs(rz);
+						islandAt[0] = rx * Level7Layout.REGION_SIZE + is.cx();
+						islandAt[1] = rz * Level7Layout.REGION_SIZE + is.cz();
+						islandAt[2] = 1;
+						islandAt[3] = rx * Level7Layout.REGION_SIZE + ash.get().x();
+						islandAt[4] = rz * Level7Layout.REGION_SIZE + ash.get().z();
+					}
 				}
+				if (islandAt[2] != 1) throw new IllegalStateException("No island with an old fire within six regions");
 			});
-			if (islandAt[2] == 1) {
+			{
 				server.runOnServer(s -> {
 					var l7 = Level7.active(s);
 					long seed = Level7ChunkGenerator.planSeed(l7.getChunkSource().randomState());
@@ -143,17 +147,13 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				var l7 = Level7.active(s);
 				ServerPlayer p = player(s);
 				p.setGameMode(GameType.SURVIVAL);
-				var ash = Level7Layout.FORT_PIECES.stream().filter(f -> f.piece() == Level7Layout.Piece.CAMPFIRE_ASH).findFirst().orElseThrow();
-				if (!l7.getBlockState(new net.minecraft.core.BlockPos(ash.x(), ash.y(), ash.z())).is(Level7Blocks.CAMPFIRE_ASH)) {
-					throw new IllegalStateException("No campfire ash in the fortress");
-				}
-				p.teleportTo(l7, ash.x() - 0.5, Level7Layout.FORT_Y + 1, ash.z() + 0.5, Set.of(), 90, 0, true);
+				long seed = Level7ChunkGenerator.planSeed(l7.getChunkSource().randomState());
+				int ay = Level7Layout.islandTop(seed, islandAt[3], islandAt[4]) + 1;
+				var ash = new net.minecraft.core.BlockPos(islandAt[3], ay, islandAt[4]);
+				l7.getChunk(ash);
+				if (!l7.getBlockState(ash).is(Level7Blocks.CAMPFIRE_ASH)) throw new IllegalStateException("No campfire ash at " + ash + ": " + l7.getBlockState(ash));
+				p.teleportTo(l7, ash.getX() - 0.5, ay + 1, ash.getZ() + 0.5, Set.of(), 90, 0, true);
 				p.setAttached(Level7Events.COLD, 50.0);
-				var altar = new net.minecraft.core.BlockPos(Level7Layout.FORT_ISLAND_X, Level7Layout.FORT_Y + 1, Level7Layout.FORT_ISLAND_Z);
-				if (!l7.getBlockState(altar).is(Level7Blocks.TAR_ALTAR)) throw new IllegalStateException("No tar altar: " + l7.getBlockState(altar));
-				l7.getBlockState(altar).useWithoutItem(l7, p, new net.minecraft.world.phys.BlockHitResult(
-						net.minecraft.world.phys.Vec3.atCenterOf(altar), net.minecraft.core.Direction.UP, altar, false));
-				if (!p.hasAttached(Level7Events.ALTAR_TOUCHED)) throw new IllegalStateException("Touching the altar left no mark");
 			});
 			context.waitTicks(45);
 			server.runOnServer(s -> {
@@ -589,46 +589,6 @@ public final class Level7ClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> tiny[0].snapTo(kx, Tiny.PACT_Y + 3, kz, 180, 0));
 			shoot(context, game, kx, Tiny.PACT_Y + 4.5, kz - 5, 0, 5, "l7_b18_tiny_twilight");
 			server.runOnServer(s -> tiny[0].discard());
-
-			// B20: the fortress cultists. 4 to 9 of them with their tag; a warning, then the nearest drive you out, then let
-			// you go off the island; the altar's mark turns them all.
-			Vec3 fort = Level7Cultists.centre();
-			server.runOnServer(s -> {
-				var l7 = Level7.active(s);
-				ServerPlayer p = player(s);
-				p.teleportTo(l7, fort.x, fort.y + 0.2, fort.z, Set.of(), 0, 0, true);
-				l7.getChunk(net.minecraft.core.BlockPos.containing(fort));
-				Level7Cultists.fill(l7, Level7Cultists.at(l7).size());
-				var cultists = Level7Cultists.at(l7);
-				int want = Level7Cultists.count(Level7ChunkGenerator.planSeed(l7.getChunkSource().randomState()));
-				if (want < 4 || want > 9 || cultists.size() != want) throw new IllegalStateException("Fortress has " + cultists.size() + " cultists, wanted " + want);
-				if (!cultists.stream().allMatch(e -> e.entityTags().contains(Level7Cultists.TAG))) throw new IllegalStateException("Cultist without its tag");
-				p.setGameMode(GameType.SURVIVAL);
-				p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 1200, 4));
-				p.removeAttached(Level7Events.ALTAR_TOUCHED);
-				p.removeAttached(Level7Cultists.INSIDE);
-				Level7Cultists.everySecond(l7, p);
-				if (p.getAttachedOrElse(Level7Cultists.INSIDE, 0) < 1) throw new IllegalStateException("No warning inside the fortress");
-				if (cultists.stream().anyMatch(e -> e.getTarget() == p)) throw new IllegalStateException("Cultists attacked before warning");
-				for (int i = 0; i < Level7Cultists.GRACE + 1; i++) {
-					p.teleportTo(l7, fort.x, fort.y + 0.2, fort.z, Set.of(), 0, 0, true);
-					Level7Cultists.everySecond(l7, p);
-				}
-				if (cultists.stream().noneMatch(e -> e.getTarget() == p)) throw new IllegalStateException("Cultists did not drive out someone who stayed");
-				p.teleportTo(l7, fort.x, Level7Layout.SURFACE_Y, fort.z + 30, Set.of(), 0, 0, true);
-				Level7Cultists.everySecond(l7, p);
-				if (cultists.stream().anyMatch(e -> e.getTarget() == p) || p.hasAttached(Level7Cultists.INSIDE)) {
-					throw new IllegalStateException("Cultists kept after someone who left the island");
-				}
-				p.setAttached(Level7Events.ALTAR_TOUCHED, l7.getGameTime());
-				Level7Cultists.everySecond(l7, p);
-				if (!cultists.stream().allMatch(e -> e.getTarget() == p)) throw new IllegalStateException("The altar's mark did not turn every cultist");
-				p.removeAttached(Level7Events.ALTAR_TOUCHED);
-				p.removeAttached(Level7Cultists.INSIDE);
-				for (var e : cultists) e.setTarget(null);
-				p.setGameMode(GameType.SPECTATOR);
-			});
-			shoot(context, game, fort.x + 0.5, fort.y + 4, fort.z + 14, 180, 18, "l7_b20_fortress_cultists");
 
 			// B21: every small event can be made to happen, and leaves its mark; the hatch's shriek calls the Thing over.
 			server.runOnServer(s -> {

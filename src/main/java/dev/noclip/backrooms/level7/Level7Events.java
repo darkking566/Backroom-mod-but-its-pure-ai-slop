@@ -38,8 +38,6 @@ public final class Level7Events {
 	/** Has breathed Level 7's surface air since arriving (Wikidot: it lets you hold your breath far longer). */
 	public static final AttachmentType<Boolean> SURFACE_AIR = AttachmentRegistry.create(Level7.id("l7_surface_air"),
 			builder -> builder.initializer(() -> false).persistent(Codec.BOOL));
-	/** Game time the player last laid hands on the fortress altar (B20's cultists turn on them). */
-	public static final AttachmentType<Long> ALTAR_TOUCHED = AttachmentRegistry.create(Level7.id("l7_altar_touched"));
 	/** Was inside the gravity seam last second (entering it scrambles your sense of direction once). */
 	public static final AttachmentType<Boolean> IN_SEAM = AttachmentRegistry.create(Level7.id("l7_in_seam"));
 	private static final Identifier SWIM = Level7.id("l7_ultra_pure_water");
@@ -113,7 +111,6 @@ public final class Level7Events {
 		Level7Exits.everySecond(level, player, band, cold);
 		Level7Thing.everySecond(level, player);
 		Level7Tiny.everySecond(level, player);
-		Level7Cultists.everySecond(level, player);
 		Level7Micro.everySecond(level, player, band);
 		int pressure = inWater ? Level7Survival.pressure(band) : 0;
 		int slow = (cold >= Level7Survival.SLOW_COLD ? 1 : 0) + (pressure >= 1 ? 1 : 0) - 1;
@@ -141,11 +138,11 @@ public final class Level7Events {
 		}
 	}
 
-	/** B10: an island's old campfire ash or a fortress tar torch within two blocks warms like shelter. */
+	/** B10: an island's old campfire ash within two blocks warms like shelter. */
 	static boolean nearWarmth(ServerLevel level, net.minecraft.core.BlockPos at) {
 		for (var pos : net.minecraft.core.BlockPos.betweenClosed(at.offset(-2, -1, -2), at.offset(2, 1, 2))) {
 			var state = level.getBlockState(pos);
-			if (state.is(Level7Blocks.CAMPFIRE_ASH) || state.is(Level7Blocks.TAR_TORCH)) return true;
+			if (state.is(Level7Blocks.CAMPFIRE_ASH)) return true;
 		}
 		return false;
 	}
@@ -154,9 +151,7 @@ public final class Level7Events {
 		if (player.hasAttached(COLD)) player.removeAttached(COLD);
 		if (player.hasAttached(SKIN_DEPOSIT)) player.removeAttached(SKIN_DEPOSIT);
 		if (player.hasAttached(SURFACE_AIR)) player.removeAttached(SURFACE_AIR);
-		if (player.hasAttached(ALTAR_TOUCHED)) player.removeAttached(ALTAR_TOUCHED);
 		if (player.hasAttached(IN_SEAM)) player.removeAttached(IN_SEAM);
-		Level7Cultists.leave(player);
 		AttributeInstance swim = player.getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY);
 		if (swim != null && swim.getModifier(SWIM) != null) swim.removeModifier(SWIM);
 	}

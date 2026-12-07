@@ -137,11 +137,8 @@ class Level7LayoutTest {
 					case DRIFTWOOD_PILE -> Blocks.OAK_LOG.defaultBlockState();
 					case SCRAP_PILE -> Blocks.ANVIL.defaultBlockState();
 					case CAMPFIRE_ASH -> Blocks.CAMPFIRE.defaultBlockState();
-					case TAR_ALTAR -> Blocks.OBSIDIAN.defaultBlockState();
-					case TAR_TORCH -> Blocks.TORCH.defaultBlockState();
 					case STACKED_WARDROBE -> Blocks.BARREL.defaultBlockState();
 					case TAR_BEDFRAME -> Blocks.SPRUCE_SLAB.defaultBlockState();
-					case TAR_WALL -> Blocks.DARK_OAK_PLANKS.defaultBlockState();
 					case SIDEWAYS_BOAT -> Blocks.BIRCH_PLANKS.defaultBlockState();
 					case GRAVITY_WATER -> Blocks.TINTED_GLASS.defaultBlockState();
 					case GLITCH_SHARD -> Blocks.AMETHYST_CLUSTER.defaultBlockState();
@@ -399,8 +396,7 @@ class Level7LayoutTest {
 	}
 
 	@Test
-	void islandsAreJaggedLitteredAndTheFortressIsTheNearest() {
-		double fortress = Math.hypot(Level7Layout.FORT_ISLAND_X - Level7Layout.HOUSE_CENTER, Level7Layout.FORT_ISLAND_Z - Level7Layout.HOUSE_CENTER);
+	void islandsAreJaggedAndLittered() {
 		int islands = 0;
 		for (long seed : SEEDS) {
 			for (int rx = -3; rx <= 3; rx++) {
@@ -410,9 +406,6 @@ class Level7LayoutTest {
 					islands++;
 					int wx = rx * Level7Layout.REGION_SIZE + is.cx();
 					int wz = rz * Level7Layout.REGION_SIZE + is.cz();
-					if (!is.fortress()) {
-						assertTrue(Math.hypot(wx - Level7Layout.HOUSE_CENTER, wz - Level7Layout.HOUSE_CENTER) > fortress, "fortress island is the nearest");
-					}
 					assertTrue(is.radius() >= 9 && is.radius() <= 17 && is.peak() >= 6 && is.peak() <= 16, "18-34 across, 6-16 high");
 					assertTrue(Level7Layout.islandTop(seed, wx, wz) > Level7Layout.SEA_TOP, "island stands above the sea");
 					// litter stands on the rock, never on air or water
@@ -427,14 +420,6 @@ class Level7LayoutTest {
 			}
 		}
 		assertTrue(islands > SEEDS.length * 49 / 3, "islands in about six regions of ten: " + islands);
-		long seed = 0x5EEDL;
-		int fy = Level7Layout.FORT_Y;
-		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.FORT_ISLAND_X, fy + 1, Level7Layout.FORT_ISLAND_Z).is(Blocks.OBSIDIAN),
-				"tar altar in the middle of the fortress");
-		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.FORT_MIN_X, fy + 1, Level7Layout.FORT_MIN_Z).is(Blocks.DARK_OAK_PLANKS),
-				"stacked-furniture wall");
-		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.FORT_ISLAND_X, fy + 1, Level7Layout.FORT_MAX_Z).isAir(), "south gate");
-		assertTrue(Level7AltarBlock.reads(Level7AltarBlock.SHARP_EYE) && !Level7AltarBlock.reads(0));
 	}
 
 	@Test
@@ -538,7 +523,7 @@ class Level7LayoutTest {
 			}
 		}
 		assertTrue(rim >= SEEDS.length * 12, "slab rim shafts: " + rim);
-		assertTrue(open > SEEDS.length * 120 && open < SEEDS.length * 400, "open-sea shafts (about 1 column in 700): " + open);
+		assertEquals(0, open, "no lone shafts in the open sea: they read as stray lines from above");
 	}
 
 	@Test

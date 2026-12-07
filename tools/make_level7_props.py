@@ -446,28 +446,6 @@ def campfire_ash():
     big_prop("l7_campfire_ash", [e], t, keep=False)
 
 
-def tar_altar():
-    """2x2x2: a wardrobe, a table and chairs piled up and sealed in black tar; a dent on top where offerings go."""
-    t = tx(tar="l7_prop_tar", wood="l7_prop_dark_wood", rag="l7_prop_tar_rag")
-    parts = []
-    for y in range(2):
-        for z in range(2):
-            for x in range(2):
-                x0, x1 = (1, 16) if x == 0 else (0, 15)
-                z0, z1 = (1, 16) if z == 0 else (0, 15)
-                if y == 0:
-                    e = [box([x0, 0, z0], [x1, 16, z1], "tar"),
-                         box([x0 + (2 if x == 0 else 0), 3, z0 - 0.5 if z == 0 else z0], [x1 - (0 if x == 0 else 2), 13, z0 + 1 if z == 0 else z0], "wood")]
-                else:
-                    e = [box([x0 + (2 if x == 0 else 0), 0, z0 + (2 if z == 0 else 0)],
-                             [x1 - (0 if x == 0 else 2), 10, z1 - (0 if z == 0 else 2)], "tar"),
-                         box([4 if x == 0 else 0, 10, 4 if z == 0 else 0], [16 if x == 0 else 12, 12, 16 if z == 0 else 12], "rag")]
-                    if x == 1 and z == 1:
-                        e.append(box([2, 10, 2], [4, 14, 4], "wood"))  # a chair leg sticking out of the tar
-                parts.append(e)
-    big_prop("l7_tar_altar", parts, t, keep=False)
-
-
 def stacked_wardrobe():
     """Two wardrobes stacked into the wall, doors nailed shut, tar in every seam."""
     t = tx(wood="l7_prop_dark_wood", tar="l7_prop_tar")
@@ -484,16 +462,6 @@ def tar_bedframe():
                 box([1 if left else 14, 0, 4], [2 if left else 15, 10, 11], "steel"),
                 box([0 if not left else 1, 0, 3], [16 if left else 15, 1, 12], "tar")]
     big_prop("l7_tar_bedframe", [cell(True), cell(False)], t, keep=False)
-
-
-def tar_torch():
-    name = "l7_tar_torch"
-    t = tx(wood="l7_prop_driftwood", rag="l7_prop_tar_rag", ash="l7_prop_ash")
-    write_json(MODELS / f"{name}.json", {"textures": t, "elements": [
-        box([7, 0, 7], [9, 12, 9], "wood"), box([6, 10, 6], [10, 14, 10], "rag"), box([6.5, 14, 6.5], [9.5, 15, 9.5], "ash", 15)]})
-    write_json(ASSETS / "blockstates" / f"{name}.json", {"variants": {"": {"model": f"noclip_backrooms:block/level7/{name}"}}})
-    write_json(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": f"noclip_backrooms:block/level7/{name}"}})
-    self_drop(name)
 
 
 def gravity_water():
@@ -1023,7 +991,7 @@ def exits():
 
 PROPS = [house_bookcase, coffee_table, house_chair, fluorescent_lamp,
          metal_bunk_bed, folding_chair, cabin_bookshelf, rickety_stairs, hull_hatch,
-         driftwood_pile, scrap_pile, campfire_ash, tar_altar, stacked_wardrobe, tar_bedframe, tar_torch,
+         driftwood_pile, scrap_pile, campfire_ash, stacked_wardrobe, tar_bedframe,
          gravity_water, glitch_shard, sideways_boat, broken_skiff, wreck_crate,
          jawed_skull, giant_ribcage, finned_leg, fish_skull, fish_spine, fish_tail, twisted_i_beam, electrical_box,
          bone_fragments, carpet_fiber, bubble_vent, buried_table, buried_chair, exits, captain_safe, drain_valve,

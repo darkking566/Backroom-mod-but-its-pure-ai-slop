@@ -58,9 +58,6 @@ public final class Level7Client {
 				c -> new net.minecraft.client.renderer.entity.BoatRenderer(c, INFLATABLE_LAYER));
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(Level7Rafts.WOODEN,
 				c -> new net.minecraft.client.renderer.entity.RaftRenderer(c, WOODEN_LAYER));
-		// B20 cultists: the drifter's figure in tar-black rags
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(Level7Cultists.TYPE,
-				c -> new dev.noclip.backrooms.core.people.PersonRenderer(c, "drifter", "l7_cultist"));
 		Look.registerWaterFog("level_7", new Look.WaterFog() {
 			@Override
 			public void apply(net.minecraft.client.Camera camera, net.minecraft.client.renderer.fog.FogData fog, float nightVision) {

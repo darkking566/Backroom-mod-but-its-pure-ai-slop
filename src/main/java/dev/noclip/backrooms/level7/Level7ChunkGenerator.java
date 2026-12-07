@@ -96,7 +96,6 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 				case DRIFTWOOD_PILE -> Level7Blocks.DRIFTWOOD_PILE;
 				case SCRAP_PILE -> Level7Blocks.SCRAP_PILE;
 				case CAMPFIRE_ASH -> Level7Blocks.CAMPFIRE_ASH;
-				case TAR_ALTAR -> Level7Blocks.TAR_ALTAR;
 				case STACKED_WARDROBE -> Level7Blocks.STACKED_WARDROBE;
 				case TAR_BEDFRAME -> Level7Blocks.TAR_BEDFRAME;
 				case SIDEWAYS_BOAT -> Level7Blocks.SIDEWAYS_BOAT;
@@ -141,8 +140,6 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 				case HULL_PLATE -> Level7Blocks.RUSTED_HULL_PLATE.defaultBlockState();
 				case RIVET_WALL -> Level7Blocks.RIVETED_IRON_WALL.defaultBlockState();
 				case HULL_GRATE -> Level7Blocks.HULL_GRATE_FLOOR.defaultBlockState();
-				case TAR_WALL -> Level7Blocks.TAR_FURNITURE_WALL.defaultBlockState();
-				case TAR_TORCH -> Level7Blocks.TAR_TORCH.defaultBlockState();
 				case GRAVITY_WATER -> Level7Blocks.GRAVITY_WATER.defaultBlockState().setValue(Level7GravityWaterBlock.PULL, facing);
 				case GLITCH_SHARD -> Level7Blocks.GLITCH_SHARD.defaultBlockState();
 				case BONE_FRAGMENTS -> Level7Blocks.BONE_FRAGMENTS.defaultBlockState();
@@ -309,8 +306,8 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 	}
 
 	/**
-	 * B05 light shafts where the sea is open to the sky: under the porch hole, in a broken ring around the slab's rim
-	 * and, rarely, as a lone column in the open sea (the ship's dome adds its own in B22).
+	 * B05 light shafts where the sea is open to the sky: under the porch hole and in a broken ring around the slab's rim
+	 * (the ship's dome adds its own in B22).
 	 */
 	static boolean lightShaft(long seed, int x, int y, int z, boolean start, int lx, int lz) {
 		int depth = Level7Layout.SEA_TOP - y;
@@ -323,7 +320,7 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 					|| Level7Layout.inCeilingSlab(seed, x, z + 1) || Level7Layout.inCeilingSlab(seed, x, z - 1);
 			return rim && Math.floorMod(columnHash(seed, x, z), 3) == 0;
 		}
-		return depth < 20 && Math.floorMod(columnHash(seed, x, z), 700) == 0 && Level7Layout.islandTop(seed, x, z) == Integer.MIN_VALUE;
+		return false; // the lone open-sea columns read as stray lines from above (user, 2026-12-07)
 	}
 
 	static long columnHash(long seed, int x, int z) {
@@ -786,15 +783,10 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		return piece(m, Level7Layout.sidewaysBoats(g), lx, y, lz);
 	}
 
-	/** B10: the litter on an island, and on the start region's island the Fortress of Submission. */
+	/** B10: the litter on an island. */
 	private static @Nullable BlockState onIsland(Palette m, long seed, int x, int y, int z, int lx, int lz, int islandTop) {
 		var is = Level7Layout.island(seed, Level7Layout.regionCoord(x), Level7Layout.regionCoord(z));
 		if (is == null) return null;
-		if (is.fortress() && lx >= Level7Layout.FORT_MIN_X && lx <= Level7Layout.FORT_MAX_X
-				&& lz >= Level7Layout.FORT_MIN_Z && lz <= Level7Layout.FORT_MAX_Z) {
-			if (Level7Layout.fortWall(lx, y, lz)) return m.pieces().at(Level7Layout.Piece.TAR_WALL, Direction.NORTH, 0);
-			return piece(m, Level7Layout.FORT_PIECES, lx, y, lz);
-		}
 		if (y != islandTop + 1) return null;
 		for (var p : Level7Layout.islandLitter(seed, is)) {
 			if (p.x() == lx && p.z() == lz) return m.pieces().at(p.piece(), p.facing(), 0);

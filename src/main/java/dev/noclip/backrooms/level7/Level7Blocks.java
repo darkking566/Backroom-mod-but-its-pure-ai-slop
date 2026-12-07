@@ -44,8 +44,6 @@ public final class Level7Blocks {
 	public static final Block ABYSS_TAR_ROCK = register("l7_abyss_tar_rock", rock(MapColor.COLOR_BLACK));
 	public static final Block SEAFLOOR_CARPET_SCRAP = register("l7_seafloor_carpet_scrap",
 			Properties.of().mapColor(MapColor.COLOR_GREEN).strength(1.2F, 4.0F).sound(SoundType.MUD));
-	public static final Block TAR_FURNITURE_WALL = register("l7_tar_furniture_wall",
-			Properties.of().mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD));
 
 	// B07 entrance: the rope ladder from the threshold to the sea
 	public static final Block ROPE_LADDER = register("l7_rope_ladder", Properties.of().mapColor(MapColor.WOOD)
@@ -73,21 +71,17 @@ public final class Level7Blocks {
 	public static final Block HULL_HATCH = register("l7_hull_hatch", metal(MapColor.TERRACOTTA_BROWN).noOcclusion(),
 			Level7HatchBlock::new);
 
-	// B10 islands and the Fortress of Submission
+	// B10 island litter, and the tarred furniture that sinks from the drift wreckage
 	public static final Block DRIFTWOOD_PILE = register("l7_driftwood_pile", furniture(MapColor.WOOD, SoundType.WOOD, 1.0F),
 			p -> new BigPropBlock(p, 1, 1, 9));
 	public static final Block SCRAP_PILE = register("l7_scrap_pile", furniture(MapColor.METAL, SoundType.METAL, 1.6F),
 			p -> new BigPropBlock(p, 1, 1, 8));
 	public static final Block CAMPFIRE_ASH = register("l7_campfire_ash", furniture(MapColor.COLOR_GRAY, SoundType.SAND, 0.5F)
 			.lightLevel(s -> 3), p -> new BigPropBlock(p, 1, 1, 4));
-	public static final Block TAR_ALTAR = register("l7_tar_altar", furniture(MapColor.COLOR_BLACK, SoundType.HONEY_BLOCK, 3.0F),
-			Level7AltarBlock::new);
 	public static final Block STACKED_WARDROBE = register("l7_stacked_wardrobe", furniture(MapColor.WOOD, SoundType.WOOD, 2.2F),
 			p -> new BigPropBlock(p, 1, 1, 32));
 	public static final Block TAR_BEDFRAME = register("l7_tar_bedframe", furniture(MapColor.WOOD, SoundType.WOOD, 1.8F),
 			p -> new BigPropBlock(p, 2, 1, 10));
-	public static final Block TAR_TORCH = register("l7_tar_torch", Properties.of().mapColor(MapColor.COLOR_BLACK)
-			.strength(0.3F).sound(SoundType.WOOD).noCollision().noOcclusion().lightLevel(s -> 11), Level7TarTorchBlock::new);
 
 	// B11 gravity anomaly: no items, generated only
 	public static final Block GRAVITY_WATER = registerNoItem("l7_gravity_water", Properties.of().mapColor(MapColor.WATER)

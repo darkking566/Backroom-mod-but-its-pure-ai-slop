@@ -41,8 +41,9 @@ class Level7RichnessGuardTest {
 	}
 
 	@Test
-	void allSixteenPlannedSpacesAreListed() {
-		assertEquals(16, Level7Layout.SpaceId.values().length, "structures doc lists exactly 16 regular spaces");
+	void allPlannedSpacesAreListed() {
+		// the doc lists 16; the Fortress of Submission was removed (user, 2026-12-07)
+		assertEquals(15, Level7Layout.SpaceId.values().length, "structures doc's regular spaces, less the fortress");
 	}
 
 	@Test
@@ -128,7 +129,7 @@ class Level7RichnessGuardTest {
 			for (int rx = -2; rx <= 2; rx++) {
 				for (int rz = -2; rz <= 2; rz++) {
 					var is = Level7Layout.island(seed, rx, rz);
-					if (is == null || is.fortress()) continue;
+					if (is == null) continue;
 					int x0 = rx * Level7Layout.REGION_SIZE + is.cx() - 8, z0 = rz * Level7Layout.REGION_SIZE + is.cz() - 8;
 					double sum = 0, sq = 0;
 					for (int dx = 0; dx < 16; dx++) {
