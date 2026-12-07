@@ -100,8 +100,9 @@ public final class Level7Blocks {
 			p -> new BigPropBlock(p, 3, 1, 16));
 
 	// B12 drift wreckage: the crate is treasure, opened (not broken) for its loot (core.Treasure)
+	// every skiff sits in water (the sea's top block, the wreck's promenade): it keeps it, no dry box round it
 	public static final Block BROKEN_SKIFF = register("l7_broken_skiff", furniture(MapColor.WOOD, SoundType.WOOD, 1.5F),
-			p -> new BigPropBlock(p, 3, 1, 8));
+			p -> new SunkenBigPropBlock(p, 3, 1, 8));
 	public static final Block WRECK_CRATE = register("l7_wreck_crate", furniture(MapColor.WOOD, SoundType.WOOD, 1.5F),
 			p -> new BigPropBlock(p, 1, 1, 14));
 

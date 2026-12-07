@@ -136,7 +136,8 @@ public final class Level7Shipwreck {
 		if (s < -2 || s > LENGTH + 2 || Math.abs(n) > HALF_DEPTH) return Part.OUTSIDE;
 		double w = halfBeam(s, n), dz = Math.abs(lz - CZ);
 		if (dz > w) return Part.OUTSIDE;
-		boolean skin = Math.abs(n) > HALF_DEPTH - 1 || dz > w - 1.2 || s < -1 || s > LENGTH + 1;
+		// thick enough that the slanted, stepped plating never leaves a diagonal crack to see the sea through
+		boolean skin = Math.abs(n) > HALF_DEPTH - 1.6 || dz > w - 1.8 || s < -1 || s > LENGTH + 1;
 		if (skin) return gashed(s, n, lz) || boarding(lx, y, lz) ? Part.INSIDE : Part.SHELL;
 		double b = Math.floorMod((int) Math.floor(s), BULKHEAD);
 		if (b < 1 && s > 10 && s < LENGTH - 6) {

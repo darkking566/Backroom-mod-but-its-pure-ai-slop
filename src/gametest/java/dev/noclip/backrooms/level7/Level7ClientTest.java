@@ -706,6 +706,37 @@ public final class Level7ClientTest implements FabricClientGameTest {
 			shoot(context, game, sx + 146.5, 26, sz + 96.5, 180, 0, "l7_b22_propeller");
 			shoot(context, game, sx + 119.5, 17, sz + 80.5, 270, 10, "l7_b22_captain");
 
+			// The refit: pages, lamps and props in the rooms, a furnished cabin off the open hull, the anchor on the floor.
+			int[] refit = new int[5];
+			server.runOnServer(s -> {
+				var l7 = Level7.active(s);
+				long seed = Level7Ship.seed(l7);
+				int rx = Math.floorDiv(sx, Level7Layout.REGION_SIZE), rz = Math.floorDiv(sz, Level7Layout.REGION_SIZE);
+				refit[4] = Level7Layout.seabedY(seed, sx + 13, sz + 84);
+				var page = Level7Shipwreck.ROOM_PAGES.getFirst();
+				if (!l7.getBlockState(new BlockPos(sx + page.x(), page.y(), sz + page.z())).is(Level7Blocks.SHIP_LOG)) throw new IllegalStateException("No log on the bridge");
+				var roomLamp = Level7Shipwreck.ROOM_LAMPS.getFirst();
+				if (!l7.getBlockState(new BlockPos(sx + roomLamp.x(), roomLamp.y(), sz + roomLamp.z())).is(Level7Blocks.EMERGENCY_LIGHT)) throw new IllegalStateException("No lamp on the bridge");
+				if (!l7.getBlockState(new BlockPos(sx + 26, 129, sz + 80)).is(Level7Blocks.HELM_WHEEL)) throw new IllegalStateException("No helm");
+				for (int i = 0; i < Level7Shipwreck.CABINS.size(); i++) {
+					var kind = Level7Shipwreck.cabinKind(seed, rx, rz, i);
+					if (kind == Level7Shipwreck.CabinKind.NONE || kind == Level7Shipwreck.CabinKind.COLLAPSED) continue;
+					int[] eye = Level7Shipwreck.cabinPoint(i, 4, 2, 6);
+					refit[0] = sx + eye[0];
+					refit[1] = eye[1];
+					refit[2] = sz + eye[2];
+					refit[3] = Level7Shipwreck.doorHigh(i) ? 180 : 0;
+					var furnish = Level7Shipwreck.furnishing(i, kind).getFirst();
+					BlockPos at = new BlockPos(sx + furnish.x(), furnish.y(), sz + furnish.z());
+					if (l7.getBlockState(at).isAir() || l7.getBlockState(at).is(Blocks.WATER)) throw new IllegalStateException("Cabin " + i + " " + kind + " empty at " + at);
+					break;
+				}
+			});
+			shoot(context, game, sx + 59.5, 107, sz + 70.5, 90, 5, "l7_b22r_promenade");
+			shoot(context, game, refit[0] + 0.5, refit[1], refit[2] + 0.5, refit[3], 15, "l7_b22r_cabin");
+			shoot(context, game, sx + 70.5, 86, sz + 80.5, 90, 20, "l7_b22r_hull");
+			shoot(context, game, sx + 22.5, refit[4] + 5, sz + 84.5, 90, 10, "l7_b22r_anchor");
+
 			// Inside the house looking at the door, then out over the porch hole looking down at the sea.
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1, Level7Layout.HOUSE_MIN + 1.5, 0, 10, "l7_b02_house_door");
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1.5, Level7Layout.DOOR_Z - 0.5, 0, 70, "l7_b02_porch_down");
