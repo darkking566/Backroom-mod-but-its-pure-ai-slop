@@ -721,6 +721,7 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				for (int i = 0; i < Level7Shipwreck.CABINS.size(); i++) {
 					var kind = Level7Shipwreck.cabinKind(seed, rx, rz, i);
 					if (kind == Level7Shipwreck.CabinKind.NONE || kind == Level7Shipwreck.CabinKind.COLLAPSED) continue;
+					if (Level7Shipwreck.roll(seed, rx, rz, 350 + i, 20) >= 7) continue; // a cabin whose lamp is lit: does it read in the dark?
 					int[] eye = Level7Shipwreck.cabinPoint(i, 4, 2, 6);
 					refit[0] = sx + eye[0];
 					refit[1] = eye[1];

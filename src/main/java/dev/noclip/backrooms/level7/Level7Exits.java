@@ -95,7 +95,8 @@ public final class Level7Exits {
 				new BlockPos(x0 + 71, 75, z0 + 80), Direction.EAST, 70).inColor(SHIP_INK));
 	}
 
-	static final int SHIP_WALL_LINES = 10, SHIP_INK = 0x3A1712;
+	/** Scratched through the paint to bare metal: dark ink vanished into the rusted plate. */
+	static final int SHIP_WALL_LINES = 10, SHIP_INK = 0xCFC6B0;
 
 	/**
 	 * B17: the Thing cannot speak but writes (old:entity-20): in tar on the Level 8 tunnel's north wall, as far out
