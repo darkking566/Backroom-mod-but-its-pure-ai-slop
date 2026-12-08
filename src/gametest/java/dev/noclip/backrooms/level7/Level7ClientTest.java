@@ -18,10 +18,10 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Level 7 B02: arrive through the exit key "7", stand inside the entrance house, step out of the door into the sea
- * without fall damage, climb back up the ladder, leave for Level 6 and see the empty Level 7 deleted.
+ * without fall damage, leave for Level 6 and see the empty Level 7 deleted.
  * B05: depth band shots, light shafts, surface haze, and the skin deposit building outdoors and washing off at sea.
  * B06: cold, warming indoors, stretched breath, buoyancy, swim bonus, frost, abyss pressure, cleared on leaving.
- * B07: walking out of the door plays the plunge and lands harmlessly; the rope ladder climbs back into the doorway.
+ * B07: walking out of the door plays the plunge and lands harmlessly (the rope ladder back up went on 2026-12-08).
  * B08: the furnished house (bookcase, coffee table, chair, flickering tube) in lit and play shots.
  */
 public final class Level7ClientTest implements FabricClientGameTest {
@@ -362,16 +362,16 @@ public final class Level7ClientTest implements FabricClientGameTest {
 			shoot(context, game, zone[0] + (alongX ? 0.5 : 24.5), Level7Layout.SURFACE_Y + 6, zone[1] + (alongX ? 24.5 : 0.5), alongX ? 180 : 90, -12,
 					"l7_b11_water_wall");
 
-			// B12 (3A): the lifeboat waits under the ladder; board it, paddle off, no cold builds on board.
-			server.runOnServer(s -> player(s).teleportTo(Level7.active(s), Level7Layout.LADDER_X + 0.5, Level7Layout.SURFACE_Y + 3,
-					Level7Layout.LADDER_Z + 0.5, Set.of(), 0, 0, true));
-			context.waitTicks(40); // the ladder's chunk and its entities load back in
+			// B12 (3A): the lifeboat waits below the door; board it, paddle off, no cold builds on board.
+			server.runOnServer(s -> player(s).teleportTo(Level7.active(s), Level7Layout.LIFEBOAT_X + 0.5, Level7Layout.SURFACE_Y + 3,
+					Level7Layout.LIFEBOAT_Z + 0.5, Set.of(), 0, 0, true));
+			context.waitTicks(40); // the lifeboat's chunk and its entities load back in
 			double[] boatStart = new double[2];
 			server.runOnServer(s -> {
 				var l7 = Level7.active(s);
 				var boats = l7.getEntities(Level7Rafts.INFLATABLE, new net.minecraft.world.phys.AABB(
-						Level7Layout.LADDER_X - 12, 115, Level7Layout.LADDER_Z - 12, Level7Layout.LADDER_X + 12, 135, Level7Layout.LADDER_Z + 12), e -> true);
-				if (boats.isEmpty()) throw new IllegalStateException("No lifeboat under the rope ladder");
+						Level7Layout.LIFEBOAT_X - 12, 115, Level7Layout.LIFEBOAT_Z - 12, Level7Layout.LIFEBOAT_X + 12, 135, Level7Layout.LIFEBOAT_Z + 12), e -> true);
+				if (boats.isEmpty()) throw new IllegalStateException("No lifeboat below the door");
 				var boat = boats.getFirst();
 				ServerPlayer p = player(s);
 				p.setGameMode(GameType.SURVIVAL);
@@ -1017,10 +1017,9 @@ public final class Level7ClientTest implements FabricClientGameTest {
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Math.min(Level7Layout.MIDNIGHT_MIN_Y - 1.5, floor[0] + 2.5), off, 180, 20,
 					"l7_b05_band_abyss");
 			// light shafts falling through the porch hole, and the bone haze and foam around the post on the surface
-			shoot(context, game, Level7Layout.DOOR_X + 0.5, 125.2, Level7Layout.LADDER_Z + 4.5, 180, -12, "l7_b05_light_shafts");
-			shoot(context, game, Level7Layout.DOOR_X + 4.5, Level7Layout.SURFACE_Y + 3, Level7Layout.LADDER_Z + 7.5, 145, 28, "l7_b05_surface_haze");
+			shoot(context, game, Level7Layout.DOOR_X + 0.5, 125.2, Level7Layout.PORCH_MIN_Z + 4.5, 180, -12, "l7_b05_light_shafts");
+			shoot(context, game, Level7Layout.DOOR_X + 4.5, Level7Layout.SURFACE_Y + 3, Level7Layout.PORCH_MIN_Z + 7.5, 145, 28, "l7_b05_surface_haze");
 
-			shoot(context, game, Level7Layout.LADDER_X - 1.0, Level7Layout.SURFACE_Y + 1.5, Level7Layout.LADDER_Z + 3.5, 205, 5, "l7_b07_rope_ladder");
 
 			// B05: standing outdoors on the roof ridge, bone dust settles on the skin; the sea washes it off; the grit shows.
 			server.runOnServer(s -> {
@@ -1169,23 +1168,6 @@ public final class Level7ClientTest implements FabricClientGameTest {
 			if (context.computeOnClient(c -> Level7Client.plunges()) <= plungesBefore) {
 				throw new IllegalStateException("Stepping over the threshold did not play the plunge");
 			}
-
-			// The rope ladder hangs from the threshold to the shelf; climb it facing north and step west into the doorway.
-			server.runOnServer(s -> {
-				var l7 = Level7.active(s);
-				for (int y = Level7Layout.SEA_TOP; y <= Level7Layout.SLAB_Y; y++) {
-					var pos = new net.minecraft.core.BlockPos(Level7Layout.LADDER_X, y, Level7Layout.LADDER_Z);
-					if (!l7.getBlockState(pos).is(Level7Blocks.ROPE_LADDER)) throw new IllegalStateException("No rope ladder at " + pos);
-				}
-				player(s).teleportTo(l7, Level7Layout.LADDER_X + 0.5, Level7Layout.SEA_TOP - 0.5, Level7Layout.LADDER_Z + 0.5, Set.of(), 180, 0, true);
-			});
-			context.waitTicks(5);
-			context.getInput().holdKey(o -> o.keyUp);
-			server.waitFor(s -> player(s).getY() >= Level7Layout.SLAB_Y + 0.5, 200);
-			context.getInput().holdKey(o -> o.keyLeft);
-			server.waitFor(s -> player(s).getZ() < Level7Layout.DOOR_Z + 0.2 && player(s).getY() >= Level7Layout.SLAB_Y + 1, 80);
-			context.getInput().releaseKey(o -> o.keyUp);
-			context.getInput().releaseKey(o -> o.keyLeft);
 
 			// Leave for Level 6; the empty Level 7 is deleted after its idle time.
 			server.runOnServer(s -> player(s).setGameMode(GameType.SPECTATOR));

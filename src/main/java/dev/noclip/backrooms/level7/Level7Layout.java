@@ -46,11 +46,11 @@ public final class Level7Layout {
 	public static final int PORCH_MIN_Z = HOUSE_MAX + 1;
 	public static final int PORCH_MAX_Z = HOUSE_MAX + 2;
 	/**
-	 * B07 rope ladder: hangs from the threshold one block east of the door, down to the shelf, so the plunge column
-	 * straight out of the door stays clear and the climb back ends right beside the doorway.
+	 * Where the emergency inflatable waits, just east of where the plunge from the door lands. 2026-12-08: the rope
+	 * ladder that used to hang here from the threshold is gone (user): out of the door is one way.
 	 */
-	public static final int LADDER_X = DOOR_X + 1;
-	public static final int LADDER_Z = PORCH_MIN_Z;
+	public static final int LIFEBOAT_X = DOOR_X + 1;
+	public static final int LIFEBOAT_Z = PORCH_MIN_Z + 2;
 
 	static final int SHELF_TOP = 123;
 	static final int SHELF_RADIUS = 30;

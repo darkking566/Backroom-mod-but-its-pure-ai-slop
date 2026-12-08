@@ -16,7 +16,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.AABB;
 
 /**
- * 3A surface travel (original addition): the orange emergency inflatable under the rope ladder and the rough raft
+ * 3A surface travel (original addition): the orange emergency inflatable below the door and the rough raft
  * lashed from wreck wood. Both are vanilla boats with Level 7 looks (Level7Client): the inflatable rides on the boat
  * model, the raft on the bamboo raft's. Riding either builds no cold (Level7Survival.nextCold); picked up, each is an
  * item again.
@@ -46,10 +46,10 @@ public final class Level7Rafts {
 		return Registry.register(BuiltInRegistries.ITEM, key, new BoatItem(type, new Item.Properties().setId(key).stacksTo(1)));
 	}
 
-	/** The emergency inflatable bobbing at the foot of the rope ladder; another one is there whenever someone arrives and it is gone. */
+	/** The emergency inflatable bobbing below the door; another one is there whenever someone arrives and it is gone. */
 	static void ensureLifeboat(ServerLevel level) {
-		double x = Level7Layout.LADDER_X + 0.5;
-		double z = Level7Layout.LADDER_Z + 2.5;
+		double x = Level7Layout.LIFEBOAT_X + 0.5;
+		double z = Level7Layout.LIFEBOAT_Z + 0.5;
 		AABB around = new AABB(x - 10, Level7Layout.SEA_TOP - 4, z - 10, x + 10, Level7Layout.SURFACE_Y + 4, z + 10);
 		level.getChunk((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4);
 		if (!level.getEntities(INFLATABLE, around, e -> true).isEmpty()) return;

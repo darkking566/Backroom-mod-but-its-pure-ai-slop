@@ -181,7 +181,7 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 						case HOUSE_SHINGLE_STAIR -> Level7Blocks.HOUSE_SHINGLE_STAIR.defaultBlockState().setValue(StairBlock.FACING, facing);
 						case HOUSE_TRIM -> Level7Blocks.HOUSE_TRIM.defaultBlockState();
 						case HOUSE_WINDOW -> Level7Blocks.HOUSE_WINDOW.defaultBlockState();
-						// left open, its leaf against the west jamb (away from the rope ladder east of the door)
+						// left open, its leaf against the west jamb
 						case HOUSE_DOOR -> Level7Blocks.HOUSE_DOOR.defaultBlockState().setValue(DoorBlock.FACING, facing)
 								.setValue(DoorBlock.OPEN, true).setValue(DoorBlock.HINGE, DoorHingeSide.LEFT)
 								.setValue(DoorBlock.HALF, part == 0 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
@@ -272,10 +272,6 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		Column col = column(seed, x, z);
 		int seabed = col.seabed;
 
-		if (start && lx == Level7Layout.LADDER_X && lz == Level7Layout.LADDER_Z && y > seabed && y <= Level7Layout.SLAB_Y) {
-			// B07 rope ladder hanging from the threshold down to the shelf.
-			return m.ladder().setValue(BlockStateProperties.WATERLOGGED, y <= Level7Layout.SEA_TOP);
-		}
 		if (start && lx == Level7Layout.CABIN_LADDER_X && lz == Level7Layout.CABIN_LADDER_Z
 				&& y >= Level7Layout.CABIN_SKIRT_Y && y <= Level7Layout.CABIN_ROOF_Y) {
 			// rope ladder up the cabin's west wall, so a swimmer can reach the roof hatch
@@ -339,9 +335,8 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		if (y > seabed && y <= Level7Layout.SEA_TOP) {
 			BlockState drift = drift(m, seed, x, y, z, lx, lz);
 			if (drift != null) return drift;
-			// loose boulders on the shelf, never in the ladder's column or under the house
-			if (start && y == seabed + 1 && seabed > Level7Layout.DAYLIGHT_MIN_Y && Math.floorMod(columnHash(seed ^ 0xB01DL, x, z), 37) == 0
-					&& !(lx == Level7Layout.LADDER_X && lz == Level7Layout.LADDER_Z)) {
+			// loose boulders on the shelf
+			if (start && y == seabed + 1 && seabed > Level7Layout.DAYLIGHT_MIN_Y && Math.floorMod(columnHash(seed ^ 0xB01DL, x, z), 37) == 0) {
 				return m.basalt();
 			}
 		}

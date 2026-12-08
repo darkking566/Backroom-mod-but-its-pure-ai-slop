@@ -91,16 +91,11 @@ class Level7LayoutTest {
 		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.DOOR_X - 1, y, Level7Layout.PORCH_MIN_Z).isAir(), "porch hole");
 		var below = Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.DOOR_X - 1, Level7Layout.SEA_TOP, Level7Layout.PORCH_MIN_Z);
 		assertTrue(below.is(Blocks.WATER) || below.equals(standIn().shaft()), "sea (or a waterlogged light shaft) right below the porch");
-		for (int ly = Level7Layout.seabedY(seed, Level7Layout.LADDER_X, Level7Layout.LADDER_Z) + 1; ly <= y; ly++) {
-			assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.LADDER_X, ly, Level7Layout.LADDER_Z).is(Blocks.LADDER),
-					"rope ladder back up at y=" + ly);
-		}
-		// nothing hangs under the house but the rope ladder: the walls stop at its floor
+		// nothing hangs under the house (the rope ladder went, 2026-12-08): the walls stop at its floor
 		for (int ly = Level7Layout.SURFACE_Y; ly < y; ly++) {
 			assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.HOUSE_MIN, ly, c).isAir(), "under the west wall at y=" + ly);
 		}
-		// it hangs from the threshold beside the door, and the column straight out of the door is open down to the sea
-		assertFalse(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.LADDER_X, y, Level7Layout.DOOR_Z).isAir(), "rope tied to the floor");
+		// the column straight out of the door is open down to the sea
 		for (int ly = Level7Layout.SURFACE_Y; ly <= y; ly++) {
 			assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.DOOR_X, ly, Level7Layout.PORCH_MIN_Z).isAir(), "plunge column at y=" + ly);
 		}
@@ -569,7 +564,6 @@ class Level7LayoutTest {
 					int top = Level7Layout.seabedY(seed, x, z);
 					for (int y = 1; y <= top; y++) {
 						var state = Level7ChunkGenerator.blockAt(m, seed, x, y, z);
-						if (state.is(Blocks.LADDER)) continue; // the rope ladder's stand-in
 						// B14 the Level 8 cave's water, air and dripstone, the abyss vents and half-sunk bones
 						if (state.is(Blocks.WATER) || state.isAir() || state.is(Blocks.POINTED_DRIPSTONE) || state.is(Blocks.DRIPSTONE_BLOCK)
 								|| state.is(Blocks.MAGMA_BLOCK) || state.is(Blocks.BONE_BLOCK) || state.is(Blocks.BIRCH_FENCE)
@@ -608,7 +602,6 @@ class Level7LayoutTest {
 		assertEquals(12, panes, "window panes");
 		for (int x = Level7Layout.HOUSE_MIN - 3; x <= Level7Layout.HOUSE_MAX + 3; x++) { // the house floats alone, no fragment round it
 			for (int z = Level7Layout.HOUSE_MIN - 3; z <= Level7Layout.HOUSE_MAX + 3; z++) {
-				if (x == Level7Layout.LADDER_X && z == Level7Layout.LADDER_Z) continue;
 				boolean house = x >= Level7Layout.HOUSE_MIN && x <= Level7Layout.HOUSE_MAX && z >= Level7Layout.HOUSE_MIN && z <= Level7Layout.HOUSE_MAX;
 				assertEquals(!house, Level7ChunkGenerator.blockAt(m, 0L, x, Level7Layout.SLAB_Y, z).isAir(), "floor at " + x + "," + z);
 				assertTrue(Level7ChunkGenerator.blockAt(m, 0L, x, Level7Layout.SLAB_Y - 1, z).isAir(), "nothing under the floor at " + x + "," + z);

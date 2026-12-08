@@ -49,7 +49,7 @@ public final class Level7Blocks {
 	public static final Block SEAFLOOR_CARPET_SCRAP = register("l7_seafloor_carpet_scrap",
 			Properties.of().mapColor(MapColor.COLOR_GREEN).strength(1.2F, 4.0F).sound(SoundType.MUD));
 
-	// B07 entrance: the rope ladder from the threshold to the sea
+	// rope ladder: up the metal cabin and the islands (the one under the entrance door went on 2026-12-08)
 	public static final Block ROPE_LADDER = register("l7_rope_ladder", Properties.of().mapColor(MapColor.WOOD)
 			.strength(0.4F).sound(SoundType.LADDER).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY),
 			Level7RopeLadderBlock::new);
