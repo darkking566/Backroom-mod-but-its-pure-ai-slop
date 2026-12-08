@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
  *   <li>Water fills {@code y <= 127}; the sea surface is the plane {@code y = 128}.</li>
  *   <li>Daylight {@code 96..127}, twilight {@code -72..95}, midnight {@code -200..-73}, abyss below, its floor near
  *       {@code y = -250} (2026-12-07: the sea was made far deeper; the bands keep their order and grew with it).</li>
- *   <li>Start region {@code (0, 0)}: the entrance house floats on its own ({@code y = 133}),
+ *   <li>Start region {@code (0, 0)}: the entrance house floats on its own, 50 above the sea ({@code y = 178}),
  *       above the shallow shelf that tops the tall seamount (Wikidot: it lies almost right below the entrance room);
  *       past the shelf the seabed drops near-vertically into the deep (Fandom).</li>
  * </ul>
@@ -32,11 +32,11 @@ public final class Level7Layout {
 	/** Mean height of the open abyss floor. */
 	static final int FLOOR_MEAN = -250;
 
-	/** Entrance house in region (0, 0): 9x9 footprint, floor block (= ceiling slab) at y = 133. */
+	/** Entrance house in region (0, 0): 9x9 footprint; its floor 50 above the sea (2026-12-08, user), was y = 133. */
 	public static final int HOUSE_CENTER = 80;
 	public static final int HOUSE_MIN = HOUSE_CENTER - 4;
 	public static final int HOUSE_MAX = HOUSE_CENTER + 4;
-	public static final int SLAB_Y = 133;
+	public static final int SLAB_Y = SURFACE_Y + 50;
 	public static final int HOUSE_ROOF_Y = SLAB_Y + 4;
 	/** 2026-12-08 gable roof over the flat ceiling: eaves one block out at the ceiling's height, ridge along x up here. */
 	public static final int HOUSE_RIDGE_Y = HOUSE_ROOF_Y + 5;

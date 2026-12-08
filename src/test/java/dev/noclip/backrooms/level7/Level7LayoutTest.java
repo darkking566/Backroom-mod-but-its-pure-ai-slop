@@ -51,9 +51,9 @@ class Level7LayoutTest {
 	}
 
 	@Test
-	void doorThresholdIsFiveAboveTheSea() {
-		assertEquals(133, Level7Layout.SLAB_Y);
-		assertEquals(5, Level7Layout.SLAB_Y - Level7Layout.SURFACE_Y);
+	void doorThresholdIsFiftyAboveTheSea() {
+		assertTrue(Level7Layout.SLAB_Y - Level7Layout.SURFACE_Y >= 50, "the house hangs at least 50 above the sea");
+		assertTrue(Level7Layout.HOUSE_RIDGE_Y <= Level7Layout.MAX_Y, "the roof fits under the build limit");
 	}
 
 	@Test
