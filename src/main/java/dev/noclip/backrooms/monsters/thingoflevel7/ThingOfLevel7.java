@@ -47,8 +47,8 @@ public class ThingOfLevel7 extends Monster {
 	static final double SEE_LIT = 48, SEE_DARK = 16, SEE_STILL = 4;
 	static final int CIRCLE_TICKS = 70, ROAR_TICKS = 30, CHARGE_TICKS = 70, LURE_MIN = 240, LURE_MAX = 360;
 	static final double CRUISE = 0.28, CIRCLE_SPEED = 0.45, CHARGE_SPEED = 1.05;
-	/** Most it can turn each tick while charging (it turns badly), and otherwise. */
-	static final float CHARGE_TURN = 0.035F, TURN = 0.12F;
+	/** Most it can turn each tick (radians) while charging, otherwise, and while roaring nearly in place: slow, it is huge. */
+	static final float CHARGE_TURN = 0.025F, TURN = 0.045F, ROAR_TURN = 0.02F;
 	static final int ALONE_TICKS = 1200;
 	private static final byte EVENT_BITE = 4;
 
@@ -208,7 +208,7 @@ public class ThingOfLevel7 extends Monster {
 				if (modeTicks > CIRCLE_TICKS) roar(level);
 			}
 			case ROAR -> {
-				steer(prey.position(), 0.05, TURN);
+				steer(prey.position(), 0.05, ROAR_TURN);
 				if (modeTicks > ROAR_TICKS) setMode(Mode.CHARGE);
 			}
 			case CHARGE -> {
@@ -415,6 +415,7 @@ public class ThingOfLevel7 extends Monster {
 
 		Vec3 headBack = Vec3.directionFromRotation(getXRot(), yBodyRot).scale(-1.0);
 		double prevDirX = headBack.x, prevDirY = headBack.y, prevDirZ = headBack.z;
+		double maxStep = Math.sqrt(jx * jx + jy * jy + jz * jz) * 1.2 + 0.08;
 
 		for (int i = 1; i <= SPINE_COUNT; i++) {
 			double dist = (i == 1) ? FIRST_SEG_DIST : SEG_STEP;
@@ -460,9 +461,21 @@ public class ThingOfLevel7 extends Monster {
 				}
 			}
 
-			trailX[i] = trailX[i - 1] + dirX * dist;
-			trailY[i] = trailY[i - 1] + dirY * dist;
-			trailZ[i] = trailZ[i - 1] + dirZ * dist;
+			double nx = trailX[i - 1] + dirX * dist;
+			double ny = trailY[i - 1] + dirY * dist;
+			double nz = trailZ[i - 1] + dirZ * dist;
+			// The bend limit drags every later joint sideways when the head turns; no joint may outrun the head this tick
+			double mx = nx - trailX[i], my = ny - trailY[i], mz = nz - trailZ[i];
+			double move = Math.sqrt(mx * mx + my * my + mz * mz);
+			if (move > maxStep) {
+				double k = maxStep / move;
+				nx = trailX[i] + mx * k;
+				ny = trailY[i] + my * k;
+				nz = trailZ[i] + mz * k;
+			}
+			trailX[i] = nx;
+			trailY[i] = ny;
+			trailZ[i] = nz;
 			prevDirX = dirX;
 			prevDirY = dirY;
 			prevDirZ = dirZ;
