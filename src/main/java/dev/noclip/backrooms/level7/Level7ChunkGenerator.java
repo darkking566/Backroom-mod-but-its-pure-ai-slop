@@ -265,6 +265,11 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 			// B07 rope ladder hanging from the threshold down to the shelf.
 			return m.ladder().setValue(BlockStateProperties.WATERLOGGED, y <= Level7Layout.SEA_TOP);
 		}
+		if (start && lx == Level7Layout.CABIN_LADDER_X && lz == Level7Layout.CABIN_LADDER_Z
+				&& y >= Level7Layout.CABIN_SKIRT_Y && y <= Level7Layout.CABIN_ROOF_Y) {
+			// rope ladder up the cabin's west wall, so a swimmer can reach the roof hatch
+			return m.ladder().setValue(LadderBlock.FACING, Direction.WEST).setValue(BlockStateProperties.WATERLOGGED, y <= Level7Layout.SEA_TOP);
+		}
 		if (start && Level7Layout.inCabin(lx, lz) && y >= Level7Layout.CABIN_SKIRT_Y && y <= Level7Layout.CABIN_ROOF_Y + 1) {
 			return cabin(m, lx, y, lz);
 		}
@@ -396,6 +401,11 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 	private static BlockState aboveSea(Palette m, long seed, int x, int y, int z, int lx, int lz) {
 		boolean inHouse = lx >= Level7Layout.HOUSE_MIN && lx <= Level7Layout.HOUSE_MAX
 				&& lz >= Level7Layout.HOUSE_MIN && lz <= Level7Layout.HOUSE_MAX;
+		if (y == Level7Layout.SLAB_Y - 1) {
+			// the fragment's broken underside: a second, smaller layer so it reads as a chunk of ceiling, not a plate
+			if (Level7Layout.inPorchHole(lx, lz)) return AIR;
+			return Level7Layout.inCeilingSlabCore(seed, x, z) ? m.slab() : AIR;
+		}
 		if (y == Level7Layout.SLAB_Y) {
 			if (Level7Layout.inPorchHole(lx, lz)) return AIR;
 			if (inHouse) return puddle(lx, lz) ? m.puddle() : m.carpet();

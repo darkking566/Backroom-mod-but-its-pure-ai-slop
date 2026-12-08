@@ -91,6 +91,7 @@ public final class Level7ClientTest implements FabricClientGameTest {
 					for (int z = Level7Layout.CABIN_MIN_Z - 2; z <= Level7Layout.CABIN_MAX_Z + 2; z++) {
 						if (x >= Level7Layout.CABIN_MIN_X && x <= Level7Layout.CABIN_MAX_X
 								&& z >= Level7Layout.CABIN_MIN_Z && z <= Level7Layout.CABIN_MAX_Z) continue;
+						if (x == Level7Layout.CABIN_LADDER_X && z == Level7Layout.CABIN_LADDER_Z) continue; // the way up from the sea
 						for (int y = 126; y <= 132; y++) {
 							var st = l7.getBlockState(new BlockPos(x, y, z));
 							boolean expected = y <= Level7Layout.SEA_TOP ? st.is(Blocks.WATER) : st.isAir();
@@ -144,6 +145,14 @@ public final class Level7ClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> {
 				if (player(s).isInWall()) throw new IllegalStateException("Cabin arrival spot is inside a block");
 			});
+			// 2026-12-08: a swimmer climbs the west ladder onto the roof and walks east into the (now open) hatch
+			server.runOnServer(s -> player(s).teleportTo(Level7.active(s), Level7Layout.CABIN_LADDER_X + 0.5, Level7Layout.SEA_TOP - 0.5,
+					Level7Layout.CABIN_LADDER_Z + 0.5, Set.of(), 270, 0, true));
+			context.waitTicks(5);
+			context.getInput().holdKey(o -> o.keyUp);
+			server.waitFor(s -> player(s).getY() >= Level7Layout.CABIN_ROOF_Y + 1 && player(s).getX() >= Level7Layout.CABIN_MIN_X, 200);
+			server.waitFor(s -> player(s).getY() < Level7Layout.CABIN_ROOF_Y && player(s).getX() > Level7Layout.CABIN_MIN_X, 200);
+			context.getInput().releaseKey(o -> o.keyUp);
 
 			// B10 / 2026-12-07: the nearest reef, warming by the old fire in its grotto.
 			int[] islandAt = new int[6];
@@ -1015,7 +1024,7 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				ServerPlayer p = player(s);
 				p.setGameMode(GameType.SURVIVAL);
 				p.setAttached(Level7Events.SKIN_DEPOSIT, 0);
-				p.teleportTo(Level7.active(s), Level7Layout.HOUSE_CENTER + 10.5, Level7Layout.SLAB_Y + 1, Level7Layout.HOUSE_CENTER + 0.5,
+				p.teleportTo(Level7.active(s), Level7Layout.HOUSE_CENTER + 6.5, Level7Layout.SLAB_Y + 1, Level7Layout.HOUSE_CENTER + 0.5,
 						Set.of(), 90, 0, true);
 			});
 			context.waitTicks(70);

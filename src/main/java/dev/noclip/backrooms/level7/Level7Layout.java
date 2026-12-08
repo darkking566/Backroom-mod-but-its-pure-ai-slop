@@ -53,7 +53,8 @@ public final class Level7Layout {
 	static final int SHELF_TOP = 123;
 	static final int SHELF_RADIUS = 30;
 	static final int CLIFF_WIDTH = 6;
-	static final int SLAB_RADIUS = 20;
+	/** 2026-12-08: shrunk from 20 (user: the wide floating plate looked odd); now a jagged chunk just round the house (never under 7, so the porch keeps its rim). */
+	static final int SLAB_RADIUS = 10;
 
 	public enum Band { SKY, DAYLIGHT, TWILIGHT, MIDNIGHT, ABYSS }
 
@@ -119,6 +120,9 @@ public final class Level7Layout {
 	public static final int CABIN_ROOF_Y = CABIN_FLOOR_Y + 4;
 	/** The rusted skirt hangs this far into the sea, so the cabin reads as a floating hull. */
 	public static final int CABIN_SKIRT_Y = CABIN_FLOOR_Y - 2;
+	/** 2026-12-08 rope ladder on the west wall (facing the house), clear of the porthole: the way up from the sea. */
+	public static final int CABIN_LADDER_X = CABIN_MIN_X - 1;
+	public static final int CABIN_LADDER_Z = CABIN_MIN_Z + 3; // in line with the hatch, clear of the roof vent
 	public static final int HATCH_X = CABIN_MAX_X - 1;
 	public static final int HATCH_Z = CABIN_MAX_Z - 1;
 
@@ -1020,8 +1024,20 @@ public final class Level7Layout {
 		double dz = localCoord(z) - HOUSE_CENTER;
 		double angle = Math.atan2(dz, dx);
 		double phase = ((seed >>> 24) & 0xFFFFL) / 65535.0 * Math.PI * 2.0;
-		double radius = SLAB_RADIUS + 3.0 * Math.sin(4 * angle + phase) + 1.5 * Math.cos(7 * angle);
-		return Math.hypot(dx, dz) <= radius;
+		return Math.hypot(dx, dz) <= slabRadius(angle, phase);
+	}
+
+	/** The fragment's underside: the same outline pulled in by 2.5, so its edge steps down like broken concrete. */
+	static boolean inCeilingSlabCore(long seed, int x, int z) {
+		if (!isStartRegion(x, z)) return false;
+		double dx = localCoord(x) - HOUSE_CENTER;
+		double dz = localCoord(z) - HOUSE_CENTER;
+		double phase = ((seed >>> 24) & 0xFFFFL) / 65535.0 * Math.PI * 2.0;
+		return Math.hypot(dx, dz) <= slabRadius(Math.atan2(dz, dx), phase) - 2.5;
+	}
+
+	private static double slabRadius(double angle, double phase) {
+		return SLAB_RADIUS + 1.8 * Math.sin(4 * angle + phase) + 1.2 * Math.cos(7 * angle);
 	}
 
 	static boolean inPorchHole(int lx, int lz) {
