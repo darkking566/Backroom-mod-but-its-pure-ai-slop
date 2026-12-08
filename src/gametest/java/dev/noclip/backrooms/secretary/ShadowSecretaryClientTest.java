@@ -167,7 +167,7 @@ public final class ShadowSecretaryClientTest implements FabricClientGameTest {
 			}
 			check(!server.computeOnServer(s -> mob(s, id).isVehicle()), "she never set the player down");
 			camera(context, CameraType.FIRST_PERSON);
-			context.runOnClient(client -> Look.setEnabled(true));
+			context.runOnClient(client -> Look.setEnabled(false));
 		}
 	}
 

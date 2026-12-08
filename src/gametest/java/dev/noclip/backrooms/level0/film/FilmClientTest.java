@@ -92,7 +92,7 @@ public final class FilmClientTest implements FabricClientGameTest {
 				context.waitTicks(10);
 				context.takeScreenshot("film_showroom_side" + (camcorder ? "_look" : "_plain"));
 			}
-			context.runOnClient(client -> Look.setEnabled(true));
+			context.runOnClient(client -> Look.setEnabled(false));
 
 			// Breaking a pile of tapes gives labelled tapes; breaking a sofa gives its stuffing.
 			server.runCommand("gamemode survival @a");

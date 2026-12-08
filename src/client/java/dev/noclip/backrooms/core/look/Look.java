@@ -55,7 +55,7 @@ public final class Look {
 	private static final RandomSource RANDOM = RandomSource.create();
 	private static KeyMapping toggle;
 	private static DynamicTexture clock;
-	private static boolean enabled = true;
+	private static boolean enabled = false; // 預設關，按 F7 開（2026-12-08 使用者決定）
 	/** Test/audit-only switch for taking 1080p full-lit structural audit screenshots (*_lit_audit.png). */
 	private static boolean litAuditMode = false;
 	private static int ticks, recording;

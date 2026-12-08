@@ -67,10 +67,12 @@ public final class FloorsClient {
 			lastHudBottom = 8;
 			return;
 		}
-		graphics.pose().pushMatrix();
-		graphics.pose().scale(SCALE, SCALE);
-		graphics.text(client.font, Component.translatable("hud.noclip_backrooms.floor", floor), 10, 8, TEXT, true);
-		graphics.pose().popMatrix();
+		if (!FloorDifficulty.PAUSED) {
+			graphics.pose().pushMatrix();
+			graphics.pose().scale(SCALE, SCALE);
+			graphics.text(client.font, Component.translatable("hud.noclip_backrooms.floor", floor), 10, 8, TEXT, true);
+			graphics.pose().popMatrix();
+		}
 
 		int nextY = AnomalyClient.affix().isEmpty() ? 28 : 40;
 		if (difficulty.active()) {

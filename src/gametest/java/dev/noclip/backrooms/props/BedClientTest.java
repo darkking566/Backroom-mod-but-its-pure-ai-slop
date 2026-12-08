@@ -104,7 +104,7 @@ public final class BedClientTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			server.runOnServer(s -> check(s.overworld().getBlockState(new BlockPos(0, Y, 10)).is(bed(BEDS.indexOf("omega_cot"))),
 					"a boxed-in head must not vanish"));
-			context.runOnClient(client -> Look.setEnabled(true));
+			context.runOnClient(client -> Look.setEnabled(false));
 		}
 	}
 

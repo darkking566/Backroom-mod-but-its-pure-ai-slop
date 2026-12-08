@@ -266,13 +266,15 @@ public final class HorrorClientTest implements FabricClientGameTest {
 			});
 			context.waitTicks(5);
 
-			// 10a. Dual-axis scaling: walking >250 blocks from landing raises Band to 1 and scales hound health.
+			// 10a. Dual-axis scaling is paused (FloorDifficulty.PAUSED): far from landing stays Band 0 and hounds keep base health.
 			server.runCommand("effect give @a resistance infinite 4 true");
 			toLevel0(server);
 			check(server.computeOnServer(s -> FloorDifficulty.of(player(s)).band()) == 0, "fresh landing was not Band 0");
 			server.runCommand("execute as @a in noclip_backrooms:level_0 run tp @s 455.5 " + STAND_Y + " 3.5");
 			game.getConnection().waitForChunksRender();
-			context.waitFor(client -> FloorsClient.difficulty().active() && FloorsClient.difficulty().band() == 1, 80);
+			context.waitTicks(30);
+			check(server.computeOnServer(s -> FloorDifficulty.of(player(s)).band()) == 0 && !FloorsClient.difficulty().active(),
+					"paused difficulty still scaled or showed on the HUD");
 			int scaledHoundId = server.computeOnServer(s -> {
 				ServerPlayer p = player(s);
 				Hound h = Monsters.HOUND.create(p.level(), EntitySpawnReason.COMMAND);
@@ -282,10 +284,10 @@ public final class HorrorClientTest implements FabricClientGameTest {
 				return h.getId();
 			});
 			float scaledHp = server.computeOnServer(s -> hound(s, scaledHoundId).getMaxHealth());
-			check(Math.abs(scaledHp - 75.0F * 1.35F) < 0.5F, "Band 1 hound max health expected ~101.25, got " + scaledHp);
+			check(Math.abs(scaledHp - 75.0F) < 0.5F, "paused difficulty: hound max health expected 75, got " + scaledHp);
 			server.runCommand("kill @e[type=noclip_backrooms:hound]");
 
-			// 10b. Anti-farm ping-pong: 0 -> 1 -> 0 reaches floor 3 with 0 penalty; bouncing back to 1 freezes floor & adds penalty.
+			// 10b. Anti-farm is paused too: bouncing 0 -> 1 -> 0 -> 1 keeps counting floors with no penalty.
 			server.runOnServer(s -> LevelExits.use(player(s), "1"));
 			server.waitFor(s -> Level1.is(player(s).level()), 400);
 			check(server.computeOnServer(s -> Floors.of(player(s)).floor()) == 2 && server.computeOnServer(s -> FloorDifficulty.farmPenalty(player(s))) == 0,
@@ -296,8 +298,8 @@ public final class HorrorClientTest implements FabricClientGameTest {
 					"single backtrack 0 -> 1 -> 0 should still reach floor 3 cleanly");
 			server.runOnServer(s -> LevelExits.use(player(s), "1"));
 			server.waitFor(s -> Level1.is(player(s).level()), 400);
-			check(server.computeOnServer(s -> Floors.of(player(s)).floor()) == 3 && server.computeOnServer(s -> FloorDifficulty.farmPenalty(player(s))) >= 1,
-					"rapid A->B->A->B bounce did not freeze floor or apply anti-farm penalty");
+			check(server.computeOnServer(s -> Floors.of(player(s)).floor()) == 4 && server.computeOnServer(s -> FloorDifficulty.farmPenalty(player(s))) == 0,
+					"paused anti-farm still froze the floor or added a penalty");
 
 			// 10c. Portable safebox: keeps protected items on solo wipe in Backrooms, expands at home for credits.
 			game.getConnection().waitForChunksRender();

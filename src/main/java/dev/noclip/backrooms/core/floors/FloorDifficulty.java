@@ -79,6 +79,8 @@ public final class FloorDifficulty {
 				builder -> builder.persistent(LandingSpot.CODEC).copyOnDeath());
 	}
 
+	/** 2026-12-08 使用者暫停雙軸難度與反刷（要想新的）：怪物、生怪、戰利品都照基準，左上角不顯示。改回 false 即恢復。 */
+	public static final boolean PAUSED = true;
 	static final long PING_PONG_WINDOW = 3600L; // 3 minutes
 	static final int MAX_PENALTY = 5;
 	private static final int MAX_RECENT = 6;
@@ -211,7 +213,7 @@ public final class FloorDifficulty {
 	/** Current effective dual-axis scale for {@code player} (baseline if outside the Backrooms). */
 	public static Scale of(ServerPlayer player) {
 		String key = Floors.key(player.level());
-		if (key == null) return Scale.BASELINE;
+		if (PAUSED || key == null) return Scale.BASELINE;
 		int floor = Math.max(1, Floors.of(player).floor());
 		double dist = distanceFromLanding(player);
 		int penalty = farmPenalty(player);
@@ -249,6 +251,7 @@ public final class FloorDifficulty {
 	 * {@link Floors} freezes floor progression while elevating penalties.
 	 */
 	static boolean recordTransition(ServerPlayer player, String incomingLevel) {
+		if (PAUSED) return false;
 		UUID id = player.getUUID();
 		long now = player.level().getServer().getTickCount();
 		Deque<Transition> deque = HISTORY.computeIfAbsent(id, k -> new ArrayDeque<>());
@@ -303,7 +306,7 @@ public final class FloorDifficulty {
 	}
 
 	static void send(ServerPlayer player) {
-		if (!Home.inBackrooms(player.level().dimension())) {
+		if (PAUSED || !Home.inBackrooms(player.level().dimension())) {
 			ServerPlayNetworking.send(player, DifficultyPayload.NONE);
 			return;
 		}

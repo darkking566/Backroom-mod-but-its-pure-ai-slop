@@ -152,7 +152,7 @@ public final class PropsClientTest implements FabricClientGameTest {
 			aimAndCapture(context, server, valvePipesPos, -1.5, FLOOR_Y + 1, 0.2, 180, 22, "prop_outline_l2_pipes");
 			aimAndCapture(context, server, angel1Pos, 8.5, FLOOR_Y + 1, 0.5, 180, 8, "prop_outline_l3_angel");
 
-			context.runOnClient(client -> Look.setEnabled(true));
+			context.runOnClient(client -> Look.setEnabled(false));
 		}
 	}
 
