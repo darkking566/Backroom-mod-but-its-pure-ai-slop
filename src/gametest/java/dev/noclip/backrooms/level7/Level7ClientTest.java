@@ -625,7 +625,8 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				thing[0].snapTo(tx, ty, tz, 0, 0);
 				if (thing[0].shouldBeSaved()) throw new IllegalStateException("The Thing would be saved with the level");
 			});
-			for (int i = 0; i < 8; i++) { // keeping still 12 blocks off: not seen
+			int[] stillInterest = new int[1];
+			for (int i = 0; i < 8; i++) { // keeping still 12 blocks off: not seen, but it shares its water and starts to stalk
 				server.runOnServer(s -> {
 					thing[0].snapTo(tx, ty, tz, 0, 0);
 					player(s).teleportTo(Level7.active(s), px, -140, pz, Set.of(), 180, 0, true);
@@ -633,9 +634,13 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				context.waitTicks(5);
 			}
 			server.runOnServer(s -> {
-				if (thing[0].target() != null) throw new IllegalStateException("The Thing saw a diver who kept still");
+				if (thing[0].target() != null) throw new IllegalStateException("The Thing hunted a diver who kept still");
+				stillInterest[0] = thing[0].interest(player(s).getUUID());
+				if (stillInterest[0] <= 0 || thing[0].mode() != ThingOfLevel7.Mode.STALK) {
+					throw new IllegalStateException("The Thing took no interest in a diver in its water: " + stillInterest[0] + " " + thing[0].mode());
+				}
 			});
-			for (int i = 0; i < 10; i++) { // swimming across in the dark 12 blocks off: seen
+			for (int i = 0; i < 10; i++) { // swimming across in the dark 12 blocks off: seen, interest climbs fast
 				double x = px + i * 0.8;
 				server.runOnServer(s -> {
 					thing[0].snapTo(tx, ty, tz, 0, 0);
@@ -644,7 +649,13 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				context.waitTicks(5);
 			}
 			server.runOnServer(s -> {
-				if (!player(s).getUUID().equals(thing[0].target())) throw new IllegalStateException("The Thing did not see a moving diver: " + thing[0].mode());
+				int moving = thing[0].interest(player(s).getUUID()) - stillInterest[0];
+				if (moving < 4 * stillInterest[0] / 2) throw new IllegalStateException("Seeing a moving diver did not raise interest faster: " + moving);
+				thing[0].hurtServer(Level7.active(s), s.overworld().damageSources().playerAttack(player(s)), 1); // struck: interest full
+			});
+			context.waitTicks(12);
+			server.runOnServer(s -> {
+				if (!player(s).getUUID().equals(thing[0].target())) throw new IllegalStateException("Full interest did not start the hunt: " + thing[0].mode());
 				player(s).teleportTo(Level7.active(s), px, ThingOfLevel7.PACT_Y + 4, pz, Set.of(), 180, 0, true);
 			});
 			context.waitTicks(25);

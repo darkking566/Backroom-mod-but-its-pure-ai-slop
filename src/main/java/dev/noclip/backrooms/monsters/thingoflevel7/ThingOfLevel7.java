@@ -35,11 +35,13 @@ import org.jspecify.annotations.Nullable;
  * is drawn trailing behind. It cannot be hurt or killed and is never saved: Level 7 spawns it near divers and takes it
  * back when nobody is about.
  *
- * <p>It hunts what moves (old:entity-20): a moving diver with a light is seen from 48 blocks, without one from 16, a
- * still one only at 4 (a still light draws it to circle and look); sheltered in a narrow place, half that. Seen, it
- * circles like a shark first, then lets out a long low call (the last warning: the view shakes and you slow), then
- * charges in a straight line that turns badly. It stays under the pact line ({@link #PACT_Y}): a diver who climbs into
- * the twilight is let go. A burning flare is moving light, and it turns to bite that instead ({@link #lure}).
+ * <p>Any diver in the same water (in the sea, under the pact line, within {@link #STALK_RANGE}) slowly raises its
+ * interest, and it drifts nearer the most interesting one as that rises; being seen (old:entity-20: a moving diver with
+ * a light from 48 blocks, without one from 16, a still one only at 4; sheltered in a narrow place, half that) raises it
+ * much faster. Interest full, it hunts: circles like a shark first, then lets out a long low call (the last warning: the
+ * view shakes and you slow), then charges in a straight line that turns badly. It stays under the pact line
+ * ({@link #PACT_Y}): a diver who climbs into the twilight, or out of the water, is let go. A burning flare is moving
+ * light, and it turns to bite that instead ({@link #lure}).
  */
 public class ThingOfLevel7 extends Monster {
 	/** The pact with Tiny: it never comes up into the twilight band. */
@@ -50,9 +52,12 @@ public class ThingOfLevel7 extends Monster {
 	/** Most it can turn each tick (radians) while charging, otherwise, and while roaring nearly in place: slow, it is huge. */
 	static final float CHARGE_TURN = 0.025F, TURN = 0.045F, ROAR_TURN = 0.02F;
 	static final int ALONE_TICKS = 1200;
+	/** Interest, raised every half second: by being in its water, much more by being seen; full means the hunt. */
+	static final int INTEREST_MAX = 100, INTEREST_DECAY = 4;
+	static final double STALK_RANGE = 96, STALK_SPEED = 0.2, STALK_FAR = 40, STALK_NEAR = 16;
 	private static final byte EVENT_BITE = 4;
 
-	public enum Mode { PATROL, CIRCLE, ROAR, CHARGE, LURED }
+	public enum Mode { PATROL, CIRCLE, ROAR, CHARGE, LURED, STALK }
 
 	private static final EntityDataAccessor<Byte> DATA_MODE = SynchedEntityData.defineId(ThingOfLevel7.class, EntityDataSerializers.BYTE);
 
@@ -75,7 +80,8 @@ public class ThingOfLevel7 extends Monster {
 	private boolean trailInit;
 
 	private final Map<UUID, Vec3> lastSeenAt = new HashMap<>();
-	private @Nullable UUID target;
+	private final Map<UUID, Integer> interest = new HashMap<>();
+	private @Nullable UUID target, stalked;
 	private @Nullable Vec3 goal, lure;
 	private int modeTicks, alone, biteCooldown;
 	private double circleAngle;
@@ -121,11 +127,21 @@ public class ThingOfLevel7 extends Monster {
 		return target;
 	}
 
+	public int interest(UUID player) {
+		return interest.getOrDefault(player, 0);
+	}
+
+	/** Half a second's interest: a little for sharing its water, much more for being seen. */
+	static int interestGain(boolean seen) {
+		return seen ? 7 : 1;
+	}
+
 	/** A flare burning at {@code at}: if it is in reach it turns to bite the light for 12 to 18 seconds. */
 	public boolean lure(Vec3 at) {
 		if (at.distanceTo(position()) > 64) return false;
 		lure = new Vec3(at.x, Math.min(at.y, PACT_Y - 4.0), at.z);
-		target = null;
+		target = stalked = null;
+		interest.replaceAll((id, v) -> v / 2); // the light took its mind off them, for a while
 		setMode(Mode.LURED);
 		modeTicks = -(LURE_MIN + random.nextInt(LURE_MAX - LURE_MIN + 1));
 		return true;
@@ -143,7 +159,7 @@ public class ThingOfLevel7 extends Monster {
 
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-		if (source.getEntity() instanceof ServerPlayer player && mode() == Mode.PATROL) target = player.getUUID();
+		if (source.getEntity() instanceof ServerPlayer player) interest.put(player.getUUID(), INTEREST_MAX);
 		return false;
 	}
 
@@ -195,14 +211,22 @@ public class ThingOfLevel7 extends Monster {
 		}
 		if (tickCount % 10 == 0 && mode() != Mode.LURED) look(level);
 		ServerPlayer prey = target == null ? null : level.getServer().getPlayerList().getPlayer(target);
-		if (prey != null && (!prey.isAlive() || prey.level() != level || prey.isSpectator() || prey.isCreative()
-				|| prey.getY() >= PACT_Y)) prey = null; // up past the line they are let go
-		if (prey == null && mode() != Mode.PATROL && mode() != Mode.LURED) {
+		if (prey != null && !inItsWater(prey)) prey = null; // up past the line, or out of the sea, they are let go
+		if (prey == null && mode() != Mode.PATROL && mode() != Mode.LURED && mode() != Mode.STALK) {
+			if (target != null) interest.computeIfPresent(target, (id, v) -> v / 2);
 			target = null;
 			setMode(Mode.PATROL);
 		}
 		switch (mode()) {
 			case PATROL -> patrol();
+			case STALK -> {
+				ServerPlayer stalk = stalked == null ? null : level.getServer().getPlayerList().getPlayer(stalked);
+				if (stalk != null && inItsWater(stalk)) stalk(stalk);
+				else {
+					stalked = null;
+					setMode(Mode.PATROL);
+				}
+			}
 			case CIRCLE -> {
 				circle(prey);
 				if (modeTicks > CIRCLE_TICKS) roar(level);
@@ -233,39 +257,52 @@ public class ThingOfLevel7 extends Monster {
 		wake(level);
 	}
 
-	/** Every half second: who moved, and how far it would see them. */
+	/** Every half second: who shares its water and who it sees; the most interesting is stalked, or hunted once full. */
 	private void look(ServerLevel level) {
 		ServerPlayer best = null;
-		double bestDistance = Double.MAX_VALUE;
-		boolean stillLight = false;
+		int bestInterest = 0;
 		for (ServerPlayer player : level.players()) {
-			if (player.isSpectator() || player.isCreative() || !player.isAlive()) continue;
-			Vec3 was = lastSeenAt.put(player.getUUID(), player.position());
-			double distance = player.distanceTo(this);
-			if (distance > SEE_LIT || player.getY() >= PACT_Y) continue;
+			UUID id = player.getUUID();
+			Vec3 was = lastSeenAt.put(id, player.position());
+			if (!inItsWater(player)) {
+				interest.computeIfPresent(id, (k, v) -> v > INTEREST_DECAY ? v - INTEREST_DECAY : null);
+				continue;
+			}
 			boolean moving = was != null && moved(was, player.position());
-			boolean lit = holdsLight(player);
-			double range = seeRange(moving, lit, sheltered(level, player.blockPosition()));
-			// Once already locked onto a prey in CIRCLE, keep tracking them within SEE_LIT while they keep moving
-			if (player.getUUID().equals(target) && mode() == Mode.CIRCLE && moving) {
-				range = Math.max(range, SEE_LIT);
-			}
-			if (distance <= range && distance < bestDistance) {
+			boolean seen = player.distanceTo(this) <= seeRange(moving, holdsLight(player), sheltered(level, player.blockPosition()));
+			int now = Math.min(INTEREST_MAX, interest(id) + interestGain(seen));
+			interest.put(id, now);
+			if (now > bestInterest) {
 				best = player;
-				bestDistance = distance;
-			} else if (!moving && lit && distance <= SEE_DARK) {
-				stillLight = true; // a still light: it comes to circle and look, but has not seen anyone
-				if (mode() == Mode.PATROL) goal = player.position();
+				bestInterest = now;
 			}
 		}
-		if (best != null && (target == null || mode() == Mode.PATROL)) {
+		if (target != null) return; // already hunting
+		if (best == null) {
+			stalked = null;
+			if (mode() == Mode.STALK) setMode(Mode.PATROL);
+		} else if (bestInterest >= INTEREST_MAX) {
 			target = best.getUUID();
+			stalked = null;
 			setMode(Mode.CIRCLE);
+		} else {
+			stalked = best.getUUID();
+			if (mode() != Mode.STALK) setMode(Mode.STALK);
 		}
-		if (best == null && target != null && mode() == Mode.CIRCLE && !stillLight && modeTicks > CIRCLE_TICKS / 2) {
-			target = null; // lost: they kept still, or went up past the line
-			setMode(Mode.PATROL);
-		}
+	}
+
+	/** In the same water as it: in the sea under the pact line and near. shortcut: no flood fill, so a flooded room behind a hatch counts too; fill water if that matters. */
+	private boolean inItsWater(ServerPlayer player) {
+		return player.isAlive() && !player.isSpectator() && !player.isCreative() && player.level() == level()
+				&& player.isInWater() && player.getY() < PACT_Y && player.distanceTo(this) <= STALK_RANGE;
+	}
+
+	/** Drifts round the diver, the ring closing from 40 blocks to 16 as interest rises. */
+	private void stalk(ServerPlayer prey) {
+		double keep = Mth.lerp(interest(prey.getUUID()) / (double) INTEREST_MAX, STALK_FAR, STALK_NEAR);
+		Vec3 off = position().subtract(prey.position());
+		Vec3 to = off.lengthSqr() < 1.0E-4 ? prey.position() : prey.position().add(off.normalize().yRot(0.5F).scale(keep));
+		steer(to, STALK_SPEED, TURN);
 	}
 
 	/** Moved enough in half a second to count: across, or diving; floating up on its own does not. */
