@@ -196,9 +196,9 @@ class Level7ShipwreckTest {
 				assertEquals(64, img.getHeight(), face.toString());
 			}
 		}
-		assertEquals(1.30F, Level7Visuals.mirrorLensScale(8.0), 1.0E-4F);
-		assertEquals(2.25F, Level7Visuals.mirrorLensScale(60.0), 1.0E-4F);
-		assertTrue(Level7Visuals.mirrorLensScale(25.0) > 1.30F && Level7Visuals.mirrorLensScale(25.0) < 2.25F);
+		assertEquals(1.60F, Level7Visuals.mirrorLensScale(8.0), 1.0E-4F);
+		assertEquals(2.40F, Level7Visuals.mirrorLensScale(60.0), 1.0E-4F);
+		assertTrue(Level7Visuals.mirrorLensScale(25.0) > 1.60F && Level7Visuals.mirrorLensScale(25.0) < 2.40F);
 		assertEquals(138.5, Level7Visuals.mirrorReachTargetY(176.0, 130.0), 1.0E-4);
 		assertEquals(175.5, Level7Visuals.mirrorReachTargetY(176.0, 170.0), 1.0E-4);
 		assertEquals(178.5, Level7Visuals.mirrorReachTargetY(176.0, 174.0), 1.0E-4);

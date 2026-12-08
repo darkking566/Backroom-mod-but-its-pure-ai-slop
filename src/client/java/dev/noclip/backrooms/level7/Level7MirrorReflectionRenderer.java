@@ -80,6 +80,14 @@ public final class Level7MirrorReflectionRenderer
 		state.flashlightFlinch = entity.flashlightFlinch();
 		state.anchorOffsetY = Math.max(0.0F, (float) (entity.anchorY() - entity.getY()));
 		state.visualScale = Level7Visuals.mirrorLensScale(Math.sqrt(Math.max(0.0, state.distanceToCameraSq)));
+		// Once it stops mimicking it leans out of the sea toward you, so from below you see its face, not its soles
+		float lean = switch (state.stage) {
+			case Level7MirrorReflection.STAGE_MIMIC -> 0.0F;
+			case Level7MirrorReflection.STAGE_DESYNC -> 30.0F * Mth.clamp(state.stageTicks / 25.0F, 0.0F, 1.0F);
+			case Level7MirrorReflection.STAGE_REACH -> Mth.lerp(Mth.clamp(state.stageTicks / 28.0F, 0.0F, 1.0F), 30.0F, 65.0F);
+			default -> 65.0F;
+		};
+		state.lean = lean * (1.0F - 0.6F * state.flashlightFlinch);
 
 		// Aim head downward toward the observing player below when stages 1..3 break mimicry.
 		float aimYaw = 0.0F;
@@ -146,6 +154,7 @@ public final class Level7MirrorReflectionRenderer
 
 		// Determinant +1 upside-down transform anchored with boots at y = 0 and head hanging down toward world -Y.
 		poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - state.bodyYaw));
+		poseStack.mulPose(Axis.XP.rotationDegrees(-state.lean)); // pivots on its feet in the sea, head swinging toward you
 		poseStack.scale(state.visualScale, state.visualScale, state.visualScale);
 		poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
 		poseStack.scale(-1.0F, -1.0F, 1.0F);
@@ -165,8 +174,9 @@ public final class Level7MirrorReflectionRenderer
 
 		MirrorPlayerModel bodyModel = state.slim ? slimModel : wideModel;
 		RenderType bodyType = RenderTypes.entityTranslucent(state.skinTex);
+		// The full overload: the short one's int is the outline colour, which drew a pale rim and dropped the tint
 		collector.submitModel(bodyModel, state.avatar, poseStack, bodyType, state.lightCoords, OverlayTexture.NO_OVERLAY,
-				bodyTint, null);
+				bodyTint, null, 0, null);
 
 		if (state.stage >= Level7MirrorReflection.STAGE_DESYNC) {
 			float faceAlpha = state.stage == Level7MirrorReflection.STAGE_DESYNC
@@ -176,7 +186,7 @@ public final class Level7MirrorReflectionRenderer
 			MirrorFaceModel faceModel = state.slim ? slimFaceModel : wideFaceModel;
 			RenderType faceType = RenderTypes.entityTranslucentEmissive(FACE_TEXTURES[state.expression]);
 			collector.submitModel(faceModel, state.avatar, poseStack, faceType, FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-					faceTint, null);
+					faceTint, null, 0, null);
 		}
 
 		poseStack.popPose();
@@ -190,12 +200,12 @@ public final class Level7MirrorReflectionRenderer
 	private static void submitWaterTether(PoseStack poseStack, SubmitNodeCollector collector, State state, float time) {
 		float topY = state.anchorOffsetY + 0.15F;
 		float botY = 0.05F;
-		float rBot = 0.24F * state.visualScale;
-		float rTop = 0.85F * state.visualScale;
+		float rBot = 0.10F * state.visualScale;
+		float rTop = 0.32F * state.visualScale;
 		int light = state.lightCoords;
 		float pulse = 0.85F + 0.15F * Mth.sin(time * 0.16F);
-		int botAlpha = Mth.clamp(Math.round(138 * pulse), 60, 200);
-		int topAlpha = Mth.clamp(Math.round(64 * pulse), 30, 120);
+		int botAlpha = Mth.clamp(Math.round(70 * pulse), 30, 110);
+		int topAlpha = Mth.clamp(Math.round(22 * pulse), 10, 50);
 		collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(TETHER_TEXTURE), (pose, vc) -> {
 			for (int i = 0; i < 8; i++) {
 				double a0 = i * (Math.PI / 4.0);
@@ -245,6 +255,7 @@ public final class Level7MirrorReflectionRenderer
 		float flashlightFlinch;
 		float anchorOffsetY;
 		float visualScale = 1.0F;
+		float lean;
 		final MirrorAvatarState avatar = new MirrorAvatarState();
 	}
 

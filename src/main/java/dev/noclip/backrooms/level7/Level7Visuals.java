@@ -61,7 +61,7 @@ public final class Level7Visuals {
 	/** Apparent scale of the Mirror Sea reflection from below so it stays legible across the 48-block drop. */
 	public static float mirrorLensScale(double distance) {
 		double t = Math.clamp((distance - 10.0) / 30.0, 0.0, 1.0);
-		return (float) (1.30 + (2.25 - 1.30) * t);
+		return (float) (1.60 + (2.40 - 1.60) * t);
 	}
 
 	/** Lowest Stage 2 descent height under the Mirror Sea before shattering. */

@@ -310,6 +310,18 @@ public final class Level7ClientTest implements FabricClientGameTest {
 			server.runCommand("effect give @a minecraft:night_vision 5 0 true");
 			context.waitTicks(6);
 			context.takeScreenshot("l7_b11_mirror_reflection");
+			server.runOnServer(s -> { // side-on at eye level, held still: the reflection's model up close
+				var l7 = Level7.active(s);
+				ServerPlayer p = player(s);
+				var mirrors = l7.getEntitiesOfClass(Level7MirrorReflection.class, p.getBoundingBox().inflate(100),
+						r -> p.getUUID().equals(r.ownerUuid()));
+				if (mirrors.isEmpty()) return;
+				var r = mirrors.getFirst();
+				r.advanceToStageForTest(Level7MirrorReflection.STAGE_REACH, 0);
+				p.teleportTo(l7, r.getX() + 3.5, r.getY() - 1.2 - p.getEyeHeight(), r.getZ(), Set.of(), 90.0F, 0.0F, true);
+			});
+			context.waitTicks(8);
+			context.takeScreenshot("l7_b11_mirror_close");
 			context.runOnClient(c -> Look.setLitAuditMode(false));
 			server.runCommand("effect clear @a minecraft:night_vision");
 			server.runOnServer(s -> {
