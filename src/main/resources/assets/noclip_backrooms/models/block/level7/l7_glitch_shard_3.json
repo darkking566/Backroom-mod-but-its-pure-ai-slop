@@ -1,99 +1,101 @@
 {
   "textures": {
-    "s": "noclip_backrooms:block/level7/l7_glitch_shard",
-    "particle": "noclip_backrooms:block/level7/l7_glitch_shard"
+    "s0": "noclip_backrooms:block/level7/l7_glitch_shard_0",
+    "s1": "noclip_backrooms:block/level7/l7_glitch_shard_1",
+    "s2": "noclip_backrooms:block/level7/l7_glitch_shard_2",
+    "particle": "noclip_backrooms:block/level7/l7_glitch_shard_0"
   },
   "elements": [
     {
       "from": [
-        0,
-        0,
-        8
-      ],
-      "to": [
-        16,
-        16,
-        8
-      ],
-      "rotation": {
-        "origin": [
-          8,
-          8,
-          8
-        ],
-        "axis": "y",
-        "angle": 45
-      },
-      "light_emission": 15,
-      "shade": false,
-      "faces": {
-        "north": {
-          "texture": "#s"
-        },
-        "south": {
-          "texture": "#s"
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        0,
-        8
-      ],
-      "to": [
-        16,
-        16,
-        8
-      ],
-      "rotation": {
-        "origin": [
-          8,
-          8,
-          8
-        ],
-        "axis": "y",
-        "angle": -45
-      },
-      "light_emission": 15,
-      "shade": false,
-      "faces": {
-        "north": {
-          "texture": "#s"
-        },
-        "south": {
-          "texture": "#s"
-        }
-      }
-    },
-    {
-      "from": [
         2,
-        2,
+        6,
         8
       ],
       "to": [
-        14,
+        10,
         14,
         8
       ],
       "rotation": {
         "origin": [
-          8,
-          8,
+          6,
+          10,
           8
         ],
         "axis": "x",
         "angle": 22.5
       },
-      "light_emission": 15,
+      "light_emission": 9,
       "shade": false,
       "faces": {
         "north": {
-          "texture": "#s"
+          "texture": "#s0"
         },
         "south": {
-          "texture": "#s"
+          "texture": "#s0"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        0,
+        8
+      ],
+      "to": [
+        15,
+        8,
+        8
+      ],
+      "rotation": {
+        "origin": [
+          11,
+          4,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5
+      },
+      "light_emission": 9,
+      "shade": false,
+      "faces": {
+        "north": {
+          "texture": "#s2"
+        },
+        "south": {
+          "texture": "#s2"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        9,
+        8
+      ],
+      "to": [
+        11,
+        16,
+        8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          12,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "light_emission": 9,
+      "shade": false,
+      "faces": {
+        "north": {
+          "texture": "#s1"
+        },
+        "south": {
+          "texture": "#s1"
         }
       }
     }

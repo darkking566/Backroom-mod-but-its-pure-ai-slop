@@ -174,6 +174,9 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 										: net.minecraft.world.level.block.state.properties.BedPart.FOOT);
 						case RICKETY_STAIRS -> Level7Blocks.RICKETY_STAIRS.defaultBlockState().setValue(StairBlock.FACING, facing);
 						case SHIP_STAIR -> Level7Blocks.SHIP_STAIR.defaultBlockState().setValue(StairBlock.FACING, facing);
+						case PINK_ARCH_STAIR -> Level7Blocks.PINK_ARCH_STAIR.defaultBlockState()
+								.setValue(StairBlock.FACING, facing)
+								.setValue(StairBlock.HALF, part == 1 ? Half.TOP : Half.BOTTOM);
 						case BRONZE_STAIR -> Level7Blocks.BRONZE_STAIR.defaultBlockState()
 								.setValue(StairBlock.FACING, facing)
 								.setValue(StairBlock.HALF, part == 1 ? Half.TOP : Half.BOTTOM);
@@ -516,7 +519,8 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 					if (!onX && !onZ) return null;
 					double r = Math.hypot(onX ? dx : dz, y - Level7Layout.SURFACE_Y);
 					if (y == Level7Layout.SEA_TOP - 2 && r >= 4 && r <= 6.5) return m.slab();
-					if (y >= Level7Layout.SEA_TOP - 1 && r >= 4 && r <= 6.2) return archStone;
+					BlockState ring = archRing(m, onX ? dx : dz, y, 4, 6.2, !onX, archStone);
+					if (ring != null) return ring;
 					if (dx == 0 && dz == 0 && y >= Level7Layout.SURFACE_Y && r < 4) return m.pieces().at(Level7Layout.Piece.ARCH_GATE, Direction.NORTH, 0);
 					if ((dz == 0 || dx == 0) && y >= Level7Layout.SURFACE_Y && Math.hypot(dx, dz) < 3.5 && y < Level7Layout.SURFACE_Y + 3) {
 						return m.pieces().at(Level7Layout.Piece.ARCH_GATE, Direction.NORTH, 0);
@@ -532,14 +536,16 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 					double r = Math.hypot(dx, y - Level7Layout.SURFACE_Y);
 					double inner = main ? 4.0 : 3.2, outer = main ? 6.2 : 5.2;
 					if (y == Level7Layout.SEA_TOP - 2 && r >= inner && r <= outer + 0.3) return m.slab();
-					if (y >= Level7Layout.SEA_TOP - 1 && r >= inner && r <= outer) return archStone;
+					BlockState ring = archRing(m, dx, y, inner, outer, false, archStone);
+					if (ring != null) return ring;
 					if (dz == 0 && y >= Level7Layout.SURFACE_Y && r < 4) return m.pieces().at(Level7Layout.Piece.ARCH_GATE, Direction.NORTH, 0);
 					return null;
 				}
 				if (Math.abs(dz) > 1 || Math.abs(dx) > 6) return null;
 				double r = Math.hypot(dx, y - Level7Layout.SURFACE_Y);
 				if (y == Level7Layout.SEA_TOP - 2 && r >= 4 && r <= 6.5) return m.slab();
-				if (y >= Level7Layout.SEA_TOP - 1 && r >= 4 && r <= 6.2) return archStone;
+				BlockState ring = archRing(m, dx, y, 4, 6.2, false, archStone);
+				if (ring != null) return ring;
 				if (dz == 0 && y >= Level7Layout.SURFACE_Y && r < 4) return m.pieces().at(Level7Layout.Piece.ARCH_GATE, Direction.NORTH, 0);
 			}
 			case ORANGE_FOG -> {
@@ -657,11 +663,11 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		if (deck != null) return deck ? hull(m) : y <= Level7Layout.SEA_TOP ? WATER : AIR;
 		BlockState prop = propeller(m, seed, x, y, z, lx, lz);
 		if (prop != null) return prop;
-		if (lx == Level7Shipwreck.ANCHOR_X && lz == Level7Shipwreck.ANCHOR_Z && y > seabed + 9 && y <= Level7Shipwreck.ANCHOR_TOP) {
+		BlockState anchor = anchor(m, y - seabed, lz - Level7Shipwreck.ANCHOR_Z, lx - Level7Shipwreck.ANCHOR_X); // arms run along x
+		if (anchor != null) return anchor;
+		if (lx == Level7Shipwreck.ANCHOR_X && lz == Level7Shipwreck.ANCHOR_Z && y > seabed + 11 && y <= Level7Shipwreck.ANCHOR_TOP) {
 			return wet(CHAIN, y <= Level7Layout.SEA_TOP);
 		}
-		BlockState anchor = anchor(m, y - seabed, lx - Level7Shipwreck.ANCHOR_X, lz - Level7Shipwreck.ANCHOR_Z);
-		if (anchor != null) return anchor;
 		if (y < 30 && lx >= 96 && lx <= 118) {
 			BlockState bone = piece(m, Level7Shipwreck.crypt(seed, x - lx, z - lz), lx, y, lz, true);
 			if (bone != null) return bone;
@@ -681,6 +687,30 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		return m.pieces().at(Level7Layout.Piece.HULL_PLATE, Direction.NORTH, 0);
 	}
 
+	/**
+	 * One cell of a pink arch ring (radius {@code inner..outer} about the sea surface, {@code a} across the arch, along z
+	 * when {@code alongZ}): stone, or where the ring's edge steps, a stair that rounds it off (upright on the outer curve
+	 * rising toward the crown, upside down on the inner curve); null outside the ring.
+	 */
+	static @Nullable BlockState archRing(Palette m, int a, int y, double inner, double outer, boolean alongZ, BlockState stone) {
+		if (y < Level7Layout.SEA_TOP - 1 || !inRing(a, y, inner, outer)) return null;
+		if (a == 0) return stone;
+		int in = -Integer.signum(a); // one step toward the crown
+		Direction toCrown = alongZ ? (in > 0 ? Direction.SOUTH : Direction.NORTH) : (in > 0 ? Direction.EAST : Direction.WEST);
+		if (!inRing(a, y + 1, inner, outer) && inRing(a + in, y, inner, outer) && !inRing(a - in, y + 1, inner, outer)) {
+			return m.pieces().at(Level7Layout.Piece.PINK_ARCH_STAIR, toCrown, 0, false);
+		}
+		if (y > Level7Layout.SEA_TOP && !inRing(a, y - 1, inner, outer) && inRing(a - in, y, inner, outer) && Math.hypot(a, y - 1 - Level7Layout.SURFACE_Y) < inner) {
+			return m.pieces().at(Level7Layout.Piece.PINK_ARCH_STAIR, toCrown.getOpposite(), 1, false);
+		}
+		return stone;
+	}
+
+	private static boolean inRing(int a, int y, double inner, double outer) {
+		double r = Math.hypot(a, y - Level7Layout.SURFACE_Y);
+		return y >= Level7Layout.SEA_TOP - 1 && r >= inner && r <= outer;
+	}
+
 	/** #10 the cast bronze propeller torn off the stern, standing on its edge: riveted hub nut and beveled 4-blade sweep. */
 	private static @Nullable BlockState propeller(Palette m, long seed, int x, int y, int z, int lx, int lz) {
 		int dz = lz - Level7Layout.HOUSE_CENTER;
@@ -694,43 +724,42 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		if (r <= 1.2 && Math.abs(dz) <= 2 || r <= 2.6 && Math.abs(dz) <= 1) return bronze;
 		if (r > Level7Shipwreck.PROP_R + 0.5) return null;
 		double a = Math.atan2(dy, dx);
-		double bladeSpan = Level7Shipwreck.PROP_R - 1.5;
-		double bladeHalfW = 0.85 + 1.15 * Math.sin(Math.clamp((r - 1.5) / bladeSpan, 0.0, 1.0) * Math.PI);
 		for (int k = 0; k < 4; k++) {
-			double theta = 0.4 + k * Math.PI / 2;
-			double off = a - theta;
-			if (Math.cos(off) <= 0) continue;
-			double twist = r * Math.sin(off);
-			double absTwist = Math.abs(twist);
-			if (absTwist > bladeHalfW + 0.85) continue;
-			boolean inPlane = r <= 3.8 ? Math.abs(dz) <= 1
-					: (dz == 0 && absTwist <= 0.85) || (dz == 1 && twist >= 0.35) || (dz == -1 && twist <= -0.35);
-			if (!inPlane) continue;
-			if (absTwist <= bladeHalfW && r <= Level7Shipwreck.PROP_R - 0.35) {
-				return bronze;
+			double off = a - (0.4 + k * Math.PI / 2);
+			double along = r * Math.cos(off), across = r * Math.sin(off);
+			if (along <= 0) continue;
+			// a broad rounded paddle: narrow at the root, widest two thirds out, closing to a round tip
+			double t = Math.clamp((along - 1.5) / (Level7Shipwreck.PROP_R - 1.5), 0.0, 1.0);
+			double halfW = 0.9 + 1.9 * Math.sin(Math.min(t * 1.35, 1.0) * Math.PI / 2) * Math.sqrt(Math.max(0.0, 1.0 - t * t));
+			boolean thick = along <= 3.8 ? Math.abs(dz) <= 1 : dz == 0;
+			if (!thick) continue;
+			if (Math.abs(across) <= halfW && r <= Level7Shipwreck.PROP_R - 0.4) return bronze;
+			// the rounded tip rim: stairs stepping down toward the blade's end
+			if (dz == 0 && along > Level7Shipwreck.PROP_R - 2.5 && Math.abs(across) <= halfW + 0.7 && r <= Level7Shipwreck.PROP_R + 0.4) {
+				Direction stairFacing = dx <= 0 ? Direction.EAST : Direction.WEST;
+				return m.pieces().at(Level7Layout.Piece.BRONZE_STAIR, stairFacing, dy >= 0 ? 0 : 1, y <= Level7Layout.SEA_TOP);
 			}
-			// Bevel the outer curve and paddle flanks with verdigris bronze stairs facing inward toward the blade core
-			double sign = twist >= 0 ? -1.0 : 1.0;
-			double inwardX = -Math.sin(theta) * sign - (r > Level7Shipwreck.PROP_R - 0.8 ? Math.cos(theta) * 0.7 : 0.0);
-			double inwardY = Math.cos(theta) * sign - (r > Level7Shipwreck.PROP_R - 0.8 ? Math.sin(theta) * 0.7 : 0.0);
-			Direction stairFacing = inwardX >= 0 ? Direction.EAST : Direction.WEST;
-			int stairHalfTop = inwardY >= 0 ? 1 : 0;
-			return m.pieces().at(Level7Layout.Piece.BRONZE_STAIR, stairFacing, stairHalfTop, y <= Level7Layout.SEA_TOP);
 		}
 		return null;
 	}
 
-	/** #01 the anchor on the floor under its chain: tall shank, flanged stock across top, curved sweeping arms & flukes. */
-	private static @Nullable BlockState anchor(Palette m, int up, int dx, int dz) {
-		if (up < 1 || up > 9 || Math.abs(dx) > 3 || Math.abs(dz) > 5) return null;
-		boolean shank = Math.abs(dx) == 0 && dz == 0 && up <= 7;
-		boolean stock = up == 7 && dz == 0 && Math.abs(dx) <= 3;
-		boolean stockCap = up >= 6 && up <= 8 && dz == 0 && Math.abs(dx) == 3;
-		boolean crown = up == 1 && dx == 0 && Math.abs(dz) <= 2;
-		boolean arm = dx == 0 && (up == 2 && Math.abs(dz) == 3 || up == 3 && Math.abs(dz) == 4 || up == 4 && Math.abs(dz) == 5);
-		boolean fluke = up == 4 && Math.abs(dz) == 4 && Math.abs(dx) <= 1;
-		if (shank || stock || stockCap || crown || arm || fluke) return hull(m);
-		return up >= 8 && dx == 0 && dz == 0 ? m.pieces().at(Level7Layout.Piece.RIVET_WALL, Direction.NORTH, 0) : null;
+	/**
+	 * #01 the anchor standing on its crown under its chain, in dark riveted iron against the rust: a shank, arms that
+	 * sweep up in one continuous curve to broad spade flukes, a stock across the top (at right angles to the arms) with
+	 * knobbed ends, and the ring the chain runs through.
+	 */
+	static @Nullable BlockState anchor(Palette m, int up, int dx, int dz) {
+		if (up < 1 || up > 11 || Math.abs(dx) > 4 || Math.abs(dz) > 6) return null;
+		BlockState iron = m.pieces().at(Level7Layout.Piece.RIVET_WALL, Direction.NORTH, 0);
+		double arc = Math.hypot(dz, up - 6.5);
+		boolean shank = dx == 0 && dz == 0 && up <= 9;
+		boolean arms = dx == 0 && up <= 5 && Math.abs(arc - 5.5) <= 0.75;
+		boolean fluke = Math.abs(dz) >= 4 && Math.abs(dz) <= 6 && up >= 3 && up <= 6 && Math.abs(dx) <= (up == 4 || up == 5 ? 1 : 0)
+				&& Math.abs(dz) + (6 - up) * 0.5 <= 6.5;
+		boolean stock = up == 9 && dz == 0 && Math.abs(dx) <= 4;
+		boolean knob = dz == 0 && Math.abs(dx) == 4 && (up == 8 || up == 10);
+		boolean ring = dx == 0 && (up == 10 && Math.abs(dz) == 1 || up == 11 && dz == 0);
+		return shank || arms || fluke || stock || knob || ring ? iron : null;
 	}
 
 	/** An emergency lamp: its colour and state ride in the piece's part (state << 1 | red). */
@@ -855,12 +884,16 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 			case "l7_ship_04" -> { // the crystal chandelier's chain
 				if (lx == cx && lz == cz && y >= r.maxY() - 1) return wet(CHAIN, water);
 			}
-			case "l7_ship_06" -> { // the grand staircase, a spiral round a post with steps missing
-				if (lx == cx && lz == cz) return hull(m);  // not the beam: its bands would ring the post every block
+			case "l7_ship_06" -> { // the grand staircase: a spiral of two-wide treads round a bronze newel, a few steps gone
+				if (lx == cx && lz == cz) return m.pieces().at(Level7Layout.Piece.VERDIGRIS_BRONZE, Direction.NORTH, 0, water);
 				int k = y - r.minY() - 1;
 				double a = k * Math.PI / 4;
-				if (k % 5 != 3 && lx == cx + (int) Math.round(2.4 * Math.cos(a)) && lz == cz + (int) Math.round(2.4 * Math.sin(a))) {
-					return m.pieces().at(Level7Layout.Piece.SHIP_STAIR, Direction.from2DDataValue(k & 3), 0, water);
+				if (k % 7 != 4) {
+					for (double reach : new double[] {1.2, 2.4}) {
+						if (lx == cx + (int) Math.round(reach * Math.cos(a)) && lz == cz + (int) Math.round(reach * Math.sin(a))) {
+							return m.pieces().at(Level7Layout.Piece.SHIP_STAIR, Direction.from2DDataValue(k & 3), 0, water);
+						}
+					}
 				}
 			}
 			case "l7_ship_07" -> { // two grated decks, the top one with a way up, and marine diesel piston assemblies

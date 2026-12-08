@@ -637,6 +637,7 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				thing[0].hurtServer(Level7.active(s), s.overworld().damageSources().playerAttack(player(s)), 50);
 				if (thing[0].getHealth() < health) throw new IllegalStateException("The Thing was hurt");
 				var crevice = new net.minecraft.core.BlockPos(c7 + 12, 45, c7);
+				Level7.active(s).getChunk(crevice); // an unloaded chunk would count as open water and pass anything
 				if (Level7.active(s).noCollision(dev.noclip.backrooms.monsters.Monsters.THING_OF_LEVEL7.getSpawnAABB(crevice.getX() + 0.5, crevice.getY(), crevice.getZ() + 0.5))) {
 					throw new IllegalStateException("The Thing would fit through the crevice");
 				}
@@ -969,7 +970,7 @@ public final class Level7ClientTest implements FabricClientGameTest {
 			shoot(context, game, sx + 59.5, 107, sz + 70.5, 90, 5, "l7_b22r_promenade");
 			shoot(context, game, refit[0] + 0.5, refit[1], refit[2] + 0.5, refit[3], 15, "l7_b22r_cabin");
 			shoot(context, game, sx + 70.5, 86, sz + 80.5, 90, 20, "l7_b22r_hull");
-			shoot(context, game, sx + 13.5, refit[4] + 5, sz + 93.5, 180, 12, "l7_b22r_anchor");
+			shoot(context, game, sx + 13.5, refit[4] + 6, sz + 96.5, 180, 8, "l7_b22r_anchor");
 
 			// Inside the house looking at the door, then out over the porch hole looking down at the sea.
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1, Level7Layout.HOUSE_MIN + 1.5, 0, 10, "l7_b02_house_door");

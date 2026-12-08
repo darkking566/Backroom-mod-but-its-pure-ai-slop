@@ -122,7 +122,7 @@ RULES = [
     (r"l7_lifeboat_davit|l7_ship_pipe|l7_shipping_container|l7_wrecked_bunk", [d("scrap_metal", 1, 3), d("rusty_screws", 1, 2, 0.5)]),
     (r"l7_crystal_chandelier|l7_emergency_light", GLASS_LIGHT),
     (r"l7_ship_glass|l7_modern_glass", [d("office_glass", 1, 1)]),
-    (r"l7_modern_stucco|l7_pink_arch_stone|l7_hospital_tile", [d("plaster_dust", 1, 2), d("concrete_rubble", 1, 1, 0.4)]),
+    (r"l7_modern_stucco|l7_pink_arch_stone|l7_pink_arch_stair|l7_hospital_tile", [d("plaster_dust", 1, 2), d("concrete_rubble", 1, 1, 0.4)]),
     (r"l7_verdigris_bronze|l7_engine_block|l7_engine_piston|l7_hull_porthole", [d("scrap_metal", 1, 2), d("rusty_screws", 1, 2, 0.5)]),
     (r"l7_rusted_girder", [d("scrap_metal", 1, 2), d("rusty_screws", 1, 2, 0.5)]),
     (r"l7_bronze_stair", [d("brass_ingot", 1, 1, 0.4), d("scrap_metal", 1, 2)]),

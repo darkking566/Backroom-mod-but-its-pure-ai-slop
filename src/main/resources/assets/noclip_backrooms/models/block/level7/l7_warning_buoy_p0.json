@@ -2,40 +2,74 @@
   "parent": "minecraft:block/block",
   "textures": {
     "paint": "noclip_backrooms:block/level7/l7_prop_buoy_paint",
-    "lamp": "noclip_backrooms:block/level7/l7_lamp_tube_dying",
+    "white": "noclip_backrooms:block/level7/l7_prop_buoy_white",
     "steel": "noclip_backrooms:block/level7/l7_prop_bunk_steel",
+    "lamp": "noclip_backrooms:block/level7/l7_emergency_lens_red",
+    "dark": "noclip_backrooms:block/level7/l7_prop_tar",
     "particle": "noclip_backrooms:block/level7/l7_prop_buoy_paint"
   },
   "elements": [
     {
       "from": [
-        3,
+        6.5,
         0,
-        3
+        6.5
       ],
       "to": [
-        13,
-        12,
-        13
+        9.5,
+        8,
+        9.5
       ],
       "faces": {
         "north": {
-          "texture": "#paint"
+          "texture": "#steel"
         },
         "south": {
-          "texture": "#paint"
+          "texture": "#steel"
         },
         "east": {
-          "texture": "#paint"
+          "texture": "#steel"
         },
         "west": {
-          "texture": "#paint"
+          "texture": "#steel"
         },
         "up": {
-          "texture": "#paint"
+          "texture": "#steel"
         },
         "down": {
-          "texture": "#paint"
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        6,
+        5.5
+      ],
+      "to": [
+        10.5,
+        9,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "down": {
+          "texture": "#dark"
         }
       }
     },
@@ -43,63 +77,127 @@
       "from": [
         2,
         9,
-        2
+        4
       ],
       "to": [
         14,
-        11,
-        14
+        16,
+        12
       ],
       "faces": {
         "north": {
-          "texture": "#steel"
+          "texture": "#paint"
         },
         "south": {
-          "texture": "#steel"
+          "texture": "#paint"
         },
         "east": {
-          "texture": "#steel"
+          "texture": "#paint"
         },
         "west": {
-          "texture": "#steel"
+          "texture": "#paint"
         },
         "up": {
-          "texture": "#steel"
+          "texture": "#paint"
         },
         "down": {
-          "texture": "#steel"
+          "texture": "#paint"
         }
       }
     },
     {
       "from": [
-        7,
-        12,
-        7
+        4,
+        9,
+        2
       ],
       "to": [
-        9,
+        12,
         16,
-        9
+        14
       ],
       "faces": {
         "north": {
-          "texture": "#steel"
+          "texture": "#paint"
         },
         "south": {
-          "texture": "#steel"
+          "texture": "#paint"
         },
         "east": {
-          "texture": "#steel"
+          "texture": "#paint"
         },
         "west": {
-          "texture": "#steel"
+          "texture": "#paint"
         },
         "up": {
-          "texture": "#steel"
+          "texture": "#paint"
         },
         "down": {
-          "texture": "#steel"
+          "texture": "#paint"
+        }
+      }
+    },
+    {
+      "from": [
+        1.8,
+        13,
+        3.8
+      ],
+      "to": [
+        14.2,
+        15.5,
+        12.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#white"
+        },
+        "south": {
+          "texture": "#white"
+        },
+        "east": {
+          "texture": "#white"
+        },
+        "west": {
+          "texture": "#white"
+        },
+        "up": {
+          "texture": "#white"
+        },
+        "down": {
+          "texture": "#white"
+        }
+      }
+    },
+    {
+      "from": [
+        3.8,
+        13,
+        1.8
+      ],
+      "to": [
+        12.2,
+        15.5,
+        14.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#white"
+        },
+        "south": {
+          "texture": "#white"
+        },
+        "east": {
+          "texture": "#white"
+        },
+        "west": {
+          "texture": "#white"
+        },
+        "up": {
+          "texture": "#white"
+        },
+        "down": {
+          "texture": "#white"
         }
       }
     }

@@ -2,20 +2,22 @@
   "parent": "minecraft:block/block",
   "textures": {
     "bone": "noclip_backrooms:block/level7/l7_prop_bone",
+    "pale": "noclip_backrooms:block/level7/l7_prop_bone",
     "dark": "noclip_backrooms:block/level7/l7_prop_bone_stained",
+    "tar": "noclip_backrooms:block/level7/l7_prop_tar",
     "particle": "noclip_backrooms:block/level7/l7_prop_bone"
   },
   "elements": [
     {
       "from": [
-        3.5,
         0,
-        0.5
+        0,
+        13
       ],
       "to": [
-        4.699999999999999,
-        1,
-        1.7
+        8,
+        3,
+        16
       ],
       "faces": {
         "north": {
@@ -40,14 +42,14 @@
     },
     {
       "from": [
-        8.5,
         0,
-        0.5
+        0,
+        15
       ],
       "to": [
-        9.7,
-        1,
-        1.7
+        9,
+        2,
+        16
       ],
       "faces": {
         "north": {
@@ -67,6 +69,102 @@
         },
         "down": {
           "texture": "#bone"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        3,
+        14
+      ],
+      "to": [
+        7,
+        7,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bone"
+        },
+        "south": {
+          "texture": "#bone"
+        },
+        "east": {
+          "texture": "#bone"
+        },
+        "west": {
+          "texture": "#bone"
+        },
+        "up": {
+          "texture": "#bone"
+        },
+        "down": {
+          "texture": "#bone"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        1.5,
+        11
+      ],
+      "to": [
+        8,
+        3.5,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "down": {
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "from": [
+        1.5,
+        0,
+        12.6
+      ],
+      "to": [
+        6.5,
+        1.5,
+        13.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tar"
+        },
+        "south": {
+          "texture": "#tar"
+        },
+        "east": {
+          "texture": "#tar"
+        },
+        "west": {
+          "texture": "#tar"
+        },
+        "up": {
+          "texture": "#tar"
+        },
+        "down": {
+          "texture": "#tar"
         }
       }
     }

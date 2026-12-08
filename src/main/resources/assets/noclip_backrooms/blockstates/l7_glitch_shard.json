@@ -1,10 +1,128 @@
 {
   "variants": {
-    "waterlogged=false": {
-      "model": "noclip_backrooms:block/level7/l7_glitch_shard"
-    },
-    "waterlogged=true": {
-      "model": "noclip_backrooms:block/level7/l7_glitch_shard"
-    }
+    "waterlogged=false": [
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_0"
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_0",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_0",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_0",
+        "y": 270
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_1"
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_1",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_1",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_1",
+        "y": 270
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_2"
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_2",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_2",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_2",
+        "y": 270
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_3"
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_3",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_3",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_3",
+        "y": 270
+      }
+    ],
+    "waterlogged=true": [
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_0"
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_0",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_0",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_0",
+        "y": 270
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_1"
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_1",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_1",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_1",
+        "y": 270
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_2"
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_2",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_2",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_2",
+        "y": 270
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_3"
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_3",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_3",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_glitch_shard_3",
+        "y": 270
+      }
+    ]
   }
 }

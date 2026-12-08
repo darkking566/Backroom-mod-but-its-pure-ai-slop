@@ -215,6 +215,9 @@ public final class Level7Blocks {
 			p -> new SunkenBigPropBlock(p, 1, 1, 16));
 	public static final Block BRONZE_STAIR = register("l7_bronze_stair", metal(MapColor.WARPED_NYLIUM).noOcclusion(),
 			p -> new StairBlock(Blocks.IRON_BLOCK.defaultBlockState(), p));
+	/** Rounds off the pink arch's stepped curve, inside and out. */
+	public static final Block PINK_ARCH_STAIR = register("l7_pink_arch_stair", concrete(MapColor.TERRACOTTA_PINK).noOcclusion(),
+			p -> new StairBlock(Blocks.STONE.defaultBlockState(), p));
 
 	private Level7Blocks() {
 	}

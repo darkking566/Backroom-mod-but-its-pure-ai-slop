@@ -160,6 +160,7 @@ TEXTURES = [
     lambda: fabric("l7_prop_rotten_fiber", 816, (66, 90, 56)),
     # B15 exits
     lambda: metal("l7_prop_buoy_paint", 817, (196, 92, 36), rust=0.5, sm=0.4),
+    lambda: metal("l7_prop_buoy_white", 837, (206, 200, 186), rust=0.45, sm=0.4),
     lambda: metal("l7_prop_car_paint", 818, (70, 88, 96), rust=0.75, sm=0.35),
     lambda: metal("l7_prop_brass", 830, (176, 140, 64), rust=0.2, sm=0.6),
     # wreck refit: velvet, container steel, crystal drops, emergency lenses, the crew's wet paper
@@ -641,35 +642,59 @@ def gravity_water():
 
 
 def glitch_shard():
-    """Overlapping glowing triangles and angles (cutout, full emission), on two crossed planes and a tilted third."""
+    """Shards of broken light (Fandom: glitch patterns, overlapping glowing triangles and angles). Three textures of a few
+    large splintered triangles and four plane layouts, picked per block by the blockstate, so a seam never reads as a grid.
+    Cutout, dim emission: they glint rather than glow."""
     name = "l7_glitch_shard"
-    rng = np.random.default_rng(821)
-    img = np.zeros((P, P, 4), np.float32)
     yy, xx = np.mgrid[0:P, 0:P].astype(np.float32)
-    for _ in range(9):
-        p = rng.uniform(4, 60, (3, 2))
-        def side(a, b):
-            return (b[0] - a[0]) * (yy - a[1]) - (b[1] - a[1]) * (xx - a[0])
-        s1, s2, s3 = side(p[0], p[1]), side(p[1], p[2]), side(p[2], p[0])
-        inside = ((s1 >= 0) & (s2 >= 0) & (s3 >= 0)) | ((s1 <= 0) & (s2 <= 0) & (s3 <= 0))
-        edge = inside & ~(np.roll(inside, 2, 0) & np.roll(inside, -2, 0) & np.roll(inside, 2, 1) & np.roll(inside, -2, 1))
-        col = rng.choice([(150, 255, 245), (230, 250, 255), (120, 200, 255)])
-        img[edge, :3] = col
-        img[edge, 3] = 255
-        img[inside & ~edge & (rng.random((P, P)) > 0.85), :] = (*col, 255)
-    u8 = img.astype(np.uint8)
+    for v in range(3):
+        rng = np.random.default_rng(821 + v)
+        img = np.zeros((P, P, 4), np.float32)
+        for _ in range(3 + v):
+            c = rng.uniform(14, 50, 2)
+            ang = rng.uniform(0, 2 * np.pi) + np.array([0, 2.3, 4.0]) + rng.uniform(-0.5, 0.5, 3)
+            rad = rng.uniform(10, 26, 3)
+            p = np.stack([c[0] + rad * np.cos(ang), c[1] + rad * np.sin(ang)], 1)
+            def side(a, b):
+                return (b[0] - a[0]) * (yy - a[1]) - (b[1] - a[1]) * (xx - a[0])
+            s1, s2, s3 = side(p[0], p[1]), side(p[1], p[2]), side(p[2], p[0])
+            inside = ((s1 >= 0) & (s2 >= 0) & (s3 >= 0)) | ((s1 <= 0) & (s2 <= 0) & (s3 <= 0))
+            edge = inside & ~(np.roll(inside, 1, 0) & np.roll(inside, -1, 0) & np.roll(inside, 1, 1) & np.roll(inside, -1, 1))
+            col = np.array(rng.choice([(168, 226, 230), (206, 232, 236), (128, 184, 214)]), np.float32)
+            # a solid splinter of dark glass, banded along one direction, with a few bright streaks
+            band = np.sin((xx * np.cos(ang[0]) + yy * np.sin(ang[0])) * 0.9 + rng.uniform(0, 6))
+            fill = inside & ~edge
+            shade = 0.34 + 0.12 * band + np.where(band > 0.85, 0.3, 0.0) + rng.uniform(-0.04, 0.04, (P, P))
+            img[fill, :3] = col * shade[fill][:, None]
+            img[fill, 3] = 255
+            img[edge, :3] = col
+            img[edge, 3] = 255
+        u8 = img.astype(np.uint8)
+        for d in (TEX, TEX_REAL):
+            Image.fromarray(u8, mode="RGBA").save(d / f"{name}_{v}.png")
     for d in (TEX, TEX_REAL):
-        Image.fromarray(u8, mode="RGBA").save(d / f"{name}.png")
-    tex = f"noclip_backrooms:block/level7/{name}"
-    def plane(fr, to, rot):
-        return {"from": fr, "to": to, "rotation": rot, "light_emission": 15, "shade": False,
-                "faces": {"north": {"texture": "#s"}, "south": {"texture": "#s"}}}
-    write_json(MODELS / f"{name}.json", {"textures": {"s": tex, "particle": tex}, "elements": [
-        plane([0, 0, 8], [16, 16, 8], {"origin": [8, 8, 8], "axis": "y", "angle": 45}),
-        plane([0, 0, 8], [16, 16, 8], {"origin": [8, 8, 8], "axis": "y", "angle": -45}),
-        plane([2, 2, 8], [14, 14, 8], {"origin": [8, 8, 8], "axis": "x", "angle": 22.5})]})
-    write_json(ASSETS / "blockstates" / f"{name}.json",
-               {"variants": {f"waterlogged={w}": {"model": f"noclip_backrooms:block/level7/{name}"} for w in ("false", "true")}})
+        (d / f"{name}.png").unlink(missing_ok=True)
+    def plane(fr, to, rot, tex):
+        return {"from": fr, "to": to, "rotation": rot, "light_emission": 9, "shade": False,
+                "faces": {"north": {"texture": f"#{tex}"}, "south": {"texture": f"#{tex}"}}}
+    textures = {f"s{v}": f"noclip_backrooms:block/level7/{name}_{v}" for v in range(3)}
+    textures["particle"] = textures["s0"]
+    layouts = [
+        [plane([1, 3, 8], [15, 15, 8], {"origin": [8, 8, 8], "axis": "y", "angle": 22.5}, "s0"),
+         plane([4, 0, 8], [12, 9, 8], {"origin": [8, 4, 8], "axis": "x", "angle": -45}, "s1")],
+        [plane([0, 5, 8], [11, 16, 8], {"origin": [6, 10, 8], "axis": "z", "angle": 45}, "s1"),
+         plane([6, 1, 8], [16, 10, 8], {"origin": [10, 6, 8], "axis": "y", "angle": -45}, "s2")],
+        [plane([3, 2, 8], [16, 14, 8], {"origin": [9, 8, 8], "axis": "y", "angle": -22.5}, "s2")],
+        [plane([2, 6, 8], [10, 14, 8], {"origin": [6, 10, 8], "axis": "x", "angle": 22.5}, "s0"),
+         plane([7, 0, 8], [15, 8, 8], {"origin": [11, 4, 8], "axis": "z", "angle": -22.5}, "s2"),
+         plane([4, 9, 8], [11, 16, 8], {"origin": [8, 12, 8], "axis": "y", "angle": 45}, "s1")],
+    ]
+    for i, els in enumerate(layouts):
+        write_json(MODELS / f"{name}_{i}.json", {"textures": textures, "elements": els})
+    (MODELS / f"{name}.json").unlink(missing_ok=True)
+    pick = [{"model": f"noclip_backrooms:block/level7/{name}_{i}", **({"y": r} if r else {})}
+            for i in range(len(layouts)) for r in (0, 90, 180, 270)]
+    write_json(ASSETS / "blockstates" / f"{name}.json", {"variants": {f"waterlogged={w}": pick for w in ("false", "true")}})
 
 
 def sideways_boat():
@@ -803,41 +828,92 @@ def rot(el, angle, axis, origin):
     return el
 
 
+def loose_at(size, fr, to, tex, angle, axis, origin):
+    """A rotated element given in whole-piece pixels, moved into the cell that holds its origin (sculpt's loose)."""
+    w, d, _ = size
+    cx, cy, cz = (min(int(origin[i] // 16), (w, 99, d)[i] - 1) for i in range(3))
+    o = (16 * cx, 16 * cy, 16 * cz)
+    el = box([fr[i] - o[i] for i in range(3)], [to[i] - o[i] for i in range(3)], tex)
+    return ((cy * d + cz) * w + cx, rot(el, angle, axis, [origin[i] - o[i] for i in range(3)]))
+
+
+def needle(x, z, y0, length, tex="bone", up=True):
+    """A tooth: a thick root and a thin point."""
+    root = min(3.0, length * 0.4)
+    if up:
+        return [([x, y0, z], [x + 1.4, y0 + root, z + 1.4], tex),
+                ([x + 0.35, y0 + root, z + 0.35], [x + 1.05, y0 + length, z + 1.05], "pale")]
+    return [([x, y0 - root, z], [x + 1.4, y0, z + 1.4], tex),
+            ([x + 0.35, y0 - length, z + 0.35], [x + 1.05, y0 - root, z + 1.05], "pale")]
+
+
 def jawed_skull():
-    """2x2x2: the huge lower jaw thrust forward (-z), long needle teeth up and down, a small cranium behind."""
-    t = tx(bone="l7_prop_bone", dark="l7_prop_bone_stained")
-    b = [([1, 0, 0], [31, 5, 18], "bone"), ([3, 5, 2], [29, 6.5, 16], "dark"),        # the huge lower jaw, gum line
-         ([1, 0, 18], [6, 16, 22], "bone"), ([26, 0, 18], [31, 16, 22], "bone"),   # hinges rising to the skull
-         ([8, 12, 8], [24, 16, 20], "bone"), ([10, 15, 18], [22, 25, 28], "bone"),  # short snout, small cranium
-         ([11, 19, 17.5], [14.5, 22, 18.5], "dark"), ([17.5, 19, 17.5], [21, 22, 18.5], "dark"),  # sockets
-         ([13, 1, 26], [19, 9, 31], "bone")]                                       # neck stump
-    for i, x in enumerate([2 + 2.5 * k for k in range(11)]):
-        b.append(([x, 5, 0.5], [x + 1.2, 17 if i % 2 else 12, 1.7], "bone"))      # lower teeth, long needles and short
-        b.append(([x + 1.2, 9, 8.5], [x + 2.2, 12, 9.5], "bone"))                  # upper teeth hanging from the snout
+    """2x2x2: a rounded cranium with deep sockets and a short snout, and under it the huge lower jaw thrust forward
+    (-z) on long rami, a crown of needle teeth along it, the neck's first vertebrae behind."""
+    t = tx(bone="l7_prop_bone", pale="l7_prop_bone", dark="l7_prop_bone_stained", tar="l7_prop_tar")
+    b = [([8, 10, 13], [24, 19, 28], "bone"), ([7, 12, 15], [25, 18, 26], "bone"), ([9, 19, 14], [23, 23, 27], "bone"),
+         ([11, 23, 16], [21, 25, 25], "bone"),                                          # the cranium, rounded off
+         ([8, 17.5, 11], [24, 19.5, 13.5], "dark"),                                     # brow ridge
+         ([9.5, 13.5, 12.6], [14.5, 17.5, 13.2], "tar"), ([17.5, 13.5, 12.6], [22.5, 17.5, 13.2], "tar"),  # sockets
+         ([6, 11, 11], [9, 14, 19], "bone"), ([23, 11, 11], [26, 14, 19], "bone"),     # cheekbones
+         ([10.5, 9, 5], [21.5, 13.5, 13], "bone"), ([12, 13.5, 6], [20, 15, 13], "dark"),  # snout
+         ([14.5, 10.5, 4.6], [17.5, 12.5, 5.2], "tar"),                                 # nasal hole
+         ([5, 0, 0], [27, 3.5, 4], "bone"), ([4, 0.5, 4], [7.5, 3.5, 21], "bone"), ([24.5, 0.5, 4], [28, 3.5, 21], "bone"),  # the jaw
+         ([4.5, 3.5, 17], [7.5, 11, 20.5], "dark"), ([24.5, 3.5, 17], [27.5, 11, 20.5], "dark"),  # rami up to the hinges
+         ([14, 8, 28], [18, 12, 30], "dark"), ([13, 7.5, 30], [19, 12.5, 32], "bone")]  # the neck's first vertebrae
+    for i, x in enumerate([6 + 2.2 * k for k in range(10)]):
+        b += needle(x, 1.2, 3.5, 11 if i % 2 else 6.5)                                  # the front crown, long and short
+    for z in (6, 9.5, 13):
+        b += needle(4.6, z, 3.5, 5) + needle(26, z, 3.5, 5)                             # along the sides of the jaw
+    for x in (11, 13.4, 15.8, 18.2):
+        b += needle(x, 5.4, 9, 4, up=False)                                             # hanging from the snout
     sculpt("l7_jawed_skull", (2, 2, 2), b, t)
 
 
 def giant_ribcage():
-    """3x2x2: spine along the top, ribs arching down both sides, some snapped off."""
+    """3x2x2 lying on its back: a spine of knobbed vertebrae down the middle, ribs leaving it level, bending down at a
+    shoulder and dropping to the rock on both sides; a few snapped short."""
+    size = (3, 2, 2)
     t = tx(bone="l7_prop_bone", dark="l7_prop_bone_stained")
-    b = [([0, 20, 14], [48, 25, 18], "bone")]
-    for i, x in enumerate(range(3, 46, 6)):
-        b.append(([x - 1, 19, 13], [x + 3, 26, 19], "dark"))                      # vertebra
-        short = 12 if i % 3 == 1 else 2
-        b += [([x, 20, 5], [x + 2, 22, 14], "bone"), ([x, 20, 18], [x + 2, 22, 27], "bone"),
-              ([x, short, 4], [x + 2, 21, 6], "bone"), ([x, 2, 26], [x + 2, 21, 28], "bone"),
-              ([x, 2, 6], [x + 2, 4, 9], "bone"), ([x, 2, 23], [x + 2, 4, 26], "bone")]
-    sculpt("l7_giant_ribcage", (3, 2, 2), b, t)
+    b = [([0, 22, 15], [48, 24, 17], "bone")]
+    loose = []
+    for i, x in enumerate((3, 8, 13, 18, 23, 28, 33, 38, 43)):
+        b += [([x - 1, 21, 14], [x + 2.5, 25, 18], "dark"), ([x, 25, 15.25], [x + 1.5, 28 + (i % 2), 16.75], "bone"),
+              ([x - 0.5, 22.5, 12], [x + 2, 24, 20], "bone")]                           # vertebra, spine, side processes
+        reach = 1.0 - abs(i - 4) * 0.08                                                 # longest at the middle of the chest
+        for side in (-1, 1):
+            snapped = (i * 3 + side) % 5 == 0
+            z0 = 16 + side * 2
+            zo = 16 + side * 8
+            b.append(([x, 21, min(z0, zo)], [x + 1.5, 23, max(z0, zo)], "bone"))        # out from the spine
+            seg = 7 * reach
+            fr, to = ([x, 21, zo], [x + 1.5, 23, zo + seg]) if side > 0 else ([x, 21, zo - seg], [x + 1.5, 23, zo])
+            loose.append(loose_at(size, fr, to, "bone", 45 * side, "x", [x, 22, zo]))  # the bend at the shoulder
+            if snapped:
+                continue
+            zc = zo + side * seg * 0.707
+            top = 22 - seg * 0.707 + 1
+            zc0, zc1 = sorted((zc, zc - side * 1.5))
+            b.append(([x, 2 + (i % 3), zc0], [x + 1.5, top, zc1], "bone"))              # down to the rock
+            b.append(([x, 1, min(zc0, zc0 - side * 2.5)], [x + 1.5, 2.5 + (i % 3), max(zc1, zc1 - side * 2.5)], "dark"))  # tip, curling in
+    sculpt("l7_giant_ribcage", size, b, t, loose=loose)
 
 
 def finned_leg():
-    """3x1x1 lying limb: thigh, knee, shin, and a foot spread into a fin of thin rays."""
+    """3x1x1 lying limb: a thigh bone with its ball and knuckles, the two shin bones side by side, the ankle, and the
+    foot spread into a fan of long rays with dried webbing between them."""
+    size = (3, 1, 1)
     t = tx(bone="l7_prop_bone", dark="l7_prop_bone_stained")
-    b = [([0, 0, 6], [17, 4, 10], "bone"), ([16, 0, 5], [21, 5, 11], "dark"), ([20, 0.5, 6.5], [34, 3.5, 9.5], "bone"),
-         ([33, 0, 5], [36, 3, 11], "dark"), ([34, 0.4, 3], [44, 0.9, 13], "dark")]
-    loose = [(2, rot(box([2, 0.5, 7.5], [15, 1.5, 8.5], "bone"), a, "y", [2, 1, 8])) for a in (-22.5, 0, 22.5)]
-    loose += [(2, rot(box([2, 0.5, 7.5], [13, 1.5, 8.5], "bone"), a, "y", [2, 1, 8])) for a in (-45, 45)]
-    sculpt("l7_finned_leg", (3, 1, 1), b, t, loose=loose)
+    b = [([0, 0.5, 5.5], [4, 5, 10.5], "bone"), ([3.5, 1, 6.5], [16, 3.5, 9.5], "bone"),  # head of the femur, shaft
+         ([15, 0, 5], [19.5, 4.5, 8], "dark"), ([15, 0, 8.5], [19.5, 4.5, 11.5], "dark"),  # its two knuckles
+         ([19, 0.5, 5.5], [33, 3, 8], "bone"), ([19, 0.5, 9], [33, 2, 10.5], "bone"),      # tibia and fibula
+         ([32.5, 0, 5], [36.5, 3, 11], "dark")]                                           # the ankle
+    loose = []
+    for k, a in enumerate((-45, -22.5, 0, 22.5, 45)):
+        length = 11 if k in (1, 2, 3) else 8
+        loose.append(loose_at(size, [36, 0.5, 7.5], [36 + length, 1.6, 8.5], "bone", a, "y", [36, 1, 8]))
+    b.append(([37, 0.2, 3.5], [45, 0.6, 12.5], "dark"))  # the dried webbing under the rays
+    sculpt("l7_finned_leg", size, b, t, loose=loose)
 
 
 def fish_skull():
@@ -1156,7 +1232,15 @@ def ship_stair():
 
 def bronze_stair():
     """Verdigris bronze stair for beveling the sunken colossus propeller blades."""
-    name, tex = "l7_bronze_stair", "noclip_backrooms:block/level7/l7_verdigris_bronze"
+    stair("l7_bronze_stair", "noclip_backrooms:block/level7/l7_verdigris_bronze")
+
+
+def pink_arch_stair():
+    """Pink arch stone stair that rounds off the arches' stepped curve."""
+    stair("l7_pink_arch_stair", "noclip_backrooms:block/level7/l7_pink_arch_stone")
+
+
+def stair(name, tex):
     for suffix, parent in (("", "stairs"), ("_inner", "inner_stairs"), ("_outer", "outer_stairs")):
         write_json(MODELS / f"{name}{suffix}.json", {"parent": f"minecraft:block/{parent}",
                                                      "textures": {"bottom": tex, "top": tex, "side": tex}})
@@ -1237,10 +1321,7 @@ def exits():
     sculpt("l7_rusted_car", (3, 2, 2), b, t)
     sculpt("l7_hold_car", (3, 2, 2), b, t)  # B22: the same car, hanging in the wreck's hold (no exit)
     write_json(LOOT / "l7_rusted_car.json", {"type": "minecraft:block", "pools": []})
-    # warning buoy for the orange fog: a float and a mast with a lamp
-    t = tx(paint="l7_prop_buoy_paint", lamp="l7_lamp_tube_dying", steel="l7_prop_bunk_steel")
-    b = [([3, 0, 3], [13, 12, 13], "paint"), ([2, 9, 2], [14, 11, 14], "steel"), ([7, 12, 7], [9, 22, 9], "steel"), ([6, 22, 6], [10, 26, 10], "lamp")]
-    sculpt("l7_warning_buoy", (1, 1, 2), b, t)
+    warning_buoy()
     for name in ("l7_rusted_car",):
         (ASSETS / "items" / f"{name}.json").unlink(missing_ok=True)
         (ITEM_MODELS / f"{name}.json").unlink(missing_ok=True)
@@ -1254,6 +1335,37 @@ def exits():
                             box([4, 0, 4], [12, 8, 12], "lit", 15), box([6, 8, 6], [10, 12, 10], "lit", 15), box([2, 2, 6], [14, 6, 10], "lit", 15)]})):
         write_json(MODELS / f"{name}.json", model)
         write_json(ASSETS / "blockstates" / f"{name}.json", {"variants": {"": {"model": f"noclip_backrooms:block/level7/{name}"}}})
+
+
+def warning_buoy():
+    """The orange fog's warning buoy, 1x1x2 floating at the waterline (y 16): a ballast tail under the water, a round
+    float in orange and white bands, a deck, a tapering lattice tower of four leaning legs and a ring, and a red lamp
+    in a cage on top."""
+    size = (1, 1, 2)
+    t = tx(paint="l7_prop_buoy_paint", white="l7_prop_buoy_white", steel="l7_prop_bunk_steel",
+           lamp="l7_emergency_lens_red", dark="l7_prop_tar")
+    b = [([6.5, 0, 6.5], [9.5, 8, 9.5], "steel"), ([5.5, 6, 5.5], [10.5, 9, 10.5], "dark"),   # ballast tail
+         ([2, 9, 4], [14, 19, 12], "paint"), ([4, 9, 2], [12, 19, 14], "paint"),            # the float
+         ([1.8, 13, 3.8], [14.2, 15.5, 12.2], "white"), ([3.8, 13, 1.8], [12.2, 15.5, 14.2], "white"),  # its band
+         ([3, 19, 3], [13, 20, 13], "steel"),                                                 # deck
+         ([5, 24, 5], [11, 25, 6], "steel"), ([5, 24, 10], [11, 25, 11], "steel"),            # the ring round the tower
+         ([5, 24, 6], [6, 25, 10], "steel"), ([10, 24, 6], [11, 25, 10], "steel"),
+         ([5.5, 27, 5.5], [10.5, 28, 10.5], "steel"),                                         # platform
+         ([6.5, 28, 6.5], [9.5, 31, 9.5], "lamp"),                                            # the lamp
+         ([6, 28, 6], [6.6, 31.5, 6.6], "steel"), ([9.4, 28, 6], [10, 31.5, 6.6], "steel"),   # its cage
+         ([6, 28, 9.4], [6.6, 31.5, 10], "steel"), ([9.4, 28, 9.4], [10, 31.5, 10], "steel"),
+         ([6, 31.5, 6], [10, 32, 10], "steel")]
+    loose = [loose_at(size, [7.5, 20, 3.5], [8.5, 28, 4.5], "white", 22.5, "x", [8, 20, 4]),
+             loose_at(size, [7.5, 20, 11.5], [8.5, 28, 12.5], "white", -22.5, "x", [8, 20, 12]),
+             loose_at(size, [3.5, 20, 7.5], [4.5, 28, 8.5], "white", -22.5, "z", [4, 20, 8]),
+             loose_at(size, [11.5, 20, 7.5], [12.5, 28, 8.5], "white", 22.5, "z", [12, 20, 8])]
+    sculpt("l7_warning_buoy", size, b, t, loose=loose)
+    for cell in (MODELS / "l7_warning_buoy_p1.json",):
+        model = json.loads(cell.read_text(encoding="utf-8"))
+        for el in model["elements"]:
+            if el["faces"]["north"]["texture"] == "#lamp":
+                el["light_emission"] = 12
+        write_json(cell, model)
 
 
 def island_loot(name, pools, bonus=None):
@@ -1329,7 +1441,7 @@ PROPS = [house_bookcase, coffee_table, house_chair, fluorescent_lamp,
          bone_fragments, carpet_fiber, bubble_vent, buried_table, buried_chair, exits, captain_safe, drain_valve,
          helm_wheel, engine_telegraph, lifeboat_davit, crystal_chandelier, velvet_chair, ship_pipe, shipping_container,
          wrecked_bunk, ship_crate, emergency_light, ship_log, office_cabinet, house_chest, tower_locker, reef_cache,
-         engine_piston, ship_phonograph, hull_porthole, biolum_barnacle, ship_stair, bronze_stair, rusted_girder]
+         engine_piston, ship_phonograph, hull_porthole, biolum_barnacle, ship_stair, bronze_stair, pink_arch_stair, rusted_girder]
 
 
 def main() -> None:

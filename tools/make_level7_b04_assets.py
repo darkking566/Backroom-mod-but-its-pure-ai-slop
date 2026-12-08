@@ -327,12 +327,14 @@ def hospital_tile(seed):
 
 
 def verdigris_bronze(seed):
-    """Heavy cast marine bronze with verdigris sea patina."""
+    """Heavy cast marine bronze, worn bare and brown where the sea scoured it, verdigris only in broad soft patches
+    and the pits of the casting (low frequencies only: the old fine patina read as leaves)."""
     g = photo("Metal032", seed)
-    n = pfbm(S, seed + 1, 4, grids=(8, 16, 32, 64))
-    patina = np.clip((n - 0.36) * 2.2, 0, 1)
-    rgb = tint((72, 60, 40), (78, 130, 114), patina) * (1.0 + g[..., None] * 0.35)
-    return rgb, 0.55 + g * 0.35, 0.42 - patina * 0.26, np.where(patina > 0.5, 0.04, 230 / 255), 0.0
+    broad = pfbm(S, seed + 1, 3, grids=(4, 8))
+    pits = np.clip((-g - 0.12) * 3.0, 0, 1)
+    patina = np.clip((broad - 0.5) * 3.0, 0, 1) * 0.75 + pits * 0.5
+    rgb = tint((112, 82, 46), (70, 118, 102), patina) * (0.92 + g[..., None] * 0.18)
+    return rgb, 0.6 + g * 0.2, 0.55 - patina * 0.35, np.where(patina > 0.5, 0.04, 230 / 255), 0.0
 
 
 def engine_block(seed):

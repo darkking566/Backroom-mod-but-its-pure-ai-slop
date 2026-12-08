@@ -201,6 +201,7 @@ class Level7LayoutTest {
 					case SHIP_STAIR -> Blocks.SPRUCE_STAIRS.defaultBlockState();
 					case RUSTED_GIRDER -> Blocks.SCAFFOLDING.defaultBlockState();
 					case BRONZE_STAIR -> Blocks.WARPED_STAIRS.defaultBlockState();
+					case PINK_ARCH_STAIR -> Blocks.CHERRY_STAIRS.defaultBlockState();
 				});
 	}
 

@@ -1,0 +1,72 @@
+{
+  "textures": {
+    "s0": "noclip_backrooms:block/level7/l7_glitch_shard_0",
+    "s1": "noclip_backrooms:block/level7/l7_glitch_shard_1",
+    "s2": "noclip_backrooms:block/level7/l7_glitch_shard_2",
+    "particle": "noclip_backrooms:block/level7/l7_glitch_shard_0"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        5,
+        8
+      ],
+      "to": [
+        11,
+        16,
+        8
+      ],
+      "rotation": {
+        "origin": [
+          6,
+          10,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "light_emission": 9,
+      "shade": false,
+      "faces": {
+        "north": {
+          "texture": "#s1"
+        },
+        "south": {
+          "texture": "#s1"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        1,
+        8
+      ],
+      "to": [
+        16,
+        10,
+        8
+      ],
+      "rotation": {
+        "origin": [
+          10,
+          6,
+          8
+        ],
+        "axis": "y",
+        "angle": -45
+      },
+      "light_emission": 9,
+      "shade": false,
+      "faces": {
+        "north": {
+          "texture": "#s2"
+        },
+        "south": {
+          "texture": "#s2"
+        }
+      }
+    }
+  ]
+}

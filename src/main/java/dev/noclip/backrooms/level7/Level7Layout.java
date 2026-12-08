@@ -89,7 +89,7 @@ public final class Level7Layout {
 		SHIP_GLASS(1, 1, 1), MODERN_GLASS(1, 1, 1), MODERN_STUCCO(1, 1, 1), PINK_ARCH_STONE(1, 1, 1),
 		HOSPITAL_TILE(1, 1, 1), VERDIGRIS_BRONZE(1, 1, 1), ENGINE_BLOCK(1, 1, 1),
 		ENGINE_PISTON(1, 1, 2), SHIP_PHONOGRAPH(1, 1, 1), HULL_PORTHOLE(1, 1, 1), BIOLUM_BARNACLE(1, 1, 1),
-		SHIP_STAIR(1, 1, 1), RUSTED_GIRDER(1, 1, 1), BRONZE_STAIR(1, 1, 1);
+		SHIP_STAIR(1, 1, 1), RUSTED_GIRDER(1, 1, 1), BRONZE_STAIR(1, 1, 1), PINK_ARCH_STAIR(1, 1, 1);
 
 		public final int width;
 		public final int depth;
@@ -321,7 +321,8 @@ public final class Level7Layout {
 		} else {
 			plane = g.alongX() ? lz == g.seamZ() : lx == g.seamX();
 		}
-		return plane && Math.floorMod((g.alongX() ? lx : lz) * 7 + y * 3 + (int) (g.hash() & 15), 3) != 0;
+		// scattered, not a lattice: about two in five cells of the sheet hold a shard
+		return plane && Math.floorMod(regionHash(g.hash() ^ y * 0x5DEECE66DL, lx, lz), 5L) < 2;
 	}
 
 	/** Inside the seam's box (for its contents and for the disorientation on entering). */
