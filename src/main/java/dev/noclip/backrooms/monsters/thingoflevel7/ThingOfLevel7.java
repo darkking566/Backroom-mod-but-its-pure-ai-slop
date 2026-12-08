@@ -13,6 +13,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -35,13 +36,14 @@ import org.jspecify.annotations.Nullable;
  * is drawn trailing behind. It cannot be hurt or killed and is never saved: Level 7 spawns it near divers and takes it
  * back when nobody is about.
  *
- * <p>Any diver in the same water (in the sea, under the pact line, within {@link #STALK_RANGE}) slowly raises its
- * interest, and it drifts nearer the most interesting one as that rises; being seen (old:entity-20: a moving diver with
- * a light from 48 blocks, without one from 16, a still one only at 4; sheltered in a narrow place, half that) raises it
- * much faster. Interest full, it hunts: circles like a shark first, then lets out a long low call (the last warning: the
- * view shakes and you slow), then charges in a straight line that turns badly. It stays under the pact line
- * ({@link #PACT_Y}): a diver who climbs into the twilight, or out of the water, is let go. A burning flare is moving
- * light, and it turns to bite that instead ({@link #lure}).
+ * <p>It feels every stir in its water: it always knows where each diver in the sea under the pact line is, however far
+ * or still. Each one slowly raises its interest, and it drifts nearer the most interesting one as that rises (racing to
+ * catch up when far); being seen (old:entity-20: a moving diver with a light from 48 blocks, without one from 16, a still
+ * one only at 4; sheltered in a narrow place, half that) raises it much faster. Interest full, it hunts: circles like a
+ * shark first, then lets out a long low call (the last warning: the view shakes and you slow), then charges in a straight
+ * line that turns badly. Only the pact line ({@link #PACT_Y}) lets a diver go at once; out of the water it waits
+ * {@link #DRY_TICKS} before giving up, and the interest stays. A burning flare is moving light, and it turns to bite that
+ * for a while instead ({@link #lure}).
  */
 public class ThingOfLevel7 extends Monster {
 	/** The pact with Tiny: it never comes up into the twilight band. */
@@ -53,8 +55,8 @@ public class ThingOfLevel7 extends Monster {
 	static final float CHARGE_TURN = 0.025F, TURN = 0.045F, ROAR_TURN = 0.02F;
 	static final int ALONE_TICKS = 1200;
 	/** Interest, raised every half second: by being in its water, much more by being seen; full means the hunt. */
-	static final int INTEREST_MAX = 100, INTEREST_DECAY = 4;
-	static final double STALK_RANGE = 96, STALK_SPEED = 0.2, STALK_FAR = 40, STALK_NEAR = 16;
+	static final int INTEREST_MAX = 100, INTEREST_DECAY = 1, DRY_TICKS = 200;
+	static final double STALK_SPEED = 0.2, CATCH_UP_SPEED = 0.6, STALK_FAR = 40, STALK_NEAR = 16;
 	private static final byte EVENT_BITE = 4;
 
 	public enum Mode { PATROL, CIRCLE, ROAR, CHARGE, LURED, STALK }
@@ -83,7 +85,7 @@ public class ThingOfLevel7 extends Monster {
 	private final Map<UUID, Integer> interest = new HashMap<>();
 	private @Nullable UUID target, stalked;
 	private @Nullable Vec3 goal, lure;
-	private int modeTicks, alone, biteCooldown;
+	private int modeTicks, alone, biteCooldown, dry;
 	private double circleAngle;
 
 	public ThingOfLevel7(EntityType<? extends ThingOfLevel7> type, Level level) {
@@ -141,7 +143,6 @@ public class ThingOfLevel7 extends Monster {
 		if (at.distanceTo(position()) > 64) return false;
 		lure = new Vec3(at.x, Math.min(at.y, PACT_Y - 4.0), at.z);
 		target = stalked = null;
-		interest.replaceAll((id, v) -> v / 2); // the light took its mind off them, for a while
 		setMode(Mode.LURED);
 		modeTicks = -(LURE_MIN + random.nextInt(LURE_MAX - LURE_MIN + 1));
 		return true;
@@ -204,16 +205,17 @@ public class ThingOfLevel7 extends Monster {
 		super.customServerAiStep(level);
 		modeTicks++;
 		if (biteCooldown > 0) biteCooldown--;
-		alone = level.getNearestPlayer(this, 96) == null ? alone + 1 : 0;
+		alone = level.getNearestPlayer(this, 96) == null && level.players().stream().noneMatch(this::inItsWater) ? alone + 1 : 0;
 		if (alone > ALONE_TICKS) {
 			discard();
 			return;
 		}
 		if (tickCount % 10 == 0 && mode() != Mode.LURED) look(level);
 		ServerPlayer prey = target == null ? null : level.getServer().getPlayerList().getPlayer(target);
-		if (prey != null && !inItsWater(prey)) prey = null; // up past the line, or out of the sea, they are let go
+		dry = prey != null && inItsWater(prey) ? 0 : dry + 1;
+		if (prey != null && (!prey.isAlive() || prey.level() != level || prey.isSpectator() || prey.isCreative()
+				|| prey.getY() >= PACT_Y || dry > DRY_TICKS)) prey = null; // past the line at once; out of the water, it waits a while
 		if (prey == null && mode() != Mode.PATROL && mode() != Mode.LURED && mode() != Mode.STALK) {
-			if (target != null) interest.computeIfPresent(target, (id, v) -> v / 2);
 			target = null;
 			setMode(Mode.PATROL);
 		}
@@ -291,10 +293,17 @@ public class ThingOfLevel7 extends Monster {
 		}
 	}
 
-	/** In the same water as it: in the sea under the pact line and near. shortcut: no flood fill, so a flooded room behind a hatch counts too; fill water if that matters. */
+	/** In its water: in the sea under the pact line, anywhere in the level. shortcut: no flood fill, so a flooded room behind a hatch counts too; fill water if that matters. */
 	private boolean inItsWater(ServerPlayer player) {
 		return player.isAlive() && !player.isSpectator() && !player.isCreative() && player.level() == level()
-				&& player.isInWater() && player.getY() < PACT_Y && player.distanceTo(this) <= STALK_RANGE;
+				&& player.getY() < PACT_Y && inWater(player);
+	}
+
+	/** Water at the feet or the eyes, read from the world: a server player's isInWater only updates when it ticks. */
+	private static boolean inWater(Player player) {
+		Level level = player.level();
+		return level.getFluidState(player.blockPosition()).is(FluidTags.WATER)
+				|| level.getFluidState(BlockPos.containing(player.getEyePosition())).is(FluidTags.WATER);
 	}
 
 	/** Drifts round the diver, the ring closing from 40 blocks to 16 as interest rises. */
@@ -302,7 +311,7 @@ public class ThingOfLevel7 extends Monster {
 		double keep = Mth.lerp(interest(prey.getUUID()) / (double) INTEREST_MAX, STALK_FAR, STALK_NEAR);
 		Vec3 off = position().subtract(prey.position());
 		Vec3 to = off.lengthSqr() < 1.0E-4 ? prey.position() : prey.position().add(off.normalize().yRot(0.5F).scale(keep));
-		steer(to, STALK_SPEED, TURN);
+		steer(to, off.length() > STALK_FAR + 16 ? CATCH_UP_SPEED : STALK_SPEED, TURN);
 	}
 
 	/** Moved enough in half a second to count: across, or diving; floating up on its own does not. */
