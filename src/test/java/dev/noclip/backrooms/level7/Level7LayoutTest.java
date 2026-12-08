@@ -86,7 +86,8 @@ class Level7LayoutTest {
 		assertFalse(Level7ChunkGenerator.blockAt(standIn(), seed, c, y, c).isAir(), "house floor");
 		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, c, y + 1, c).isAir(), "standing room inside");
 		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, c, y + 2, c).isAir());
-		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.DOOR_X, y + 1, Level7Layout.DOOR_Z).isAir(), "doorway");
+		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.DOOR_X, y + 1, Level7Layout.DOOR_Z).is(Blocks.BAMBOO_DOOR), "door, lower half");
+		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.DOOR_X, y + 2, Level7Layout.DOOR_Z).is(Blocks.BAMBOO_DOOR), "door, upper half");
 		assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.DOOR_X - 1, y, Level7Layout.PORCH_MIN_Z).isAir(), "porch hole");
 		var below = Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.DOOR_X - 1, Level7Layout.SEA_TOP, Level7Layout.PORCH_MIN_Z);
 		assertTrue(below.is(Blocks.WATER) || below.equals(standIn().shaft()), "sea (or a waterlogged light shaft) right below the porch");
@@ -202,6 +203,11 @@ class Level7LayoutTest {
 					case RUSTED_GIRDER -> Blocks.SCAFFOLDING.defaultBlockState();
 					case BRONZE_STAIR -> Blocks.WARPED_STAIRS.defaultBlockState();
 					case PINK_ARCH_STAIR -> Blocks.CHERRY_STAIRS.defaultBlockState();
+					case HOUSE_SHINGLES -> Blocks.DEEPSLATE_BRICKS.defaultBlockState();
+					case HOUSE_SHINGLE_STAIR -> Blocks.DEEPSLATE_BRICK_STAIRS.defaultBlockState();
+					case HOUSE_TRIM -> Blocks.PALE_OAK_PLANKS.defaultBlockState();
+					case HOUSE_WINDOW -> Blocks.STAINED_GLASS.white().defaultBlockState();
+					case HOUSE_DOOR -> Blocks.BAMBOO_DOOR.defaultBlockState();
 				});
 	}
 
@@ -583,6 +589,23 @@ class Level7LayoutTest {
 		assertEquals(m.wall(), Level7ChunkGenerator.blockAt(m, 0L, Level7Layout.HOUSE_MIN, Level7Layout.SLAB_Y + 1, c));
 		assertEquals(m.roof(), Level7ChunkGenerator.blockAt(m, 0L, c + 1, Level7Layout.HOUSE_ROOF_Y, c + 2));
 		assertEquals(m.beam(), Level7ChunkGenerator.blockAt(m, 0L, c + 1, Level7Layout.HOUSE_ROOF_Y, c));
+		// 2026-12-08 the shell: a gable roof over the ceiling, a board sill round the floor, windows, the door
+		assertTrue(Level7ChunkGenerator.blockAt(m, 0L, c, Level7Layout.HOUSE_RIDGE_Y, c).is(Blocks.DEEPSLATE_BRICKS), "ridge");
+		assertTrue(Level7ChunkGenerator.blockAt(m, 0L, c - 5, Level7Layout.HOUSE_ROOF_Y, c + 5).is(Blocks.DEEPSLATE_BRICK_STAIRS), "eave corner");
+		assertTrue(Level7ChunkGenerator.blockAt(m, 0L, c + 3, Level7Layout.HOUSE_RIDGE_Y - 2, c - 2).is(Blocks.DEEPSLATE_BRICK_STAIRS), "north slope");
+		assertTrue(Level7ChunkGenerator.blockAt(m, 0L, c + 3, Level7Layout.HOUSE_RIDGE_Y - 1, c - 2).isAir(), "nothing on the slope");
+		assertTrue(Level7ChunkGenerator.blockAt(m, 0L, c - 4, Level7Layout.HOUSE_RIDGE_Y - 1, c).is(Blocks.PALE_OAK_PLANKS), "gable end");
+		assertTrue(Level7ChunkGenerator.blockAt(m, 0L, c, Level7Layout.HOUSE_RIDGE_Y - 1, c).isAir(), "attic");
+		assertTrue(Level7ChunkGenerator.blockAt(m, 0L, c - 6, Level7Layout.HOUSE_ROOF_Y, c).isAir(), "no roof past the eaves");
+		assertTrue(Level7ChunkGenerator.blockAt(m, 0L, c + 4, Level7Layout.SLAB_Y, c).is(Blocks.PALE_OAK_PLANKS), "sill");
+		assertEquals(m.wall(), Level7ChunkGenerator.blockAt(m, 0L, c + 4, Level7Layout.HOUSE_ROOF_Y, c), "wall top");
+		int panes = 0;
+		for (int x = Level7Layout.HOUSE_MIN; x <= Level7Layout.HOUSE_MAX; x++) {
+			for (int z = Level7Layout.HOUSE_MIN; z <= Level7Layout.HOUSE_MAX; z++) {
+				if (Level7ChunkGenerator.blockAt(m, 0L, x, Level7Layout.SLAB_Y + 2, z).is(Blocks.STAINED_GLASS.white())) panes++;
+			}
+		}
+		assertEquals(12, panes, "window panes");
 		for (int x = Level7Layout.HOUSE_MIN - 3; x <= Level7Layout.HOUSE_MAX + 3; x++) { // the house floats alone, no fragment round it
 			for (int z = Level7Layout.HOUSE_MIN - 3; z <= Level7Layout.HOUSE_MAX + 3; z++) {
 				if (x == Level7Layout.LADDER_X && z == Level7Layout.LADDER_Z) continue;

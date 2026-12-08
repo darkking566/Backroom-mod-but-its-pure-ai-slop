@@ -997,6 +997,9 @@ public final class Level7ClientTest implements FabricClientGameTest {
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1, Level7Layout.HOUSE_MIN + 1.5, 0, 10, "l7_b02_house_door");
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1.5, Level7Layout.DOOR_Z - 0.5, 0, 70, "l7_b02_porch_down");
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 45.5, Level7Layout.SURFACE_Y + 14, Level7Layout.HOUSE_CENTER + 45.5, 135, 18, "l7_b02_sea_overview");
+			// 2026-12-08 the house shell: door side and east gable from off the south-east corner, and its underside from the sea
+			shoot(context, game, Level7Layout.HOUSE_CENTER + 11.5, Level7Layout.SLAB_Y + 3, Level7Layout.HOUSE_CENTER + 13.5, 140, 8, "l7_house_shell");
+			shoot(context, game, Level7Layout.HOUSE_CENTER - 2.5, Level7Layout.SURFACE_Y + 1, Level7Layout.HOUSE_CENTER + 10.5, 180, -38, "l7_house_underside");
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SURFACE_Y + 12, Level7Layout.HOUSE_CENTER + 44.5, 180, 40, "l7_b02_shelf_edge");
 			// B03: underwater lit audit sees through the water; the play shot stays murky.
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, 104, Level7Layout.HOUSE_CENTER + 52.5, 180, 15, "l7_b03_underwater_cliff");
@@ -1019,12 +1022,12 @@ public final class Level7ClientTest implements FabricClientGameTest {
 
 			shoot(context, game, Level7Layout.LADDER_X - 1.0, Level7Layout.SURFACE_Y + 1.5, Level7Layout.LADDER_Z + 3.5, 205, 5, "l7_b07_rope_ladder");
 
-			// B05: standing outdoors on the house roof, bone dust settles on the skin; the sea washes it off; the grit shows.
+			// B05: standing outdoors on the roof ridge, bone dust settles on the skin; the sea washes it off; the grit shows.
 			server.runOnServer(s -> {
 				ServerPlayer p = player(s);
 				p.setGameMode(GameType.SURVIVAL);
 				p.setAttached(Level7Events.SKIN_DEPOSIT, 0);
-				p.teleportTo(Level7.active(s), Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.HOUSE_ROOF_Y + 1, Level7Layout.HOUSE_CENTER + 2.5,
+				p.teleportTo(Level7.active(s), Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.HOUSE_RIDGE_Y + 1, Level7Layout.HOUSE_CENTER + 0.5,
 						Set.of(), 90, 0, true);
 			});
 			context.waitTicks(70);

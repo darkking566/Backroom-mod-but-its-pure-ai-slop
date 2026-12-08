@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level7/l7_house_trim",
+        "weight": 5
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_house_trim_v1",
+        "weight": 5
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_house_trim_3",
+        "weight": 2
+      }
+    ]
+  }
+}

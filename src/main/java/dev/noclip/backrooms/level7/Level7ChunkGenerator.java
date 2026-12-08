@@ -15,7 +15,10 @@ import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import dev.noclip.backrooms.core.LongBedBlock;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -174,6 +177,14 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 										: net.minecraft.world.level.block.state.properties.BedPart.FOOT);
 						case RICKETY_STAIRS -> Level7Blocks.RICKETY_STAIRS.defaultBlockState().setValue(StairBlock.FACING, facing);
 						case SHIP_STAIR -> Level7Blocks.SHIP_STAIR.defaultBlockState().setValue(StairBlock.FACING, facing);
+						case HOUSE_SHINGLES -> Level7Blocks.HOUSE_SHINGLES.defaultBlockState();
+						case HOUSE_SHINGLE_STAIR -> Level7Blocks.HOUSE_SHINGLE_STAIR.defaultBlockState().setValue(StairBlock.FACING, facing);
+						case HOUSE_TRIM -> Level7Blocks.HOUSE_TRIM.defaultBlockState();
+						case HOUSE_WINDOW -> Level7Blocks.HOUSE_WINDOW.defaultBlockState();
+						// left open, its leaf against the west jamb (away from the rope ladder east of the door)
+						case HOUSE_DOOR -> Level7Blocks.HOUSE_DOOR.defaultBlockState().setValue(DoorBlock.FACING, facing)
+								.setValue(DoorBlock.OPEN, true).setValue(DoorBlock.HINGE, DoorHingeSide.LEFT)
+								.setValue(DoorBlock.HALF, part == 0 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
 						case PINK_ARCH_STAIR -> Level7Blocks.PINK_ARCH_STAIR.defaultBlockState()
 								.setValue(StairBlock.FACING, facing)
 								.setValue(StairBlock.HALF, part == 1 ? Half.TOP : Half.BOTTOM);
@@ -399,20 +410,34 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 	}
 
 	private static BlockState aboveSea(Palette m, long seed, int x, int y, int z, int lx, int lz) {
-		boolean inHouse = lx >= Level7Layout.HOUSE_MIN && lx <= Level7Layout.HOUSE_MAX
-				&& lz >= Level7Layout.HOUSE_MIN && lz <= Level7Layout.HOUSE_MAX;
-		if (y == Level7Layout.SLAB_Y) {
-			return inHouse ? (puddle(lx, lz) ? m.puddle() : m.carpet()) : AIR;
-		}
-		if (!inHouse || y < Level7Layout.SLAB_Y || y > Level7Layout.HOUSE_ROOF_Y) return AIR;
-		if (y == Level7Layout.HOUSE_ROOF_Y) return lz == Level7Layout.HOUSE_CENTER ? m.beam() : m.roof();
+		int ax = Math.abs(lx - Level7Layout.HOUSE_CENTER), az = Math.abs(lz - Level7Layout.HOUSE_CENTER);
+		boolean inHouse = ax <= 4 && az <= 4;
+		boolean ring = inHouse && (ax == 4 || az == 4);
+		if (y > Level7Layout.HOUSE_ROOF_Y || (y == Level7Layout.HOUSE_ROOF_Y && !inHouse)) return roof(m, lz, ax, az, y);
+		if (!inHouse || y < Level7Layout.SLAB_Y) return AIR;
+		// floor and ceiling: a board sill and wall top round the edge, so the shell reads as one house, not a box on a mat
+		if (y == Level7Layout.SLAB_Y) return ring ? m.pieces().at(Level7Layout.Piece.HOUSE_TRIM, Direction.NORTH, 0)
+				: puddle(lx, lz) ? m.puddle() : m.carpet();
+		if (y == Level7Layout.HOUSE_ROOF_Y) return ring ? m.wall() : lz == Level7Layout.HOUSE_CENTER ? m.beam() : m.roof();
 		BlockState furniture = piece(m, Level7Layout.HOUSE_PIECES, lx, y, lz, false);
 		if (furniture != null) return furniture;
-		boolean wall = lx == Level7Layout.HOUSE_MIN || lx == Level7Layout.HOUSE_MAX
-				|| lz == Level7Layout.HOUSE_MIN || lz == Level7Layout.HOUSE_MAX;
-		if (!wall) return AIR;
-		boolean doorway = lx == Level7Layout.DOOR_X && lz == Level7Layout.DOOR_Z && y <= Level7Layout.SLAB_Y + 2;
-		return doorway ? AIR : m.wall();
+		if (!ring) return AIR;
+		if (lx == Level7Layout.DOOR_X && lz == Level7Layout.DOOR_Z && y <= Level7Layout.SLAB_Y + 2) {
+			return m.pieces().at(Level7Layout.Piece.HOUSE_DOOR, Direction.NORTH, y - Level7Layout.SLAB_Y - 1);
+		}
+		return Level7Layout.houseWindow(lx, y, lz) ? m.pieces().at(Level7Layout.Piece.HOUSE_WINDOW, Direction.NORTH, 0) : m.wall();
+	}
+
+	/** Gable roof, ridge along x: shingle stairs one block lower per block out from the ridge, eaves overhanging by one. */
+	private static BlockState roof(Palette m, int lz, int ax, int az, int y) {
+		if (ax > 5 || az > 5) return AIR;
+		int roofY = Level7Layout.HOUSE_RIDGE_Y - az;
+		if (y == roofY) {
+			if (az == 0) return m.pieces().at(Level7Layout.Piece.HOUSE_SHINGLES, Direction.NORTH, 0);
+			return m.pieces().at(Level7Layout.Piece.HOUSE_SHINGLE_STAIR, lz > Level7Layout.HOUSE_CENTER ? Direction.NORTH : Direction.SOUTH, 0);
+		}
+		// the gable ends under the slopes, boarded
+		return y < roofY && ax == 4 ? m.pieces().at(Level7Layout.Piece.HOUSE_TRIM, Direction.NORTH, 0) : AIR;
 	}
 
 	private static @Nullable BlockState drift(Palette m, long seed, int x, int y, int z, int lx, int lz) {

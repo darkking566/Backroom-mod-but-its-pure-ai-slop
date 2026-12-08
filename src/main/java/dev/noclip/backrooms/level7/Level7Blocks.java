@@ -11,11 +11,15 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.fabricmc.fabric.api.object.builder.v1.block.type.BlockSetTypeBuilder;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.material.MapColor;
 
 /**
@@ -218,6 +222,16 @@ public final class Level7Blocks {
 	/** Rounds off the pink arch's stepped curve, inside and out. */
 	public static final Block PINK_ARCH_STAIR = register("l7_pink_arch_stair", concrete(MapColor.TERRACOTTA_PINK).noOcclusion(),
 			p -> new StairBlock(Blocks.STONE.defaultBlockState(), p));
+
+	// 2026-12-08 the entrance house as a house (user: not two rectangles): shingled gable roof, board trim, windows, door
+	public static final Block HOUSE_SHINGLES = register("l7_house_shingles", concrete(MapColor.COLOR_GRAY).sound(SoundType.WOOD));
+	public static final Block HOUSE_SHINGLE_STAIR = register("l7_house_shingle_stair",
+			concrete(MapColor.COLOR_GRAY).sound(SoundType.WOOD).noOcclusion(), p -> new StairBlock(Blocks.STONE.defaultBlockState(), p));
+	public static final Block HOUSE_TRIM = register("l7_house_trim", furniture(MapColor.TERRACOTTA_WHITE, SoundType.WOOD, 1.5F));
+	public static final Block HOUSE_WINDOW = register("l7_house_window", glass(MapColor.COLOR_GRAY), TransparentBlock::new);
+	private static final BlockSetType HOUSE_DOOR_SET = BlockSetTypeBuilder.copyOf(BlockSetType.OAK).register(Level7.id("l7_house_door"));
+	public static final Block HOUSE_DOOR = register("l7_house_door", Properties.of().mapColor(MapColor.WOOD).strength(2.0F)
+			.sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.DESTROY), p -> new DoorBlock(HOUSE_DOOR_SET, p));
 
 	private Level7Blocks() {
 	}

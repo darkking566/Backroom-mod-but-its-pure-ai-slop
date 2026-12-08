@@ -38,6 +38,8 @@ public final class Level7Layout {
 	public static final int HOUSE_MAX = HOUSE_CENTER + 4;
 	public static final int SLAB_Y = 133;
 	public static final int HOUSE_ROOF_Y = SLAB_Y + 4;
+	/** 2026-12-08 gable roof over the flat ceiling: eaves one block out at the ceiling's height, ridge along x up here. */
+	public static final int HOUSE_RIDGE_Y = HOUSE_ROOF_Y + 5;
 	/** Front door in the south wall; the porch hole right outside drops straight to the sea. */
 	public static final int DOOR_X = HOUSE_CENTER;
 	public static final int DOOR_Z = HOUSE_MAX;
@@ -88,7 +90,9 @@ public final class Level7Layout {
 		SHIP_GLASS(1, 1, 1), MODERN_GLASS(1, 1, 1), MODERN_STUCCO(1, 1, 1), PINK_ARCH_STONE(1, 1, 1),
 		HOSPITAL_TILE(1, 1, 1), VERDIGRIS_BRONZE(1, 1, 1), ENGINE_BLOCK(1, 1, 1),
 		ENGINE_PISTON(1, 1, 2), SHIP_PHONOGRAPH(1, 1, 1), HULL_PORTHOLE(1, 1, 1), BIOLUM_BARNACLE(1, 1, 1),
-		SHIP_STAIR(1, 1, 1), RUSTED_GIRDER(1, 1, 1), BRONZE_STAIR(1, 1, 1), PINK_ARCH_STAIR(1, 1, 1);
+		SHIP_STAIR(1, 1, 1), RUSTED_GIRDER(1, 1, 1), BRONZE_STAIR(1, 1, 1), PINK_ARCH_STAIR(1, 1, 1),
+		// 2026-12-08 the entrance house's shell
+		HOUSE_SHINGLES(1, 1, 1), HOUSE_SHINGLE_STAIR(1, 1, 1), HOUSE_TRIM(1, 1, 1), HOUSE_WINDOW(1, 1, 1), HOUSE_DOOR(1, 1, 2);
 
 		public final int width;
 		public final int depth;
@@ -772,7 +776,7 @@ public final class Level7Layout {
 		int top = Math.max(SEA_TOP, islandTop(seed, x, z) + 3);
 		Island is = island(seed, regionCoord(x), regionCoord(z));
 		if (is != null) top = Math.max(top, Level7Islands.columnTop(is, localCoord(x), localCoord(z)));
-		if (isStartRegion(x, z)) top = Math.max(top, HOUSE_ROOF_Y);
+		if (isStartRegion(x, z)) top = Math.max(top, HOUSE_RIDGE_Y);
 		var exit = exitSite(seed, regionCoord(x), regionCoord(z));
 		if (exit != null && exit.y() >= SEA_TOP) top = Math.max(top, SEA_TOP + 12);
 		if (gravityZone(seed, regionCoord(x), regionCoord(z)) != null) top = Math.max(top, MIRROR_Y + 1);
@@ -1020,6 +1024,20 @@ public final class Level7Layout {
 		if (!isStartRegion(x, z)) return false;
 		int lx = localCoord(x), lz = localCoord(z);
 		return lx >= HOUSE_MIN && lx <= HOUSE_MAX && lz >= HOUSE_MIN && lz <= HOUSE_MAX;
+	}
+
+	/**
+	 * Window panes, one row at eye height: two on the north wall, one either side of the door, one each on the east and
+	 * west walls (the west one clear of the bookcase).
+	 */
+	static boolean houseWindow(int lx, int y, int lz) {
+		if (y != SLAB_Y + 2) return false;
+		int dx = lx - HOUSE_CENTER, dz = lz - HOUSE_CENTER;
+		if (dz == -4) return dx == -2 || dx == -1 || dx == 1 || dx == 2;
+		if (dz == 4) return dx == -3 || dx == -2 || dx == 2 || dx == 3;
+		if (dx == 4) return dz == -1 || dz == 0;
+		if (dx == -4) return dz == 2 || dz == 3;
+		return false;
 	}
 
 	static boolean inPorchHole(int lx, int lz) {

@@ -80,12 +80,24 @@ def _save_pbr_img(name, pixels, mode: str, height, smooth, f0, porosity=0.1, emi
     Image.fromarray(s_img, mode="RGBA").save(TEX_REAL / f"{name}_s.png")
 
 
+# Carpet is laid on boards: from under the floating entrance house you see the subfloor, not the pile (2026-12-08).
+# The subfloor texture is made by tools/make_level7_house_assets.py.
+UNDERSIDE = {"l7_wet_carpet": "l7_house_subfloor"}
+
+
+def variant_model(v: str) -> dict:
+    tex = f"noclip_backrooms:block/level7/{v}"
+    base = next((k for k in UNDERSIDE if v.startswith(k)), None)
+    if base is None:
+        return {"parent": "minecraft:block/cube_all", "textures": {"all": tex}}
+    return {"parent": "minecraft:block/cube_bottom_top",
+            "textures": {"top": tex, "side": tex, "bottom": f"noclip_backrooms:block/level7/{UNDERSIDE[base]}"}}
+
+
 def write_block(name: str, variants: list[str], weights: list[int]) -> None:
     MODELS.mkdir(parents=True, exist_ok=True)
     for v in variants:
-        (MODELS / f"{v}.json").write_text(json.dumps(
-            {"parent": "minecraft:block/cube_all", "textures": {"all": f"noclip_backrooms:block/level7/{v}"}},
-            indent=2) + "\n", encoding="utf-8")
+        (MODELS / f"{v}.json").write_text(json.dumps(variant_model(v), indent=2) + "\n", encoding="utf-8")
     model = lambda v: f"noclip_backrooms:block/level7/{v}"  # noqa: E731
     state = ({"model": model(variants[0])} if len(variants) == 1
              else [{"model": model(v), "weight": w} for v, w in zip(variants, weights)])
