@@ -1,8 +1,10 @@
 package dev.noclip.backrooms.level7;
 
+import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -19,9 +21,20 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * fainter when a shader pack draws its own shafts (Level7Client).
  */
 public final class Level7LightShaftBlock extends Block implements SimpleWaterloggedBlock {
+	private static volatile BooleanSupplier hideShafts = () -> false;
+
 	public Level7LightShaftBlock(Properties properties) {
 		super(properties);
 		registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.WATERLOGGED, true));
+	}
+
+	public static void hideWhen(BooleanSupplier predicate) {
+		hideShafts = predicate != null ? predicate : () -> false;
+	}
+
+	@Override
+	protected RenderShape getRenderShape(BlockState state) {
+		return hideShafts.getAsBoolean() ? RenderShape.INVISIBLE : RenderShape.MODEL;
 	}
 
 	@Override

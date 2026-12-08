@@ -84,7 +84,12 @@ public final class Level7Layout {
 		HELM_WHEEL(1, 1, 2), ENGINE_TELEGRAPH(1, 1, 2), LIFEBOAT_DAVIT(1, 2, 3), CRYSTAL_CHANDELIER(2, 2, 2), VELVET_CHAIR(1, 1, 1),
 		SHIP_PIPE(1, 1, 1), SHIPPING_CONTAINER(3, 2, 2), WRECKED_BUNK(1, 2, 1), SHIP_CRATE(1, 1, 1), EMERGENCY_LIGHT(1, 1, 1), SHIP_LOG(1, 1, 1),
 		// 2026-12-07 island caches
-		OFFICE_CABINET(1, 1, 1), HOUSE_CHEST(1, 1, 1), TOWER_LOCKER(1, 1, 1), REEF_CACHE(1, 1, 1);
+		OFFICE_CABINET(1, 1, 1), HOUSE_CHEST(1, 1, 1), TOWER_LOCKER(1, 1, 1), REEF_CACHE(1, 1, 1),
+		// Batch B architectural materials, glass and 3D fittings
+		SHIP_GLASS(1, 1, 1), MODERN_GLASS(1, 1, 1), MODERN_STUCCO(1, 1, 1), PINK_ARCH_STONE(1, 1, 1),
+		HOSPITAL_TILE(1, 1, 1), VERDIGRIS_BRONZE(1, 1, 1), ENGINE_BLOCK(1, 1, 1),
+		ENGINE_PISTON(1, 1, 2), SHIP_PHONOGRAPH(1, 1, 1), HULL_PORTHOLE(1, 1, 1), BIOLUM_BARNACLE(1, 1, 1),
+		SHIP_STAIR(1, 1, 1), RUSTED_GIRDER(1, 1, 1), BRONZE_STAIR(1, 1, 1);
 
 		public final int width;
 		public final int depth;
@@ -179,6 +184,11 @@ public final class Level7Layout {
 	 * the wall's foot the 24 x 24 x 16 seam where the two gravities meet.
 	 */
 	public record GravityZone(int wallX, int wallZ, boolean alongX, int width, int height, int mirrorSpan, long hash) {
+		/** Which of the 3 anomaly layouts (0 single wall, 1 twin-wall canyon, 2 stepped fault + double-tier mirror). */
+		public int variant() {
+			return (int) Math.floorMod(regionHash(hash ^ 0x6A70L, wallX, wallZ), 3L);
+		}
+
 		/** The seam's middle: just off the wall's south (or east) face, under the water. */
 		public int seamX() {
 			return alongX ? wallX : wallX + 14;
@@ -206,15 +216,33 @@ public final class Level7Layout {
 	 */
 	public static java.util.List<int[]> risingStreams(GravityZone g) {
 		var out = new java.util.ArrayList<int[]>();
-		int n = 3 + (int) Math.floorMod(g.hash() >>> 20, 3L);
+		int v = g.variant();
+		if (v == 2) {
+			// Variant 2: paired columns flanking the stepped wall
+			int span = Math.max(8, Math.min(18, g.mirrorSpan() / 3));
+			int[][] offsets = {{-span, 9}, {0, 11}, {span, 9}, {-span / 2, -10}, {span / 2, -10}};
+			for (int[] o : offsets) {
+				int x = g.alongX() ? g.wallX() + o[0] : g.wallX() + o[1];
+				int z = g.alongX() ? g.wallZ() + o[1] : g.wallZ() + o[0];
+				out.add(new int[] {x, z});
+			}
+			return out;
+		}
+		int n = (v == 1 ? 4 : 3) + (int) Math.floorMod(g.hash() >>> 20, 3L);
 		double ph = (g.hash() >>> 24 & 0xFF) / 255.0 * Math.PI * 2;
 		for (int k = 0; k < n; k++) {
 			double a = ph + k * Math.PI * 2 / n;
 			int x = g.wallX() + (int) Math.round(Math.cos(a) * g.mirrorSpan() * 0.3);
 			int z = g.wallZ() + (int) Math.round(Math.sin(a) * g.mirrorSpan() * 0.3);
 			int across = g.alongX() ? z - g.wallZ() : x - g.wallX();
-			if (across >= -3 && across <= 3) continue; // never in or against the wall
+			if (across >= -3 && across <= 3) continue; // never in or against the main wall
+			if (v == 1 && across >= -12 && across <= -7) continue; // keep clear of variant 1's second wall
 			out.add(new int[] {x, z});
+		}
+		if (out.size() < 2) {
+			// Guarantee at least two streams even on unlucky phase angles
+			out.add(g.alongX() ? new int[] {g.wallX() - 8, g.wallZ() + 8} : new int[] {g.wallX() + 8, g.wallZ() - 8});
+			out.add(g.alongX() ? new int[] {g.wallX() + 8, g.wallZ() + 8} : new int[] {g.wallX() + 8, g.wallZ() + 8});
 		}
 		return out;
 	}
@@ -225,6 +253,7 @@ public final class Level7Layout {
 		if (g == null) return null;
 		int lx = localCoord(x);
 		int lz = localCoord(z);
+		int v = g.variant();
 		if (y >= SURFACE_Y && y < MIRROR_Y) {
 			for (int[] s : risingStreams(g)) {
 				if (lx - s[0] >= 0 && lx - s[0] <= 1 && lz - s[1] >= 0 && lz - s[1] <= 1) return Direction.UP;
@@ -232,18 +261,45 @@ public final class Level7Layout {
 		}
 		if (y >= MIRROR_Y && y <= MIRROR_Y + 1) {
 			double ph = (g.hash() >>> 50) / 16384.0;
+			double d = Math.hypot(lx - g.wallX(), lz - g.wallZ());
 			double r = g.mirrorSpan() / 2.0 * (1 + 0.12 * Math.sin(Math.atan2(lz - g.wallZ(), lx - g.wallX()) * 3 + ph));
-			if (Math.hypot(lx - g.wallX(), lz - g.wallZ()) <= r) return Direction.UP;
+			if (v == 1 && d > 8 && d < r * 0.48 && Math.abs(g.alongX() ? lz - g.wallZ() : lx - g.wallX()) > 5) {
+				return null; // Variant 1: rifts torn through the suspended mirror sea
+			}
+			if (d <= r) return Direction.UP;
 			return null;
+		}
+		if (v == 2 && y == MIRROR_Y - 6) {
+			// Variant 2: a lower hanging halo of floating water droplets/ring around the mirror sea
+			double d = Math.hypot(lx - g.wallX(), lz - g.wallZ());
+			double outer = g.mirrorSpan() * 0.44;
+			if (d >= outer - 4.5 && d <= outer) return Direction.UP;
 		}
 		int along = g.alongX() ? lx - g.wallX() : lz - g.wallZ();
 		int across = g.alongX() ? lz - g.wallZ() : lx - g.wallX();
-		if (y < SURFACE_Y || Math.abs(along) > g.width() / 2 || (across != 0 && across != 1)) return null;
-		int top = SEA_TOP + g.height() - (int) Math.round(3 * Math.abs(Math.sin(along * 0.21 + g.hash() % 7)) + 2 * Math.sin(along * 0.57));
-		if (y > top) return null;
-		// each face falls into the middle of the wall
-		if (g.alongX()) return across == 0 ? Direction.SOUTH : Direction.NORTH;
-		return across == 0 ? Direction.EAST : Direction.WEST;
+		if (y < SURFACE_Y) return null;
+		if (Math.abs(along) <= g.width() / 2 && (across == 0 || across == 1)) {
+			int top;
+			if (v == 2) {
+				// Variant 2: stepped fault-line profile
+				int step = Math.floorMod(along + g.width() / 2, 12) < 6 ? 0 : -5;
+				top = SEA_TOP + g.height() + step - (int) Math.round(2 * Math.abs(Math.sin(along * 0.17 + g.hash() % 5)));
+			} else {
+				top = SEA_TOP + g.height() - (int) Math.round(3 * Math.abs(Math.sin(along * 0.21 + g.hash() % 7)) + 2 * Math.sin(along * 0.57));
+			}
+			if (y > top) return null;
+			// each face falls into the middle of the wall
+			if (g.alongX()) return across == 0 ? Direction.SOUTH : Direction.NORTH;
+			return across == 0 ? Direction.EAST : Direction.WEST;
+		}
+		if (v == 1 && Math.abs(along) <= Math.max(10, g.width() / 2 - 4) && (across == -10 || across == -9)) {
+			// Variant 1: second parallel wall forming a flooded canyon
+			int top = SEA_TOP + Math.max(14, g.height() - 6) - (int) Math.round(2 * Math.abs(Math.cos(along * 0.25 + g.hash() % 7)));
+			if (y > top) return null;
+			if (g.alongX()) return across == -10 ? Direction.SOUTH : Direction.NORTH;
+			return across == -10 ? Direction.EAST : Direction.WEST;
+		}
+		return null;
 	}
 
 	/**
@@ -254,7 +310,17 @@ public final class Level7Layout {
 		GravityZone g = gravityZone(seed, regionCoord(x), regionCoord(z));
 		if (g == null || !inSeam(seed, x, y, z)) return false;
 		int lx = localCoord(x), lz = localCoord(z);
-		boolean plane = g.alongX() ? lz == g.seamZ() : lx == g.seamX();
+		int v = g.variant();
+		boolean plane;
+		if (v == 1) {
+			// Variant 1: intersecting cross of shard sheets
+			plane = lz == g.seamZ() || lx == g.seamX();
+		} else if (v == 2) {
+			// Variant 2: double parallel rift sheets
+			plane = g.alongX() ? (lz == g.seamZ() - 3 || lz == g.seamZ() + 3) : (lx == g.seamX() - 3 || lx == g.seamX() + 3);
+		} else {
+			plane = g.alongX() ? lz == g.seamZ() : lx == g.seamX();
+		}
 		return plane && Math.floorMod((g.alongX() ? lx : lz) * 7 + y * 3 + (int) (g.hash() & 15), 3) != 0;
 	}
 
@@ -273,6 +339,10 @@ public final class Level7Layout {
 	public enum LedgeKind { SKELETONS, FISH, MIDNIGHT }
 
 	public record BoneLedge(LedgeKind kind, int x, int z, int top, long hash) {
+		/** Which of the 3 arrangements (0, 1, 2) this bone ledge uses. */
+		public int variant() {
+			return (int) Math.floorMod(regionHash(hash ^ 0xB0E0L, x, z), 3L);
+		}
 	}
 
 	/** Flat top radius and how fast the flanks drop (blocks down per block out). */
@@ -314,10 +384,37 @@ public final class Level7Layout {
 		return top < MIN_Y ? Integer.MIN_VALUE : top;
 	}
 
-	/** The bones and scrap on a ledge, on its flat top (region-local x / z). */
+	/** The bones and scrap on a ledge, on its flat top (region-local x / z). Each kind has 3 distinct variants. */
 	public static java.util.List<Placed> ledgeProps(BoneLedge l) {
 		int x = l.x(), z = l.z(), y = l.top() + 1;
+		int v = l.variant();
 		if (l.kind() == LedgeKind.SKELETONS) {
+			if (v == 1) {
+				// Variant 1: ring of jawed skulls facing inward around sunken debris
+				return java.util.List.of(
+						new Placed(Piece.JAWED_SKULL, x - 6, y, z - 5, Direction.NORTH),
+						new Placed(Piece.GIANT_RIBCAGE, x - 7, y, z - 1, Direction.NORTH),
+						new Placed(Piece.FINNED_LEG, x - 6, y, z + 4, Direction.NORTH),
+						new Placed(Piece.JAWED_SKULL, x + 5, y, z - 5, Direction.SOUTH),
+						new Placed(Piece.GIANT_RIBCAGE, x + 6, y, z + 1, Direction.SOUTH),
+						new Placed(Piece.FINNED_LEG, x + 4, y, z + 5, Direction.NORTH),
+						new Placed(Piece.JAWED_SKULL, x - 1, y, z + 6, Direction.NORTH),
+						new Placed(Piece.ELECTRICAL_BOX, x, y, z, Direction.NORTH),
+						new Placed(Piece.STACKED_WARDROBE, x + 2, y, z - 1, Direction.WEST));
+			}
+			if (v == 2) {
+				// Variant 2: bone heap mixed with sunken room furniture
+				return java.util.List.of(
+						new Placed(Piece.JAWED_SKULL, x - 7, y, z - 4, Direction.NORTH),
+						new Placed(Piece.GIANT_RIBCAGE, x - 4, y, z - 4, Direction.NORTH),
+						new Placed(Piece.FINNED_LEG, x - 1, y, z - 4, Direction.NORTH),
+						new Placed(Piece.JAWED_SKULL, x - 6, y, z + 2, Direction.NORTH),
+						new Placed(Piece.GIANT_RIBCAGE, x - 3, y, z + 3, Direction.NORTH),
+						new Placed(Piece.BURIED_TABLE, x + 3, y, z - 4, Direction.NORTH),
+						new Placed(Piece.BURIED_CHAIR, x + 5, y, z - 2, Direction.WEST),
+						new Placed(Piece.BURIED_CHAIR, x + 3, y, z - 1, Direction.SOUTH),
+						new Placed(Piece.TAR_BEDFRAME, x + 3, y, z + 4, Direction.NORTH));
+			}
 			return java.util.List.of(
 					// lying whole along x
 					new Placed(Piece.JAWED_SKULL, x - 8, y, z - 5, Direction.NORTH),
@@ -334,6 +431,40 @@ public final class Level7Layout {
 					new Placed(Piece.GIANT_RIBCAGE, x - 6, y, z + 7, Direction.NORTH));
 		}
 		if (l.kind() == LedgeKind.MIDNIGHT) {
+			if (v == 1) {
+				// Variant 1: coiled giant fish bones framing a sunken study
+				return java.util.List.of(
+						new Placed(Piece.FISH_SKULL, x - 10, y, z - 7, Direction.NORTH),
+						new Placed(Piece.FISH_SPINE, x - 6, y, z - 8, Direction.NORTH),
+						new Placed(Piece.FISH_SPINE, x - 1, y, z - 9, Direction.NORTH),
+						new Placed(Piece.FISH_TAIL, x + 4, y, z - 9, Direction.NORTH),
+						new Placed(Piece.FISH_SKULL, x + 7, y, z - 4, Direction.EAST),
+						new Placed(Piece.HOUSE_BOOKCASE, x - 3, y, z - 2, Direction.SOUTH),
+						new Placed(Piece.BURIED_TABLE, x, y, z, Direction.NORTH),
+						new Placed(Piece.BURIED_CHAIR, x + 2, y, z + 1, Direction.WEST),
+						new Placed(Piece.BURIED_CHAIR, x - 1, y, z + 2, Direction.NORTH),
+						new Placed(Piece.STACKED_WARDROBE, x - 5, y, z + 2, Direction.EAST),
+						new Placed(Piece.JAWED_SKULL, x - 7, y, z + 7, Direction.NORTH),
+						new Placed(Piece.GIANT_RIBCAGE, x - 4, y, z + 8, Direction.NORTH),
+						new Placed(Piece.FINNED_LEG, x + 3, y, z + 8, Direction.NORTH));
+			}
+			if (v == 2) {
+				// Variant 2: three-headed bone field littered with industrial scrap
+				return java.util.List.of(
+						new Placed(Piece.FISH_SKULL, x - 11, y, z - 4, Direction.NORTH),
+						new Placed(Piece.FISH_SPINE, x - 7, y, z - 4, Direction.NORTH),
+						new Placed(Piece.FISH_SKULL, x - 2, y, z - 10, Direction.NORTH),
+						new Placed(Piece.FISH_SPINE, x + 2, y, z - 9, Direction.NORTH),
+						new Placed(Piece.FISH_SKULL, x + 6, y, z + 2, Direction.SOUTH),
+						new Placed(Piece.FISH_TAIL, x + 2, y, z + 5, Direction.NORTH),
+						new Placed(Piece.TWISTED_I_BEAM, x - 8, y, z + 3, Direction.NORTH),
+						new Placed(Piece.ELECTRICAL_BOX, x - 4, y, z + 4, Direction.NORTH),
+						new Placed(Piece.SCRAP_PILE, x - 2, y, z + 2, Direction.NORTH),
+						new Placed(Piece.TAR_BEDFRAME, x - 8, y, z + 7, Direction.NORTH),
+						new Placed(Piece.JAWED_SKULL, x + 7, y, z - 6, Direction.NORTH),
+						new Placed(Piece.GIANT_RIBCAGE, x + 7, y, z - 2, Direction.NORTH),
+						new Placed(Piece.FINNED_LEG, x - 1, y, z + 9, Direction.NORTH));
+			}
 			// #15: a fish skeleton nobody could name (two heads, its spine bent back on itself), more skeletons, and
 			// half-buried tables and chairs; the green carpet fibres are scattered by the generator
 			return java.util.List.of(
@@ -351,6 +482,41 @@ public final class Level7Layout {
 					new Placed(Piece.BURIED_CHAIR, x + 4, y, z + 4, Direction.WEST),
 					new Placed(Piece.BURIED_CHAIR, x + 1, y, z + 1, Direction.SOUTH),
 					new Placed(Piece.BURIED_TABLE, x - 11, y, z + 8, Direction.EAST));
+		}
+		if (v == 1) {
+			// Variant 1: snapped fish bent at a right angle with an L-shaped hull-plate cover and a crate
+			return java.util.List.of(
+					new Placed(Piece.FISH_SKULL, x - 7, y, z - 4, Direction.NORTH),
+					new Placed(Piece.FISH_SPINE, x - 3, y, z - 4, Direction.NORTH),
+					new Placed(Piece.FISH_SPINE, x + 3, y, z - 4, Direction.EAST),
+					new Placed(Piece.FISH_TAIL, x + 3, y, z + 1, Direction.EAST),
+					new Placed(Piece.TWISTED_I_BEAM, x - 5, y, z + 1, Direction.NORTH),
+					new Placed(Piece.ELECTRICAL_BOX, x - 2, y, z + 2, Direction.NORTH),
+					new Placed(Piece.SHIP_CRATE, x - 5, y, z + 4, Direction.EAST),
+					// L-shaped hull-plate blind to duck behind from 小小
+					new Placed(Piece.HULL_PLATE, x - 3, y, z + 6, Direction.NORTH),
+					new Placed(Piece.HULL_PLATE, x - 2, y, z + 6, Direction.NORTH),
+					new Placed(Piece.HULL_PLATE, x - 1, y, z + 6, Direction.NORTH),
+					new Placed(Piece.HULL_PLATE, x - 3, y, z + 5, Direction.NORTH),
+					new Placed(Piece.HULL_PLATE, x - 2, y + 1, z + 6, Direction.NORTH));
+		}
+		if (v == 2) {
+			// Variant 2: twin bitten fish skulls with a twin-beam scrap barricade
+			return java.util.List.of(
+					new Placed(Piece.FISH_SKULL, x - 7, y, z - 4, Direction.NORTH),
+					new Placed(Piece.FISH_SPINE, x - 3, y, z - 3, Direction.NORTH),
+					new Placed(Piece.FISH_SKULL, x + 2, y, z - 5, Direction.NORTH),
+					new Placed(Piece.FISH_TAIL, x + 5, y, z - 1, Direction.NORTH),
+					new Placed(Piece.TWISTED_I_BEAM, x - 5, y, z + 2, Direction.NORTH),
+					new Placed(Piece.TWISTED_I_BEAM, x + 1, y, z + 3, Direction.NORTH),
+					new Placed(Piece.SCRAP_PILE, x - 1, y, z + 2, Direction.NORTH),
+					new Placed(Piece.ELECTRICAL_BOX, x + 5, y, z + 3, Direction.NORTH),
+					// split hull-plate cover
+					new Placed(Piece.HULL_PLATE, x - 3, y, z + 6, Direction.NORTH),
+					new Placed(Piece.HULL_PLATE, x - 2, y, z + 6, Direction.NORTH),
+					new Placed(Piece.HULL_PLATE, x + 1, y, z + 6, Direction.NORTH),
+					new Placed(Piece.HULL_PLATE, x + 2, y, z + 6, Direction.NORTH),
+					new Placed(Piece.HULL_PLATE, x - 2, y + 1, z + 6, Direction.NORTH));
 		}
 		return java.util.List.of(
 				new Placed(Piece.FISH_SKULL, x - 7, y, z - 1, Direction.NORTH),
@@ -419,13 +585,36 @@ public final class Level7Layout {
 		return (6 + Math.floorMod(h >>> 40, 9L)) * k * k; // a smooth tar mound, not a cone
 	}
 
-	/** B14 #16: a few skeleton pieces worn down by the pressure, lying half-sunk in the abyss floor. */
+	/** Which of the 3 abyss bone/wreckage scatter variants (0, 1, 2) this region uses. */
+	public static int abyssBonesVariant(long seed, int rx, int rz) {
+		return (int) Math.floorMod(regionHash(seed ^ 0xAB15L, rx, rz) >>> 40, 3L);
+	}
+
+	/** B14 #16: a few skeleton pieces worn down by the pressure, lying half-sunk in the abyss floor (3 variants). */
 	public static java.util.List<Placed> abyssBones(long seed, int rx, int rz) {
 		long h = regionHash(seed ^ 0xAB15L, rx, rz);
 		if (rx == 0 && rz == 0 || isRingRegion(rx, rz) || Math.floorMod(h, 3) != 0 || islandSlot(seed, rx, rz) || Level7Shipwreck.isShipwreckRegion(seed, rx, rz)
 				|| Math.floorMod(regionHash(seed ^ 0xB0E5L, rx, rz), 6L) <= 2) return java.util.List.of();
 		int cx = 30 + (int) Math.floorMod(h >>> 8, 100L), cz = 30 + (int) Math.floorMod(h >>> 20, 100L);
 		int x0 = rx * REGION_SIZE, z0 = rz * REGION_SIZE;
+		int v = abyssBonesVariant(seed, rx, rz);
+		if (v == 1) {
+			// Variant 1: long abyssal fish spine trail half-sunk in the silt
+			return java.util.List.of(
+					new Placed(Piece.FISH_SKULL, cx - 8, seabedY(seed, x0 + cx - 8, z0 + cz), cz, Direction.NORTH),
+					new Placed(Piece.FISH_SPINE, cx - 3, seabedY(seed, x0 + cx - 3, z0 + cz + 1), cz + 1, Direction.NORTH),
+					new Placed(Piece.FISH_SPINE, cx + 3, seabedY(seed, x0 + cx + 3, z0 + cz), cz, Direction.NORTH),
+					new Placed(Piece.FISH_TAIL, cx + 9, seabedY(seed, x0 + cx + 9, z0 + cz - 1), cz - 1, Direction.NORTH));
+		}
+		if (v == 2) {
+			// Variant 2: crushed wreck scrap and skeleton remains on the abyss floor
+			return java.util.List.of(
+					new Placed(Piece.JAWED_SKULL, cx - 6, seabedY(seed, x0 + cx - 6, z0 + cz - 3), cz - 3, Direction.NORTH),
+					new Placed(Piece.GIANT_RIBCAGE, cx + 1, seabedY(seed, x0 + cx + 1, z0 + cz - 2), cz - 2, Direction.NORTH),
+					new Placed(Piece.TWISTED_I_BEAM, cx - 4, seabedY(seed, x0 + cx - 4, z0 + cz + 4), cz + 4, Direction.NORTH),
+					new Placed(Piece.ELECTRICAL_BOX, cx + 4, seabedY(seed, x0 + cx + 4, z0 + cz + 4), cz + 4, Direction.WEST),
+					new Placed(Piece.BURIED_TABLE, cx + 6, seabedY(seed, x0 + cx + 6, z0 + cz - 5), cz - 5, Direction.NORTH));
+		}
 		return java.util.List.of(
 				new Placed(Piece.GIANT_RIBCAGE, cx, seabedY(seed, x0 + cx, z0 + cz), cz, Direction.from2DDataValue((int) (h >>> 32 & 3))),
 				new Placed(Piece.FINNED_LEG, cx + 5, seabedY(seed, x0 + cx + 5, z0 + cz + 3), cz + 3, Direction.NORTH),
@@ -469,8 +658,8 @@ public final class Level7Layout {
 		}
 	}
 
-	/** Centre of the object, region-local x / z; y is its base. */
-	public record ExitSite(ExitKind kind, int x, int y, int z) {
+	/** Centre of the object, region-local x / z; y is its base; variant is 0, 1, or 2. */
+	public record ExitSite(ExitKind kind, int x, int y, int z, int variant) {
 	}
 
 	public static final int HOSPITAL_Y = 70;
@@ -482,6 +671,7 @@ public final class Level7Layout {
 		if (Math.floorMod(h, 3) != 0) return null;
 		ExitKind kind = ExitKind.values()[(int) Math.floorMod(h >>> 8, (long) ExitKind.values().length)];
 		int cx = 50 + (int) Math.floorMod(h >>> 16, 61L), cz = 50 + (int) Math.floorMod(h >>> 28, 61L);
+		int variant = (int) Math.floorMod(h >>> 40, 3L);
 		int y = switch (kind) {
 			case NOT_AN_EXIT_DOOR -> 82;
 			case RUSTED_CAR -> 76;
@@ -489,27 +679,39 @@ public final class Level7Layout {
 			case MODERN_HOUSE, PINK_ARCH, ORANGE_FOG -> SEA_TOP;
 			case FALSE_FLOOR -> MIN_Y;
 		};
-		return new ExitSite(kind, cx, y, cz);
+		return new ExitSite(kind, cx, y, cz, variant);
 	}
 
 	/** Where the sideways boats sit: part 0 of each, on the south (east) face, half way up. */
 	public static java.util.List<Placed> sidewaysBoats(GravityZone g) {
 		var out = new java.util.ArrayList<Placed>();
-		int n = 1 + (int) Math.floorMod(g.hash() >>> 52, 2L);
+		int v = g.variant();
+		int n = (v == 2 ? 2 : 1) + (int) Math.floorMod(g.hash() >>> 52, 2L);
 		for (int i = 0; i < n; i++) {
-			int off = (i == 0 ? -1 : 1) * (4 + (int) Math.floorMod(g.hash() >>> (54 + i * 3), 7L)) - 1;
-			int y = SURFACE_Y + 6 + (int) Math.floorMod(g.hash() >>> (58 + i), 10L);
+			int off = (i == 0 ? -1 : i == 1 ? 1 : 0) * (4 + (int) Math.floorMod(g.hash() >>> (54 + i * 3), 7L)) - 1;
+			int y = SURFACE_Y + 6 + (int) Math.floorMod(g.hash() >>> (58 + i), 10L) + (i == 2 ? 5 : 0);
 			// facing away from the wall; BigPropBlock lays width toward the facing's left-hand side
 			out.add(g.alongX() ? new Placed(Piece.SIDEWAYS_BOAT, g.wallX() + off + 2, y, g.wallZ() + 2, Direction.SOUTH)
 					: new Placed(Piece.SIDEWAYS_BOAT, g.wallX() + 2, y, g.wallZ() + off, Direction.EAST));
 		}
+		if (v == 1) {
+			// Variant 1: an extra boat stuck on the inner face of the second parallel wall
+			int y = SURFACE_Y + 5 + (int) Math.floorMod(g.hash() >>> 49, 6L);
+			out.add(g.alongX() ? new Placed(Piece.SIDEWAYS_BOAT, g.wallX() + 1, y, g.wallZ() - 8, Direction.SOUTH)
+					: new Placed(Piece.SIDEWAYS_BOAT, g.wallX() - 8, y, g.wallZ() - 1, Direction.EAST));
+		}
 		return out;
+	}
+
+	/** Which of the 3 drift wreckage layouts (0 classic skiff, 1 cargo spill, 2 vertical sinking column) this region uses. */
+	public static int driftVariant(long seed, int rx, int rz) {
+		return (int) Math.floorMod(regionHash(seed ^ 0xD81F7L, rx, rz) >>> 40, 3L);
 	}
 
 	/**
 	 * B12 drift wreckage (structures doc #10, original): a 12 x 8 spill on the surface in a few regions only (the
 	 * daylight band stays the emptiest sea), with a half-sunk skiff, crates to open, driftwood, and furniture sinking
-	 * slowly down to y = 110.
+	 * slowly down to y = 110. Three variants differ in vessels, cargo, and sinking debris.
 	 */
 	public static java.util.@Nullable List<Placed> driftWreckage(long seed, int rx, int rz) {
 		if (rx == 0 && rz == 0 || islandSlot(seed, rx, rz) || gravityZone(seed, rx, rz) != null
@@ -518,7 +720,38 @@ public final class Level7Layout {
 		if (Math.floorMod(h, 4) != 0) return null;
 		int cx = 40 + (int) Math.floorMod(h >>> 8, 81L);
 		int cz = 40 + (int) Math.floorMod(h >>> 20, 81L);
+		int v = driftVariant(seed, rx, rz);
 		var out = new java.util.ArrayList<Placed>();
+		if (v == 1) {
+			// Variant 1: twin-skiff cargo spill with office furniture sinking below
+			out.add(new Placed(Piece.BROKEN_SKIFF, cx - 2, SEA_TOP, cz - 1, Direction.NORTH));
+			out.add(new Placed(Piece.BROKEN_SKIFF, cx + 3, SEA_TOP, cz + 2, Direction.EAST));
+			out.add(new Placed(Piece.WRECK_CRATE, cx - 5, SEA_TOP, cz + 2, Direction.NORTH));
+			out.add(new Placed(Piece.WRECK_CRATE, cx + 1, SEA_TOP, cz - 4, Direction.SOUTH));
+			out.add(new Placed(Piece.WRECK_CRATE, cx + 5, SEA_TOP, cz - 2, Direction.WEST));
+			out.add(new Placed(Piece.SCRAP_PILE, cx - 4, SEA_TOP, cz - 4, Direction.EAST));
+			out.add(new Placed(Piece.ELECTRICAL_BOX, cx + 2, SEA_TOP, cz + 5, Direction.NORTH));
+			out.add(new Placed(Piece.BURIED_TABLE, cx - 2, SEA_TOP - 5, cz + 1, Direction.NORTH));
+			out.add(new Placed(Piece.BURIED_CHAIR, cx + 2, SEA_TOP - 9, cz - 2, Direction.WEST));
+			out.add(new Placed(Piece.CABIN_BOOKSHELF, cx, 112, cz + 2, Direction.EAST));
+			return out;
+		}
+		if (v == 2) {
+			// Variant 2: wreckage with twisted hull girder and a tall vertical trail of sinking furniture
+			out.add(new Placed(Piece.BROKEN_SKIFF, cx, SEA_TOP, cz, Direction.from2DDataValue((int) (h >>> 30 & 3))));
+			out.add(new Placed(Piece.TWISTED_I_BEAM, cx - 5, SEA_TOP, cz - 3, Direction.NORTH));
+			out.add(new Placed(Piece.WRECK_CRATE, cx + 4, SEA_TOP, cz - 2, Direction.WEST));
+			out.add(new Placed(Piece.WRECK_CRATE, cx - 3, SEA_TOP, cz + 4, Direction.SOUTH));
+			if ((h & 0x400000000L) != 0) out.add(new Placed(Piece.WRECK_CRATE, cx + 3, SEA_TOP, cz + 4, Direction.EAST));
+			out.add(new Placed(Piece.DRIFTWOOD_PILE, cx - 6, SEA_TOP, cz + 1, Direction.NORTH));
+			out.add(new Placed(Piece.DRIFTWOOD_PILE, cx + 6, SEA_TOP, cz + 1, Direction.SOUTH));
+			out.add(new Placed(Piece.DRIFTWOOD_PILE, cx, SEA_TOP, cz - 5, Direction.EAST));
+			out.add(new Placed(Piece.STACKED_WARDROBE, cx - 1, SEA_TOP - 4, cz - 2, Direction.SOUTH));
+			out.add(new Placed(Piece.BURIED_CHAIR, cx + 2, SEA_TOP - 9, cz + 1, Direction.NORTH));
+			out.add(new Placed(Piece.TAR_BEDFRAME, cx - 2, SEA_TOP - 13, cz + 2, Direction.EAST));
+			out.add(new Placed(Piece.SCRAP_PILE, cx + 1, 110, cz - 1, Direction.WEST));
+			return out;
+		}
 		out.add(new Placed(Piece.BROKEN_SKIFF, cx + 1, SEA_TOP, cz, Direction.from2DDataValue((int) (h >>> 30 & 3))));
 		out.add(new Placed(Piece.WRECK_CRATE, cx - 4, SEA_TOP, cz - 2, Direction.NORTH));
 		out.add(new Placed(Piece.WRECK_CRATE, cx + 4, SEA_TOP, cz + 3, Direction.EAST));
@@ -537,6 +770,8 @@ public final class Level7Layout {
 		Island is = island(seed, regionCoord(x), regionCoord(z));
 		if (is != null) top = Math.max(top, Level7Islands.columnTop(is, localCoord(x), localCoord(z)));
 		if (isStartRegion(x, z)) top = Math.max(top, HOUSE_ROOF_Y);
+		var exit = exitSite(seed, regionCoord(x), regionCoord(z));
+		if (exit != null && exit.y() >= SEA_TOP) top = Math.max(top, SEA_TOP + 12);
 		if (gravityZone(seed, regionCoord(x), regionCoord(z)) != null) top = Math.max(top, MIRROR_Y + 1);
 		// B22 the wreck's bow, funnels and mast stand up to y = 170 near its region's west side
 		if (localCoord(x) <= 60 && Level7Shipwreck.isShipwreckRegion(seed, regionCoord(x), regionCoord(z))) top = Math.max(top, Level7Shipwreck.TOP_Y);

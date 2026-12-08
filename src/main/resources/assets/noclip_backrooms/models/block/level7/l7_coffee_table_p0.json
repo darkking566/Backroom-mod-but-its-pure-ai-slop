@@ -1,4 +1,5 @@
 {
+  "parent": "minecraft:block/block",
   "textures": {
     "top": "noclip_backrooms:block/level7/l7_prop_veneer",
     "leg": "noclip_backrooms:block/level7/l7_prop_dark_wood",

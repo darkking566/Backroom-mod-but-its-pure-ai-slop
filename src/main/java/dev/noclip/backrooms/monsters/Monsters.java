@@ -89,7 +89,7 @@ public final class Monsters {
 			EntityType.Builder.of(ShepherdSnake::new, MobCategory.MONSTER).sized(2.4F, 3.8F).eyeHeight(3.4F).clientTrackingRange(16));
 	public static final Item SHEPHERD_SNAKE_SPAWN_EGG = registerEgg("shepherd_snake_spawn_egg", SHEPHERD_SNAKE);
 	public static final EntityType<ThingOfLevel7> THING_OF_LEVEL7 = register("thing_of_level7",
-			EntityType.Builder.of(ThingOfLevel7::new, MobCategory.MONSTER).sized(3.0F, 3.0F).eyeHeight(2.0F).clientTrackingRange(16));
+			EntityType.Builder.of(ThingOfLevel7::new, MobCategory.MONSTER).sized(3.0F, 3.0F).eyeHeight(2.0F).clientTrackingRange(24));
 	public static final Item THING_OF_LEVEL7_SPAWN_EGG = registerEgg("thing_of_level7_spawn_egg", THING_OF_LEVEL7);
 	public static final EntityType<Tiny> TINY = register("tiny_level7",
 			EntityType.Builder.of(Tiny::new, MobCategory.MONSTER).sized(0.9F, 2.4F).eyeHeight(2.1F).clientTrackingRange(16));

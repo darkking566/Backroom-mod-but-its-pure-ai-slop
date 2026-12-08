@@ -1,4 +1,5 @@
 {
+  "parent": "minecraft:block/block",
   "textures": {
     "paint": "noclip_backrooms:block/level7/l7_prop_buoy_paint",
     "lamp": "noclip_backrooms:block/level7/l7_lamp_tube_dying",

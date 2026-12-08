@@ -1,7 +1,5 @@
 package dev.noclip.backrooms.level7;
 
-import dev.noclip.backrooms.core.LongBedBlock;
-import dev.noclip.backrooms.props.BigPropBlock;
 import dev.noclip.backrooms.props.SunkenBigPropBlock;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,12 +7,14 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.material.MapColor;
 
@@ -49,21 +49,21 @@ public final class Level7Blocks {
 	public static final Block ROPE_LADDER = register("l7_rope_ladder", Properties.of().mapColor(MapColor.WOOD)
 			.strength(0.4F).sound(SoundType.LADDER).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY),
 			Level7RopeLadderBlock::new);
-	// B08 entrance house furnishing (props.BigPropBlock: one block model per cell)
+	// B08 entrance house furnishing (props.SunkenBigPropBlock: one block model per cell, waterlogged when placed in water)
 	public static final Block HOUSE_BOOKCASE = register("l7_house_bookcase", furniture(MapColor.WOOD, SoundType.WOOD, 2.0F),
 			Level7BookcaseBlock::new);
 	public static final Block COFFEE_TABLE = register("l7_coffee_table", furniture(MapColor.WOOD, SoundType.WOOD, 1.5F),
-			p -> new BigPropBlock(p, 2, 1, 8));
+			p -> new SunkenBigPropBlock(p, 2, 1, 8));
 	public static final Block HOUSE_CHAIR = register("l7_house_chair", furniture(MapColor.WOOD, SoundType.WOOD, 1.2F),
-			p -> new BigPropBlock(p, 1, 1, 15));
+			p -> new SunkenBigPropBlock(p, 1, 1, 15));
 	public static final Block FLUORESCENT_LAMP = register("l7_fluorescent_lamp", Properties.of().mapColor(MapColor.METAL)
 			.strength(0.6F).sound(SoundType.GLASS).noOcclusion().lightLevel(Level7LampBlock::light), Level7LampBlock::new);
 
 	// B09 metal cabin furnishing
 	public static final Block METAL_BUNK_BED = register("l7_metal_bunk_bed", furniture(MapColor.COLOR_GRAY, SoundType.METAL, 2.0F),
-			p -> new LongBedBlock(p, 16, false));
+			p -> new Level7SunkenBunkBedBlock(p, 16, false));
 	public static final Block FOLDING_CHAIR = register("l7_folding_chair", furniture(MapColor.COLOR_GRAY, SoundType.METAL, 1.2F),
-			p -> new BigPropBlock(p, 1, 1, 14));
+			p -> new SunkenBigPropBlock(p, 1, 1, 14));
 	public static final Block CABIN_BOOKSHELF = register("l7_cabin_bookshelf", furniture(MapColor.WOOD, SoundType.WOOD, 1.8F),
 			Level7BookcaseBlock::new);
 	public static final Block RICKETY_STAIRS = register("l7_rickety_stairs", metal(MapColor.TERRACOTTA_BROWN).noOcclusion(),
@@ -73,15 +73,15 @@ public final class Level7Blocks {
 
 	// B10 island litter, and the tarred furniture that sinks from the drift wreckage
 	public static final Block DRIFTWOOD_PILE = register("l7_driftwood_pile", furniture(MapColor.WOOD, SoundType.WOOD, 1.0F),
-			p -> new BigPropBlock(p, 1, 1, 9));
+			p -> new SunkenBigPropBlock(p, 1, 1, 9));
 	public static final Block SCRAP_PILE = register("l7_scrap_pile", furniture(MapColor.METAL, SoundType.METAL, 1.6F),
-			p -> new BigPropBlock(p, 1, 1, 8));
+			p -> new SunkenBigPropBlock(p, 1, 1, 8));
 	public static final Block CAMPFIRE_ASH = register("l7_campfire_ash", furniture(MapColor.COLOR_GRAY, SoundType.SAND, 0.5F)
-			.lightLevel(s -> 3), p -> new BigPropBlock(p, 1, 1, 4));
+			.lightLevel(s -> 3), p -> new SunkenBigPropBlock(p, 1, 1, 4));
 	public static final Block STACKED_WARDROBE = register("l7_stacked_wardrobe", furniture(MapColor.WOOD, SoundType.WOOD, 2.2F),
-			p -> new BigPropBlock(p, 1, 1, 32));
+			p -> new SunkenBigPropBlock(p, 1, 1, 32));
 	public static final Block TAR_BEDFRAME = register("l7_tar_bedframe", furniture(MapColor.WOOD, SoundType.WOOD, 1.8F),
-			p -> new BigPropBlock(p, 2, 1, 10));
+			p -> new SunkenBigPropBlock(p, 2, 1, 10));
 
 	// B11 gravity anomaly: no items, generated only
 	public static final Block GRAVITY_WATER = registerNoItem("l7_gravity_water", Properties.of().mapColor(MapColor.WATER)
@@ -91,14 +91,15 @@ public final class Level7Blocks {
 			.strength(-1.0F, 3600000.0F).noCollision().noOcclusion().noLootTable().lightLevel(s -> 6).sound(SoundType.AMETHYST),
 			Level7GlitchShardBlock::new);
 	public static final Block SIDEWAYS_BOAT = register("l7_sideways_boat", furniture(MapColor.WOOD, SoundType.WOOD, 1.5F),
-			p -> new BigPropBlock(p, 3, 1, 16));
+			p -> new SunkenBigPropBlock(p, 3, 1, 16));
 
 	// B12 drift wreckage: the crate is treasure, opened (not broken) for its loot (core.Treasure)
 	// every skiff sits in water (the sea's top block, the wreck's promenade): it keeps it, no dry box round it
 	public static final Block BROKEN_SKIFF = register("l7_broken_skiff", furniture(MapColor.WOOD, SoundType.WOOD, 1.5F),
 			p -> new SunkenBigPropBlock(p, 3, 1, 8));
 	public static final Block WRECK_CRATE = register("l7_wreck_crate", furniture(MapColor.WOOD, SoundType.WOOD, 1.5F),
-			p -> new BigPropBlock(p, 1, 1, 14));
+			p -> new Level7CacheBlock(p, 14, "blocks/l7_wreck_crate", SoundEvents.BARREL_OPEN, SoundEvents.BARREL_CLOSE,
+					"message.noclip_backrooms.l7_cache.crate.opened", "message.noclip_backrooms.l7_cache.crate.empty"));
 
 	// B13 twilight bone ledges: bones lie under water (sunken cells keep their water); scrap to hide behind
 	public static final Block JAWED_SKULL = register("l7_jawed_skull", bone(), p -> new SunkenBigPropBlock(p, 2, 2, 28));
@@ -122,7 +123,7 @@ public final class Level7Blocks {
 			p -> new SunkenBigPropBlock(p, 2, 1, 9));
 	// B22 the sunken colossus: the captain's safe (treasure, opened), the drain valve (#08), the car hanging in the hold
 	public static final Block CAPTAIN_SAFE = register("l7_captain_safe", furniture(MapColor.COLOR_GRAY, SoundType.METAL, 3.0F),
-			p -> new BigPropBlock(p, 1, 1, 15));
+			Level7CaptainSafeBlock::new);
 	public static final Block DRAIN_VALVE = register("l7_drain_valve", furniture(MapColor.COLOR_BROWN, SoundType.METAL, 3.0F),
 			Level7DrainValveBlock::new);
 	public static final Block HOLD_CAR = register("l7_hold_car", furniture(MapColor.COLOR_RED, SoundType.METAL, 3.0F),
@@ -145,9 +146,10 @@ public final class Level7Blocks {
 			p -> new SunkenBigPropBlock(p, 3, 2, 32));
 	public static final Block WRECKED_BUNK = register("l7_wrecked_bunk", furniture(MapColor.COLOR_GRAY, SoundType.METAL, 2.0F),
 			p -> new SunkenBigPropBlock(p, 1, 2, 16));
-	/** The wreck's crates keep their water (the drift crate does not): opened by using it, like it (core.Treasure). */
+	/** The wreck's crates keep their water: non-destructive per-player cache. */
 	public static final Block SHIP_CRATE = register("l7_ship_crate", furniture(MapColor.WOOD, SoundType.WOOD, 1.5F),
-			p -> new SunkenBigPropBlock(p, 1, 1, 14));
+			p -> new Level7CacheBlock(p, 14, "blocks/l7_ship_crate", SoundEvents.BARREL_OPEN, SoundEvents.BARREL_CLOSE,
+					"message.noclip_backrooms.l7_cache.crate.opened", "message.noclip_backrooms.l7_cache.crate.empty"));
 	public static final Block EMERGENCY_LIGHT = register("l7_emergency_light", Properties.of().mapColor(MapColor.METAL)
 			.strength(0.6F).sound(SoundType.GLASS).noOcclusion().lightLevel(Level7EmergencyLightBlock::light), Level7EmergencyLightBlock::new);
 	public static final Block SHIP_LOG = registerNoItem("l7_ship_log", Properties.of().mapColor(MapColor.WOOL)
@@ -155,15 +157,19 @@ public final class Level7Blocks {
 	public static final Block BURIED_CHAIR = register("l7_buried_chair", furniture(MapColor.WOOD, SoundType.WOOD, 1.2F),
 			p -> new SunkenBigPropBlock(p, 1, 1, 12));
 
-	// 2026-12-07 island kinds, each with its own cache (core.Treasure: opened by using it)
+	// 2026-12-07 island kinds, each with its own non-destructive per-player cache
 	public static final Block OFFICE_CABINET = register("l7_office_cabinet", furniture(MapColor.METAL, SoundType.METAL, 2.0F),
-			p -> new BigPropBlock(p, 1, 1, 15));
+			p -> new Level7CacheBlock(p, 15, "blocks/l7_office_cabinet", SoundEvents.IRON_TRAPDOOR_OPEN, SoundEvents.IRON_TRAPDOOR_CLOSE,
+					"message.noclip_backrooms.l7_cache.cabinet.opened", "message.noclip_backrooms.l7_cache.cabinet.empty"));
 	public static final Block HOUSE_CHEST = register("l7_house_chest", furniture(MapColor.WOOD, SoundType.WOOD, 1.5F),
-			p -> new SunkenBigPropBlock(p, 1, 1, 11));
+			p -> new Level7CacheBlock(p, 11, "blocks/l7_house_chest", SoundEvents.CHEST_OPEN, SoundEvents.CHEST_CLOSE,
+					"message.noclip_backrooms.l7_cache.chest.opened", "message.noclip_backrooms.l7_cache.chest.empty"));
 	public static final Block TOWER_LOCKER = register("l7_tower_locker", furniture(MapColor.COLOR_BLUE, SoundType.METAL, 1.8F),
-			p -> new BigPropBlock(p, 1, 1, 12));
+			p -> new Level7CacheBlock(p, 12, "blocks/l7_tower_locker", SoundEvents.IRON_TRAPDOOR_OPEN, SoundEvents.IRON_TRAPDOOR_CLOSE,
+					"message.noclip_backrooms.l7_cache.locker.opened", "message.noclip_backrooms.l7_cache.locker.empty"));
 	public static final Block REEF_CACHE = register("l7_reef_cache", furniture(MapColor.WOOL, SoundType.WOOL, 1.0F),
-			p -> new BigPropBlock(p, 1, 1, 11));
+			p -> new Level7CacheBlock(p, 11, "blocks/l7_reef_cache", SoundEvents.WOOL_BREAK, SoundEvents.WOOL_HIT,
+					"message.noclip_backrooms.l7_cache.reef.opened", "message.noclip_backrooms.l7_cache.reef.empty"));
 
 	// B15 ways out (generated only, unbreakable) and the fog's buoys
 	public static final Block L8_CREVICE = exitDoor("l7_level8_crevice", "8");
@@ -185,6 +191,30 @@ public final class Level7Blocks {
 	public static final Block LIGHT_SHAFT = registerNoItem("l7_light_shaft", Properties.of().mapColor(MapColor.NONE)
 			.strength(-1.0F, 3600000.0F).noCollision().noOcclusion().noLootTable().lightLevel(state -> 3)
 			.replaceable().sound(SoundType.GLASS), Level7LightShaftBlock::new);
+
+	// Batch B: architectural materials, glass and 3D shipwreck / cabin fittings (de-vanillafying landmarks and colossus)
+	public static final Block SHIP_GLASS = register("l7_ship_glass", glass(MapColor.COLOR_GRAY), TransparentBlock::new);
+	public static final Block MODERN_GLASS = register("l7_modern_glass", glass(MapColor.COLOR_LIGHT_BLUE), TransparentBlock::new);
+	public static final Block MODERN_STUCCO = register("l7_modern_stucco", concrete(MapColor.QUARTZ));
+	public static final Block PINK_ARCH_STONE = register("l7_pink_arch_stone", concrete(MapColor.TERRACOTTA_PINK));
+	public static final Block HOSPITAL_TILE = register("l7_hospital_tile", concrete(MapColor.COLOR_LIGHT_GRAY));
+	public static final Block VERDIGRIS_BRONZE = register("l7_verdigris_bronze", metal(MapColor.WARPED_NYLIUM));
+	public static final Block ENGINE_BLOCK = register("l7_engine_block", metal(MapColor.COLOR_GRAY));
+	public static final Block ENGINE_PISTON = register("l7_engine_piston", furniture(MapColor.COLOR_GRAY, SoundType.METAL, 3.0F),
+			p -> new SunkenBigPropBlock(p, 1, 1, 32));
+	public static final Block SHIP_PHONOGRAPH = register("l7_ship_phonograph", furniture(MapColor.WOOD, SoundType.WOOD, 1.8F),
+			Level7PhonographBlock::new);
+	public static final Block HULL_PORTHOLE = register("l7_hull_porthole", metal(MapColor.COLOR_GRAY).noOcclusion(),
+			p -> new SunkenBigPropBlock(p, 1, 1, 16));
+	public static final Block BIOLUM_BARNACLE = register("l7_biolum_barnacle", Properties.of().mapColor(MapColor.COLOR_CYAN)
+			.strength(0.4F).sound(SoundType.CALCITE).noCollision().noOcclusion().lightLevel(s -> 5),
+			p -> new SunkenBigPropBlock(p, 1, 1, 5));
+	public static final Block SHIP_STAIR = register("l7_ship_stair", furniture(MapColor.WOOD, SoundType.WOOD, 2.0F),
+			p -> new StairBlock(Blocks.DARK_OAK_PLANKS.defaultBlockState(), p));
+	public static final Block RUSTED_GIRDER = register("l7_rusted_girder", metal(MapColor.TERRACOTTA_BROWN).noOcclusion(),
+			p -> new SunkenBigPropBlock(p, 1, 1, 16));
+	public static final Block BRONZE_STAIR = register("l7_bronze_stair", metal(MapColor.WARPED_NYLIUM).noOcclusion(),
+			p -> new StairBlock(Blocks.IRON_BLOCK.defaultBlockState(), p));
 
 	private Level7Blocks() {
 	}
@@ -226,6 +256,11 @@ public final class Level7Blocks {
 
 	private static Properties rock(MapColor color) {
 		return Properties.of().mapColor(color).strength(2.2F, 6.0F).sound(SoundType.BASALT);
+	}
+
+	private static Properties glass(MapColor color) {
+		return Properties.of().mapColor(color).strength(0.8F).sound(SoundType.GLASS).noOcclusion()
+				.isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false);
 	}
 
 	private static Block registerNoItem(String name, Properties properties,

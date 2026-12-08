@@ -2,7 +2,7 @@ package dev.noclip.backrooms.level7;
 
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
 import dev.noclip.backrooms.core.rpg.PlayerStats;
-import dev.noclip.backrooms.props.BigPropBlock;
+import dev.noclip.backrooms.props.SunkenBigPropBlock;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -20,7 +20,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * in a cover. A sharp mind finds a predecessor's notes inside a cover (the depth bands, "it fears the light"); a
  * failing one reads the same word over and over on every spine.
  */
-public final class Level7BookcaseBlock extends BigPropBlock {
+public final class Level7BookcaseBlock extends SunkenBigPropBlock {
 	/** Mind points (the sanity stat) that count as a sharp enough reader. */
 	static final int SHARP_MIND = 3;
 

@@ -75,7 +75,7 @@ public final class Level7Tiny {
 
 	/** Sounds the horn at the player: Tiny, if it is in earshot, backs off. */
 	static int sound(ServerLevel level, Player player) {
-		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.RAID_HORN.value(), SoundSource.PLAYERS, 8.0F, 1.1F);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), Level7Sounds.AIR_HORN, SoundSource.PLAYERS, 4.0F, 1.0F);
 		var heard = level.getEntitiesOfClass(Tiny.class, player.getBoundingBox().inflate(HORN_REACH));
 		for (Tiny tiny : heard) tiny.scare(player.position());
 		return heard.size();

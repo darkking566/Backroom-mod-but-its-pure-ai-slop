@@ -1,4 +1,5 @@
 {
+  "parent": "minecraft:block/block",
   "textures": {
     "fiber": "noclip_backrooms:block/level7/l7_prop_rotten_fiber",
     "particle": "noclip_backrooms:block/level7/l7_prop_rotten_fiber"

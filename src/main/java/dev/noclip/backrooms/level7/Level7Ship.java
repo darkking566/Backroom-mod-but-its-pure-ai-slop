@@ -48,18 +48,20 @@ public final class Level7Ship {
 		return Level7ChunkGenerator.planSeed(level.getChunkSource().randomState());
 	}
 
-	/** The wreck spot in frame: the first spot along the look line before it hits something solid. */
+	/** The wreck spot in frame: requires looking toward the zone's focal subject before the line hits an obstacle. */
 	public static Evidence.@Nullable Spot spot(ServerLevel level, ServerPlayer player, Vec3 eye, Vec3 look) {
-		if (!Level7.is(level)) return null;
+		if (!Level7.is(level) || look.lengthSqr() < 1.0E-6) return null;
 		long seed = seed(level);
-		Vec3 end = eye.add(look.scale(24));
+		Vec3 dir = look.normalize();
+		Vec3 end = eye.add(dir.scale(28));
 		double reach = level.clip(new ClipContext(eye, end, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player)).getLocation().distanceTo(eye) + 1;
 		for (double d = 0; d <= reach; d += 1) {
-			Vec3 p = eye.add(look.scale(d));
+			Vec3 p = eye.add(dir.scale(d));
 			int rx = Level7Layout.regionCoord(BlockPos.containing(p).getX()), rz = Level7Layout.regionCoord(BlockPos.containing(p).getZ());
 			if (!Level7Shipwreck.isShipwreckRegion(seed, rx, rz)) continue;
+			Vec3 localEye = new Vec3(eye.x - rx * Level7Layout.REGION_SIZE, eye.y, eye.z - rz * Level7Layout.REGION_SIZE);
 			var zone = Level7Shipwreck.zone(p.x - rx * Level7Layout.REGION_SIZE, p.y, p.z - rz * Level7Layout.REGION_SIZE);
-			if (zone == null) continue;
+			if (zone == null || !zone.aimedAt(localEye, dir, reach)) continue;
 			mark(player, Level7Shipwreck.ZONES.indexOf(zone));
 			return new Evidence.Spot(zone.id(), SPOT_VALUE, d);
 		}

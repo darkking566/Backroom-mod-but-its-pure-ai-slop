@@ -60,6 +60,9 @@ public final class Level7ClientTest implements FabricClientGameTest {
 								: state.getBlock() instanceof dev.noclip.backrooms.props.BigPropBlock
 										&& state.getValue(dev.noclip.backrooms.props.BigPropBlock.PART) == part;
 						if (!ok) throw new IllegalStateException(placed.piece() + " cell " + part + " missing at " + pos + ": " + state);
+						if (!state.getFluidState().isEmpty()) {
+							throw new IllegalStateException("Dry house piece got waterlogged at " + pos + ": " + state);
+						}
 					}
 				}
 				var books = new net.minecraft.core.BlockPos(Level7Layout.HOUSE_MIN + 1, Level7Layout.SLAB_Y + 1, Level7Layout.HOUSE_CENTER - 1);
@@ -83,9 +86,43 @@ public final class Level7ClientTest implements FabricClientGameTest {
 					"l7_b09_cabin_outside");
 			server.runOnServer(s -> {
 				var l7 = Level7.active(s);
+				var outsideAnomalies = new java.util.ArrayList<String>();
+				for (int x = Level7Layout.CABIN_MIN_X - 2; x <= Level7Layout.CABIN_MAX_X + 2; x++) {
+					for (int z = Level7Layout.CABIN_MIN_Z - 2; z <= Level7Layout.CABIN_MAX_Z + 2; z++) {
+						if (x >= Level7Layout.CABIN_MIN_X && x <= Level7Layout.CABIN_MAX_X
+								&& z >= Level7Layout.CABIN_MIN_Z && z <= Level7Layout.CABIN_MAX_Z) continue;
+						for (int y = 126; y <= 132; y++) {
+							var st = l7.getBlockState(new BlockPos(x, y, z));
+							boolean expected = y <= Level7Layout.SEA_TOP ? st.is(Blocks.WATER) : st.isAir();
+							if (!expected) outsideAnomalies.add("block@(" + x + "," + y + "," + z + ")=" + st);
+						}
+					}
+				}
+				var cabinBox = new net.minecraft.world.phys.AABB(Level7Layout.CABIN_MIN_X - 2, 126, Level7Layout.CABIN_MIN_Z - 2,
+						Level7Layout.CABIN_MAX_X + 3, 133, Level7Layout.CABIN_MAX_Z + 3);
+				for (var ent : l7.getEntities((net.minecraft.world.entity.Entity) null, cabinBox,
+						e -> !(e instanceof net.minecraft.world.entity.player.Player))) {
+					outsideAnomalies.add("entity@(" + ent.getX() + "," + ent.getY() + "," + ent.getZ() + ")=" + ent.getType());
+				}
+				if (!outsideAnomalies.isEmpty()) {
+					throw new IllegalStateException("Unexpected blocks/entities around Metal Cabin: " + outsideAnomalies);
+				}
 				var head = new net.minecraft.core.BlockPos(Level7Layout.CABIN_MIN_X + 1, Level7Layout.CABIN_FLOOR_Y + 1, Level7Layout.CABIN_MIN_Z + 1);
 				if (!l7.getBlockState(head).is(Level7Blocks.METAL_BUNK_BED) || !l7.getBlockState(head.south()).is(Level7Blocks.METAL_BUNK_BED)) {
 					throw new IllegalStateException("Bunk bed or its foot missing: " + l7.getBlockState(head) + " / " + l7.getBlockState(head.south()));
+				}
+				if (!l7.getFluidState(head).isSource() || !l7.getFluidState(head.south()).isSource()) {
+					throw new IllegalStateException("Metal cabin bunk bed in pool is not waterlogged");
+				}
+				var cabinChair = new BlockPos(Level7Layout.CABIN_MIN_X + 2, Level7Layout.CABIN_FLOOR_Y + 1, Level7Layout.CABIN_MAX_Z - 1);
+				if (!l7.getFluidState(cabinChair).isSource()) {
+					throw new IllegalStateException("Metal cabin folding chair in pool is not waterlogged");
+				}
+				var cabinShelfLow = new BlockPos(Level7Layout.CABIN_MAX_X - 1, Level7Layout.CABIN_FLOOR_Y + 1, Level7Layout.CABIN_MIN_Z + 2);
+				var cabinShelfHigh = cabinShelfLow.above();
+				if (!l7.getFluidState(cabinShelfLow).isSource() || !l7.getFluidState(cabinShelfHigh).isEmpty()) {
+					throw new IllegalStateException("Cabin bookshelf pool boundary wrong: low=" + l7.getFluidState(cabinShelfLow)
+							+ " high=" + l7.getFluidState(cabinShelfHigh));
 				}
 				for (var placed : Level7Layout.CABIN_PIECES) {
 					if (l7.getBlockState(new net.minecraft.core.BlockPos(placed.x(), placed.y(), placed.z())).isAir()) {
@@ -232,9 +269,56 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				if (!l7.getBlockState(mirror).is(Level7Blocks.GRAVITY_WATER)) throw new IllegalStateException("No mirror sea at " + mirror);
 			});
 			boolean alongX = zone[2] == 1;
-			// side-on to the wall, then looking up at the hanging sea, then down in the seam at its foot
+			// side-on to the wall, then looking up at the hanging sea, then inspect the Mirror Sea reflection, then seam
 			shoot(context, game, zone[0] + 0.5 + (alongX ? 0 : 8), Level7Layout.SURFACE_Y + 20, zone[1] + 0.5 + (alongX ? 8 : 0), 0, -70,
 					"l7_b11_mirror_sea");
+			double mirrorPx = zone[0] + 0.5 + (alongX ? 0 : 6);
+			double mirrorPz = zone[1] + 0.5 + (alongX ? 6 : 0);
+			server.runOnServer(s -> {
+				var l7 = Level7.active(s);
+				ServerPlayer p = player(s);
+				p.setGameMode(GameType.SURVIVAL);
+				p.setNoGravity(true);
+				p.teleportTo(l7, mirrorPx, Level7Layout.SURFACE_Y + 4.0, mirrorPz, Set.of(), 0, -55, true);
+				if (!Level7Micro.fire(l7, p, Level7Micro.Event.MIRROR)) {
+					throw new IllegalStateException("Mirror reflection failed to fire under mirror sea");
+				}
+				var mirrors = l7.getEntitiesOfClass(Level7MirrorReflection.class, p.getBoundingBox().inflate(100),
+						r -> p.getUUID().equals(r.ownerUuid()));
+				if (mirrors.isEmpty()) throw new IllegalStateException("No Level7MirrorReflection spawned");
+				mirrors.getFirst().advanceToStageForTest(Level7MirrorReflection.STAGE_REACH, 0);
+			});
+			context.waitTicks(12);
+			server.runOnServer(s -> {
+				var l7 = Level7.active(s);
+				ServerPlayer p = player(s);
+				var mirrors = l7.getEntitiesOfClass(Level7MirrorReflection.class, p.getBoundingBox().inflate(100),
+						r -> p.getUUID().equals(r.ownerUuid()));
+				if (!mirrors.isEmpty()) {
+					var r = mirrors.getFirst();
+					double dx = r.getX() - p.getX();
+					double dy = (r.getY() - 1.2) - p.getEyeY();
+					double dz = r.getZ() - p.getZ();
+					double horiz = Math.max(0.1, Math.hypot(dx, dz));
+					float yaw = (float) Math.toDegrees(Math.atan2(dz, dx)) - 90.0F;
+					float pitch = (float) -Math.toDegrees(Math.atan2(dy, horiz));
+					p.teleportTo(l7, p.getX(), p.getY(), p.getZ(), Set.of(), yaw, pitch, true);
+				}
+				p.setNoGravity(false);
+			});
+			context.runOnClient(c -> Look.setLitAuditMode(true));
+			server.runCommand("effect give @a minecraft:night_vision 5 0 true");
+			context.waitTicks(6);
+			context.takeScreenshot("l7_b11_mirror_reflection");
+			context.runOnClient(c -> Look.setLitAuditMode(false));
+			server.runCommand("effect clear @a minecraft:night_vision");
+			server.runOnServer(s -> {
+				var l7 = Level7.active(s);
+				ServerPlayer p = player(s);
+				for (var r : l7.getEntitiesOfClass(Level7MirrorReflection.class, p.getBoundingBox().inflate(100))) {
+					r.discard();
+				}
+			});
 			shoot(context, game, zone[0] + (alongX ? 0.5 : 9.5), Level7Layout.SEA_TOP - 8, zone[1] + (alongX ? 9.5 : 0.5), alongX ? 0 : 270, 10,
 					"l7_b11_gravity_seam");
 			double[] wallStart = new double[1];
@@ -314,13 +398,15 @@ public final class Level7ClientTest implements FabricClientGameTest {
 
 			// B13: the skeleton ledge south of the house, then the nearest bitten-fish ledge
 			int[] ledge = new int[5];
+			BlockPos[] fishSkull = new BlockPos[1];
 			server.runOnServer(s -> {
 				long seed = Level7ChunkGenerator.planSeed(Level7.active(s).getChunkSource().randomState());
 				var l = Level7Layout.boneLedge(seed, 0, 0);
 				ledge[0] = l.x();
 				ledge[1] = l.z();
 				ledge[2] = l.top();
-				var skull = new net.minecraft.core.BlockPos(l.x() - 8, l.top() + 1, l.z() - 5);
+				var firstJaw = Level7Layout.ledgeProps(l).stream().filter(p -> p.piece() == Level7Layout.Piece.JAWED_SKULL).findFirst().orElseThrow();
+				var skull = new net.minecraft.core.BlockPos(firstJaw.x(), firstJaw.y(), firstJaw.z());
 				Level7.active(s).getChunk(skull);
 				var at = Level7.active(s).getBlockState(skull);
 				if (!at.is(Level7Blocks.JAWED_SKULL) || !at.getFluidState().isSource()) throw new IllegalStateException("No sunken skull at " + skull + ": " + at);
@@ -332,6 +418,9 @@ public final class Level7ClientTest implements FabricClientGameTest {
 							ledge[3] = rx * Level7Layout.REGION_SIZE + f.x();
 							ledge[4] = rz * Level7Layout.REGION_SIZE + f.z() + 1;
 							ledge[2] = ledge[2] << 8 | f.top();
+							var firstFish = Level7Layout.ledgeProps(f).stream().filter(p -> p.piece() == Level7Layout.Piece.FISH_SKULL).findFirst().orElseThrow();
+							fishSkull[0] = new net.minecraft.core.BlockPos(
+									rx * Level7Layout.REGION_SIZE + firstFish.x(), firstFish.y(), rz * Level7Layout.REGION_SIZE + firstFish.z());
 						}
 					}
 				}
@@ -343,8 +432,10 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				server.runOnServer(s -> player(s).teleportTo(Level7.active(s), ledge[3] + 0.5, fishTop + 5, ledge[4] + 9.5, Set.of(), 180, 25, true));
 				context.waitTicks(60);
 				server.runOnServer(s -> {
-					var skull = new net.minecraft.core.BlockPos(ledge[3] - 7, fishTop + 1, ledge[4] - 2);
-					if (!Level7.active(s).getBlockState(skull).is(Level7Blocks.FISH_SKULL)) throw new IllegalStateException("No fish skull at " + skull);
+					var state = Level7.active(s).getBlockState(fishSkull[0]);
+					if (!state.is(Level7Blocks.FISH_SKULL) || !state.getFluidState().isSource()) {
+						throw new IllegalStateException("No sunken fish skull at " + fishSkull[0] + ": " + state);
+					}
 				});
 				shoot(context, game, ledge[3] + 0.5, fishTop + 5, ledge[4] + 9.5, 180, 25, "l7_b13_fish_ledge");
 			}
@@ -448,6 +539,39 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				context.waitTicks(60);
 				shoot(context, game, at[0] + 0.5, cy, at[1] + 20.5, 180, 10, "l7_b15_" + kind.name().toLowerCase());
 			}
+			// B15 / Batch C: Orange Fog (Level 38 exit) builds real client air haze & HUD orange veil
+			int[] orange = new int[3];
+			server.runOnServer(s -> {
+				long seed = Level7ChunkGenerator.planSeed(Level7.active(s).getChunkSource().randomState());
+				for (int r = 1; r <= 12 && orange[2] == 0; r++) {
+					for (int rx = -r; rx <= r && orange[2] == 0; rx++) {
+						for (int rz = -r; rz <= r && orange[2] == 0; rz++) {
+							var site = Level7Layout.exitSite(seed, rx, rz);
+							if (site == null || site.kind() != Level7Layout.ExitKind.ORANGE_FOG) continue;
+							orange[0] = rx * Level7Layout.REGION_SIZE + site.x();
+							orange[1] = rz * Level7Layout.REGION_SIZE + site.z();
+							orange[2] = site.y();
+						}
+					}
+				}
+				if (orange[2] == 0) throw new IllegalStateException("No ORANGE_FOG exit site within 12 regions");
+				var l7 = Level7.active(s);
+				var corePos = new BlockPos(orange[0], Level7Layout.SURFACE_Y + 1, orange[1]);
+				l7.getChunk(corePos);
+				if (!l7.getBlockState(corePos).is(Level7Blocks.FOG_CORE)) {
+					throw new IllegalStateException("Expected FOG_CORE at " + corePos + ", got " + l7.getBlockState(corePos));
+				}
+				var p = player(s);
+				p.setGameMode(GameType.SPECTATOR);
+				p.teleportTo(l7, orange[0] + 0.5, Level7Layout.SURFACE_Y + 0.5, orange[1] + 0.5, Set.of(), 0, 5, true);
+			});
+			context.waitTicks(10);
+			game.getConnection().waitForChunksDownload();
+			game.getConnection().waitForChunksRender();
+			context.waitFor(c -> Level7Client.orangeFogStrength() > 0.3F, 200);
+			float fogNow = context.computeOnClient(c -> Level7Client.orangeFogStrength());
+			if (fogNow <= 0.3F) throw new IllegalStateException("Orange fog strength did not build inside FOG_CORE: " + fogNow);
+			shoot(context, game, orange[0] + 0.5, Level7Layout.SURFACE_Y + 0.5, orange[1] + 0.5, 0, 5, "l7_b15_orange_fog");
 
 			// B16-B17: the Thing of Level 7. Comes with its tag; sees what moves, not what keeps still; lets go past the pact
 			// line; turns to a flare; cannot be hurt; is never saved; too wide for the crevice; its tar words by the cave.
@@ -523,7 +647,20 @@ public final class Level7ClientTest implements FabricClientGameTest {
 			shoot(context, game, tx - 6, ty + 3, tz + 18, 200, 10, "l7_b16_thing_side");
 			shoot(context, game, tx - 30, ty + 6, tz - 4, 280, 8, "l7_b16_thing_length");
 			dev.noclip.backrooms.core.ExitSigns.Hint[] tars = new dev.noclip.backrooms.core.ExitSigns.Hint[1];
-			server.runOnServer(s -> tars[0] = Level7Exits.tarWords(Level7ChunkGenerator.planSeed(Level7.active(s).getChunkSource().randomState())));
+			server.runOnServer(s -> {
+				tars[0] = Level7Exits.tarWords(Level7ChunkGenerator.planSeed(Level7.active(s).getChunkSource().randomState()));
+				BlockPos signSample = new BlockPos(10, 80, 20);
+				var doorHint = Level7Exits.notAnExitHint(signSample, net.minecraft.core.Direction.SOUTH);
+				if (Math.abs(doorHint.at().z - (signSample.getZ() + 0.5)) >= 0.2 || Math.abs(doorHint.at().y - (signSample.getY() + 1.35)) > 1e-6) {
+					throw new IllegalStateException("Not-an-exit sign does not sit flush on door panel: " + doorHint.at());
+				}
+				var carHint = Level7Exits.tauHint(signSample);
+				if (Math.abs(carHint.at().x - (signSample.getX() + 1.5)) > 1e-6 || Math.abs(carHint.at().z - (signSample.getZ() + 0.165)) > 1e-6) {
+					throw new IllegalStateException("Car exit sign off windshield center: " + carHint.at());
+				}
+				int r = (Level7Exits.TAR >> 16) & 0xFF, g = (Level7Exits.TAR >> 8) & 0xFF, b = Level7Exits.TAR & 0xFF;
+				if ((r + g + b) / 3 <= 0x60) throw new IllegalStateException("Tar exit hint color too dark: " + Integer.toHexString(Level7Exits.TAR));
+			});
 			var tar = tars[0];
 			if (tar == null) throw new IllegalStateException("No rock wall in the Level 8 tunnel to write on");
 			shoot(context, game, tar.at().x, tar.at().y, tar.at().z + 2.5, 180, 0, "l7_b17_tar_words");
@@ -660,6 +797,24 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				var listener = Level7Thing.spawnNear(l7, p);
 				if (listener != null && Level7Thing.hear(l7, listener.position().add(10, 0, 0), 48) < 1) throw new IllegalStateException("The Thing did not hear the hatch");
 				if (listener != null) listener.discard();
+			});
+			context.waitTicks(25);
+			server.runOnServer(s -> {
+				var l7 = Level7.active(s);
+				ServerPlayer p = player(s);
+				var dinghies = l7.getEntities((net.minecraft.world.entity.Entity) null, p.getBoundingBox().inflate(128),
+						e -> e.entityTags().contains(Level7Micro.DINGHY_TAG));
+				if (dinghies.isEmpty()) throw new IllegalStateException("Dinghy disappeared after drift");
+				var dinghy = dinghies.getFirst();
+				var lootItems = l7.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+						p.getBoundingBox().inflate(128), e -> e.entityTags().contains(Level7Micro.DINGHY_LOOT_TAG));
+				if (lootItems.size() < 2) throw new IllegalStateException("Dinghy loot items missing: " + lootItems.size());
+				for (var item : lootItems) {
+					double dist = Math.hypot(item.getX() - dinghy.getX(), item.getZ() - dinghy.getZ());
+					if (dist > 1.2) {
+						throw new IllegalStateException("Dinghy item drifted off raft deck: dist=" + dist);
+					}
+				}
 				p.setGameMode(GameType.SPECTATOR);
 			});
 			shoot(context, game, c7 + 0.5, Level7Layout.SURFACE_Y + 3, c7 + 60.5, 0, 10, "l7_b21_far_boat");
@@ -681,15 +836,88 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				if (!l7.getBlockState(new BlockPos(sx + 124, 18, sz + 78)).isAir()) throw new IllegalStateException("The captain's cabin is not dry");
 				if (!l7.getBlockState(new BlockPos(sx + 44, 120, sz + 78)).isAir()) throw new IllegalStateException("No air under the banquet hall's dome");
 				if (!l7.getBlockState(new BlockPos(sx + 44, 114, sz + 78)).is(Blocks.WATER)) throw new IllegalStateException("The banquet hall is not flooded");
-				if (!l7.getBlockState(new BlockPos(sx + 128, 16, sz + 80)).is(Level7Blocks.CAPTAIN_SAFE)) throw new IllegalStateException("No captain's safe");
+				BlockPos safePos = new BlockPos(sx + 128, 16, sz + 80);
+				if (!l7.getBlockState(safePos).is(Level7Blocks.CAPTAIN_SAFE)) throw new IllegalStateException("No captain's safe");
+
+				// Batch D: CAPTAIN_SAFE stays intact, gives per-player loot once (including diving helmet), ignores repeat clicks
+				p.getInventory().clearContent();
+				p.removeAttached(Level7CaptainSafeBlock.OPENED);
+				p.teleportTo(l7, sx + 126.5, 16, sz + 80.5, Set.of(), 270, 0, true);
+				var safeHit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(safePos), net.minecraft.core.Direction.WEST, safePos, false);
+				l7.getBlockState(safePos).useWithoutItem(l7, p, safeHit);
+				if (!l7.getBlockState(safePos).is(Level7Blocks.CAPTAIN_SAFE)) {
+					throw new IllegalStateException("CAPTAIN_SAFE was destroyed when opened");
+				}
+				if (!p.getAttachedOrElse(Level7CaptainSafeBlock.OPENED, java.util.List.of()).contains(Level7CacheBlock.claimKey(l7, safePos))) {
+					throw new IllegalStateException("CAPTAIN_SAFE did not record per-player claim");
+				}
+				int helmetsAfterFirst = p.getInventory().countItem(Level7Items.DIVING_HELMET);
+				if (helmetsAfterFirst < 1) throw new IllegalStateException("CAPTAIN_SAFE did not grant guaranteed diving helmet");
+				l7.getBlockState(safePos).useWithoutItem(l7, p, safeHit);
+				if (p.getInventory().countItem(Level7Items.DIVING_HELMET) != helmetsAfterFirst) {
+					throw new IllegalStateException("CAPTAIN_SAFE allowed duplicate looting by same player");
+				}
+				p.getInventory().clearContent();
+				p.removeAttached(Level7CaptainSafeBlock.OPENED);
+
+				// Bridge crate (Level7CacheBlock): stays intact, grants once per player, blocks repeat claims
+				BlockPos bridgeCrate = new BlockPos(sx + 34, 129, sz + 75);
+				if (!l7.getBlockState(bridgeCrate).is(Level7Blocks.SHIP_CRATE)) {
+					throw new IllegalStateException("Expected SHIP_CRATE on bridge at " + bridgeCrate);
+				}
+				p.removeAttached(Level7CacheBlock.OPENED);
+				p.teleportTo(l7, sx + 32.5, 129, sz + 75.5, Set.of(), 270, 0, true);
+				var crateHit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(bridgeCrate), net.minecraft.core.Direction.WEST, bridgeCrate, false);
+				l7.getBlockState(bridgeCrate).useWithoutItem(l7, p, crateHit);
+				if (!l7.getBlockState(bridgeCrate).is(Level7Blocks.SHIP_CRATE)) {
+					throw new IllegalStateException("SHIP_CRATE was destroyed when opened");
+				}
+				if (!p.getAttachedOrElse(Level7CacheBlock.OPENED, java.util.List.of()).contains(Level7CacheBlock.claimKey(l7, bridgeCrate))) {
+					throw new IllegalStateException("SHIP_CRATE did not record per-player claim");
+				}
+				if (p.getInventory().isEmpty()) throw new IllegalStateException("SHIP_CRATE granted no loot");
+				java.util.List<net.minecraft.world.item.ItemStack> snapshot = new java.util.ArrayList<>();
+				for (int slot = 0; slot < p.getInventory().getContainerSize(); slot++) {
+					snapshot.add(p.getInventory().getItem(slot).copy());
+				}
+				l7.getBlockState(bridgeCrate).useWithoutItem(l7, p, crateHit);
+				for (int slot = 0; slot < p.getInventory().getContainerSize(); slot++) {
+					if (!net.minecraft.world.item.ItemStack.matches(snapshot.get(slot), p.getInventory().getItem(slot))) {
+						throw new IllegalStateException("SHIP_CRATE allowed duplicate looting on second click at slot " + slot);
+					}
+				}
+				p.getInventory().clearContent();
+				p.removeAttached(Level7CacheBlock.OPENED);
+
+				// Captain's phonograph: right-clicking plays without breaking the block
+				BlockPos phonoPos = new BlockPos(sx + 128, 16, sz + 77);
+				if (!l7.getBlockState(phonoPos).is(Level7Blocks.SHIP_PHONOGRAPH)) {
+					throw new IllegalStateException("Expected SHIP_PHONOGRAPH in captain's cabin at " + phonoPos);
+				}
+				var phonoHit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(phonoPos), net.minecraft.core.Direction.WEST, phonoPos, false);
+				if (!l7.getBlockState(phonoPos).useWithoutItem(l7, p, phonoHit).consumesAction()
+						|| !l7.getBlockState(phonoPos).is(Level7Blocks.SHIP_PHONOGRAPH)) {
+					throw new IllegalStateException("SHIP_PHONOGRAPH interaction failed or broke block");
+				}
+
+				for (String recipeName : new String[] {"l7_wooden_raft", "l7_inflatable_raft", "l7_air_horn",
+						"l7_thermal_pack", "l7_ballast_weight", "l7_diving_helmet"}) {
+					var rk = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, Level7.id(recipeName));
+					if (s.getRecipeManager().byKey(rk).isEmpty()) {
+						throw new IllegalStateException("Missing Level 7 recipe in server RecipeManager: " + recipeName);
+					}
+				}
+
 				p.setAttached(Level7Ship.PHOTOGRAPHED, 0);
 				for (var spotZone : Level7Shipwreck.ZONES) {
-					var eye = new Vec3(sx + (spotZone.minX() + spotZone.maxX() + 1) / 2.0, (spotZone.minY() + spotZone.maxY() + 1) / 2.0,
-							sz + (spotZone.minZ() + spotZone.maxZ() + 1) / 2.0);
+					var eye = new Vec3(sx + spotZone.focusX(), spotZone.focusY(), sz + spotZone.focusZ() - 1.5);
 					var spot = Level7Ship.spot(l7, p, eye, new Vec3(0, 0, 1));
 					if (spot == null || !spot.id().equals(spotZone.id())) throw new IllegalStateException("Spot " + spotZone.id() + " read as " + spot);
 				}
 				if (p.getAttachedOrElse(Level7Ship.PHOTOGRAPHED, 0) != 0xFFF) throw new IllegalStateException("Not all 12 spots counted");
+				// Staring away/down at floor in Captain's Cabin must NOT register as photo spot
+				var captainMiss = Level7Ship.spot(l7, p, new Vec3(sx + 119.5, 18.0, sz + 80.5), new Vec3(0, -1, 0));
+				if (captainMiss != null) throw new IllegalStateException("Staring at cabin floor falsely matched spot: " + captainMiss);
 				BlockPos valve = new BlockPos(sx + Level7Shipwreck.VALVE_X, Level7Shipwreck.VALVE_Y, sz + Level7Shipwreck.VALVE_Z);
 				BlockPos deck = valve.offset(-6, 2, 0);
 				if (!l7.getBlockState(valve).is(Level7Blocks.DRAIN_VALVE)) throw new IllegalStateException("No drain valve at " + valve);
@@ -741,7 +969,7 @@ public final class Level7ClientTest implements FabricClientGameTest {
 			shoot(context, game, sx + 59.5, 107, sz + 70.5, 90, 5, "l7_b22r_promenade");
 			shoot(context, game, refit[0] + 0.5, refit[1], refit[2] + 0.5, refit[3], 15, "l7_b22r_cabin");
 			shoot(context, game, sx + 70.5, 86, sz + 80.5, 90, 20, "l7_b22r_hull");
-			shoot(context, game, sx + 22.5, refit[4] + 5, sz + 84.5, 90, 10, "l7_b22r_anchor");
+			shoot(context, game, sx + 13.5, refit[4] + 5, sz + 93.5, 180, 12, "l7_b22r_anchor");
 
 			// Inside the house looking at the door, then out over the porch hole looking down at the sea.
 			shoot(context, game, Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.SLAB_Y + 1, Level7Layout.HOUSE_MIN + 1.5, 0, 10, "l7_b02_house_door");
@@ -852,6 +1080,45 @@ public final class Level7ClientTest implements FabricClientGameTest {
 				p.setAttached(Level7Events.COLD, 0.0);
 				p.setHealth(p.getMaxHealth());
 				p.setTicksFrozen(0);
+
+				// Batch C: survival gear (ballast sink, thermal pack warmth, diving helmet) and l7_wet_photo / loot tables
+				if (!net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(Level7.id("l7_wet_photo"))) {
+					throw new IllegalStateException("l7_wet_photo item missing from registry");
+				}
+				for (String tbl : new String[] {"blocks/l7_office_cabinet", "blocks/l7_captain_safe", "blocks/l7_house_chest",
+						"blocks/l7_tower_locker", "blocks/l7_reef_cache", "blocks/l7_ship_crate", "blocks/l7_wreck_crate"}) {
+					var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, Level7.id(tbl));
+					if (s.reloadableRegistries().getLootTable(key) == net.minecraft.world.level.storage.loot.LootTable.EMPTY) {
+						throw new IllegalStateException("Empty/broken loot table: " + tbl);
+					}
+				}
+				p.setAttached(Level7Events.COLD, 70.0);
+				p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Level7Items.THERMAL_PACK));
+				p.getMainHandItem().use(Level7.active(s), p, net.minecraft.world.InteractionHand.MAIN_HAND);
+				if (Level7Events.cold(p) > 30.0 || Level7Events.warmthSeconds(p) <= 0) {
+					throw new IllegalStateException("Thermal pack failed: cold=" + Level7Events.cold(p)
+							+ " warmth=" + Level7Events.warmthSeconds(p));
+				}
+				p.setAttached(Level7Events.WARMTH_SECONDS, 0);
+				p.setAttached(Level7Events.COLD, 0.0);
+				p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(Level7Items.DIVING_HELMET));
+				if (!Level7Items.isWearingDivingHelmet(p) || Level7Survival.pressure(Level7Layout.Band.ABYSS, true) != 2) {
+					throw new IllegalStateException("Diving helmet check failed");
+				}
+				p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.item.ItemStack.EMPTY);
+
+				// Holding ballast weight counters buoyancy and makes the swimmer sink in open water
+				p.setGameMode(GameType.SURVIVAL);
+				p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Level7Items.BALLAST_WEIGHT));
+				p.teleportTo(Level7.active(s), Level7Layout.HOUSE_CENTER + 0.5, 110, Level7Layout.HOUSE_CENTER + 52.5, Set.of(), 0, 0, true);
+			});
+			context.waitTicks(30);
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				Level7.active(s).getEntities(dev.noclip.backrooms.monsters.Monsters.TINY, e -> true).forEach(net.minecraft.world.entity.Entity::discard);
+				Level7.active(s).getEntities(dev.noclip.backrooms.monsters.Monsters.THING_OF_LEVEL7, e -> true).forEach(net.minecraft.world.entity.Entity::discard);
+				if (p.getY() >= 109.6) throw new IllegalStateException("Ballast weight did not sink swimmer: y=" + p.getY());
+				p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
 			});
 
 			// B07 (2A): walk out of the door in survival; the view tips over, the sea takes you, no damage, no snag.

@@ -113,10 +113,27 @@ public final class Look {
 	private record LevelWaterFog(String levelPath, WaterFog fog) {
 	}
 
+	/** An entity-air/region fog override (e.g. Level 7's orange fog zone); registered once at client start. */
+	public interface AirFog {
+		void apply(Camera camera, FogData fog, float nightVision);
+	}
+
+	private record LevelAirFog(String levelPath, AirFog fog) {
+	}
+
 	private static final List<LevelWaterFog> WATER_FOGS = new ArrayList<>();
+	private static final List<LevelAirFog> AIR_FOGS = new ArrayList<>();
 
 	public static void registerWaterFog(String levelPath, WaterFog fog) {
 		WATER_FOGS.add(new LevelWaterFog(levelPath, fog));
+	}
+
+	public static void registerAirFog(String levelPath, AirFog fog) {
+		AIR_FOGS.add(new LevelAirFog(levelPath, fog));
+	}
+
+	public static float flashlightStrength() {
+		return smoothStrength;
 	}
 
 	private static boolean inGamma;
@@ -297,6 +314,10 @@ public final class Look {
 			fog.environmentalStart = darkStart;
 			fog.environmentalEnd = darkEnd;
 			fog.color.set(r, g, b, 1.0F);
+		}
+		String airPath = dev.noclip.backrooms.core.BackroomsDimensions.basePath(client.level.dimension().identifier());
+		for (LevelAirFog f : AIR_FOGS) {
+			if (f.levelPath().equals(airPath)) f.fog().apply(camera, fog, nv);
 		}
 	}
 

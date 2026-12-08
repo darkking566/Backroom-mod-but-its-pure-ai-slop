@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level7/l7_pink_arch_stone",
+        "weight": 5
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_pink_arch_stone_v1",
+        "weight": 5
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_pink_arch_stone_v2",
+        "weight": 5
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_pink_arch_stone_1",
+        "weight": 2
+      }
+    ]
+  }
+}

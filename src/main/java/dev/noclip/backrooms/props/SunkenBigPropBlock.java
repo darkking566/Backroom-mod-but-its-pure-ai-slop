@@ -4,7 +4,10 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
@@ -45,9 +48,19 @@ public class SunkenBigPropBlock extends BigPropBlock implements SimpleWaterlogge
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
 		BlockState state = super.getStateForPlacement(context);
-		// shortcut: every cell copies the origin's water (setPlacedBy), fine for props placed wholly in or out of water
 		return state == null ? null : state.setValue(BlockStateProperties.WATERLOGGED,
 				context.getLevel().getFluidState(context.getClickedPos()).is(Fluids.WATER));
+	}
+
+	@Override
+	public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+		if (level.isClientSide() || state.getValue(PART) != 0) return;
+		Direction facing = state.getValue(FACING);
+		for (int p = 1; p < parts(); p++) {
+			BlockPos at = cell(pos, facing, p);
+			boolean water = level.getFluidState(at).is(Fluids.WATER);
+			level.setBlock(at, state.setValue(PART, p).setValue(BlockStateProperties.WATERLOGGED, water), Block.UPDATE_ALL);
+		}
 	}
 
 	@Override

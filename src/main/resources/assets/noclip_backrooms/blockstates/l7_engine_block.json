@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level7/l7_engine_block",
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/level7/l7_engine_block_v1",
+        "weight": 1
+      }
+    ]
+  }
+}

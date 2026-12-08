@@ -7,12 +7,17 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonParser;
 import dev.noclip.backrooms.props.BigPropBlock;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashSet;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -142,5 +147,70 @@ class Level7ShipwreckTest {
 		for (int z = 60; z <= 100; z++) if (Level7ChunkGenerator.blockAt(m, seed, x0 + 60, 100, z0 + z).is(Blocks.IRON_BLOCK)) shell++;
 		assertTrue(shell >= 2, "hull plates either side");
 		assertTrue(Level7Layout.columnTop(seed, x0 + 40, z0 + 80) >= 170, "room for the mast");
+	}
+
+	@Test
+	void allCustomLevel7SoundsExistAndAreValidOgg() throws Exception {
+		Path resRoot = Path.of("src/main/resources/assets/noclip_backrooms");
+		var json = JsonParser.parseString(Files.readString(resRoot.resolve("sounds.json"), StandardCharsets.UTF_8)).getAsJsonObject();
+		String[] keys = {"air_horn", "hatch_shriek", "hull_knock", "abyss_call", "deep_ambient",
+				"pressure_ring", "valve_turn", "safe_open", "thing_roar", "thing_snap", "phonograph",
+				"ocean_swell", "thing_wake", "mirror_eerie", "mirror_shatter"};
+		var referencedFiles = new HashSet<String>();
+		for (String key : keys) {
+			String fullKey = "l7_sfx_" + key;
+			assertTrue(json.has(fullKey), "Missing sounds.json key " + fullKey);
+			var sounds = json.getAsJsonObject(fullKey).getAsJsonArray("sounds");
+			assertTrue(sounds.size() >= 5, "Expected >= 5 multi-variant clips for " + fullKey + ", got " + sounds.size());
+			for (var el : sounds) {
+				String name = el.getAsJsonObject().get("name").getAsString();
+				String rel = name.replace("noclip_backrooms:", "");
+				Path ogg = resRoot.resolve("sounds/" + rel + ".ogg");
+				assertTrue(Files.isRegularFile(ogg) && Files.size(ogg) > 2048, "Missing or empty ogg: " + ogg);
+				try (var in = Files.newInputStream(ogg)) {
+					byte[] hdr = in.readNBytes(4);
+					assertEquals(4, hdr.length, "Short header for " + ogg);
+					assertTrue(hdr[0] == 'O' && hdr[1] == 'g' && hdr[2] == 'g' && hdr[3] == 'S', "Invalid OggS header in " + ogg);
+				}
+				assertTrue(rel.startsWith("level7/"), "Unexpected sound path for " + fullKey + ": " + rel);
+				referencedFiles.add(rel.substring("level7/".length()) + ".ogg");
+			}
+		}
+		try (var stream = Files.list(resRoot.resolve("sounds/level7"))) {
+			stream.filter(Files::isRegularFile)
+					.map(p -> p.getFileName().toString())
+					.forEach(name -> assertTrue(referencedFiles.contains(name), "Orphaned sound file in sounds/level7/: " + name));
+		}
+	}
+
+	@Test
+	void mirrorReflectionFacesAndMathAreValid() throws Exception {
+		Path texDir = Path.of("src/main/resources/assets/noclip_backrooms/textures/entity/level7");
+		for (int i = 0; i < 4; i++) {
+			Path face = texDir.resolve("l7_mirror_face_" + i + ".png");
+			assertTrue(Files.isRegularFile(face) && Files.size(face) > 64, "Missing mirror face texture: " + face);
+			try (var in = Files.newInputStream(face)) {
+				var img = javax.imageio.ImageIO.read(in);
+				assertNotNull(img, "Unreadable PNG: " + face);
+				assertEquals(64, img.getWidth(), face.toString());
+				assertEquals(64, img.getHeight(), face.toString());
+			}
+		}
+		assertEquals(1.30F, Level7Visuals.mirrorLensScale(8.0), 1.0E-4F);
+		assertEquals(2.25F, Level7Visuals.mirrorLensScale(60.0), 1.0E-4F);
+		assertTrue(Level7Visuals.mirrorLensScale(25.0) > 1.30F && Level7Visuals.mirrorLensScale(25.0) < 2.25F);
+		assertEquals(138.5, Level7Visuals.mirrorReachTargetY(176.0, 130.0), 1.0E-4);
+		assertEquals(175.5, Level7Visuals.mirrorReachTargetY(176.0, 170.0), 1.0E-4);
+		assertEquals(178.5, Level7Visuals.mirrorReachTargetY(176.0, 174.0), 1.0E-4);
+	}
+
+	@Test
+	void photoSpotRequiresAimingAtSubject() {
+		var bridge = Level7Shipwreck.ZONES.get(2);
+		Vec3 eye = new Vec3(33.5, 130.5, 79.5);
+		Vec3 toHelm = new Vec3(bridge.focusX() - eye.x, bridge.focusY() - eye.y, bridge.focusZ() - eye.z).normalize();
+		assertTrue(bridge.aimedAt(eye, toHelm, 20.0), "Looking at bridge helm should match");
+		assertFalse(bridge.aimedAt(eye, toHelm.scale(-1.0), 20.0), "Looking away should not match");
+		assertFalse(bridge.aimedAt(eye, new Vec3(0, -1, 0), 20.0), "Staring at floor should not match");
 	}
 }

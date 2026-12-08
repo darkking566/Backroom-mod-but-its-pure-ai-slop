@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FVF",
+    "CPC",
+    "CCC"
+  ],
+  "key": {
+    "F": "noclip_backrooms:synthetic_fabric",
+    "V": "noclip_backrooms:pipe_valve",
+    "C": "noclip_backrooms:rubber_conveyor_belt",
+    "P": "noclip_backrooms:foam_padding"
+  },
+  "result": {
+    "id": "noclip_backrooms:l7_inflatable_raft",
+    "count": 1
+  }
+}

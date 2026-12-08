@@ -53,11 +53,18 @@ def tint(base, low, t) -> np.ndarray:
 
 
 def save_pbr(name, rgb, height, smooth, f0, porosity=0.1, emissive=0.0) -> None:
+    _save_pbr_img(name, np.clip(rgb, 0, 255).astype(np.uint8), "RGB", height, smooth, f0, porosity, emissive)
+
+
+def save_pbr_rgba(name, rgba, height, smooth, f0, porosity=0.0, emissive=0.0) -> None:
+    _save_pbr_img(name, np.clip(rgba, 0, 255).astype(np.uint8), "RGBA", height, smooth, f0, porosity, emissive)
+
+
+def _save_pbr_img(name, pixels, mode: str, height, smooth, f0, porosity=0.1, emissive=0.0) -> None:
     for d in (TEX_BASE, TEX_REAL):
         d.mkdir(parents=True, exist_ok=True)
-    u8 = np.clip(rgb, 0, 255).astype(np.uint8)
-    Image.fromarray(u8, mode="RGB").save(TEX_BASE / f"{name}.png")
-    Image.fromarray(u8, mode="RGB").save(TEX_REAL / f"{name}.png")
+    Image.fromarray(pixels, mode=mode).save(TEX_BASE / f"{name}.png")
+    Image.fromarray(pixels, mode=mode).save(TEX_REAL / f"{name}.png")
     hf = np.clip(height, 0.0, 1.0).astype(np.float32)
     dx = (np.roll(hf, -1, axis=1) - np.roll(hf, 1, axis=1)) * 2.4
     dy = (np.roll(hf, -1, axis=0) - np.roll(hf, 1, axis=0)) * 2.4
@@ -258,6 +265,105 @@ def seafloor_carpet_scrap(seed):  # rotten green synthetic fibre mixed with silt
     return rgb, h * (1 - patch) + (0.55 + fibre * 0.3) * patch, smooth * (1 - patch) + 0.3 * patch, f0, 0.9
 
 
+def ship_glass(seed):
+    """Heavy riveted dark-steel frame around murky salt-streaked sea glass."""
+    g = photo("Metal049A", seed)
+    n = pfbm(S, seed + 1, 4)
+    streak = streaks(seed + 2)
+    border = (X < 6) | (X >= S - 6) | (Y < 6) | (Y >= S - 6)
+    corner = ((X < 10) | (X >= S - 10)) & ((Y < 10) | (Y >= S - 10))
+    frame_rgb = tint((58, 64, 68), (104, 58, 34), np.clip((n - 0.45) * 2.4, 0, 1)) * (1.0 + g[..., None] * 0.35)
+    rivet = ((np.abs(X % 16 - 3) < 1.5) & (np.abs(Y % 16 - 3) < 1.5)) & border
+    frame_rgb = np.where(rivet[..., None], frame_rgb * 1.35, frame_rgb)
+    glass_rgb = tint((54, 80, 90), (146, 160, 162), streak * 0.55 + np.clip((n - 0.55) * 2.0, 0, 1) * 0.25)
+    glass_a = np.clip(118 + streak * 42 + np.clip((n - 0.5) * 40, 0, 25), 95, 175)
+    rgb = np.where((border | corner)[..., None], frame_rgb, glass_rgb)
+    alpha = np.where(border | corner, 255.0, glass_a)
+    rgba = np.dstack([np.clip(rgb, 0, 255), np.clip(alpha, 0, 255)])
+    return rgba, np.where(border | corner, 0.7 + g * 0.2, 0.3), np.where(border | corner, 0.25, 0.88), np.where(border | corner, 230 / 255, 0.04), 0.0
+
+
+def modern_glass(seed):
+    """Thin anodized matte dark-charcoal mullion frame around cool misted modernist curtain glass."""
+    n = pfbm(S, seed + 1, 3)
+    streak = streaks(seed + 2)
+    border = (X < 3) | (X >= S - 3) | (Y < 3) | (Y >= S - 3)
+    frame_rgb = np.dstack([np.full((S, S), 42.0), np.full((S, S), 46.0), np.full((S, S), 50.0)]) * (0.9 + 0.2 * n[..., None])
+    glass_rgb = tint((122, 148, 158), (176, 188, 190), streak * 0.45 + n * 0.25)
+    glass_a = np.clip(102 + streak * 32 + n * 18, 88, 155)
+    rgb = np.where(border[..., None], frame_rgb, glass_rgb)
+    alpha = np.where(border, 255.0, glass_a)
+    rgba = np.dstack([np.clip(rgb, 0, 255), np.clip(alpha, 0, 255)])
+    return rgba, np.where(border, 0.65, 0.25), np.where(border, 0.35, 0.92), np.where(border, 0.15, 0.04), 0.0
+
+
+def modern_stucco(seed):
+    """Weathered salt-streaked off-white architectural stucco/concrete."""
+    g = photo("Concrete034", seed)
+    n = pfbm(S, seed + 1, 4)
+    damp = streaks(seed + 3) * 0.35
+    rgb = tint((204, 202, 194), (154, 156, 150), n * 0.45 + damp) * (1.0 + g[..., None] * 0.22)
+    return rgb, 0.5 + g * 0.25 + n * 0.15, 0.14 + damp * 0.25, 0.04, 0.45
+
+
+def pink_arch_stone(seed):
+    """Bleached dusty-rose liminal plaster/stonework with damp salt streaks."""
+    g = photo("Concrete019", seed)
+    n = pfbm(S, seed + 1, 4)
+    cracks = ridge(pfbm(S, seed + 3, 3, grids=(8, 16, 32)), 0.025)
+    rgb = tint((184, 128, 134), (136, 90, 98), n * 0.6) * (1.0 + g[..., None] * 0.28) * (1.0 - cracks[..., None] * 0.3)
+    return rgb, 0.52 + g * 0.35 - cracks * 0.3, 0.18 + n * 0.15, 0.04, 0.5
+
+
+def hospital_tile(seed):
+    """Seafoam-grey 4x4 clinical ceramic tile with dark recessed grout and rust drips."""
+    g = photo("Concrete034", seed)
+    n = pfbm(S, seed + 1, 3)
+    cx, cy = X % 32, Y % 32
+    grout = (np.minimum(cx, 31 - cx) < 1.2) | (np.minimum(cy, 31 - cy) < 1.2)
+    tile = tint((166, 174, 168), (124, 134, 128), n * 0.5) * (1.0 + g[..., None] * 0.18)
+    rgb = np.where(grout[..., None], tile * 0.52, tile)
+    return rgb, np.where(grout, 0.15, 0.72 + g * 0.12), np.where(grout, 0.08, 0.58), 0.04, np.where(grout, 0.6, 0.05)
+
+
+def verdigris_bronze(seed):
+    """Heavy cast marine bronze with verdigris sea patina."""
+    g = photo("Metal032", seed)
+    n = pfbm(S, seed + 1, 4, grids=(8, 16, 32, 64))
+    patina = np.clip((n - 0.36) * 2.2, 0, 1)
+    rgb = tint((72, 60, 40), (78, 130, 114), patina) * (1.0 + g[..., None] * 0.35)
+    return rgb, 0.55 + g * 0.35, 0.42 - patina * 0.26, np.where(patina > 0.5, 0.04, 230 / 255), 0.0
+
+
+def engine_block(seed):
+    """Cast-iron marine diesel cylinder housing with cooling fins and bolted inspection plate."""
+    g = photo("Metal049A", seed)
+    n = pfbm(S, seed + 1, 4)
+    fins = ((Y >= 12) & (Y <= 44) & ((Y.astype(int) % 6) < 2)) | ((Y >= 84) & (Y <= 116) & ((Y.astype(int) % 6) < 2))
+    plate = (X >= 22) & (X <= 106) & (Y >= 48) & (Y <= 80)
+    seam = (X >= 20) & (X <= 108) & (Y >= 46) & (Y <= 82) & ~plate
+    rgb = tint((64, 68, 72), (98, 56, 34), np.clip((n - 0.55) * 2.5, 0, 1)) * (1.0 + g[..., None] * 0.35)
+    rgb = np.where(fins[..., None], rgb * 0.68, np.where(seam[..., None], rgb * 0.55, np.where(plate[..., None], rgb * 1.12, rgb)))
+    h = np.where(fins, 0.25, np.where(seam, 0.2, np.where(plate, 0.78, 0.55))) + g * 0.2
+    return rgb, h, 0.32 + n * 0.25, 230 / 255, 0.0
+
+
+def ship_teak(seed):
+    """Waterlogged dark mahogany/teak planks with caulked seams."""
+    g = photo("Concrete019", seed)
+    grain = np.sin(X * 0.38 + pfbm(S, seed + 1, 3) * 6.0) * 0.5 + 0.5
+    plank = ((Y.astype(int) % 32) == 15) | ((Y.astype(int) % 32) == 16)
+    rgb = tint((76, 48, 34), (48, 30, 22), grain * 0.65) * (1.0 + g[..., None] * 0.25)
+    rgb = np.where(plank[..., None], rgb * 0.45, rgb)
+    return rgb, np.where(plank, 0.15, 0.6 + grain * 0.25), 0.38 + grain * 0.2, 0.04, 0.3
+
+
+def block_rgba(name, fields):
+    save_pbr_rgba(name, *fields)
+    write_block(name, [name], [1])
+    return [name]
+
+
 # ------------------------------------------------------------------ build
 
 def share(fields_list):
@@ -323,14 +429,32 @@ def main():
         ("_9", with_dirt(abyss_tar_rock(v(821, 1)), spots(822), (4, 4, 5), 0.3))], [5, 5, 5, 2])
     made += block("l7_seafloor_carpet_scrap", [("", seafloor_carpet_scrap(831)), ("_v1", seafloor_carpet_scrap(v(831, 1))),
                                                ("_v2", seafloor_carpet_scrap(v(831, 2))), ("_v3", seafloor_carpet_scrap(v(831, 3)))], [1, 1, 1, 1])
+    # Batch B de-vanillafy architectural materials & translucent glass
+    made += block_rgba("l7_ship_glass", ship_glass(841))
+    made += block_rgba("l7_modern_glass", modern_glass(842))
+    made += block("l7_modern_stucco", [
+        ("", modern_stucco(851)), ("_v1", modern_stucco(v(851, 1))), ("_v2", modern_stucco(v(851, 2))),
+        ("_1", with_dirt(modern_stucco(v(851, 1)), stain(852), (108, 114, 112)))], [5, 5, 5, 2])
+    made += block("l7_pink_arch_stone", [
+        ("", pink_arch_stone(861)), ("_v1", pink_arch_stone(v(861, 1))), ("_v2", pink_arch_stone(v(861, 2))),
+        ("_1", with_dirt(pink_arch_stone(v(861, 1)), stain(862), (104, 72, 78)))], [5, 5, 5, 2])
+    made += block("l7_hospital_tile", [
+        ("", hospital_tile(871)), ("_v1", hospital_tile(v(871, 1))), ("_v2", hospital_tile(v(871, 2))),
+        ("_3", with_dirt(hospital_tile(v(871, 1)), streaks(872), (88, 66, 48), 0.2))], [5, 5, 5, 2])
+    made += block("l7_verdigris_bronze", [
+        ("", verdigris_bronze(881)), ("_v1", verdigris_bronze(v(881, 1))), ("_v2", verdigris_bronze(v(881, 2)))], [4, 3, 3])
+    made += block("l7_engine_block", [("", engine_block(891)), ("_v1", engine_block(v(891, 1)))], [2, 1])
+    save_pbr("l7_ship_teak", *ship_teak(901))
+    made.append("l7_ship_teak")
     self_check(made)
-    print(f"wrote {len(made)} textures for 14 blocks")
+    print(f"wrote {len(made)} textures for 21 blocks + teak stair texture")
 
 
 def self_check(names):
     for n in names:
-        img = np.asarray(Image.open(TEX_BASE / f"{n}.png"), dtype=np.float32)
-        assert img.shape == (S, S, 3), n
+        raw = np.asarray(Image.open(TEX_BASE / f"{n}.png"), dtype=np.float32)
+        assert raw.shape in ((S, S, 3), (S, S, 4)), f"{n} bad shape {raw.shape}"
+        img = raw[..., :3]
         # tileable: the wrap seam is no harsher than an ordinary row step inside the texture
         seam = np.abs(img[0] - img[-1]).mean() + np.abs(img[:, 0] - img[:, -1]).mean()
         inner = np.abs(img[1:] - img[:-1]).mean() + np.abs(img[:, 1:] - img[:, :-1]).mean()

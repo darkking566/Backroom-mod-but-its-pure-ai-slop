@@ -1600,315 +1600,1513 @@
   "level5.jazz": {
     "subtitle": "subtitles.noclip_backrooms.level5.jazz",
     "sounds": [
-      { "name": "noclip_backrooms:level5/jazz_1", "attenuation_distance": 22, "volume": 0.6 },
-      { "name": "noclip_backrooms:level5/jazz_2", "attenuation_distance": 22, "volume": 0.6 },
-      { "name": "noclip_backrooms:level5/jazz_3", "attenuation_distance": 22, "volume": 0.6 }
+      {
+        "name": "noclip_backrooms:level5/jazz_1",
+        "attenuation_distance": 22,
+        "volume": 0.6
+      },
+      {
+        "name": "noclip_backrooms:level5/jazz_2",
+        "attenuation_distance": 22,
+        "volume": 0.6
+      },
+      {
+        "name": "noclip_backrooms:level5/jazz_3",
+        "attenuation_distance": 22,
+        "volume": 0.6
+      }
     ]
   },
   "level5.jazz_skip": {
     "subtitle": "subtitles.noclip_backrooms.level5.jazz_skip",
     "sounds": [
-      { "name": "noclip_backrooms:level5/jazz_skip", "attenuation_distance": 20, "volume": 0.7 }
+      {
+        "name": "noclip_backrooms:level5/jazz_skip",
+        "attenuation_distance": 20,
+        "volume": 0.7
+      }
     ]
   },
   "level5.party": {
     "subtitle": "subtitles.noclip_backrooms.level5.party",
     "sounds": [
-      { "name": "noclip_backrooms:level5/party_1", "attenuation_distance": 18, "volume": 0.55 },
-      { "name": "noclip_backrooms:level5/party_2", "attenuation_distance": 18, "volume": 0.55 }
+      {
+        "name": "noclip_backrooms:level5/party_1",
+        "attenuation_distance": 18,
+        "volume": 0.55
+      },
+      {
+        "name": "noclip_backrooms:level5/party_2",
+        "attenuation_distance": 18,
+        "volume": 0.55
+      }
     ]
   },
   "level5.whisper": {
     "subtitle": "subtitles.noclip_backrooms.level5.whisper",
     "sounds": [
-      { "name": "noclip_backrooms:level5/whisper_1", "attenuation_distance": 12, "volume": 0.72 },
-      { "name": "noclip_backrooms:level5/whisper_2", "attenuation_distance": 12, "volume": 0.72 }
+      {
+        "name": "noclip_backrooms:level5/whisper_1",
+        "attenuation_distance": 12,
+        "volume": 0.72
+      },
+      {
+        "name": "noclip_backrooms:level5/whisper_2",
+        "attenuation_distance": 12,
+        "volume": 0.72
+      }
     ]
   },
   "level5.sconce_hum": {
     "subtitle": "subtitles.noclip_backrooms.level5.sconce_hum",
     "sounds": [
-      { "name": "noclip_backrooms:level5/sconce_hum", "attenuation_distance": 14, "volume": 0.45 }
+      {
+        "name": "noclip_backrooms:level5/sconce_hum",
+        "attenuation_distance": 14,
+        "volume": 0.45
+      }
     ]
   },
   "level5.boiler_rumble": {
     "subtitle": "subtitles.noclip_backrooms.level5.boiler_rumble",
     "sounds": [
-      { "name": "noclip_backrooms:level5/boiler_rumble_1", "attenuation_distance": 26, "volume": 0.8 },
-      { "name": "noclip_backrooms:level5/boiler_rumble_2", "attenuation_distance": 26, "volume": 0.8 }
+      {
+        "name": "noclip_backrooms:level5/boiler_rumble_1",
+        "attenuation_distance": 26,
+        "volume": 0.8
+      },
+      {
+        "name": "noclip_backrooms:level5/boiler_rumble_2",
+        "attenuation_distance": 26,
+        "volume": 0.8
+      }
     ]
   },
   "level5.steam_hiss": {
     "subtitle": "subtitles.noclip_backrooms.level5.steam_hiss",
     "sounds": [
-      { "name": "noclip_backrooms:level5/steam_hiss_1", "attenuation_distance": 20, "volume": 0.82 },
-      { "name": "noclip_backrooms:level5/steam_hiss_2", "attenuation_distance": 20, "volume": 0.82 }
+      {
+        "name": "noclip_backrooms:level5/steam_hiss_1",
+        "attenuation_distance": 20,
+        "volume": 0.82
+      },
+      {
+        "name": "noclip_backrooms:level5/steam_hiss_2",
+        "attenuation_distance": 20,
+        "volume": 0.82
+      }
     ]
   },
   "level5.pipe_drip": {
     "subtitle": "subtitles.noclip_backrooms.level5.pipe_drip",
     "sounds": [
-      { "name": "noclip_backrooms:level5/pipe_drip_1", "attenuation_distance": 16, "volume": 0.7 },
-      { "name": "noclip_backrooms:level5/pipe_drip_2", "attenuation_distance": 16, "volume": 0.7 }
+      {
+        "name": "noclip_backrooms:level5/pipe_drip_1",
+        "attenuation_distance": 16,
+        "volume": 0.7
+      },
+      {
+        "name": "noclip_backrooms:level5/pipe_drip_2",
+        "attenuation_distance": 16,
+        "volume": 0.7
+      }
     ]
   },
   "level5.furnace_whisper": {
     "subtitle": "subtitles.noclip_backrooms.level5.furnace_whisper",
     "sounds": [
-      { "name": "noclip_backrooms:level5/furnace_whisper", "attenuation_distance": 18, "volume": 0.75 }
+      {
+        "name": "noclip_backrooms:level5/furnace_whisper",
+        "attenuation_distance": 18,
+        "volume": 0.75
+      }
     ]
   },
   "level5.moth_wings": {
     "subtitle": "subtitles.noclip_backrooms.level5.moth_wings",
     "sounds": [
-      { "name": "noclip_backrooms:level5/moth_wings_1", "attenuation_distance": 20, "volume": 0.8 },
-      { "name": "noclip_backrooms:level5/moth_wings_2", "attenuation_distance": 20, "volume": 0.8 }
+      {
+        "name": "noclip_backrooms:level5/moth_wings_1",
+        "attenuation_distance": 20,
+        "volume": 0.8
+      },
+      {
+        "name": "noclip_backrooms:level5/moth_wings_2",
+        "attenuation_distance": 20,
+        "volume": 0.8
+      }
     ]
   },
   "level5.elevator_bell": {
     "subtitle": "subtitles.noclip_backrooms.level5.elevator_bell",
     "sounds": [
-      { "name": "noclip_backrooms:level5/elevator_bell", "attenuation_distance": 22, "volume": 0.9 }
+      {
+        "name": "noclip_backrooms:level5/elevator_bell",
+        "attenuation_distance": 22,
+        "volume": 0.9
+      }
     ]
   },
   "level5.service_bell": {
     "subtitle": "subtitles.noclip_backrooms.level5.service_bell",
     "sounds": [
-      { "name": "noclip_backrooms:level5/service_bell", "attenuation_distance": 20, "volume": 0.9 }
+      {
+        "name": "noclip_backrooms:level5/service_bell",
+        "attenuation_distance": 20,
+        "volume": 0.9
+      }
     ]
   },
   "level5.door_slam": {
     "subtitle": "subtitles.noclip_backrooms.level5.door_slam",
     "sounds": [
-      { "name": "noclip_backrooms:level5/door_slam_1", "attenuation_distance": 24, "volume": 0.9 },
-      { "name": "noclip_backrooms:level5/door_slam_2", "attenuation_distance": 24, "volume": 0.9 }
+      {
+        "name": "noclip_backrooms:level5/door_slam_1",
+        "attenuation_distance": 24,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:level5/door_slam_2",
+        "attenuation_distance": 24,
+        "volume": 0.9
+      }
     ]
   },
-  "moth_larva.ambient": {"subtitle": "subtitles.noclip_backrooms.moth_larva.ambient", "sounds": [{"name": "noclip_backrooms:monsters/moth_larva/ambient", "attenuation_distance": 12}]},
-  "moth_larva.curl": {"subtitle": "subtitles.noclip_backrooms.moth_larva.curl", "sounds": [{"name": "noclip_backrooms:monsters/moth_larva/curl", "attenuation_distance": 12}]},
-  "moth_larva.bite": {"subtitle": "subtitles.noclip_backrooms.moth_larva.bite", "sounds": [{"name": "noclip_backrooms:monsters/moth_larva/bite", "attenuation_distance": 12}]},
-  "moth_larva.hurt": {"subtitle": "subtitles.noclip_backrooms.moth_larva.hurt", "sounds": [{"name": "noclip_backrooms:monsters/moth_larva/hurt", "attenuation_distance": 12}]},
-  "moth_larva.death": {"subtitle": "subtitles.noclip_backrooms.moth_larva.death", "sounds": [{"name": "noclip_backrooms:monsters/moth_larva/death", "attenuation_distance": 12}]},
-  "praetor_moth.ambient": {"subtitle": "subtitles.noclip_backrooms.praetor_moth.ambient", "sounds": [{"name": "noclip_backrooms:monsters/praetor_moth/ambient", "attenuation_distance": 24}]},
-  "praetor_moth.warn": {"subtitle": "subtitles.noclip_backrooms.praetor_moth.warn", "sounds": [{"name": "noclip_backrooms:monsters/praetor_moth/warn", "attenuation_distance": 24}]},
-  "praetor_moth.strike": {"subtitle": "subtitles.noclip_backrooms.praetor_moth.strike", "sounds": [{"name": "noclip_backrooms:monsters/praetor_moth/strike", "attenuation_distance": 24}]},
-  "praetor_moth.spray": {"subtitle": "subtitles.noclip_backrooms.praetor_moth.spray", "sounds": [{"name": "noclip_backrooms:monsters/praetor_moth/spray", "attenuation_distance": 24}]},
-  "praetor_moth.pheromone": {"subtitle": "subtitles.noclip_backrooms.praetor_moth.pheromone", "sounds": [{"name": "noclip_backrooms:monsters/praetor_moth/pheromone", "attenuation_distance": 24}]},
-  "praetor_moth.hurt": {"subtitle": "subtitles.noclip_backrooms.praetor_moth.hurt", "sounds": [{"name": "noclip_backrooms:monsters/praetor_moth/hurt", "attenuation_distance": 24}]},
-  "praetor_moth.death": {"subtitle": "subtitles.noclip_backrooms.praetor_moth.death", "sounds": [{"name": "noclip_backrooms:monsters/praetor_moth/death", "attenuation_distance": 24}]},
-  "moth_queen.ambient": {"subtitle": "subtitles.noclip_backrooms.moth_queen.ambient", "sounds": [{"name": "noclip_backrooms:monsters/moth_queen/ambient", "attenuation_distance": 40}]},
-  "moth_queen.wings": {"subtitle": "subtitles.noclip_backrooms.moth_queen.wings", "sounds": [{"name": "noclip_backrooms:monsters/moth_queen/wings", "attenuation_distance": 40}]},
-  "moth_queen.spray": {"subtitle": "subtitles.noclip_backrooms.moth_queen.spray", "sounds": [{"name": "noclip_backrooms:monsters/moth_queen/spray", "attenuation_distance": 40}]},
-  "moth_queen.charge": {"subtitle": "subtitles.noclip_backrooms.moth_queen.charge", "sounds": [{"name": "noclip_backrooms:monsters/moth_queen/charge", "attenuation_distance": 40}]},
-  "moth_queen.summon": {"subtitle": "subtitles.noclip_backrooms.moth_queen.summon", "sounds": [{"name": "noclip_backrooms:monsters/moth_queen/summon", "attenuation_distance": 40}]},
-  "moth_queen.heatwave": {"subtitle": "subtitles.noclip_backrooms.moth_queen.heatwave", "sounds": [{"name": "noclip_backrooms:monsters/moth_queen/heatwave", "attenuation_distance": 40}]},
-  "moth_queen.hurt": {"subtitle": "subtitles.noclip_backrooms.moth_queen.hurt", "sounds": [{"name": "noclip_backrooms:monsters/moth_queen/hurt", "attenuation_distance": 40}]},
-  "moth_queen.death": {"subtitle": "subtitles.noclip_backrooms.moth_queen.death", "sounds": [{"name": "noclip_backrooms:monsters/moth_queen/death", "attenuation_distance": 40}]},
+  "moth_larva.ambient": {
+    "subtitle": "subtitles.noclip_backrooms.moth_larva.ambient",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/moth_larva/ambient",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "moth_larva.curl": {
+    "subtitle": "subtitles.noclip_backrooms.moth_larva.curl",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/moth_larva/curl",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "moth_larva.bite": {
+    "subtitle": "subtitles.noclip_backrooms.moth_larva.bite",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/moth_larva/bite",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "moth_larva.hurt": {
+    "subtitle": "subtitles.noclip_backrooms.moth_larva.hurt",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/moth_larva/hurt",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "moth_larva.death": {
+    "subtitle": "subtitles.noclip_backrooms.moth_larva.death",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/moth_larva/death",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "praetor_moth.ambient": {
+    "subtitle": "subtitles.noclip_backrooms.praetor_moth.ambient",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/praetor_moth/ambient",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "praetor_moth.warn": {
+    "subtitle": "subtitles.noclip_backrooms.praetor_moth.warn",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/praetor_moth/warn",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "praetor_moth.strike": {
+    "subtitle": "subtitles.noclip_backrooms.praetor_moth.strike",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/praetor_moth/strike",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "praetor_moth.spray": {
+    "subtitle": "subtitles.noclip_backrooms.praetor_moth.spray",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/praetor_moth/spray",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "praetor_moth.pheromone": {
+    "subtitle": "subtitles.noclip_backrooms.praetor_moth.pheromone",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/praetor_moth/pheromone",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "praetor_moth.hurt": {
+    "subtitle": "subtitles.noclip_backrooms.praetor_moth.hurt",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/praetor_moth/hurt",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "praetor_moth.death": {
+    "subtitle": "subtitles.noclip_backrooms.praetor_moth.death",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/praetor_moth/death",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "moth_queen.ambient": {
+    "subtitle": "subtitles.noclip_backrooms.moth_queen.ambient",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/moth_queen/ambient",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "moth_queen.wings": {
+    "subtitle": "subtitles.noclip_backrooms.moth_queen.wings",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/moth_queen/wings",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "moth_queen.spray": {
+    "subtitle": "subtitles.noclip_backrooms.moth_queen.spray",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/moth_queen/spray",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "moth_queen.charge": {
+    "subtitle": "subtitles.noclip_backrooms.moth_queen.charge",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/moth_queen/charge",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "moth_queen.summon": {
+    "subtitle": "subtitles.noclip_backrooms.moth_queen.summon",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/moth_queen/summon",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "moth_queen.heatwave": {
+    "subtitle": "subtitles.noclip_backrooms.moth_queen.heatwave",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/moth_queen/heatwave",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "moth_queen.hurt": {
+    "subtitle": "subtitles.noclip_backrooms.moth_queen.hurt",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/moth_queen/hurt",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "moth_queen.death": {
+    "subtitle": "subtitles.noclip_backrooms.moth_queen.death",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/moth_queen/death",
+        "attenuation_distance": 40
+      }
+    ]
+  },
   "samantha.purr": {
     "subtitle": "subtitles.noclip_backrooms.samantha.purr",
     "sounds": [
-      { "name": "noclip_backrooms:monsters/samantha/purr_1", "attenuation_distance": 14, "volume": 0.85 },
-      { "name": "noclip_backrooms:monsters/samantha/purr_2", "attenuation_distance": 14, "volume": 0.85 }
+      {
+        "name": "noclip_backrooms:monsters/samantha/purr_1",
+        "attenuation_distance": 14,
+        "volume": 0.85
+      },
+      {
+        "name": "noclip_backrooms:monsters/samantha/purr_2",
+        "attenuation_distance": 14,
+        "volume": 0.85
+      }
     ]
   },
   "samantha.groom": {
     "subtitle": "subtitles.noclip_backrooms.samantha.groom",
     "sounds": [
-      { "name": "noclip_backrooms:monsters/samantha/groom", "attenuation_distance": 12, "volume": 0.75 }
+      {
+        "name": "noclip_backrooms:monsters/samantha/groom",
+        "attenuation_distance": 12,
+        "volume": 0.75
+      }
     ]
   },
   "samantha.meow": {
     "subtitle": "subtitles.noclip_backrooms.samantha.meow",
     "sounds": [
-      { "name": "noclip_backrooms:monsters/samantha/meow_1", "attenuation_distance": 16, "volume": 0.9 },
-      { "name": "noclip_backrooms:monsters/samantha/meow_2", "attenuation_distance": 16, "volume": 0.9 }
+      {
+        "name": "noclip_backrooms:monsters/samantha/meow_1",
+        "attenuation_distance": 16,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:monsters/samantha/meow_2",
+        "attenuation_distance": 16,
+        "volume": 0.9
+      }
     ]
   },
   "samantha.tail_warn": {
     "subtitle": "subtitles.noclip_backrooms.samantha.tail_warn",
     "sounds": [
-      { "name": "noclip_backrooms:monsters/samantha/tail_warn", "attenuation_distance": 16, "volume": 0.9 }
+      {
+        "name": "noclip_backrooms:monsters/samantha/tail_warn",
+        "attenuation_distance": 16,
+        "volume": 0.9
+      }
     ]
   },
   "samantha.hiss": {
     "subtitle": "subtitles.noclip_backrooms.samantha.hiss",
     "sounds": [
-      { "name": "noclip_backrooms:monsters/samantha/hiss_1", "attenuation_distance": 18, "volume": 0.95 },
-      { "name": "noclip_backrooms:monsters/samantha/hiss_2", "attenuation_distance": 18, "volume": 0.95 }
+      {
+        "name": "noclip_backrooms:monsters/samantha/hiss_1",
+        "attenuation_distance": 18,
+        "volume": 0.95
+      },
+      {
+        "name": "noclip_backrooms:monsters/samantha/hiss_2",
+        "attenuation_distance": 18,
+        "volume": 0.95
+      }
     ]
   },
   "samantha.scratch": {
     "subtitle": "subtitles.noclip_backrooms.samantha.scratch",
     "sounds": [
-      { "name": "noclip_backrooms:monsters/samantha/scratch", "attenuation_distance": 16, "volume": 0.95 }
+      {
+        "name": "noclip_backrooms:monsters/samantha/scratch",
+        "attenuation_distance": 16,
+        "volume": 0.95
+      }
     ]
   },
   "samantha.read_spirit": {
     "subtitle": "subtitles.noclip_backrooms.samantha.read_spirit",
     "sounds": [
-      { "name": "noclip_backrooms:monsters/samantha/read_spirit", "attenuation_distance": 18, "volume": 0.95 }
+      {
+        "name": "noclip_backrooms:monsters/samantha/read_spirit",
+        "attenuation_distance": 18,
+        "volume": 0.95
+      }
     ]
   },
   "samantha.teleport": {
     "subtitle": "subtitles.noclip_backrooms.samantha.teleport",
     "sounds": [
-      { "name": "noclip_backrooms:monsters/samantha/teleport", "attenuation_distance": 20, "volume": 0.95 }
+      {
+        "name": "noclip_backrooms:monsters/samantha/teleport",
+        "attenuation_distance": 20,
+        "volume": 0.95
+      }
     ]
   },
-  "ant_colony.ambient": {"subtitle": "subtitles.noclip_backrooms.ant_colony.ambient", "sounds": [{"name": "noclip_backrooms:monsters/ant_colony/ambient", "attenuation_distance": 10}]},
-  "ant_colony.swarm": {"subtitle": "subtitles.noclip_backrooms.ant_colony.swarm", "sounds": [{"name": "noclip_backrooms:monsters/ant_colony/swarm", "attenuation_distance": 10}]},
-  "ant_colony.bite": {"subtitle": "subtitles.noclip_backrooms.ant_colony.bite", "sounds": [{"name": "noclip_backrooms:monsters/ant_colony/bite", "attenuation_distance": 10}]},
-  "ant_colony.hurt": {"subtitle": "subtitles.noclip_backrooms.ant_colony.hurt", "sounds": [{"name": "noclip_backrooms:monsters/ant_colony/hurt", "attenuation_distance": 10}]},
-  "ant_colony.death": {"subtitle": "subtitles.noclip_backrooms.ant_colony.death", "sounds": [{"name": "noclip_backrooms:monsters/ant_colony/death", "attenuation_distance": 10}]},
+  "ant_colony.ambient": {
+    "subtitle": "subtitles.noclip_backrooms.ant_colony.ambient",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/ant_colony/ambient",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "ant_colony.swarm": {
+    "subtitle": "subtitles.noclip_backrooms.ant_colony.swarm",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/ant_colony/swarm",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "ant_colony.bite": {
+    "subtitle": "subtitles.noclip_backrooms.ant_colony.bite",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/ant_colony/bite",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "ant_colony.hurt": {
+    "subtitle": "subtitles.noclip_backrooms.ant_colony.hurt",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/ant_colony/hurt",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "ant_colony.death": {
+    "subtitle": "subtitles.noclip_backrooms.ant_colony.death",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/ant_colony/death",
+        "attenuation_distance": 10
+      }
+    ]
+  },
   "level6.tundra_wind": {
     "subtitle": "subtitles.noclip_backrooms.level6.tundra_wind",
     "sounds": [
-      { "name": "noclip_backrooms:level4/rain_1", "attenuation_distance": 24, "volume": 0.62, "pitch": 0.55 },
-      { "name": "noclip_backrooms:level4/rain_2", "attenuation_distance": 24, "volume": 0.62, "pitch": 0.50 },
-      { "name": "noclip_backrooms:sanity/low_drone_1", "attenuation_distance": 24, "volume": 0.50, "pitch": 0.72 },
-      { "name": "noclip_backrooms:sanity/low_drone_2", "attenuation_distance": 24, "volume": 0.50, "pitch": 0.68 }
+      {
+        "name": "noclip_backrooms:level4/rain_1",
+        "attenuation_distance": 24,
+        "volume": 0.62,
+        "pitch": 0.55
+      },
+      {
+        "name": "noclip_backrooms:level4/rain_2",
+        "attenuation_distance": 24,
+        "volume": 0.62,
+        "pitch": 0.5
+      },
+      {
+        "name": "noclip_backrooms:sanity/low_drone_1",
+        "attenuation_distance": 24,
+        "volume": 0.5,
+        "pitch": 0.72
+      },
+      {
+        "name": "noclip_backrooms:sanity/low_drone_2",
+        "attenuation_distance": 24,
+        "volume": 0.5,
+        "pitch": 0.68
+      }
     ]
   },
   "level6.blizzard_gust": {
     "subtitle": "subtitles.noclip_backrooms.level6.blizzard_gust",
     "sounds": [
-      { "name": "noclip_backrooms:level2/steam_blast_1", "attenuation_distance": 24, "volume": 0.55, "pitch": 0.48 },
-      { "name": "noclip_backrooms:level2/steam_blast_2", "attenuation_distance": 24, "volume": 0.55, "pitch": 0.45 },
-      { "name": "noclip_backrooms:level4/vanish", "attenuation_distance": 24, "volume": 0.65, "pitch": 0.55 }
+      {
+        "name": "noclip_backrooms:level2/steam_blast_1",
+        "attenuation_distance": 24,
+        "volume": 0.55,
+        "pitch": 0.48
+      },
+      {
+        "name": "noclip_backrooms:level2/steam_blast_2",
+        "attenuation_distance": 24,
+        "volume": 0.55,
+        "pitch": 0.45
+      },
+      {
+        "name": "noclip_backrooms:level4/vanish",
+        "attenuation_distance": 24,
+        "volume": 0.65,
+        "pitch": 0.55
+      }
     ]
   },
   "level6.tar_drip": {
     "subtitle": "subtitles.noclip_backrooms.level6.tar_drip",
     "sounds": [
-      { "name": "noclip_backrooms:level5/pipe_drip_1", "attenuation_distance": 16, "volume": 0.68, "pitch": 0.65 },
-      { "name": "noclip_backrooms:level5/pipe_drip_2", "attenuation_distance": 16, "volume": 0.68, "pitch": 0.60 },
-      { "name": "noclip_backrooms:level2/drip_1", "attenuation_distance": 16, "volume": 0.65, "pitch": 0.70 },
-      { "name": "noclip_backrooms:level2/drip_2", "attenuation_distance": 16, "volume": 0.65, "pitch": 0.66 },
-      { "name": "noclip_backrooms:level4/drip_1", "attenuation_distance": 16, "volume": 0.62, "pitch": 0.64 }
+      {
+        "name": "noclip_backrooms:level5/pipe_drip_1",
+        "attenuation_distance": 16,
+        "volume": 0.68,
+        "pitch": 0.65
+      },
+      {
+        "name": "noclip_backrooms:level5/pipe_drip_2",
+        "attenuation_distance": 16,
+        "volume": 0.68,
+        "pitch": 0.6
+      },
+      {
+        "name": "noclip_backrooms:level2/drip_1",
+        "attenuation_distance": 16,
+        "volume": 0.65,
+        "pitch": 0.7
+      },
+      {
+        "name": "noclip_backrooms:level2/drip_2",
+        "attenuation_distance": 16,
+        "volume": 0.65,
+        "pitch": 0.66
+      },
+      {
+        "name": "noclip_backrooms:level4/drip_1",
+        "attenuation_distance": 16,
+        "volume": 0.62,
+        "pitch": 0.64
+      }
     ]
   },
   "level6.pipe_groan": {
     "subtitle": "subtitles.noclip_backrooms.level6.pipe_groan",
     "sounds": [
-      { "name": "noclip_backrooms:level2/pipe_knock_1", "attenuation_distance": 18, "volume": 0.55, "pitch": 0.68 },
-      { "name": "noclip_backrooms:level2/pipe_knock_2", "attenuation_distance": 18, "volume": 0.55, "pitch": 0.64 },
-      { "name": "noclip_backrooms:level2/pipe_knock_3", "attenuation_distance": 18, "volume": 0.55, "pitch": 0.72 },
-      { "name": "noclip_backrooms:level2/valve_turn_1", "attenuation_distance": 16, "volume": 0.50, "pitch": 0.65 }
+      {
+        "name": "noclip_backrooms:level2/pipe_knock_1",
+        "attenuation_distance": 18,
+        "volume": 0.55,
+        "pitch": 0.68
+      },
+      {
+        "name": "noclip_backrooms:level2/pipe_knock_2",
+        "attenuation_distance": 18,
+        "volume": 0.55,
+        "pitch": 0.64
+      },
+      {
+        "name": "noclip_backrooms:level2/pipe_knock_3",
+        "attenuation_distance": 18,
+        "volume": 0.55,
+        "pitch": 0.72
+      },
+      {
+        "name": "noclip_backrooms:level2/valve_turn_1",
+        "attenuation_distance": 16,
+        "volume": 0.5,
+        "pitch": 0.65
+      }
     ]
   },
   "level6.anechoic_hum": {
     "subtitle": "subtitles.noclip_backrooms.level6.anechoic_hum",
     "sounds": [
-      { "name": "noclip_backrooms:level2/hum", "attenuation_distance": 14, "volume": 0.35, "pitch": 0.62 },
-      { "name": "noclip_backrooms:level4/hum", "attenuation_distance": 14, "volume": 0.35, "pitch": 0.58 },
-      { "name": "noclip_backrooms:level5/sconce_hum", "attenuation_distance": 14, "volume": 0.38, "pitch": 0.65 }
+      {
+        "name": "noclip_backrooms:level2/hum",
+        "attenuation_distance": 14,
+        "volume": 0.35,
+        "pitch": 0.62
+      },
+      {
+        "name": "noclip_backrooms:level4/hum",
+        "attenuation_distance": 14,
+        "volume": 0.35,
+        "pitch": 0.58
+      },
+      {
+        "name": "noclip_backrooms:level5/sconce_hum",
+        "attenuation_distance": 14,
+        "volume": 0.38,
+        "pitch": 0.65
+      }
     ]
   },
   "level6.catwalk_groan": {
     "subtitle": "subtitles.noclip_backrooms.level6.catwalk_groan",
     "sounds": [
-      { "name": "noclip_backrooms:level2/boiler_door", "attenuation_distance": 20, "volume": 0.58, "pitch": 0.55 },
-      { "name": "noclip_backrooms:level4/chair_scrape", "attenuation_distance": 20, "volume": 0.52, "pitch": 0.52 },
-      { "name": "noclip_backrooms:level2/metal_latch_1", "attenuation_distance": 18, "volume": 0.55, "pitch": 0.60 },
-      { "name": "noclip_backrooms:level2/rope_pull", "attenuation_distance": 18, "volume": 0.58, "pitch": 0.65 }
+      {
+        "name": "noclip_backrooms:level2/boiler_door",
+        "attenuation_distance": 20,
+        "volume": 0.58,
+        "pitch": 0.55
+      },
+      {
+        "name": "noclip_backrooms:level4/chair_scrape",
+        "attenuation_distance": 20,
+        "volume": 0.52,
+        "pitch": 0.52
+      },
+      {
+        "name": "noclip_backrooms:level2/metal_latch_1",
+        "attenuation_distance": 18,
+        "volume": 0.55,
+        "pitch": 0.6
+      },
+      {
+        "name": "noclip_backrooms:level2/rope_pull",
+        "attenuation_distance": 18,
+        "volume": 0.58,
+        "pitch": 0.65
+      }
     ]
   },
   "level6.ocean_distant": {
     "subtitle": "subtitles.noclip_backrooms.level6.ocean_distant",
     "sounds": [
-      { "name": "noclip_backrooms:level4/rain_3", "attenuation_distance": 24, "volume": 0.68, "pitch": 0.48 },
-      { "name": "noclip_backrooms:level4/waterfall_1", "attenuation_distance": 24, "volume": 0.45, "pitch": 0.52 },
-      { "name": "noclip_backrooms:level4/waterfall_2", "attenuation_distance": 24, "volume": 0.42, "pitch": 0.48 },
-      { "name": "noclip_backrooms:level4/thunder_1", "attenuation_distance": 24, "volume": 0.42, "pitch": 0.55 }
+      {
+        "name": "noclip_backrooms:level4/rain_3",
+        "attenuation_distance": 24,
+        "volume": 0.68,
+        "pitch": 0.48
+      },
+      {
+        "name": "noclip_backrooms:level4/waterfall_1",
+        "attenuation_distance": 24,
+        "volume": 0.45,
+        "pitch": 0.52
+      },
+      {
+        "name": "noclip_backrooms:level4/waterfall_2",
+        "attenuation_distance": 24,
+        "volume": 0.42,
+        "pitch": 0.48
+      },
+      {
+        "name": "noclip_backrooms:level4/thunder_1",
+        "attenuation_distance": 24,
+        "volume": 0.42,
+        "pitch": 0.55
+      }
     ]
   },
   "level6.lamp_shatter": {
     "subtitle": "subtitles.noclip_backrooms.level6.lamp_shatter",
     "sounds": [
-      { "name": "minecraft:block.glass.break", "type": "event", "volume": 0.9, "pitch": 1.15 },
-      { "name": "noclip_backrooms:level2/window_grab", "attenuation_distance": 16, "volume": 0.78, "pitch": 1.08 },
-      { "name": "noclip_backrooms:level2/electric_shock_1", "attenuation_distance": 16, "volume": 0.68, "pitch": 0.85 }
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 1.15
+      },
+      {
+        "name": "noclip_backrooms:level2/window_grab",
+        "attenuation_distance": 16,
+        "volume": 0.78,
+        "pitch": 1.08
+      },
+      {
+        "name": "noclip_backrooms:level2/electric_shock_1",
+        "attenuation_distance": 16,
+        "volume": 0.68,
+        "pitch": 0.85
+      }
     ]
   },
   "level6.false_birdcall": {
     "subtitle": "subtitles.noclip_backrooms.level6.false_birdcall",
     "sounds": [
-      { "name": "noclip_backrooms:sanity/hallucination_cue", "attenuation_distance": 24, "volume": 0.68, "pitch": 1.45 },
-      { "name": "noclip_backrooms:monsters/jerry/tame", "attenuation_distance": 24, "volume": 0.55, "pitch": 0.78 },
-      { "name": "noclip_backrooms:level2/konami_chime", "attenuation_distance": 24, "volume": 0.52, "pitch": 1.32 }
+      {
+        "name": "noclip_backrooms:sanity/hallucination_cue",
+        "attenuation_distance": 24,
+        "volume": 0.68,
+        "pitch": 1.45
+      },
+      {
+        "name": "noclip_backrooms:monsters/jerry/tame",
+        "attenuation_distance": 24,
+        "volume": 0.55,
+        "pitch": 0.78
+      },
+      {
+        "name": "noclip_backrooms:level2/konami_chime",
+        "attenuation_distance": 24,
+        "volume": 0.52,
+        "pitch": 1.32
+      }
     ]
   },
   "level6.ear_static": {
     "subtitle": "subtitles.noclip_backrooms.level6.ear_static",
     "sounds": [
-      { "name": "noclip_backrooms:sanity/tinnitus", "attenuation_distance": 16, "volume": 0.72, "pitch": 1.05 },
-      { "name": "noclip_backrooms:monsters/photoshop/ambient_hum_2", "attenuation_distance": 16, "volume": 0.68, "pitch": 0.92 },
-      { "name": "noclip_backrooms:level2/electric_shock_2", "attenuation_distance": 16, "volume": 0.48, "pitch": 0.72 }
+      {
+        "name": "noclip_backrooms:sanity/tinnitus",
+        "attenuation_distance": 16,
+        "volume": 0.72,
+        "pitch": 1.05
+      },
+      {
+        "name": "noclip_backrooms:monsters/photoshop/ambient_hum_2",
+        "attenuation_distance": 16,
+        "volume": 0.68,
+        "pitch": 0.92
+      },
+      {
+        "name": "noclip_backrooms:level2/electric_shock_2",
+        "attenuation_distance": 16,
+        "volume": 0.48,
+        "pitch": 0.72
+      }
     ]
   },
   "level6.radio_garble": {
     "subtitle": "subtitles.noclip_backrooms.level6.radio_garble",
     "sounds": [
-      { "name": "noclip_backrooms:monsters/photoshop/ambient_hum_2", "attenuation_distance": 16, "volume": 0.65, "pitch": 1.05 },
-      { "name": "noclip_backrooms:monsters/photoshop/em_glitch_1", "attenuation_distance": 16, "volume": 0.55, "pitch": 0.85 },
-      { "name": "noclip_backrooms:monsters/photoshop/em_glitch_2", "attenuation_distance": 16, "volume": 0.55, "pitch": 0.80 }
+      {
+        "name": "noclip_backrooms:monsters/photoshop/ambient_hum_2",
+        "attenuation_distance": 16,
+        "volume": 0.65,
+        "pitch": 1.05
+      },
+      {
+        "name": "noclip_backrooms:monsters/photoshop/em_glitch_1",
+        "attenuation_distance": 16,
+        "volume": 0.55,
+        "pitch": 0.85
+      },
+      {
+        "name": "noclip_backrooms:monsters/photoshop/em_glitch_2",
+        "attenuation_distance": 16,
+        "volume": 0.55,
+        "pitch": 0.8
+      }
     ]
   },
   "level6.tape_whir": {
     "subtitle": "subtitles.noclip_backrooms.level6.tape_whir",
     "sounds": [
-      { "name": "noclip_backrooms:level5/jazz_skip", "attenuation_distance": 14, "volume": 0.62, "pitch": 0.72 },
-      { "name": "noclip_backrooms:level2/terminal_1", "attenuation_distance": 14, "volume": 0.55, "pitch": 0.78 },
-      { "name": "noclip_backrooms:level2/terminal_2", "attenuation_distance": 14, "volume": 0.55, "pitch": 0.74 }
+      {
+        "name": "noclip_backrooms:level5/jazz_skip",
+        "attenuation_distance": 14,
+        "volume": 0.62,
+        "pitch": 0.72
+      },
+      {
+        "name": "noclip_backrooms:level2/terminal_1",
+        "attenuation_distance": 14,
+        "volume": 0.55,
+        "pitch": 0.78
+      },
+      {
+        "name": "noclip_backrooms:level2/terminal_2",
+        "attenuation_distance": 14,
+        "volume": 0.55,
+        "pitch": 0.74
+      }
     ]
   },
   "level6.breath_close": {
     "subtitle": "subtitles.noclip_backrooms.level6.breath_close",
     "sounds": [
-      { "name": "noclip_backrooms:level5/whisper_1", "attenuation_distance": 12, "volume": 0.78, "pitch": 0.68 },
-      { "name": "noclip_backrooms:level5/whisper_2", "attenuation_distance": 12, "volume": 0.75, "pitch": 0.65 },
-      { "name": "noclip_backrooms:level5/furnace_whisper", "attenuation_distance": 12, "volume": 0.78, "pitch": 0.65 },
-      { "name": "noclip_backrooms:monsters/cannibal_cuisine/whisper_1", "attenuation_distance": 12, "volume": 0.70, "pitch": 0.72 }
+      {
+        "name": "noclip_backrooms:level5/whisper_1",
+        "attenuation_distance": 12,
+        "volume": 0.78,
+        "pitch": 0.68
+      },
+      {
+        "name": "noclip_backrooms:level5/whisper_2",
+        "attenuation_distance": 12,
+        "volume": 0.75,
+        "pitch": 0.65
+      },
+      {
+        "name": "noclip_backrooms:level5/furnace_whisper",
+        "attenuation_distance": 12,
+        "volume": 0.78,
+        "pitch": 0.65
+      },
+      {
+        "name": "noclip_backrooms:monsters/cannibal_cuisine/whisper_1",
+        "attenuation_distance": 12,
+        "volume": 0.7,
+        "pitch": 0.72
+      }
     ]
   },
   "level6.wall_shift": {
     "subtitle": "subtitles.noclip_backrooms.level6.wall_shift",
     "sounds": [
-      { "name": "noclip_backrooms:level2/boiler_door", "attenuation_distance": 20, "volume": 0.58, "pitch": 0.45 },
-      { "name": "noclip_backrooms:level4/elevator", "attenuation_distance": 20, "volume": 0.55, "pitch": 0.48 },
-      { "name": "noclip_backrooms:level2/spatial_loop_1", "attenuation_distance": 20, "volume": 0.52, "pitch": 0.65 }
+      {
+        "name": "noclip_backrooms:level2/boiler_door",
+        "attenuation_distance": 20,
+        "volume": 0.58,
+        "pitch": 0.45
+      },
+      {
+        "name": "noclip_backrooms:level4/elevator",
+        "attenuation_distance": 20,
+        "volume": 0.55,
+        "pitch": 0.48
+      },
+      {
+        "name": "noclip_backrooms:level2/spatial_loop_1",
+        "attenuation_distance": 20,
+        "volume": 0.52,
+        "pitch": 0.65
+      }
     ]
   },
   "level6.abyss_thumper": {
     "subtitle": "subtitles.noclip_backrooms.level6.abyss_thumper",
     "sounds": [
-      { "name": "noclip_backrooms:level2/konami_chime", "attenuation_distance": 40, "volume": 0.92, "pitch": 0.55 },
-      { "name": "minecraft:block.bell.resonate", "type": "event", "volume": 0.85, "pitch": 0.52 },
-      { "name": "noclip_backrooms:level2/boiler_door", "attenuation_distance": 40, "volume": 0.82, "pitch": 0.62 }
+      {
+        "name": "noclip_backrooms:level2/konami_chime",
+        "attenuation_distance": 40,
+        "volume": 0.92,
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:block.bell.resonate",
+        "type": "event",
+        "volume": 0.85,
+        "pitch": 0.52
+      },
+      {
+        "name": "noclip_backrooms:level2/boiler_door",
+        "attenuation_distance": 40,
+        "volume": 0.82,
+        "pitch": 0.62
+      }
     ]
   },
   "level6.abyss_sonar_pulse": {
     "subtitle": "subtitles.noclip_backrooms.level6.abyss_sonar_pulse",
     "sounds": [
-      { "name": "noclip_backrooms:level2/konami_chime", "attenuation_distance": 56, "volume": 0.85, "pitch": 0.72 },
-      { "name": "noclip_backrooms:sanity/hallucination_cue", "attenuation_distance": 56, "volume": 0.75, "pitch": 0.58 },
-      { "name": "minecraft:block.conduit.activate", "type": "event", "volume": 0.75, "pitch": 0.52 }
+      {
+        "name": "noclip_backrooms:level2/konami_chime",
+        "attenuation_distance": 56,
+        "volume": 0.85,
+        "pitch": 0.72
+      },
+      {
+        "name": "noclip_backrooms:sanity/hallucination_cue",
+        "attenuation_distance": 56,
+        "volume": 0.75,
+        "pitch": 0.58
+      },
+      {
+        "name": "minecraft:block.conduit.activate",
+        "type": "event",
+        "volume": 0.75,
+        "pitch": 0.52
+      }
     ]
   },
   "level6.abyss_monolith_drone": {
     "subtitle": "subtitles.noclip_backrooms.level6.abyss_monolith_drone",
     "sounds": [
-      { "name": "noclip_backrooms:sanity/low_drone_1", "attenuation_distance": 64, "volume": 0.95, "pitch": 0.52 },
-      { "name": "noclip_backrooms:sanity/low_drone_2", "attenuation_distance": 64, "volume": 0.92, "pitch": 0.48 },
-      { "name": "noclip_backrooms:level4/thunder_1", "attenuation_distance": 64, "volume": 0.80, "pitch": 0.50 }
+      {
+        "name": "noclip_backrooms:sanity/low_drone_1",
+        "attenuation_distance": 64,
+        "volume": 0.95,
+        "pitch": 0.52
+      },
+      {
+        "name": "noclip_backrooms:sanity/low_drone_2",
+        "attenuation_distance": 64,
+        "volume": 0.92,
+        "pitch": 0.48
+      },
+      {
+        "name": "noclip_backrooms:level4/thunder_1",
+        "attenuation_distance": 64,
+        "volume": 0.8,
+        "pitch": 0.5
+      }
     ]
   },
   "level6.abyss_gate_open": {
     "subtitle": "subtitles.noclip_backrooms.level6.abyss_gate_open",
     "sounds": [
-      { "name": "noclip_backrooms:level2/boiler_door", "attenuation_distance": 48, "volume": 1.0, "pitch": 0.42 },
-      { "name": "noclip_backrooms:level4/elevator", "attenuation_distance": 48, "volume": 0.92, "pitch": 0.45 },
-      { "name": "noclip_backrooms:level4/thunder_2", "attenuation_distance": 48, "volume": 0.85, "pitch": 0.52 }
+      {
+        "name": "noclip_backrooms:level2/boiler_door",
+        "attenuation_distance": 48,
+        "volume": 1.0,
+        "pitch": 0.42
+      },
+      {
+        "name": "noclip_backrooms:level4/elevator",
+        "attenuation_distance": 48,
+        "volume": 0.92,
+        "pitch": 0.45
+      },
+      {
+        "name": "noclip_backrooms:level4/thunder_2",
+        "attenuation_distance": 48,
+        "volume": 0.85,
+        "pitch": 0.52
+      }
+    ]
+  },
+  "l7_sfx_air_horn": {
+    "subtitle": "subtitles.noclip_backrooms.level7.air_horn",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level7/air_horn_1",
+        "attenuation_distance": 48,
+        "volume": 0.95,
+        "pitch": 1.0
+      },
+      {
+        "name": "noclip_backrooms:level7/air_horn_2",
+        "attenuation_distance": 48,
+        "volume": 0.95,
+        "pitch": 0.96
+      },
+      {
+        "name": "noclip_backrooms:level7/air_horn_3",
+        "attenuation_distance": 48,
+        "volume": 0.95,
+        "pitch": 1.03
+      },
+      {
+        "name": "noclip_backrooms:level7/air_horn_4",
+        "attenuation_distance": 48,
+        "volume": 0.95,
+        "pitch": 0.98
+      },
+      {
+        "name": "noclip_backrooms:level7/air_horn_5",
+        "attenuation_distance": 48,
+        "volume": 0.95,
+        "pitch": 1.02
+      },
+      {
+        "name": "noclip_backrooms:level7/air_horn_6",
+        "attenuation_distance": 48,
+        "volume": 0.95,
+        "pitch": 0.95
+      }
+    ]
+  },
+  "l7_sfx_hatch_shriek": {
+    "subtitle": "subtitles.noclip_backrooms.level7.hatch_shriek",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level7/hatch_shriek_1",
+        "attenuation_distance": 40,
+        "volume": 0.95,
+        "pitch": 1.0
+      },
+      {
+        "name": "noclip_backrooms:level7/hatch_shriek_2",
+        "attenuation_distance": 40,
+        "volume": 0.95,
+        "pitch": 0.96
+      },
+      {
+        "name": "noclip_backrooms:level7/hatch_shriek_3",
+        "attenuation_distance": 40,
+        "volume": 0.95,
+        "pitch": 1.03
+      },
+      {
+        "name": "noclip_backrooms:level7/hatch_shriek_4",
+        "attenuation_distance": 40,
+        "volume": 0.95,
+        "pitch": 0.98
+      },
+      {
+        "name": "noclip_backrooms:level7/hatch_shriek_5",
+        "attenuation_distance": 40,
+        "volume": 0.95,
+        "pitch": 1.02
+      },
+      {
+        "name": "noclip_backrooms:level7/hatch_shriek_6",
+        "attenuation_distance": 40,
+        "volume": 0.95,
+        "pitch": 0.95
+      }
+    ]
+  },
+  "l7_sfx_hull_knock": {
+    "subtitle": "subtitles.noclip_backrooms.level7.hull_knock",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level7/hull_knock_1",
+        "attenuation_distance": 24,
+        "volume": 0.9,
+        "pitch": 1.0
+      },
+      {
+        "name": "noclip_backrooms:level7/hull_knock_2",
+        "attenuation_distance": 24,
+        "volume": 0.9,
+        "pitch": 0.96
+      },
+      {
+        "name": "noclip_backrooms:level7/hull_knock_3",
+        "attenuation_distance": 24,
+        "volume": 0.9,
+        "pitch": 1.03
+      },
+      {
+        "name": "noclip_backrooms:level7/hull_knock_4",
+        "attenuation_distance": 24,
+        "volume": 0.9,
+        "pitch": 0.98
+      },
+      {
+        "name": "noclip_backrooms:level7/hull_knock_5",
+        "attenuation_distance": 24,
+        "volume": 0.9,
+        "pitch": 1.02
+      },
+      {
+        "name": "noclip_backrooms:level7/hull_knock_6",
+        "attenuation_distance": 24,
+        "volume": 0.9,
+        "pitch": 0.95
+      }
+    ]
+  },
+  "l7_sfx_abyss_call": {
+    "subtitle": "subtitles.noclip_backrooms.level7.abyss_call",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level7/abyss_call_1",
+        "attenuation_distance": 64,
+        "volume": 0.95,
+        "pitch": 1.0
+      },
+      {
+        "name": "noclip_backrooms:level7/abyss_call_2",
+        "attenuation_distance": 64,
+        "volume": 0.95,
+        "pitch": 0.96
+      },
+      {
+        "name": "noclip_backrooms:level7/abyss_call_3",
+        "attenuation_distance": 64,
+        "volume": 0.95,
+        "pitch": 1.03
+      },
+      {
+        "name": "noclip_backrooms:level7/abyss_call_4",
+        "attenuation_distance": 64,
+        "volume": 0.95,
+        "pitch": 0.98
+      },
+      {
+        "name": "noclip_backrooms:level7/abyss_call_5",
+        "attenuation_distance": 64,
+        "volume": 0.95,
+        "pitch": 1.02
+      },
+      {
+        "name": "noclip_backrooms:level7/abyss_call_6",
+        "attenuation_distance": 64,
+        "volume": 0.95,
+        "pitch": 0.95
+      }
+    ]
+  },
+  "l7_sfx_deep_ambient": {
+    "subtitle": "subtitles.noclip_backrooms.level7.deep_ambient",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level7/deep_ambient_1",
+        "attenuation_distance": 24,
+        "volume": 0.72,
+        "pitch": 1.0
+      },
+      {
+        "name": "noclip_backrooms:level7/deep_ambient_2",
+        "attenuation_distance": 24,
+        "volume": 0.72,
+        "pitch": 0.96
+      },
+      {
+        "name": "noclip_backrooms:level7/deep_ambient_3",
+        "attenuation_distance": 24,
+        "volume": 0.72,
+        "pitch": 1.03
+      },
+      {
+        "name": "noclip_backrooms:level7/deep_ambient_4",
+        "attenuation_distance": 24,
+        "volume": 0.72,
+        "pitch": 0.98
+      },
+      {
+        "name": "noclip_backrooms:level7/deep_ambient_5",
+        "attenuation_distance": 24,
+        "volume": 0.72,
+        "pitch": 1.02
+      },
+      {
+        "name": "noclip_backrooms:level7/deep_ambient_6",
+        "attenuation_distance": 24,
+        "volume": 0.72,
+        "pitch": 0.95
+      }
+    ]
+  },
+  "l7_sfx_pressure_ring": {
+    "subtitle": "subtitles.noclip_backrooms.level7.pressure_ring",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level7/pressure_ring_1",
+        "attenuation_distance": 16,
+        "volume": 0.75,
+        "pitch": 1.0
+      },
+      {
+        "name": "noclip_backrooms:level7/pressure_ring_2",
+        "attenuation_distance": 16,
+        "volume": 0.75,
+        "pitch": 0.96
+      },
+      {
+        "name": "noclip_backrooms:level7/pressure_ring_3",
+        "attenuation_distance": 16,
+        "volume": 0.75,
+        "pitch": 1.03
+      },
+      {
+        "name": "noclip_backrooms:level7/pressure_ring_4",
+        "attenuation_distance": 16,
+        "volume": 0.75,
+        "pitch": 0.98
+      },
+      {
+        "name": "noclip_backrooms:level7/pressure_ring_5",
+        "attenuation_distance": 16,
+        "volume": 0.75,
+        "pitch": 1.02
+      }
+    ]
+  },
+  "l7_sfx_valve_turn": {
+    "subtitle": "subtitles.noclip_backrooms.level7.valve_turn",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level7/valve_turn_1",
+        "attenuation_distance": 32,
+        "volume": 0.9,
+        "pitch": 1.0
+      },
+      {
+        "name": "noclip_backrooms:level7/valve_turn_2",
+        "attenuation_distance": 32,
+        "volume": 0.9,
+        "pitch": 0.96
+      },
+      {
+        "name": "noclip_backrooms:level7/valve_turn_3",
+        "attenuation_distance": 32,
+        "volume": 0.9,
+        "pitch": 1.03
+      },
+      {
+        "name": "noclip_backrooms:level7/valve_turn_4",
+        "attenuation_distance": 32,
+        "volume": 0.9,
+        "pitch": 0.98
+      },
+      {
+        "name": "noclip_backrooms:level7/valve_turn_5",
+        "attenuation_distance": 32,
+        "volume": 0.9,
+        "pitch": 1.02
+      }
+    ]
+  },
+  "l7_sfx_safe_open": {
+    "subtitle": "subtitles.noclip_backrooms.level7.safe_open",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level7/safe_open_1",
+        "attenuation_distance": 16,
+        "volume": 0.95,
+        "pitch": 1.0
+      },
+      {
+        "name": "noclip_backrooms:level7/safe_open_2",
+        "attenuation_distance": 16,
+        "volume": 0.95,
+        "pitch": 0.96
+      },
+      {
+        "name": "noclip_backrooms:level7/safe_open_3",
+        "attenuation_distance": 16,
+        "volume": 0.95,
+        "pitch": 1.03
+      },
+      {
+        "name": "noclip_backrooms:level7/safe_open_4",
+        "attenuation_distance": 16,
+        "volume": 0.95,
+        "pitch": 0.98
+      },
+      {
+        "name": "noclip_backrooms:level7/safe_open_5",
+        "attenuation_distance": 16,
+        "volume": 0.95,
+        "pitch": 1.02
+      }
+    ]
+  },
+  "l7_sfx_thing_roar": {
+    "subtitle": "subtitles.noclip_backrooms.level7.thing_roar",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level7/thing_roar_1",
+        "attenuation_distance": 64,
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "noclip_backrooms:level7/thing_roar_2",
+        "attenuation_distance": 64,
+        "volume": 1.0,
+        "pitch": 0.96
+      },
+      {
+        "name": "noclip_backrooms:level7/thing_roar_3",
+        "attenuation_distance": 64,
+        "volume": 1.0,
+        "pitch": 1.03
+      },
+      {
+        "name": "noclip_backrooms:level7/thing_roar_4",
+        "attenuation_distance": 64,
+        "volume": 1.0,
+        "pitch": 0.98
+      },
+      {
+        "name": "noclip_backrooms:level7/thing_roar_5",
+        "attenuation_distance": 64,
+        "volume": 1.0,
+        "pitch": 1.02
+      },
+      {
+        "name": "noclip_backrooms:level7/thing_roar_6",
+        "attenuation_distance": 64,
+        "volume": 1.0,
+        "pitch": 0.95
+      }
+    ]
+  },
+  "l7_sfx_thing_snap": {
+    "subtitle": "subtitles.noclip_backrooms.level7.thing_snap",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level7/thing_snap_1",
+        "attenuation_distance": 32,
+        "volume": 0.95,
+        "pitch": 1.0
+      },
+      {
+        "name": "noclip_backrooms:level7/thing_snap_2",
+        "attenuation_distance": 32,
+        "volume": 0.95,
+        "pitch": 0.96
+      },
+      {
+        "name": "noclip_backrooms:level7/thing_snap_3",
+        "attenuation_distance": 32,
+        "volume": 0.95,
+        "pitch": 1.03
+      },
+      {
+        "name": "noclip_backrooms:level7/thing_snap_4",
+        "attenuation_distance": 32,
+        "volume": 0.95,
+        "pitch": 0.98
+      },
+      {
+        "name": "noclip_backrooms:level7/thing_snap_5",
+        "attenuation_distance": 32,
+        "volume": 0.95,
+        "pitch": 1.02
+      }
+    ]
+  },
+  "l7_sfx_phonograph": {
+    "subtitle": "subtitles.noclip_backrooms.level7.phonograph",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level7/phonograph_1",
+        "attenuation_distance": 20,
+        "volume": 0.85,
+        "pitch": 1.0
+      },
+      {
+        "name": "noclip_backrooms:level7/phonograph_2",
+        "attenuation_distance": 20,
+        "volume": 0.85,
+        "pitch": 0.96
+      },
+      {
+        "name": "noclip_backrooms:level7/phonograph_3",
+        "attenuation_distance": 20,
+        "volume": 0.85,
+        "pitch": 1.03
+      },
+      {
+        "name": "noclip_backrooms:level7/phonograph_4",
+        "attenuation_distance": 20,
+        "volume": 0.85,
+        "pitch": 0.98
+      },
+      {
+        "name": "noclip_backrooms:level7/phonograph_5",
+        "attenuation_distance": 20,
+        "volume": 0.85,
+        "pitch": 1.02
+      }
+    ]
+  },
+  "l7_sfx_ocean_swell": {
+    "subtitle": "subtitles.noclip_backrooms.level7.ocean_swell",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level7/ocean_swell_1",
+        "attenuation_distance": 32,
+        "volume": 0.9,
+        "pitch": 1.0
+      },
+      {
+        "name": "noclip_backrooms:level7/ocean_swell_2",
+        "attenuation_distance": 32,
+        "volume": 0.9,
+        "pitch": 0.96
+      },
+      {
+        "name": "noclip_backrooms:level7/ocean_swell_3",
+        "attenuation_distance": 32,
+        "volume": 0.9,
+        "pitch": 1.03
+      },
+      {
+        "name": "noclip_backrooms:level7/ocean_swell_4",
+        "attenuation_distance": 32,
+        "volume": 0.9,
+        "pitch": 0.98
+      },
+      {
+        "name": "noclip_backrooms:level7/ocean_swell_5",
+        "attenuation_distance": 32,
+        "volume": 0.9,
+        "pitch": 1.02
+      }
+    ]
+  },
+  "l7_sfx_thing_wake": {
+    "subtitle": "subtitles.noclip_backrooms.level7.thing_wake",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level7/thing_wake_1",
+        "attenuation_distance": 48,
+        "volume": 0.85,
+        "pitch": 1.0
+      },
+      {
+        "name": "noclip_backrooms:level7/thing_wake_2",
+        "attenuation_distance": 48,
+        "volume": 0.85,
+        "pitch": 0.96
+      },
+      {
+        "name": "noclip_backrooms:level7/thing_wake_3",
+        "attenuation_distance": 48,
+        "volume": 0.85,
+        "pitch": 1.03
+      },
+      {
+        "name": "noclip_backrooms:level7/thing_wake_4",
+        "attenuation_distance": 48,
+        "volume": 0.85,
+        "pitch": 0.98
+      },
+      {
+        "name": "noclip_backrooms:level7/thing_wake_5",
+        "attenuation_distance": 48,
+        "volume": 0.85,
+        "pitch": 1.02
+      }
+    ]
+  },
+  "l7_sfx_mirror_eerie": {
+    "subtitle": "subtitles.noclip_backrooms.level7.mirror_eerie",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level7/mirror_eerie_1",
+        "attenuation_distance": 48,
+        "volume": 0.85,
+        "pitch": 1.0
+      },
+      {
+        "name": "noclip_backrooms:level7/mirror_eerie_2",
+        "attenuation_distance": 48,
+        "volume": 0.85,
+        "pitch": 0.96
+      },
+      {
+        "name": "noclip_backrooms:level7/mirror_eerie_3",
+        "attenuation_distance": 48,
+        "volume": 0.85,
+        "pitch": 1.03
+      },
+      {
+        "name": "noclip_backrooms:level7/mirror_eerie_4",
+        "attenuation_distance": 48,
+        "volume": 0.85,
+        "pitch": 0.98
+      },
+      {
+        "name": "noclip_backrooms:level7/mirror_eerie_5",
+        "attenuation_distance": 48,
+        "volume": 0.85,
+        "pitch": 1.02
+      }
+    ]
+  },
+  "l7_sfx_mirror_shatter": {
+    "subtitle": "subtitles.noclip_backrooms.level7.mirror_shatter",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level7/mirror_shatter_1",
+        "attenuation_distance": 48,
+        "volume": 0.95,
+        "pitch": 1.0
+      },
+      {
+        "name": "noclip_backrooms:level7/mirror_shatter_2",
+        "attenuation_distance": 48,
+        "volume": 0.95,
+        "pitch": 0.96
+      },
+      {
+        "name": "noclip_backrooms:level7/mirror_shatter_3",
+        "attenuation_distance": 48,
+        "volume": 0.95,
+        "pitch": 1.03
+      },
+      {
+        "name": "noclip_backrooms:level7/mirror_shatter_4",
+        "attenuation_distance": 48,
+        "volume": 0.95,
+        "pitch": 0.98
+      },
+      {
+        "name": "noclip_backrooms:level7/mirror_shatter_5",
+        "attenuation_distance": 48,
+        "volume": 0.95,
+        "pitch": 1.02
+      }
     ]
   }
 }

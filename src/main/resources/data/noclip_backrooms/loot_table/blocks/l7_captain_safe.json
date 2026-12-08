@@ -49,6 +49,15 @@
       ]
     },
     {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "noclip_backrooms:l7_diving_helmet"
+        }
+      ]
+    },
+    {
       "rolls": {
         "type": "minecraft:uniform",
         "min": 1,
@@ -57,7 +66,22 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "noclip_backrooms:thermal_core",
+          "name": "noclip_backrooms:l7_thermal_pack",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noclip_backrooms:l7_ballast_weight",
           "weight": 2
         },
         {
@@ -78,7 +102,7 @@
         {
           "type": "minecraft:item",
           "name": "noclip_backrooms:damp_paper_scrap",
-          "weight": 3
+          "weight": 2
         }
       ]
     }

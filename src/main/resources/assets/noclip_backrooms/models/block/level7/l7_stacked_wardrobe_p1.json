@@ -1,4 +1,5 @@
 {
+  "parent": "minecraft:block/block",
   "textures": {
     "wood": "noclip_backrooms:block/level7/l7_prop_dark_wood",
     "tar": "noclip_backrooms:block/level7/l7_prop_tar",

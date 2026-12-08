@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "BHB",
+    "HGH",
+    "C C"
+  ],
+  "key": {
+    "B": "noclip_backrooms:brass_ingot",
+    "H": "noclip_backrooms:heavy_steel_plate",
+    "G": "noclip_backrooms:reinforced_observation_glass",
+    "C": "noclip_backrooms:rubber_conveyor_belt"
+  },
+  "result": {
+    "id": "noclip_backrooms:l7_diving_helmet",
+    "count": 1
+  }
+}

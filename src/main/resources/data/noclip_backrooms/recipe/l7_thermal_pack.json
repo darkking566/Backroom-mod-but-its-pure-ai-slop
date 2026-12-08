@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " R ",
+    "ACA",
+    " S "
+  ],
+  "key": {
+    "R": "noclip_backrooms:rags",
+    "A": "noclip_backrooms:ash_residue",
+    "C": "noclip_backrooms:coal_coke",
+    "S": "noclip_backrooms:scrap_metal"
+  },
+  "result": {
+    "id": "noclip_backrooms:l7_thermal_pack",
+    "count": 2
+  }
+}

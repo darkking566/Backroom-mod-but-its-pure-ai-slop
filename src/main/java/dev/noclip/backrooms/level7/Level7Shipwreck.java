@@ -4,6 +4,7 @@ import java.util.List;
 import net.minecraft.core.Direction;
 import dev.noclip.backrooms.level7.Level7Layout.Piece;
 import dev.noclip.backrooms.level7.Level7Layout.Placed;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -45,14 +46,29 @@ public final class Level7Shipwreck {
 		}
 	}
 
-	/** A photo spot: what is in frame inside this box. */
-	public record Zone(String id, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+	/** A photo spot: bounding box plus the hero subject coordinate & tolerance radius players must actually aim at. */
+	public record Zone(String id, int minX, int minY, int minZ, int maxX, int maxY, int maxZ,
+			double focusX, double focusY, double focusZ, double focusRadius) {
 		public boolean contains(double x, double y, double z) {
 			return x >= minX && x < maxX + 1 && y >= minY && y < maxY + 1 && z >= minZ && z < maxZ + 1;
 		}
 
 		boolean overlaps(Zone o) {
 			return minX <= o.maxX && o.minX <= maxX && minY <= o.maxY && o.minY <= maxY && minZ <= o.maxZ && o.minZ <= maxZ;
+		}
+
+		/** Whether a sight ray from {@code localEye} along unit {@code dir} (length {@code reach}) frames this zone's subject. */
+		public boolean aimedAt(Vec3 localEye, Vec3 dir, double reach) {
+			Vec3 focus = new Vec3(focusX, focusY, focusZ);
+			Vec3 toFocus = focus.subtract(localEye);
+			double dist = toFocus.length();
+			if (dist < 1.0E-4) return true;
+			double t = toFocus.dot(dir);
+			if (dist <= 2.5) return t >= -0.2;
+			if (t < 0.5 || t > reach + focusRadius) return false;
+			if (dir.dot(toFocus.scale(1.0 / dist)) < 0.50) return false;
+			double clampedT = Math.clamp(t, 0.0, reach);
+			return localEye.add(dir.scale(clampedT)).distanceTo(focus) <= focusRadius;
 		}
 	}
 
@@ -66,18 +82,18 @@ public final class Level7Shipwreck {
 			new Room("l7_ship_11", 117, 15, 74, 129, 24, 86, 15, true));      // the captain's cabin, all air
 
 	public static final List<Zone> ZONES = List.of(
-			new Zone("l7_ship_01", 0, 136, 58, 24, 164, 102),
-			new Zone("l7_ship_02", 25, 136, 58, 55, 176, 102),
-			new Zone("l7_ship_03", 23, 128, 73, 36, 135, 87),
-			new Zone("l7_ship_04", 34, 112, 69, 49, 124, 91),
-			new Zone("l7_ship_05", 43, 104, 67, 60, 110, 72),
-			new Zone("l7_ship_06", 53, 92, 76, 61, 106, 84),
-			new Zone("l7_ship_07", 71, 67, 72, 83, 83, 88),
-			new Zone("l7_ship_08", 86, 56, 72, 96, 68, 88),
-			new Zone("l7_ship_09", 68, 50, 44, 100, 82, 63),
-			new Zone("l7_ship_10", 136, 8, 62, 154, 40, 98),
-			new Zone("l7_ship_11", 117, 15, 74, 129, 24, 86),
-			new Zone("l7_ship_12", 96, 0, 62, 116, 16, 98));
+			new Zone("l7_ship_01", 0, 136, 58, 24, 164, 102, 12.5, 146.0, 80.0, 14.0),
+			new Zone("l7_ship_02", 25, 136, 58, 55, 176, 102, 38.0, 152.0, 80.0, 16.0),
+			new Zone("l7_ship_03", 23, 128, 73, 36, 135, 87, 26.5, 130.5, 79.5, 5.5),
+			new Zone("l7_ship_04", 34, 112, 69, 49, 124, 91, 42.0, 121.0, 80.0, 6.5),
+			new Zone("l7_ship_05", 43, 104, 67, 60, 110, 72, 52.0, 107.0, 69.5, 6.5),
+			new Zone("l7_ship_06", 53, 92, 76, 61, 106, 84, 57.0, 99.0, 80.0, 6.0),
+			new Zone("l7_ship_07", 71, 67, 72, 83, 83, 88, 77.0, 74.0, 80.0, 7.0),
+			new Zone("l7_ship_08", 86, 56, 72, 96, 68, 88, 90.5, 61.5, 79.5, 6.0),
+			new Zone("l7_ship_09", 68, 50, 44, 100, 82, 63, 84.0, 64.0, 56.0, 13.0),
+			new Zone("l7_ship_10", 136, 8, 62, 154, 40, 98, 146.0, 24.0, 80.0, 11.0),
+			new Zone("l7_ship_11", 117, 15, 74, 129, 24, 86, 126.0, 17.5, 80.0, 5.5),
+			new Zone("l7_ship_12", 96, 0, 62, 116, 16, 98, 106.0, 8.0, 80.0, 12.0));
 
 	/** The propeller (#10): its hub, and how far its four blades reach. */
 	static final int PROP_X = 146, PROP_Y = 24, PROP_R = 8;
@@ -212,10 +228,14 @@ public final class Level7Shipwreck {
 			new Placed(Piece.SHIPPING_CONTAINER, 92, 57, 74, Direction.NORTH),
 			new Placed(Piece.SHIPPING_CONTAINER, 92, 59, 75, Direction.NORTH),
 			new Placed(Piece.SHIPPING_CONTAINER, 92, 57, 85, Direction.NORTH),
+			new Placed(Piece.SHIPPING_CONTAINER, 88, 57, 74, Direction.NORTH),
+			new Placed(Piece.SHIPPING_CONTAINER, 88, 57, 85, Direction.NORTH),
 			new Placed(Piece.SHIP_CRATE, 87, 57, 74, Direction.WEST),
 			new Placed(Piece.SHIP_CRATE, 87, 57, 86, Direction.EAST),
 			// #11 the captain's things
 			new Placed(Piece.CAPTAIN_SAFE, 128, 16, 80, Direction.WEST),
+			new Placed(Piece.COFFEE_TABLE, 123, 16, 80, Direction.NORTH),
+			new Placed(Piece.VELVET_CHAIR, 124, 16, 78, Direction.SOUTH),
 			new Placed(Piece.HOUSE_CHAIR, 125, 16, 82, Direction.WEST),
 			new Placed(Piece.HOUSE_BOOKCASE, 122, 16, 85, Direction.NORTH));
 

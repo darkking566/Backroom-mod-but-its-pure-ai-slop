@@ -52,6 +52,16 @@
           "type": "minecraft:item",
           "name": "noclip_backrooms:l7_air_horn",
           "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noclip_backrooms:l7_thermal_pack",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noclip_backrooms:l7_ballast_weight",
+          "weight": 1
         }
       ]
     },

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " B ",
+    "PVS",
+    " S "
+  ],
+  "key": {
+    "B": "noclip_backrooms:brass_ingot",
+    "P": "noclip_backrooms:iron_pipe",
+    "V": "noclip_backrooms:pipe_valve",
+    "S": "noclip_backrooms:scrap_metal"
+  },
+  "result": {
+    "id": "noclip_backrooms:l7_air_horn",
+    "count": 1
+  }
+}

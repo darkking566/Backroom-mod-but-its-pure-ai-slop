@@ -1,8 +1,12 @@
 package dev.noclip.backrooms.level7;
 
+import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
 import dev.noclip.backrooms.items.BackroomsItems;
 import dev.noclip.backrooms.monsters.tiny.Tiny;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -11,7 +15,6 @@ import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -19,8 +22,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -44,7 +45,11 @@ import net.minecraft.world.phys.Vec3;
 public final class Level7Micro {
 	public enum Event { SWELL, LOW_CALL, KNOCK, FAR_BOAT, DINGHY, TAUNT, MIRROR, BONE_RAIN }
 
-	public static final String FAR_BOAT_TAG = "l7_far_boat", DINGHY_TAG = "l7_dinghy";
+	public static final String FAR_BOAT_TAG = "l7_far_boat", DINGHY_TAG = "l7_dinghy", DINGHY_LOOT_TAG = "l7_dinghy_loot";
+	private static final String DINGHY_OWNER_PREFIX = "l7_dinghy_owner_";
+	private static final String DINGHY_SLOT_PREFIX = "l7_dinghy_slot_";
+	private static final Map<UUID, Long> MIRROR_COOLDOWN = ServerState.track(new HashMap<>());
+	private static final long MIRROR_COOLDOWN_TICKS = 1800L;
 	/** How far the far boat always is, and how long it keeps on before it is gone. */
 	static final double FAR = 70;
 	static final int FAR_TICKS = 2400;
@@ -82,8 +87,7 @@ public final class Level7Micro {
 					&& around(level, player, FAR_BOAT_TAG, 200) == null ? 900 : 0;
 			case DINGHY -> (boat || water && surface) && around(level, player, DINGHY_TAG, 128) == null ? 2400 : 0;
 			case TAUNT -> water && player.getY() >= Tiny.PACT_Y && !surface && PlayerRpg.get(player).sanity() < 45 ? 300 : 0;
-			case MIRROR -> player.getXRot() < -45 && Level7Layout.gravityZone(seed, Level7Layout.regionCoord(player.getBlockX()),
-					Level7Layout.regionCoord(player.getBlockZ())) != null ? 60 : 0;
+			case MIRROR -> mirrorOdds(level, player, seed);
 			case BONE_RAIN -> water && band == Level7Layout.Band.TWILIGHT ? 900 : 0;
 		};
 	}
@@ -104,20 +108,21 @@ public final class Level7Micro {
 				lifted.push(0, 0.75, 0);
 				lifted.hurtMarked = true;
 				level.sendParticles(ParticleTypes.SPLASH, player.getX(), Level7Layout.SURFACE_Y, player.getZ(), 120, 6, 0.2, 6, 0.3);
-				level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_SPLASH, SoundSource.AMBIENT, 1.4F, 0.4F);
+				level.playSound(null, player.blockPosition(), Level7Sounds.OCEAN_SWELL, SoundSource.AMBIENT, 1.4F, 0.95F);
 			}
 			case LOW_CALL -> {
 				double a = random.nextDouble() * Math.PI * 2;
 				level.playSound(null, player.getX() + Math.cos(a) * 40, player.getY() - 30, player.getZ() + Math.sin(a) * 40,
-						SoundEvents.ELDER_GUARDIAN_AMBIENT, SoundSource.AMBIENT, 6.0F, 0.3F);
+						Level7Sounds.ABYSS_CALL, SoundSource.AMBIENT, 4.5F, 0.95F);
 				player.setAttached(Level7Events.SKIN_DEPOSIT, Math.min(Level7SkinDeposit.MAX, Level7Events.deposit(player) + 15));
 			}
 			case KNOCK -> {
 				BlockPos hull = new BlockPos(Level7Layout.CABIN_MIN_X - 1, Level7Layout.SEA_TOP - 1, player.getBlockZ());
 				var server = level.getServer();
 				for (int i = 0; i < 3; i++) {
+					float pitch = 0.9F + random.nextFloat() * 0.15F;
 					server.schedule(new TickTask(server.getTickCount() + 1 + i * 14, () ->
-							level.playSound(null, hull, SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, SoundSource.AMBIENT, 0.9F, 0.55F)));
+							level.playSound(null, hull, Level7Sounds.HULL_KNOCK, SoundSource.AMBIENT, 1.0F, pitch)));
 				}
 			}
 			case FAR_BOAT -> {
@@ -132,18 +137,27 @@ public final class Level7Micro {
 					raft = spawnOnSea(level, Level7Rafts.WOODEN, player.position().add(Math.cos(a) * 28, 0, Math.sin(a) * 28), DINGHY_TAG);
 				}
 				if (raft == null) return false;
-				ItemStack photo = new ItemStack(Items.PAPER);
-				photo.set(DataComponents.CUSTOM_NAME, Component.translatable("item.noclip_backrooms.l7_wet_photo"));
-				for (ItemStack stack : new ItemStack[] {new ItemStack(BackroomsItems.PHOSPHOR_FLARE), photo}) {
-					ItemEntity item = new ItemEntity(level, raft.getX(), raft.getY() + 0.6, raft.getZ(), stack, 0, 0, 0);
+				ItemStack photo = new ItemStack(Level7Items.WET_PHOTO);
+				ItemStack[] loot = {new ItemStack(BackroomsItems.PHOSPHOR_FLARE), photo};
+				for (int idx = 0; idx < loot.length; idx++) {
+					double ox = idx == 0 ? -0.28 : 0.28;
+					ItemEntity item = new ItemEntity(level, raft.getX() + ox, raft.getY() + 0.42, raft.getZ(), loot[idx], 0, 0, 0);
 					item.setNoGravity(true);
+					item.addTag(DINGHY_LOOT_TAG);
+					item.addTag(DINGHY_OWNER_PREFIX + raft.getStringUUID());
+					item.addTag(DINGHY_SLOT_PREFIX + idx);
 					level.addFreshEntity(item);
 				}
 			}
 			case TAUNT -> whisper(player, "message.noclip_backrooms.l7_tiny.taunt." + random.nextInt(TAUNTS));
 			case MIRROR -> {
+				for (var old : level.getEntitiesOfClass(Level7MirrorReflection.class, player.getBoundingBox().inflate(128),
+						r -> player.getUUID().equals(r.ownerUuid()))) {
+					old.discard();
+				}
+				Level7MirrorReflection.spawnFor(level, player);
+				MIRROR_COOLDOWN.put(player.getUUID(), (long) level.getServer().getTickCount());
 				whisper(player, "message.noclip_backrooms.l7_mirror");
-				PlayerRpg.drainSanity(player, 2.0F);
 			}
 			case BONE_RAIN -> {
 				level.sendParticles(player, ParticleTypes.WHITE_ASH, true, false, player.getX(), player.getY() + 6, player.getZ(), 400, 4, 3, 4, 0.02);
@@ -156,6 +170,25 @@ public final class Level7Micro {
 
 	private static void whisper(ServerPlayer player, String key) {
 		player.sendSystemMessage(Component.translatable(key).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+	}
+
+	private static int mirrorOdds(ServerLevel level, ServerPlayer player, long seed) {
+		if (player.getY() < Level7Layout.SURFACE_Y - 2 || player.getXRot() > -28.0F) return 0;
+		Long last = MIRROR_COOLDOWN.get(player.getUUID());
+		// the server's clock, not the level's: each new Level 7 starts its own game time at 0
+		long now = level.getServer().getTickCount();
+		if (last != null && now >= last && now - last < MIRROR_COOLDOWN_TICKS) return 0;
+		boolean alreadyActive = !level.getEntitiesOfClass(Level7MirrorReflection.class,
+				player.getBoundingBox().inflate(100), r -> player.getUUID().equals(r.ownerUuid())).isEmpty();
+		if (alreadyActive) return 0;
+		int rx = Level7Layout.regionCoord(player.getBlockX());
+		int rz = Level7Layout.regionCoord(player.getBlockZ());
+		var g = Level7Layout.gravityZone(seed, rx, rz);
+		if (g == null) return 0;
+		double cx = rx * Level7Layout.REGION_SIZE + g.wallX() + 0.5;
+		double cz = rz * Level7Layout.REGION_SIZE + g.wallZ() + 0.5;
+		double d = Math.hypot(player.getX() - cx, player.getZ() - cz);
+		return d <= g.mirrorSpan() / 2.0 + 6.0 ? 6 : 15;
 	}
 
 	private static Entity spawnOnSea(ServerLevel level, EntityType<? extends Entity> type, Vec3 at, String tag) {
@@ -196,18 +229,64 @@ public final class Level7Micro {
 		}
 	}
 
-	/** The deep's sound: ordinary underwater ambience, rarer and lower down the bands. */
+	/** Keeps Event #9 dinghy drops seated on the drifting raft deck instead of hovering behind over empty water. */
+	static void everyTick(ServerLevel level, ServerPlayer player) {
+		if (player.getY() < Level7Layout.SEA_TOP - 3) return;
+		var items = level.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(64),
+				e -> e.entityTags().contains(DINGHY_LOOT_TAG));
+		if (items.isEmpty()) return;
+		for (ItemEntity item : items) {
+			Entity raft = findDinghyOwner(level, item);
+			if (raft != null && raft.isAlive() && raft.getPassengers().isEmpty()) {
+				int slot = dinghySlot(item);
+				double ox = slot == 0 ? -0.28 : 0.28;
+				item.setNoGravity(true);
+				item.setPos(raft.getX() + ox, raft.getY() + 0.42, raft.getZ());
+				item.setDeltaMovement(raft.getDeltaMovement());
+				item.hurtMarked = true;
+			} else {
+				item.setNoGravity(false);
+				item.removeTag(DINGHY_LOOT_TAG);
+			}
+		}
+	}
+
+	private static Entity findDinghyOwner(ServerLevel level, ItemEntity item) {
+		for (String tag : item.entityTags()) {
+			if (!tag.startsWith(DINGHY_OWNER_PREFIX)) continue;
+			try {
+				return level.getEntity(java.util.UUID.fromString(tag.substring(DINGHY_OWNER_PREFIX.length())));
+			} catch (IllegalArgumentException ignored) {
+				return null;
+			}
+		}
+		return null;
+	}
+
+	private static int dinghySlot(ItemEntity item) {
+		for (String tag : item.entityTags()) {
+			if (tag.startsWith(DINGHY_SLOT_PREFIX)) {
+				try {
+					return Integer.parseInt(tag.substring(DINGHY_SLOT_PREFIX.length()));
+				} catch (NumberFormatException ignored) {
+					return 0;
+				}
+			}
+		}
+		return 0;
+	}
+
+	/** The deep's sound: procedural hydrophone ambience, sparser and pitch-dropped in deeper bands. */
 	static void soundscape(ServerLevel level, ServerPlayer player, Level7Layout.Band band) {
 		if (!player.isInWater() || level.getRandom().nextInt(12) != 0) return;
-		SoundEvent sound;
-		float pitch;
-		switch (band) {
-			case DAYLIGHT -> { sound = SoundEvents.AMBIENT_UNDERWATER_LOOP_ADDITIONS; pitch = 1.0F; }
-			case TWILIGHT -> { sound = SoundEvents.AMBIENT_UNDERWATER_LOOP_ADDITIONS_RARE; pitch = 0.8F; }
-			case MIDNIGHT -> { sound = SoundEvents.AMBIENT_UNDERWATER_LOOP_ADDITIONS_ULTRA_RARE; pitch = 0.6F; }
-			case ABYSS -> { sound = SoundEvents.AMBIENT_UNDERWATER_LOOP_ADDITIONS_ULTRA_RARE; pitch = 0.45F; }
-			default -> { return; }
-		}
-		level.playSound(null, player.blockPosition(), sound, SoundSource.AMBIENT, 0.7F, pitch);
+		float pitch = switch (band) {
+			case DAYLIGHT -> 1.05F;
+			case TWILIGHT -> 0.85F;
+			case MIDNIGHT -> 0.68F;
+			case ABYSS -> 0.55F;
+			default -> -1.0F;
+		};
+		if (pitch < 0.0F) return;
+		level.playSound(null, player.blockPosition(), Level7Sounds.DEEP_AMBIENT, SoundSource.AMBIENT, 0.65F, pitch);
 	}
 }

@@ -6,7 +6,9 @@ tools/make_level_block_drops.py then turns into material drops or keeps).
 64px labPBR textures (style rules: props are 64). Run from repo root:
   ~/miniconda3/python tools/make_level7_props.py   (needs numpy + PIL)
 """
+import copy
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -18,8 +20,12 @@ REAL = ROOT / "src/main/resources/resourcepacks/realistic/assets/noclip_backroom
 TEX = ASSETS / "textures/block/level7"
 TEX_REAL = REAL / "textures/block/level7"
 MODELS = ASSETS / "models/block/level7"
+ITEM_MODELS = ASSETS / "models/item"
+SHAPES_JSON = ROOT / "src/main/resources/data/noclip_backrooms/l7_prop_shapes.json"
 LOOT = ROOT / "src/main/resources/data/noclip_backrooms/loot_table/blocks"
 P = 64
+MIN_THICK = 1.0 / 16.0
+PROP_SHAPES: dict[str, list[list[float]]] = {}
 
 
 def write_json(path: Path, data) -> None:
@@ -47,10 +53,10 @@ def fbm(seed: int, octaves: int = 4) -> np.ndarray:
     return acc / norm
 
 
-def save(name: str, rgb: np.ndarray, height: np.ndarray, smooth: float | np.ndarray, f0: float, emissive=None) -> None:
+def save(name: str, rgb: np.ndarray, height: np.ndarray, smooth: float | np.ndarray, f0: float, emissive=None, mode: str = "RGB") -> None:
     TEX.mkdir(parents=True, exist_ok=True)
     TEX_REAL.mkdir(parents=True, exist_ok=True)
-    img = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), mode="RGB")
+    img = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), mode=mode)
     img.save(TEX / f"{name}.png")
     img.save(TEX_REAL / f"{name}.png")
     h = np.clip(height, 0, 1).astype(np.float32)
@@ -166,7 +172,34 @@ TEXTURES = [
     lambda: tube("l7_emergency_lens_dim_red", (130, 34, 26), 0.45),
     lambda: tube("l7_emergency_lens_off", (40, 44, 42), 0.0),
     lambda: fabric("l7_prop_wet_paper", 833, (196, 190, 168)),
+    # Batch B shipwreck & exterior props
+    lambda: barnacle_tex("l7_prop_barnacle", 834),
+    lambda: porthole_glass_tex("l7_prop_porthole_glass", 835),
+    lambda: metal("l7_prop_chrome", 836, (158, 164, 170), rust_col=(62, 46, 38), rust=0.22, sm=0.76),
 ]
+
+
+def barnacle_tex(name, seed):
+    """Calcified pale grey-ochre barnacle shell with cold cyan bioluminescent tips."""
+    yy, xx = np.mgrid[0:P, 0:P].astype(np.float32)
+    n = fbm(seed)
+    tip = np.clip((1.0 - yy / (P * 0.45)), 0, 1) * np.clip((fbm(seed + 1, 3) - 0.35) * 2.5, 0, 1)
+    shell = np.dstack([166 - 40 * n + 20 * np.sin(xx * 0.8), 160 - 36 * n + 20 * np.sin(xx * 0.8), 146 - 30 * n])
+    glow = np.array([96.0, 224.0, 196.0])
+    rgb = shell * (1 - tip[..., None]) + glow * tip[..., None]
+    save(name, rgb, 0.45 + 0.4 * n, 0.25 + 0.4 * tip, 0.04, emissive=tip * 0.85)
+
+
+def porthole_glass_tex(name, seed):
+    """Thick murky sea-tinted porthole glass with a salt-crust ring."""
+    yy, xx = np.mgrid[0:P, 0:P].astype(np.float32)
+    n = fbm(seed)
+    r = np.hypot(xx - 31.5, yy - 31.5) / 31.5
+    salt = np.clip((r - 0.68) * 3.0, 0, 1) * np.clip(n * 1.4, 0, 1)
+    rgb = np.dstack([np.full((P, P), 42.0) + 110 * salt, np.full((P, P), 78.0) + 90 * salt, np.full((P, P), 88.0) + 80 * salt])
+    alpha = np.clip(145 + 45 * salt + 18 * n, 120, 210)
+    rgba = np.dstack([rgb, alpha])
+    save(name, rgba, 0.4 + 0.3 * salt, 0.88 - 0.5 * salt, 0.04, mode="RGBA")
 
 
 def corrugated(name, seed, base):
@@ -257,11 +290,122 @@ def tx(**names):
     return t
 
 
-def big_prop(name: str, parts: list, textures: dict, keep: bool) -> None:
-    """One model per cell, the item shows cell 0. keep: the loot table drops the piece (the drop tool's KEEP list)."""
+def _snap(val: float, grid: float = 1.0 / 32.0) -> float:
+    return round(round(val / grid) * grid, 4)
+
+
+def _quantize_box(x0: float, y0: float, z0: float, x1: float, y1: float, z1: float,
+                  grid: float = 1.0 / 32.0) -> tuple[float, float, float, float, float, float]:
+    def fix_axis(a: float, b: float) -> tuple[float, float]:
+        sa, sb = _snap(a, grid), _snap(b, grid)
+        if sb < sa:
+            sa, sb = sb, sa
+        if sb - sa < MIN_THICK - 1e-6:
+            mid = 0.5 * (sa + sb)
+            sa = _snap(mid - 0.5 * MIN_THICK, grid)
+            sb = _snap(sa + MIN_THICK, grid)
+            if sb - sa < MIN_THICK - 1e-6:
+                sb = round(sa + MIN_THICK, 4)
+        return sa, sb
+
+    nx0, nx1 = fix_axis(x0, x1)
+    ny0, ny1 = fix_axis(y0, y1)
+    nz0, nz1 = fix_axis(z0, z1)
+    return (nx0, ny0, nz0, nx1, ny1, nz1)
+
+
+def _rotate_point(pt: tuple[float, float, float], origin: tuple[float, float, float],
+                  axis: str, angle_deg: float) -> tuple[float, float, float]:
+    rad = math.radians(angle_deg)
+    c, s = math.cos(rad), math.sin(rad)
+    dx, dy, dz = pt[0] - origin[0], pt[1] - origin[1], pt[2] - origin[2]
+    if axis == "x":
+        rx, ry, rz = dx, dy * c - dz * s, dy * s + dz * c
+    elif axis == "y":
+        rx, ry, rz = dx * c + dz * s, dy, -dx * s + dz * c
+    elif axis == "z":
+        rx, ry, rz = dx * c - dy * s, dx * s + dy * c, dz
+    else:
+        rx, ry, rz = dx, dy, dz
+    return (origin[0] + rx, origin[1] + ry, origin[2] + rz)
+
+
+def _elem_aabb_px(elem: dict) -> tuple[float, float, float, float, float, float]:
+    f, t = elem["from"], elem["to"]
+    x0, y0, z0 = min(f[0], t[0]), min(f[1], t[1]), min(f[2], t[2])
+    x1, y1, z1 = max(f[0], t[0]), max(f[1], t[1]), max(f[2], t[2])
+    r = elem.get("rotation")
+    if r and r.get("angle", 0) != 0:
+        origin = tuple(r["origin"])
+        axis, angle = r["axis"], float(r["angle"])
+        corners = [_rotate_point((x, y, z), origin, axis, angle)
+                   for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]
+        x0, y0, z0 = min(p[0] for p in corners), min(p[1] for p in corners), min(p[2] for p in corners)
+        x1, y1, z1 = max(p[0] for p in corners), max(p[1] for p in corners), max(p[2] for p in corners)
+    return (x0, y0, z0, x1, y1, z1)
+
+
+def _extract_part_boxes(elems: list) -> list[list[float]]:
+    raw = []
+    for elem in elems:
+        x0, y0, z0, x1, y1, z1 = (v / 16.0 for v in _elem_aabb_px(elem))
+        raw.append(_quantize_box(x0, y0, z0, x1, y1, z1))
+    unique = list(dict.fromkeys(raw))
+    filtered = []
+    for i, b in enumerate(unique):
+        contained = False
+        for j, other in enumerate(unique):
+            if i == j:
+                continue
+            if (other[0] <= b[0] + 1e-6 and other[1] <= b[1] + 1e-6 and other[2] <= b[2] + 1e-6
+                    and other[3] >= b[3] - 1e-6 and other[4] >= b[4] - 1e-6 and other[5] >= b[5] - 1e-6):
+                contained = True
+                break
+        if not contained:
+            filtered.append(b)
+    if len(filtered) > 48:
+        mn = [min(b[k] for b in filtered) for k in range(3)]
+        mx = [max(b[k + 3] for b in filtered) for k in range(3)]
+        filtered = [_quantize_box(mn[0], mn[1], mn[2], mx[0], mx[1], mx[2])]
+    return [[round(v, 4) for v in b] for b in filtered] or [[0.0, 0.0, 0.0, 1.0, 1.0, 1.0]]
+
+
+def _combined_item_elements(parts: list, size: tuple[int, int, int]) -> list:
+    w, d, _ = size
+    shifted = []
+    for p, elems in enumerate(parts):
+        gx, gz, gy = p % w, (p // w) % d, p // (w * d)
+        off = (16 * gx, 16 * gy, 16 * gz)
+        for elem in elems:
+            el = copy.deepcopy(elem)
+            el["from"] = [el["from"][i] + off[i] for i in range(3)]
+            el["to"] = [el["to"][i] + off[i] for i in range(3)]
+            if "rotation" in el:
+                el["rotation"]["origin"] = [el["rotation"]["origin"][i] + off[i] for i in range(3)]
+            shifted.append(el)
+    bounds = [_elem_aabb_px(el) for el in shifted]
+    mn = [min(b[i] for b in bounds) for i in range(3)]
+    mx = [max(b[i + 3] for b in bounds) for i in range(3)]
+    center = [(mn[i] + mx[i]) * 0.5 for i in range(3)]
+    spans = [max(1e-3, mx[i] - mn[i]) for i in range(3)]
+    scale = min(14.0 / spans[0], 14.0 / spans[1], 14.0 / spans[2], 1.0)
+    def xform(pt):
+        return [round(max(-16.0, min(32.0, 8.0 + (pt[i] - center[i]) * scale)), 3) for i in range(3)]
+    for el in shifted:
+        el["from"] = xform(el["from"])
+        el["to"] = xform(el["to"])
+        if "rotation" in el:
+            el["rotation"]["origin"] = xform(el["rotation"]["origin"])
+    return shifted
+
+
+def big_prop(name: str, parts: list, textures: dict, keep: bool, size: tuple[int, int, int] = (1, 1, 1)) -> None:
+    """One model per cell; multi-cell items get a combined scaled model. keep: the drop tool's KEEP list."""
+    assert size[0] * size[1] * size[2] == len(parts), f"{name}: size {size} != {len(parts)} parts"
     variants = {}
     for p, elems in enumerate(parts):
-        write_json(MODELS / f"{name}_p{p}.json", {"textures": textures, "elements": elems})
+        write_json(MODELS / f"{name}_p{p}.json", {"parent": "minecraft:block/block", "textures": textures, "elements": elems})
+        PROP_SHAPES[f"{name}_p{p}"] = _extract_part_boxes(elems)
     for p in range(12):  # BigPropBlock.PART runs 0..11; unused parts never exist but need a model
         for facing, rot in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
             v = {"model": f"noclip_backrooms:block/level7/{name}_p{p if p < len(parts) else 0}"}
@@ -270,7 +414,12 @@ def big_prop(name: str, parts: list, textures: dict, keep: bool) -> None:
             variants[f"facing={facing},part={p}"] = v
     write_json(ASSETS / "blockstates" / f"{name}.json", {"variants": variants})
     write_json(MODELS / f"{name}.json", {"parent": f"noclip_backrooms:block/level7/{name}_p0"})
-    write_json(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": f"noclip_backrooms:block/level7/{name}_p0"}})
+    if len(parts) > 1:
+        write_json(ITEM_MODELS / f"{name}.json",
+                   {"parent": "minecraft:block/block", "textures": textures, "elements": _combined_item_elements(parts, size)})
+        write_json(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": f"noclip_backrooms:item/{name}"}})
+    else:
+        write_json(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": f"noclip_backrooms:block/level7/{name}_p0"}})
     self_drop(name)
 
 
@@ -295,7 +444,7 @@ def house_bookcase():
         if top:
             e.append(box([2 if left else 0, 15.5, 5], [5 if left else 3, 16, 7], "books"))  # a book left lying on top
         return e
-    big_prop("l7_house_bookcase", [cell(True, False), cell(False, False), cell(True, True), cell(False, True)], t, keep=False)
+    big_prop("l7_house_bookcase", [cell(True, False), cell(False, False), cell(True, True), cell(False, True)], t, keep=False, size=(2, 1, 2))
 
 
 def coffee_table():
@@ -306,7 +455,7 @@ def coffee_table():
         return [box([0 if not left else 1, 6, 2], [16 if left else 15, 8, 14], "top"),
                 box([lx[0], 0, 3], [lx[1], 6, 5], "leg"), box([lx[0], 0, 11], [lx[1], 6, 13], "leg"),
                 box([0 if not left else 2, 2, 7], [16 if left else 14, 3, 9], "leg")]  # stretcher
-    big_prop("l7_coffee_table", [cell(True), cell(False)], t, keep=True)
+    big_prop("l7_coffee_table", [cell(True), cell(False)], t, keep=True, size=(2, 1, 1))
 
 
 def house_chair():
@@ -326,7 +475,8 @@ def fluorescent_lamp():
     models = {}
     for key, tubetex, emit in (("lit", "l7_lamp_tube_lit", 15), ("dying", "l7_lamp_tube_dying", 9), ("off", "l7_lamp_tube_off", 0)):
         m = f"{name}_{key}"
-        write_json(MODELS / f"{m}.json", {"textures": {"housing": housing, "tube": f"noclip_backrooms:block/level7/{tubetex}",
+        write_json(MODELS / f"{m}.json", {"parent": "minecraft:block/block",
+                                          "textures": {"housing": housing, "tube": f"noclip_backrooms:block/level7/{tubetex}",
                                                        "particle": housing}, "elements": [
             box([1, 15, 5], [15, 16, 11], "housing"),
             box([2, 13.5, 5.5], [14, 15, 10.5], "housing"),
@@ -353,7 +503,7 @@ def metal_bunk_bed():
          box([1, 3, 1], [15, 4, 15], "steel"), box([2, 4, 2], [14, 6, 14], "mat"),
          box([1, 10, 1], [15, 11, 15], "steel"), box([2, 11, 2], [14, 12.5, 14], "mat"),
          box([1, 14, 1], [2, 15, 15], "steel"), box([14, 14, 1], [15, 15, 15], "steel")]
-    write_json(MODELS / "l7_metal_bunk_bed.json", {"textures": t, "elements": e})
+    write_json(MODELS / "l7_metal_bunk_bed.json", {"parent": "minecraft:block/block", "textures": t, "elements": e})
     write_json(ASSETS / "items" / "l7_metal_bunk_bed.json",
                {"model": {"type": "minecraft:model", "model": "noclip_backrooms:block/level7/l7_metal_bunk_bed"}})
     self_drop("l7_metal_bunk_bed")
@@ -381,7 +531,7 @@ def cabin_bookshelf():
         if top:
             e.append(box([0, 14.5, 3], [16, 16, 14], "wood"))
         return e
-    big_prop("l7_cabin_bookshelf", [cell(True, False), cell(False, False), cell(True, True), cell(False, True)], t, keep=False)
+    big_prop("l7_cabin_bookshelf", [cell(True, False), cell(False, False), cell(True, True), cell(False, True)], t, keep=False, size=(2, 1, 2))
 
 
 def rickety_stairs():
@@ -451,7 +601,7 @@ def stacked_wardrobe():
     t = tx(wood="l7_prop_dark_wood", tar="l7_prop_tar")
     low = [box([1, 0, 1], [15, 16, 15], "wood"), box([7.5, 1, 0.5], [8.5, 15, 1], "tar"), box([0.5, 15, 0.5], [15.5, 16, 15.5], "tar")]
     high = [box([2, 0, 2], [14, 15, 14], "wood"), box([7.5, 1, 1.5], [8.5, 14, 2], "tar"), box([1.5, 0, 1.5], [14.5, 1.5, 14.5], "tar")]
-    big_prop("l7_stacked_wardrobe", [low, high], t, keep=False)
+    big_prop("l7_stacked_wardrobe", [low, high], t, keep=False, size=(1, 1, 2))
 
 
 def tar_bedframe():
@@ -461,7 +611,7 @@ def tar_bedframe():
         return [box([0 if not left else 1, 0, 6], [16 if left else 15, 10, 9], "wood"),
                 box([1 if left else 14, 0, 4], [2 if left else 15, 10, 11], "steel"),
                 box([0 if not left else 1, 0, 3], [16 if left else 15, 1, 12], "tar")]
-    big_prop("l7_tar_bedframe", [cell(True), cell(False)], t, keep=False)
+    big_prop("l7_tar_bedframe", [cell(True), cell(False)], t, keep=False, size=(2, 1, 1))
 
 
 def gravity_water():
@@ -539,7 +689,7 @@ def sideways_boat():
         if stern:
             e.append(box([13, 3, 8], [15, 13, 16], "dark"))
         return e
-    big_prop("l7_sideways_boat", [cell(0), cell(1), cell(2)], t, keep=False)
+    big_prop("l7_sideways_boat", [cell(0), cell(1), cell(2)], t, keep=False, size=(3, 1, 1))
 
 
 def broken_skiff():
@@ -554,7 +704,7 @@ def broken_skiff():
         if i == 2:
             e.append(box([5, 2, 4], [7, 6, 12], "dark"))
         return e
-    big_prop("l7_broken_skiff", [cell(0), cell(1), cell(2)], t, keep=False)
+    big_prop("l7_broken_skiff", [cell(0), cell(1), cell(2)], t, keep=False, size=(3, 1, 1))
 
 
 def wreck_crate():
@@ -571,24 +721,26 @@ def wreck_crate():
              "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]},
             {"type": "minecraft:item", "name": "noclip_backrooms:damp_paper_scrap", "weight": 3},
             {"type": "minecraft:item", "name": "noclip_backrooms:scrap_metal", "weight": 2},
-            {"type": "minecraft:item", "name": "noclip_backrooms:l7_air_horn", "weight": 2}]},
+            {"type": "minecraft:item", "name": "noclip_backrooms:l7_air_horn", "weight": 2},
+            {"type": "minecraft:item", "name": "noclip_backrooms:l7_thermal_pack", "weight": 2},
+            {"type": "minecraft:item", "name": "noclip_backrooms:l7_ballast_weight", "weight": 1}]},
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "noclip_backrooms:l7_wooden_raft"}],
          "conditions": [{"condition": "minecraft:random_chance", "chance": 0.35}]}],
         "random_sequence": "noclip_backrooms:blocks/l7_wreck_crate"})
+    treasure_tags("l7_wreck_crate", open_on_use=False)
+
+
+def treasure_tags(block, open_on_use=False):
     for tag in ("treasure", "treasure_open_on_use"):
         path = ROOT / f"src/main/resources/data/noclip_backrooms/tags/block/{tag}.json"
         data = json.loads(path.read_text(encoding="utf-8"))
-        if "noclip_backrooms:l7_wreck_crate" not in data["values"]:
-            data["values"].append("noclip_backrooms:l7_wreck_crate")
+        want = tag == "treasure" or open_on_use
+        key = f"noclip_backrooms:{block}"
+        if want and key not in data["values"]:
+            data["values"].append(key)
             write_json(path, data)
-
-
-def treasure_tags(block):
-    for tag in ("treasure", "treasure_open_on_use"):
-        path = ROOT / f"src/main/resources/data/noclip_backrooms/tags/block/{tag}.json"
-        data = json.loads(path.read_text(encoding="utf-8"))
-        if f"noclip_backrooms:{block}" not in data["values"]:
-            data["values"].append(f"noclip_backrooms:{block}")
+        elif not want and key in data["values"]:
+            data["values"] = [v for v in data["values"] if v != key]
             write_json(path, data)
 
 
@@ -604,12 +756,14 @@ def captain_safe():
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "noclip_backrooms:lost_coin", "functions": count(6, 14)}]},
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "noclip_backrooms:phosphor_flare", "functions": count(2, 3)}]},
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "noclip_backrooms:l7_air_horn"}]},
+        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "noclip_backrooms:l7_diving_helmet"}]},
         {"rolls": {"type": "minecraft:uniform", "min": 1, "max": 2}, "entries": [
-            {"type": "minecraft:item", "name": "noclip_backrooms:thermal_core", "weight": 2},
+            {"type": "minecraft:item", "name": "noclip_backrooms:l7_thermal_pack", "weight": 3, "functions": count(2, 3)},
+            {"type": "minecraft:item", "name": "noclip_backrooms:l7_ballast_weight", "weight": 2},
             {"type": "minecraft:item", "name": "noclip_backrooms:scrap_metal", "weight": 3, "functions": count(2, 4)},
-            {"type": "minecraft:item", "name": "noclip_backrooms:damp_paper_scrap", "weight": 3}]}],
+            {"type": "minecraft:item", "name": "noclip_backrooms:damp_paper_scrap", "weight": 2}]}],
         "random_sequence": "noclip_backrooms:blocks/l7_captain_safe"})
-    treasure_tags("l7_captain_safe")
+    treasure_tags("l7_captain_safe", open_on_use=False)
 
 
 def drain_valve():
@@ -641,7 +795,7 @@ def sculpt(name, size, boxes, textures, keep=False, loose=()):
     for cell, el in loose:
         parts[cell].append(el)
     assert all(parts), f"{name}: every cell needs something to draw"
-    big_prop(name, parts, textures, keep=keep)
+    big_prop(name, parts, textures, keep=keep, size=size)
 
 
 def rot(el, angle, axis, origin):
@@ -747,7 +901,7 @@ def bone_fragments():
     t = tx(bone="l7_prop_bone")
     e = [box([2, 0, 3], [6, 1.5, 5], "bone"), box([9, 0, 2], [11, 1, 7], "bone"), box([5, 0, 10], [8, 2, 12], "bone"),
          box([11, 0, 11], [14, 1, 13], "bone"), rot(box([3, 0.5, 7], [12, 1.5, 8], "bone"), 22.5, "y", [8, 1, 8])]
-    write_json(MODELS / f"{name}.json", {"textures": t, "elements": e})
+    write_json(MODELS / f"{name}.json", {"parent": "minecraft:block/block", "textures": t, "elements": e})
     write_json(ASSETS / "blockstates" / f"{name}.json",
                {"variants": {f"waterlogged={w}": {"model": f"noclip_backrooms:block/level7/{name}"} for w in ("false", "true")}})
     write_json(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": f"noclip_backrooms:block/level7/{name}"}})
@@ -760,7 +914,7 @@ def carpet_fiber():
     t = tx(fiber="l7_prop_rotten_fiber")
     e = [box([1, 0, 2], [11, 0.6, 9], "fiber"), box([6, 0, 7], [15, 0.8, 14], "fiber"), box([2, 0, 10], [6, 0.5, 15], "fiber"),
          box([9, 0.4, 3], [13, 1.2, 6], "fiber")]
-    write_json(MODELS / f"{name}.json", {"textures": t, "elements": e})
+    write_json(MODELS / f"{name}.json", {"parent": "minecraft:block/block", "textures": t, "elements": e})
     write_json(ASSETS / "blockstates" / f"{name}.json",
                {"variants": {f"waterlogged={w}": {"model": f"noclip_backrooms:block/level7/{name}"} for w in ("false", "true")}})
     write_json(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": f"noclip_backrooms:block/level7/{name}"}})
@@ -774,7 +928,7 @@ def bubble_vent():
          "particle": "noclip_backrooms:block/level7/l7_abyss_tar_rock"}
     e = [box([0, 0, 0], [16, 16, 16], "rock"), box([2, 16, 6], [14, 16.6, 7], "tar"), box([3, 16, 9], [13, 16.6, 10], "tar"),
          box([5, 15.9, 7], [11, 16.2, 9], "tar")]
-    write_json(MODELS / f"{name}.json", {"textures": t, "elements": e})
+    write_json(MODELS / f"{name}.json", {"parent": "minecraft:block/block", "textures": t, "elements": e})
     write_json(ASSETS / "blockstates" / f"{name}.json", {"variants": {"": {"model": f"noclip_backrooms:block/level7/{name}"}}})
     write_json(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": f"noclip_backrooms:block/level7/{name}"}})
     self_drop(name)
@@ -884,7 +1038,8 @@ def ship_crate():
          box([0.5, 2, 0.5], [15.5, 3.5, 15.5], "steel"), box([0.5, 9, 0.5], [15.5, 10.5, 15.5], "steel")]
     big_prop(name, [e], t, keep=False)
     table = json.loads((LOOT / "l7_wreck_crate.json").read_text(encoding="utf-8"))
-    table["pools"][0]["entries"].append({"type": "minecraft:item", "name": "noclip_backrooms:thermal_core", "weight": 1})
+    table["pools"].append({"rolls": 1, "entries": [{"type": "minecraft:item", "name": "noclip_backrooms:l7_diving_helmet"}],
+                           "conditions": [{"condition": "minecraft:random_chance", "chance": 0.18}]})
     table["random_sequence"] = f"noclip_backrooms:blocks/{name}"
     write_json(LOOT / f"{name}.json", table)
     treasure_tags(name)
@@ -897,7 +1052,8 @@ def emergency_light():
     for key in ("green", "red", "dim_green", "dim_red", "off"):
         m = f"{name}_{key}"
         emit = {"green": 9, "red": 9, "dim_green": 5, "dim_red": 5}.get(key, 0)
-        write_json(MODELS / f"{m}.json", {"textures": {"plate": "noclip_backrooms:block/level7/l7_prop_bunk_steel",
+        write_json(MODELS / f"{m}.json", {"parent": "minecraft:block/block",
+                                          "textures": {"plate": "noclip_backrooms:block/level7/l7_prop_bunk_steel",
                                                        "lens": f"noclip_backrooms:block/level7/l7_emergency_lens_{key}",
                                                        "particle": "noclip_backrooms:block/level7/l7_prop_bunk_steel"},
                                           "elements": [box([4, 4, 0], [12, 12, 1], "plate"), box([5.5, 5.5, 1], [10.5, 10.5, 4], "lens", emit),
@@ -931,6 +1087,115 @@ def ship_log():
             v["y"] = rot
         variants[f"facing={facing}"] = v
     write_json(ASSETS / "blockstates" / f"{name}.json", {"variants": variants})
+
+
+def engine_piston():
+    """1x1x2 marine engine cylinder assembly: heavy collar, bolted flanges, twin chrome piston rods, crosshead."""
+    t = tx(steel="l7_prop_bunk_steel", brass="l7_prop_brass", chrome="l7_prop_chrome")
+    b = [([2, 0, 2], [14, 4, 14], "steel"), ([1.5, 4, 1.5], [14.5, 6, 14.5], "brass"),
+         ([3, 6, 3], [13, 10, 13], "steel"),
+         ([4.5, 10, 6.5], [7, 26, 9.5], "chrome"), ([9, 10, 6.5], [11.5, 26, 9.5], "chrome"),
+         ([3, 17, 5], [13, 20, 11], "brass"),
+         ([2, 26, 2], [14, 30, 14], "steel"), ([1.5, 30, 1.5], [14.5, 32, 14.5], "brass"),
+         ([6.5, 12, 12], [9.5, 24, 15], "brass")]
+    sculpt("l7_engine_piston", (1, 1, 2), b, t)
+
+
+def ship_phonograph():
+    """Captain's cabinet phonograph: walnut box, vinyl platter, brass tonearm and flared acoustic horn."""
+    t = tx(wood="l7_prop_dark_wood", dark="l7_prop_tar", brass="l7_prop_brass")
+    e = [box([2.5, 0, 2.5], [13.5, 5.5, 13.5], "wood"),
+         box([2, 5, 2], [14, 6, 14], "brass"),
+         box([4, 6, 4], [12, 6.8, 12], "dark"),
+         box([7.5, 6.8, 7.5], [8.5, 7.5, 8.5], "brass"),
+         box([10.5, 6, 10], [12, 11, 12], "brass"),
+         box([8.5, 8.5, 9.5], [11, 10.5, 11], "brass"),
+         rot(box([4, 10, 5.5], [10.5, 13.5, 10.5], "brass"), -22.5, "x", [9, 11, 8]),
+         rot(box([3, 9.2, 4.5], [5.5, 14.5, 11.5], "brass"), -22.5, "x", [9, 11, 8]),
+         box([13.5, 2.5, 7.5], [15, 3.5, 8.5], "brass")]
+    big_prop("l7_ship_phonograph", [e], t, keep=True)
+
+
+def hull_porthole():
+    """Bulkhead wall block pierced with a sleek brass porthole bezel and murky sea glass panes."""
+    t = tx(wall="l7_riveted_iron_wall", brass="l7_prop_brass", glass="l7_prop_porthole_glass")
+    e = [box([0, 0, 0], [16, 4.5, 16], "wall"), box([0, 11.5, 0], [16, 16, 16], "wall"),
+         box([0, 4.5, 0], [4.5, 11.5, 16], "wall"), box([11.5, 4.5, 0], [16, 11.5, 16], "wall"),
+         box([3.5, 3.5, -0.5], [12.5, 4.5, 1.5], "brass"), box([3.5, 11.5, -0.5], [12.5, 12.5, 1.5], "brass"),
+         box([3.5, 4.5, -0.5], [4.5, 11.5, 1.5], "brass"), box([11.5, 4.5, -0.5], [12.5, 11.5, 1.5], "brass"),
+         box([3.5, 3.5, 14.5], [12.5, 4.5, 16.5], "brass"), box([3.5, 11.5, 14.5], [12.5, 12.5, 16.5], "brass"),
+         box([3.5, 4.5, 14.5], [4.5, 11.5, 16.5], "brass"), box([11.5, 4.5, 14.5], [12.5, 11.5, 16.5], "brass"),
+         box([4.5, 4.5, 1.5], [11.5, 11.5, 2.5], "glass"),
+         box([4.5, 4.5, 13.5], [11.5, 11.5, 14.5], "glass")]
+    big_prop("l7_hull_porthole", [e], t, keep=False)
+
+
+def biolum_barnacle():
+    """Cluster of calcified deep-sea barnacles with glowing cyan-green pores (replaces vanilla sea pickle)."""
+    t = tx(shell="l7_prop_barnacle")
+    e = [box([3, 0, 4], [6.5, 3.5, 7.5], "shell", 8),
+         box([7, 0, 2], [11, 5, 6], "shell", 9),
+         box([9.5, 0, 8.5], [13.5, 4, 12.5], "shell", 8),
+         box([4, 0, 9.5], [7.5, 2.5, 13], "shell", 7),
+         box([6.5, 0, 6.5], [9.5, 3, 9.5], "shell", 8)]
+    big_prop("l7_biolum_barnacle", [e], t, keep=False)
+
+
+def ship_stair():
+    """Teak stair for the sunken grand staircase (matches rickety_stairs pattern with waterlogged teak plank texture)."""
+    name, tex = "l7_ship_stair", "noclip_backrooms:block/level7/l7_ship_teak"
+    for suffix, parent in (("", "stairs"), ("_inner", "inner_stairs"), ("_outer", "outer_stairs")):
+        write_json(MODELS / f"{name}{suffix}.json", {"parent": f"minecraft:block/{parent}",
+                                                     "textures": {"bottom": tex, "top": tex, "side": tex}})
+    template = json.loads((ASSETS / "blockstates/station_stairs.json").read_text(encoding="utf-8"))
+    text = json.dumps(template).replace("level0p1/station_stairs", f"level7/{name}")
+    write_json(ASSETS / "blockstates" / f"{name}.json", json.loads(text))
+    write_json(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": f"noclip_backrooms:block/level7/{name}"}})
+    self_drop(name)
+
+
+def bronze_stair():
+    """Verdigris bronze stair for beveling the sunken colossus propeller blades."""
+    name, tex = "l7_bronze_stair", "noclip_backrooms:block/level7/l7_verdigris_bronze"
+    for suffix, parent in (("", "stairs"), ("_inner", "inner_stairs"), ("_outer", "outer_stairs")):
+        write_json(MODELS / f"{name}{suffix}.json", {"parent": f"minecraft:block/{parent}",
+                                                     "textures": {"bottom": tex, "top": tex, "side": tex}})
+    template = json.loads((ASSETS / "blockstates/station_stairs.json").read_text(encoding="utf-8"))
+    text = json.dumps(template).replace("level0p1/station_stairs", f"level7/{name}")
+    write_json(ASSETS / "blockstates" / f"{name}.json", json.loads(text))
+    write_json(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": f"noclip_backrooms:block/level7/{name}"}})
+    self_drop(name)
+
+
+def rusted_girder():
+    """1x1x1 open-lattice X-braced rusted steel girder frame replacing vanilla iron bars on the Rust Tower."""
+    t = tx(hull="l7_rusted_hull_plate", steel="l7_prop_bunk_steel")
+    e = [
+        # Four heavy corner angle-iron columns
+        box([0, 0, 0], [2.2, 16, 2.2], "hull"),
+        box([13.8, 0, 0], [16, 16, 2.2], "hull"),
+        box([0, 0, 13.8], [2.2, 16, 16], "hull"),
+        box([13.8, 0, 13.8], [16, 16, 16], "hull"),
+        # Bottom & top perimeter box-girders so horizontal tower rails link continuously
+        box([2.2, 0, 0.2], [13.8, 2, 1.8], "steel"),
+        box([2.2, 0, 14.2], [13.8, 2, 15.8], "steel"),
+        box([0.2, 0, 2.2], [1.8, 2, 13.8], "steel"),
+        box([14.2, 0, 2.2], [15.8, 2, 13.8], "steel"),
+        box([2.2, 14, 0.2], [13.8, 16, 1.8], "steel"),
+        box([2.2, 14, 14.2], [13.8, 16, 15.8], "steel"),
+        box([0.2, 14, 2.2], [1.8, 16, 13.8], "steel"),
+        box([14.2, 14, 2.2], [15.8, 16, 13.8], "steel"),
+        # Cross-bracing X-struts on all four faces (kept strictly within [0, 16] bounds when rotated 45 deg)
+        rot(box([7.2, -0.5, 0.4], [8.8, 16.5, 1.6], "steel"), 45, "z", [8, 8, 1]),
+        rot(box([7.2, -0.5, 0.4], [8.8, 16.5, 1.6], "steel"), -45, "z", [8, 8, 1]),
+        rot(box([7.2, -0.5, 14.4], [8.8, 16.5, 15.6], "steel"), 45, "z", [8, 8, 15]),
+        rot(box([7.2, -0.5, 14.4], [8.8, 16.5, 15.6], "steel"), -45, "z", [8, 8, 15]),
+        rot(box([0.4, -0.5, 7.2], [1.6, 16.5, 8.8], "steel"), 45, "x", [1, 8, 8]),
+        rot(box([0.4, -0.5, 7.2], [1.6, 16.5, 8.8], "steel"), -45, "x", [1, 8, 8]),
+        rot(box([14.4, -0.5, 7.2], [15.6, 16.5, 8.8], "steel"), 45, "x", [15, 8, 8]),
+        rot(box([14.4, -0.5, 7.2], [15.6, 16.5, 8.8], "steel"), -45, "x", [15, 8, 8]),
+    ]
+    big_prop("l7_rusted_girder", [e], t, keep=False)
 
 
 def exit_door(name, textures, frame, panel, extra=()):
@@ -978,6 +1243,7 @@ def exits():
     sculpt("l7_warning_buoy", (1, 1, 2), b, t)
     for name in ("l7_rusted_car",):
         (ASSETS / "items" / f"{name}.json").unlink(missing_ok=True)
+        (ITEM_MODELS / f"{name}.json").unlink(missing_ok=True)
     # pass-through exits: the false floor looks like the abyss floor; the others draw nothing (or glare)
     rock = "noclip_backrooms:block/level7/l7_abyss_tar_rock"
     for name, model in (("l7_false_floor", {"textures": {"all": rock, "particle": rock}, "elements": [box([0, 0, 0], [16, 16, 16], "all")]}),
@@ -1017,7 +1283,7 @@ def office_cabinet():
          box([7, 12, 2], [9, 12.5, 2.5], "dark"), box([7, 7.5, 2], [9, 8, 2.5], "dark"), box([7, 3, -1.5], [9, 3.5, -1], "dark")]
     big_prop(name, [e], t, keep=False)
     island_loot(name, [("damp_paper_scrap", 5, 1, 3), ("almond_water", 3), ("battery_cell", 3), ("bandage", 2),
-                       ("flashlight_battery_pack", 1)], ("l7_wet_photo", 0.2))
+                       ("l7_thermal_pack", 1), ("flashlight_battery_pack", 1)], ("l7_wet_photo", 0.2))
 
 
 def house_chest():
@@ -1029,7 +1295,7 @@ def house_chest():
          box([7, 6, 2], [9, 9, 2.5], "steel")]
     big_prop(name, [e], t, keep=False)
     island_loot(name, [("rags", 4, 1, 3), ("bandage", 3), ("almond_water", 2), ("rotten_wood_strip", 3, 1, 3),
-                       ("thermal_core", 1)], ("l7_inflatable_raft", 0.4))
+                       ("l7_thermal_pack", 2, 1, 2)], ("l7_inflatable_raft", 0.4))
 
 
 def tower_locker():
@@ -1041,7 +1307,7 @@ def tower_locker():
          box([7, 5, 3.5], [9, 7, 4], "dark")]
     big_prop(name, [e], t, keep=False)
     island_loot(name, [("scrap_metal", 4, 1, 3), ("rusty_screws", 4, 1, 2), ("battery_cell", 3), ("l7_air_horn", 2),
-                       ("flashlight", 1)])
+                       ("l7_thermal_pack", 2), ("l7_diving_helmet", 1), ("flashlight", 1)])
 
 
 def reef_cache():
@@ -1051,8 +1317,8 @@ def reef_cache():
     e = [box([1, 0, 2], [15, 2, 14], "wood"), box([2.5, 2, 3.5], [13.5, 9, 12.5], "rag"),
          box([4, 9, 5], [12, 11, 11], "rag"), box([5, 0, 1.5], [6.5, 10, 14.5], "rope"), box([10, 0, 1.5], [11.5, 10, 14.5], "rope")]
     big_prop(name, [e], t, keep=False)
-    island_loot(name, [("rotten_wood_strip", 3, 1, 3), ("rags", 3, 1, 2), ("almond_water", 2), ("thermal_core", 2),
-                       ("bandage", 1)], ("l7_wooden_raft", 0.5))
+    island_loot(name, [("rotten_wood_strip", 3, 1, 3), ("rags", 3, 1, 2), ("almond_water", 2),
+                       ("l7_thermal_pack", 2, 1, 2), ("l7_ballast_weight", 1), ("bandage", 1)], ("l7_wooden_raft", 0.5))
 
 
 PROPS = [house_bookcase, coffee_table, house_chair, fluorescent_lamp,
@@ -1062,18 +1328,23 @@ PROPS = [house_bookcase, coffee_table, house_chair, fluorescent_lamp,
          jawed_skull, giant_ribcage, finned_leg, fish_skull, fish_spine, fish_tail, twisted_i_beam, electrical_box,
          bone_fragments, carpet_fiber, bubble_vent, buried_table, buried_chair, exits, captain_safe, drain_valve,
          helm_wheel, engine_telegraph, lifeboat_davit, crystal_chandelier, velvet_chair, ship_pipe, shipping_container,
-         wrecked_bunk, ship_crate, emergency_light, ship_log, office_cabinet, house_chest, tower_locker, reef_cache]
+         wrecked_bunk, ship_crate, emergency_light, ship_log, office_cabinet, house_chest, tower_locker, reef_cache,
+         engine_piston, ship_phonograph, hull_porthole, biolum_barnacle, ship_stair, bronze_stair, rusted_girder]
 
 
 def main() -> None:
+    PROP_SHAPES.clear()
     for make in TEXTURES:
         make()
     for make in PROPS:
         make()
+    SHAPES_JSON.parent.mkdir(parents=True, exist_ok=True)
+    ordered = {k: PROP_SHAPES[k] for k in sorted(PROP_SHAPES.keys())}
+    SHAPES_JSON.write_text(json.dumps(ordered, separators=(",", ":")) + "\n", encoding="utf-8")
     img = np.asarray(Image.open(TEX / "l7_prop_book_spines.png"))
     assert img.shape[:2] == (P, P), "props are 64"
     assert np.allclose(fbm(1)[0], fbm(1)[0]) and abs(float(fbm(1)[:, 0].mean() - fbm(1)[:, -1].mean())) < 0.08, "noise tiles"
-    print("wrote", len(TEXTURES), "textures and", len(PROPS), "props")
+    print("wrote", len(TEXTURES), "textures,", len(PROPS), "props, and", len(ordered), "part shapes")
 
 
 if __name__ == "__main__":

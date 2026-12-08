@@ -44,10 +44,28 @@ public final class Level7Visuals {
 		return (float) Math.clamp((BANDS[band][0] - y) / (BANDS[band][0] - FLOORS[band]), 0.0, 1.0);
 	}
 
-	/** Screen shade under a shader pack, by depth: none in daylight, then a step darker per band, near black in the abyss. */
+	/** Screen shade under a shader pack, by depth: none in daylight, then a step darker per band, deep but readable in the abyss. */
 	public static float shaderShade(double y) {
-		float[][] shade = {{0.0F, 0.12F}, {0.38F, 0.5F}, {0.66F, 0.76F}, {0.86F, 0.93F}};
+		return shaderShade(y, 0.0F);
+	}
+
+	/** Screen shade under a shader pack, lifting cleanly when holding a lit flashlight so beams & emissives stay clear. */
+	public static float shaderShade(double y, float flashlightStrength) {
+		float[][] shade = {{0.0F, 0.08F}, {0.24F, 0.36F}, {0.48F, 0.60F}, {0.66F, 0.76F}};
 		int band = band(y);
-		return shade[band][0] + (shade[band][1] - shade[band][0]) * depthInBand(y, band);
+		float base = shade[band][0] + (shade[band][1] - shade[band][0]) * depthInBand(y, band);
+		float fl = Math.clamp(flashlightStrength, 0.0F, 1.0F);
+		return base * (1.0F - 0.55F * fl);
+	}
+
+	/** Apparent scale of the Mirror Sea reflection from below so it stays legible across the 48-block drop. */
+	public static float mirrorLensScale(double distance) {
+		double t = Math.clamp((distance - 10.0) / 30.0, 0.0, 1.0);
+		return (float) (1.30 + (2.25 - 1.30) * t);
+	}
+
+	/** Lowest Stage 2 descent height under the Mirror Sea before shattering. */
+	public static double mirrorReachTargetY(double anchorY, double playerEyeY) {
+		return Math.max(playerEyeY + 4.5, Math.min(anchorY - 0.5, playerEyeY + 8.5));
 	}
 }

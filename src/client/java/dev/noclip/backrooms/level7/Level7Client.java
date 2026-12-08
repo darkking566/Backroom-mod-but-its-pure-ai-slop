@@ -39,6 +39,10 @@ public final class Level7Client {
 	private static int flip;
 	private static float flipFrom;
 	private static int plunges;
+	private static float orangeFog;
+	private static float mirrorTension;
+	private static float mirrorFlash;
+	private static final DustParticleOptions MIRROR_TETHER = new DustParticleOptions(0xA6D8E4, 0.85F);
 
 	private Level7Client() {
 	}
@@ -58,6 +62,8 @@ public final class Level7Client {
 				c -> new net.minecraft.client.renderer.entity.BoatRenderer(c, INFLATABLE_LAYER));
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(Level7Rafts.WOODEN,
 				c -> new net.minecraft.client.renderer.entity.RaftRenderer(c, WOODEN_LAYER));
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(Level7MirrorReflection.TYPE,
+				Level7MirrorReflectionRenderer::new);
 		Look.registerWaterFog("level_7", new Look.WaterFog() {
 			@Override
 			public void apply(net.minecraft.client.Camera camera, net.minecraft.client.renderer.fog.FogData fog, float nightVision) {
@@ -72,6 +78,7 @@ public final class Level7Client {
 				return Level7Visuals.brightness(cameraY);
 			}
 		});
+		Level7LightShaftBlock.hideWhen(Look::shadersActive);
 		BlockColorRegistry.register(List.of(new BlockTintSource() {
 			@Override
 			public int color(BlockState state) {
@@ -85,7 +92,10 @@ public final class Level7Client {
 				return 0xFF3A5C66;
 			}
 		}), Level7Blocks.GRAVITY_WATER);
+		Look.registerAirFog("level_7", Level7Client::applyOrangeAirFog);
 		ClientTickEvents.END_CLIENT_TICK.register(Level7Client::tick);
+		HudElementRegistry.addFirst(Level7.id("l7_orange_haze"), Level7Client::orangeVeil);
+		HudElementRegistry.addFirst(Level7.id("l7_mirror_veil"), Level7Client::mirrorVeil);
 		HudElementRegistry.addFirst(Level7.id("l7_depth_dark"), Level7Client::depthDark);
 		HudElementRegistry.addLast(Level7.id("l7_skin_deposit"), Level7Client::grit);
 	}
@@ -93,9 +103,17 @@ public final class Level7Client {
 	private static void tick(Minecraft client) {
 		ClientLevel level = client.level;
 		LocalPlayer player = client.player;
-		if (level == null || player == null || !Level7.is(level) || client.isPaused()) return;
+		if (level == null || player == null || !Level7.is(level)) {
+			orangeFog = 0.0F;
+			mirrorTension = 0.0F;
+			mirrorFlash = 0.0F;
+			return;
+		}
+		if (client.isPaused()) return;
 		buoy(player);
 		plunge(level, player);
+		updateOrangeFog(level, player);
+		updateMirrorCue(level, player);
 		if (Look.isLitAuditMode()) return;
 		pressure(level, player);
 		if ((player.tickCount & 1) != 0) return;
@@ -157,19 +175,62 @@ public final class Level7Client {
 		}
 	}
 
-	/** B06 ultra-pure water: you rise unless you dive (sneak, or swim nose-down). Movement is the client's to make. */
+	/** Strength of Level 38 orange haze currently around the camera (0..1). */
+	public static float orangeFogStrength() {
+		return orangeFog;
+	}
+
+	private static void updateOrangeFog(ClientLevel level, LocalPlayer player) {
+		BlockPos eye = BlockPos.containing(player.getEyePosition());
+		float target = 0.0F;
+		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+		for (int dx = -2; dx <= 2; dx++) {
+			for (int dy = -1; dy <= 2; dy++) {
+				for (int dz = -2; dz <= 2; dz++) {
+					BlockState s = level.getBlockState(p.set(eye.getX() + dx, eye.getY() + dy, eye.getZ() + dz));
+					if (s.is(Level7Blocks.FOG_CORE)) {
+						target = 1.0F;
+						break;
+					}
+					if (s.is(Level7Blocks.ORANGE_HAZE)) {
+						int d = Math.max(Math.abs(dx), Math.max(Math.abs(dy), Math.abs(dz)));
+						target = Math.max(target, d <= 1 ? 0.85F : 0.45F);
+					}
+				}
+				if (target >= 1.0F) break;
+			}
+			if (target >= 1.0F) break;
+		}
+		orangeFog = Mth.lerp(0.15F, orangeFog, target);
+	}
+
+	private static void applyOrangeAirFog(net.minecraft.client.Camera camera,
+			net.minecraft.client.renderer.fog.FogData fog, float nightVision) {
+		if (orangeFog <= 0.01F) return;
+		float mix = orangeFog * (1.0F - 0.6F * nightVision);
+		fog.environmentalStart = Mth.lerp(mix, fog.environmentalStart, 2.0F);
+		fog.environmentalEnd = Mth.lerp(mix, fog.environmentalEnd, 14.0F);
+		fog.color.set(
+				Mth.lerp(mix, fog.color.x(), 0.86F),
+				Mth.lerp(mix, fog.color.y(), 0.44F),
+				Mth.lerp(mix, fog.color.z(), 0.14F),
+				1.0F);
+	}
+
+	/** B06 ultra-pure water: you rise unless you dive (sneak, or swim nose-down), or hold a ballast weight. */
 	private static void buoy(LocalPlayer player) {
 		if (!player.isInWater() || player.isSpectator() || player.getAbilities().flying || player.isPassenger()) return;
 		boolean diving = player.isShiftKeyDown() || (player.isSwimming() && player.getXRot() > 25.0F);
 		var v = player.getDeltaMovement();
-		double vy = Level7Survival.buoyancy(v.y, diving);
+		double vy = Level7Survival.buoyancy(v.y, diving, Level7Items.isHoldingBallast(player));
 		if (vy != v.y) player.setDeltaMovement(v.x, vy, v.z);
 	}
 
 	/** B06 pressure from the twilight band down: a faint tremor of the view, and ringing ears from midnight down. */
 	private static void pressure(ClientLevel level, LocalPlayer player) {
 		if (!player.isUnderWater() || player.isSpectator()) return;
-		int pressure = Level7Survival.pressure(Level7Layout.bandAt(Mth.floor(player.getEyeY())));
+		int pressure = Level7Survival.pressure(Level7Layout.bandAt(Mth.floor(player.getEyeY())),
+				Level7Items.isWearingDivingHelmet(player));
 		if (pressure == 0) return;
 		if ((player.tickCount & 3) == 0) {
 			RandomSource r = level.getRandom();
@@ -178,8 +239,8 @@ public final class Level7Client {
 			player.setXRot(Mth.clamp(player.getXRot() + (r.nextFloat() - 0.5F) * j, -90.0F, 90.0F));
 		}
 		if (pressure >= 2 && player.tickCount % 90 == 0) {
-			level.playLocalSound(player.getX(), player.getEyeY(), player.getZ(), net.minecraft.sounds.SoundEvents.BEACON_AMBIENT,
-					net.minecraft.sounds.SoundSource.AMBIENT, 0.22F, 0.5F, false);
+			level.playLocalSound(player.getX(), player.getEyeY(), player.getZ(), Level7Sounds.PRESSURE_RING,
+					net.minecraft.sounds.SoundSource.AMBIENT, 0.30F, 1.0F, false);
 		}
 	}
 
@@ -215,17 +276,123 @@ public final class Level7Client {
 		}
 	}
 
+	private static void updateMirrorCue(ClientLevel level, LocalPlayer player) {
+		Level7MirrorReflection active = null;
+		for (var r : level.getEntitiesOfClass(Level7MirrorReflection.class, player.getBoundingBox().inflate(96))) {
+			if (player.getUUID().equals(r.ownerUuid())) {
+				active = r;
+				break;
+			}
+		}
+		float targetTension = 0.0F;
+		if (active != null) {
+			int st = active.stage();
+			targetTension = switch (st) {
+				case Level7MirrorReflection.STAGE_MIMIC -> 0.25F;
+				case Level7MirrorReflection.STAGE_DESYNC -> 0.55F;
+				case Level7MirrorReflection.STAGE_REACH -> 0.90F;
+				case Level7MirrorReflection.STAGE_SHATTER -> 1.0F;
+				default -> 0.0F;
+			};
+			if (st == Level7MirrorReflection.STAGE_SHATTER && active.stageTicks() <= 2) {
+				mirrorFlash = 1.0F;
+			}
+			if (!Look.isLitAuditMode() && st >= Level7MirrorReflection.STAGE_REACH && (player.tickCount & 1) == 0) {
+				double topY = active.anchorY();
+				double botY = active.getY();
+				if (topY > botY + 0.5) {
+					double frac = level.getRandom().nextDouble();
+					double py = Mth.lerp(frac, botY, topY);
+					level.addParticle(MIRROR_TETHER,
+							active.getX() + (level.getRandom().nextDouble() - 0.5) * 0.25,
+							py,
+							active.getZ() + (level.getRandom().nextDouble() - 0.5) * 0.25,
+							0.0, 0.04, 0.0);
+				}
+			}
+			if (!Look.isLitAuditMode() && st >= Level7MirrorReflection.STAGE_DESYNC && (player.tickCount & 3) == 0) {
+				var toR = active.position().subtract(player.getEyePosition()).normalize();
+				if (player.getLookAngle().normalize().dot(toR) > 0.72) {
+					float j = st >= Level7MirrorReflection.STAGE_REACH ? 0.14F : 0.06F;
+					player.setYRot(player.getYRot() + (level.getRandom().nextFloat() - 0.5F) * j);
+					player.setXRot(Mth.clamp(player.getXRot() + (level.getRandom().nextFloat() - 0.5F) * j, -90.0F, 90.0F));
+				}
+			}
+		}
+		mirrorTension = Mth.lerp(0.15F, mirrorTension, targetTension);
+		mirrorFlash = Math.max(0.0F, mirrorFlash - 0.08F);
+	}
+
+	private static void mirrorVeil(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+		Minecraft client = Minecraft.getInstance();
+		if (client.level == null || !Level7.is(client.level) || Look.isLitAuditMode()) return;
+		if (mirrorTension <= 0.02F && mirrorFlash <= 0.01F) return;
+		int w = graphics.guiWidth(), h = graphics.guiHeight();
+		if (mirrorTension > 0.02F) {
+			int edgeAlpha = Mth.clamp(Math.round(mirrorTension * 0.28F * 255.0F), 0, 90);
+			int bw = Math.max(8, w / 16), bh = Math.max(8, h / 14);
+			int col = (edgeAlpha << 24) | 0x8CB8C8;
+			graphics.fill(0, 0, w, bh, col);
+			graphics.fill(0, h - bh, w, h, col);
+			graphics.fill(0, bh, bw, h - bh, col);
+			graphics.fill(w - bw, bh, w, h - bh, col);
+		}
+		if (mirrorFlash > 0.01F) {
+			int flashAlpha = Mth.clamp(Math.round(mirrorFlash * 0.45F * 255.0F), 0, 140);
+			graphics.fill(0, 0, w, h, (flashAlpha << 24) | 0xDFF4FA);
+		}
+	}
+
+	private static void orangeVeil(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+		Minecraft client = Minecraft.getInstance();
+		if (client.level == null || !Level7.is(client.level) || Look.isLitAuditMode() || orangeFog <= 0.01F) return;
+		var camera = client.gameRenderer.mainCamera();
+		if (camera != null && camera.getFluidInCamera() != net.minecraft.world.level.material.FogType.NONE) return;
+		float maxAlpha = Look.shadersActive() ? 0.42F : 0.18F;
+		int alpha = Mth.clamp(Math.round(orangeFog * maxAlpha * 255.0F), 0, 255);
+		if (alpha > 0) graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), (alpha << 24) | 0xD86A22);
+	}
+
 	/**
 	 * Under a shader pack the pack's own water fog is the same at every depth, so the bands get their darkness from a
-	 * plain screen shade instead (without shaders the banded fog and lightmap do it, and this draws nothing).
+	 * screen shade instead. Holding a lit flashlight softens the center veil into a peripheral vignette so beams stay clear.
 	 */
 	private static void depthDark(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft client = Minecraft.getInstance();
 		if (client.level == null || !Level7.is(client.level) || !Look.shadersActive() || Look.isLitAuditMode()) return;
 		var camera = client.gameRenderer.mainCamera();
 		if (camera == null || camera.getFluidInCamera() != net.minecraft.world.level.material.FogType.WATER) return;
-		int alpha = Math.round(Level7Visuals.shaderShade(camera.position().y) * 255.0F);
-		if (alpha > 0) graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), alpha << 24 | 0x010304);
+		float fl = Look.flashlightStrength();
+		float base = Level7Visuals.shaderShade(camera.position().y, fl);
+		int w = graphics.guiWidth(), h = graphics.guiHeight();
+		if (fl <= 0.05F) {
+			int alpha = Mth.clamp(Math.round(base * 255.0F), 0, 217);
+			if (alpha > 0) graphics.fill(0, 0, w, h, (alpha << 24) | 0x010304);
+			return;
+		}
+		int centerAlpha = Mth.clamp(Math.round(base * 0.45F * 255.0F), 0, 217);
+		int outerAlpha = Mth.clamp(Math.round(base * 1.15F * 255.0F), 0, 217);
+		int bands = 5;
+		int prevX0 = 0, prevY0 = 0, prevX1 = w, prevY1 = h;
+		for (int i = 0; i < bands; i++) {
+			float t = (float) i / bands;
+			int a = Math.round(Mth.lerp(t, outerAlpha, centerAlpha));
+			int x0 = w * (i + 1) / (bands * 3);
+			int y0 = h * (i + 1) / (bands * 3);
+			int x1 = w - x0, y1 = h - y0;
+			int col = (a << 24) | 0x010304;
+			if (a > 0) {
+				graphics.fill(prevX0, prevY0, prevX1, y0, col);
+				graphics.fill(prevX0, y1, prevX1, prevY1, col);
+				graphics.fill(prevX0, y0, x0, y1, col);
+				graphics.fill(x1, y0, prevX1, y1, col);
+			}
+			prevX0 = x0;
+			prevY0 = y0;
+			prevX1 = x1;
+			prevY1 = y1;
+		}
+		if (centerAlpha > 0) graphics.fill(prevX0, prevY0, prevX1, prevY1, (centerAlpha << 24) | 0x010304);
 	}
 
 	/** The bone dust settling on skin: grey grit gathering at the screen edges, heavier as the deposit grows. */

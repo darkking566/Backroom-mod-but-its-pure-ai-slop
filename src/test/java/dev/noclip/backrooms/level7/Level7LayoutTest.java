@@ -121,7 +121,7 @@ class Level7LayoutTest {
 				Blocks.HAY_BLOCK.defaultBlockState(), Blocks.SPONGE.defaultBlockState(), Blocks.POLISHED_ANDESITE.defaultBlockState(),
 				Blocks.STONE.defaultBlockState(), Blocks.STRIPPED_OAK_LOG.defaultBlockState(), Blocks.GLASS.defaultBlockState(),
 				Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, net.minecraft.core.Direction.SOUTH),
-				(piece, facing, part) -> switch (piece) {
+				(piece, facing, part, water) -> switch (piece) {
 					case HOUSE_BOOKCASE -> Blocks.BOOKSHELF.defaultBlockState();
 					case COFFEE_TABLE -> Blocks.OAK_SLAB.defaultBlockState();
 					case HOUSE_CHAIR -> Blocks.OAK_STAIRS.defaultBlockState();
@@ -187,12 +187,27 @@ class Level7LayoutTest {
 					case HOUSE_CHEST -> Blocks.TRAPPED_CHEST.defaultBlockState();
 					case TOWER_LOCKER -> Blocks.SMITHING_TABLE.defaultBlockState();
 					case REEF_CACHE -> Blocks.JUKEBOX.defaultBlockState();
+					case SHIP_GLASS -> Blocks.ICE.defaultBlockState();
+					case MODERN_GLASS -> Blocks.FROSTED_ICE.defaultBlockState();
+					case MODERN_STUCCO -> Blocks.QUARTZ_BRICKS.defaultBlockState();
+					case PINK_ARCH_STONE -> Blocks.CONCRETE.pink().defaultBlockState();
+					case HOSPITAL_TILE -> Blocks.PRISMARINE.defaultBlockState();
+					case VERDIGRIS_BRONZE -> Blocks.WARPED_PLANKS.defaultBlockState();
+					case ENGINE_BLOCK -> Blocks.NETHERITE_BLOCK.defaultBlockState();
+					case ENGINE_PISTON -> Blocks.BLAST_FURNACE.defaultBlockState();
+					case SHIP_PHONOGRAPH -> Blocks.NOTE_BLOCK.defaultBlockState();
+					case HULL_PORTHOLE -> Blocks.OBSERVER.defaultBlockState();
+					case BIOLUM_BARNACLE -> Blocks.GLOW_LICHEN.defaultBlockState();
+					case SHIP_STAIR -> Blocks.SPRUCE_STAIRS.defaultBlockState();
+					case RUSTED_GIRDER -> Blocks.SCAFFOLDING.defaultBlockState();
+					case BRONZE_STAIR -> Blocks.WARPED_STAIRS.defaultBlockState();
 				});
 	}
 
 	@Test
 	void shelfIsLitteredAndDriftWreckageIsRare() {
 		int tar = 0, carpet = 0, boulders = 0, wrecks = 0, regions = 0;
+		var driftVariants = new java.util.HashSet<Integer>();
 		var m = standIn();
 		for (long seed : SEEDS) {
 			for (int x = Level7Layout.HOUSE_CENTER - 25; x <= Level7Layout.HOUSE_CENTER + 25; x++) {
@@ -210,6 +225,7 @@ class Level7LayoutTest {
 					var w = Level7Layout.driftWreckage(seed, rx, rz);
 					if (w == null) continue;
 					wrecks++;
+					driftVariants.add(Level7Layout.driftVariant(seed, rx, rz));
 					for (var p : w) {
 						var b = Level7ChunkGenerator.blockAt(m, seed, rx * Level7Layout.REGION_SIZE + p.x(), p.y(), rz * Level7Layout.REGION_SIZE + p.z());
 						assertFalse(b.isAir() || b.is(Blocks.WATER), p.piece() + " missing in the wreckage");
@@ -219,12 +235,15 @@ class Level7LayoutTest {
 		}
 		assertTrue(tar > 50 && carpet > 30 && boulders > 20, "shelf litter: tar " + tar + ", carpet " + carpet + ", boulders " + boulders);
 		assertTrue(wrecks > 0 && wrecks < regions / 5, "wreckage only in a few regions: " + wrecks + " of " + regions);
+		assertEquals(java.util.Set.of(0, 1, 2), driftVariants, "drift wreckage has all 3 variants");
 	}
 
 	@Test
 	void twilightLedgesCarryBonesOnRock() {
 		var m = standIn();
 		int fish = 0, skeletons = 0, midnight = 0;
+		var ledgeVariants = new java.util.EnumMap<Level7Layout.LedgeKind, java.util.Set<Integer>>(Level7Layout.LedgeKind.class);
+		for (var k : Level7Layout.LedgeKind.values()) ledgeVariants.put(k, new java.util.HashSet<>());
 		for (long seed : SEEDS) {
 			var start = Level7Layout.boneLedge(seed, 0, 0);
 			assertEquals(Level7Layout.LedgeKind.SKELETONS, start.kind(), "a skeleton ledge always lies south of the house");
@@ -232,6 +251,7 @@ class Level7LayoutTest {
 				for (int rz = -4; rz <= 4; rz++) {
 					var l = Level7Layout.boneLedge(seed, rx, rz);
 					if (l == null) continue;
+					ledgeVariants.get(l.kind()).add(l.variant());
 					if (l.kind() == Level7Layout.LedgeKind.FISH) fish++;
 					if (l.kind() == Level7Layout.LedgeKind.SKELETONS) skeletons++;
 					if (l.kind() == Level7Layout.LedgeKind.MIDNIGHT) midnight++;
@@ -255,12 +275,17 @@ class Level7LayoutTest {
 			}
 		}
 		assertTrue(fish > 0 && midnight > 0 && skeletons > SEEDS.length, "all kinds: fish " + fish + ", skeletons " + skeletons + ", midnight " + midnight);
+		for (var k : Level7Layout.LedgeKind.values()) {
+			assertEquals(java.util.Set.of(0, 1, 2), ledgeVariants.get(k), k + " ledge has all 3 variants");
+		}
 	}
 
 	@Test
 	void everyExitHasItsCarrier() {
 		var m = standIn();
 		var kinds = java.util.EnumSet.noneOf(Level7Layout.ExitKind.class);
+		var exitVariants = new java.util.EnumMap<Level7Layout.ExitKind, java.util.Set<Integer>>(Level7Layout.ExitKind.class);
+		for (var k : Level7Layout.ExitKind.values()) exitVariants.put(k, new java.util.HashSet<>());
 		for (long seed : SEEDS) {
 			int c = Level7Layout.HOUSE_CENTER;
 			assertTrue(Level7ChunkGenerator.blockAt(m, seed, Level7Layout.CHAMBER_MIN_X, Level7Layout.CAVE_WATERLINE + 1, c).is(Blocks.CRYING_OBSIDIAN),
@@ -271,11 +296,12 @@ class Level7LayoutTest {
 			assertEquals(Level7Layout.RING_FLOOR, Level7Layout.ringFloor(rx, rz));
 			assertTrue(Level7ChunkGenerator.blockAt(m, seed, rx, Level7Layout.RING_FLOOR + 3, rz).is(Blocks.SPRUCE_DOOR), "the door on the ring's platform");
 			assertTrue(c - rx >= 140 && c - rx <= 160, "the ring lies about 150 west of the house");
-			for (int x = -8; x <= 8; x++) {
-				for (int z = -8; z <= 8; z++) {
+			for (int x = -12; x <= 12; x++) {
+				for (int z = -12; z <= 12; z++) {
 					var site = Level7Layout.exitSite(seed, x, z);
 					if (site == null) continue;
 					kinds.add(site.kind());
+					exitVariants.get(site.kind()).add(site.variant());
 					int wx = x * Level7Layout.REGION_SIZE + site.x(), wz = z * Level7Layout.REGION_SIZE + site.z();
 					var at = switch (site.kind()) {
 						case NOT_AN_EXIT_DOOR -> Level7ChunkGenerator.blockAt(m, seed, wx, site.y(), wz);
@@ -300,12 +326,16 @@ class Level7LayoutTest {
 			}
 		}
 		assertEquals(java.util.EnumSet.allOf(Level7Layout.ExitKind.class), kinds, "every far-sea exit appears somewhere");
+		for (var k : Level7Layout.ExitKind.values()) {
+			assertEquals(java.util.Set.of(0, 1, 2), exitVariants.get(k), k + " exit has all 3 variants");
+		}
 	}
 
 	@Test
 	void seamountApronLevel8CaveAndAbyssFloor() {
 		var m = standIn();
 		int heaps = 0, vents = 0, bones = 0;
+		var abyssVariants = new java.util.HashSet<Integer>();
 		for (long seed : SEEDS) {
 			// the apron flares from the cliff foot in the midnight band to the deep floor
 			int c = Level7Layout.HOUSE_CENTER;
@@ -344,7 +374,9 @@ class Level7LayoutTest {
 			}
 			for (int rx = 1; rx < 5; rx++) {
 				for (int rz = 1; rz < 5; rz++) {
-					for (var p : Level7Layout.abyssBones(seed, rx, rz)) {
+					var list = Level7Layout.abyssBones(seed, rx, rz);
+					if (!list.isEmpty()) abyssVariants.add(Level7Layout.abyssBonesVariant(seed, rx, rz));
+					for (var p : list) {
 						bones++;
 						var b = Level7ChunkGenerator.blockAt(m, seed, rx * Level7Layout.REGION_SIZE + p.x(), p.y(), rz * Level7Layout.REGION_SIZE + p.z());
 						assertEquals(m.pieces().at(p.piece(), p.facing(), 0), b, p.piece() + " half-sunk in the abyss");
@@ -353,17 +385,20 @@ class Level7LayoutTest {
 			}
 		}
 		assertTrue(heaps > 100 && vents > 20 && bones > 0, "abyss: heaps " + heaps + ", vents " + vents + ", bones " + bones);
+		assertEquals(java.util.Set.of(0, 1, 2), abyssVariants, "abyss bones has all 3 variants");
 	}
 
 	@Test
 	void gravityZonesStandAWallHangAMirrorSeaAndHideASeam() {
 		int zones = 0;
+		var gravityVariants = new java.util.HashSet<Integer>();
 		for (long seed : SEEDS) {
 			for (int rx = -6; rx <= 6; rx++) {
 				for (int rz = -6; rz <= 6; rz++) {
 					var g = Level7Layout.gravityZone(seed, rx, rz);
 					if (g == null) continue;
 					zones++;
+					gravityVariants.add(g.variant());
 					assertTrue(Math.abs(rx) + Math.abs(rz) >= 2, "far out at sea");
 					assertNull(Level7Layout.island(seed, rx, rz), "no island under an anomaly");
 					assertTrue(g.width() >= 30 && g.width() <= 60 && g.height() >= 24 && g.height() <= 40 && g.mirrorSpan() >= 40 && g.mirrorSpan() <= 80);
@@ -403,6 +438,7 @@ class Level7LayoutTest {
 			}
 		}
 		assertTrue(zones >= SEEDS.length * 20, "about one far region in five: " + zones);
+		assertEquals(java.util.Set.of(0, 1, 2), gravityVariants, "gravity zone has all 3 variants");
 		var v = Level7GravityWaterBlock.nudge(new net.minecraft.world.phys.Vec3(0, -0.5, 0), Direction.NORTH);
 		assertTrue(v.y > -0.5 && v.z < 0, "drag, lift and the pull: " + v);
 	}
@@ -415,6 +451,8 @@ class Level7LayoutTest {
 				Level7Layout.IslandKind.SUNKEN_HOUSE, Level7Layout.Piece.HOUSE_CHEST,
 				Level7Layout.IslandKind.RUST_TOWER, Level7Layout.Piece.TOWER_LOCKER);
 		var kinds = java.util.EnumSet.noneOf(Level7Layout.IslandKind.class);
+		var kindVariants = new java.util.EnumMap<Level7Layout.IslandKind, java.util.Set<Integer>>(Level7Layout.IslandKind.class);
+		for (var k : Level7Layout.IslandKind.values()) kindVariants.put(k, new java.util.HashSet<>());
 		int islands = 0, regions = 0;
 		for (long seed : SEEDS) {
 			for (int rx = -6; rx <= 6; rx++) {
@@ -424,6 +462,7 @@ class Level7LayoutTest {
 					if (is == null) continue;
 					islands++;
 					kinds.add(is.kind());
+					kindVariants.get(is.kind()).add(Level7Islands.variant(is));
 					int x0 = rx * Level7Layout.REGION_SIZE, z0 = rz * Level7Layout.REGION_SIZE;
 					var pieces = Level7Layout.islandPieces(seed, is);
 					assertEquals(1, pieces.stream().filter(p -> p.piece() == caches.get(is.kind())).count(), is.kind() + " has its own cache");
@@ -454,6 +493,9 @@ class Level7LayoutTest {
 			}
 		}
 		assertEquals(java.util.EnumSet.allOf(Level7Layout.IslandKind.class), kinds, "all four kinds turn up");
+		for (var k : Level7Layout.IslandKind.values()) {
+			assertEquals(java.util.Set.of(0, 1, 2), kindVariants.get(k), k + " has all 3 variants");
+		}
 		assertTrue(islands > regions * 0.08 && islands < regions * 0.25, "about one region in seven: " + islands + " of " + regions);
 	}
 
@@ -578,5 +620,168 @@ class Level7LayoutTest {
 		// a clear step at each band line, not a blur
 		assertTrue(Level7Visuals.waterFog(96)[1] - Level7Visuals.waterFog(95)[1] >= 6);
 		assertTrue(Level7Visuals.waterFog(Level7Layout.TWILIGHT_MIN_Y)[1] - Level7Visuals.waterFog(Level7Layout.TWILIGHT_MIN_Y - 1)[1] >= 2);
+	}
+
+	@Test
+	void waterloggingMatchesDryAndWetPlacements() {
+		var wet = Blocks.CONCRETE.blue().defaultBlockState();
+		var dry = Blocks.CONCRETE.orange().defaultBlockState();
+		var m = new Level7ChunkGenerator.Palette(Blocks.BASALT.defaultBlockState(), Blocks.TUFF.defaultBlockState(),
+				Blocks.BLACKSTONE.defaultBlockState(), Blocks.MOSS_BLOCK.defaultBlockState(), Blocks.SMOOTH_STONE.defaultBlockState(),
+				Blocks.HAY_BLOCK.defaultBlockState(), Blocks.SPONGE.defaultBlockState(), Blocks.POLISHED_ANDESITE.defaultBlockState(),
+				Blocks.STONE.defaultBlockState(), Blocks.STRIPPED_OAK_LOG.defaultBlockState(), Blocks.GLASS.defaultBlockState(),
+				Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, Direction.SOUTH),
+				(piece, facing, part, water) -> water ? wet : dry);
+		long seed = 7L;
+		int c = Level7Layout.HOUSE_CENTER;
+		assertEquals(dry, Level7ChunkGenerator.blockAt(m, seed, Level7Layout.HOUSE_MIN + 1, Level7Layout.SLAB_Y + 1, c), "house bookcase is dry");
+		assertEquals(dry, Level7ChunkGenerator.blockAt(m, seed, c + 2, Level7Layout.SLAB_Y + 1, c), "house coffee table is dry");
+		assertEquals(wet, Level7ChunkGenerator.blockAt(m, seed, Level7Layout.CABIN_MIN_X + 2, Level7Layout.CABIN_FLOOR_Y + 1, Level7Layout.CABIN_MAX_Z - 1),
+				"cabin folding chair in pool is wet");
+		assertEquals(wet, Level7ChunkGenerator.blockAt(m, seed, Level7Layout.CABIN_MIN_X + 1, Level7Layout.CABIN_FLOOR_Y + 1, Level7Layout.CABIN_MIN_Z + 1),
+				"cabin bunk bed in pool is wet");
+		assertEquals(wet, Level7ChunkGenerator.blockAt(m, seed, Level7Layout.CABIN_MAX_X - 1, Level7Layout.CABIN_FLOOR_Y + 1, Level7Layout.CABIN_MIN_Z + 2),
+				"cabin bookshelf lower layer is wet");
+		assertEquals(dry, Level7ChunkGenerator.blockAt(m, seed, Level7Layout.CABIN_MAX_X - 1, Level7Layout.CABIN_FLOOR_Y + 2, Level7Layout.CABIN_MIN_Z + 2),
+				"cabin bookshelf upper layer is dry");
+
+		var l = Level7Layout.boneLedge(seed, 0, 0);
+		assertEquals(wet, Level7ChunkGenerator.blockAt(m, seed, l.x() - 8, l.top() + 1, l.z() - 5), "skeleton skull underwater is wet");
+
+		int[] ship = Level7Shipwreck.nearest(seed);
+		int sx = ship[0] * Level7Layout.REGION_SIZE, sz = ship[1] * Level7Layout.REGION_SIZE;
+		assertEquals(dry, Level7ChunkGenerator.blockAt(m, seed, sx + 26, 129, sz + 80), "bridge helm above sea is dry");
+		assertEquals(dry, Level7ChunkGenerator.blockAt(m, seed, sx + 41, 121, sz + 79), "banquet chandelier in air pocket is dry");
+		assertEquals(wet, Level7ChunkGenerator.blockAt(m, seed, sx + 38, 113, sz + 72), "banquet velvet chair underwater is wet");
+		assertEquals(dry, Level7ChunkGenerator.blockAt(m, seed, sx + 128, 16, sz + 80), "captain safe in dry cabin is dry");
+
+		boolean checkedReef = false, checkedHouse = false, checkedFog = false;
+		for (int rx = -24; rx <= 24 && !(checkedReef && checkedHouse && checkedFog); rx++) {
+			for (int rz = -24; rz <= 24 && !(checkedReef && checkedHouse && checkedFog); rz++) {
+				int ox = rx * Level7Layout.REGION_SIZE, oz = rz * Level7Layout.REGION_SIZE;
+				var is = Level7Layout.island(seed, rx, rz);
+				if (is != null && is.kind() == Level7Layout.IslandKind.REEF && Level7Islands.variant(is) == 2 && !checkedReef) {
+					var skiff = Level7Layout.islandPieces(seed, is).stream().filter(p -> p.piece() == Level7Layout.Piece.BROKEN_SKIFF).findFirst().orElseThrow();
+					assertEquals(dry, Level7ChunkGenerator.blockAt(m, seed, ox + skiff.x(), skiff.y(), oz + skiff.z()), "grounded reef skiff is dry");
+					checkedReef = true;
+				}
+				if (is != null && is.kind() == Level7Layout.IslandKind.SUNKEN_HOUSE && !checkedHouse) {
+					var chest = Level7Layout.islandPieces(seed, is).stream().filter(p -> p.piece() == Level7Layout.Piece.HOUSE_CHEST).findFirst().orElseThrow();
+					var upper = Level7Layout.islandPieces(seed, is).stream().filter(p -> p.piece() == Level7Layout.Piece.COFFEE_TABLE).findFirst().orElseThrow();
+					assertEquals(wet, Level7ChunkGenerator.blockAt(m, seed, ox + chest.x(), chest.y(), oz + chest.z()), "sunken house ground chest is wet");
+					assertEquals(dry, Level7ChunkGenerator.blockAt(m, seed, ox + upper.x(), upper.y(), oz + upper.z()), "sunken house upper table is dry");
+					checkedHouse = true;
+				}
+				var site = Level7Layout.exitSite(seed, rx, rz);
+				if (site != null && site.kind() == Level7Layout.ExitKind.ORANGE_FOG && !checkedFog) {
+					int bx = ox + site.x(), bz = oz + site.z() + 26;
+					assertEquals(wet, Level7ChunkGenerator.blockAt(m, seed, bx, Level7Layout.SEA_TOP, bz), "buoy float in sea is wet");
+					assertEquals(dry, Level7ChunkGenerator.blockAt(m, seed, bx, Level7Layout.SURFACE_Y, bz), "buoy mast above sea is dry");
+					checkedFog = true;
+				}
+			}
+		}
+		assertTrue(checkedReef && checkedHouse && checkedFog, "checked reef=" + checkedReef + " house=" + checkedHouse + " fog=" + checkedFog);
+	}
+
+	@Test
+	void bookcaseNotesMatchCurrentBands() throws Exception {
+		for (String lang : java.util.List.of("zh_tw.json", "en_us.json")) {
+			JsonObject root = JsonParser.parseString(Files.readString(
+					Path.of("src/main/resources/assets/noclip_backrooms/lang", lang), StandardCharsets.UTF_8)).getAsJsonObject();
+			String notes = root.get("message.noclip_backrooms.l7_bookcase.notes").getAsString();
+			assertTrue(notes.contains("96") && notes.contains("-72") && notes.contains("-200"), lang + " notes missing current bands: " + notes);
+			assertFalse(notes.contains("56"), lang + " notes still carry stale depth 56: " + notes);
+		}
+	}
+
+	@Test
+	void shipwreckAndLandmarksAvoidRawVanillaPlaceholders() {
+		var m = standIn();
+		long seed = 7L;
+		int[] ship = Level7Shipwreck.nearest(seed);
+		int sx = ship[0] * Level7Layout.REGION_SIZE, sz = ship[1] * Level7Layout.REGION_SIZE;
+		var forbidden = java.util.Set.of(Blocks.PISTON, Blocks.GLASS, Blocks.DARK_OAK_STAIRS, Blocks.SEA_PICKLE, Blocks.JUKEBOX,
+				Blocks.DYED_TERRACOTTA.blue(), Blocks.DYED_TERRACOTTA.red(), Blocks.DYED_TERRACOTTA.pink(), Blocks.SMOOTH_QUARTZ);
+		for (var room : Level7Shipwreck.ROOMS) {
+			for (int x = room.minX(); x <= room.maxX(); x++) {
+				for (int y = room.minY(); y <= room.maxY(); y++) {
+					for (int z = room.minZ(); z <= room.maxZ(); z++) {
+						var b = Level7ChunkGenerator.blockAt(m, seed, sx + x, y, sz + z).getBlock();
+						assertFalse(forbidden.contains(b), "Shipwreck room " + room.scene() + " still uses vanilla " + b + " at " + x + "," + y + "," + z);
+					}
+				}
+			}
+		}
+		assertEquals(m.pieces().at(Level7Layout.Piece.HULL_PORTHOLE, Direction.WEST, 0),
+				Level7ChunkGenerator.blockAt(m, seed, Level7Layout.CABIN_MIN_X, Level7Layout.CABIN_FLOOR_Y + 2, Level7Layout.HOUSE_CENTER),
+				"Metal cabin west wall has brass porthole");
+		boolean checkedArch = false, checkedModern = false;
+		for (int rx = -24; rx <= 24 && !(checkedArch && checkedModern); rx++) {
+			for (int rz = -24; rz <= 24 && !(checkedArch && checkedModern); rz++) {
+				var site = Level7Layout.exitSite(seed, rx, rz);
+				if (site == null) continue;
+				int ox = rx * Level7Layout.REGION_SIZE + site.x(), oz = rz * Level7Layout.REGION_SIZE + site.z();
+				if (site.kind() == Level7Layout.ExitKind.PINK_ARCH && !checkedArch) {
+					for (int dx = -6; dx <= 6; dx++) {
+						for (int y = Level7Layout.SEA_TOP - 1; y <= Level7Layout.SURFACE_Y + 6; y++) {
+							var b = Level7ChunkGenerator.blockAt(m, seed, ox + dx, y, oz).getBlock();
+							assertFalse(forbidden.contains(b), "Pink arch still uses vanilla " + b);
+						}
+					}
+					checkedArch = true;
+				}
+				if (site.kind() == Level7Layout.ExitKind.MODERN_HOUSE && !checkedModern) {
+					for (int dx = -6; dx <= 5; dx++) {
+						for (int dz = -4; dz <= 4; dz++) {
+							for (int y = Level7Layout.SEA_TOP + 2; y <= Level7Layout.SEA_TOP + 6; y++) {
+								var b = Level7ChunkGenerator.blockAt(m, seed, ox + dx, y, oz + dz).getBlock();
+								assertFalse(forbidden.contains(b), "Modern house still uses vanilla " + b);
+							}
+						}
+					}
+					checkedModern = true;
+				}
+			}
+		}
+		assertTrue(checkedArch && checkedModern, "checked arch=" + checkedArch + " modern=" + checkedModern);
+	}
+
+	@Test
+	void rustTowerUsesRustedGirderAndPropellerUsesBronzeStairs() {
+		var m = standIn();
+		long seed = 7L;
+		int girderCount = 0;
+		for (int rx = -8; rx <= 8 && girderCount == 0; rx++) {
+			for (int rz = -8; rz <= 8 && girderCount == 0; rz++) {
+				var is = Level7Layout.island(seed, rx, rz);
+				if (is == null || is.kind() != Level7Layout.IslandKind.RUST_TOWER) continue;
+				int x0 = rx * Level7Layout.REGION_SIZE + is.cx(), z0 = rz * Level7Layout.REGION_SIZE + is.cz();
+				for (int dx = -4; dx <= 4; dx++) {
+					for (int dz = -4; dz <= 4; dz++) {
+						for (int y = Level7Layout.SEA_TOP; y <= Level7Layout.SEA_TOP + 42; y++) {
+							var b = Level7ChunkGenerator.blockAt(m, seed, x0 + dx, y, z0 + dz).getBlock();
+							assertNotEquals(Blocks.IRON_BARS, b, "Rust tower still uses vanilla IRON_BARS");
+							if (b == Blocks.SCAFFOLDING) girderCount++;
+						}
+					}
+				}
+			}
+		}
+		assertTrue(girderCount > 0, "Rust tower should place rusted girder blocks");
+
+		int[] ship = Level7Shipwreck.nearest(seed);
+		int sx = ship[0] * Level7Layout.REGION_SIZE, sz = ship[1] * Level7Layout.REGION_SIZE;
+		int bronzeStairs = 0;
+		for (int lx = Level7Shipwreck.PROP_X - 8; lx <= Level7Shipwreck.PROP_X + 8; lx++) {
+			for (int lz = Level7Layout.HOUSE_CENTER - 2; lz <= Level7Layout.HOUSE_CENTER + 2; lz++) {
+				for (int y = 8; y <= 40; y++) {
+					if (Level7ChunkGenerator.blockAt(m, seed, sx + lx, y, sz + lz).is(Blocks.WARPED_STAIRS)) {
+						bronzeStairs++;
+					}
+				}
+			}
+		}
+		assertTrue(bronzeStairs > 0, "Propeller should place bronze stair bevels");
 	}
 }

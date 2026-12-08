@@ -1,0 +1,211 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "wood": "noclip_backrooms:block/level7/l7_prop_dark_wood",
+    "fiber": "noclip_backrooms:block/level7/l7_prop_rotten_fiber",
+    "particle": "noclip_backrooms:block/level7/l7_prop_dark_wood"
+  },
+  "elements": [
+    {
+      "from": [
+        1.438,
+        4.145,
+        5.211
+      ],
+      "to": [
+        8.0,
+        6.77,
+        10.461
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "west": {
+          "texture": "#wood"
+        },
+        "up": {
+          "texture": "#wood"
+        },
+        "down": {
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "from": [
+        1.0,
+        6.77,
+        4.773
+      ],
+      "to": [
+        8.0,
+        7.645,
+        10.898
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "west": {
+          "texture": "#wood"
+        },
+        "up": {
+          "texture": "#wood"
+        },
+        "down": {
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "from": [
+        2.75,
+        6.77,
+        6.086
+      ],
+      "to": [
+        7.125,
+        7.82,
+        9.148
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fiber"
+        },
+        "south": {
+          "texture": "#fiber"
+        },
+        "east": {
+          "texture": "#fiber"
+        },
+        "west": {
+          "texture": "#fiber"
+        },
+        "up": {
+          "texture": "#fiber"
+        },
+        "down": {
+          "texture": "#fiber"
+        }
+      }
+    },
+    {
+      "from": [
+        8.0,
+        4.145,
+        5.211
+      ],
+      "to": [
+        14.562,
+        6.77,
+        10.461
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "west": {
+          "texture": "#wood"
+        },
+        "up": {
+          "texture": "#wood"
+        },
+        "down": {
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "from": [
+        8.0,
+        6.77,
+        4.773
+      ],
+      "to": [
+        15.0,
+        7.645,
+        10.898
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "west": {
+          "texture": "#wood"
+        },
+        "up": {
+          "texture": "#wood"
+        },
+        "down": {
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "from": [
+        12.375,
+        7.645,
+        8.711
+      ],
+      "to": [
+        13.25,
+        12.02,
+        9.586
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "west": {
+          "texture": "#wood"
+        },
+        "up": {
+          "texture": "#wood"
+        },
+        "down": {
+          "texture": "#wood"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "x",
+        "origin": [
+          12.812,
+          7.645,
+          9.148
+        ]
+      }
+    }
+  ]
+}

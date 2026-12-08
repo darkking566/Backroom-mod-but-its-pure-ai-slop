@@ -55,7 +55,12 @@
         },
         {
           "type": "minecraft:item",
-          "name": "noclip_backrooms:thermal_core",
+          "name": "noclip_backrooms:l7_thermal_pack",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noclip_backrooms:l7_ballast_weight",
           "weight": 1
         }
       ]
@@ -72,6 +77,21 @@
         {
           "condition": "minecraft:random_chance",
           "chance": 0.35
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "noclip_backrooms:l7_diving_helmet"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.18
         }
       ]
     }

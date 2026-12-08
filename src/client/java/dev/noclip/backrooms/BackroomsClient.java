@@ -67,7 +67,6 @@ import dev.noclip.backrooms.monsters.samantha.SamanthaRenderer;
 import dev.noclip.backrooms.monsters.shadowsecretary.ShadowSecretaryRenderer;
 import dev.noclip.backrooms.monsters.shepherdsnake.ShepherdSnakeModel;
 import dev.noclip.backrooms.monsters.shepherdsnake.ShepherdSnakeRenderer;
-import dev.noclip.backrooms.monsters.thingoflevel7.ThingOfLevel7Model;
 import dev.noclip.backrooms.monsters.thingoflevel7.ThingOfLevel7Renderer;
 import dev.noclip.backrooms.monsters.tiny.TinyModel;
 import dev.noclip.backrooms.monsters.tiny.TinyRenderer;
@@ -155,7 +154,6 @@ public final class BackroomsClient implements ClientModInitializer {
 		EntityRendererRegistry.register(Monsters.CRAWLER, CrawlerRenderer::new);
 		ModelLayerRegistry.registerModelLayer(ShepherdSnakeModel.LAYER, ShepherdSnakeModel.RIG::layer);
 		EntityRendererRegistry.register(Monsters.SHEPHERD_SNAKE, ShepherdSnakeRenderer::new);
-		ModelLayerRegistry.registerModelLayer(ThingOfLevel7Model.LAYER, ThingOfLevel7Model.RIG::layer);
 		EntityRendererRegistry.register(Monsters.THING_OF_LEVEL7, ThingOfLevel7Renderer::new);
 		ModelLayerRegistry.registerModelLayer(TinyModel.LAYER, TinyModel.RIG::layer);
 		EntityRendererRegistry.register(Monsters.TINY, TinyRenderer::new);

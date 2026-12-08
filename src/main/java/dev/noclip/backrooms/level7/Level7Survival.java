@@ -19,6 +19,12 @@ public final class Level7Survival {
 	public static final double SWIM_BONUS = 0.33;
 	/** Upward push per tick while not diving, and the rising speed it settles at. */
 	public static final double LIFT = 0.012, MAX_RISE = 0.07;
+	/** Thermal pack: immediate cold drop (points), active warmth buffer (seconds), and underwater cold multiplier. */
+	public static final double THERMAL_PACK_RELIEF = 45.0, THERMAL_PACK_COLD_SCALE = 0.30;
+	public static final int THERMAL_PACK_DURATION_S = 90;
+	/** Ballast weight: cancels buoyancy and gives controlled steady descent underwater. */
+	public static final double BALLAST_NEUTRAL_SINK = -0.045, BALLAST_NEUTRAL_PULL = 0.008;
+	public static final double BALLAST_DIVE_SINK = -0.14, BALLAST_DIVE_PULL = 0.018;
 
 	private Level7Survival() {
 	}
@@ -35,9 +41,15 @@ public final class Level7Survival {
 
 	/** One second: colder in the water, no change on a boat, warming out of it (faster indoors). */
 	public static double nextCold(double cold, boolean inWater, Level7Layout.Band band, boolean inVehicle, boolean indoors) {
-		if (inVehicle) return Math.max(0.0, cold - 1.0);
-		if (inWater) return Math.min(MAX_COLD, cold + coldRate(band));
-		return Math.max(0.0, cold - (indoors ? 6.0 : 3.0));
+		return nextCold(cold, inWater, band, inVehicle, indoors, false);
+	}
+
+	/** One second with optional thermal-pack buffer: slows underwater chilling and warms faster out of the water. */
+	public static double nextCold(double cold, boolean inWater, Level7Layout.Band band, boolean inVehicle, boolean indoors,
+			boolean thermalWarmth) {
+		if (inVehicle) return Math.max(0.0, cold - (thermalWarmth ? 2.5 : 1.0));
+		if (inWater) return Math.min(MAX_COLD, cold + coldRate(band) * (thermalWarmth ? THERMAL_PACK_COLD_SCALE : 1.0));
+		return Math.max(0.0, cold - ((indoors ? 6.0 : 3.0) + (thermalWarmth ? 1.5 : 0.0)));
 	}
 
 	/** Ticks of frost to show (vanilla's powder-snow overlay), kept short of the vanilla freeze so it never kills. */
@@ -54,6 +66,15 @@ public final class Level7Survival {
 
 	/** New vertical speed in the water: float up unless diving (sneaking, or swimming nose-down). */
 	public static double buoyancy(double vy, boolean diving) {
+		return buoyancy(vy, diving, false);
+	}
+
+	/** Vertical speed with optional ballast weight held in hand: overcomes high buoyancy for steady descent. */
+	public static double buoyancy(double vy, boolean diving, boolean holdingBallast) {
+		if (holdingBallast) {
+			return diving ? Math.max(BALLAST_DIVE_SINK, vy - BALLAST_DIVE_PULL)
+					: Math.max(BALLAST_NEUTRAL_SINK, vy - BALLAST_NEUTRAL_PULL);
+		}
 		if (diving) return vy;
 		return Math.min(MAX_RISE, vy + LIFT);
 	}
@@ -66,6 +87,12 @@ public final class Level7Survival {
 			case MIDNIGHT -> 2;
 			case ABYSS -> 3;
 		};
+	}
+
+	/** Effective pressure when wearing a diving helmet (drops pressure severity by one tier). */
+	public static int pressure(Level7Layout.Band band, boolean wearingDivingHelmet) {
+		int base = pressure(band);
+		return wearingDivingHelmet ? Math.max(0, base - 1) : base;
 	}
 
 	public static boolean pressureHurts(int pressure, long gameTime, float health) {

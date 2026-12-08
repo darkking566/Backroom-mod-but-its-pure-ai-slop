@@ -32,7 +32,7 @@ public final class Level7TouchExitBlock extends Block {
 	public Level7TouchExitBlock(Properties properties, @Nullable String level, int hazeColor, boolean invisible, int lifetime) {
 		super(properties);
 		this.level = level;
-		this.haze = hazeColor < 0 ? null : new DustParticleOptions(hazeColor, 2.5F);
+		this.haze = hazeColor < 0 ? null : new DustParticleOptions(hazeColor, 1.1F);
 		this.invisible = invisible;
 		this.lifetime = lifetime;
 	}
@@ -74,7 +74,7 @@ public final class Level7TouchExitBlock extends Block {
 
 	@Override
 	public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource random) {
-		if (haze == null || random.nextInt(2) != 0) return;
+		if (haze == null || random.nextInt(6) != 0) return;
 		world.addParticle(haze, pos.getX() + random.nextDouble(), pos.getY() + random.nextDouble(), pos.getZ() + random.nextDouble(), 0, 0.005, 0);
 	}
 }

@@ -19,6 +19,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * B15 the ways out of Level 7 that are not a block (docs/5-樓層/014-Level7-深海恐懼症.md, section 五 2): passing out in
@@ -33,23 +34,32 @@ public final class Level7Exits {
 	static final int WEST_ROW = 600;
 	/** Scratched into rock and wood: pale on the dark. */
 	private static final int CARVED = 0xD8D2C0;
-	/** The Thing's own words: wet black tar. */
-	static final int TAR = 0x0E0D0C;
+	/** The Thing's own words: wet oily tar, pale enough to read against dark underwater rock. */
+	static final int TAR = 0x8C928E;
 
 	private Level7Exits() {
+	}
+
+	static ExitSigns.Hint notAnExitHint(BlockPos pos, Direction facing) {
+		Vec3 at = Vec3.atBottomCenterOf(pos.above()).add(facing.getStepX() * 0.145, 0.35, facing.getStepZ() * 0.145);
+		return new ExitSigns.Hint("l7.not_an_exit", at, facing, false, 70);
+	}
+
+	static ExitSigns.Hint tauHint(BlockPos pos) {
+		return new ExitSigns.Hint("l7.tau", new Vec3(pos.getX() + 1.5, pos.getY() + 1.15, pos.getZ() + 0.165), Direction.NORTH, false, 70);
 	}
 
 	static void register() {
 		ExitSigns.level(Level7::is, CARVED)
 				.wall("l7.level8", Level7Blocks.L8_CREVICE)
-				.custom("l7.not_an_exit", (level, pos, state, exit) -> ExitSigns.onWall(exit.key(), pos.above(),
-						state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING), 70),
+				.custom("l7.not_an_exit", (level, pos, state, exit) -> notAnExitHint(pos,
+						state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING)),
 						Level7Blocks.NOT_AN_EXIT_DOOR)
 				.wall("l7.ring_door", Level7Blocks.RING_DOOR)
 				.wall("l7.hospital", Level7Blocks.HOSPITAL_DOOR)
 				.wall("l7.modern_house", Level7Blocks.MODERN_DOOR)
 				.custom("l7.tau", (level, pos, state, exit) -> state.getValue(dev.noclip.backrooms.props.BigPropBlock.PART) == 0
-						? ExitSigns.onWall(exit.key(), pos.above(), Direction.NORTH, 70) : null, Level7Blocks.RUSTED_CAR)
+						? tauHint(pos) : null, Level7Blocks.RUSTED_CAR)
 				.extra(Level7Exits::planned)
 				.register();
 	}
@@ -159,7 +169,7 @@ public final class Level7Exits {
 		// 7.1 (Fandom): in the deep, something brushes the soles of your feet; never while the Thing is close (that is not 7.1)
 		if (inWater && (band == Level7Layout.Band.MIDNIGHT || band == Level7Layout.Band.ABYSS) && random.nextInt(900) == 0
 				&& !Level7Thing.near(level, player.position(), 64)) {
-			level.playSound(null, player.blockPosition(), SoundEvents.ELDER_GUARDIAN_FLOP, SoundSource.AMBIENT, 0.8F, 0.4F);
+			level.playSound(null, player.blockPosition(), Level7Sounds.ABYSS_CALL, SoundSource.AMBIENT, 0.8F, 0.75F);
 			player.push(0, 0.25, 0);
 			player.hurtMarked = true;
 			LevelExits.fallInto(player, "7.1");

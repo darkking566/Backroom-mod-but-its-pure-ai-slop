@@ -405,10 +405,12 @@
     "block/level6/l6_prop_valve_red",
     "block/level6/l6_tripod_metal",
     "block/level6/l6_tripod_screen",
+    "block/level7/l7_prop_brass",
     "block/level7/l7_prop_bunk_steel",
     "block/level7/l7_prop_dark_wood",
     "block/level7/l7_prop_mattress",
     "block/level7/l7_prop_seat_fabric",
+    "block/level7/l7_prop_tar",
     "block/level7/l7_prop_velvet",
     "block/level7/l7_prop_veneer"
   ]

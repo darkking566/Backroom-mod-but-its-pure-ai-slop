@@ -40,6 +40,11 @@
         },
         {
           "type": "minecraft:item",
+          "name": "noclip_backrooms:l7_thermal_pack",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
           "name": "noclip_backrooms:flashlight_battery_pack",
           "weight": 1
         }

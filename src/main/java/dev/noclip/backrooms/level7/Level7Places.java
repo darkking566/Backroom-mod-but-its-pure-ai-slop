@@ -68,7 +68,20 @@ public final class Level7Places {
 				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 				.then(Commands.literal("l7").then(Commands.argument("place", StringArgumentType.word())
 						.suggests((c, b) -> SharedSuggestionProvider.suggest(PLACES.keySet(), b))
-						.executes(Level7Places::go)))));
+						.executes(Level7Places::go)))
+				.then(Commands.literal("l7mirror").executes(Level7Places::triggerMirror))));
+	}
+
+	private static int triggerMirror(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+		ServerPlayer player = ctx.getSource().getPlayerOrException();
+		ServerLevel level = player.level();
+		if (!Level7.is(level)) {
+			ctx.getSource().sendFailure(Component.literal("Must be in Level 7 (try /backrooms l7 gravity first)."));
+			return 0;
+		}
+		Level7Micro.fire(level, player, Level7Micro.Event.MIRROR);
+		ctx.getSource().sendSuccess(() -> Component.literal("Spawned Mirror Sea reflection above you."), false);
+		return 1;
 	}
 
 	/** The nearest region (by ring out from the start) holding the place, with its view; null if none within SEARCH. */

@@ -1,4 +1,5 @@
 {
+  "parent": "minecraft:block/block",
   "textures": {
     "steel": "noclip_backrooms:block/level7/l7_prop_bunk_steel",
     "rope": "noclip_backrooms:block/level7/l7_prop_tar_rag",

@@ -31,14 +31,15 @@ def rays() -> np.ndarray:
     acc = acc * edge * edge
     y = np.arange(S, dtype=np.float32)[:, None]
     shimmer = 0.85 + 0.15 * np.sin(y / S * 2 * np.pi * 2 + x[None, :] * 0.3)  # whole periods: wraps vertically
-    return np.clip(acc[None, :] * shimmer, 0, 1)
+    vertical = 0.72 + 0.28 * np.cos(y / S * 2 * np.pi)
+    return np.clip(acc[None, :] * shimmer * vertical, 0, 1)
 
 
 def main():
     a = rays()
     rgba = np.zeros((S, S, 4), np.uint8)
     rgba[..., 0], rgba[..., 1], rgba[..., 2] = 196, 222, 226
-    rgba[..., 3] = np.clip(a * 110, 0, 255).astype(np.uint8)
+    rgba[..., 3] = np.clip(a * 82, 0, 255).astype(np.uint8)
     for d in (ASSETS / "textures/block/level7", REAL / "textures/block/level7"):
         d.mkdir(parents=True, exist_ok=True)
         Image.fromarray(rgba, mode="RGBA").save(d / f"{NAME}.png")

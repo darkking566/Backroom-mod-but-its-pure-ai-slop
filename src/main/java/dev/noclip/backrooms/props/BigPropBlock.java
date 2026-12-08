@@ -85,8 +85,42 @@ public class BigPropBlock extends HorizontalDirectionalBlock {
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+		VoxelShape model = modelShape(state, false);
+		if (model != null) return model;
 		int layer = state.getValue(PART) / (width * depth);
 		return Block.box(0, 0, 0, 16, Math.clamp(topPx - 16 * layer, 1, 16), 16);
+	}
+
+	@Override
+	protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+		VoxelShape model = modelShape(state, true);
+		return model != null ? model : super.getCollisionShape(state, level, pos, context);
+	}
+
+	/** Model-derived shapes by part, facing and outline/collision (null: none); built once, as both are asked constantly. */
+	private volatile VoxelShape[] modelShapes;
+
+	private VoxelShape modelShape(BlockState state, boolean collision) {
+		VoxelShape[] shapes = modelShapes;
+		if (shapes == null) {
+			// not registered yet: its model shapes cannot be looked up, so ask again next time
+			if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getResourceKey(this).isEmpty()) return null;
+			modelShapes = shapes = buildModelShapes();
+		}
+		return shapes[(state.getValue(PART) * 4 + state.getValue(FACING).get2DDataValue()) * 2 + (collision ? 1 : 0)];
+	}
+
+	private VoxelShape[] buildModelShapes() {
+		VoxelShape[] shapes = new VoxelShape[12 * 4 * 2];
+		for (int part = 0; part < 12; part++) {
+			if (!BigPropShapes.hasShape(this, part)) continue;
+			for (Direction facing : Direction.Plane.HORIZONTAL) {
+				int i = (part * 4 + facing.get2DDataValue()) * 2;
+				shapes[i] = BigPropShapes.outline(this, part, facing);
+				shapes[i + 1] = BigPropShapes.collision(this, part, facing);
+			}
+		}
+		return shapes;
 	}
 
 	@Override

@@ -55,7 +55,10 @@ public final class Level7 {
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("level_7"), Level7ChunkGenerator.CODEC);
 		BackroomsDimensions.registerSpec(KEY, Level7ChunkGenerator::new);
 		Level7Blocks.register();
+		Level7Items.register();
+		Level7Sounds.register();
 		Level7Rafts.register();
+		Level7MirrorReflection.register();
 		Level7Events.register();
 		Level7Exits.register();
 		Level7Thing.register();

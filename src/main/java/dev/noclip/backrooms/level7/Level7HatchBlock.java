@@ -41,8 +41,7 @@ public final class Level7HatchBlock extends TrapDoorBlock {
 		if (quiet(PlayerRpg.get(sp).strength())) {
 			level.playSound(null, pos, SoundEvents.COPPER_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.15F, 0.8F);
 		} else {
-			level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 1.6F, 0.55F);
-			level.playSound(null, pos, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.6F, 0.5F);
+			level.playSound(null, pos, Level7Sounds.HATCH_SHRIEK, SoundSource.BLOCKS, 1.6F, 0.95F);
 			level.gameEvent(player, GameEvent.BLOCK_OPEN, pos);
 			if (level instanceof net.minecraft.server.level.ServerLevel server) Level7Thing.hear(server, net.minecraft.world.phys.Vec3.atCenterOf(pos), LOUD_RANGE);
 		}

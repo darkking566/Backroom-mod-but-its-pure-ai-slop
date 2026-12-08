@@ -38,6 +38,10 @@ public final class Level7Events {
 	/** Has breathed Level 7's surface air since arriving (Wikidot: it lets you hold your breath far longer). */
 	public static final AttachmentType<Boolean> SURFACE_AIR = AttachmentRegistry.create(Level7.id("l7_surface_air"),
 			builder -> builder.initializer(() -> false).persistent(Codec.BOOL));
+	/** Remaining seconds of thermal-pack warmth buffer. */
+	public static final AttachmentType<Integer> WARMTH_SECONDS = AttachmentRegistry.create(Level7.id("l7_warmth_seconds"),
+			builder -> builder.initializer(() -> 0).persistent(Codec.INT)
+					.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
 	/** Was inside the gravity seam last second (entering it scrambles your sense of direction once). */
 	public static final AttachmentType<Boolean> IN_SEAM = AttachmentRegistry.create(Level7.id("l7_in_seam"));
 	private static final Identifier SWIM = Level7.id("l7_ultra_pure_water");
@@ -72,6 +76,7 @@ public final class Level7Events {
 	private static void everyTick(ServerLevel level, ServerPlayer player, long time) {
 		// B07: the plunge from the door is 5 blocks into deep water; never let it count as a fall, whatever lies below.
 		if (inPorchDrop(player.getX(), player.getY(), player.getZ())) player.resetFallDistance();
+		Level7Micro.everyTick(level, player);
 		boolean under = player.isUnderWater();
 		if (!under) player.setAttached(SURFACE_AIR, true);
 		else if (Level7Survival.refundAir(time, Boolean.TRUE.equals(player.getAttached(SURFACE_AIR)))
@@ -81,7 +86,7 @@ public final class Level7Events {
 		int frost = Level7Survival.frostTicks(cold(player), player.getTicksRequiredToFreeze());
 		if (frost > 0) player.setTicksFrozen(Math.max(player.getTicksFrozen(), frost));
 		if (player.isInWater()) {
-			int pressure = Level7Survival.pressure(Level7Layout.bandAt(player.getBlockY()));
+			int pressure = Level7Survival.pressure(Level7Layout.bandAt(player.getBlockY()), Level7Items.isWearingDivingHelmet(player));
 			if (Level7Survival.pressureHurts(pressure, time, player.getHealth()) && !player.isCreative()) {
 				player.hurtServer(level, level.damageSources().drown(), 1.0F);
 			}
@@ -102,7 +107,10 @@ public final class Level7Events {
 		Level7Layout.Band band = Level7Layout.bandAt(player.getBlockY());
 		seam(level, player);
 		boolean sheltered = !outdoors || nearWarmth(level, player.blockPosition());
-		double cold = Level7Survival.nextCold(cold(player), inWater, band, player.isPassenger(), sheltered);
+		int warmth = warmthSeconds(player);
+		boolean warm = warmth > 0;
+		if (warm) player.setAttached(WARMTH_SECONDS, warmth - 1);
+		double cold = Level7Survival.nextCold(cold(player), inWater, band, player.isPassenger(), sheltered, warm);
 		if (player.isCreative()) cold = 0.0;
 		player.setAttached(COLD, cold);
 		if (cold >= Level7Survival.HURT_COLD && player.getHealth() > Level7Survival.PRESSURE_FLOOR) {
@@ -112,7 +120,7 @@ public final class Level7Events {
 		Level7Thing.everySecond(level, player);
 		Level7Tiny.everySecond(level, player);
 		Level7Micro.everySecond(level, player, band);
-		int pressure = inWater ? Level7Survival.pressure(band) : 0;
+		int pressure = inWater ? Level7Survival.pressure(band, Level7Items.isWearingDivingHelmet(player)) : 0;
 		int slow = (cold >= Level7Survival.SLOW_COLD ? 1 : 0) + (pressure >= 1 ? 1 : 0) - 1;
 		if (slow >= 0) player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, slow, true, false, true));
 
@@ -149,6 +157,7 @@ public final class Level7Events {
 
 	private static void leave(ServerPlayer player) {
 		if (player.hasAttached(COLD)) player.removeAttached(COLD);
+		if (player.hasAttached(WARMTH_SECONDS)) player.removeAttached(WARMTH_SECONDS);
 		if (player.hasAttached(SKIN_DEPOSIT)) player.removeAttached(SKIN_DEPOSIT);
 		if (player.hasAttached(SURFACE_AIR)) player.removeAttached(SURFACE_AIR);
 		if (player.hasAttached(IN_SEAM)) player.removeAttached(IN_SEAM);
@@ -171,6 +180,16 @@ public final class Level7Events {
 	public static double cold(Player player) {
 		Double c = player.getAttached(COLD);
 		return c == null ? 0.0 : c;
+	}
+
+	public static int warmthSeconds(Player player) {
+		Integer s = player.getAttached(WARMTH_SECONDS);
+		return s == null ? 0 : s;
+	}
+
+	public static void applyThermalPack(ServerPlayer player) {
+		player.setAttached(COLD, Math.max(0.0, cold(player) - Level7Survival.THERMAL_PACK_RELIEF));
+		player.setAttached(WARMTH_SECONDS, Math.max(warmthSeconds(player), Level7Survival.THERMAL_PACK_DURATION_S));
 	}
 
 	public static boolean hasSwimBonus(Player player) {

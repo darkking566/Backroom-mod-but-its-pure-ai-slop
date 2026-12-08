@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "noclip_backrooms:block/level7/l7_helm_wheel_p0"
+    "model": "noclip_backrooms:item/l7_helm_wheel"
   }
 }
