@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
  *   <li>Water fills {@code y <= 127}; the sea surface is the plane {@code y = 128}.</li>
  *   <li>Daylight {@code 96..127}, twilight {@code -72..95}, midnight {@code -200..-73}, abyss below, its floor near
  *       {@code y = -250} (2026-12-07: the sea was made far deeper; the bands keep their order and grew with it).</li>
- *   <li>Start region {@code (0, 0)}: the entrance house sits on a concrete ceiling fragment ({@code y = 133}),
+ *   <li>Start region {@code (0, 0)}: the entrance house floats on its own ({@code y = 133}),
  *       above the shallow shelf that tops the tall seamount (Wikidot: it lies almost right below the entrance room);
  *       past the shelf the seabed drops near-vertically into the deep (Fandom).</li>
  * </ul>
@@ -53,8 +53,6 @@ public final class Level7Layout {
 	static final int SHELF_TOP = 123;
 	static final int SHELF_RADIUS = 30;
 	static final int CLIFF_WIDTH = 6;
-	/** 2026-12-08: shrunk from 20 (user: the wide floating plate looked odd); now a jagged chunk just round the house (never under 7, so the porch keeps its rim). */
-	static final int SLAB_RADIUS = 10;
 
 	public enum Band { SKY, DAYLIGHT, TWILIGHT, MIDNIGHT, ABYSS }
 
@@ -1017,27 +1015,11 @@ public final class Level7Layout {
 		return sum / norm;
 	}
 
-	/** The irregular concrete ceiling fragment the entrance house sits on. */
-	static boolean inCeilingSlab(long seed, int x, int z) {
+	/** Under the entrance house's floor (2026-12-08, user: the ceiling fragment round it went; the room floats alone). */
+	static boolean underHouse(int x, int z) {
 		if (!isStartRegion(x, z)) return false;
-		double dx = localCoord(x) - HOUSE_CENTER;
-		double dz = localCoord(z) - HOUSE_CENTER;
-		double angle = Math.atan2(dz, dx);
-		double phase = ((seed >>> 24) & 0xFFFFL) / 65535.0 * Math.PI * 2.0;
-		return Math.hypot(dx, dz) <= slabRadius(angle, phase);
-	}
-
-	/** The fragment's underside: the same outline pulled in by 2.5, so its edge steps down like broken concrete. */
-	static boolean inCeilingSlabCore(long seed, int x, int z) {
-		if (!isStartRegion(x, z)) return false;
-		double dx = localCoord(x) - HOUSE_CENTER;
-		double dz = localCoord(z) - HOUSE_CENTER;
-		double phase = ((seed >>> 24) & 0xFFFFL) / 65535.0 * Math.PI * 2.0;
-		return Math.hypot(dx, dz) <= slabRadius(Math.atan2(dz, dx), phase) - 2.5;
-	}
-
-	private static double slabRadius(double angle, double phase) {
-		return SLAB_RADIUS + 1.8 * Math.sin(4 * angle + phase) + 1.2 * Math.cos(7 * angle);
+		int lx = localCoord(x), lz = localCoord(z);
+		return lx >= HOUSE_MIN && lx <= HOUSE_MAX && lz >= HOUSE_MIN && lz <= HOUSE_MAX;
 	}
 
 	static boolean inPorchHole(int lx, int lz) {

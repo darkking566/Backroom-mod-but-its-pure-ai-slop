@@ -1019,12 +1019,12 @@ public final class Level7ClientTest implements FabricClientGameTest {
 
 			shoot(context, game, Level7Layout.LADDER_X - 1.0, Level7Layout.SURFACE_Y + 1.5, Level7Layout.LADDER_Z + 3.5, 205, 5, "l7_b07_rope_ladder");
 
-			// B05: standing outdoors on the slab, bone dust settles on the skin; the sea washes it off; the grit shows.
+			// B05: standing outdoors on the house roof, bone dust settles on the skin; the sea washes it off; the grit shows.
 			server.runOnServer(s -> {
 				ServerPlayer p = player(s);
 				p.setGameMode(GameType.SURVIVAL);
 				p.setAttached(Level7Events.SKIN_DEPOSIT, 0);
-				p.teleportTo(Level7.active(s), Level7Layout.HOUSE_CENTER + 6.5, Level7Layout.SLAB_Y + 1, Level7Layout.HOUSE_CENTER + 0.5,
+				p.teleportTo(Level7.active(s), Level7Layout.HOUSE_CENTER + 0.5, Level7Layout.HOUSE_ROOF_Y + 1, Level7Layout.HOUSE_CENTER + 2.5,
 						Set.of(), 90, 0, true);
 			});
 			context.waitTicks(70);

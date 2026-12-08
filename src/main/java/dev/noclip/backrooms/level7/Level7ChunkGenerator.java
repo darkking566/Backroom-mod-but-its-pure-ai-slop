@@ -368,7 +368,7 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 	}
 
 	/**
-	 * B05 light shafts where the sea is open to the sky: under the porch hole and in a broken ring around the slab's rim
+	 * B05 light shafts where the sea is open to the sky: under the porch hole and in a broken ring around the house's footprint
 	 * (the ship's dome adds its own in B22).
 	 */
 	static boolean lightShaft(long seed, int x, int y, int z, boolean start, int lx, int lz) {
@@ -377,9 +377,9 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 		if (start) {
 			if (Level7Layout.islandTop(seed, x, z) != Integer.MIN_VALUE) return false;
 			if (Level7Layout.inPorchHole(lx, lz)) return depth < 12;
-			if (depth >= 8 || Level7Layout.inCeilingSlab(seed, x, z)) return false;
-			boolean rim = Level7Layout.inCeilingSlab(seed, x + 1, z) || Level7Layout.inCeilingSlab(seed, x - 1, z)
-					|| Level7Layout.inCeilingSlab(seed, x, z + 1) || Level7Layout.inCeilingSlab(seed, x, z - 1);
+			if (depth >= 8 || Level7Layout.underHouse(x, z)) return false;
+			boolean rim = Level7Layout.underHouse(x + 1, z) || Level7Layout.underHouse(x - 1, z)
+					|| Level7Layout.underHouse(x, z + 1) || Level7Layout.underHouse(x, z - 1);
 			return rim && Math.floorMod(columnHash(seed, x, z), 3) == 0;
 		}
 		return false; // the lone open-sea columns read as stray lines from above (user, 2026-12-07)
@@ -401,15 +401,8 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 	private static BlockState aboveSea(Palette m, long seed, int x, int y, int z, int lx, int lz) {
 		boolean inHouse = lx >= Level7Layout.HOUSE_MIN && lx <= Level7Layout.HOUSE_MAX
 				&& lz >= Level7Layout.HOUSE_MIN && lz <= Level7Layout.HOUSE_MAX;
-		if (y == Level7Layout.SLAB_Y - 1) {
-			// the fragment's broken underside: a second, smaller layer so it reads as a chunk of ceiling, not a plate
-			if (Level7Layout.inPorchHole(lx, lz)) return AIR;
-			return Level7Layout.inCeilingSlabCore(seed, x, z) ? m.slab() : AIR;
-		}
 		if (y == Level7Layout.SLAB_Y) {
-			if (Level7Layout.inPorchHole(lx, lz)) return AIR;
-			if (inHouse) return puddle(lx, lz) ? m.puddle() : m.carpet();
-			return Level7Layout.inCeilingSlab(seed, x, z) ? m.slab() : AIR;
+			return inHouse ? (puddle(lx, lz) ? m.puddle() : m.carpet()) : AIR;
 		}
 		if (!inHouse || y < Level7Layout.SLAB_Y || y > Level7Layout.HOUSE_ROOF_Y) return AIR;
 		if (y == Level7Layout.HOUSE_ROOF_Y) return lz == Level7Layout.HOUSE_CENTER ? m.beam() : m.roof();

@@ -94,8 +94,8 @@ class Level7LayoutTest {
 			assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.LADDER_X, ly, Level7Layout.LADDER_Z).is(Blocks.LADDER),
 					"rope ladder back up at y=" + ly);
 		}
-		// nothing hangs under the slab but the rope ladder and its one-layer broken underside: the walls stop at its floor
-		for (int ly = Level7Layout.SURFACE_Y; ly < y - 1; ly++) {
+		// nothing hangs under the house but the rope ladder: the walls stop at its floor
+		for (int ly = Level7Layout.SURFACE_Y; ly < y; ly++) {
 			assertTrue(Level7ChunkGenerator.blockAt(standIn(), seed, Level7Layout.HOUSE_MIN, ly, c).isAir(), "under the west wall at y=" + ly);
 		}
 		// it hangs from the threshold beside the door, and the column straight out of the door is open down to the sea
@@ -583,20 +583,18 @@ class Level7LayoutTest {
 		assertEquals(m.wall(), Level7ChunkGenerator.blockAt(m, 0L, Level7Layout.HOUSE_MIN, Level7Layout.SLAB_Y + 1, c));
 		assertEquals(m.roof(), Level7ChunkGenerator.blockAt(m, 0L, c + 1, Level7Layout.HOUSE_ROOF_Y, c + 2));
 		assertEquals(m.beam(), Level7ChunkGenerator.blockAt(m, 0L, c + 1, Level7Layout.HOUSE_ROOF_Y, c));
-		assertEquals(m.slab(), Level7ChunkGenerator.blockAt(m, 0L, c + 6, Level7Layout.SLAB_Y, c));
-		assertTrue(Level7ChunkGenerator.blockAt(m, 0L, c + 16, Level7Layout.SLAB_Y, c).isAir(), "the fragment stays small round the house");
-		for (long seed : SEEDS) { // at least a block of rim all round the house, porch aside
-			for (int x = Level7Layout.HOUSE_MIN - 2; x <= Level7Layout.HOUSE_MAX + 2; x++) {
-				for (int z = Level7Layout.HOUSE_MIN - 2; z <= Level7Layout.HOUSE_MAX + 2; z++) {
-					if (Level7Layout.inPorchHole(x, z)) continue;
-					assertTrue(Level7Layout.inCeilingSlab(seed, x, z), "rim gap at " + x + "," + z + " seed " + seed);
-				}
+		for (int x = Level7Layout.HOUSE_MIN - 3; x <= Level7Layout.HOUSE_MAX + 3; x++) { // the house floats alone, no fragment round it
+			for (int z = Level7Layout.HOUSE_MIN - 3; z <= Level7Layout.HOUSE_MAX + 3; z++) {
+				if (x == Level7Layout.LADDER_X && z == Level7Layout.LADDER_Z) continue;
+				boolean house = x >= Level7Layout.HOUSE_MIN && x <= Level7Layout.HOUSE_MAX && z >= Level7Layout.HOUSE_MIN && z <= Level7Layout.HOUSE_MAX;
+				assertEquals(!house, Level7ChunkGenerator.blockAt(m, 0L, x, Level7Layout.SLAB_Y, z).isAir(), "floor at " + x + "," + z);
+				assertTrue(Level7ChunkGenerator.blockAt(m, 0L, x, Level7Layout.SLAB_Y - 1, z).isAir(), "nothing under the floor at " + x + "," + z);
 			}
 		}
 	}
 
 	@Test
-	void lightShaftsFallThroughThePorchHoleAndAroundTheSlab() {
+	void lightShaftsFallThroughThePorchHoleAndAroundTheHouse() {
 		var m = standIn();
 		assertEquals(m.shaft(), Level7ChunkGenerator.blockAt(m, 0L, Level7Layout.DOOR_X - 1, Level7Layout.SEA_TOP - 1, Level7Layout.PORCH_MIN_Z));
 		assertEquals(Blocks.WATER.defaultBlockState(), Level7ChunkGenerator.blockAt(m, 0L, Level7Layout.DOOR_X - 1, Level7Layout.SEA_TOP, Level7Layout.PORCH_MIN_Z),
@@ -614,7 +612,7 @@ class Level7LayoutTest {
 				}
 			}
 		}
-		assertTrue(rim >= SEEDS.length * 12, "slab rim shafts: " + rim);
+		assertTrue(rim >= SEEDS.length * 12, "house rim shafts: " + rim);
 		assertEquals(0, open, "no lone shafts in the open sea: they read as stray lines from above");
 	}
 
