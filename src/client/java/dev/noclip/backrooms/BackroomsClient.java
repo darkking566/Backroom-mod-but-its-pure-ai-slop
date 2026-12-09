@@ -94,6 +94,7 @@ public final class BackroomsClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		dev.noclip.backrooms.core.look.MeshItemRenderer.register();
 		Look.register();
+		dev.noclip.backrooms.core.gravity.GravityClient.register();
 		dev.noclip.backrooms.core.pack.LevelPacks.allTextureFolders()
 				.forEach(dev.noclip.backrooms.core.look.LevelAtlas::registerFolder);
 		dev.noclip.backrooms.core.look.LevelAtlasClient.register();

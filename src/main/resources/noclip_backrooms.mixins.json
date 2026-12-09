@@ -6,11 +6,15 @@
 	"mixins": [
 		"BlockEntityMirror",
 		"DimensionArgumentDynamic",
+		"EntityGravity",
 		"FoodDataBackroomsRegen",
 		"InventoryKeepsBeacon",
+		"LivingEntityGravityPose",
 		"LivingEntityWeaponBalance",
 		"LevelSetBlockMirror",
+		"PlayerGravityPose",
 		"PlayerSprintExhaustionMixin",
+		"ServerMoveGravity",
 		"ServerLevelMirrorEffects",
 		"TrackedEntityTorus"
 	],
