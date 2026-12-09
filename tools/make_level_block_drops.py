@@ -21,7 +21,8 @@ ITEMS = ROOT / "src/main/resources/assets/noclip_backrooms/items"
 BLOCKSTATES = ROOT / "src/main/resources/assets/noclip_backrooms/blockstates"
 HOLDERS = ["level0/ModBlocks.java", "level0/Level0EventBlocks.java", "level0p1/ZenithBlocks.java", "level1/Level1Blocks.java",
            "level2/Level2Blocks.java", "level3/Level3Blocks.java", "level3/Level3HazardBlocks.java", "level4/Level4Blocks.java",
-           "level5/Level5Blocks.java", "level6/Level6Blocks.java", "level7/Level7Blocks.java"]
+           "level5/Level5Blocks.java", "level6/Level6Blocks.java", "level7/Level7Blocks.java",
+           "level8/Level8Blocks.java"]
 
 # Beds, chests, workbenches and furniture a player may carry home: they keep dropping themselves, and their textures
 # stay in every level's block atlas (LevelAtlasClientTest counts them as shared).
@@ -131,6 +132,8 @@ RULES = [
     (r"l7_house_trim|l7_house_door", [d("rotten_wood_strip", 1, 2), d("rusty_nail", 1, 2, 0.5)]),
     (r"l7_house_window", [d("office_glass", 1, 1)]),
     (r"l7_biolum_barnacle", [d("bone_fragment", 1, 1), d("phosphor_powder", 1, 1, 0.4)]),
+    (r"l8_limestone|l8_mudstone|l8_frost_rock|l8_spike", [d("concrete_rubble", 1, 2)]),
+    (r"l8_rubble", [d("concrete_rubble", 1, 1)]),
     (r"abandoned_(car|van)", [d("scrap_metal", 2, 4), d("tire", 1, 1, 0.5), d("auto_safety_glass", 1, 1, 0.5)]),
     (r"tunnel_map|supply_notice|shipping_list", [d("damp_paper_scrap", 1, 2)]),
     (r"chalk_tally", [d("plaster_dust", 1, 1)]),

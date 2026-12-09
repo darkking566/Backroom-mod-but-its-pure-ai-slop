@@ -47,7 +47,7 @@ class Level8RichnessGuardTest {
 
 	/** Which feature a block on or just above a cave floor is. Batches that add l8_ ground blocks list them here. */
 	static @Nullable Feature feature(BlockState state) {
-		if (state.is(Blocks.POINTED_DRIPSTONE) || state.is(Blocks.DRIPSTONE_BLOCK)) return Feature.SPIKE;
+		if (state.is(Blocks.POINTED_DRIPSTONE) || state.is(Blocks.DRIPSTONE_BLOCK) || state.is(Blocks.END_ROD)) return Feature.SPIKE;
 		if (state.is(Blocks.GRAVEL)) return Feature.RUBBLE;
 		if (state.is(Blocks.WATER)) return Feature.PUDDLE;
 		return null;

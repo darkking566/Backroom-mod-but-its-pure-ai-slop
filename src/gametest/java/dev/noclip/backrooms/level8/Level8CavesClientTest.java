@@ -249,7 +249,7 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			if (fill == Level8Caves.Fill.RUBBLE) continue;
 			checked++;
 			BlockState have = level.getBlockState(pos);
-			if (have != Level8ChunkGenerator.state(seed, fill, pos.getX(), pos.getY(), pos.getZ()) && !have.is(Blocks.GRAVEL)) wrong++;
+			if (have != Level8ChunkGenerator.placed(Level8ChunkGenerator.state(seed, fill, pos.getX(), pos.getY(), pos.getZ()), pos.getY()) && !have.is(Level8Blocks.RUBBLE)) wrong++;
 		}
 		check(checked > 10000, what + ": only " + checked + " blocks of the cave were loaded");
 		check(wrong < 30, what + ": " + wrong + " of " + checked + " blocks are not the cave's version " + cell.version());

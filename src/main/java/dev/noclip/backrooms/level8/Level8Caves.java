@@ -192,9 +192,9 @@ public final class Level8Caves {
 
 	// ---- shapes -----------------------------------------------------------------------------------------------------
 
-	/** What fills a block of the network; SPIKE_UP/DOWN point along the world's y axis. */
+	/** What fills a block of the network; spikes grow out of the cave's own floor or ceiling, whichever way that faces. */
 	public enum Fill {
-		AIR, ROCK, RUBBLE, PUDDLE, SPIKE_UP, SPIKE_DOWN
+		AIR, ROCK, RUBBLE, PUDDLE, SPIKE_FLOOR, SPIKE_CEILING
 	}
 
 	public static Fill fill(long seed, Versions versions, int x, int y, int z) {
@@ -217,19 +217,11 @@ public final class Level8Caves {
 		double r = unit(seed ^ c.version(), x, y, z, 40);
 		if (floor) {
 			if (r < 0.2) return Fill.RUBBLE;
-			if (r < 0.26) return spike(c.gravity(), true);
+			if (r < 0.26) return Fill.SPIKE_FLOOR;
 		} else if (ceiling && r < 0.1) {
-			return spike(c.gravity(), false);
+			return Fill.SPIKE_CEILING;
 		}
 		return Fill.AIR;
-	}
-
-	/** A dripstone growing out of the cave's floor or hanging from its ceiling; sideways caves get rubble instead. */
-	private static Fill spike(Direction gravity, boolean fromFloor) {
-		if (gravity == Direction.DOWN) return fromFloor ? Fill.SPIKE_UP : Fill.SPIKE_DOWN;
-		if (gravity == Direction.UP) return fromFloor ? Fill.SPIKE_DOWN : Fill.SPIKE_UP;
-		// shortcut: dripstone only points up or down, so sideways caves have no spikes; B07 makes an l8_ spike that faces any way.
-		return fromFloor ? Fill.RUBBLE : Fill.AIR;
 	}
 
 	/** Where a cell's tunnels end: toward that cave's floor from its middle. */

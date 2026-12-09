@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level8/l8_mudstone",
+        "weight": 5
+      },
+      {
+        "model": "noclip_backrooms:block/level8/l8_mudstone_v1",
+        "weight": 5
+      },
+      {
+        "model": "noclip_backrooms:block/level8/l8_mudstone_v2",
+        "weight": 5
+      },
+      {
+        "model": "noclip_backrooms:block/level8/l8_mudstone_9",
+        "weight": 2
+      }
+    ]
+  }
+}

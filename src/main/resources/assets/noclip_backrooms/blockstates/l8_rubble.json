@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level8/l8_rubble",
+        "weight": 1
+      },
+      {
+        "model": "noclip_backrooms:block/level8/l8_rubble_v1",
+        "weight": 1
+      }
+    ]
+  }
+}

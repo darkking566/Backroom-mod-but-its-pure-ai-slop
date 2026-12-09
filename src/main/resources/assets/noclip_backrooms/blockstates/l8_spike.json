@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "noclip_backrooms:block/level8/l8_spike"
+    },
+    "facing=down": {
+      "model": "noclip_backrooms:block/level8/l8_spike",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "noclip_backrooms:block/level8/l8_spike",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "noclip_backrooms:block/level8/l8_spike",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noclip_backrooms:block/level8/l8_spike",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east": {
+      "model": "noclip_backrooms:block/level8/l8_spike",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

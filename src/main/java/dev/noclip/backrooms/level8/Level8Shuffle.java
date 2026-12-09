@@ -173,7 +173,7 @@ public final class Level8Shuffle {
 		for (int x = minX; x < minX + 16; x++) {
 			for (int z = minZ; z < minZ + 16; z++) {
 				for (int y = Math.max(y0, Level8Layout.MIN_Y + 1); y < Math.min(y0 + Level8Caves.CELL, Level8Layout.MAX_Y); y++) {
-					BlockState want = Level8ChunkGenerator.state(st.seed, Level8Caves.fill(st.seed, cave, x, y, z), x, y, z);
+					BlockState want = Level8ChunkGenerator.placed(Level8ChunkGenerator.state(st.seed, Level8Caves.fill(st.seed, cave, x, y, z), x, y, z), y);
 					if (chunk.getBlockState(pos.set(x, y, z)) != want) level.setBlock(pos, want, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 				}
 			}

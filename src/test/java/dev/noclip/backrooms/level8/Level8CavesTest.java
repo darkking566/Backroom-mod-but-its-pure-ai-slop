@@ -215,7 +215,7 @@ class Level8CavesTest {
 			case ROCK -> Blocks.STONE.defaultBlockState();
 			case RUBBLE -> Blocks.GRAVEL.defaultBlockState();
 			case PUDDLE -> Blocks.WATER.defaultBlockState();
-			case SPIKE_UP, SPIKE_DOWN -> Blocks.POINTED_DRIPSTONE.defaultBlockState();
+			case SPIKE_FLOOR, SPIKE_CEILING -> Blocks.POINTED_DRIPSTONE.defaultBlockState();
 		};
 	}
 }

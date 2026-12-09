@@ -13,8 +13,7 @@ import net.minecraft.world.level.biome.BiomeSource;
 import dev.noclip.backrooms.core.gravity.StillWaterBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.PointedDripstoneBlock;
-import net.minecraft.world.level.block.state.properties.SpeleothemThickness;
+import net.minecraft.world.level.block.EndRodBlock;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -25,7 +24,7 @@ import net.minecraft.world.level.levelgen.blending.Blender;
 
 /**
  * Level 8 B02 skeleton: 384 blocks of rock between two bedrock layers, hollowed only round the entrance pool, with
- * the welcome sign on the north shore. Vanilla placeholder blocks; B07 brings the l8_ textures, B06 the caves.
+ * the welcome sign on the north shore. The plan is in vanilla stand-ins, swapped for l8_ blocks on the way into the world (placed).
  */
 final class Level8ChunkGenerator extends ChunkGenerator {
 	static final MapCodec<Level8ChunkGenerator> CODEC = BiomeSource.CODEC.fieldOf("biome_source")
@@ -74,21 +73,35 @@ final class Level8ChunkGenerator extends ChunkGenerator {
 		return ROCK;
 	}
 
-	private static final BlockState SPIKE_UP = Blocks.POINTED_DRIPSTONE.defaultBlockState()
-			.setValue(PointedDripstoneBlock.TIP_DIRECTION, Direction.UP).setValue(PointedDripstoneBlock.THICKNESS, SpeleothemThickness.TIP);
-	private static final BlockState SPIKE_DOWN = SPIKE_UP.setValue(PointedDripstoneBlock.TIP_DIRECTION, Direction.DOWN);
+	/** Plan stand-in for a spike: the end rod faces any way, like l8_spike. */
+	private static final BlockState SPIKE = Blocks.END_ROD.defaultBlockState();
 
-	/** The block for one fill of the cave network; still water pulls toward its cave's floor. */
+	/** The block for one fill of the cave network, as a plan (see {@link #placed}); still water pulls toward its cave's floor. */
 	static BlockState state(long seed, Level8Caves.Fill fill, int x, int y, int z) {
 		return switch (fill) {
 			case AIR -> AIR;
 			case ROCK -> ROCK;
 			case RUBBLE -> RUBBLE;
-			case SPIKE_UP -> SPIKE_UP;
-			case SPIKE_DOWN -> SPIKE_DOWN;
-			case PUDDLE -> Level8Blocks.STILL_WATER.defaultBlockState().setValue(StillWaterBlock.PULL, Level8Caves.gravity(seed,
-					Math.floorDiv(x, Level8Caves.CELL), Math.floorDiv(y, Level8Caves.CELL), Math.floorDiv(z, Level8Caves.CELL)));
+			case SPIKE_FLOOR -> SPIKE.setValue(EndRodBlock.FACING, gravity(seed, x, y, z).getOpposite());
+			case SPIKE_CEILING -> SPIKE.setValue(EndRodBlock.FACING, gravity(seed, x, y, z));
+			case PUDDLE -> Level8Blocks.STILL_WATER.defaultBlockState().setValue(StillWaterBlock.PULL, gravity(seed, x, y, z));
 		};
+	}
+
+	private static Direction gravity(long seed, int x, int y, int z) {
+		return Level8Caves.gravity(seed, Math.floorDiv(x, Level8Caves.CELL), Math.floorDiv(y, Level8Caves.CELL), Math.floorDiv(z, Level8Caves.CELL));
+	}
+
+	/**
+	 * The plan's vanilla stand-ins (unit tests cannot register blocks, so {@link #blockAt} and {@link #state} speak
+	 * vanilla) swapped for Level 8's own as they go into the world: rock by height band, rubble, spikes.
+	 */
+	static BlockState placed(BlockState plan, int y) {
+		if (plan == ROCK) return y >= Level8Layout.SETTLEMENT_MIN_Y ? Level8Blocks.LIMESTONE.defaultBlockState()
+				: y >= Level8Layout.ANCIENT_MIN_Y ? Level8Blocks.MUDSTONE.defaultBlockState() : Level8Blocks.FROST_ROCK.defaultBlockState();
+		if (plan == RUBBLE) return Level8Blocks.RUBBLE.defaultBlockState();
+		if (plan.is(Blocks.END_ROD)) return Level8Blocks.SPIKE.defaultBlockState().setValue(Level8SpikeBlock.FACING, plan.getValue(EndRodBlock.FACING));
+		return plan;
 	}
 
 	private static BlockState sign(int x, int y, int z, int floor) {
@@ -118,7 +131,7 @@ final class Level8ChunkGenerator extends ChunkGenerator {
 		for (int x = 0; x < 16; x++) {
 			for (int z = 0; z < 16; z++) {
 				for (int y = Level8Layout.MIN_Y; y <= Level8Layout.MAX_Y; y++) {
-					BlockState state = blockAt(seed, minX + x, y, minZ + z);
+					BlockState state = placed(blockAt(seed, minX + x, y, minZ + z), y);
 					if (!state.isAir()) chunk.setBlockState(pos.set(x, y, z), state);
 				}
 				// The bedrock lid is the top of every column; nothing below it can raise the heightmaps.
@@ -134,7 +147,7 @@ final class Level8ChunkGenerator extends ChunkGenerator {
 		long seed = planSeed(randomState);
 		BlockState[] states = new BlockState[Level8Layout.HEIGHT];
 		for (int i = 0; i < Level8Layout.HEIGHT; i++) {
-			states[i] = blockAt(seed, x, Level8Layout.MIN_Y + i, z);
+			states[i] = placed(blockAt(seed, x, Level8Layout.MIN_Y + i, z), Level8Layout.MIN_Y + i);
 		}
 		return new NoiseColumn(Level8Layout.MIN_Y, states);
 	}

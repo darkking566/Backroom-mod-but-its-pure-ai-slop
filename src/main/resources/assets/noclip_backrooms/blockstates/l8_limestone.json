@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level8/l8_limestone",
+        "weight": 5
+      },
+      {
+        "model": "noclip_backrooms:block/level8/l8_limestone_v1",
+        "weight": 5
+      },
+      {
+        "model": "noclip_backrooms:block/level8/l8_limestone_v2",
+        "weight": 5
+      },
+      {
+        "model": "noclip_backrooms:block/level8/l8_limestone_1",
+        "weight": 2
+      }
+    ]
+  }
+}
