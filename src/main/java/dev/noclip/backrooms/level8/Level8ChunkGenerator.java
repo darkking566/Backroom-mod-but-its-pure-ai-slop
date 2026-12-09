@@ -10,7 +10,11 @@ import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
+import dev.noclip.backrooms.core.gravity.StillWaterBlock;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.PointedDripstoneBlock;
+import net.minecraft.world.level.block.state.properties.SpeleothemThickness;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -54,7 +58,11 @@ final class Level8ChunkGenerator extends ChunkGenerator {
 
 	static BlockState blockAt(long seed, int x, int y, int z) {
 		if (y <= Level8Layout.MIN_Y || y >= Level8Layout.MAX_Y) return BEDROCK;
-		if (!Level8Layout.inCavern(seed, x, z)) return ROCK;
+		if (y < Level8Caves.ENTRANCE_MIN_Y || !Level8Layout.inCavern(seed, x, z)) {
+			if (Level8Caves.inLink(x, y, z)) return AIR;
+			// Chunks are always built at version 0; Level8Shuffle rewrites reshuffled caves as they load.
+			return state(seed, Level8Caves.fill(seed, Level8Caves.Versions.NONE, x, y, z), x, y, z);
+		}
 		int floor = Level8Layout.floorY(seed, x, z);
 		BlockState sign = sign(x, y, z, floor);
 		if (sign != null) return sign;
@@ -64,6 +72,23 @@ final class Level8ChunkGenerator extends ChunkGenerator {
 			return Math.floorMod(x * 31 + z * 17 + (int) seed, 3) == 0 ? RUBBLE : ROCK;
 		}
 		return ROCK;
+	}
+
+	private static final BlockState SPIKE_UP = Blocks.POINTED_DRIPSTONE.defaultBlockState()
+			.setValue(PointedDripstoneBlock.TIP_DIRECTION, Direction.UP).setValue(PointedDripstoneBlock.THICKNESS, SpeleothemThickness.TIP);
+	private static final BlockState SPIKE_DOWN = SPIKE_UP.setValue(PointedDripstoneBlock.TIP_DIRECTION, Direction.DOWN);
+
+	/** The block for one fill of the cave network; still water pulls toward its cave's floor. */
+	static BlockState state(long seed, Level8Caves.Fill fill, int x, int y, int z) {
+		return switch (fill) {
+			case AIR -> AIR;
+			case ROCK -> ROCK;
+			case RUBBLE -> RUBBLE;
+			case SPIKE_UP -> SPIKE_UP;
+			case SPIKE_DOWN -> SPIKE_DOWN;
+			case PUDDLE -> Level8Blocks.STILL_WATER.defaultBlockState().setValue(StillWaterBlock.PULL, Level8Caves.gravity(seed,
+					Math.floorDiv(x, Level8Caves.CELL), Math.floorDiv(y, Level8Caves.CELL), Math.floorDiv(z, Level8Caves.CELL)));
+		};
 	}
 
 	private static BlockState sign(int x, int y, int z, int floor) {
@@ -89,7 +114,7 @@ final class Level8ChunkGenerator extends ChunkGenerator {
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		int minX = chunk.getPos().getMinBlockX();
 		int minZ = chunk.getPos().getMinBlockZ();
-		// shortcut: every column outside the entrance cavern is solid rock; B06 replaces this with the cave network.
+		// shortcut: every block re-derives its cave (hashes, six tunnel checks); cache per cell if chunk generation shows up slow.
 		for (int x = 0; x < 16; x++) {
 			for (int z = 0; z < 16; z++) {
 				for (int y = Level8Layout.MIN_Y; y <= Level8Layout.MAX_Y; y++) {

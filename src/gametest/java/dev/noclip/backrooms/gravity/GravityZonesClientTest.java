@@ -33,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
  * Run with -Plevels=gravity.
  */
 public final class GravityZonesClientTest implements FabricClientGameTest {
-	private static final AABB ROOM = new AABB(MIN, MIN, MIN, MAX + 1, MAX + 1, MAX + 1);
+	private static final AABB ROOM = PADDED;
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -142,12 +142,7 @@ public final class GravityZonesClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> fill(Level8.active(s), MAX - 3, Blocks.AIR.defaultBlockState()));
 
 			// 7. Stand-in for another player: a mannequin with east gravity drawn on the east wall, seen from the floor.
-			zones(game);
-			server.runOnServer(s -> {
-				ServerLevel level = Level8.active(s);
-				GravityZones.clear(level);
-				Gravity.set(player(s), Direction.DOWN);
-			});
+			zones(game, new Zone(1, ROOM, Direction.DOWN, 1.0F, false));
 			server.runCommand("execute at @p run summon minecraft:mannequin " + (MAX + 0.99) + " " + (MID - 1) + " " + (MID + 0.5) + " {NoGravity:1b}");
 			context.waitTicks(2);
 			server.runOnServer(s -> {

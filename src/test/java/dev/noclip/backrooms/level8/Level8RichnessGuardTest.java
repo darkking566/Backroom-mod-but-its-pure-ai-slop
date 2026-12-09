@@ -170,7 +170,7 @@ class Level8RichnessGuardTest {
 	}
 
 	/** Returns false (and checks nothing) when under half the patch's columns have any open cave. */
-	private static boolean auditPatch(String name, int minY, int maxY, int x0, int z0, Sampler world) {
+	static boolean auditPatch(String name, int minY, int maxY, int x0, int z0, Sampler world) {
 		double floorSum = 0, floorSq = 0, ceilSum = 0, ceilSq = 0;
 		int columns = 0;
 		Set<Feature> features = EnumSet.noneOf(Feature.class);

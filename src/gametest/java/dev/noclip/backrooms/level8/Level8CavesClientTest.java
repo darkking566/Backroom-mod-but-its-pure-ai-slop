@@ -1,0 +1,280 @@
+package dev.noclip.backrooms.level8;
+
+import dev.noclip.backrooms.core.LevelExits;
+import dev.noclip.backrooms.core.gravity.Gravity;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Predicate;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Level 8 B06 (docs/5-樓層/015-Level8-洞穴系統.md 三.3, 四.2, 四.3) in the real game: the three cave profiles and a
+ * sideways cave (lit and dark shots); walking through a real tunnel from a down cave into a sideways one turns you
+ * without a deadly fall; a reshuffled cave is rewritten in loaded chunks and seen by the client; and a cave left alone
+ * for three minutes (aged, not waited) is another cave when you come back, its chunks having been unloaded meanwhile.
+ * Run with -Plevels=8.
+ */
+public final class Level8CavesClientTest implements FabricClientGameTest {
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		try (TestSingleplayerContext game = context.worldBuilder().create()) {
+			var server = game.getServer();
+			game.getConnection().waitForChunksRender();
+			server.runCommand("gamerule send_command_feedback false");
+			server.runCommand("gamerule noclip_backrooms:edge_shift false");
+			server.runOnServer(s -> LevelExits.use(player(s), "8"));
+			server.waitFor(s -> Level8.is(player(s).level()), 100);
+			long seed = server.computeOnServer(s -> Level8ChunkGenerator.planSeed(Level8.active(s).getChunkSource().randomState()));
+			List<int[]> caves = reachable(seed, 400);
+			context.waitTicks(120); // the level's title card fades first
+
+			// 1. The three profiles in down caves, and one sideways cave.
+			for (Level8Caves.Type type : new Level8Caves.Type[] {Level8Caves.Type.TUBE, Level8Caves.Type.VADOSE, Level8Caves.Type.BREAKDOWN}) {
+				Level8Caves.Cell cell = find(seed, caves, c -> c.type() == type && c.gravity() == Direction.DOWN && !c.lying());
+				shootCave(context, game, seed, cell, "l8_b06_" + type.name().toLowerCase());
+			}
+			Level8Caves.Cell sideways = find(seed, caves, c -> c.gravity().getAxis().isHorizontal() && c.type() != Level8Caves.Type.VADOSE);
+			shootCave(context, game, seed, sideways, "l8_b06_sideways_" + sideways.gravity().getSerializedName());
+
+			// 2. Walk a real tunnel from a down cave into a sideways one: you turn, land on its floor, barely hurt.
+			int[] pair = null;
+			Direction way = null;
+			for (int[] c : caves) {
+				if (Level8Caves.gravity(seed, c[0], c[1], c[2]) != Direction.DOWN) continue;
+				for (Direction d : Direction.Plane.HORIZONTAL) {
+					if (Level8Caves.open(seed, c[0], c[1], c[2], d)
+							&& Level8Caves.gravity(seed, c[0] + d.getStepX(), c[1], c[2] + d.getStepZ()).getAxis().isHorizontal()) {
+						pair = c;
+						way = d;
+						break;
+					}
+				}
+				if (pair != null) break;
+			}
+			check(pair != null, "no tunnel from a down cave into a sideways one among the first caves");
+			crossSeam(context, game, seed, pair, way);
+
+			// 3. Reshuffle a cave in loaded chunks: its body is rewritten to the next version, its seams untouched.
+			int[] here = {pair[0], pair[1], pair[2]};
+			check(Level8Caves.shuffles(seed, here[0], here[1], here[2]), "the down cave by the tunnel does not reshuffle");
+			server.runOnServer(s -> player(s).setGameMode(GameType.SPECTATOR));
+			Level8Caves.Cell before = Level8Caves.cell(seed, here[0], here[1], here[2], 0);
+			Level8Caves.Cell after = Level8Caves.cell(seed, here[0], here[1], here[2], 1);
+			server.runOnServer(s -> Level8Shuffle.bump(Level8.active(s), here[0], here[1], here[2]));
+			context.waitTicks(5);
+			server.runOnServer(s -> {
+				ServerLevel level = Level8.active(s);
+				check(Level8Shuffle.version(level, here[0], here[1], here[2]) == 1, "the bump did not take");
+				matches(level, seed, after, "rewritten in loaded chunks");
+				seamsKept(level, seed, before, after);
+			});
+			// The client got the new blocks too.
+			BlockPos changed = server.computeOnServer(s -> firstDifference(seed, before, after));
+			check(changed != null, "versions 0 and 1 of the cave are the same");
+			BlockState want = server.computeOnServer(s -> Level8.active(s).getBlockState(changed));
+			context.waitTicks(10);
+			check(context.computeOnClient(c -> c.level.getBlockState(changed)) == want, "the client still shows the old cave at " + changed);
+
+			// 4. Leave a cave for three minutes: it is another cave when you come back (its chunks unloaded meanwhile).
+			Level8Caves.Cell lost = find(seed, caves, c -> Level8Caves.shuffles(seed, c.cx(), c.cy(), c.cz()) && c.gravity() == Direction.DOWN
+					&& c.type() != Level8Caves.cell(seed, c.cx(), c.cy(), c.cz(), 1).type()
+					&& !(c.cx() == here[0] && c.cy() == here[1] && c.cz() == here[2]));
+			shootCave(context, game, seed, lost, "l8_b06_shuffle_before");
+			check(server.computeOnServer(s -> Level8Shuffle.seen(Level8.active(s), lost.cx(), lost.cy(), lost.cz())), "standing in the cave did not count as near it");
+			Vec3 far = lost.center().add(40 * Level8Caves.CELL, 0, 0);
+			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), far.x, far.y, far.z, Set.of(), 0, 0, true));
+			int chx = Level8Caves.CELL * lost.cx() >> 4, chz = Level8Caves.CELL * lost.cz() >> 4;
+			server.waitFor(s -> Level8.active(s).getChunkSource().getChunkNow(chx, chz) == null, 1200);
+			server.runOnServer(s -> Level8Shuffle.age(Level8.active(s), Level8Shuffle.AWAY_TICKS));
+			server.waitFor(s -> Level8Shuffle.version(Level8.active(s), lost.cx(), lost.cy(), lost.cz()) == 1, 60);
+			shootCave(context, game, seed, lost, "l8_b06_shuffle_after");
+			Level8Caves.Cell lostNow = Level8Caves.cell(seed, lost.cx(), lost.cy(), lost.cz(), 1);
+			server.runOnServer(s -> matches(Level8.active(s), seed, lostNow, "rewritten as its chunks loaded again"));
+		}
+	}
+
+	/** The caves reachable from the first one through open tunnels (breadth first). */
+	static List<int[]> reachable(long seed, int limit) {
+		List<int[]> out = new ArrayList<>();
+		Set<Long> seen = new HashSet<>();
+		ArrayDeque<int[]> queue = new ArrayDeque<>();
+		queue.add(new int[] {Level8Caves.FIRST_X, Level8Caves.FIRST_Y, Level8Caves.FIRST_Z});
+		seen.add(Level8Caves.key(Level8Caves.FIRST_X, Level8Caves.FIRST_Y, Level8Caves.FIRST_Z));
+		while (!queue.isEmpty() && out.size() < limit) {
+			int[] c = queue.poll();
+			out.add(c);
+			for (Direction d : Direction.values()) {
+				if (!Level8Caves.open(seed, c[0], c[1], c[2], d)) continue;
+				int[] n = {c[0] + d.getStepX(), c[1] + d.getStepY(), c[2] + d.getStepZ()};
+				if (seen.add(Level8Caves.key(n[0], n[1], n[2]))) queue.add(n);
+			}
+		}
+		return out;
+	}
+
+	private static Level8Caves.Cell find(long seed, List<int[]> caves, Predicate<Level8Caves.Cell> wanted) {
+		for (int[] c : caves) {
+			Level8Caves.Cell cell = Level8Caves.cell(seed, c[0], c[1], c[2], 0);
+			if (wanted.test(cell)) return cell;
+		}
+		throw new IllegalStateException("no such cave among the first " + caves.size());
+	}
+
+	/** Lit and dark shots from one end of the cave looking at its middle, in the cave's own frame. */
+	private static void shootCave(ClientGameTestContext context, TestSingleplayerContext game, long seed, Level8Caves.Cell cell, String name) {
+		var server = game.getServer();
+		// The viewpoint comes from the cell as given (version 0), so before and after a reshuffle are shot from one place.
+		Vec3 eye = cell.center().add(Gravity.toWorld(cell.gravity(), eyeLocal(seed, cell)));
+		Vec3 look = cell.center().add(Gravity.toWorld(cell.gravity(), new Vec3(0, -4, 0))).subtract(eye).normalize();
+		float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
+		float pitch = (float) Math.toDegrees(-Math.asin(look.y));
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SPECTATOR);
+			p.teleportTo(Level8.active(s), eye.x, eye.y - p.getEyeHeight(), eye.z, Set.of(), yaw, pitch, true);
+		});
+		game.getConnection().waitForChunksDownload();
+		game.getConnection().waitForChunksRender();
+		context.waitTicks(10);
+		server.runCommand("effect give @a minecraft:night_vision 10 0 true");
+		context.waitTicks(6);
+		context.takeScreenshot(name + "_lit_audit");
+		server.runCommand("effect clear @a minecraft:night_vision");
+		context.waitTicks(6);
+		context.takeScreenshot(name + "_play");
+	}
+
+	/** An open spot near one end of the cave, about head high over its floor, in the cave's frame. */
+	private static Vec3 eyeLocal(long seed, Level8Caves.Cell cell) {
+		boolean alongX = new Level8Caves.Shape(seed, cell).alongX;
+		for (int t = -10; t <= -3; t++) {
+			for (int u : new int[] {0, 1, -1, 2, -2, 3, -3}) {
+				for (int y : new int[] {-4, -3, -5, -2}) {
+					Vec3 l = alongX ? new Vec3(t + 0.5, y + 0.5, u + 0.5) : new Vec3(u + 0.5, y + 0.5, t + 0.5);
+					boolean clear = true;
+					for (int dy = -1; dy <= 1 && clear; dy++) {
+						BlockPos p = BlockPos.containing(cell.center().add(Gravity.toWorld(cell.gravity(), l.add(0, dy, 0))));
+						clear = Level8Caves.fill(seed, cell, p.getX(), p.getY(), p.getZ()) == Level8Caves.Fill.AIR;
+					}
+					if (clear) return l;
+				}
+			}
+		}
+		return alongX ? new Vec3(-10, -3, 0.5) : new Vec3(0.5, -3, -10);
+	}
+
+	private static void crossSeam(ClientGameTestContext context, TestSingleplayerContext game, long seed, int[] from, Direction way) {
+		var server = game.getServer();
+		int[] to = {from[0] + way.getStepX(), from[1], from[2] + way.getStepZ()};
+		Direction target = Level8Caves.gravity(seed, to[0], to[1], to[2]);
+		Vec3 a = Level8Caves.tunnelEnd(seed, from[0], from[1], from[2]), b = Level8Caves.tunnelEnd(seed, to[0], to[1], to[2]);
+		Direction.Axis axis = way.getAxis();
+		double seam = Math.max(from[axis == Direction.Axis.X ? 0 : 2], to[axis == Direction.Axis.X ? 0 : 2]) * (double) Level8Caves.CELL;
+		double t = (seam - a.get(axis)) / (b.get(axis) - a.get(axis)) - 5.0 / b.subtract(a).length();
+		Vec3 start = a.add(b.subtract(a).scale(t));
+		float yaw = way.toYRot();
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			p.setHealth(p.getMaxHealth());
+			p.teleportTo(Level8.active(s), start.x, start.y - 0.9, start.z, Set.of(), yaw, 10, true);
+			p.setDeltaMovement(Vec3.ZERO);
+			p.resetFallDistance();
+		});
+		game.getConnection().waitForChunksDownload();
+		context.waitTicks(30);
+		check(server.computeOnServer(s -> Gravity.of(player(s))) == Direction.DOWN, "not upright in the down cave's tunnel");
+		// Like a player would: keep facing the bend of the tunnel ahead and hop up its little steps.
+		Vec3 ahead = a.add(b.subtract(a).scale(Math.min(1.0, t + 10.0 / b.subtract(a).length())));
+		context.getInput().holdKey(o -> o.keyUp);
+		context.getInput().holdKey(o -> o.keyJump);
+		boolean turned = false;
+		for (int i = 0; i < 160 && !turned; i++) {
+			context.runOnClient(c -> {
+				Vec3 go = ahead.subtract(c.player.position());
+				c.player.setYRot((float) Math.toDegrees(Math.atan2(-go.x, go.z)));
+			});
+			context.waitTicks(1);
+			turned = server.computeOnServer(s -> Gravity.of(player(s))) == target;
+		}
+		context.getInput().releaseKey(o -> o.keyJump);
+		context.getInput().releaseKey(o -> o.keyUp);
+		check(turned, "walked the tunnel " + way + " but never turned " + target + ", at " + server.computeOnServer(s -> player(s).position()));
+		for (int i = 0; i < 60; i++) {
+			context.waitTicks(1);
+			if (server.computeOnServer(s -> player(s).onGround())) break;
+		}
+		check(server.computeOnServer(s -> player(s).onGround()), "never landed after turning " + target);
+		check(context.computeOnClient(c -> Gravity.of(c.player)) == target, "the client did not turn " + target);
+		float health = server.computeOnServer(s -> player(s).getHealth());
+		check(health >= server.computeOnServer(s -> player(s).getMaxHealth()) - 3, "crossing into the sideways cave hurt too much: " + health);
+		server.runCommand("effect give @a minecraft:night_vision 10 0 true");
+		context.waitTicks(10);
+		context.takeScreenshot("l8_b06_crossed_" + target.getSerializedName() + "_lit_audit");
+		server.runCommand("effect clear @a minecraft:night_vision");
+		context.waitTicks(6);
+		context.takeScreenshot("l8_b06_crossed_" + target.getSerializedName() + "_play");
+	}
+
+	/** Every block of the cave in loaded chunks is what its version says (rubble may have rolled, so a few may differ). */
+	private static void matches(ServerLevel level, long seed, Level8Caves.Cell cell, String what) {
+		int wrong = 0, checked = 0;
+		for (BlockPos pos : BlockPos.betweenClosed(cell.cx() * Level8Caves.CELL, Math.max(1, cell.cy() * Level8Caves.CELL), cell.cz() * Level8Caves.CELL,
+				cell.cx() * Level8Caves.CELL + Level8Caves.CELL - 1, Math.min(Level8Layout.MAX_Y - 1, cell.cy() * Level8Caves.CELL + Level8Caves.CELL - 1),
+				cell.cz() * Level8Caves.CELL + Level8Caves.CELL - 1)) {
+			if (level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null) continue;
+			Level8Caves.Fill fill = Level8Caves.fill(seed, cell, pos.getX(), pos.getY(), pos.getZ());
+			if (fill == Level8Caves.Fill.RUBBLE) continue;
+			checked++;
+			BlockState have = level.getBlockState(pos);
+			if (have != Level8ChunkGenerator.state(seed, fill, pos.getX(), pos.getY(), pos.getZ()) && !have.is(Blocks.GRAVEL)) wrong++;
+		}
+		check(checked > 10000, what + ": only " + checked + " blocks of the cave were loaded");
+		check(wrong < 30, what + ": " + wrong + " of " + checked + " blocks are not the cave's version " + cell.version());
+	}
+
+	private static void seamsKept(ServerLevel level, long seed, Level8Caves.Cell before, Level8Caves.Cell after) {
+		int x0 = before.cx() * Level8Caves.CELL, y0 = before.cy() * Level8Caves.CELL, z0 = before.cz() * Level8Caves.CELL;
+		for (int i = 0; i < Level8Caves.CELL; i++) {
+			for (int j = 0; j < Level8Caves.CELL; j++) {
+				for (int k : new int[] {0, Level8Caves.SEAM - 1, Level8Caves.CELL - Level8Caves.SEAM, Level8Caves.CELL - 1}) {
+					check(Level8Caves.fill(seed, before, x0 + k, y0 + i, z0 + j) == Level8Caves.fill(seed, after, x0 + k, y0 + i, z0 + j),
+							"the seam moved at x offset " + k);
+				}
+			}
+		}
+	}
+
+	private static BlockPos firstDifference(long seed, Level8Caves.Cell before, Level8Caves.Cell after) {
+		for (BlockPos pos : BlockPos.betweenClosed(before.cx() * Level8Caves.CELL, before.cy() * Level8Caves.CELL, before.cz() * Level8Caves.CELL,
+				before.cx() * Level8Caves.CELL + Level8Caves.CELL - 1, before.cy() * Level8Caves.CELL + Level8Caves.CELL - 1,
+				before.cz() * Level8Caves.CELL + Level8Caves.CELL - 1)) {
+			Level8Caves.Fill a = Level8Caves.fill(seed, before, pos.getX(), pos.getY(), pos.getZ());
+			Level8Caves.Fill b = Level8Caves.fill(seed, after, pos.getX(), pos.getY(), pos.getZ());
+			if ((a == Level8Caves.Fill.AIR) != (b == Level8Caves.Fill.AIR) && a != Level8Caves.Fill.RUBBLE && b != Level8Caves.Fill.RUBBLE) return pos.immutable();
+		}
+		return null;
+	}
+
+	private static void check(boolean ok, String message) {
+		if (!ok) throw new IllegalStateException(message);
+	}
+
+	private static ServerPlayer player(MinecraftServer server) {
+		return server.getPlayerList().getPlayers().getFirst();
+	}
+}

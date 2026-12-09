@@ -122,7 +122,7 @@ public final class Gravity {
 	/** How far past a zone's edge the body's middle must be before it turns (no flicking back and forth on the seam). */
 	static final double DEEP = 0.3;
 
-	/** Once per player tick (mixin ServerPlayerGravityTick): follow the zone the body is in. */
+	/** Once per player tick (core.PlayerTicks): follow the zone the body is in. */
 	public static void tick(ServerPlayer player) {
 		GravityZones.tick(player);
 		ServerLevel level = player.level();
@@ -170,6 +170,7 @@ public final class Gravity {
 	public static void register() {
 		var unused = Synced.DIRECTION;
 		GravityZones.register();
+		dev.noclip.backrooms.core.PlayerTicks.register(Gravity::tick);
 		// Leaving a level always stands you upright again.
 		ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, from, to) -> {
 			if (of(player) != Direction.DOWN) set(player, Direction.DOWN);

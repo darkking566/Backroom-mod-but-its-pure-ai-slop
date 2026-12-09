@@ -1,17 +1,17 @@
 package dev.noclip.backrooms.mixin;
 
-import dev.noclip.backrooms.core.gravity.Gravity;
+import dev.noclip.backrooms.core.PlayerTicks;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Each player follows the gravity zone it is in (core.gravity.Gravity#tick); per player, not a server-wide tick. */
+/** Runs core.PlayerTicks at the end of each player's tick (gravity zones, Level 8 cave shuffling). */
 @Mixin(ServerPlayer.class)
-public abstract class ServerPlayerGravityTick {
+public abstract class ServerPlayerTick {
 	@Inject(method = "tick", at = @At("TAIL"))
-	private void noclip$followGravity(CallbackInfo ci) {
-		Gravity.tick((ServerPlayer) (Object) this);
+	private void noclip$playerTicks(CallbackInfo ci) {
+		PlayerTicks.run((ServerPlayer) (Object) this);
 	}
 }

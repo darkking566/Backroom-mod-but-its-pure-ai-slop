@@ -1,0 +1,368 @@
+package dev.noclip.backrooms.level8;
+
+import dev.noclip.backrooms.core.gravity.Gravity;
+import dev.noclip.backrooms.core.gravity.GravityZones;
+import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * B06 cave network (docs/5-樓層/015-Level8-洞穴系統.md 三.3, 四.2, 四.3): the rock is cut into 32-block cells; most
+ * cells hold one cave, neighbours are joined by round tunnels, and every cave has its own gravity.
+ *
+ * <p>Each cave is drawn in its own gravity's frame (local -y is the cave's floor side), so a cave whose floor is the
+ * east wall really has its floor, puddles and rubble on the east side. Every floor sits at local -7 next to the
+ * middle, where the tunnels come in, so walking in is never a fall. Three profiles:
+ * <ul>
+ *   <li>{@link Type#TUBE} phreatic tube: an elliptical pipe with a wavering bore and a wet belly;</li>
+ *   <li>{@link Type#VADOSE} vadose canyon: tall and narrow, with a water-filled slot cut down its floor; in about a
+ *       quarter of them the slot runs along a wall or the ceiling instead ("不總是可靠");</li>
+ *   <li>{@link Type#BREAKDOWN} breakdown chamber: a wide hall, flat ceiling with holes where slabs fell out, rubble
+ *       heaps and boulders hanging in the air.</li>
+ * </ul>
+ *
+ * <p>Tunnels only run across both caves' gravity (never along it), so no tunnel is a shaft to fall down; going down the
+ * cylinder means walking the walls of sideways caves. The lost caves reshuffle (Level8Shuffle): a cave's
+ * <em>version</em> changes its type and shape, never its gravity, its tunnels, nor anything within {@link #SEAM} of
+ * its faces, so the tunnels always meet whatever version each cave is.
+ */
+public final class Level8Caves {
+	public static final int CELL = 32;
+	static final int HALF = CELL / 2;
+	/** Cave bodies stay this far inside their cell (|local| <= 13); the rest belongs to the tunnels and never changes. */
+	static final int BODY = 13;
+	static final int SEAM = HALF - BODY;
+	static final double TUNNEL_RADIUS = 2.3;
+	/** Tunnels end this far toward each cave's floor from its middle, so their floor meets the cave floor (local -7). */
+	static final double TUNNEL_DROP = 5.0;
+	static final double FLOOR = -7.0;
+	public static final int LAYERS = (Level8Layout.MAX_Y + 1 - Level8Layout.MIN_Y) / CELL;
+
+	/** The first cave, joined to the entrance cavern by its passage: always there, always down, never reshuffled. */
+	public static final int FIRST_X = 1, FIRST_Y = 10, FIRST_Z = 0;
+	/** The entrance cavern owns everything from here up in its four cells (Level8ChunkGenerator). */
+	static final int ENTRANCE_MIN_Y = FIRST_Y * CELL;
+
+	public enum Type {
+		ROCK, TUBE, VADOSE, BREAKDOWN
+	}
+
+	/**
+	 * What a cell holds at one version. {@code slot} is where a canyon's slot is cut, in the cave's frame: 0 floor,
+	 * 1 and 2 the two long walls, 3 the ceiling (lying when it is not the floor).
+	 */
+	public record Cell(int cx, int cy, int cz, Type type, Direction gravity, float strength, boolean flippable, int slot,
+			int version) {
+		public boolean lying() {
+			return type == Type.VADOSE && slot != 0;
+		}
+
+		public Vec3 center() {
+			return new Vec3(cx * CELL + HALF, cy * CELL + HALF, cz * CELL + HALF);
+		}
+
+		public AABB box() {
+			return new AABB(cx * CELL, cy * CELL, cz * CELL, cx * CELL + CELL, cy * CELL + CELL, cz * CELL + CELL);
+		}
+	}
+
+	/** Versions of the reshuffling caves (0 for any not yet reshuffled). */
+	@FunctionalInterface
+	public interface Versions {
+		int of(int cx, int cy, int cz);
+
+		Versions NONE = (x, y, z) -> 0;
+	}
+
+	private Level8Caves() {
+	}
+
+	public static long key(int cx, int cy, int cz) {
+		return ((long) cx & 0x3FFFFFL) | (((long) cy & 0xFFFFFL) << 22) | (((long) cz & 0x3FFFFFL) << 42);
+	}
+
+	/** The four cells around the entrance cavern's top layers: kept as rock (the cavern is drawn there instead). */
+	static boolean entranceCell(int cx, int cy, int cz) {
+		return (cx == -1 || cx == 0) && (cz == -1 || cz == 0) && cy >= FIRST_Y;
+	}
+
+	static boolean first(int cx, int cy, int cz) {
+		return cx == FIRST_X && cy == FIRST_Y && cz == FIRST_Z;
+	}
+
+	/** The first cave's three neighbours on its layer (west is the entrance): always there, down, and open to it. */
+	static boolean besideFirst(int cx, int cy, int cz) {
+		return cy == FIRST_Y && Math.abs(cx - FIRST_X) + Math.abs(cz - FIRST_Z) == 1 && !entranceCell(cx, cy, cz);
+	}
+
+	/** Whether this cave reshuffles when nobody is near (every cave but the first; B09 adds the Ninth Avenue). */
+	public static boolean shuffles(long seed, int cx, int cy, int cz) {
+		return !first(cx, cy, cz) && exists(seed, cx, cy, cz);
+	}
+
+	// ---- hashing --------------------------------------------------------------------------------------------------
+
+	static double unit(long seed, int a, int b, int c, int salt) {
+		long h = seed ^ 0x9E3779B97F4A7C15L * (salt + 1);
+		h ^= a * 0xBF58476D1CE4E5B9L;
+		h = Long.rotateLeft(h, 23) ^ b * 0x94D049BB133111EBL;
+		h = Long.rotateLeft(h, 29) ^ c * 0xD6E8FEB86659FD93L;
+		h ^= h >>> 31;
+		h *= 0xBF58476D1CE4E5B9L;
+		h ^= h >>> 29;
+		return (h >>> 11) * 0x1.0p-53;
+	}
+
+	static boolean exists(long seed, int cx, int cy, int cz) {
+		if (cy < 0 || cy >= LAYERS) return false;
+		if (first(cx, cy, cz) || besideFirst(cx, cy, cz)) return true;
+		if (entranceCell(cx, cy, cz)) return false;
+		return unit(seed, cx, cy, cz, 1) < 0.9;
+	}
+
+	/** Whether the tunnel between this cell and the next one along {@code d} is open (the same from both sides). */
+	static boolean open(long seed, int cx, int cy, int cz, Direction d) {
+		int nx = cx + d.getStepX(), ny = cy + d.getStepY(), nz = cz + d.getStepZ();
+		if (!exists(seed, cx, cy, cz) || !exists(seed, nx, ny, nz)) return false;
+		// Never along either cave's gravity: that tunnel would be a shaft to fall down.
+		Direction.Axis axis = d.getAxis();
+		if (axis == gravity(seed, cx, cy, cz).getAxis() || axis == gravity(seed, nx, ny, nz).getAxis()) return false;
+		if (first(cx, cy, cz) || first(nx, ny, nz)) return true;
+		int ax = Math.min(cx, nx), ay = Math.min(cy, ny), az = Math.min(cz, nz);
+		return unit(seed, ax, ay, az, 10 + axis.ordinal()) < 0.9;
+	}
+
+	private static final Direction[] SIDEWAYS = {Direction.UP, Direction.EAST, Direction.WEST, Direction.SOUTH, Direction.NORTH};
+
+	/** Gravity never depends on the version: a reshuffled cave keeps its floor. */
+	static Direction gravity(long seed, int cx, int cy, int cz) {
+		if (first(cx, cy, cz) || besideFirst(cx, cy, cz)) return Direction.DOWN;
+		double g = unit(seed, cx, cy, cz, 2);
+		return g < 0.4 ? Direction.DOWN : SIDEWAYS[Math.min(4, (int) ((g - 0.4) / 0.6 * 5))];
+	}
+
+	static float strength(long seed, int cx, int cy, int cz) {
+		if (first(cx, cy, cz)) return 1.0F;
+		if (gravity(seed, cx, cy, cz) == Direction.DOWN && unit(seed, cx, cy, cz, 3) < 0.6) return 1.0F;
+		return Math.round((0.6 + 0.8 * unit(seed, cx, cy, cz, 4)) * 10) / 10.0F;
+	}
+
+	/** About a third of the caves can suddenly flip (四.3); the first cave never. */
+	static boolean flippable(long seed, int cx, int cy, int cz) {
+		return !first(cx, cy, cz) && unit(seed, cx, cy, cz, 5) < 0.35;
+	}
+
+	public static Cell cell(long seed, int cx, int cy, int cz, int version) {
+		if (!exists(seed, cx, cy, cz)) return new Cell(cx, cy, cz, Type.ROCK, Direction.DOWN, 1.0F, false, 0, version);
+		double t = unit(seed, cx, cy, cz, 20 + version * 7);
+		Type type = t < 0.34 ? Type.TUBE : t < 0.67 ? Type.VADOSE : Type.BREAKDOWN;
+		int slot = 0;
+		if (type == Type.VADOSE && !first(cx, cy, cz) && unit(seed, cx, cy, cz, 21 + version * 7) < 0.25) {
+			slot = 1 + (int) (unit(seed, cx, cy, cz, 22 + version * 7) * 3);
+		}
+		return new Cell(cx, cy, cz, type, gravity(seed, cx, cy, cz), strength(seed, cx, cy, cz), flippable(seed, cx, cy, cz),
+				slot, version);
+	}
+
+	/** Which way a canyon's slot points, in world terms (the cave's gravity unless it is lying). */
+	public static Direction slotDirection(long seed, Cell c) {
+		Shape s = new Shape(seed, c);
+		Vec3 local = switch (c.slot()) {
+			case 1 -> s.alongX ? new Vec3(0, 0, 1) : new Vec3(1, 0, 0);
+			case 2 -> s.alongX ? new Vec3(0, 0, -1) : new Vec3(-1, 0, 0);
+			case 3 -> new Vec3(0, 1, 0);
+			default -> new Vec3(0, -1, 0);
+		};
+		return Direction.getApproximateNearest(Gravity.toWorld(c.gravity(), local));
+	}
+
+	/** Level 8's gravity field (GravityZones.Field): one zone per cave, the first cave left to normal gravity. */
+	public static GravityZones.@Nullable Zone zone(long seed, int x, int y, int z) {
+		int cx = Math.floorDiv(x, CELL), cy = Math.floorDiv(y, CELL), cz = Math.floorDiv(z, CELL);
+		if (!exists(seed, cx, cy, cz) || first(cx, cy, cz)) return null;
+		long k = key(cx, cy, cz);
+		AABB box = new AABB(cx * CELL, cy * CELL, cz * CELL, cx * CELL + CELL, cy * CELL + CELL, cz * CELL + CELL);
+		return new GravityZones.Zone((int) (k ^ (k >>> 32)), box, gravity(seed, cx, cy, cz), strength(seed, cx, cy, cz),
+				flippable(seed, cx, cy, cz));
+	}
+
+	// ---- shapes -----------------------------------------------------------------------------------------------------
+
+	/** What fills a block of the network; SPIKE_UP/DOWN point along the world's y axis. */
+	public enum Fill {
+		AIR, ROCK, RUBBLE, PUDDLE, SPIKE_UP, SPIKE_DOWN
+	}
+
+	public static Fill fill(long seed, Versions versions, int x, int y, int z) {
+		int cx = Math.floorDiv(x, CELL), cy = Math.floorDiv(y, CELL), cz = Math.floorDiv(z, CELL);
+		if (!exists(seed, cx, cy, cz)) return Fill.ROCK;
+		return fill(seed, cell(seed, cx, cy, cz, first(cx, cy, cz) ? 0 : versions.of(cx, cy, cz)), x, y, z);
+	}
+
+	/** The block at (x, y, z), which must be inside {@code c}. */
+	static Fill fill(long seed, Cell c, int x, int y, int z) {
+		if (c.type() == Type.ROCK) return Fill.ROCK;
+		double px = x + 0.5 - (c.cx() * CELL + HALF), py = y + 0.5 - (c.cy() * CELL + HALF), pz = z + 0.5 - (c.cz() * CELL + HALF);
+		if (tunnel(seed, c, px, py, pz)) return Fill.AIR;
+		Vec3 l = Gravity.toLocal(c.gravity(), new Vec3(px, py, pz));
+		Shape s = new Shape(seed, c);
+		if (!s.body(l.x, l.y, l.z)) return Fill.ROCK;
+		if (s.puddle(l.y)) return Fill.PUDDLE;
+		boolean floor = !s.body(l.x, l.y - 1, l.z);
+		boolean ceiling = !s.body(l.x, l.y + 1, l.z);
+		double r = unit(seed ^ c.version(), x, y, z, 40);
+		if (floor) {
+			if (r < 0.2) return Fill.RUBBLE;
+			if (r < 0.26) return spike(c.gravity(), true);
+		} else if (ceiling && r < 0.1) {
+			return spike(c.gravity(), false);
+		}
+		return Fill.AIR;
+	}
+
+	/** A dripstone growing out of the cave's floor or hanging from its ceiling; sideways caves get rubble instead. */
+	private static Fill spike(Direction gravity, boolean fromFloor) {
+		if (gravity == Direction.DOWN) return fromFloor ? Fill.SPIKE_UP : Fill.SPIKE_DOWN;
+		if (gravity == Direction.UP) return fromFloor ? Fill.SPIKE_DOWN : Fill.SPIKE_UP;
+		// shortcut: dripstone only points up or down, so sideways caves have no spikes; B07 makes an l8_ spike that faces any way.
+		return fromFloor ? Fill.RUBBLE : Fill.AIR;
+	}
+
+	/** Where a cell's tunnels end: toward that cave's floor from its middle. */
+	static Vec3 tunnelEnd(long seed, int cx, int cy, int cz) {
+		Direction g = gravity(seed, cx, cy, cz);
+		return new Vec3(cx * CELL + HALF + g.getStepX() * TUNNEL_DROP, cy * CELL + HALF + g.getStepY() * TUNNEL_DROP,
+				cz * CELL + HALF + g.getStepZ() * TUNNEL_DROP);
+	}
+
+	/** Round tunnels from this cave's end to each open neighbour's end (p is the offset from the cell's middle). */
+	private static boolean tunnel(long seed, Cell c, double px, double py, double pz) {
+		Vec3 p = c.center().add(px, py, pz);
+		Vec3 a = tunnelEnd(seed, c.cx(), c.cy(), c.cz());
+		// Bores swell and pinch along their length (by world position, so both caves agree at the seam).
+		double r = TUNNEL_RADIUS + 0.6 * Math.sin(p.x * 0.5 + p.y * 0.4 + p.z * 0.45) + 0.4 * Math.sin(p.x * 1.3 - p.y * 1.1 + p.z * 1.7);
+		for (Direction d : Direction.values()) {
+			if (!open(seed, c.cx(), c.cy(), c.cz(), d)) continue;
+			Vec3 b = tunnelEnd(seed, c.cx() + d.getStepX(), c.cy() + d.getStepY(), c.cz() + d.getStepZ());
+			if (segmentDistanceSqr(p, a, b) < r * r) return true;
+		}
+		return false;
+	}
+
+	static double segmentDistanceSqr(Vec3 p, Vec3 a, Vec3 b) {
+		Vec3 ab = b.subtract(a), ap = p.subtract(a);
+		double t = Mth.clamp(ap.dot(ab) / ab.lengthSqr(), 0.0, 1.0);
+		return ap.subtract(ab.scale(t)).lengthSqr();
+	}
+
+	/** One version of one cave, in its gravity's frame (offsets from the cell's middle). */
+	static final class Shape {
+		final long seed;
+		final Cell c;
+		final double ph, size;
+		final boolean alongX;
+
+		Shape(long seed, Cell c) {
+			this.seed = seed;
+			this.c = c;
+			this.ph = unit(seed, c.cx(), c.cy(), c.cz(), 30 + c.version()) * Math.PI * 2;
+			this.alongX = unit(seed, c.cx(), c.cy(), c.cz(), 31 + c.version()) < 0.5;
+			this.size = unit(seed, c.cx(), c.cy(), c.cz(), 32 + c.version());
+		}
+
+		boolean body(double lx, double ly, double lz) {
+			if (Math.abs(lx) > BODY || Math.abs(ly) > BODY || Math.abs(lz) > BODY) return false;
+			double t = alongX ? lx : lz, u = alongX ? lz : lx;
+			return switch (c.type()) {
+				case ROCK -> false;
+				case TUBE -> {
+					// A wavering elliptical bore, wider than tall, rising and dipping either side of the middle (where the tunnels
+					// come in at the floor line), capped at its ends.
+					double a = 4.5 + 1.5 * size + 0.8 * Math.sin(t * 0.37 + ph), b = 3.2 + size + 1.0 * Math.cos(t * 0.29 - ph);
+					double du = u - 1.6 * Math.sin(t * 0.21 + ph), dv = ly - (FLOOR + b + (size < 0.5 ? 3.0 : -3.0) * Math.sin(t * 0.4));
+					double cap = Math.max(0, Math.abs(t) - (BODY - 3)) / 3.0;
+					// The upper half is lumpier: swells, dips and small domes in the roof.
+					double r = dv > 0 ? Math.max(1.8, b + 2.0 * Math.sin(t * 0.55 + ph) * Math.cos(u * 0.6 - ph) + dome(t, u)) : b + 1.6 * Math.sin(t * 0.9 + ph) * Math.sin(u * 0.9 - ph);
+					yield du * du / (a * a) + dv * dv / (r * r) + cap * cap < 1.0;
+				}
+				case VADOSE -> {
+					if (Math.abs(t) > BODY - 1) yield false;
+					double s = u - 2.0 * Math.sin(t * 0.19 + ph);
+					double du = Math.abs(s);
+					double top = 8.5 + 1.5 * Math.sin(t * 0.31 - ph) + 0.8 * Math.cos(u * 0.9 + ph);
+					double slot = 0.9 + 0.3 * size;
+					double w = 2.2 + 0.9 * Math.sin(t * 0.43 + ph) + 0.5 * size + (ly - FLOOR) * 0.06;
+					if (ly >= FLOOR && ly <= top && du < w) yield true;
+					yield switch (c.slot()) {
+						case 0 -> ly >= FLOOR - 3 && ly < FLOOR && du < slot;
+						case 1, 2 -> {
+							double side = c.slot() == 1 ? s : -s;
+							yield Math.abs(ly + 2) < slot && side > 0 && side < w + 4;
+						}
+						default -> ly > top && ly <= top + 4 && du < slot;
+					};
+				}
+				case BREAKDOWN -> {
+					// Wide hall: heaped floor, flat ceiling with holes where slabs fell out, boulders hanging in the air.
+					double rx = 10.5 + 1.2 * Math.sin(lz * 0.35 + ph), rz = 10.5 + 1.2 * Math.cos(lx * 0.33 - ph);
+					if (Math.abs(lx) > rx || Math.abs(lz) > rz) yield false;
+					double heap = 2.0 + 2.6 * Math.sin(lx * 0.41 + ph) * Math.cos(lz * 0.37 - ph) + 1.4 * Math.sin((lx + lz) * 0.5);
+					if (ly < FLOOR - 1 + heap || ly > 8 + pocket(lx, lz)) yield false;
+					yield !boulder(lx, ly, lz);
+				}
+			};
+		}
+
+		/** Domes dissolved up into a tube's roof, on about a third of its 2x2 patches. */
+		private double dome(double t, double u) {
+			return unit(seed, c.cx() * 16 + Mth.floor(t / 2), c.cy(), c.cz() * 16 + Mth.floor(u / 2), 90 + c.version()) < 0.35 ? 3.0 : 0.0;
+		}
+
+		/** How deep a fallen-out slab left a hole in a breakdown chamber's flat ceiling (0 where none did). */
+		private int pocket(double lx, double lz) {
+			int px = Mth.floor(lx / 3), pz = Mth.floor(lz / 3);
+			if (unit(seed, c.cx() * 16 + px, c.cy(), c.cz() * 16 + pz, 80 + c.version()) >= 0.35) return 0;
+			return 3 + (int) (unit(seed, c.cx() * 16 + px, c.cy(), c.cz() * 16 + pz, 81 + c.version()) * 3);
+		}
+
+		/** Two to four boulders floating in a breakdown chamber. */
+		private boolean boulder(double lx, double ly, double lz) {
+			int n = 2 + (int) (unit(seed, c.cx(), c.cy(), c.cz(), 50 + c.version()) * 3);
+			for (int i = 0; i < n; i++) {
+				int salt = 60 + i * 3 + c.version() * 17;
+				double bx = (unit(seed, c.cx(), c.cy(), c.cz(), salt) - 0.5) * 12;
+				double by = unit(seed, c.cx(), c.cy(), c.cz(), salt + 1) * 4;
+				double bz = (unit(seed, c.cx(), c.cy(), c.cz(), salt + 2) - 0.5) * 12;
+				double r = 1.8 + unit(seed, c.cx(), c.cy(), c.cz(), 63 + i) * 1.2;
+				double dx = lx - bx, dy = ly - by, dz = lz - bz;
+				if (dx * dx + dy * dy * 1.4 + dz * dz < r * r) return true;
+			}
+			return false;
+		}
+
+		/** Water lies in the lowest dips: a canyon's slot (when it is in the floor), a tube's belly, hollows between heaps. */
+		boolean puddle(double ly) {
+			return switch (c.type()) {
+				case VADOSE -> c.slot() == 0 && ly < FLOOR;
+				case TUBE -> ly < FLOOR - 1.5;
+				case BREAKDOWN -> ly < FLOOR - 0.6;
+				case ROCK -> false;
+			};
+		}
+	}
+
+	// ---- the passage from the entrance cavern --------------------------------------------------------------------
+
+	static final Vec3 LINK_FROM = new Vec3(13.5, Level8Layout.POOL_TOP + 3.5, 0.5);
+
+	static Vec3 linkTo() {
+		return tunnelEnd(0L, FIRST_X, FIRST_Y, FIRST_Z);
+	}
+
+	/** The sloping passage from the cavern's east side into the first cave. */
+	static boolean inLink(int x, int y, int z) {
+		return segmentDistanceSqr(new Vec3(x + 0.5, y + 0.5, z + 0.5), LINK_FROM, linkTo()) < TUNNEL_RADIUS * TUNNEL_RADIUS;
+	}
+}

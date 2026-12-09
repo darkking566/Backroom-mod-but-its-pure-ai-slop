@@ -1,11 +1,15 @@
 package dev.noclip.backrooms.core.gravity;
 
+import dev.noclip.backrooms.core.BackroomsDimensions;
 import dev.noclip.backrooms.core.ServerState;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.ToLongFunction;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -17,6 +21,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -48,7 +53,22 @@ public final class GravityZones {
 		}
 	}
 
-	private record Flip(Direction to, long at) {
+	private record Flip(Zone zone, Direction to, long at) {
+	}
+
+	/**
+	 * Gravity a level computes from its seed (Level 8: one zone per cave) instead of listing boxes: both sides compute
+	 * it, the client from the seed it is sent. Listed zones (put) sit on top of it.
+	 */
+	@FunctionalInterface
+	public interface Field {
+		@Nullable Zone at(long seed, int x, int y, int z);
+	}
+
+	private record FieldEntry(String levelKey, Field field, ToLongFunction<ServerLevel> seed) {
+	}
+
+	private record Bound(String levelKey, Field field, long seed) {
 	}
 
 	public static final int WARNING_TICKS = 60;
@@ -60,25 +80,57 @@ public final class GravityZones {
 	private static final Map<ResourceKey<Level>, Map<Integer, Flip>> FLIPS = ServerState.track(new HashMap<>());
 	/** What each player's client was last sent: level and version. */
 	private static final Map<UUID, String> SENT = ServerState.track(new HashMap<>());
+	/** Registered once at start-up, by level key (BackroomsDimensions). */
+	private static final List<FieldEntry> FIELDS = new CopyOnWriteArrayList<>();
+	/** The field of each open level, with its seed (empty: none). */
+	private static final Map<ResourceKey<Level>, Optional<Bound>> BOUND = ServerState.track(new HashMap<>());
 	/** The client's copy for the level it is in (set by GravityClient; null when that level has none). */
 	private static volatile @Nullable List<Zone> clientZones;
+	private static volatile @Nullable Bound clientField;
 
 	private GravityZones() {
 	}
 
 	public static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(GravityZonesPayload.TYPE, GravityZonesPayload.STREAM_CODEC);
-		ServerLevelEvents.UNLOAD.register((server, level) -> clear(level));
+		ServerLevelEvents.UNLOAD.register((server, level) -> {
+			clear(level);
+			BOUND.remove(level.dimension());
+		});
+	}
+
+	public static void registerField(String levelKey, Field field, ToLongFunction<ServerLevel> seed) {
+		FIELDS.add(new FieldEntry(levelKey, field, seed));
+	}
+
+	private static @Nullable Bound bound(Level level) {
+		if (level.isClientSide()) return clientField;
+		if (!(level instanceof ServerLevel server)) return null;
+		return BOUND.computeIfAbsent(level.dimension(), k -> {
+			String key = BackroomsDimensions.key(server);
+			for (FieldEntry f : FIELDS) if (f.levelKey().equals(key)) return Optional.of(new Bound(key, f.field(), f.seed().applyAsLong(server)));
+			return Optional.empty();
+		}).orElse(null);
+	}
+
+	/** The zone at a point: listed zones first (later wins), then the level's field. */
+	public static @Nullable Zone zoneAt(Level level, Vec3 point) {
+		List<Zone> zones = level.isClientSide() ? clientZones : ZONES.get(level.dimension());
+		if (zones != null) {
+			for (int i = zones.size() - 1; i >= 0; i--) if (zones.get(i).box().contains(point)) return zones.get(i);
+		}
+		Bound field = bound(level);
+		return field == null ? null : field.field().at(field.seed(), Mth.floor(point.x), Mth.floor(point.y), Mth.floor(point.z));
 	}
 
 	/** Direction and strength at a point, on either side. */
 	public static Pull at(Level level, Vec3 point) {
-		List<Zone> zones = level.isClientSide() ? clientZones : ZONES.get(level.dimension());
-		return zones == null ? Pull.NORMAL : at(zones, point);
+		Zone zone = zoneAt(level, point);
+		return zone == null ? Pull.NORMAL : new Pull(zone.direction(), zone.strength());
 	}
 
 	static Pull at(List<Zone> zones, Vec3 point) {
-		// shortcut: a linear scan, fine for dozens of zones; index by chunk when B06 puts hundreds in one level.
+		// Listed zones are few (tests, flipped caves); the many caves of a level come from its Field.
 		for (int i = zones.size() - 1; i >= 0; i--) {
 			Zone z = zones.get(i);
 			if (z.box().contains(point)) return new Pull(z.direction(), z.strength());
@@ -88,6 +140,7 @@ public final class GravityZones {
 
 	/** Whether this level decides gravity by zones at all. */
 	public static boolean zoned(Level level) {
+		if (bound(level) != null) return true;
 		return level.isClientSide() ? clientZones != null : ZONES.containsKey(level.dimension());
 	}
 
@@ -110,12 +163,14 @@ public final class GravityZones {
 
 	/** Starts the three-second warning; the zone turns when it runs out. */
 	public static void flip(ServerLevel level, int id, Direction to) {
-		FLIPS.computeIfAbsent(level.dimension(), k -> new HashMap<>()).put(id, new Flip(to, level.getGameTime() + WARNING_TICKS));
 		Zone zone = find(level, id);
-		if (zone != null) {
-			Vec3 c = zone.box().getCenter();
-			level.playSound(null, c.x, c.y, c.z, SoundEvents.AMBIENT_CAVE.value(), SoundSource.AMBIENT, 4.0F, 0.5F);
-		}
+		if (zone != null) flip(level, zone, to);
+	}
+
+	public static void flip(ServerLevel level, Zone zone, Direction to) {
+		FLIPS.computeIfAbsent(level.dimension(), k -> new HashMap<>()).put(zone.id(), new Flip(zone, to, level.getGameTime() + WARNING_TICKS));
+		Vec3 c = zone.box().getCenter();
+		level.playSound(null, c.x, c.y, c.z, SoundEvents.AMBIENT_CAVE.value(), SoundSource.AMBIENT, 4.0F, 0.5F);
 	}
 
 	public static boolean flipping(ServerLevel level, int id) {
@@ -128,34 +183,28 @@ public final class GravityZones {
 		return null;
 	}
 
-	private static @Nullable Zone zoneAt(ServerLevel level, Vec3 point) {
-		List<Zone> zones = ZONES.getOrDefault(level.dimension(), List.of());
-		for (int i = zones.size() - 1; i >= 0; i--) if (zones.get(i).box().contains(point)) return zones.get(i);
-		return null;
-	}
-
 	private static void changed(ServerLevel level) {
 		VERSIONS.merge(level.dimension(), 1, Integer::sum);
 	}
 
-	/** Once per player tick (ServerPlayerGravityTick): send the zones, run flips and warnings, maybe start a flip. */
+	/** Once per player tick (core.PlayerTicks via Gravity#tick): send the zones, run flips and warnings, maybe start a flip. */
 	static void tick(ServerPlayer player) {
 		ServerLevel level = player.level();
 		String key = level.dimension().identifier() + "#" + VERSIONS.getOrDefault(level.dimension(), 0);
 		if (!key.equals(SENT.get(player.getUUID()))) {
 			SENT.put(player.getUUID(), key);
 			List<Zone> zones = ZONES.get(level.dimension());
-			ServerPlayNetworking.send(player, new GravityZonesPayload(zones != null, zones == null ? List.of() : List.copyOf(zones)));
+			Bound field = bound(level);
+			ServerPlayNetworking.send(player, new GravityZonesPayload(zones != null, zones == null ? List.of() : List.copyOf(zones),
+					field == null ? "" : field.levelKey(), field == null ? 0L : field.seed()));
 		}
 		Map<Integer, Flip> flips = FLIPS.get(level.dimension());
 		if (flips != null && !flips.isEmpty()) {
 			long now = level.getGameTime();
 			for (var it = flips.entrySet().iterator(); it.hasNext(); ) {
 				var e = it.next();
-				Zone zone = find(level, e.getKey());
-				if (zone == null) {
-					it.remove();
-				} else if (now >= e.getValue().at()) {
+				Zone zone = e.getValue().zone();
+				if (now >= e.getValue().at()) {
 					it.remove();
 					put(level, zone.turned(e.getValue().to()));
 				} else if (zone.box().contains(player.position()) && now % 4 == 0) {
@@ -168,8 +217,9 @@ public final class GravityZones {
 			Direction to;
 			do {
 				to = Direction.getRandom(player.getRandom());
-			} while (to == here.direction());
-			flip(level, here.id(), to);
+				// Only ever onto a side wall: flipping onto the ceiling of a tall cave would be a fall nobody survives.
+			} while (to.getAxis() == here.direction().getAxis());
+			flip(level, here, to);
 		}
 	}
 
@@ -193,9 +243,13 @@ public final class GravityZones {
 	/** Client side: the zones of the level the client is in. */
 	public static void receive(GravityZonesPayload payload) {
 		clientZones = payload.zoned() ? List.copyOf(payload.zones()) : null;
+		Bound field = null;
+		for (FieldEntry f : FIELDS) if (f.levelKey().equals(payload.field())) field = new Bound(f.levelKey(), f.field(), payload.seed());
+		clientField = field;
 	}
 
 	public static void clientLeft() {
 		clientZones = null;
+		clientField = null;
 	}
 }

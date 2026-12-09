@@ -3,6 +3,7 @@ package dev.noclip.backrooms.level8;
 import dev.noclip.backrooms.BackroomsMod;
 import dev.noclip.backrooms.core.BackroomsDimensions;
 import dev.noclip.backrooms.core.LevelExits;
+import dev.noclip.backrooms.core.gravity.GravityZones;
 import java.util.List;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -55,6 +56,8 @@ public final class Level8 {
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("level_8"), Level8ChunkGenerator.CODEC);
 		BackroomsDimensions.registerSpec(KEY, Level8ChunkGenerator::new);
 		Level8Exits.register();
+		Level8Shuffle.register();
+		GravityZones.registerField(KEY, Level8Caves::zone, level -> Level8ChunkGenerator.planSeed(level.getChunkSource().randomState()));
 		LevelExits.open(KEY, Level8Travel::enter);
 	}
 }

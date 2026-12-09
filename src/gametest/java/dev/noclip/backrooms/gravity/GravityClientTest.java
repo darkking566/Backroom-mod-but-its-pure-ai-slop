@@ -46,8 +46,9 @@ public final class GravityClientTest implements FabricClientGameTest {
 			}
 
 			// Leaving the level always stands you upright.
-			server.runOnServer(s -> Gravity.set(player(s), Direction.UP));
+			server.runOnServer(s -> pull(Level8.active(s), Direction.UP));
 			context.waitTicks(10);
+			check(server.computeOnServer(s -> Gravity.of(player(s))) == Direction.UP, "never turned up before leaving");
 			server.runOnServer(s -> LevelExits.use(player(s), "7"));
 			server.waitFor(s -> !Level8.is(player(s).level()), 120);
 			context.waitTicks(10);
@@ -72,7 +73,11 @@ public final class GravityClientTest implements FabricClientGameTest {
 		game.getConnection().waitForChunksDownload();
 		server.runOnServer(s -> {
 			var level = Level8.active(s);
+			// A stone shell first: the caves (B06) may run right past the room.
+			for (BlockPos pos : BlockPos.betweenClosed(MIN - 1, MIN - 1, MIN - 1, MAX + 1, MAX + 1, MAX + 1)) level.setBlock(pos, Blocks.STONE.defaultBlockState(), 2);
 			for (BlockPos pos : BlockPos.betweenClosed(MIN, MIN, MIN, MAX, MAX, MAX)) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+			// Level 8's caves decide gravity everywhere now: one zone over the room (and two blocks past it) overrides them.
+			pull(level, Direction.DOWN);
 			// A lamp in the middle of the ceiling so the dark shots show something.
 			level.setBlock(new BlockPos(MID, MAX + 1, MID), Blocks.GLOWSTONE.defaultBlockState(), 2);
 		});
@@ -100,7 +105,7 @@ public final class GravityClientTest implements FabricClientGameTest {
 			p.resetFallDistance();
 		});
 		context.waitTicks(5);
-		server.runOnServer(s -> Gravity.set(player(s), g));
+		server.runOnServer(s -> pull(Level8.active(s), g));
 		waitGrounded(context, game, g, "after turning " + name);
 		check(context.computeOnClient(c -> Gravity.of(c.player)) == g, name + ": client never turned");
 		if (g == Direction.UP) {
@@ -229,6 +234,14 @@ public final class GravityClientTest implements FabricClientGameTest {
 			c.player.setXRot(45);
 			c.player.xRotO = 45;
 		});
+	}
+
+	/** The room, two blocks past its walls (so the turn's edge check never looks outside it). */
+	static final AABB PADDED = new AABB(MIN - 2, MIN - 2, MIN - 2, MAX + 3, MAX + 3, MAX + 3);
+
+	/** Turns the room's gravity (a listed zone over it, id 99). */
+	static void pull(net.minecraft.server.level.ServerLevel level, Direction g) {
+		dev.noclip.backrooms.core.gravity.GravityZones.put(level, new dev.noclip.backrooms.core.gravity.GravityZones.Zone(99, PADDED, g, 1.0F, false));
 	}
 
 	static void check(boolean ok, String message) {

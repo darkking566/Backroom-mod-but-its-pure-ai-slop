@@ -21,7 +21,7 @@
 		"ProjectileGravity",
 		"ServerLevelMirrorEffects",
 		"ServerMoveGravity",
-		"ServerPlayerGravityTick",
+		"ServerPlayerTick",
 		"TrackedEntityTorus"
 	],
 	"injectors": {

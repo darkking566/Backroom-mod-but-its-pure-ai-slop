@@ -55,7 +55,8 @@ class Level8LayoutTest {
 		for (long seed : SEEDS) {
 			assertTrue(Level8ChunkGenerator.blockAt(seed, 500, Level8Layout.MIN_Y, -300).is(Blocks.BEDROCK));
 			assertTrue(Level8ChunkGenerator.blockAt(seed, 500, Level8Layout.MAX_Y, -300).is(Blocks.BEDROCK));
-			assertTrue(Level8ChunkGenerator.blockAt(seed, 500, 200, -300).is(Blocks.STONE));
+			// Cell corners are rock whatever the caves (B06) do: tunnels run between the middles.
+			assertTrue(Level8ChunkGenerator.blockAt(seed, 512, 192, -320).is(Blocks.STONE));
 		}
 	}
 
