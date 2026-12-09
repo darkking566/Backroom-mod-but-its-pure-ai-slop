@@ -1,0 +1,34 @@
+package dev.noclip.backrooms.level8;
+
+import dev.noclip.backrooms.core.ExitSigns;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
+
+/** Words in Level 8 (core.ExitSigns). B02: only the M.E.G. welcome sign by the entrance pool; B21 adds every exit. */
+final class Level8Exits {
+	/** Scratched-in words are pale against the dark limestone. */
+	private static final int CARVED = 0xC8C2B4;
+	/** The sign's paint (plan: M.E.G. sign yellow-green). */
+	static final int MEG_PAINT = 0xC9E05A;
+
+	private Level8Exits() {
+	}
+
+	static void register() {
+		ExitSigns.level(Level8::is, CARVED).extra(Level8Exits::planned).register();
+	}
+
+	static ExitSigns.Hint welcome() {
+		BlockPos board = new BlockPos(Level8Layout.POOL_X, Level8Layout.SIGN_Y, Level8Layout.SIGN_Z);
+		return ExitSigns.onWall("l8.welcome", board, Direction.SOUTH, 120).inColor(MEG_PAINT);
+	}
+
+	private static List<ExitSigns.Hint> planned(ServerLevel level, ChunkPos chunk) {
+		ExitSigns.Hint hint = welcome();
+		int x = (int) Math.floor(hint.at().x), z = (int) Math.floor(hint.at().z);
+		return x >> 4 == chunk.x() && z >> 4 == chunk.z() ? List.of(hint) : List.of();
+	}
+}

@@ -1,7 +1,7 @@
 # Level 8：洞穴系統（Cave System）
 
 - **分類**：主樓層（核心・地下洞穴求生、沿路逃離與迷途層）
-- **目前狀態**：企劃定案（2026-12-09 讀完兩版原文寫成，同日使用者拍板第一節；尚未進入程式實作；實體另開工作）
+- **目前狀態**：企劃定案（2026-12-09 讀完兩版原文寫成，同日使用者拍板第一節；B02 骨架完成 2026-12-09，下一步 B03；實體另開工作）
 - **資料夾與 Java 套件**：`dev.noclip.backrooms.level8`（`src/main/java/dev/noclip/backrooms/level8/`）
 - **動態維度 ID**：`noclip_backrooms:level_8`（`BackroomsDimensions.registerSpec(...)` 動態建立，全員離開 5 秒自動刪除；**禁建靜態 `data/noclip_backrooms/dimension/level_8.json`**，只放 `dimension_type/level_8.json` 與 `worldgen/biome/level_8.json`）
 - **出口登記鍵（`LevelExits`）**：`"8"`。已經有兩處會呼叫它：Level 6 下層深淵岩隙（`Level6Events` 的 `LevelExits.use(sp, "8")`）、Level 7 海底山岩洞（`Level7Blocks.L8_CREVICE`，`l7_level8_crevice`）

@@ -1,0 +1,153 @@
+package dev.noclip.backrooms.level8;
+
+import com.mojang.serialization.MapCodec;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.NoiseColumn;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.biome.BiomeManager;
+import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LightBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.blending.Blender;
+
+/**
+ * Level 8 B02 skeleton: 384 blocks of rock between two bedrock layers, hollowed only round the entrance pool, with
+ * the welcome sign on the north shore. Vanilla placeholder blocks; B07 brings the l8_ textures, B06 the caves.
+ */
+final class Level8ChunkGenerator extends ChunkGenerator {
+	static final MapCodec<Level8ChunkGenerator> CODEC = BiomeSource.CODEC.fieldOf("biome_source")
+			.xmap(Level8ChunkGenerator::new, generator -> generator.biomeSource);
+
+	private static final BlockState AIR = Blocks.AIR.defaultBlockState();
+	private static final BlockState WATER = Blocks.WATER.defaultBlockState();
+	private static final BlockState BEDROCK = Blocks.BEDROCK.defaultBlockState();
+	private static final BlockState ROCK = Blocks.STONE.defaultBlockState();
+	private static final BlockState RUBBLE = Blocks.GRAVEL.defaultBlockState();
+	private static final BlockState SILT = Blocks.CLAY.defaultBlockState();
+	private static final BlockState BOARD = Blocks.DARK_OAK_PLANKS.defaultBlockState();
+	private static final BlockState POST = Blocks.DARK_OAK_FENCE.defaultBlockState();
+	private static final BlockState WEB = Blocks.COBWEB.defaultBlockState();
+	/** The sign's faintly glowing paint (Wikidot): an invisible dim light in front of the board until B16's real sign. */
+	private static final BlockState PAINT_GLOW = Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 5);
+
+	Level8ChunkGenerator(BiomeSource biomeSource) {
+		super(biomeSource);
+	}
+
+	@Override
+	protected MapCodec<? extends ChunkGenerator> codec() {
+		return CODEC;
+	}
+
+	static long planSeed(RandomState randomState) {
+		return randomState.getOrCreateRandomFactory(Level8.id("level_8_plan")).at(0, 0, 0).nextLong();
+	}
+
+	static BlockState blockAt(long seed, int x, int y, int z) {
+		if (y <= Level8Layout.MIN_Y || y >= Level8Layout.MAX_Y) return BEDROCK;
+		if (!Level8Layout.inCavern(seed, x, z)) return ROCK;
+		int floor = Level8Layout.floorY(seed, x, z);
+		BlockState sign = sign(x, y, z, floor);
+		if (sign != null) return sign;
+		if (y > floor && y < Level8Layout.ceilingY(seed, x, z)) return y <= Level8Layout.POOL_TOP ? WATER : AIR;
+		if (y == floor) {
+			if (floor < Level8Layout.POOL_TOP) return SILT;
+			return Math.floorMod(x * 31 + z * 17 + (int) seed, 3) == 0 ? RUBBLE : ROCK;
+		}
+		return ROCK;
+	}
+
+	private static BlockState sign(int x, int y, int z, int floor) {
+		int dx = x - Level8Layout.POOL_X;
+		if (dx < -1 || dx > 1) return null;
+		int sy = Level8Layout.SIGN_Y;
+		if (z == Level8Layout.SIGN_Z) {
+			if (y == sy || y == sy + 1) return BOARD;
+			if (dx != 0 && y > floor && y < sy) return POST;
+		} else if (z == Level8Layout.SIGN_Z + 1) {
+			if (dx != 0 && y == sy + 1) return WEB;
+			if (dx == 0 && y == sy) return PAINT_GLOW;
+		}
+		return null;
+	}
+
+	@Override
+	public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState randomState,
+			StructureManager structureManager, ChunkAccess chunk) {
+		long seed = planSeed(randomState);
+		Heightmap oceanFloor = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
+		Heightmap surface = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		int minX = chunk.getPos().getMinBlockX();
+		int minZ = chunk.getPos().getMinBlockZ();
+		// shortcut: every column outside the entrance cavern is solid rock; B06 replaces this with the cave network.
+		for (int x = 0; x < 16; x++) {
+			for (int z = 0; z < 16; z++) {
+				for (int y = Level8Layout.MIN_Y; y <= Level8Layout.MAX_Y; y++) {
+					BlockState state = blockAt(seed, minX + x, y, minZ + z);
+					if (!state.isAir()) chunk.setBlockState(pos.set(x, y, z), state);
+				}
+				// The bedrock lid is the top of every column; nothing below it can raise the heightmaps.
+				oceanFloor.update(x, Level8Layout.MAX_Y, z, BEDROCK);
+				surface.update(x, Level8Layout.MAX_Y, z, BEDROCK);
+			}
+		}
+		return CompletableFuture.completedFuture(chunk);
+	}
+
+	@Override
+	public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor heightAccessor, RandomState randomState) {
+		long seed = planSeed(randomState);
+		BlockState[] states = new BlockState[Level8Layout.HEIGHT];
+		for (int i = 0; i < Level8Layout.HEIGHT; i++) {
+			states[i] = blockAt(seed, x, Level8Layout.MIN_Y + i, z);
+		}
+		return new NoiseColumn(Level8Layout.MIN_Y, states);
+	}
+
+	@Override
+	public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor heightAccessor, RandomState randomState) {
+		return Level8Layout.MAX_Y + 1;
+	}
+
+	@Override
+	public void applyCarvers(WorldGenRegion region, long seed, RandomState randomState, BiomeManager biomeManager,
+			StructureManager structureManager, ChunkAccess chunk) {
+	}
+
+	@Override
+	public void buildSurface(WorldGenRegion region, StructureManager structureManager, RandomState randomState, ChunkAccess chunk) {
+	}
+
+	@Override
+	public void spawnOriginalMobs(WorldGenRegion region) {
+	}
+
+	@Override
+	public void addDebugScreenInfo(List<String> result, RandomState randomState, BlockPos feetPos) {
+	}
+
+	@Override
+	public int getMinY() {
+		return Level8Layout.MIN_Y;
+	}
+
+	@Override
+	public int getGenDepth() {
+		return Level8Layout.HEIGHT;
+	}
+
+	@Override
+	public int getSeaLevel() {
+		return Level8Layout.POOL_TOP;
+	}
+}
