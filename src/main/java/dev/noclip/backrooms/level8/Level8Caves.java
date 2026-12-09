@@ -156,6 +156,23 @@ public final class Level8Caves {
 		return !first(cx, cy, cz) && unit(seed, cx, cy, cz, 5) < 0.35;
 	}
 
+	/** What the air of a cave is like (四.4); it never depends on the version, like gravity. */
+	public enum Air {
+		NORMAL, CO2, H2S, HOT
+	}
+
+	/**
+	 * Carbon dioxide pools in some caves below the settlements, a few are chemically hot (43°C). Hydrogen sulphide is
+	 * Neo Moville's (B18), so no cave has it yet. The first cave and its neighbours are always fine.
+	 */
+	public static Air air(long seed, int cx, int cy, int cz) {
+		if (first(cx, cy, cz) || besideFirst(cx, cy, cz) || !exists(seed, cx, cy, cz)) return Air.NORMAL;
+		double r = unit(seed, cx, cy, cz, 20);
+		if (r < 0.06 && cy * CELL < Level8Layout.SETTLEMENT_MIN_Y) return Air.CO2;
+		if (r >= 0.06 && r < 0.09) return Air.HOT;
+		return Air.NORMAL;
+	}
+
 	public static Cell cell(long seed, int cx, int cy, int cz, int version) {
 		if (!exists(seed, cx, cy, cz)) return new Cell(cx, cy, cz, Type.ROCK, Direction.DOWN, 1.0F, false, 0, version);
 		double t = unit(seed, cx, cy, cz, 20 + version * 7);

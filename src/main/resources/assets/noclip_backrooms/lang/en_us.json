@@ -3889,6 +3889,8 @@
   "block.noclip_backrooms.l8_frost_rock": "Frosted Rock",
   "block.noclip_backrooms.l8_rubble": "Cave Rubble",
   "block.noclip_backrooms.l8_spike": "Stone Spike",
+  "message.noclip_backrooms.l8_co2": "The air is thick. Each breath does less.",
+  "message.noclip_backrooms.l8_h2s": "It smells of rotten eggs here.",
   "block.noclip_backrooms.l7_glitch_shard": "Shattered Light",
   "block.noclip_backrooms.l7_sideways_boat": "Boat Floating Sideways",
   "item.noclip_backrooms.l7_inflatable_raft": "Emergency Inflatable Raft",

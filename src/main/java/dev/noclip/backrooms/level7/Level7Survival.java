@@ -1,5 +1,7 @@
 package dev.noclip.backrooms.level7;
 
+import dev.noclip.backrooms.core.Cold;
+
 /**
  * B06 rules (docs/5-樓層/014-Level7-深海恐懼症.md, section 四 1), kept free of game objects so unit tests hold them:
  * hypothermia that builds faster the deeper you are and warms off out of the water, the ultra-pure water's buoyancy,
@@ -7,9 +9,8 @@ package dev.noclip.backrooms.level7;
  * never kills. Level7Events and Level7Client apply them.
  */
 public final class Level7Survival {
-	public static final int MAX_COLD = 100;
-	/** Cold above which you move slowly, frost creeps over the view, and the body starts to hurt. */
-	public static final int SLOW_COLD = 50, FROST_COLD = 75, HURT_COLD = 90;
+	/** The shared hypothermia scale (core.Cold). */
+	public static final int MAX_COLD = Cold.MAX, SLOW_COLD = Cold.SLOW, FROST_COLD = Cold.FROST, HURT_COLD = Cold.HURT;
 	/** Breath: vanilla takes 1 air a tick; after surface air, 1 in {@value} ticks (300 air lasts 5 minutes). */
 	public static final int BREATH_STRETCH = 20;
 	/** Abyss pressure: half a heart every this many ticks, never below {@value #PRESSURE_FLOOR} health. */
@@ -54,9 +55,7 @@ public final class Level7Survival {
 
 	/** Ticks of frost to show (vanilla's powder-snow overlay), kept short of the vanilla freeze so it never kills. */
 	public static int frostTicks(double cold, int ticksToFreeze) {
-		if (cold < FROST_COLD) return 0;
-		double t = (cold - FROST_COLD) / (MAX_COLD - FROST_COLD);
-		return (int) Math.min(ticksToFreeze - 1, ticksToFreeze * (0.35 + 0.65 * t));
+		return Cold.frostTicks(cold, ticksToFreeze);
 	}
 
 	/** Whether this tick's vanilla air loss is given back (all but one tick in {@link #BREATH_STRETCH}). */

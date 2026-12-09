@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.level8;
 
+import dev.noclip.backrooms.core.Cold;
 import dev.noclip.backrooms.core.LevelExits;
 import dev.noclip.backrooms.core.gravity.Gravity;
 import java.util.ArrayDeque;
@@ -67,6 +68,58 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			}
 			check(pair != null, "no tunnel from a down cave into a sideways one among the first caves");
 			crossSeam(context, game, seed, pair, way);
+
+			// 2b. B08: standing in the caves' still water chills you (it is not a real fluid, isInWater misses it).
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				p.setGameMode(GameType.SURVIVAL);
+				ServerLevel level = Level8.active(s);
+				for (BlockPos pos : List.of(p.blockPosition(), BlockPos.containing(p.getEyePosition()))) {
+					if (level.getBlockState(pos).isAir()) level.setBlock(pos, Level8Blocks.STILL_WATER.defaultBlockState(), 3);
+				}
+				Cold.set(p, 0.0);
+			});
+			context.waitTicks(70);
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				check(Cold.get(p) >= 3.0, "still water did not chill: cold=" + Cold.get(p));
+				ServerLevel level = Level8.active(s);
+				for (BlockPos pos : BlockPos.betweenClosed(p.blockPosition().offset(-2, -2, -2), p.blockPosition().offset(2, 2, 2))) {
+					if (level.getBlockState(pos).is(Level8Blocks.STILL_WATER)
+							&& Level8Caves.fill(seed, Level8Caves.Versions.NONE, pos.getX(), pos.getY(), pos.getZ()) != Level8Caves.Fill.PUDDLE) {
+						level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+					}
+				}
+				Cold.set(p, 0.0);
+			});
+
+			// 2c. B08: a carbon dioxide cave takes your breath even out of the water.
+			Level8Caves.Cell co2 = null;
+			for (int cx = -12; cx <= 12 && co2 == null; cx++) {
+				for (int cy = 1; cy < 7 && co2 == null; cy++) {
+					for (int cz = -12; cz <= 12 && co2 == null; cz++) {
+						Level8Caves.Cell c = Level8Caves.cell(seed, cx, cy, cz, 0);
+						if (c.type() != Level8Caves.Type.ROCK && c.gravity() == Direction.DOWN && Level8Caves.air(seed, cx, cy, cz) == Level8Caves.Air.CO2) co2 = c;
+					}
+				}
+			}
+			check(co2 != null, "no carbon dioxide cave near the middle");
+			Level8Caves.Cell bad = co2;
+			Vec3 badFeet = bad.center().add(eyeLocal(seed, bad)).subtract(0, 1.62, 0);
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				p.setGameMode(GameType.SPECTATOR);
+				Gravity.set(p, Direction.DOWN);
+				p.teleportTo(Level8.active(s), badFeet.x, badFeet.y, badFeet.z, Set.of(), 0, 0, true);
+			});
+			game.getConnection().waitForChunksDownload();
+			server.runOnServer(s -> {
+				player(s).setGameMode(GameType.SURVIVAL);
+				player(s).setAirSupply(player(s).getMaxAirSupply());
+			});
+			context.waitTicks(60);
+			server.runOnServer(s -> check(player(s).getAirSupply() <= 260, "carbon dioxide left the breath at " + player(s).getAirSupply()));
+			server.runOnServer(s -> player(s).setAirSupply(player(s).getMaxAirSupply()));
 
 			// 3. Reshuffle a cave in loaded chunks: its body is rewritten to the next version, its seams untouched.
 			int[] here = {pair[0], pair[1], pair[2]};
@@ -221,6 +274,19 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 		}
 		context.getInput().releaseKey(o -> o.keyJump);
 		context.getInput().releaseKey(o -> o.keyUp);
+		if (!turned) {
+			context.takeScreenshot("l8_cross_stuck");
+			String around = server.computeOnServer(s -> {
+				ServerPlayer p = player(s);
+				StringBuilder sb = new StringBuilder();
+				for (BlockPos q : BlockPos.betweenClosed(p.blockPosition().offset(-1, -1, -1), p.blockPosition().offset(1, 2, 1))) {
+					BlockState st = p.level().getBlockState(q);
+					if (!st.isAir()) sb.append(q.toShortString()).append('=').append(st).append("; ");
+				}
+				return sb + " gravity=" + Gravity.of(p) + " ground=" + p.onGround() + " hp=" + p.getHealth() + " mode=" + p.gameMode();
+			});
+			System.out.println("L8 STUCK: " + around);
+		}
 		check(turned, "walked the tunnel " + way + " but never turned " + target + ", at " + server.computeOnServer(s -> player(s).position()));
 		for (int i = 0; i < 60; i++) {
 			context.waitTicks(1);

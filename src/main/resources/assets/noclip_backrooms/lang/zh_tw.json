@@ -3889,6 +3889,8 @@
   "block.noclip_backrooms.l8_frost_rock": "結霜岩",
   "block.noclip_backrooms.l8_rubble": "洞穴碎石",
   "block.noclip_backrooms.l8_spike": "石釘",
+  "message.noclip_backrooms.l8_co2": "空氣很悶，每口氣都吸不飽。",
+  "message.noclip_backrooms.l8_h2s": "這裡有臭雞蛋的味道。",
   "block.noclip_backrooms.l7_glitch_shard": "碎成幾何的光",
   "block.noclip_backrooms.l7_sideways_boat": "側浮的小船",
   "item.noclip_backrooms.l7_inflatable_raft": "應急充氣救生艇",

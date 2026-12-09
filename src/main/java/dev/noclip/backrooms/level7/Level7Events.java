@@ -1,6 +1,7 @@
 package dev.noclip.backrooms.level7;
 
 import com.mojang.serialization.Codec;
+import dev.noclip.backrooms.core.Cold;
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -31,10 +32,8 @@ public final class Level7Events {
 	public static final AttachmentType<Integer> SKIN_DEPOSIT = AttachmentRegistry.create(Level7.id("l7_skin_deposit"),
 			builder -> builder.initializer(() -> 0).persistent(Codec.INT)
 					.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
-	/** Hypothermia, 0..100 (synced for the client's breath fog and tests). */
-	public static final AttachmentType<Double> COLD = AttachmentRegistry.create(Level7.id("l7_cold"),
-			builder -> builder.initializer(() -> 0.0).persistent(Codec.DOUBLE)
-					.syncWith(ByteBufCodecs.DOUBLE, AttachmentSyncPredicate.targetOnly()));
+	/** Hypothermia, 0..100: the shared core.Cold value (it was l7_cold until Level 8 needed it too). */
+	public static final AttachmentType<Double> COLD = Cold.type();
 	/** Has breathed Level 7's surface air since arriving (Wikidot: it lets you hold your breath far longer). */
 	public static final AttachmentType<Boolean> SURFACE_AIR = AttachmentRegistry.create(Level7.id("l7_surface_air"),
 			builder -> builder.initializer(() -> false).persistent(Codec.BOOL));
@@ -51,6 +50,7 @@ public final class Level7Events {
 
 	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(Level7Events::tick);
+		Cold.registerLevel(Level7::is);
 	}
 
 	private static final net.minecraft.core.BlockPos HOUSE_LAMP = new net.minecraft.core.BlockPos(
@@ -83,8 +83,7 @@ public final class Level7Events {
 				&& player.getAirSupply() < player.getMaxAirSupply()) {
 			player.setAirSupply(player.getAirSupply() + 1);
 		}
-		int frost = Level7Survival.frostTicks(cold(player), player.getTicksRequiredToFreeze());
-		if (frost > 0) player.setTicksFrozen(Math.max(player.getTicksFrozen(), frost));
+		Cold.frost(player);
 		if (player.isInWater()) {
 			int pressure = Level7Survival.pressure(Level7Layout.bandAt(player.getBlockY()), Level7Items.isWearingDivingHelmet(player));
 			if (Level7Survival.pressureHurts(pressure, time, player.getHealth()) && !player.isCreative()) {
@@ -113,9 +112,7 @@ public final class Level7Events {
 		double cold = Level7Survival.nextCold(cold(player), inWater, band, player.isPassenger(), sheltered, warm);
 		if (player.isCreative()) cold = 0.0;
 		player.setAttached(COLD, cold);
-		if (cold >= Level7Survival.HURT_COLD && player.getHealth() > Level7Survival.PRESSURE_FLOOR) {
-			player.hurtServer(level, level.damageSources().freeze(), 0.5F);
-		}
+		Cold.hurt(level, player);
 		Level7Exits.everySecond(level, player, band, cold);
 		Level7Thing.everySecond(level, player);
 		Level7Tiny.everySecond(level, player);
@@ -156,7 +153,7 @@ public final class Level7Events {
 	}
 
 	private static void leave(ServerPlayer player) {
-		if (player.hasAttached(COLD)) player.removeAttached(COLD);
+		// cold is cleared by core.Cold once you are in no cold level (Level 8 keeps it)
 		if (player.hasAttached(WARMTH_SECONDS)) player.removeAttached(WARMTH_SECONDS);
 		if (player.hasAttached(SKIN_DEPOSIT)) player.removeAttached(SKIN_DEPOSIT);
 		if (player.hasAttached(SURFACE_AIR)) player.removeAttached(SURFACE_AIR);
@@ -178,8 +175,7 @@ public final class Level7Events {
 	}
 
 	public static double cold(Player player) {
-		Double c = player.getAttached(COLD);
-		return c == null ? 0.0 : c;
+		return Cold.get(player);
 	}
 
 	public static int warmthSeconds(Player player) {
