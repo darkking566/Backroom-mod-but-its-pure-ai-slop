@@ -1,5 +1,9 @@
 package dev.noclip.backrooms.level8;
 
+import java.util.EnumSet;
+import java.util.Set;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Level 8 ("Cave System", docs/5-樓層/015-Level8-洞穴系統.md) height bands and the B02 skeleton: solid rock from
  * bedrock to bedrock with one cavern round the entrance pool, where arrivals surface (Wikidot: you come up out of a lake
@@ -37,6 +41,57 @@ public final class Level8Layout {
 	public static final int SIGN_Y = POOL_TOP + 3;
 
 	public enum Band { UPPER, SETTLEMENT, DANGER, ANCIENT, COLD_POOL }
+
+	/** How Level8RichnessGuardTest audits a landmark: as a cave (rough floor and ceiling) or as a furnished room. */
+	public enum Audit { CAVE, ROOM }
+
+	/** The 32 landmarks of docs/5-樓層/015-Level8-洞穴系統（結構與地標）.md, in its numbering (#01..#32). */
+	public enum Landmark {
+		PHREATIC_TUBE(Audit.CAVE), VADOSE_CAVE(Audit.CAVE), BREAKDOWN_CHAMBER(Audit.CAVE), SPIKE_FOREST(Audit.CAVE),
+		SQUEEZE(Audit.CAVE), VERTICAL_SHAFT(Audit.CAVE), RUBBLE_FLOOR(Audit.CAVE),
+		ENTRANCE_POOL(Audit.CAVE), NINTH_AVENUE(Audit.CAVE), FACE_ROCK_ROOM(Audit.CAVE), NEAT_CORPSE(Audit.CAVE),
+		MULTIDIMENSIONAL_PATH(Audit.CAVE),
+		EMPTY_NEST(Audit.ROOM), HAMMOTZ_BASE(Audit.ROOM), CAMPFIRE_COMMUNITY(Audit.ROOM), STONE_INSTRUMENT_CAVE(Audit.CAVE),
+		ROTNIS_JUNGLE(Audit.CAVE),
+		BARRENS(Audit.ROOM), BNTG_OUTPOST_3(Audit.ROOM), UEC_CORDON(Audit.ROOM), SPIDER_NESTS(Audit.CAVE),
+		NEW_MOVILE(Audit.CAVE), TAR_PITS(Audit.CAVE),
+		ARM_WOODLAND(Audit.CAVE), MASKED_CHURCH_RUINS(Audit.ROOM), KAVIGOST_TOWN(Audit.ROOM), HIVE(Audit.CAVE),
+		HAMMOTZ_CAMP_4(Audit.ROOM),
+		COLD_POOLS(Audit.CAVE), AVENUE_END(Audit.CAVE), OLD_CAMPS(Audit.ROOM), FLESH_BOUNDARY(Audit.CAVE);
+
+		public final Audit audit;
+
+		Landmark(Audit audit) {
+			this.audit = audit;
+		}
+
+		/** Its number in the structures doc. */
+		public int number() {
+			return ordinal() + 1;
+		}
+	}
+
+	/**
+	 * Landmarks a batch has finished, so Level8RichnessGuardTest holds them to the anti-bareness rules. A batch adds its
+	 * landmark here together with its box in {@link #auditBox} (and, for a room, its prop count in {@link #propGroups}).
+	 */
+	public static Set<Landmark> implementedLandmarks() {
+		return EnumSet.of(Landmark.ENTRANCE_POOL);
+	}
+
+	/** Box {minX, maxX, minY, maxY, minZ, maxZ} the guard samples, or null before the landmark exists. */
+	public static int @Nullable [] auditBox(Landmark landmark) {
+		return switch (landmark) {
+			case ENTRANCE_POOL -> new int[] {POOL_X - 12, POOL_X + 12, POOL_TOP - POOL_DEPTH - 2, POOL_TOP + CAVERN_HEIGHT + 4,
+					POOL_Z - 12, POOL_Z + 12};
+			default -> null;
+		};
+	}
+
+	/** Groups of real-size multi-block or 3D props in a room landmark (rule 4 wants at least 3). */
+	public static int propGroups(Landmark landmark) {
+		return 0;
+	}
 
 	private Level8Layout() {
 	}

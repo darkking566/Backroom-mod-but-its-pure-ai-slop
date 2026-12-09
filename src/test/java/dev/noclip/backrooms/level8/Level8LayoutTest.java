@@ -112,25 +112,6 @@ class Level8LayoutTest {
 	}
 
 	@Test
-	void caveIsNotFlat() {
-		for (long seed : SEEDS) {
-			double sum = 0, sq = 0;
-			int n = 0;
-			for (int x = -12; x <= 12; x++) {
-				for (int z = -12; z <= 12; z++) {
-					if (!Level8Layout.inCavern(seed, x, z)) continue;
-					int c = Level8Layout.ceilingY(seed, x, z);
-					sum += c;
-					sq += (double) c * c;
-					n++;
-				}
-			}
-			double mean = sum / n;
-			assertTrue(Math.sqrt(sq / n - mean * mean) > 1.5, "ceiling is flat");
-		}
-	}
-
-	@Test
 	void welcomeSignStandsOnTheShoreFacingThePool() {
 		for (long seed : SEEDS) {
 			int x = Level8Layout.POOL_X, y = Level8Layout.SIGN_Y, z = Level8Layout.SIGN_Z;
