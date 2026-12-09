@@ -441,7 +441,7 @@ class Level7LayoutTest {
 		}
 		assertTrue(zones >= SEEDS.length * 20, "about one far region in five: " + zones);
 		assertEquals(java.util.Set.of(0, 1, 2), gravityVariants, "gravity zone has all 3 variants");
-		var v = Level7GravityWaterBlock.nudge(new net.minecraft.world.phys.Vec3(0, -0.5, 0), Direction.NORTH);
+		var v = dev.noclip.backrooms.core.gravity.StillWaterBlock.nudge(new net.minecraft.world.phys.Vec3(0, -0.5, 0), Direction.NORTH);
 		assertTrue(v.y > -0.5 && v.z < 0, "drag, lift and the pull: " + v);
 	}
 

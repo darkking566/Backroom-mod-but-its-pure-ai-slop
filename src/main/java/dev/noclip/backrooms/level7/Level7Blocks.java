@@ -90,7 +90,7 @@ public final class Level7Blocks {
 	// B11 gravity anomaly: no items, generated only
 	public static final Block GRAVITY_WATER = registerNoItem("l7_gravity_water", Properties.of().mapColor(MapColor.WATER)
 			.strength(-1.0F, 3600000.0F).noCollision().noOcclusion().noLootTable().replaceable().sound(SoundType.EMPTY),
-			Level7GravityWaterBlock::new);
+			dev.noclip.backrooms.core.gravity.StillWaterBlock::new);
 	public static final Block GLITCH_SHARD = registerNoItem("l7_glitch_shard", Properties.of().mapColor(MapColor.DIAMOND)
 			.strength(-1.0F, 3600000.0F).noCollision().noOcclusion().noLootTable().lightLevel(s -> 6).sound(SoundType.AMETHYST),
 			Level7GlitchShardBlock::new);

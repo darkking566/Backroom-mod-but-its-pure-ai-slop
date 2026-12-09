@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "pull=down": {
+      "model": "noclip_backrooms:block/level8/l8_still_water"
+    },
+    "pull=up": {
+      "model": "noclip_backrooms:block/level8/l8_still_water"
+    },
+    "pull=north": {
+      "model": "noclip_backrooms:block/level8/l8_still_water"
+    },
+    "pull=south": {
+      "model": "noclip_backrooms:block/level8/l8_still_water"
+    },
+    "pull=west": {
+      "model": "noclip_backrooms:block/level8/l8_still_water"
+    },
+    "pull=east": {
+      "model": "noclip_backrooms:block/level8/l8_still_water"
+    }
+  }
+}

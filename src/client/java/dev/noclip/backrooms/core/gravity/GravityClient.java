@@ -1,6 +1,8 @@
 package dev.noclip.backrooms.core.gravity;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -24,6 +26,8 @@ public final class GravityClient {
 
 	public static void register() {
 		ClientTickEvents.START_CLIENT_TICK.register(GravityClient::sync);
+		ClientPlayNetworking.registerGlobalReceiver(GravityZonesPayload.TYPE, (payload, context) -> GravityZones.receive(payload));
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> GravityZones.clientLeft());
 	}
 
 	private static void sync(Minecraft client) {

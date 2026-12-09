@@ -30,40 +30,15 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class GravityClientTest implements FabricClientGameTest {
 	/** Air from MIN to MAX inclusive on every axis; rock all round. */
-	private static final int MIN = 196;
-	private static final int MAX = 204;
-	private static final int MID = 200;
+	static final int MIN = 196;
+	static final int MAX = 204;
+	static final int MID = 200;
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext game = context.worldBuilder().create()) {
 			var server = game.getServer();
-			game.getConnection().waitForChunksRender();
-			server.runCommand("gamerule send_command_feedback false");
-			server.runCommand("gamerule noclip_backrooms:edge_shift false");
-			server.runOnServer(s -> LevelExits.use(player(s), "8"));
-			server.waitFor(s -> Level8.is(player(s).level()), 100);
-			server.runOnServer(s -> {
-				ServerPlayer p = player(s);
-				p.setGameMode(GameType.SPECTATOR);
-				p.teleportTo(Level8.active(s), MID + 0.5, MID, MID + 0.5, Set.of(), 0, 0, true);
-			});
-			game.getConnection().waitForChunksDownload();
-			server.runOnServer(s -> {
-				var level = Level8.active(s);
-				for (BlockPos pos : BlockPos.betweenClosed(MIN, MIN, MIN, MAX, MAX, MAX)) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
-				// A lamp in the middle of the ceiling so the dark shots show something.
-				level.setBlock(new BlockPos(MID, MAX + 1, MID), Blocks.GLOWSTONE.defaultBlockState(), 2);
-			});
-			game.getConnection().waitForChunksRender();
-
-			// Upright first: stand on the floor in survival.
-			server.runOnServer(s -> {
-				ServerPlayer p = player(s);
-				p.setGameMode(GameType.SURVIVAL);
-				p.teleportTo(Level8.active(s), MID + 0.5, MIN, MID + 0.5, Set.of(), 0, 0, true);
-			});
-			context.waitTicks(20);
+			enterRoom(context, game);
 
 			// Ceiling first (falls 7 blocks: must hurt), then a wall, then the rest.
 			for (Direction g : new Direction[] {Direction.UP, Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.NORTH, Direction.DOWN}) {
@@ -79,6 +54,37 @@ public final class GravityClientTest implements FabricClientGameTest {
 			check(server.computeOnServer(s -> Gravity.of(player(s))) == Direction.DOWN, "gravity stayed turned after leaving Level 8");
 			check(context.computeOnClient(c -> Gravity.of(c.player)) == Direction.DOWN, "client gravity stayed turned after leaving");
 		}
+	}
+
+	/** Level 8, a lit 9x9x9 air room carved out of the rock, standing in the middle of its floor in survival. */
+	static void enterRoom(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		game.getConnection().waitForChunksRender();
+		server.runCommand("gamerule send_command_feedback false");
+		server.runCommand("gamerule noclip_backrooms:edge_shift false");
+		server.runOnServer(s -> LevelExits.use(player(s), "8"));
+		server.waitFor(s -> Level8.is(player(s).level()), 100);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SPECTATOR);
+			p.teleportTo(Level8.active(s), MID + 0.5, MID, MID + 0.5, Set.of(), 0, 0, true);
+		});
+		game.getConnection().waitForChunksDownload();
+		server.runOnServer(s -> {
+			var level = Level8.active(s);
+			for (BlockPos pos : BlockPos.betweenClosed(MIN, MIN, MIN, MAX, MAX, MAX)) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+			// A lamp in the middle of the ceiling so the dark shots show something.
+			level.setBlock(new BlockPos(MID, MAX + 1, MID), Blocks.GLOWSTONE.defaultBlockState(), 2);
+		});
+		game.getConnection().waitForChunksRender();
+
+		// Upright first: stand on the floor in survival.
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			p.teleportTo(Level8.active(s), MID + 0.5, MIN, MID + 0.5, Set.of(), 0, 0, true);
+		});
+		context.waitTicks(20);
 	}
 
 	private static void trial(ClientGameTestContext context, TestSingleplayerContext game, Direction g) {
@@ -166,7 +172,7 @@ public final class GravityClientTest implements FabricClientGameTest {
 		context.waitTicks(4);
 	}
 
-	private static void waitGrounded(ClientGameTestContext context, TestSingleplayerContext game, Direction g, String what) {
+	static void waitGrounded(ClientGameTestContext context, TestSingleplayerContext game, Direction g, String what) {
 		for (int i = 0; i < 80; i++) {
 			context.waitTicks(1);
 			if (context.computeOnClient(c -> c.player.onGround())) {
@@ -178,7 +184,7 @@ public final class GravityClientTest implements FabricClientGameTest {
 	}
 
 	/** Resting on the room's face the gravity points at, and the server agrees where. */
-	private static void checkOnFace(ClientGameTestContext context, TestSingleplayerContext game, Direction g, String what) {
+	static void checkOnFace(ClientGameTestContext context, TestSingleplayerContext game, Direction g, String what) {
 		context.waitTicks(3);
 		AABB box = context.computeOnClient(c -> c.player.getBoundingBox());
 		double face = g.getAxisDirection() == Direction.AxisDirection.POSITIVE ? MAX + 1 : MIN;
@@ -190,15 +196,15 @@ public final class GravityClientTest implements FabricClientGameTest {
 		check(game.getServer().computeOnServer(s -> Gravity.of(player(s))) == g, what + ": server gravity changed");
 	}
 
-	private static double extentAlong(AABB box, Vec3 up) {
+	static double extentAlong(AABB box, Vec3 up) {
 		return Math.abs(up.x) * box.getXsize() + Math.abs(up.y) * box.getYsize() + Math.abs(up.z) * box.getZsize();
 	}
 
-	private static Vec3 clientPos(ClientGameTestContext context) {
+	static Vec3 clientPos(ClientGameTestContext context) {
 		return context.computeOnClient(c -> c.player.position());
 	}
 
-	private static String describe(HitResult hit) {
+	static String describe(HitResult hit) {
 		return hit instanceof BlockHitResult b ? b.getType() + " " + b.getBlockPos() + " " + b.getDirection() : String.valueOf(hit);
 	}
 
@@ -225,11 +231,11 @@ public final class GravityClientTest implements FabricClientGameTest {
 		});
 	}
 
-	private static void check(boolean ok, String message) {
+	static void check(boolean ok, String message) {
 		if (!ok) throw new IllegalStateException(message);
 	}
 
-	private static ServerPlayer player(MinecraftServer server) {
+	static ServerPlayer player(MinecraftServer server) {
 		return server.getPlayerList().getPlayers().getFirst();
 	}
 }

@@ -155,7 +155,7 @@ final class Level7ChunkGenerator extends ChunkGenerator {
 						case HOSPITAL_TILE -> Level7Blocks.HOSPITAL_TILE.defaultBlockState();
 						case VERDIGRIS_BRONZE -> Level7Blocks.VERDIGRIS_BRONZE.defaultBlockState();
 						case ENGINE_BLOCK -> Level7Blocks.ENGINE_BLOCK.defaultBlockState();
-						case GRAVITY_WATER -> Level7Blocks.GRAVITY_WATER.defaultBlockState().setValue(Level7GravityWaterBlock.PULL, facing);
+						case GRAVITY_WATER -> Level7Blocks.GRAVITY_WATER.defaultBlockState().setValue(dev.noclip.backrooms.core.gravity.StillWaterBlock.PULL, facing);
 						case GLITCH_SHARD -> Level7Blocks.GLITCH_SHARD.defaultBlockState();
 						case BONE_FRAGMENTS -> Level7Blocks.BONE_FRAGMENTS.defaultBlockState();
 						case CARPET_FIBER -> Level7Blocks.CARPET_FIBER.defaultBlockState();

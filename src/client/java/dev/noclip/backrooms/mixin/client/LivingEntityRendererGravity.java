@@ -20,7 +20,10 @@ public abstract class LivingEntityRendererGravity {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V",
 			at = @At("TAIL"))
 	private void noclip$keepGravity(LivingEntity entity, LivingEntityRenderState state, float partialTicks, CallbackInfo ci) {
-		((GravityRenderStateHolder) state).noclip$setGravity(Gravity.of(entity));
+		// Players carry it in their body; anything else only if the server attached it (a stand-in in tests).
+		Direction g = entity instanceof net.minecraft.world.entity.player.Player ? Gravity.of(entity)
+				: entity.getAttachedOrElse(Gravity.Synced.DIRECTION, Direction.DOWN);
+		((GravityRenderStateHolder) state).noclip$setGravity(g);
 	}
 
 	@Inject(method = "submit", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", shift = At.Shift.AFTER))

@@ -11,9 +11,14 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Relative;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -28,7 +33,8 @@ import org.joml.Quaternionf;
  * <ul>
  *   <li>UP: 180 degrees about Z; EAST: +90 about Z; WEST: -90 about Z; SOUTH: -90 about X; NORTH: +90 about X.</li>
  * </ul>
- * B04 trial: players only. Levels decide where gravity changes; this class only knows how.
+ * Players turn (this frame); items, arrows and falling blocks only fall the zone's way in world axes (EntityGravity).
+ * Where gravity points is {@link GravityZones}; players follow it in {@link #tick}.
  */
 public final class Gravity {
 	private Gravity() {
@@ -112,11 +118,62 @@ public final class Gravity {
 		player.resetFallDistance();
 	}
 
+	private static final Identifier STRENGTH = BackroomsMod.id("gravity_strength");
+	/** How far past a zone's edge the body's middle must be before it turns (no flicking back and forth on the seam). */
+	static final double DEEP = 0.3;
+
+	/** Once per player tick (mixin ServerPlayerGravityTick): follow the zone the body is in. */
+	public static void tick(ServerPlayer player) {
+		GravityZones.tick(player);
+		ServerLevel level = player.level();
+		if (!GravityZones.zoned(level) || player.isPassenger()) {
+			strength(player, 1.0F);
+			return;
+		}
+		Vec3 middle = player.getBoundingBox().getCenter();
+		GravityZones.Pull pull = GravityZones.at(level, middle);
+		strength(player, pull.strength());
+		if (pull.direction() == of(player)) return;
+		for (Direction d : Direction.values()) {
+			Vec3 probe = middle.add(d.getStepX() * DEEP, d.getStepY() * DEEP, d.getStepZ() * DEEP);
+			if (GravityZones.at(level, probe).direction() != pull.direction()) return;
+		}
+		if (!fits(player, pull.direction())) return;
+		set(player, pull.direction());
+	}
+
+	/** Whether the body, turned about its middle, has room (a turn must never push you into the rock). */
+	static boolean fits(ServerPlayer player, Direction gravity) {
+		Vec3 middle = player.getBoundingBox().getCenter();
+		Vec3 feet = middle.subtract(toWorld(gravity, new Vec3(0, player.getBbHeight() / 2.0, 0)));
+		AABB turned = box(gravity, feet, player.getBbWidth(), player.getBbHeight()).deflate(1.0E-7);
+		return player.level().noCollision(player, turned);
+	}
+
+	/** Strength 0.6..1.4 scales how fast you fall (so how high you jump) and how much a fall hurts; never saved. */
+	static void strength(ServerPlayer player, float strength) {
+		scale(player.getAttribute(Attributes.GRAVITY), strength);
+		scale(player.getAttribute(Attributes.FALL_DAMAGE_MULTIPLIER), strength);
+	}
+
+	private static void scale(AttributeInstance attribute, float strength) {
+		if (attribute == null) return;
+		double amount = strength - 1.0;
+		AttributeModifier current = attribute.getModifier(STRENGTH);
+		if (Math.abs(amount) < 1.0E-6) {
+			if (current != null) attribute.removeModifier(STRENGTH);
+		} else if (current == null || current.amount() != amount) {
+			attribute.addOrUpdateTransientModifier(new AttributeModifier(STRENGTH, amount, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+		}
+	}
+
 	public static void register() {
 		var unused = Synced.DIRECTION;
+		GravityZones.register();
 		// Leaving a level always stands you upright again.
 		ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, from, to) -> {
 			if (of(player) != Direction.DOWN) set(player, Direction.DOWN);
+			strength(player, 1.0F);
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
 				Commands.literal("backrooms")

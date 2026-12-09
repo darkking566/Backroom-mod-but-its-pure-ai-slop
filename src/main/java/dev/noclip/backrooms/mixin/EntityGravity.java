@@ -2,12 +2,14 @@ package dev.noclip.backrooms.mixin;
 
 import dev.noclip.backrooms.core.gravity.Gravity;
 import dev.noclip.backrooms.core.gravity.GravityHolder;
+import dev.noclip.backrooms.core.gravity.GravityZones;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -228,5 +230,23 @@ public abstract class EntityGravity implements GravityHolder {
 		Direction g = noclip$gravity;
 		if (g == Direction.DOWN) return;
 		cir.setReturnValue(Gravity.toWorld(g, cir.getReturnValue()));
+	}
+
+	/**
+	 * Items, arrows, thrown things and falling blocks fall the zone's way, in world axes (their velocity stays world;
+	 * only players turn). Mobs keep vanilla gravity: how they walk in a tilted cave belongs to the entity work.
+	 */
+	@Inject(method = "applyGravity", at = @At("HEAD"), cancellable = true)
+	private void noclip$fallTheZonesWay(CallbackInfo ci) {
+		Entity self = (Entity) (Object) this;
+		if (self instanceof LivingEntity) return;
+		GravityZones.Pull pull = GravityZones.at(self.level(), self.position());
+		if (pull.normal()) return;
+		double g = self.getGravity() * pull.strength();
+		if (g != 0.0) {
+			Direction d = pull.direction();
+			self.setDeltaMovement(self.getDeltaMovement().add(d.getStepX() * g, d.getStepY() * g, d.getStepZ() * g));
+		}
+		ci.cancel();
 	}
 }
