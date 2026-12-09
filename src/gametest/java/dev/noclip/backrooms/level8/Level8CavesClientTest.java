@@ -74,7 +74,11 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> player(s).setGameMode(GameType.SPECTATOR));
 			Level8Caves.Cell before = Level8Caves.cell(seed, here[0], here[1], here[2], 0);
 			Level8Caves.Cell after = Level8Caves.cell(seed, here[0], here[1], here[2], 1);
-			server.runOnServer(s -> Level8Shuffle.bump(Level8.active(s), here[0], here[1], here[2]));
+			server.runOnServer(s -> {
+				long t0 = System.nanoTime();
+				Level8Shuffle.bump(Level8.active(s), here[0], here[1], here[2]);
+				System.out.println("[l8_b06] rewriting one loaded cave took " + (System.nanoTime() - t0) / 1_000_000 + " ms");
+			});
 			context.waitTicks(5);
 			server.runOnServer(s -> {
 				ServerLevel level = Level8.active(s);
@@ -91,6 +95,7 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 
 			// 4. Leave a cave for three minutes: it is another cave when you come back (its chunks unloaded meanwhile).
 			Level8Caves.Cell lost = find(seed, caves, c -> Level8Caves.shuffles(seed, c.cx(), c.cy(), c.cz()) && c.gravity() == Direction.DOWN
+					&& c.type() != Level8Caves.Type.VADOSE && Level8Caves.cell(seed, c.cx(), c.cy(), c.cz(), 1).type() != Level8Caves.Type.VADOSE
 					&& c.type() != Level8Caves.cell(seed, c.cx(), c.cy(), c.cz(), 1).type()
 					&& !(c.cx() == here[0] && c.cy() == here[1] && c.cz() == here[2]));
 			shootCave(context, game, seed, lost, "l8_b06_shuffle_before");
@@ -145,11 +150,14 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> {
 			ServerPlayer p = player(s);
 			p.setGameMode(GameType.SPECTATOR);
-			p.teleportTo(Level8.active(s), eye.x, eye.y - p.getEyeHeight(), eye.z, Set.of(), yaw, pitch, true);
+			// Already turned to the cave's floor, so the eye lands where it was picked (still turned from the last cave otherwise).
+			Gravity.set(p, cell.gravity());
+			Vec3 feet = eye.subtract(Gravity.toWorld(cell.gravity(), new Vec3(0, p.getEyeHeight(), 0)));
+			p.teleportTo(Level8.active(s), feet.x, feet.y, feet.z, Set.of(), yaw, pitch, true);
 		});
 		game.getConnection().waitForChunksDownload();
 		game.getConnection().waitForChunksRender();
-		context.waitTicks(10);
+		context.waitTicks(30); // the camera's roll to a new floor takes a while
 		server.runCommand("effect give @a minecraft:night_vision 10 0 true");
 		context.waitTicks(6);
 		context.takeScreenshot(name + "_lit_audit");

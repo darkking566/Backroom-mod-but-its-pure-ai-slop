@@ -64,7 +64,10 @@ class Level8CavesTest {
 			for (int[] c : reachable(seed, 300)) {
 				Direction g = Level8Caves.gravity(seed, c[0], c[1], c[2]);
 				for (Direction d : Direction.values()) {
-					if (Level8Caves.open(seed, c[0], c[1], c[2], d)) assertNotEquals(g.getAxis(), d.getAxis(), "a shaft at " + c[0] + "," + c[1] + "," + c[2]);
+					if (!Level8Caves.open(seed, c[0], c[1], c[2], d)) continue;
+					assertNotEquals(g.getAxis(), d.getAxis(), "a shaft at " + c[0] + "," + c[1] + "," + c[2]);
+					assertNotEquals(g.getOpposite(), Level8Caves.gravity(seed, c[0] + d.getStepX(), c[1] + d.getStepY(), c[2] + d.getStepZ()),
+							"opposite gravities joined at " + c[0] + "," + c[1] + "," + c[2]);
 				}
 			}
 		}
@@ -91,6 +94,43 @@ class Level8CavesTest {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Measures (not a rule, the plan leaves it open) how far a flip throws you: from the middle of each flippable cave's
+	 * floor to its rock along each side direction. Written to build/l8_flip_falls.txt for the plan's results table.
+	 */
+	@Test
+	void measureFlipFalls() throws java.io.IOException {
+		int[] histogram = new int[40];
+		int total = 0, over10 = 0, max = 0;
+		for (long seed : SEEDS) {
+			for (int[] c : reachable(seed, 300)) {
+				for (int v = 0; v < VERSIONS; v++) {
+					Level8Caves.Cell cell = Level8Caves.cell(seed, c[0], c[1], c[2], v);
+					if (!cell.flippable()) continue;
+					Vec3 start = cell.center().add(Gravity.toWorld(cell.gravity(), new Vec3(0.5, Level8Caves.FLOOR + 1.5, 0.5)));
+					for (Direction d : Direction.values()) {
+						if (d.getAxis() == cell.gravity().getAxis()) continue;
+						int fall = 0;
+						while (fall < 39) {
+							BlockPos p = BlockPos.containing(start.add(d.getStepX() * (fall + 1.0), d.getStepY() * (fall + 1.0), d.getStepZ() * (fall + 1.0)));
+							if (Level8Caves.fill(seed, cell, p.getX(), p.getY(), p.getZ()) != Level8Caves.Fill.AIR) break;
+							fall++;
+						}
+						histogram[fall]++;
+						total++;
+						if (fall > 10) over10++;
+						max = Math.max(max, fall);
+					}
+				}
+			}
+		}
+		StringBuilder out = new StringBuilder("flip falls from the middle of the floor: " + total + " cases, over 10 blocks "
+				+ over10 + " (" + Math.round(100.0 * over10 / total) + "%), max " + max + "; fall:count");
+		for (int i = 0; i < histogram.length; i++) if (histogram[i] > 0) out.append(' ').append(i).append(':').append(histogram[i]);
+		java.nio.file.Files.writeString(java.nio.file.Path.of("build/l8_flip_falls.txt"), out.toString());
+		assertTrue(total > 100);
 	}
 
 	@Test

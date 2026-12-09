@@ -127,8 +127,10 @@ public final class Level8Caves {
 		int nx = cx + d.getStepX(), ny = cy + d.getStepY(), nz = cz + d.getStepZ();
 		if (!exists(seed, cx, cy, cz) || !exists(seed, nx, ny, nz)) return false;
 		// Never along either cave's gravity: that tunnel would be a shaft to fall down.
+		// Nor between opposite gravities: turning there drops you across the whole bore.
 		Direction.Axis axis = d.getAxis();
-		if (axis == gravity(seed, cx, cy, cz).getAxis() || axis == gravity(seed, nx, ny, nz).getAxis()) return false;
+		Direction ga = gravity(seed, cx, cy, cz), gb = gravity(seed, nx, ny, nz);
+		if (axis == ga.getAxis() || axis == gb.getAxis() || ga == gb.getOpposite()) return false;
 		if (first(cx, cy, cz) || first(nx, ny, nz)) return true;
 		int ax = Math.min(cx, nx), ay = Math.min(cy, ny), az = Math.min(cz, nz);
 		return unit(seed, ax, ay, az, 10 + axis.ordinal()) < 0.9;
