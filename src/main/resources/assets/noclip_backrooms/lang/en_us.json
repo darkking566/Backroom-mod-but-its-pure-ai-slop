@@ -440,6 +440,7 @@
   "message.noclip_backrooms.need.drink": "%s: \"Parched. I need a drink.\"",
   "message.noclip_backrooms.need.eat": "%s: \"Starving. Food first.\"",
   "message.noclip_backrooms.need.sleep": "%s: \"I'm done in. Going to lie down.\"",
+  "message.noclip_backrooms.need.warm": "%s: \"Can't feel my hands. Need the fire.\"",
   "message.noclip_backrooms.need.no_drink": "%s: \"We're out of water... someone has to go looking.\"",
   "message.noclip_backrooms.need.no_eat": "%s: \"Nothing left to eat... someone has to go looking.\"",
   "message.noclip_backrooms.camp.lacking.water": "%s: \"We're nearly out of water. Almond water is welcome.\"",

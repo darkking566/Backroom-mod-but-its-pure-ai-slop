@@ -14,6 +14,12 @@ class NeedsTest {
 		assertEquals(Want.DRINK, new Needs(90, 80, 75).urgent());
 		assertEquals(Want.EAT, new Needs(20, 80, 75).urgent());
 		assertEquals(Want.SLEEP, new Needs(71, 72, 99).urgent());
+		Needs cold = new Needs(71, 72, 80);
+		cold.cold = 95;
+		assertEquals(Want.WARM, cold.urgent());
+		cold.satisfy(Want.WARM);
+		assertEquals(0, cold.cold);
+		assertEquals(Want.SLEEP, cold.urgent());
 	}
 
 	@Test

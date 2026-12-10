@@ -74,10 +74,7 @@ public final class Walkers {
 	}
 
 	static void face(Mob mob, Vec3 target) {
-		float yaw = (float) Math.toDegrees(Math.atan2(-(target.x - mob.getX()), target.z - mob.getZ()));
-		mob.setYRot(yaw);
-		mob.setYHeadRot(yaw);
-		mob.yBodyRot = yaw;
+		dev.noclip.backrooms.core.people.Camps.face(mob, target);
 	}
 
 	static void forget(Mob mob) {

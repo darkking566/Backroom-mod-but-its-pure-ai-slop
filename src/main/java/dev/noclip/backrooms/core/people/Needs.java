@@ -1,9 +1,9 @@
 package dev.noclip.backrooms.core.people;
 
-/** How thirsty, hungry and tired someone is, each 0 (fine) to 100. */
+/** How thirsty, hungry, tired and (on the cold levels) cold someone is, each 0 (fine) to 100. */
 public final class Needs {
 	public enum Want {
-		NONE, DRINK, EAT, SLEEP, HEAL
+		NONE, DRINK, EAT, SLEEP, HEAL, WARM
 	}
 
 	/** Above this a need is seen to before any work. */
@@ -15,7 +15,8 @@ public final class Needs {
 	/** Ticks of nothing left to drink or eat before it starts to hurt. */
 	private static final int STARVE_AFTER = 2400;
 
-	public float thirst, hunger, tired;
+	/** Cold is not built here: the camp's level adds it (Camps.Site.chill), most add none. */
+	public float thirst, hunger, tired, cold;
 	private int empty;
 
 	public Needs(float thirst, float hunger, float tired) {
@@ -46,12 +47,13 @@ public final class Needs {
 		if (want == Want.DRINK) thirst = 0;
 		if (want == Want.EAT) hunger = 0;
 		if (want == Want.SLEEP) tired = 0;
+		if (want == Want.WARM) cold = 0;
 	}
 
 	/** The most pressing need past URGENT, or NONE. */
 	public Want urgent() {
-		float worst = Math.max(thirst, Math.max(hunger, tired));
+		float worst = Math.max(Math.max(thirst, cold), Math.max(hunger, tired));
 		if (worst < URGENT) return Want.NONE;
-		return worst == thirst ? Want.DRINK : worst == hunger ? Want.EAT : Want.SLEEP;
+		return worst == thirst ? Want.DRINK : worst == cold ? Want.WARM : worst == hunger ? Want.EAT : Want.SLEEP;
 	}
 }

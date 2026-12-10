@@ -440,6 +440,7 @@
   "message.noclip_backrooms.need.drink": "%s：「渴死了，我得去喝點東西。」",
   "message.noclip_backrooms.need.eat": "%s：「肚子餓扁了，先吃再說。」",
   "message.noclip_backrooms.need.sleep": "%s：「撐不住了，我去躺一下。」",
+  "message.noclip_backrooms.need.warm": "%s：「手都沒知覺了，我得去烤火。」",
   "message.noclip_backrooms.need.no_drink": "%s：「水喝完了……得有人出去找。」",
   "message.noclip_backrooms.need.no_eat": "%s：「沒吃的了……得有人出去找。」",
   "message.noclip_backrooms.camp.lacking.water": "%s：「我們快沒水了。有杏仁水的話，收。」",
