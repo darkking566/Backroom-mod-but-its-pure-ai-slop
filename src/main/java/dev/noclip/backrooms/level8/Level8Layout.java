@@ -76,7 +76,7 @@ public final class Level8Layout {
 	 * landmark here together with its box in {@link #auditBox} (and, for a room, its prop count in {@link #propGroups}).
 	 */
 	public static Set<Landmark> implementedLandmarks() {
-		return EnumSet.of(Landmark.ENTRANCE_POOL, Landmark.EMPTY_NEST);
+		return EnumSet.of(Landmark.ENTRANCE_POOL, Landmark.EMPTY_NEST, Landmark.HAMMOTZ_BASE);
 	}
 
 	/** Box {minX, maxX, minY, maxY, minZ, maxZ} the guard samples, or null before the landmark exists. */
@@ -84,6 +84,8 @@ public final class Level8Layout {
 		return switch (landmark) {
 			case EMPTY_NEST -> new int[] {Level8Outpost.MIN_X, Level8Outpost.MAX_X, Level8Outpost.MIN_Y, Level8Outpost.MAX_Y,
 					Level8Outpost.MIN_Z, Level8Outpost.MAX_Z};
+			case HAMMOTZ_BASE -> new int[] {Level8Outpost.HAMMOTZ.minX(), Level8Outpost.HAMMOTZ.maxX(), Level8Outpost.HAMMOTZ.minY(),
+					Level8Outpost.HAMMOTZ.maxY(), Level8Outpost.HAMMOTZ.minZ(), Level8Outpost.HAMMOTZ.maxZ()};
 			case ENTRANCE_POOL -> new int[] {POOL_X - 12, POOL_X + 12, POOL_TOP - POOL_DEPTH - 2, POOL_TOP + CAVERN_HEIGHT + 4,
 					POOL_Z - 12, POOL_Z + 12};
 			default -> null;
@@ -92,8 +94,12 @@ public final class Level8Layout {
 
 	/** Groups of real-size multi-block or 3D props in a room landmark (rule 4 wants at least 3). */
 	public static int propGroups(Landmark landmark) {
-		// The Empty Nest: three two-cell cots and the two-high headquarters door.
-		return landmark == Landmark.EMPTY_NEST ? 4 : 0;
+		// The Empty Nest: three two-cell cots and the two-high headquarters door; Hammotz: three two-cell bunks.
+		return switch (landmark) {
+			case EMPTY_NEST -> 4;
+			case HAMMOTZ_BASE -> 3;
+			default -> 0;
+		};
 	}
 
 	private Level8Layout() {

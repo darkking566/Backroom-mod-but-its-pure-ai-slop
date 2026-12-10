@@ -355,6 +355,67 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> Level8Camp.hurry(Level8.active(s)));
 			server.waitFor(s -> Level8Camp.people(Level8.active(s)).stream().filter(p -> Level8Camp.is(p, "crew")).count() == 2, 100);
 			System.out.println("L8 NEST: seven people, the radio operator drank, waymarks faded and came back, the crew went out and came back, lost ones replaced");
+			// 8. Hammotz, one cave on down the avenue (B13): six people, explorers out and back with news, the lab's food.
+			var ham = Level8Outpost.HAMMOTZ;
+			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), ham.cx() + 0.5, ham.floor(), ham.minZ() + 1.5, Set.of(), 0, 10, true));
+			server.waitFor(s -> Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ).size() >= Level8Camp.HAMMOTZ.roster().size(), 400);
+			check(server.computeOnServer(s -> Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ).stream()
+					.filter(p -> Level8Camp.is(p, "leader")).allMatch(p -> p.isInvulnerable())), "Hammotz's leader can be hurt");
+			context.waitTicks(40);
+			context.takeScreenshot("l8_b13_hammotz_inside");
+			server.runOnServer(s -> Level8Hammotz.startNow(Level8.active(s)));
+			server.waitFor(s -> Level8Hammotz.awayNow(Level8.active(s)) == 2, 1500);
+			server.runOnServer(s -> Level8Hammotz.endTripNow(Level8.active(s), false));
+			String news = server.computeOnServer(s -> ((net.minecraft.network.chat.contents.TranslatableContents) Level8Hammotz.news(Level8.active(s)).getContents()).getKey());
+			check(news.startsWith("message.noclip_backrooms.l8_explorer."), "the explorers came back with no news: " + news);
+			server.waitFor(s -> Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ).stream().filter(p -> Level8Camp.is(p, "explorer")).count() == 2
+					&& Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ).stream().noneMatch(Level8Hammotz::away), 1500);
+			server.runOnServer(s -> Level8Hammotz.startNow(Level8.active(s)));
+			server.waitFor(s -> Level8Hammotz.awayNow(Level8.active(s)) == 2, 1500);
+			server.runOnServer(s -> Level8Hammotz.endTripNow(Level8.active(s), true));
+			String lostNews = server.computeOnServer(s -> ((net.minecraft.network.chat.contents.TranslatableContents) Level8Hammotz.news(Level8.active(s)).getContents()).getKey());
+			check(lostNews.equals("message.noclip_backrooms.l8_leader.lost"), "the leader does not know who was lost: " + lostNews);
+			server.runOnServer(s -> {
+				Camps.stock(Level8.KEY, ham.middle()).set(Stock.Good.FOOD, 0);
+				Level8Hammotz.labNow(Level8.active(s));
+			});
+			server.waitFor(s -> Camps.stock(Level8.KEY, ham.middle()).count(Stock.Good.FOOD) > 0, 40);
+			System.out.println("L8 HAMMOTZ: six people, explorers back with " + news + ", the lost reported, the lab made food");
+			// 8b. The tailor serves; the guide is hired with two real right-clicks and walks us down the avenue to B14's cave.
+			check(server.computeOnServer(s -> Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ).stream().filter(p -> Level8Camp.is(p, "tailor"))
+					.allMatch(p -> dev.noclip.backrooms.core.trade.ShopRole.of(p) == dev.noclip.backrooms.core.trade.ShopRole.L8_TAILOR)), "the tailor does not serve");
+			var guideAt = server.computeOnServer(s -> Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ).stream()
+					.filter(p -> Level8Camp.is(p, "guide")).findFirst().orElseThrow().blockPosition());
+			server.runOnServer(s -> {
+				dev.noclip.backrooms.core.economy.Wallet.set(player(s), 100);
+				player(s).teleportTo(Level8.active(s), guideAt.getX() + 0.5, guideAt.getY(), guideAt.getZ() - 1.2, Set.of(), 0, 25, true);
+			});
+			context.waitTicks(10);
+			String aimed = context.computeOnClient(c -> c.hitResult instanceof net.minecraft.world.phys.EntityHitResult e ? e.getEntity().getName().getString() : String.valueOf(c.hitResult == null ? null : c.hitResult.getType()));
+			String guideWhere = server.computeOnServer(s -> Level8.active(s).getEntitiesOfClass(Person.class, player(s).getBoundingBox().inflate(6),
+					p -> true).stream().map(p -> p.getName().getString() + "@" + p.blockPosition().toShortString()).toList().toString());
+			System.out.println("L8 GUIDE AIM: " + aimed + " near " + guideWhere + " guide spot " + guideAt.toShortString());
+			context.getInput().pressKey(o -> o.keyUse);
+			context.waitTicks(10);
+			context.getInput().pressKey(o -> o.keyUse);
+			server.waitFor(s -> Level8Hammotz.guidingNow(Level8.active(s)), 40);
+			check(server.computeOnServer(s -> dev.noclip.backrooms.core.economy.Wallet.of(player(s))) == 100 - Level8Hammotz.GUIDE_PRICE, "the guide's fee was not taken once");
+			for (int t = 0; t < 2400 && server.computeOnServer(s -> Level8Hammotz.guidingNow(Level8.active(s))); t += 5) {
+				// Keep up with the guide (standing where they are).
+				server.runOnServer(s -> Level8.active(s).getEntitiesOfClass(Person.class, player(s).getBoundingBox().inflate(Level8Hammotz.WAIT + 2),
+						p -> Level8Camp.is(p, "guide")).stream().findFirst().ifPresent(g -> player(s).teleportTo(Level8.active(s), g.getX(), g.getY(), g.getZ(), Set.of(), g.getYRot(), 10, true)));
+				if (t == 300) context.takeScreenshot("l8_b13_guide_avenue");
+				context.waitTicks(5);
+			}
+			Vec3 dest = Level8Hammotz.way().getLast();
+			double off = server.computeOnServer(s -> player(s).position().distanceTo(dest));
+			check(off < 6, "the guide stopped " + off + " from the destination cave");
+			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), hqDoor.getX() + 0.5, hqDoor.getY(), hqDoor.getZ() - 1.0, Set.of(), 0, 15, true));
+			server.runOnServer(s -> Level8Hammotz.guideHomeNow(Level8.active(s)));
+			server.waitFor(s -> Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ).stream().filter(p -> Level8Camp.is(p, "guide")).count() == 1, 100);
+			System.out.println("L8 GUIDE: hired for " + Level8Hammotz.GUIDE_PRICE + ", walked " + Level8Hammotz.way().size() + " stops to " + off + " from the destination, home again");
+			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), hqDoor.getX() + 0.5, hqDoor.getY(), hqDoor.getZ() - 1.0, Set.of(), 0, 15, true));
+			context.waitTicks(5);
 			context.runOnClient(c -> {
 				c.player.setYRot(0);
 				c.player.setXRot(15);

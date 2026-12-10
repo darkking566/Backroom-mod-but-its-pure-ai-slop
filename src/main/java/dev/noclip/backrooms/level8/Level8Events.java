@@ -63,7 +63,7 @@ final class Level8Events {
 			return;
 		}
 		double cold = Level8Survival.nextCold(Cold.get(player), inWater(level, player), at.getY() < Level8Layout.ANCIENT_MIN_Y,
-				nearFire(level, at), air);
+				nearFire(level, at), air, Level8Items.wearingSuit(player));
 		Cold.set(player, cold);
 		Cold.hurt(level, player);
 		if (cold >= Cold.SLOW) player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0, true, false, true));

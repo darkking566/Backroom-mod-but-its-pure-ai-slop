@@ -53,6 +53,7 @@ public final class Level8 {
 
 	public static void register() {
 		Level8Blocks.register();
+		Level8Items.register();
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("level_8"), Level8ChunkGenerator.CODEC);
 		BackroomsDimensions.registerSpec(KEY, Level8ChunkGenerator::new);
 		Level8Exits.register();
@@ -61,6 +62,7 @@ public final class Level8 {
 		Level8Entropy.register();
 		Level8Camp.register();
 		Level8Upkeep.register();
+		Level8Hammotz.register();
 		GravityZones.registerField(KEY, Level8Caves::zone, level -> Level8ChunkGenerator.planSeed(level.getChunkSource().randomState()));
 		LevelExits.open(KEY, Level8Travel::enter);
 	}

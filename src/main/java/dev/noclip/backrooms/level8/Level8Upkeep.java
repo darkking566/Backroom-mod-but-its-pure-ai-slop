@@ -4,17 +4,13 @@ import dev.noclip.backrooms.core.PlayerTicks;
 import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.people.Camps;
 import dev.noclip.backrooms.core.people.Person;
-import dev.noclip.backrooms.core.people.Routes;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -23,8 +19,7 @@ import net.minecraft.world.phys.Vec3;
  * off along the avenue to repaint the stalest stretches of waymarks; each one who comes back repaints a stretch. A
  * stretch not repainted fades a step every {@value #FADE_MINUTES} minutes, down to barely there (Level8WaymarkBlock.FADE).
  * With the crew dead or lost, the avenue slowly goes dark; newcomers (Level8Camp) take the crew's places in time.
- * <p>shortcut: once out of sight they are off the world and the trip is a timer (entities in unloaded chunks stand
- * still, and the stretches lie up to 2,000 blocks off); they are not met on the road. While nobody is near the outpost
+ * <p>shortcut: the trip itself is Level8Trips' timer (the stretches lie up to 2,000 blocks off); they are not met on the road. While nobody is near the outpost
  * the crew's trips go on as numbers, with no one lost.
  * <p>shortcut: all of this is in memory; a restart repaints everything.
  */
@@ -36,40 +31,61 @@ final class Level8Upkeep {
 	static final int TRIP_TICKS = 3 * 60 * 20, REST_TICKS = 2 * 60 * 20;
 	/** The chance each one of the crew does not come back from a trip. */
 	static final double LOST = 0.08;
-	/** How far down the walkway they walk before they are out of sight. */
-	private static final int OUT = 15;
-
-	private static final class Away {
-		final UUID id;
-		final String look;
-		final float health;
-
-		Away(UUID id, String look, float health) {
-			this.id = id;
-			this.look = look;
-			this.health = health;
-		}
-	}
-
 	private static final class State {
 		final long[] painted;
-		/** The crew walking out (still in the world) and the crew out of sight, and when they are due back. */
-		final List<UUID> leaving = new ArrayList<>();
-		final List<Away> away = new ArrayList<>();
-		final List<UUID> returning = new ArrayList<>();
-		final Map<UUID, List<BlockPos>> paths = new java.util.HashMap<>();
 		int[] stretches = new int[0];
-		boolean east;
-		long back, rest;
-		/** The crew at home when the outpost was last loaded (trips go on as numbers without it). */
-		int crewHome = 2;
+		final Level8Trips.Trip trip;
 
 		State(long now) {
 			painted = new long[stretches()];
 			Arrays.fill(painted, now);
-			rest = now + REST_TICKS;
+			trip = new Level8Trips.Trip(now, REST_TICKS, 2);
 		}
 	}
+
+	/** The crew's trips: set off toward the stalest stretches, one each; each one back repaints one. */
+	private static final Level8Trips.Kind CREW = new Level8Trips.Kind() {
+		@Override
+		public Level8Camp.Settlement settlement() {
+			return Level8Camp.NEST;
+		}
+
+		@Override
+		public String role() {
+			return "crew";
+		}
+
+		@Override
+		public int tripTicks() {
+			return TRIP_TICKS;
+		}
+
+		@Override
+		public int restTicks() {
+			return REST_TICKS;
+		}
+
+		@Override
+		public double lost() {
+			return LOST;
+		}
+
+		@Override
+		public void start(ServerLevel level, Level8Trips.Trip trip, List<Person> going, long now) {
+			State s = state(level);
+			Integer[] order = stalest(s);
+			s.stretches = new int[Math.min(going.size(), order.length)];
+			for (int i = 0; i < s.stretches.length; i++) s.stretches[i] = order[i];
+			// Toward the first of them: back up the avenue (west of the outpost's marker) or on down it.
+			trip.east = s.stretches[0] >= stretchOf(Level8Avenue.OUTPOST_AT / Level8Avenue.MARK_EVERY);
+		}
+
+		@Override
+		public void home(ServerLevel level, Level8Trips.Trip trip, List<Person> back, int lost, long now) {
+			State s = state(level);
+			for (int i = 0; i < Math.min(back.size(), s.stretches.length); i++) s.painted[s.stretches[i]] = now;
+		}
+	};
 
 	private static final Map<ServerLevel, State> STATES = ServerState.track(new WeakHashMap<>());
 
@@ -98,104 +114,29 @@ final class Level8Upkeep {
 	}
 
 	static boolean away(Person person) {
-		return STATES.values().stream().anyMatch(s -> s.leaving.contains(person.getUUID()) || s.returning.contains(person.getUUID()));
+		return STATES.values().stream().anyMatch(s -> s.trip.walking(person.getUUID()));
 	}
 
 	static boolean anyAway(ServerLevel level) {
 		State s = STATES.get(level);
-		return s != null && !s.away.isEmpty();
+		return s != null && !s.trip.away.isEmpty();
 	}
 
 	static long awayCount(ServerLevel level, String role) {
 		State s = STATES.get(level);
-		return s == null || !role.equals("crew") ? 0 : s.away.size();
+		return s == null || !role.equals("crew") ? 0 : s.trip.away.size();
 	}
 
 	/** Called by Level8Camp each tick while someone is near the outpost (its people are loaded). */
 	static void tick(ServerLevel level, long ignored) {
-		State s = state(level);
-		long now = level.getGameTime();
-		List<Person> people = Level8Camp.people(level);
-		s.crewHome = (int) people.stream().filter(p -> Level8Camp.is(p, "crew") && !s.leaving.contains(p.getUUID())).count();
-		walk(level, s, s.leaving, true);
-		walk(level, s, s.returning, false);
-		if (s.away.isEmpty() && s.leaving.isEmpty() && now >= s.rest) {
-			List<Person> crew = people.stream().filter(p -> Level8Camp.is(p, "crew") && p.isAlive() && p.getHealth() >= 14
-					&& !s.returning.contains(p.getUUID())).toList();
-			if (!crew.isEmpty()) start(s, crew, now);
-			else s.rest = now + REST_TICKS;
-		}
-		if (!s.away.isEmpty() && s.leaving.isEmpty() && now >= s.back) home(level, s, now, level.getRandom()::nextDouble);
+		Level8Trips.tick(level, CREW, state(level).trip, Level8Camp.people(level, Level8Camp.NEST), level.getRandom()::nextDouble);
 	}
 
-	/** Sets the crew off for the stalest stretches, one each. */
-	static void start(State s, List<Person> crew, long now) {
+	private static Integer[] stalest(State s) {
 		Integer[] order = new Integer[s.painted.length];
 		for (int i = 0; i < order.length; i++) order[i] = i;
-		Arrays.sort(order, (a, b) -> Long.compare(s.painted[a], s.painted[b]));
-		s.stretches = new int[Math.min(crew.size(), order.length)];
-		for (int i = 0; i < s.stretches.length; i++) s.stretches[i] = order[i];
-		// Toward the first of them: back up the avenue (west of the outpost's marker) or on down it.
-		s.east = s.stretches[0] >= stretchOf(Level8Avenue.OUTPOST_AT / Level8Avenue.MARK_EVERY);
-		for (Person p : crew) {
-			s.leaving.add(p.getUUID());
-			Camps.forget(p);
-		}
-	}
-
-	private static Vec3 out(State s) {
-		return new Vec3(Level8Outpost.CX + (s.east ? OUT : -OUT) + 0.5, Level8Outpost.FLOOR, Level8Outpost.CZ + 0.5);
-	}
-
-	/** One tick of the crew walking out of the hall (or back in); off the world once out of sight. */
-	private static void walk(ServerLevel level, State s, List<UUID> who, boolean leaving) {
-		for (var it = who.iterator(); it.hasNext(); ) {
-			UUID id = it.next();
-			if (!(level.getEntity(id) instanceof Person p) || !p.isAlive()) {
-				s.paths.remove(id);
-				it.remove();
-				continue;
-			}
-			BlockPos target = leaving ? BlockPos.containing(out(s)) : Level8Outpost.middle();
-			List<BlockPos> path = s.paths.computeIfAbsent(id, k -> {
-				List<BlockPos> way = Routes.find(p.blockPosition(), target, at -> Camps.walkable(level, at));
-				return way != null ? new ArrayList<>(way) : new ArrayList<>(List.of(target));
-			});
-			while (!path.isEmpty() && Vec3.atBottomCenterOf(path.getFirst()).subtract(p.position()).horizontalDistance() < 0.1) path.removeFirst();
-			if (path.isEmpty()) {
-				s.paths.remove(id);
-				it.remove();
-				if (leaving) {
-					s.away.add(new Away(p.getUUID(), Level8Camp.look(p), p.getHealth()));
-					p.discard();
-				}
-				continue;
-			}
-			Vec3 node = Vec3.atBottomCenterOf(path.getFirst());
-			Vec3 gap = new Vec3(node.x - p.getX(), 0, node.z - p.getZ());
-			Camps.face(p, node);
-			Vec3 step = gap.length() > 0.08 ? gap.normalize().scale(0.08) : gap;
-			p.move(MoverType.SELF, new Vec3(step.x, -0.1, step.z));
-		}
-		if (leaving && who.isEmpty() && !s.away.isEmpty() && s.back == 0) s.back = level.getGameTime() + TRIP_TICKS;
-	}
-
-	/** The trip is over: who comes back (each lost when its roll is under {@link #LOST}) repaints a stretch. */
-	static void home(ServerLevel level, State s, long now, java.util.function.DoubleSupplier roll) {
-		int back = 0;
-		for (int i = 0; i < s.away.size(); i++) {
-			Away a = s.away.get(i);
-			if (roll.getAsDouble() < LOST) continue;
-			Person p = Level8Camp.spawn(level, "crew", a.look, BlockPos.containing(out(s)));
-			if (p == null) continue;
-			p.setHealth(Math.max(1, a.health));
-			s.returning.add(p.getUUID());
-			if (back < s.stretches.length) s.painted[s.stretches[back]] = now;
-			back++;
-		}
-		s.away.clear();
-		s.back = 0;
-		s.rest = now + REST_TICKS;
+		Arrays.sort(order, (x, y) -> Long.compare(s.painted[x], s.painted[y]));
+		return order;
 	}
 
 	/** Each second, for every level: the trips go on as numbers while the outpost is unloaded, and markers near players fade. */
@@ -204,15 +145,12 @@ final class Level8Upkeep {
 		if (!Level8.is(level) || level.players().getFirst() != player || level.getGameTime() % 20 != 0) return;
 		State s = state(level);
 		long now = level.getGameTime();
-		boolean loaded = level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.pack(Level8Outpost.door().getX() >> 4,
-				Level8Outpost.door().getZ() >> 4)) && level.players().stream().anyMatch(p -> p.distanceToSqr(Vec3.atCenterOf(Level8Outpost.middle())) < 64 * 64);
-		if (!loaded && s.away.isEmpty() && s.leaving.isEmpty() && now >= s.rest && s.crewHome > 0) {
+		Level8Trips.Trip t = s.trip;
+		if (!Level8Camp.watched(level, Level8Camp.NEST) && !t.busy() && now >= t.rest && t.home > 0) {
 			// Unwatched: a trip done in one go, everyone back.
-			Integer[] order = new Integer[s.painted.length];
-			for (int i = 0; i < order.length; i++) order[i] = i;
-			Arrays.sort(order, (a, b) -> Long.compare(s.painted[a], s.painted[b]));
-			for (int i = 0; i < Math.min(s.crewHome, order.length); i++) s.painted[order[i]] = now;
-			s.rest = now + TRIP_TICKS + REST_TICKS;
+			Integer[] order = stalest(s);
+			for (int i = 0; i < Math.min(t.home, order.length); i++) s.painted[order[i]] = now;
+			t.rest = now + TRIP_TICKS + REST_TICKS;
 		}
 		for (var m : Level8Waymarks.markers(Level8ChunkGenerator.planSeed(level.getChunkSource().randomState())).values()) {
 			BlockPos pos = m.pos();
@@ -231,13 +169,12 @@ final class Level8Upkeep {
 
 	/** Tests: send the crew out now (or end their trip now, everyone lost or everyone back). */
 	static void startNow(ServerLevel level) {
-		State s = state(level);
-		s.rest = 0;
+		state(level).trip.rest = 0;
 	}
 
 	static void endTripNow(ServerLevel level, boolean allLost) {
-		State s = state(level);
-		if (!s.away.isEmpty() && s.leaving.isEmpty()) home(level, s, level.getGameTime(), () -> allLost ? 0 : 1);
+		Level8Trips.Trip t = state(level).trip;
+		if (!t.away.isEmpty() && t.leaving.isEmpty()) Level8Trips.home(level, CREW, t, level.getGameTime(), () -> allLost ? 0 : 1);
 	}
 
 	static long lastPainted(ServerLevel level, int stretch) {
@@ -245,11 +182,11 @@ final class Level8Upkeep {
 	}
 
 	static int leavingOrAway(ServerLevel level) {
-		State s = state(level);
-		return s.leaving.size() + s.away.size();
+		Level8Trips.Trip t = state(level).trip;
+		return t.leaving.size() + t.away.size();
 	}
 
 	static int awayNow(ServerLevel level) {
-		return state(level).away.size();
+		return state(level).trip.away.size();
 	}
 }

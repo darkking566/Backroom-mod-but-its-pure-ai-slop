@@ -124,6 +124,17 @@ public final class Level8Avenue {
 	}
 
 	/** The cave the outpost goes in (B12): the first stop at least {@value #OUTPOST_AT} blocks along. */
+	/** The n-th plain stop (not a turn, not a ramp) after this one along the avenue. */
+	public static int[] stopAfter(int[] from, int n) {
+		int i = 0;
+		while (i < ROUTE.stops.size() && !java.util.Arrays.equals(ROUTE.stops.get(i), from)) i++;
+		for (i++; i < ROUTE.stops.size(); i++) {
+			int[] c = ROUTE.stops.get(i);
+			if (kind(c[0], c[1], c[2]) == Kind.STOP && --n == 0) return c;
+		}
+		throw new IllegalStateException("the avenue ends before " + n + " more stops");
+	}
+
 	public static int[] outpost() {
 		for (int i = 0; i < ROUTE.stops.size(); i++) {
 			if (ROUTE.along[i] >= OUTPOST_AT && kind(ROUTE.stops.get(i)[0], ROUTE.stops.get(i)[1], ROUTE.stops.get(i)[2]) == Kind.STOP) {

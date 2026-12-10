@@ -12,6 +12,7 @@ import dev.noclip.backrooms.items.BackroomsItems;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -30,49 +31,87 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Empty Nest's people (主企劃 四.8, B12) living their days through core/people/Camps: the commander at the counter
- * (posted, cannot die), the two-strong waymark crew (they go out for supplies, and out along the avenue to repaint:
- * Level8Upkeep), the radio operator, the medic, the surveyor at the map table and a guard. They get thirsty, hungry,
- * tired and, outside the hall, cold; they drink and eat from the supply barrels, sleep on the cots and warm up at the
- * stove. Whoever is missing (dead, lost outside) is replaced by a newcomer walking in off the avenue after a while.
- * <p>shortcut: 7 people, not the plan's 8-10; no talk between them yet; the escort and find-the-missing jobs are later.
+ * The people of Level 8's settlements (主企劃 四.8) living their days through core/people/Camps; one Camps.Site serves
+ * them all (a level has one), each person belonging to the settlement whose tag they carry.
+ * <ul>
+ *   <li>The Empty Nest (B12): the commander at the counter (posted, cannot die), the two-strong waymark crew (out to
+ *       repaint: Level8Upkeep), the radio operator, the medic, the surveyor and a guard.</li>
+ *   <li>Hammotz (B13): the leader at the desk (posted, cannot die), two explorers (out into the lost caves: Level8Hammotz),
+ *       the researcher, the tailor at the loom and the guide (posted: they serve players).</li>
+ * </ul>
+ * They get thirsty, hungry, tired and, outside the halls, cold; they drink and eat from the supply barrels, sleep on the
+ * cots and warm up at the stove. Whoever is missing (dead, lost outside) is replaced by a newcomer walking in off the
+ * avenue after a while.
+ * <p>shortcut: fewer people than the plan's ranges; no talk between them yet.
  */
 final class Level8Camp {
-	static final String TAG = "noclip_backrooms_l8_nest";
 	private static final String ROLE = "noclip_backrooms_l8_role_";
-	/** Role and look, in the order they are filled. */
-	static final List<String[]> ROSTER = List.of(new String[] {"commander", "meg_patrol"}, new String[] {"crew", "mechanic"},
-			new String[] {"crew", "mechanic"}, new String[] {"radio", "clerk"}, new String[] {"medic", "medic"},
-			new String[] {"surveyor", "technician"}, new String[] {"guard", "meg_patrol"});
+
+	/**
+	 * One settlement: its hall, the tag its people carry, its roster (role, look, in the order filled), the roles that
+	 * keep a post instead of living through Camps, the roles that cannot die, its Camps.Camp, its camp key and the
+	 * organization a gift earns favor with (null: none).
+	 */
+	record Settlement(String name, Level8Outpost.Hall hall, String tag, List<String[]> roster, Set<String> posted,
+			Set<String> immortal, Camp camp, long key, @Nullable String org) {
+		/** The ground: the hall and the walkway in front of it. */
+		boolean ground(BlockPos at) {
+			return at.getX() >= hall.minX() - 6 && at.getX() <= hall.maxX() + 6 && at.getZ() >= hall.cz() - 3
+					&& at.getZ() <= hall.maxZ() && Math.abs(at.getY() - hall.floor()) <= 4;
+		}
+
+		AABB area() {
+			return new AABB(hall.minX() - 16, hall.minY() - 4, hall.cz() - 16, hall.maxX() + 17, hall.maxY() + 4, hall.maxZ() + 17);
+		}
+	}
+
+	static final Settlement NEST = new Settlement("nest", Level8Outpost.NEST, "noclip_backrooms_l8_nest",
+			List.of(new String[] {"commander", "meg_patrol"}, new String[] {"crew", "mechanic"}, new String[] {"crew", "mechanic"},
+					new String[] {"radio", "clerk"}, new String[] {"medic", "medic"}, new String[] {"surveyor", "technician"},
+					new String[] {"guard", "meg_patrol"}),
+			Set.of("commander"), Set.of("commander"),
+			new Camp(p -> p.entityTags().contains(ROLE + "crew"), s -> s.is(Blocks.BARREL), true), 1, "meg");
+	static final Settlement HAMMOTZ = new Settlement("hammotz", Level8Outpost.HAMMOTZ, "noclip_backrooms_l8_hammotz",
+			List.of(new String[] {"leader", "elder"}, new String[] {"explorer", "drifter"}, new String[] {"explorer", "drifter"},
+					new String[] {"researcher", "technician"}, new String[] {"tailor", "colonist"}, new String[] {"guide", "wanderer"}),
+			Set.of("leader", "tailor", "guide"), Set.of("leader"),
+			new Camp(p -> p.entityTags().contains(ROLE + "explorer"), s -> s.is(Blocks.BARREL), true), 2, null);
+	static final List<Settlement> SETTLEMENTS = List.of(NEST, HAMMOTZ);
+
+	/** The Empty Nest's roster and tag, kept by name (B12). */
+	static final List<String[]> ROSTER = NEST.roster();
+	static final String TAG = NEST.tag();
 	/** A missing person's place is filled this long after it was found empty: ten minutes. */
 	static final int REPLACE_TICKS = 10 * 60 * 20;
-	/** Out of the hall: cold to the bone in four minutes. */
+	/** Out of the halls: cold to the bone in four minutes. */
 	static final float CHILL = 100F / (4 * 60 * 20);
 	private static final double NEAR = 64;
-	/** Per level (the level itself: a rebuilt Level 8 starts over): when each missing place (role#index) was first found empty. */
+	/** Per level (the level itself: a rebuilt Level 8 starts over): when each missing place (settlement:role#index) was first found empty. */
 	private static final Map<ServerLevel, Map<String, Long>> MISSING = ServerState.track(new WeakHashMap<>());
-
-	private static final Camp NEST = new Camp(p -> p.entityTags().contains(ROLE + "crew"), s -> s.is(Blocks.BARREL), true);
 
 	private static final Camps.Site SITE = new Camps.Site() {
 		@Override
 		public @Nullable Camp camp(ServerLevel level, BlockPos at) {
-			return Level8.is(level) && ground(at) ? NEST : null;
+			Settlement s = Level8.is(level) ? at(at) : null;
+			return s == null ? null : s.camp();
 		}
 
 		@Override
 		public long key(BlockPos at) {
-			return 1;
+			Settlement s = at(at);
+			return s == null ? 0 : s.key();
 		}
 
 		@Override
 		public boolean resident(Person person) {
-			return person.entityTags().contains(TAG) && !person.entityTags().contains(ROLE + "commander");
+			Settlement s = of(person);
+			return s != null && s.posted().stream().noneMatch(role -> is(person, role));
 		}
 
 		@Override
 		public BlockPos middle(Person person) {
-			return Level8Outpost.middle();
+			Settlement s = of(person);
+			return (s == null ? NEST : s).hall().middle();
 		}
 
 		@Override
@@ -82,20 +121,23 @@ final class Level8Camp {
 
 		@Override
 		public boolean roam(BlockPos at) {
-			return ground(at);
+			return at(at) != null;
 		}
 
 		@Override
 		public @Nullable BlockPos search(Person person, RandomSource random) {
 			// Along the walkway either side of the doorway, where things get dropped.
+			Settlement s = of(person);
+			Level8Outpost.Hall hall = (s == null ? NEST : s).hall();
 			int dx = random.nextInt(25) - 12;
 			if (Math.abs(dx) <= 2) return null;
-			return new BlockPos(Level8Outpost.CX + dx, Level8Outpost.FLOOR, Level8Outpost.CZ + random.nextInt(3) - 1);
+			return new BlockPos(hall.cx() + dx, hall.floor(), hall.cz() + random.nextInt(3) - 1);
 		}
 
 		@Override
 		public boolean work(BlockState block) {
-			return block.is(Blocks.CARTOGRAPHY_TABLE) || block.is(Blocks.NOTE_BLOCK) || block.is(Blocks.STRIPPED_SPRUCE_LOG);
+			return block.is(Blocks.CARTOGRAPHY_TABLE) || block.is(Blocks.NOTE_BLOCK) || block.is(Blocks.STRIPPED_SPRUCE_LOG)
+					|| block.is(Blocks.LOOM) || block.is(Blocks.BREWING_STAND) || block.is(Blocks.SMOKER) || block.is(Blocks.CAULDRON);
 		}
 
 		@Override
@@ -120,13 +162,14 @@ final class Level8Camp {
 
 		@Override
 		public void reward(ServerLevel level, ServerPlayer player, Person person) {
-			// Only members earn favor (Orgs.reward sees to that).
-			Orgs.reward(player, "meg", 1);
+			// Only members earn favor (Orgs.reward sees to that); Hammotz is no organization.
+			Settlement s = of(person);
+			if (s != null && s.org() != null) Orgs.reward(player, s.org(), 1);
 		}
 
 		@Override
 		public String leaves(Person person) {
-			return person.entityTags().contains(ROLE + "medic") ? "noclip_backrooms:bandage" : "noclip_backrooms:almond_water";
+			return is(person, "medic") ? "noclip_backrooms:bandage" : "noclip_backrooms:almond_water";
 		}
 	};
 
@@ -138,19 +181,30 @@ final class Level8Camp {
 		PlayerTicks.register(Level8Camp::tick);
 	}
 
-	/** The camp's ground: the hall and the walkway in front of it. */
+	/** The settlement whose ground holds this spot, or null. */
+	static @Nullable Settlement at(BlockPos at) {
+		for (Settlement s : SETTLEMENTS) if (s.ground(at)) return s;
+		return null;
+	}
+
+	/** The settlement this person belongs to, or null. */
+	static @Nullable Settlement of(Person person) {
+		for (Settlement s : SETTLEMENTS) if (person.entityTags().contains(s.tag())) return s;
+		return null;
+	}
+
+	/** The Empty Nest's ground (B12). */
 	static boolean ground(BlockPos at) {
-		return at.getX() >= Level8Outpost.MIN_X - 6 && at.getX() <= Level8Outpost.MAX_X + 6 && at.getZ() >= Level8Outpost.CZ - 3
-				&& at.getZ() <= Level8Outpost.MAX_Z && Math.abs(at.getY() - Level8Outpost.FLOOR) <= 4;
+		return NEST.ground(at);
 	}
 
-	static AABB area() {
-		return new AABB(Level8Outpost.MIN_X - 16, Level8Outpost.MIN_Y - 4, Level8Outpost.CZ - 16, Level8Outpost.MAX_X + 17,
-				Level8Outpost.MAX_Y + 4, Level8Outpost.MAX_Z + 17);
+	static List<Person> people(ServerLevel level, Settlement s) {
+		return level.getEntitiesOfClass(Person.class, s.area(), p -> p.entityTags().contains(s.tag()));
 	}
 
+	/** The Empty Nest's people (B12). */
 	static List<Person> people(ServerLevel level) {
-		return level.getEntitiesOfClass(Person.class, area(), p -> p.entityTags().contains(TAG));
+		return people(level, NEST);
 	}
 
 	static String look(Person person) {
@@ -161,54 +215,76 @@ final class Level8Camp {
 		return person.entityTags().contains(ROLE + role);
 	}
 
-	private static void tick(ServerPlayer player) {
-		ServerLevel level = player.level();
-		// The level's first player ticks the camp for everyone, once a tick.
-		if (!Level8.is(level) || level.players().getFirst() != player) return;
-		Vec3 middle = Vec3.atCenterOf(Level8Outpost.middle());
-		if (level.players().stream().noneMatch(p -> p.position().distanceTo(middle) < NEAR)) return;
-		int now = level.getServer().getTickCount();
-		if (now % 20 == 0) fill(level);
-		for (Person person : people(level)) {
-			if (is(person, "commander")) post(level, person);
-			else if (!Level8Upkeep.away(person) && Camps.lives(level, person)) Camps.tick(level, person, now);
-		}
-		Level8Upkeep.tick(level, now);
+	/** Someone is near enough the settlement for its people to be loaded and living. */
+	static boolean watched(ServerLevel level, Settlement s) {
+		BlockPos door = s.hall().middle();
+		if (!level.areEntitiesLoaded(ChunkPos.pack(door.getX() >> 4, door.getZ() >> 4))) return false;
+		Vec3 middle = Vec3.atCenterOf(door);
+		return level.players().stream().anyMatch(p -> p.position().distanceTo(middle) < NEAR);
 	}
 
-	/** The commander keeps to the counter and turns to whoever comes near. */
-	private static void post(ServerLevel level, Person person) {
+	private static void tick(ServerPlayer player) {
+		ServerLevel level = player.level();
+		// The level's first player ticks the camps for everyone, once a tick.
+		if (!Level8.is(level) || level.players().getFirst() != player) return;
+		int now = level.getServer().getTickCount();
+		for (Settlement s : SETTLEMENTS) {
+			if (!watched(level, s)) continue;
+			if (now % 20 == 0) fill(level, s);
+			for (Person person : people(level, s)) {
+				if (s.posted().stream().anyMatch(role -> is(person, role))) {
+					if (!Level8Hammotz.guiding(person)) post(level, s, person);
+				} else if (!Level8Upkeep.away(person) && !Level8Hammotz.away(person) && Camps.lives(level, person)) {
+					Camps.tick(level, person, now);
+				}
+			}
+			if (s == NEST) Level8Upkeep.tick(level, now);
+			else Level8Hammotz.tick(level, now);
+		}
+	}
+
+	/** Someone at a post keeps to it (back to it when jostled off) and turns to whoever comes near. */
+	private static void post(ServerLevel level, Settlement s, Person person) {
+		String role = s.posted().stream().filter(r -> is(person, r)).findFirst().orElseThrow();
+		BlockPos spot = spot(s, role, 0);
+		if (person.position().distanceTo(Vec3.atBottomCenterOf(spot)) > 1) person.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, person.getYRot(), 0);
 		ServerPlayer near = null;
 		for (ServerPlayer p : level.players()) if (!p.isSpectator() && p.distanceTo(person) < 6) near = p;
-		Camps.face(person, near != null ? near.position() : Level8Outpost.doorway());
+		Camps.face(person, near != null ? near.position() : s.hall().doorway());
+	}
+
+	/** How many of a role are out of the hall (away on a trip, guiding someone): they still hold their place. */
+	private static long away(ServerLevel level, Settlement s, String role) {
+		return s == NEST ? Level8Upkeep.awayCount(level, role) : Level8Hammotz.awayCount(level, role);
 	}
 
 	/** Fills empty places: at once the first time, then a newcomer from the avenue some while after someone is gone. */
-	private static void fill(ServerLevel level) {
-		BlockPos door = Level8Outpost.door();
+	private static void fill(ServerLevel level, Settlement s) {
+		Level8Outpost.Hall hall = s.hall();
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dz = -1; dz <= 1; dz++) {
-				if (!level.areEntitiesLoaded(ChunkPos.pack((door.getX() >> 4) + dx, (door.getZ() >> 4) + dz))) return;
+				if (!level.areEntitiesLoaded(ChunkPos.pack((hall.cx() >> 4) + dx, (hall.maxZ() >> 4) + dz))) return;
 			}
 		}
-		List<Person> here = people(level);
+		List<Person> here = people(level, s);
 		Map<String, Long> missing = MISSING.computeIfAbsent(level, k -> new HashMap<>());
-		boolean first = here.isEmpty() && missing.isEmpty() && !Level8Upkeep.anyAway(level);
+		boolean first = here.isEmpty() && missing.keySet().stream().noneMatch(k -> k.startsWith(s.name() + ":"))
+				&& s.roster().stream().allMatch(r -> away(level, s, r[0]) == 0);
 		Map<String, Integer> seen = new HashMap<>();
-		for (int i = 0; i < ROSTER.size(); i++) {
-			String role = ROSTER.get(i)[0];
+		for (String[] r : s.roster()) {
+			String role = r[0];
 			int index = seen.merge(role, 1, Integer::sum) - 1;
-			String place = role + "#" + index;
-			long count = here.stream().filter(p -> is(p, role)).count() + Level8Upkeep.awayCount(level, role);
+			String place = s.name() + ":" + role + "#" + index;
+			long count = here.stream().filter(p -> is(p, role)).count() + away(level, s, role);
 			if (count > index) {
 				missing.remove(place);
 				continue;
 			}
 			long since = missing.computeIfAbsent(place, k -> level.getGameTime());
-			if (first) spawn(level, role, ROSTER.get(i)[1], spot(role, index));
+			if (first) spawn(level, s, role, r[1], spot(s, role, index));
 			else if (level.getGameTime() - since >= REPLACE_TICKS) {
 				// In off the avenue, on the walkway a little up the way.
-				spawn(level, role, ROSTER.get(i)[1], new BlockPos(Level8Outpost.CX - 8, Level8Outpost.FLOOR, Level8Outpost.CZ));
+				spawn(level, s, role, r[1], new BlockPos(hall.cx() - 8, hall.floor(), hall.cz()));
 				missing.remove(place);
 			}
 		}
@@ -219,31 +295,45 @@ final class Level8Camp {
 		MISSING.getOrDefault(level, Map.of()).replaceAll((place, since) -> since - REPLACE_TICKS);
 	}
 
-	/** Where each starts: the commander behind the counter, the rest down the aisle. */
+	/** The Empty Nest's starting spots (B12). */
 	static BlockPos spot(String role, int index) {
-		if (role.equals("commander")) return new BlockPos(Level8Outpost.CX + 3, Level8Outpost.FLOOR, Level8Outpost.MIN_Z + 3);
-		// Beside the aisle (kept clear from the doorway to the back): one each, in roster order.
+		return spot(NEST, role, index);
+	}
+
+	/** Where each starts: the one at the front desk behind it, the rest down beside the aisle (kept clear to the back). */
+	static BlockPos spot(Settlement s, String role, int index) {
+		Level8Outpost.Hall hall = s.hall();
+		if (role.equals("commander")) return new BlockPos(hall.cx() + 3, hall.floor(), hall.minZ() + 3);
+		if (role.equals("leader")) return new BlockPos(hall.cx() - 3, hall.floor(), hall.minZ() + 3);
+		if (role.equals("tailor")) return new BlockPos(hall.cx() + 3, hall.floor(), hall.minZ() + 3);
 		int i = 0;
-		for (String[] r : ROSTER) {
+		for (String[] r : s.roster()) {
 			if (r[0].equals(role) && index-- == 0) break;
 			i++;
 		}
-		return new BlockPos(Level8Outpost.CX + 1, Level8Outpost.FLOOR, Level8Outpost.MIN_Z + i);
+		return new BlockPos(hall.cx() + 1, hall.floor(), hall.minZ() + i);
 	}
 
-	/** Puts one of the camp's people into the world (then the tags: tagging first gets them cleared on load). */
+	/** The Empty Nest's (B12). */
 	static @Nullable Person spawn(ServerLevel level, String role, String look, BlockPos at) {
+		return spawn(level, NEST, role, look, at);
+	}
+
+	/** Puts one of a settlement's people into the world (then the tags: tagging first gets them cleared on load). */
+	static @Nullable Person spawn(ServerLevel level, Settlement s, String role, String look, BlockPos at) {
 		Person person = People.type(look).create(level, EntitySpawnReason.EVENT);
 		if (person == null) return null;
 		person.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 180, 0);
 		person.setNoAi(true);
-		person.setInvulnerable(role.equals("commander"));
+		person.setInvulnerable(s.immortal().contains(role));
 		person.setCustomName(Component.translatable("resident.noclip_backrooms.l8_" + role));
 		person.setCustomNameVisible(true);
 		person.setPersistenceRequired();
 		level.addFreshEntity(person);
-		person.addTag(TAG);
+		person.addTag(s.tag());
 		person.addTag(ROLE + role);
+		// The tailor serves at the loom (core.trade.Shops answers the click).
+		if (s == HAMMOTZ && role.equals("tailor")) person.addTag(dev.noclip.backrooms.core.trade.ShopRole.L8_TAILOR.tag());
 		return person;
 	}
 }

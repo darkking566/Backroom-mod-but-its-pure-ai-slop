@@ -21,7 +21,9 @@ public enum ShopRole {
 	/** Underground Backrooms black market & relay dealer: sells floor-tiered hardware, firearms, and field services. */
 	BLACK_MARKET("black_market", "speednoclipper"),
 	/** Level 0's wanderer (core.story.Wanderer): once he has shown the way to Level 1, flashlights and walkie-talkies. */
-	WANDERER("wanderer", "trader");
+	WANDERER("wanderer", "trader"),
+	/** Level 8's Hammotz tailor, at the loom: the orange caving suit and hot soup. */
+	L8_TAILOR("l8_tailor", "colonist");
 
 	private final String id, look;
 

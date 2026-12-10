@@ -31,14 +31,22 @@ public final class Level8Survival {
 	private Level8Survival() {
 	}
 
+	/** Hammotz's caving suit (B13): the cave's chill and its cap are this much of what they are without it. */
+	public static final double SUIT = 0.4;
+
 	/** One second of cold. */
 	public static double nextCold(double cold, boolean inWater, boolean poolBand, boolean nearFire, Level8Caves.Air air) {
+		return nextCold(cold, inWater, poolBand, nearFire, air, false);
+	}
+
+	/** One second of cold, wearing the caving suit or not (it keeps water out too: half the chill). */
+	public static double nextCold(double cold, boolean inWater, boolean poolBand, boolean nearFire, Level8Caves.Air air, boolean suit) {
 		if (nearFire) return Math.max(0.0, cold - FIRE_WARMTH);
-		if (inWater) return Math.min(Cold.MAX, cold + WATER_CHILL);
+		if (inWater) return Math.min(Cold.MAX, cold + WATER_CHILL * (suit ? 0.5 : 1));
 		if (air == Level8Caves.Air.HOT) return Math.max(0.0, cold - HOT_WARMTH);
-		double cap = poolBand ? POOL_BAND_CAP : CAVE_CAP;
+		double cap = (poolBand ? POOL_BAND_CAP : CAVE_CAP) * (suit ? SUIT : 1);
 		if (cold > cap) return Math.max(cap, cold - DRYING); // the air alone never takes you past its cap
-		return Math.min(cap, cold + (poolBand ? POOL_BAND_CHILL : CAVE_CHILL));
+		return Math.min(cap, cold + (poolBand ? POOL_BAND_CHILL : CAVE_CHILL) * (suit ? SUIT : 1));
 	}
 
 	/** One tick of breath in a carbon dioxide cave. */

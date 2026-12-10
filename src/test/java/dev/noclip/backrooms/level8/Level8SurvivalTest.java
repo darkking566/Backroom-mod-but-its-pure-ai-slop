@@ -86,4 +86,17 @@ class Level8SurvivalTest {
 		assertTrue(n.get(Air.NORMAL) > 15000, "but most are fine: " + n);
 		assertFalse(n.containsKey(Air.H2S), "hydrogen sulphide waits for Neo Moville (B18)");
 	}
+
+	@Test
+	void theCavingSuitKeepsTheColdBelowWhereSleepKills() {
+		double bare = 0, suited = 0;
+		for (int s = 0; s < 3600; s++) {
+			bare = Level8Survival.nextCold(bare, false, true, false, Air.NORMAL, false);
+			suited = Level8Survival.nextCold(suited, false, true, false, Air.NORMAL, true);
+		}
+		assertTrue(bare > Level8Survival.SLEEP_DEADLY, "the deep band is deadly to sleep in bare: " + bare);
+		assertTrue(suited < Level8Survival.SLEEP_DEADLY, "with the suit it is not: " + suited);
+		assertTrue(Level8Survival.nextCold(10, true, false, false, Air.NORMAL, true) < Level8Survival.nextCold(10, true, false, false, Air.NORMAL, false),
+				"the suit keeps some water out");
+	}
 }
