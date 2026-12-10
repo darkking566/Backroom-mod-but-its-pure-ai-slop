@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "noclip_backrooms:block/level9/l9_nightwood_bark",
+    "end": "noclip_backrooms:block/level9/l9_nightwood_top"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "side": "noclip_backrooms:block/level9/l9_dead_bark",
+    "end": "noclip_backrooms:block/level9/l9_dead_top"
+  }
+}

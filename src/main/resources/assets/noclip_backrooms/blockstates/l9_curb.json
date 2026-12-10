@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "noclip_backrooms:block/level9/l9_curb"
+    },
+    "type=top": {
+      "model": "noclip_backrooms:block/level9/l9_curb_top"
+    },
+    "type=double": {
+      "model": "noclip_backrooms:block/level9/l9_sidewalk"
+    }
+  }
+}

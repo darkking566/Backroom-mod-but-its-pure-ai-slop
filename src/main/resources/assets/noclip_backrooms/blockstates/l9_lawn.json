@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level9/l9_lawn",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level9/l9_lawn_v1",
+        "weight": 2
+      }
+    ]
+  }
+}

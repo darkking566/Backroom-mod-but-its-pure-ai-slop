@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level9/l9_asphalt",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level9/l9_asphalt_v1",
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/level9/l9_asphalt_1",
+        "weight": 2
+      }
+    ]
+  }
+}

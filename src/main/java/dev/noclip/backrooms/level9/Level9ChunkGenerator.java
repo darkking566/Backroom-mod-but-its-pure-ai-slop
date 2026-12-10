@@ -14,7 +14,9 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RedstoneWallTorchBlock;
 import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -183,7 +185,30 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 		if (plan.is(Blocks.REDSTONE_WALL_TORCH)) return lamp(plan.getValue(RedstoneWallTorchBlock.FACING),
 				plan.getValue(RedstoneWallTorchBlock.LIT) ? Level9LampBlock.Mode.STEADY : Level9LampBlock.Mode.DEAD);
 		if (plan.is(Blocks.SOUL_WALL_TORCH)) return lamp(plan.getValue(WallTorchBlock.FACING), Level9LampBlock.Mode.FLICKER);
-		return plan;
+		Block own = Own.MAP.get(plan.getBlock());
+		if (own == null) return plan;
+		BlockState state = own.withPropertiesOf(plan);
+		return own == Level9Blocks.NIGHTWOOD_LEAVES ? state.setValue(LeavesBlock.PERSISTENT, true) : state;
+	}
+
+	/** Stand-in block → Level 9's own (B06); properties (slab type, waterlogging, log axis) carry over. */
+	private static final class Own {
+		// a holder, so the plan's unit tests (no registry) never load Level9Blocks
+		static final java.util.Map<Block, Block> MAP = java.util.Map.ofEntries(
+			java.util.Map.entry(Blocks.CONCRETE.black(), Level9Blocks.ASPHALT),
+			java.util.Map.entry(Blocks.POLISHED_BLACKSTONE_SLAB, Level9Blocks.ASPHALT_SLAB),
+			java.util.Map.entry(Blocks.CONCRETE.white(), Level9Blocks.ROAD_PAINT),
+			java.util.Map.entry(Blocks.SMOOTH_QUARTZ_SLAB, Level9Blocks.ROAD_PAINT_SLAB),
+			java.util.Map.entry(Blocks.SMOOTH_STONE, Level9Blocks.SIDEWALK),
+			java.util.Map.entry(Blocks.SMOOTH_STONE_SLAB, Level9Blocks.CURB),
+			java.util.Map.entry(Blocks.POLISHED_BASALT, Level9Blocks.STORM_DRAIN),
+			java.util.Map.entry(Blocks.GRASS_BLOCK, Level9Blocks.LAWN),
+			java.util.Map.entry(Blocks.DIRT, Level9Blocks.SOIL),
+			java.util.Map.entry(Blocks.PODZOL, Level9Blocks.FOREST_FLOOR),
+			java.util.Map.entry(Blocks.MUD, Level9Blocks.SILT),
+			java.util.Map.entry(Blocks.DARK_OAK_LOG, Level9Blocks.NIGHTWOOD_LOG),
+			java.util.Map.entry(Blocks.PALE_OAK_LOG, Level9Blocks.DEAD_LOG),
+			java.util.Map.entry(Blocks.DARK_OAK_LEAVES, Level9Blocks.NIGHTWOOD_LEAVES));
 	}
 
 	private static BlockState lamp(Direction facing, Level9LampBlock.Mode mode) {

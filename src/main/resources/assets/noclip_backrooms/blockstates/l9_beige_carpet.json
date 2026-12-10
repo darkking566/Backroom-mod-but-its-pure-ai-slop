@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level9/l9_beige_carpet",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level9/l9_beige_carpet_v1",
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/level9/l9_beige_carpet_1",
+        "weight": 2
+      }
+    ]
+  }
+}

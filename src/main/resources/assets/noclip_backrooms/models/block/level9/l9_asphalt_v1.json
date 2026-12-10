@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "noclip_backrooms:block/level9/l9_asphalt_v1"
+  }
+}

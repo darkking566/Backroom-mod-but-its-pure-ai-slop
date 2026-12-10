@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "noclip_backrooms:block/level9/l9_asphalt_slab"
+    },
+    "type=top": {
+      "model": "noclip_backrooms:block/level9/l9_asphalt_slab_top"
+    },
+    "type=double": {
+      "model": "noclip_backrooms:block/level9/l9_asphalt"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level9/l9_sidewalk",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level9/l9_sidewalk_v1",
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/level9/l9_sidewalk_9",
+        "weight": 2
+      }
+    ]
+  }
+}

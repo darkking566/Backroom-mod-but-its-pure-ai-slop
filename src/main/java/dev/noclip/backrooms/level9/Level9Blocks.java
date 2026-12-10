@@ -8,6 +8,11 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TintedParticleLeavesBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.material.MapColor;
@@ -19,11 +24,51 @@ public final class Level9Blocks {
 	public static final Block SODIUM_LAMP = registerNoItem("l9_sodium_lamp", fixture(MapColor.COLOR_GREEN).noOcclusion()
 			.lightLevel(s -> s.getValue(Level9LampBlock.LIT) ? 15 : 0), Level9LampBlock::new);
 
+	// B06: the base materials (二.3), 128px labPBR; broken, they give materials (tools/make_level_block_drops.py).
+	public static final Block ASPHALT = register("l9_asphalt", stone(MapColor.COLOR_BLACK), Block::new);
+	public static final Block ASPHALT_SLAB = register("l9_asphalt_slab", stone(MapColor.COLOR_BLACK), SlabBlock::new);
+	public static final Block ROAD_PAINT = register("l9_road_paint", stone(MapColor.SNOW), Block::new);
+	public static final Block ROAD_PAINT_SLAB = register("l9_road_paint_slab", stone(MapColor.SNOW), SlabBlock::new);
+	public static final Block SIDEWALK = register("l9_sidewalk", stone(MapColor.STONE), Block::new);
+	public static final Block CURB = register("l9_curb", stone(MapColor.STONE), SlabBlock::new);
+	public static final Block STORM_DRAIN = register("l9_storm_drain", stone(MapColor.METAL).sound(SoundType.METAL), Block::new);
+	public static final Block LAWN = register("l9_lawn", soil(MapColor.GRASS).sound(SoundType.GRASS), Block::new);
+	public static final Block SOIL = register("l9_soil", soil(MapColor.DIRT), Block::new);
+	public static final Block FOREST_FLOOR = register("l9_forest_floor", soil(MapColor.PODZOL), Block::new);
+	public static final Block SILT = register("l9_silt", soil(MapColor.CLAY).sound(SoundType.MUD), Block::new);
+	public static final Block NIGHTWOOD_LOG = register("l9_nightwood_log", wood(MapColor.COLOR_BLACK), RotatedPillarBlock::new);
+	public static final Block DEAD_LOG = register("l9_dead_log", wood(MapColor.COLOR_LIGHT_GRAY), RotatedPillarBlock::new);
+	public static final Block NIGHTWOOD_LEAVES = register("l9_nightwood_leaves", Blocks.leavesProperties(SoundType.GRASS)
+			.mapColor(MapColor.COLOR_BLACK), p -> new TintedParticleLeavesBlock(0.01F, p));
+	public static final Block SIDING = register("l9_siding", wood(MapColor.COLOR_GREEN), Block::new);
+	public static final Block SHINGLES = register("l9_shingles", stone(MapColor.COLOR_GRAY), Block::new);
+	public static final Block SHINGLE_STAIRS = register("l9_shingle_stairs", stone(MapColor.COLOR_GRAY),
+			p -> new StairBlock(SHINGLES.defaultBlockState(), p));
+	public static final Block SHINGLE_SLAB = register("l9_shingle_slab", stone(MapColor.COLOR_GRAY), SlabBlock::new);
+	public static final Block PORCH_PLANKS = register("l9_porch_planks", wood(MapColor.WOOD), Block::new);
+	public static final Block BEIGE_CARPET = register("l9_beige_carpet", Properties.of().mapColor(MapColor.SAND).strength(0.8F)
+			.sound(SoundType.WOOL), Block::new);
+	public static final Block WALLPAPER = register("l9_wallpaper", Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).strength(1.0F)
+			.sound(SoundType.WOOD), Block::new);
+	public static final Block FOUNDATION = register("l9_foundation", stone(MapColor.STONE), Block::new);
+
 	private Level9Blocks() {
 	}
 
 	public static void register() {
 		// loads the fields above
+	}
+
+	static Properties stone(MapColor color) {
+		return Properties.of().mapColor(color).strength(1.5F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.STONE);
+	}
+
+	static Properties soil(MapColor color) {
+		return Properties.of().mapColor(color).strength(0.5F).sound(SoundType.GRAVEL);
+	}
+
+	static Properties wood(MapColor color) {
+		return Properties.of().mapColor(color).strength(2.0F).sound(SoundType.WOOD);
 	}
 
 	static Properties fixture(MapColor color) {
