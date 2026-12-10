@@ -75,6 +75,7 @@ public class Level9DoorBlock extends DoorBlock {
 			p = new long[] {lower.asLong(), now, now};
 			PICKING.put(sp.getUUID(), p);
 			sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level9.door_locked"));
+			Level9Watch.noise(sp, Level9Watch.PICK);
 		}
 		p[2] = now;
 		long held = now - p[1];

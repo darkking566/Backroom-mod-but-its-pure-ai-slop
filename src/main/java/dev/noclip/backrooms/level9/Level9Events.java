@@ -32,6 +32,8 @@ public final class Level9Events {
 		FlashlightRules.register(Level9.KEY, (level, player, infinite) -> new FlashlightRules.BeamModifier(
 				STANDARD_RANGE * (infinite ? 4.0 / 3.0 : 1.0) * Level9Survival.BEAM_SCALE, 12, false, (float) Level9Survival.BEAM_SCALE));
 		PlayerTicks.register(Level9Events::tick);
+		Level9Watch.register();
+		Level9Exits.register();
 	}
 
 	static long seed(ServerLevel level) {
@@ -41,16 +43,19 @@ public final class Level9Events {
 	private static void tick(ServerPlayer player) {
 		if (!(player.level() instanceof ServerLevel level) || !Level9.is(level)) {
 			if (player.hasAttached(ZONE)) player.removeAttached(ZONE);
+			Level9Watch.leave(player);
 			return;
 		}
 		if (player.isSpectator()) return;
 		Cold.frost(player);
+		Level9Watch.tick(player, level);
 		if (player.tickCount % 20 != 0) return;
 		BlockPos at = player.blockPosition();
 		int zone = Level9Survival.zone(Level9Layout.band(Level9Layout.street(seed(level), at.getX(), at.getZ())));
 		if (player.getAttachedOrElse(ZONE, -1) != zone) player.setAttached(ZONE, zone);
 		if (player.isCreative()) return;
 		Level9Survival.Shelter shelter = shelter(level, player);
+		Level9Watch.second(player, level, shelter != Level9Survival.Shelter.OUTSIDE);
 		Cold.set(player, Level9Survival.nextCold(Cold.get(player), shelter, player.isInWater()));
 		Cold.hurt(level, player);
 	}

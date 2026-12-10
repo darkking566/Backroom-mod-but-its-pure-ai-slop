@@ -53,6 +53,7 @@ public final class Level9ClientTest implements FabricClientGameTest {
 			lamps(context, game);
 			b05(context, game);
 			b07(context, game);
+			b08(context, game);
 
 			// Level 8's road end (plain cave floor) -> a cave mouth in the forest.
 			go(context, game, "8", s -> Level8.is(player(s).level()));
@@ -259,6 +260,75 @@ public final class Level9ClientTest implements FabricClientGameTest {
 		shoot(context, game, "l9_b07_inside");
 		server.runOnServer(s -> player(s).teleportTo((ServerLevel) player(s).level(), home[0].x, home[0].y, home[0].z, java.util.Set.of(), 0, 0, true));
 		game.getConnection().waitForChunksRender();
+	}
+
+	/** B08: the watch from 0 to 100 on the street — porch lights, lamps out, the last notice, the dark and the escort. */
+	private static void b08(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		int[] litBefore = new int[1];
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			long seed = Level9ChunkGenerator.planSeed(level.getChunkSource().randomState());
+			BlockPos best = null;
+			for (int dx = -200; dx <= 200 && best == null; dx++) {
+				for (int dz = -200; dz <= 200 && best == null; dz++) {
+					var c = Level9ChunkGenerator.column(seed, p.getBlockX() + dx, p.getBlockZ() + dz);
+					if (Level9Streets.lampAt(c) && Level9Streets.mode(seed, c.x(), c.z()) == Level9Streets.LampMode.STEADY) {
+						best = new BlockPos(c.x(), c.ground() + 1, c.z());
+					}
+				}
+			}
+			if (best == null) throw new IllegalStateException("No steady lamp near " + p.position());
+			level.getChunk(best);
+			p.teleportTo(level, best.getX() + 2.5, best.getY() + 0.2, best.getZ() + 0.5, java.util.Set.of(), 90, 0, true);
+		});
+		game.getConnection().waitForChunksRender();
+		context.waitTicks(20);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			p.setAttached(Level9Watch.Data.ATTENTION, 0.0);
+			litBefore[0] = Level9Watch.find((ServerLevel) p.level(), p.blockPosition(), 40, 10,
+					st -> st.is(Level9Blocks.SODIUM_LAMP) && st.getValue(Level9LampBlock.LIT)).size();
+			if (litBefore[0] == 0) throw new IllegalStateException("No lit lamp near " + p.blockPosition() + " to watch go out");
+			Level9Watch.noise(p, 65);
+		});
+		context.waitTicks(200);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			int lit = Level9Watch.find((ServerLevel) p.level(), p.blockPosition(), 40, 10,
+					st -> st.is(Level9Blocks.SODIUM_LAMP) && st.getValue(Level9LampBlock.LIT)).size();
+			if (lit > litBefore[0] / 2) throw new IllegalStateException("At 60 the lamps stayed lit: " + lit + " of " + litBefore[0]);
+			Level9Watch.noise(p, 25);
+		});
+		context.waitTicks(40);
+		shoot(context, game, "l9_b08_watched");
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			var notices = p.level().getEntitiesOfClass(net.minecraft.world.entity.Display.TextDisplay.class, p.getBoundingBox().inflate(32),
+					e -> e.entityTags().contains("l9_watch_notice"));
+			if (notices.isEmpty()) throw new IllegalStateException("At 80 no last reminder went up near " + p.blockPosition());
+			Level9Watch.noise(p, 30);
+		});
+		context.waitTicks(60);
+		long snow = context.computeOnClient(c -> c.player.getAttachedOrElse(Level9Watch.Data.SNOW, 0L) - c.level.getGameTime());
+		if (snow <= 0) {
+			String told = game.getServer().computeOnServer(s -> "server: attention "
+					+ Level9Watch.get(player(s)) + ", snow until " + player(s).getAttachedOrElse(Level9Watch.Data.SNOW, 0L) + " at "
+					+ player(s).level().getGameTime() + ", mode " + player(s).gameMode());
+			throw new IllegalStateException("At 100 the screen did not go to snow (client " + snow + "; " + told + ")");
+		}
+		shoot(context, game, "l9_b08_dark");
+		context.waitTicks(Level9Watch.DARK_TICKS);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			double v = Level9Watch.get(p);
+			p.setGameMode(GameType.CREATIVE);
+			if (v > Level9Watch.AFTER + 1) throw new IllegalStateException("After the dark the attention is still " + v);
+			var lamps = Level9Watch.find((ServerLevel) p.level(), p.blockPosition(), 3, Level9Streets.POST + 3, st -> st.is(Level9Blocks.SODIUM_LAMP));
+			if (lamps.isEmpty()) throw new IllegalStateException("After the dark the player is not under a lamp: " + p.blockPosition());
+		});
 	}
 
 	private static void go(ClientGameTestContext context, TestSingleplayerContext game, String key,

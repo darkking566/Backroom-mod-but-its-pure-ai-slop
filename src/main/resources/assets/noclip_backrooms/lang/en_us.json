@@ -4266,5 +4266,15 @@
   "block.noclip_backrooms.l9_bed": "Bed",
   "message.noclip_backrooms.level9.door_locked": "Locked. Keep holding use to pick it — it's not quiet.",
   "message.noclip_backrooms.level9.door_picked": "The lock gives.",
-  "message.noclip_backrooms.level9.dead_appliance": "Nothing. It doesn't even hum."
+  "message.noclip_backrooms.level9.dead_appliance": "Nothing. It doesn't even hum.",
+  "graffiti.noclip_backrooms.exit.l9.rule_0": "A model citizen keeps the night quiet.",
+  "graffiti.noclip_backrooms.exit.l9.rule_1": "Please respect your neighbours' property.",
+  "graffiti.noclip_backrooms.exit.l9.rule_2": "Keep our streets tidy.",
+  "graffiti.noclip_backrooms.exit.l9.rule_3": "Lights out by midnight. Thank you.",
+  "graffiti.noclip_backrooms.exit.l9.rule_4": "Taking what is not yours is reported.",
+  "graffiti.noclip_backrooms.exit.l9.rule_5": "We are always looking out for you.",
+  "graffiti.noclip_backrooms.exit.l9.rule_6": "A MODEL CITIZEN IS ALREADY ASLEEP",
+  "graffiti.noclip_backrooms.exit.l9.rule_7": "NEIGHBOURHOOD WATCH — THE NEIGHBOURHOOD IS WATCHING",
+  "whisper.noclip_backrooms.level9.watching": "Someone across the street is watching.",
+  "notice.noclip_backrooms.level9.last_reminder": "FINAL REMINDER\nPlease keep the noise down."
 }

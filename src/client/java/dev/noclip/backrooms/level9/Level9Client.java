@@ -37,5 +37,23 @@ public final class Level9Client {
 			fog.color.set(0.085F, 0.092F, 0.092F, 1.0F);
 		});
 		Look.registerScreenPass("level_9", client -> FADE[Mth.clamp(Math.round(zone), 0, 3)]);
+		net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(Level9.id("watch_snow"), Level9Client::snow);
+	}
+
+	/** The watch's dark (Level9Watch, stage 100): the screen is snow until it ends — coarse grey static over black. */
+	private static void snow(net.minecraft.client.gui.GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) {
+		Minecraft client = Minecraft.getInstance();
+		if (client.player == null || client.level == null) return;
+		long until = client.player.getAttachedOrElse(Level9Watch.Data.SNOW, 0L);
+		if (client.level.getGameTime() >= until) return;
+		int w = graphics.guiWidth(), h = graphics.guiHeight(), cell = 4;
+		graphics.fill(0, 0, w, h, 0xF0000000);
+		java.util.Random noise = new java.util.Random(System.nanoTime() / 40_000_000L);
+		for (int y = 0; y < h; y += cell) {
+			for (int x = 0; x < w; x += cell) {
+				int g = noise.nextInt(160);
+				graphics.fill(x, y, x + cell, y + cell, 0xB0000000 | g << 16 | g << 8 | g);
+			}
+		}
 	}
 }

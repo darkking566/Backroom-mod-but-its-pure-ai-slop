@@ -4266,5 +4266,15 @@
   "block.noclip_backrooms.l9_bed": "床",
   "message.noclip_backrooms.level9.door_locked": "鎖住了。按住右鍵撬開——會有聲音。",
   "message.noclip_backrooms.level9.door_picked": "鎖開了。",
-  "message.noclip_backrooms.level9.dead_appliance": "沒有反應，連一點電流聲都沒有。"
+  "message.noclip_backrooms.level9.dead_appliance": "沒有反應，連一點電流聲都沒有。",
+  "graffiti.noclip_backrooms.exit.l9.rule_0": "模範公民夜裡保持安靜。",
+  "graffiti.noclip_backrooms.exit.l9.rule_1": "請尊重鄰居的財物。",
+  "graffiti.noclip_backrooms.exit.l9.rule_2": "請保持街道整潔。",
+  "graffiti.noclip_backrooms.exit.l9.rule_3": "午夜前請熄燈，謝謝配合。",
+  "graffiti.noclip_backrooms.exit.l9.rule_4": "拿走不屬於你的東西，會有人回報。",
+  "graffiti.noclip_backrooms.exit.l9.rule_5": "我們一直都在看著你。",
+  "graffiti.noclip_backrooms.exit.l9.rule_6": "模範公民　已經　睡了",
+  "graffiti.noclip_backrooms.exit.l9.rule_7": "鄰里守望——鄰里　正在　守望",
+  "whisper.noclip_backrooms.level9.watching": "對街有人在看。",
+  "notice.noclip_backrooms.level9.last_reminder": "最後一次提醒\n請保持安靜。"
 }

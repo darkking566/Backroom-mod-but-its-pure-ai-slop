@@ -37,6 +37,20 @@ public class Level9PorchLightBlock extends HorizontalDirectionalBlock {
 		builder.add(FACING, LIT);
 	}
 
+	/** The watch (四.2, stage 40): this light comes on after {@code delay} ticks and goes off a while later. */
+	static void wake(net.minecraft.server.level.ServerLevel level, BlockPos pos, int delay) {
+		BlockState state = level.getBlockState(pos);
+		if (state.getBlock() instanceof Level9PorchLightBlock light) level.scheduleTick(pos, light, Math.max(1, delay));
+	}
+
+	@Override
+	protected void tick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random) {
+		boolean lit = !state.getValue(LIT);
+		level.setBlock(pos, state.setValue(LIT, lit), Block.UPDATE_ALL);
+		level.playSound(null, pos, net.minecraft.sounds.SoundEvents.LEVER_CLICK, net.minecraft.sounds.SoundSource.BLOCKS, 0.4F, lit ? 1.2F : 0.9F);
+		if (lit) level.scheduleTick(pos, this, 400 + random.nextInt(400));
+	}
+
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return SHAPES.get(state.getValue(FACING));

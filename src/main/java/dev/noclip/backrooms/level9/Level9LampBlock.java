@@ -69,6 +69,7 @@ public class Level9LampBlock extends HorizontalDirectionalBlock {
 
 	@Override
 	protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+		if (out.containsKey(pos.asLong())) return;
 		Mode mode = state.getValue(MODE);
 		// Dead lamps come on for a moment about one random tick in forty; flickering ones start a burst every other.
 		if (mode == Mode.DEAD && random.nextInt(40) != 0) return;
@@ -81,10 +82,35 @@ public class Level9LampBlock extends HorizontalDirectionalBlock {
 	/** Toggles left in a lamp's burst; lamps forget theirs when the server stops, and simply settle where they are. */
 	private final java.util.Map<Long, Integer> burst = new java.util.concurrent.ConcurrentHashMap<>();
 
+	/** Lamps the watch has put out (四.2): until when (game time) each stays dark. */
+	private final java.util.Map<Long, Long> out = new java.util.concurrent.ConcurrentHashMap<>();
+
+	/** The watch puts a lamp out after {@code delay} ticks, for {@code ticks}; it comes back as it was. */
+	static void watchOut(ServerLevel level, BlockPos pos, int delay, int ticks) {
+		BlockState state = level.getBlockState(pos);
+		if (!(state.getBlock() instanceof Level9LampBlock lamp)) return;
+		lamp.burst.remove(pos.asLong());
+		lamp.out.put(pos.asLong(), level.getGameTime() + delay + ticks);
+		level.scheduleTick(pos, lamp, Math.max(1, delay));
+	}
+
 	@Override
 	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+		Long until = out.get(pos.asLong());
+		if (until != null) {
+			if (level.getGameTime() < until) {
+				if (state.getValue(LIT)) {
+					level.setBlock(pos, state.setValue(LIT, false), Block.UPDATE_CLIENTS);
+					level.playSound(null, pos, SoundEvents.REDSTONE_TORCH_BURNOUT, SoundSource.BLOCKS, 0.3F, 0.8F);
+				}
+				level.scheduleTick(pos, this, (int) Math.max(1, until - level.getGameTime()));
+				return;
+			}
+			out.remove(pos.asLong());
+		}
 		Integer left = burst.get(pos.asLong());
-		boolean steadyOn = state.getValue(MODE) == Mode.FLICKER;
+		// the end of a burst or a dousing: back to what the lamp is
+		boolean steadyOn = state.getValue(MODE) != Mode.DEAD;
 		if (left == null || left <= 0) {
 			burst.remove(pos.asLong());
 			// A flickering lamp ends lit; a dead one goes back out.
