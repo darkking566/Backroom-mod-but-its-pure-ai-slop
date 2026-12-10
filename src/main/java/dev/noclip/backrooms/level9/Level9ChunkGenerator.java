@@ -45,6 +45,8 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 	static final BlockState SIDEWALK = Blocks.SMOOTH_STONE.defaultBlockState();
 	static final BlockState TRAIL = Blocks.COARSE_DIRT.defaultBlockState();
 	static final BlockState GRAVEL = Blocks.GRAVEL.defaultBlockState();
+	static final BlockState WATER = Blocks.WATER.defaultBlockState();
+	static final BlockState SILT = Blocks.MUD.defaultBlockState();
 
 	Level9ChunkGenerator(BiomeSource biomeSource) {
 		super(biomeSource);
@@ -59,12 +61,22 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 		return randomState.getOrCreateRandomFactory(Level9.id("level_9_plan")).at(0, 0, 0).nextLong();
 	}
 
-	/** What one column is: its nearest street, band, ground level and any cave mouth it belongs to. */
-	record Column(int x, int z, @Nullable Street street, Band band, int ground, @Nullable Mouth mouth, int offset, int along) {
+	/**
+	 * What one column is: its nearest street, band, top block (and a half block over it), whether it is paved (0 road,
+	 * 1 sidewalk, 2 a roundabout's island, -1 not), a lake's water top, the cave mouth it belongs to and where it is
+	 * along that street, whether a cave trail runs over it, and the trees that reach it.
+	 */
+	record Column(int x, int z, @Nullable Street street, Band band, int ground, boolean half, int paved, boolean crossing,
+			int water, @Nullable Mouth mouth, int offset, int along, boolean trail, List<Level9Forest.Tree> trees) {
 	}
 
 	static Column column(long seed, int x, int z) {
+		return column(seed, x, z, true);
+	}
+
+	static Column column(long seed, int x, int z, boolean withTrees) {
 		Street street = Level9Layout.street(seed, x, z);
+		Band band = Level9Layout.band(street);
 		int ground = Level9Layout.ground(seed, x, z, street);
 		Mouth mouth = null;
 		int offset = 0, along = 0;
@@ -75,7 +87,28 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 			along = at - street.seg() * Level9Layout.CELL;
 			mouth = Level9Layout.mouth(seed, street.vertical(), street.line(), street.seg(), street.side());
 		}
-		return new Column(x, z, street, Level9Layout.band(street), ground, mouth, offset, along);
+		boolean half = false, crossing = false;
+		int paved = -1;
+		int[] cross = Level9Streets.crossingSurface(seed, x, z);
+		int halves = Integer.MIN_VALUE;
+		if (cross != null) {
+			crossing = true;
+			paved = cross[0];
+			halves = cross[1];
+		} else if (band == Band.ROAD || band == Band.SIDEWALK) {
+			paved = band == Band.ROAD ? 0 : 1;
+			halves = Level9Layout.roadHalves(seed, street, x, z) + paved;
+		}
+		if (halves != Integer.MIN_VALUE) {
+			ground = Math.floorDiv(halves, 2);
+			half = Math.floorMod(halves, 2) == 1;
+		}
+		int water = paved >= 0 ? Level9Layout.NO_LAKE : Level9Layout.lake(seed, x, z, street == null ? 400 : street.d());
+		boolean trail = mouth != null && Math.abs(along - mouth.trailAlong()) <= 1 && offset >= Level9Layout.LOT_NEAR
+				&& offset < Level9Layout.MOUTH_DEPTH;
+		List<Level9Forest.Tree> trees = withTrees && street == null || withTrees && street.d() > Level9Layout.BACK - Level9Forest.REACH
+				? Level9Forest.near(seed, x, z) : List.of();
+		return new Column(x, z, street, band, ground, half, paved, crossing, water, mouth, offset, along, trail, trees);
 	}
 
 	static BlockState blockAt(long seed, int x, int y, int z) {
@@ -86,20 +119,35 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 		if (y <= Level9Layout.MIN_Y) return BEDROCK;
 		BlockState cave = mouth(seed, c, y);
 		if (cave != null) return cave;
-		BlockState street = Level9Streets.at(seed, c, y);
-		if (street != null) return street;
 		int g = c.ground();
-		if (y > g) return AIR;
+		if (y > g) {
+			if (c.paved() >= 0) {
+				BlockState above = Level9Streets.above(seed, c, y);
+				if (above != null) return above;
+			}
+			if (y <= c.water()) return WATER;
+			for (Level9Forest.Tree t : c.trees()) {
+				BlockState wood = t.at(c.x(), y, c.z());
+				if (wood != null) return wood;
+			}
+			if (y == g + 1 && c.water() == Level9Layout.NO_LAKE) {
+				BlockState plant = Level9Forest.undergrowth(seed, c);
+				if (plant != null && c.trees().stream().noneMatch(t -> t.x() == c.x() && t.z() == c.z())) return plant;
+			}
+			return AIR;
+		}
 		if (y < g - 3) return STONE;
 		if (y < g) return DIRT;
 		return surface(seed, c);
 	}
 
 	private static BlockState surface(long seed, Column c) {
-		if (c.mouth() != null && Math.abs(c.along() - c.mouth().trailAlong()) <= 1 && c.offset() >= Level9Layout.LOT_NEAR
-				&& c.offset() < Level9Layout.MOUTH_DEPTH) {
-			return c.offset() > Level9Layout.MOUTH_DEPTH - 30 ? GRAVEL : TRAIL;
+		if (c.trail()) return c.offset() > Level9Layout.MOUTH_DEPTH - 30 ? GRAVEL : TRAIL;
+		if (c.paved() >= 0) {
+			BlockState paved = Level9Streets.surface(seed, c);
+			if (paved != null) return paved;
 		}
+		if (c.water() != Level9Layout.NO_LAKE) return SILT;
 		return switch (c.band()) {
 			case ROAD -> ASPHALT;
 			case SIDEWALK -> SIDEWALK;

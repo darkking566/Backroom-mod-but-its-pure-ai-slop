@@ -84,8 +84,9 @@ class Level9LayoutTest {
 				Street s = Level9Layout.street(seed, (int) Math.floor(spot.x()), (int) Math.floor(spot.z()));
 				assertNotNull(s);
 				assertEquals(Band.ROAD, Level9Layout.band(s), "street landing off the road at " + spot);
-				assertEquals(Level9ChunkGenerator.ASPHALT, Level9ChunkGenerator.blockAt(seed, (int) Math.floor(spot.x()),
-						(int) spot.y() - 1, (int) Math.floor(spot.z())), "not standing on asphalt at " + spot);
+				var under = Level9ChunkGenerator.blockAt(seed, (int) Math.floor(spot.x()), (int) Math.ceil(spot.y()) - 1, (int) Math.floor(spot.z()));
+				assertTrue(under == Level9Streets.ASPHALT || under == Level9Streets.ASPHALT_HALF || under == Level9Streets.PAINT
+						|| under == Level9Streets.PUDDLE || under == Level9Streets.PAINT_HALF || under == Level9Streets.PUDDLE_HALF, "not standing on the road at " + spot + ": " + under);
 			}
 		}
 	}
@@ -118,6 +119,7 @@ class Level9LayoutTest {
 				assertNotNull(c.mouth(), "cave landing not at a mouth: " + spot);
 				assertEquals(Band.FOREST, c.band(), "cave mouth out of the forest at " + spot);
 				assertEquals(Level9ChunkGenerator.GRAVEL, Level9ChunkGenerator.blockAt(seed, c, (int) spot.y() - 1), "no gravel underfoot at " + spot);
+				assertTrue(c.trees().stream().noneMatch(t -> t.x() == bx && t.z() == bz), "a tree grows out of the landing at " + spot);
 				// The trail: gravel then dirt, unbroken, all the way down to the sidewalk.
 				Street st = c.mouth().street();
 				for (int o = Level9Layout.LOT_NEAR; o < Level9Layout.MOUTH_DEPTH; o++) {

@@ -37,6 +37,12 @@ final class Level9Travel {
 		return Landing.STREET;
 	}
 
+	/** The top of a block's collision, or -infinity when nothing there stops you. */
+	private static double top(ServerLevel level, BlockPos pos) {
+		var shape = level.getBlockState(pos).getCollisionShape(level, pos);
+		return shape.isEmpty() ? Double.NEGATIVE_INFINITY : pos.getY() + shape.max(net.minecraft.core.Direction.Axis.Y);
+	}
+
 	static Landing last(ServerPlayer player) {
 		return LAST.getOrDefault(player.getUUID(), Landing.STREET);
 	}
@@ -51,9 +57,22 @@ final class Level9Travel {
 		Spot spot = Level9Layout.landing(seed, kind, anchor[0], anchor[1]);
 		BlockPos at = BlockPos.containing(spot.x(), spot.y(), spot.z());
 		level9.getChunk(at);
-		// Stand on whatever is there (a porch deck is a block higher than the ground it was planned on).
-		int y = at.getY();
-		while (y < Level9Layout.MAX_Y - 2 && !level9.getBlockState(new BlockPos(at.getX(), y, at.getZ())).isAir()) y++;
+		// Stand on whatever is there (a porch deck is a block higher than the ground it was planned on; roads have half blocks).
+		double y = spot.y();
+		for (int k = 0; k < 400 && y < Level9Layout.MAX_Y - 2; k++) {
+			BlockPos feet = BlockPos.containing(spot.x(), y, spot.z());
+			double top = top(level9, feet);
+			if (top > y + 1e-6) {
+				y = top;
+				continue;
+			}
+			double head = top(level9, feet.above());
+			if (head != Double.NEGATIVE_INFINITY) {
+				y = head;
+				continue;
+			}
+			break;
+		}
 		player.stopRiding();
 		player.teleportTo(level9, spot.x(), y, spot.z(), Set.of(), spot.yaw(), 0, true);
 		player.setDeltaMovement(Vec3.ZERO);

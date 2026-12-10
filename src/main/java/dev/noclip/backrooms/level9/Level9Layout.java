@@ -189,13 +189,43 @@ public final class Level9Layout {
 		return street == null ? Band.FOREST : band(street.d());
 	}
 
-	/** Ground level: gentle swells everywhere, real hills only deep in the forest. */
+	/** The gentle swells of the land with no hills on them: what the streets follow. */
+	public static double baseGround(long seed, int x, int z) {
+		return GROUND + (noise(seed, x / 150.0, z / 150.0, 31) - 0.5) * 10;
+	}
+
+	/** Ground level: gentle swells everywhere, real hills only deep in the forest, still lakes sunk into it. */
 	public static int ground(long seed, int x, int z, @Nullable Street street) {
 		double d = street == null ? 400 : street.d();
-		double base = (noise(seed, x / 150.0, z / 150.0, 31) - 0.5) * 10;
 		double wild = Math.max(0, Math.min(1, (d - 100) / 80));
 		double hills = (noise(seed, x / 60.0, z / 60.0, 32) - 0.5) * 18 * wild;
-		return GROUND + (int) Math.round(base + hills);
+		int g = (int) Math.round(baseGround(seed, x, z) + hills);
+		int lake = lake(seed, x, z, d);
+		return lake == NO_LAKE ? g : Math.min(g, lake - 1 - lakeDepth(seed, x, z));
+	}
+
+	public static final int NO_LAKE = Integer.MIN_VALUE;
+
+	/**
+	 * The still lakes of the forest (Fandom: shallow lakes and standing water everywhere): the water's top block, or
+	 * {@link #NO_LAKE}. A lake's surface is a fixed level per lake region so its water lies flat.
+	 */
+	public static int lake(long seed, int x, int z, double d) {
+		if (d < FOREST + 30) return NO_LAKE;
+		if (noise(seed, x / 70.0, z / 70.0, 33) > 0.2) return NO_LAKE;
+		int rx = Math.floorDiv(x, 96), rz = Math.floorDiv(z, 96);
+		return GROUND - 3 + (int) Math.floorMod(hash(seed, rx, rz, 34), 3L);
+	}
+
+	static int lakeDepth(long seed, int x, int z) {
+		double n = noise(seed, x / 70.0, z / 70.0, 33);
+		return 1 + (int) Math.min(2, (0.2 - n) * 25);
+	}
+
+	/** The top of a road (or, one half more, a sidewalk) in half blocks: the street's own line, so it is level across. */
+	public static int roadHalves(long seed, Street s, int x, int z) {
+		int lx = s.vertical() ? s.line() * CELL : x, lz = s.vertical() ? z : s.line() * CELL;
+		return (int) Math.round(2 * baseGround(seed, lx, lz));
 	}
 
 	// --- the Level 8 cave mouths -------------------------------------------------------------------------------
@@ -312,7 +342,7 @@ public final class Level9Layout {
 		}
 		Street street = new Street(vertical, seg[1], seg[2], 0, 1, 0, true);
 		int[] at = street.world(0, CELL / 2);
-		return new Spot(at[0] + 0.5, ground(seed, at[0], at[1], street) + 1, at[1] + 0.5, yawAlong(vertical));
+		return new Spot(at[0] + 0.5, standOn(seed, at[0], at[1]), at[1] + 0.5, yawAlong(vertical));
 	}
 
 	/** The cave mouth nearest {@code (x, z)}, standing just outside it facing down the trail; null if none is near. */
@@ -328,13 +358,19 @@ public final class Level9Layout {
 						if (m == null) continue;
 						int[] out = new Street(m.street().vertical(), m.street().line(), m.street().seg(), 0, side, 0, true)
 								.world(MOUTH_DEPTH - 3, m.trailAlong());
-						return new Spot(out[0] + 0.5, ground(seed, out[0], out[1], street(seed, out[0], out[1])) + 1, out[1] + 0.5,
+						return new Spot(out[0] + 0.5, standOn(seed, out[0], out[1]), out[1] + 0.5,
 								yawToward(m.street().vertical(), side));
 					}
 				}
 			}
 		}
 		return null;
+	}
+
+	/** Where feet go on a column: on its top block, or on the half block over it. */
+	static double standOn(long seed, int x, int z) {
+		Level9ChunkGenerator.Column c = Level9ChunkGenerator.column(seed, x, z);
+		return c.ground() + (c.half() ? 1.5 : 1);
 	}
 
 	/** The level of a cave mouth's floor (and the trail's top end). */

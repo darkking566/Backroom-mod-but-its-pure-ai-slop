@@ -23,7 +23,7 @@ class Level9RichnessGuardTest {
 	enum Rule { LAMPS, STREETS, HOUSES, INTERIORS }
 
 	/** Rules a finished batch holds the generator to (B03 lamps; B05 streets; B07 houses and interiors). */
-	static final Set<Rule> RULES = Set.of(Rule.LAMPS);
+	static final Set<Rule> RULES = Set.of(Rule.LAMPS, Rule.STREETS);
 
 	@BeforeAll
 	static void bootstrap() {
@@ -77,6 +77,45 @@ class Level9RichnessGuardTest {
 			assertTrue(steady > 0.4 && steady < 0.6, "steady share " + steady);
 			assertTrue(flicker > 0.12 && flicker < 0.28, "flicker share " + flicker);
 			assertEquals(30, segments);
+		}
+	}
+
+	/** What one side of a segment shows, walking its road. */
+	static Set<StreetFeature> features(long seed, Street street) {
+		Set<StreetFeature> seen = java.util.EnumSet.noneOf(StreetFeature.class);
+		int lowest = Integer.MAX_VALUE, highest = Integer.MIN_VALUE;
+		for (int along = 20; along < Level9Layout.CELL - 20; along++) {
+			for (int offset = 0; offset < 5; offset++) {
+				int[] w = street.world(offset, along);
+				Column c = Level9ChunkGenerator.column(seed, w[0], w[1]);
+				if (c.paved() != 0 || c.crossing()) continue;
+				BlockState top = Level9ChunkGenerator.blockAt(seed, c, c.ground());
+				BlockState over = Level9ChunkGenerator.blockAt(seed, c, c.ground() + 1);
+				int h = c.ground() * 2 + (c.half() ? 1 : 0);
+				lowest = Math.min(lowest, h);
+				highest = Math.max(highest, h);
+				if (top == Level9Streets.PUDDLE || over == Level9Streets.PUDDLE_HALF) seen.add(StreetFeature.PUDDLE);
+				if (top == Level9Streets.DRAIN) seen.add(StreetFeature.DRAIN);
+				if (top == Level9Streets.PAINT || over == Level9Streets.PAINT_HALF) seen.add(StreetFeature.MARKING);
+				if (over.is(Blocks.LEAF_LITTER)) seen.add(StreetFeature.LEAVES);
+			}
+		}
+		if (highest - lowest >= 1) seen.add(StreetFeature.SLOPE);
+		return seen;
+	}
+
+	@Test
+	void streetsAreNeverFlatBareLines() {
+		if (!RULES.contains(Rule.STREETS)) return;
+		for (long seed : Level9LayoutTest.SEEDS) {
+			for (int k = 0; k < 30; k++) {
+				int[] seg = Level9Layout.nearestSegment(seed, (k * 7919) % 40_000 - 20_000, (k * 104_729) % 40_000 - 20_000);
+				for (int side = -1; side <= 1; side += 2) {
+					Street street = new Street(seg[0] == 1, seg[1], seg[2], 0, side, 0, true);
+					Set<StreetFeature> seen = features(seed, street);
+					assertTrue(dressedStreet(seen), "bare street " + seg[1] + "/" + seg[2] + " side " + side + ": " + seen);
+				}
+			}
 		}
 	}
 
