@@ -178,7 +178,7 @@
 | [`level6`](012-Level6-熄燈.md) | Level 6：熄燈之時（Lights Out） | `6` | Wikidot 中文維基＋Fandom 中文維基雙版整合 | 企劃定案（未開放，分 B01～B15 共 15 小批，附[結構與地標](012-Level6-熄燈（結構與地標）.md)、[物件與材質](012-Level6-熄燈（物件與材質）.md)） |
 | [`level7`](014-Level7-深海恐懼症.md) | Level 7：深海恐懼症（Thalassophobia） | `7` | Wikidot / Fandom 共通 | 未開放 |
 | [`level8`](015-Level8-洞穴系統.md) | Level 8：洞穴系統（Cave System） | `8` | Wikidot 中文維基＋Fandom 中文維基雙版整合 | 企劃定案（未開放，分 B01～B22 共 22 小批，實體另開工作，附[結構與地標](015-Level8-洞穴系統（結構與地標）.md)） |
-| [`level9`](016-Level9-黑暗郊區.md) | Level 9：黑暗郊區（Darkened Suburbs） | `9` | Wikidot / Fandom 共通 | 企劃草案（2026-12-10，第一節待拍板） |
+| [`level9`](016-Level9-黑暗郊區.md) | Level 9：黑暗郊區（Darkened Suburbs） | `9` | Wikidot / Fandom 共通 | 企劃定案（2026-12-10，下一步 B02） |
 | [`level10`](017-Level10-豐裕麥田.md) | Level 10：豐裕麥田（Field of Wheat / Bumper Crop） | `10` | Wikidot / Fandom 共通 | 未開放 |
 | [`level11`](018-Level11-無盡城市.md) | Level 11：無盡城市（The Endless City） | `11` | Wikidot / Fandom 共通 | 未開放 |
 
