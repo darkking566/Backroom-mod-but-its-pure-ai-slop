@@ -99,7 +99,12 @@ public final class Level8Caves {
 
 	/** Whether this cave reshuffles when nobody is near (every cave but the first; B09 adds the Ninth Avenue). */
 	public static boolean shuffles(long seed, int cx, int cy, int cz) {
-		return !first(cx, cy, cz) && Level8Avenue.kind(cx, cy, cz) == null && !Level8Jungle.cell(cx, cy, cz) && exists(seed, cx, cy, cz);
+		return !first(cx, cy, cz) && Level8Avenue.kind(cx, cy, cz) == null && !built(cx, cy, cz) && exists(seed, cx, cy, cz);
+	}
+
+	/** A place dug off the avenue as its own cave (the jungle, B18's places): fixed, plain downward gravity. */
+	static boolean built(int cx, int cy, int cz) {
+		return Level8Jungle.cell(cx, cy, cz) || Level8SideCaves.cell(cx, cy, cz);
 	}
 
 	/**
@@ -150,7 +155,7 @@ public final class Level8Caves {
 		Direction ga = gravity(seed, cx, cy, cz), gb = gravity(seed, nx, ny, nz);
 		if (axis == ga.getAxis() || axis == gb.getAxis() || ga == gb.getOpposite()) return false;
 		if (Level8Outpost.closes(cx, cy, cz, d) || Level8Landmarks.closes(cx, cy, cz, d)
-				|| Level8Jungle.closes(cx, cy, cz, d)) return false;
+				|| Level8Jungle.closes(cx, cy, cz, d) || Level8SideCaves.closes(cx, cy, cz, d)) return false;
 		if (Level8Avenue.step(cx, cy, cz, d)) return true;
 		if (first(cx, cy, cz) || first(nx, ny, nz)) return true;
 		int ax = Math.min(cx, nx), ay = Math.min(cy, ny), az = Math.min(cz, nz);
@@ -161,7 +166,7 @@ public final class Level8Caves {
 
 	/** Gravity never depends on the version: a reshuffled cave keeps its floor. */
 	static Direction gravity(long seed, int cx, int cy, int cz) {
-		if (first(cx, cy, cz) || besideFirst(cx, cy, cz)) return Direction.DOWN;
+		if (first(cx, cy, cz) || besideFirst(cx, cy, cz) || built(cx, cy, cz)) return Direction.DOWN;
 		Direction avenue = Level8Avenue.gravity(cx, cy, cz);
 		if (avenue != null) return avenue;
 		double g = unit(seed, cx, cy, cz, 2);
@@ -169,14 +174,14 @@ public final class Level8Caves {
 	}
 
 	static float strength(long seed, int cx, int cy, int cz) {
-		if (first(cx, cy, cz) || Level8Avenue.kind(cx, cy, cz) != null) return 1.0F;
+		if (first(cx, cy, cz) || Level8Avenue.kind(cx, cy, cz) != null || built(cx, cy, cz)) return 1.0F;
 		if (gravity(seed, cx, cy, cz) == Direction.DOWN && unit(seed, cx, cy, cz, 3) < 0.6) return 1.0F;
 		return Math.round((0.6 + 0.8 * unit(seed, cx, cy, cz, 4)) * 10) / 10.0F;
 	}
 
 	/** About a third of the caves can suddenly flip (四.3); the first cave never. */
 	static boolean flippable(long seed, int cx, int cy, int cz) {
-		return !first(cx, cy, cz) && Level8Avenue.kind(cx, cy, cz) == null && unit(seed, cx, cy, cz, 5) < 0.35;
+		return !first(cx, cy, cz) && Level8Avenue.kind(cx, cy, cz) == null && !built(cx, cy, cz) && unit(seed, cx, cy, cz, 5) < 0.35;
 	}
 
 	/** What the air of a cave is like (四.4); it never depends on the version, like gravity. */
@@ -186,9 +191,10 @@ public final class Level8Caves {
 
 	/**
 	 * Carbon dioxide pools in some caves below the settlements, a few are chemically hot (43°C). Hydrogen sulphide is
-	 * Neo Moville's (B18), so no cave has it yet. The first cave and its neighbours are always fine.
+	 * Neo Moville's (B18) alone. The first cave and its neighbours are always fine.
 	 */
 	public static Air air(long seed, int cx, int cy, int cz) {
+		if (Level8SideCaves.movile(cx, cy, cz)) return Air.H2S;
 		if (Level8Avenue.kind(cx, cy, cz) != null) return Air.NORMAL;
 		if (first(cx, cy, cz) || besideFirst(cx, cy, cz) || !exists(seed, cx, cy, cz)) return Air.NORMAL;
 		double r = unit(seed, cx, cy, cz, 20);

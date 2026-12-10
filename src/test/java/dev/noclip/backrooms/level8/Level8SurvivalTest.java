@@ -84,7 +84,7 @@ class Level8SurvivalTest {
 		assertEquals(Air.NORMAL, Level8Caves.air(seed, Level8Caves.FIRST_X, Level8Caves.FIRST_Y, Level8Caves.FIRST_Z));
 		assertTrue(n.getOrDefault(Air.CO2, 0) > 100 && n.getOrDefault(Air.HOT, 0) > 100, "some bad and hot caves: " + n);
 		assertTrue(n.get(Air.NORMAL) > 15000, "but most are fine: " + n);
-		assertFalse(n.containsKey(Air.H2S), "hydrogen sulphide waits for Neo Moville (B18)");
+		assertEquals(2, n.getOrDefault(Air.H2S, 0), "hydrogen sulphide only in Neo Moville's two caves: " + n);
 	}
 
 	@Test

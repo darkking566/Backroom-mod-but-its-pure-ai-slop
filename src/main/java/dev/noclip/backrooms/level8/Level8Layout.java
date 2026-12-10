@@ -78,7 +78,8 @@ public final class Level8Layout {
 	public static Set<Landmark> implementedLandmarks() {
 		return EnumSet.of(Landmark.ENTRANCE_POOL, Landmark.EMPTY_NEST, Landmark.HAMMOTZ_BASE, Landmark.CAMPFIRE_COMMUNITY,
 				Landmark.FACE_ROCK_ROOM, Landmark.STONE_INSTRUMENT_CAVE, Landmark.MULTIDIMENSIONAL_PATH,
-				Landmark.ROTNIS_JUNGLE);
+				Landmark.ROTNIS_JUNGLE, Landmark.BARRENS, Landmark.BNTG_OUTPOST_3, Landmark.UEC_CORDON, Landmark.SPIDER_NESTS,
+				Landmark.NEW_MOVILE, Landmark.TAR_PITS);
 	}
 
 	/** Box {minX, maxX, minY, maxY, minZ, maxZ} the guard samples, or null before the landmark exists. */
@@ -97,8 +98,22 @@ public final class Level8Layout {
 			case MULTIDIMENSIONAL_PATH -> box(Level8Landmarks.PATH);
 			case ROTNIS_JUNGLE -> new int[] {Level8Jungle.X0 + 1, Level8Jungle.X0 + Level8Caves.CELL - 2, Level8Jungle.FEET - 3, Level8Jungle.ROOF,
 					Level8Jungle.Z0 + 1, Level8Jungle.Z0 + Level8Caves.CELL - 2};
+			case BARRENS -> box(Level8SideCaves.BARRENS);
+			case BNTG_OUTPOST_3 -> box(Level8SideCaves.MINE);
+			case UEC_CORDON -> box(Level8SideCaves.CORDON);
+			case SPIDER_NESTS -> box(Level8SideCaves.SPIDERS);
+			case NEW_MOVILE -> box(Level8SideCaves.MOVILE);
+			case TAR_PITS -> box(Level8SideCaves.TAR);
 			default -> null;
 		};
+	}
+
+	/** A side cave: its dug cells one block in from their walls (the cordon: its alcove off the walkway). */
+	private static int[] box(Level8SideCaves.Side s) {
+		int[] a = s.depth() == 0 ? s.world(-5, 3) : s.world(-Level8Caves.CELL / 2 + 1, s.first() + 1);
+		int[] b = s.depth() == 0 ? s.world(5, 13) : s.world(Level8Caves.CELL / 2 - 2, s.first() + s.depth() * Level8Caves.CELL - 2);
+		return new int[] {Math.min(a[0], b[0]), Math.max(a[0], b[0]), s.feet() - 3, s.feet() + (s.depth() == 0 ? 6 : 15),
+				Math.min(a[1], b[1]), Math.max(a[1], b[1])};
 	}
 
 	private static int[] box(Level8Landmarks.Alcove a) {
@@ -114,6 +129,11 @@ public final class Level8Layout {
 			case HAMMOTZ_BASE -> 3;
 			// The bonfire community: four two-cell bunks.
 			case CAMPFIRE_COMMUNITY -> 4;
+			// The barrens: a dozen-odd tents; the mine: timber frames, a rail line, three machines; the cordon: the wire,
+			// two searchlight posts and the guards' booth.
+			case BARRENS -> 12;
+			case BNTG_OUTPOST_3 -> 6;
+			case UEC_CORDON -> 4;
 			default -> 0;
 		};
 	}

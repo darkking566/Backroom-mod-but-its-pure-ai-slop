@@ -9,9 +9,17 @@ import dev.noclip.backrooms.core.gravity.Gravity;
 import java.util.List;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class Level8AvenueTest {
+	// Level8Caves.open loads the outpost's plan blocks: alone (not after another bootstrapping test) it needs this.
+	@BeforeAll
+	static void bootstrap() {
+		net.minecraft.SharedConstants.tryDetectVersion();
+		net.minecraft.server.Bootstrap.bootStrap();
+	}
+
 	@Test
 	void spiralsDownToTheBottomWithTheOutpostOnTheSettlementBand() {
 		List<int[]> stops = Level8Avenue.stops();

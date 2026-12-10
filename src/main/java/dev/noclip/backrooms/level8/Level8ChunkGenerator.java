@@ -70,6 +70,7 @@ final class Level8ChunkGenerator extends ChunkGenerator {
 			if (outpost != null) return outpost;
 			BlockState landmark = Level8Landmarks.at(x, y, z);
 			if (landmark == null) landmark = Level8Jungle.at(x, y, z);
+			if (landmark == null) landmark = Level8SideCaves.at(x, y, z);
 			if (landmark != null) return landmark;
 			if (Level8Caves.inLink(x, y, z)) return AIR;
 			BlockState mark = Level8Waymarks.at(seed, x, y, z);

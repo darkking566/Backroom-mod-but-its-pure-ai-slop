@@ -72,7 +72,7 @@ final class Level8Waymarks {
 			BlockPos b = BlockPos.containing(mark.at().add(n.scale(k)));
 			// The Empty Nest's hall is a wall too: a marker may hang on its outside, never end up inside it.
 			Level8Caves.Fill f = Level8Outpost.inside(b.getX(), b.getY(), b.getZ()) || Level8Landmarks.inside(b.getX(), b.getY(), b.getZ())
-					|| Level8Jungle.inside(b.getX(), b.getY(), b.getZ()) ? Level8Caves.Fill.ROCK
+					|| Level8Jungle.inside(b.getX(), b.getY(), b.getZ()) || Level8SideCaves.inside(b.getX(), b.getY(), b.getZ()) ? Level8Caves.Fill.ROCK
 					: Level8Caves.fill(seed, Level8Caves.Versions.NONE, b.getX(), b.getY(), b.getZ());
 			if (f == Level8Caves.Fill.AIR) {
 				last = b;

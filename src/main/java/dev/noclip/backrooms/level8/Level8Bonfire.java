@@ -47,9 +47,8 @@ import org.jspecify.annotations.Nullable;
  *       turn sits a weak girl who has forgotten her name. Give her food and she finds her way back to the fire (her
  *       mother does not come back).</li>
  * </ul>
- * <p>shortcut: the lost girl waits at the first stop past the turn, standing in for the U.E.C. cordon (B18); the
- * kazoo is sold by Hammotz's tailor until the stone instrument cave (B16) has one lying in it. The fishers' lake is a
- * trip timer like every trip (Level8Trips). All of it is in memory.
+ * <p>The lost girl waits on the walkway before the U.E.C. cordon (B18); the kazoo lies in the stone instrument cave
+ * (B16). shortcut: the fishers' lake is a trip timer like every trip (Level8Trips). All of it is in memory.
  */
 final class Level8Bonfire {
 	static final int TRIP_TICKS = 4 * 60 * 20, REST_TICKS = 3 * 60 * 20;
@@ -254,12 +253,10 @@ final class Level8Bonfire {
 		girl.discard();
 	}
 
-	/** Where the lost girl sits: the first stop past the turn beyond the camp (feet height). */
+	/** On the walkway in front of the U.E.C. cordon (B18), where nobody lets her through. */
 	static Vec3 lostSpot() {
-		int[] c = Level8Avenue.stopAfter(Level8Outpost.BONFIRE.cave(), 1);
-		List<int[]> stops = Level8Avenue.stops();
-		for (int i = 0; i < stops.size(); i++) if (java.util.Arrays.equals(stops.get(i), c)) return Level8Avenue.line().get(i).add(0.5, -2, 0.5);
-		throw new IllegalStateException("no stop past the camp");
+		Vec3 door = Level8SideCaves.CORDON.door();
+		return new Vec3(door.x + 3, door.y, door.z - 2);
 	}
 
 	/** Each second (the level's first player): Kara's leaving, and the lost girl waiting where she is. */

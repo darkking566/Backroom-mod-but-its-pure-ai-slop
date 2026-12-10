@@ -395,8 +395,18 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			String guideWhere = server.computeOnServer(s -> Level8.active(s).getEntitiesOfClass(Person.class, player(s).getBoundingBox().inflate(6),
 					p -> true).stream().map(p -> p.getName().getString() + "@" + p.blockPosition().toShortString()).toList().toString());
 			System.out.println("L8 GUIDE AIM: " + aimed + " near " + guideWhere + " guide at " + guideAt);
+			// The lab researcher once stood in front of the guide and caught the click: anyone near steps behind us first.
+			Runnable clearGuide = () -> server.runOnServer(s -> {
+				for (var other : Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ)) {
+					if (!Level8Camp.is(other, "guide") && other.position().distanceTo(guideAt) < 3.5) other.teleportTo(guideAt.x + 1, guideAt.y, guideAt.z - 3.5);
+				}
+			});
+			clearGuide.run();
+			context.waitTicks(2);
 			context.getInput().pressKey(o -> o.keyUse);
 			context.waitTicks(10);
+			clearGuide.run();
+			context.waitTicks(2);
 			context.getInput().pressKey(o -> o.keyUse);
 			server.waitFor(s -> Level8Hammotz.guidingNow(Level8.active(s)), 40);
 			check(server.computeOnServer(s -> dev.noclip.backrooms.core.economy.Wallet.of(player(s))) == 100 - Level8Hammotz.GUIDE_PRICE, "the guide's fee was not taken once");
@@ -509,7 +519,8 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			int[] proneCave = server.computeOnServer(s -> {
 				long floodSeed = Level8ChunkGenerator.planSeed(Level8.active(s).getChunkSource().randomState());
 				int[] best = null;
-				for (int[] c : reachable(floodSeed, 400)) {
+				// Flood-prone caves are below the upper band: some seeds only reach down after a few hundred caves.
+				for (int[] c : reachable(floodSeed, 3000)) {
 					if (Level8Caves.floodProne(floodSeed, c[0], c[1], c[2])) {
 						best = c;
 						break;
@@ -580,9 +591,8 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 						: new Vec3(alcove.cx() + 0.5, 0, alcove.minZ() + 3.5);
 				server.runOnServer(s -> {
 					var level = Level8.active(s);
-					BlockPos at = BlockPos.containing(in.x, alcove.floor() + 4, in.z);
-					while (at.getY() > alcove.minY() && !level.getBlockState(at.below()).isSolid()) at = at.below();
-					player(s).teleportTo(level, in.x, at.getY(), in.z, Set.of(), 0, 10, true);
+					int y = standY(level, BlockPos.containing(in.x, 0, in.z), alcove.minY(), alcove.maxY());
+					player(s).teleportTo(level, in.x, y, in.z, Set.of(), 0, 10, true);
 				});
 				context.waitTicks(60);
 				context.takeScreenshot("l8_b16_" + alcove.name() + "_inside");
@@ -597,7 +607,8 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			check(server.computeOnServer(s -> Level8Relics.ringing(Level8.active(s))), "walked into the wind chime and it never rang");
 			Level8Landmarks.Corpse corpse = Level8Landmarks.corpses().getFirst();
 			Vec3 look = corpse.at().add(-Math.sin(Math.toRadians(corpse.yaw())) * 1.7, 0, Math.cos(Math.toRadians(corpse.yaw())) * 1.7);
-			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), look.x, look.y, look.z, Set.of(), corpse.yaw() + 180, 20, true));
+			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), look.x, standY(Level8.active(s), BlockPos.containing(look), (int) look.y - 4, (int) look.y + 4), look.z,
+					Set.of(), corpse.yaw() + 180, 20, true));
 			context.waitTicks(80);
 			context.takeScreenshot("l8_b16_corpse");
 			float sanityBefore = server.computeOnServer(s -> dev.noclip.backrooms.core.rpg.PlayerRpg.get(player(s)).sanity());
@@ -644,6 +655,56 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			context.waitTicks(40);
 			System.out.println("L8 JUNGLE: keeper and four pilgrims at the temple, stew given, two pilgrims down the path and home again, warned then seen out, the vent led to "
 					+ ventTo);
+			// 13. The danger band's places (B18): each walked into; the barrens' thieves, the mine's exiles, the cordon's guns, the tar.
+			for (Level8SideCaves.Side side : Level8SideCaves.SIDES) {
+				Vec3 door = side.door();
+				server.runOnServer(s -> {
+					player(s).setHealth(player(s).getMaxHealth());
+					player(s).teleportTo(Level8.active(s), door.x, door.y, door.z, Set.of(), side.out().toYRot(), 10, true);
+				});
+				context.waitTicks(80);
+				context.takeScreenshot("l8_b18_" + side.name());
+			}
+			Vec3 barrensIn = Level8SideCaves.BARRENS.middle();
+			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), barrensIn.x, Level8SideCaves.BARRENS.ground((int) Math.floor(barrensIn.x), (int) Math.floor(barrensIn.z)) + 1,
+					barrensIn.z, Set.of(), 0, 0, true));
+			context.waitTicks(40);
+			int exiles = server.computeOnServer(s -> Level8Danger.people(Level8.active(s), Level8SideCaves.BARRENS));
+			check(exiles == 4, "the barrens hold " + exiles + " people, not three exiles and the old man");
+			server.runOnServer(s -> player(s).getInventory().setItem(20, new ItemStack(net.minecraft.world.item.Items.BREAD)));
+			check(server.computeOnServer(s -> Level8Danger.steal(Level8.active(s), player(s)) && player(s).getInventory().getItem(20).isEmpty()), "the exile's hand came out empty");
+			int miners = server.computeOnServer(s -> Level8.active(s).getEntitiesOfClass(net.minecraft.world.entity.monster.illager.Vindicator.class,
+					new net.minecraft.world.phys.AABB(BlockPos.containing(Level8SideCaves.MINE.middle())).inflate(40), e -> e.entityTags().contains(Level8Danger.TAG)).size());
+			check(miners == Level8Danger.MINERS, "the mine holds " + miners + " hateful exiles");
+			server.runOnServer(s -> Level8.active(s).getEntitiesOfClass(net.minecraft.world.entity.monster.illager.Vindicator.class,
+					new net.minecraft.world.phys.AABB(BlockPos.containing(Level8SideCaves.MINE.middle())).inflate(40)).forEach(e -> e.discard()));
+			Vec3 wire = Level8SideCaves.CORDON.worldVec(0, 5, Level8SideCaves.CORDON.feet());
+			server.runOnServer(s -> {
+				// Invulnerable: a server catching up after lag runs more ticks than the test waits, and three shots kill.
+				player(s).setInvulnerable(true);
+				player(s).teleportTo(Level8.active(s), wire.x, wire.y, wire.z, Set.of(), Level8SideCaves.CORDON.out().toYRot(), 0, true);
+			});
+			int shotsBefore = server.computeOnServer(s -> Level8Danger.shots(Level8.active(s)));
+			context.waitTicks(70);
+			int shotsAt = server.computeOnServer(s -> Level8Danger.shots(Level8.active(s))) - shotsBefore;
+			context.takeScreenshot("l8_b18_cordon_wire");
+			check(server.computeOnServer(s -> Level8Danger.people(Level8.active(s), Level8SideCaves.CORDON)) == 2, "no two guards behind the wire");
+			check(shotsAt > 0, "warned, stayed at the wire, and nobody fired");
+			server.runOnServer(s -> {
+				player(s).setInvulnerable(false);
+				player(s).setHealth(player(s).getMaxHealth());
+			});
+			java.util.concurrent.atomic.AtomicReference<String> tarTo = new java.util.concurrent.atomic.AtomicReference<>();
+			dev.noclip.backrooms.core.LevelExits.onUse((p, to) -> tarTo.set(to));
+			int[] deep = Level8SideCaves.pits(Level8SideCaves.TAR)[2];
+			server.runOnServer(s -> {
+				player(s).setHealth(player(s).getMaxHealth());
+				player(s).teleportTo(Level8.active(s), deep[0] + 0.5, Level8SideCaves.TAR.ground(deep[0], deep[1]) + 1, deep[1] + 0.5, Set.of(), 0, 30, true);
+			});
+			context.waitTicks(Level8Danger.SINK_TICKS + 40);
+			check("41".equals(tarTo.get()) || "91".equals(tarTo.get()), "stood in the deep tar pool and it pulled toward " + tarTo.get());
+			System.out.println("L8 DANGER: six places walked into, " + exiles + " in the barrens and a pocket picked, " + miners
+					+ " hateful exiles in the mine, warned then shot at " + shotsAt + " times at the cordon, the tar pulled toward Level " + tarTo.get());
 			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), hqDoor.getX() + 0.5, hqDoor.getY(), hqDoor.getZ() - 1.0, Set.of(), 0, 15, true));
 			context.waitTicks(5);
 			context.runOnClient(c -> {
@@ -655,6 +716,19 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			server.waitFor(s -> Headquarters.is(player(s).level()), 200);
 			System.out.println("L8 OUTPOST: walked in to z " + reached + ", through the headquarters door");
 		}
+	}
+
+	/**
+	 * The lowest height in a column with ground underfoot and two free blocks above, so a teleport never lands inside a
+	 * prop or the roof (a seed's decorations once suffocated the player in the instrument cave).
+	 */
+	private static int standY(ServerLevel level, BlockPos column, int from, int to) {
+		for (int y = from + 1; y <= to; y++) {
+			BlockPos at = column.atY(y);
+			if (level.getBlockState(at.below()).isSolid() && !level.getBlockState(at).isSuffocating(level, at)
+					&& !level.getBlockState(at.above()).isSuffocating(level, at.above())) return y;
+		}
+		throw new IllegalStateException("nowhere to stand at " + column.getX() + "," + column.getZ() + " from y " + from + " to " + to);
 	}
 
 	/** The caves reachable from the first one through open tunnels (breadth first). */
