@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,left=false": {
+      "model": "noclip_backrooms:block/level8/l8_waymark"
+    },
+    "facing=north,left=true": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_left"
+    },
+    "facing=east,left=false": {
+      "model": "noclip_backrooms:block/level8/l8_waymark",
+      "y": 90
+    },
+    "facing=east,left=true": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_left",
+      "y": 90
+    },
+    "facing=south,left=false": {
+      "model": "noclip_backrooms:block/level8/l8_waymark",
+      "y": 180
+    },
+    "facing=south,left=true": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_left",
+      "y": 180
+    },
+    "facing=west,left=false": {
+      "model": "noclip_backrooms:block/level8/l8_waymark",
+      "y": 270
+    },
+    "facing=west,left=true": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_left",
+      "y": 270
+    }
+  }
+}

@@ -99,7 +99,7 @@ public final class Level8Caves {
 
 	/** Whether this cave reshuffles when nobody is near (every cave but the first; B09 adds the Ninth Avenue). */
 	public static boolean shuffles(long seed, int cx, int cy, int cz) {
-		return !first(cx, cy, cz) && exists(seed, cx, cy, cz);
+		return !first(cx, cy, cz) && Level8Avenue.kind(cx, cy, cz) == null && exists(seed, cx, cy, cz);
 	}
 
 	// ---- hashing --------------------------------------------------------------------------------------------------
@@ -118,6 +118,8 @@ public final class Level8Caves {
 	static boolean exists(long seed, int cx, int cy, int cz) {
 		if (cy < 0 || cy >= LAYERS) return false;
 		if (first(cx, cy, cz) || besideFirst(cx, cy, cz)) return true;
+		Level8Avenue.Kind avenue = Level8Avenue.kind(cx, cy, cz);
+		if (avenue != null) return avenue != Level8Avenue.Kind.RAMP;
 		if (entranceCell(cx, cy, cz)) return false;
 		return unit(seed, cx, cy, cz, 1) < 0.9;
 	}
@@ -131,6 +133,7 @@ public final class Level8Caves {
 		Direction.Axis axis = d.getAxis();
 		Direction ga = gravity(seed, cx, cy, cz), gb = gravity(seed, nx, ny, nz);
 		if (axis == ga.getAxis() || axis == gb.getAxis() || ga == gb.getOpposite()) return false;
+		if (Level8Avenue.step(cx, cy, cz, d)) return true;
 		if (first(cx, cy, cz) || first(nx, ny, nz)) return true;
 		int ax = Math.min(cx, nx), ay = Math.min(cy, ny), az = Math.min(cz, nz);
 		return unit(seed, ax, ay, az, 10 + axis.ordinal()) < 0.9;
@@ -141,19 +144,21 @@ public final class Level8Caves {
 	/** Gravity never depends on the version: a reshuffled cave keeps its floor. */
 	static Direction gravity(long seed, int cx, int cy, int cz) {
 		if (first(cx, cy, cz) || besideFirst(cx, cy, cz)) return Direction.DOWN;
+		Direction avenue = Level8Avenue.gravity(cx, cy, cz);
+		if (avenue != null) return avenue;
 		double g = unit(seed, cx, cy, cz, 2);
 		return g < 0.4 ? Direction.DOWN : SIDEWAYS[Math.min(4, (int) ((g - 0.4) / 0.6 * 5))];
 	}
 
 	static float strength(long seed, int cx, int cy, int cz) {
-		if (first(cx, cy, cz)) return 1.0F;
+		if (first(cx, cy, cz) || Level8Avenue.kind(cx, cy, cz) != null) return 1.0F;
 		if (gravity(seed, cx, cy, cz) == Direction.DOWN && unit(seed, cx, cy, cz, 3) < 0.6) return 1.0F;
 		return Math.round((0.6 + 0.8 * unit(seed, cx, cy, cz, 4)) * 10) / 10.0F;
 	}
 
 	/** About a third of the caves can suddenly flip (四.3); the first cave never. */
 	static boolean flippable(long seed, int cx, int cy, int cz) {
-		return !first(cx, cy, cz) && unit(seed, cx, cy, cz, 5) < 0.35;
+		return !first(cx, cy, cz) && Level8Avenue.kind(cx, cy, cz) == null && unit(seed, cx, cy, cz, 5) < 0.35;
 	}
 
 	/** What the air of a cave is like (四.4); it never depends on the version, like gravity. */
@@ -166,6 +171,7 @@ public final class Level8Caves {
 	 * Neo Moville's (B18), so no cave has it yet. The first cave and its neighbours are always fine.
 	 */
 	public static Air air(long seed, int cx, int cy, int cz) {
+		if (Level8Avenue.kind(cx, cy, cz) != null) return Air.NORMAL;
 		if (first(cx, cy, cz) || besideFirst(cx, cy, cz) || !exists(seed, cx, cy, cz)) return Air.NORMAL;
 		double r = unit(seed, cx, cy, cz, 20);
 		if (r < 0.06 && cy * CELL < Level8Layout.SETTLEMENT_MIN_Y) return Air.CO2;
@@ -178,7 +184,7 @@ public final class Level8Caves {
 		double t = unit(seed, cx, cy, cz, 20 + version * 7);
 		Type type = t < 0.34 ? Type.TUBE : t < 0.67 ? Type.VADOSE : Type.BREAKDOWN;
 		int slot = 0;
-		if (type == Type.VADOSE && !first(cx, cy, cz) && unit(seed, cx, cy, cz, 21 + version * 7) < 0.25) {
+		if (type == Type.VADOSE && !first(cx, cy, cz) && Level8Avenue.kind(cx, cy, cz) == null && unit(seed, cx, cy, cz, 21 + version * 7) < 0.25) {
 			slot = 1 + (int) (unit(seed, cx, cy, cz, 22 + version * 7) * 3);
 		}
 		return new Cell(cx, cy, cz, type, gravity(seed, cx, cy, cz), strength(seed, cx, cy, cz), flippable(seed, cx, cy, cz),
@@ -216,15 +222,21 @@ public final class Level8Caves {
 
 	public static Fill fill(long seed, Versions versions, int x, int y, int z) {
 		int cx = Math.floorDiv(x, CELL), cy = Math.floorDiv(y, CELL), cz = Math.floorDiv(z, CELL);
-		if (!exists(seed, cx, cy, cz)) return Fill.ROCK;
+		Fill walkway = Level8Avenue.walkway(x, y, z);
+		if (walkway != null) return walkway;
+		if (!exists(seed, cx, cy, cz)) return Level8Avenue.inRamp(x, y, z) ? Fill.AIR : Fill.ROCK;
 		return fill(seed, cell(seed, cx, cy, cz, first(cx, cy, cz) ? 0 : versions.of(cx, cy, cz)), x, y, z);
 	}
 
 	/** The block at (x, y, z), which must be inside {@code c}. */
 	static Fill fill(long seed, Cell c, int x, int y, int z) {
+		Fill walkway = Level8Avenue.walkway(x, y, z);
+		if (walkway != null) return walkway;
+		if (Level8Avenue.inRamp(x, y, z)) return Fill.AIR;
 		if (c.type() == Type.ROCK) return Fill.ROCK;
 		double px = x + 0.5 - (c.cx() * CELL + HALF), py = y + 0.5 - (c.cy() * CELL + HALF), pz = z + 0.5 - (c.cz() * CELL + HALF);
-		if (tunnel(seed, c, px, py, pz)) return Fill.AIR;
+		Fill tunnel = tunnel(seed, c, px, py, pz);
+		if (tunnel != null) return tunnel;
 		Vec3 l = Gravity.toLocal(c.gravity(), new Vec3(px, py, pz));
 		Shape s = new Shape(seed, c);
 		if (!s.body(l.x, l.y, l.z)) return Fill.ROCK;
@@ -243,23 +255,62 @@ public final class Level8Caves {
 
 	/** Where a cell's tunnels end: toward that cave's floor from its middle. */
 	static Vec3 tunnelEnd(long seed, int cx, int cy, int cz) {
-		Direction g = gravity(seed, cx, cy, cz);
+		return tunnelEnd(cx, cy, cz, gravity(seed, cx, cy, cz));
+	}
+
+	static Vec3 tunnelEnd(int cx, int cy, int cz, Direction g) {
 		return new Vec3(cx * CELL + HALF + g.getStepX() * TUNNEL_DROP, cy * CELL + HALF + g.getStepY() * TUNNEL_DROP,
 				cz * CELL + HALF + g.getStepZ() * TUNNEL_DROP);
 	}
 
-	/** Round tunnels from this cave's end to each open neighbour's end (p is the offset from the cell's middle). */
-	private static boolean tunnel(long seed, Cell c, double px, double py, double pz) {
+	/**
+	 * Round tunnels from this cave's end to each open neighbour's end (p is the offset from the cell's middle), each
+	 * with a walkway along its line in this cave's frame (see {@link #walkway}): AIR or ROCK, or null if no tunnel here.
+	 */
+	private static @Nullable Fill tunnel(long seed, Cell c, double px, double py, double pz) {
 		Vec3 p = c.center().add(px, py, pz);
 		Vec3 a = tunnelEnd(seed, c.cx(), c.cy(), c.cz());
 		// Bores swell and pinch along their length (by world position, so both caves agree at the seam).
-		double r = TUNNEL_RADIUS + 0.6 * Math.sin(p.x * 0.5 + p.y * 0.4 + p.z * 0.45) + 0.4 * Math.sin(p.x * 1.3 - p.y * 1.1 + p.z * 1.7);
+		double r = boreRadius(p);
+		boolean bore = false, bridge = false;
 		for (Direction d : Direction.values()) {
 			if (!open(seed, c.cx(), c.cy(), c.cz(), d)) continue;
 			Vec3 b = tunnelEnd(seed, c.cx() + d.getStepX(), c.cy() + d.getStepY(), c.cz() + d.getStepZ());
-			if (segmentDistanceSqr(p, a, b) < r * r) return true;
+			Fill w = walkway(p, a, b, c.gravity());
+			if (w == Fill.AIR) return Fill.AIR;
+			if (w == Fill.ROCK) bridge = true;
+			else if (segmentDistanceSqr(p, a, b) < r * r) bore = true;
 		}
-		return false;
+		return bridge ? Fill.ROCK : bore ? Fill.AIR : null;
+	}
+
+	/** Half the walkway's width: blocks whose centre is this close to the tunnel's line, across it. */
+	static final double WALK_HALF = 1.5;
+
+	/**
+	 * A tunnel's walkway at block centre {@code p} in a cave whose floor is {@code g}: three blocks wide along the line
+	 * a-b, three blocks of air above a rock strip two below the line, so a cave floor that dips or bulges at the mouth,
+	 * or a bore that pinches, never leaves a step you cannot climb (B06's tunnels had two to four in half the worlds).
+	 * AIR, ROCK (the strip), or null off it. In whole blocks along the cave's up, so a sloping line makes one-block steps.
+	 */
+	static @Nullable Fill walkway(Vec3 p, Vec3 a, Vec3 b, Direction g) {
+		Vec3 up = new Vec3(-g.getStepX(), -g.getStepY(), -g.getStepZ());
+		Vec3 ab = b.subtract(a), ap = p.subtract(a);
+		Vec3 abFlat = ab.subtract(up.scale(ab.dot(up))), apFlat = ap.subtract(up.scale(ap.dot(up)));
+		double len2 = abFlat.lengthSqr();
+		if (len2 < 1.0E-6) return null;
+		double t = Mth.clamp(apFlat.dot(abFlat) / len2, 0.0, 1.0);
+		Vec3 q = a.add(ab.scale(t)), qp = p.subtract(q);
+		Vec3 across = qp.subtract(up.scale(qp.dot(up)));
+		if (across.lengthSqr() > WALK_HALF * WALK_HALF) return null;
+		int height = Mth.floor(p.dot(up)), feet = Mth.floor(q.dot(up)) - 2;
+		if (height >= feet && height <= feet + 2) return Fill.AIR;
+		return height == feet - 1 ? Fill.ROCK : null;
+	}
+
+	/** A bore's radius at {@code p}: it swells and pinches by world position, so both sides of a seam agree. */
+	static double boreRadius(Vec3 p) {
+		return TUNNEL_RADIUS + 0.6 * Math.sin(p.x * 0.5 + p.y * 0.4 + p.z * 0.45) + 0.4 * Math.sin(p.x * 1.3 - p.y * 1.1 + p.z * 1.7);
 	}
 
 	static double segmentDistanceSqr(Vec3 p, Vec3 a, Vec3 b) {

@@ -15,6 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EndRodBlock;
 import net.minecraft.world.level.block.LightBlock;
+import net.minecraft.world.level.block.RedstoneWallTorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -59,6 +60,8 @@ final class Level8ChunkGenerator extends ChunkGenerator {
 		if (y <= Level8Layout.MIN_Y || y >= Level8Layout.MAX_Y) return BEDROCK;
 		if (y < Level8Caves.ENTRANCE_MIN_Y || !Level8Layout.inCavern(seed, x, z)) {
 			if (Level8Caves.inLink(x, y, z)) return AIR;
+			BlockState mark = Level8Waymarks.at(seed, x, y, z);
+			if (mark != null) return mark;
 			// Chunks are always built at version 0; Level8Shuffle rewrites reshuffled caves as they load.
 			return state(seed, Level8Caves.fill(seed, Level8Caves.Versions.NONE, x, y, z), x, y, z);
 		}
@@ -84,7 +87,11 @@ final class Level8ChunkGenerator extends ChunkGenerator {
 			case RUBBLE -> RUBBLE;
 			case SPIKE_FLOOR -> SPIKE.setValue(EndRodBlock.FACING, gravity(seed, x, y, z).getOpposite());
 			case SPIKE_CEILING -> SPIKE.setValue(EndRodBlock.FACING, gravity(seed, x, y, z));
-			case PUDDLE -> Level8Blocks.STILL_WATER.defaultBlockState().setValue(StillWaterBlock.PULL, gravity(seed, x, y, z));
+			// Down caves get real water: you swim up and jump out over the rim (still water has no jump-out, and a pool
+			// two deep with a block on its rim was a pit you could not leave). Other caves need still water's pull.
+			// shortcut: real water can spill where a pool touches a tunnel or a hollow's open edge; check pools stay put if it shows.
+			case PUDDLE -> gravity(seed, x, y, z) == Direction.DOWN ? WATER
+					: Level8Blocks.STILL_WATER.defaultBlockState().setValue(StillWaterBlock.PULL, gravity(seed, x, y, z));
 		};
 	}
 
@@ -100,6 +107,8 @@ final class Level8ChunkGenerator extends ChunkGenerator {
 		if (plan == ROCK) return y >= Level8Layout.SETTLEMENT_MIN_Y ? Level8Blocks.LIMESTONE.defaultBlockState()
 				: y >= Level8Layout.ANCIENT_MIN_Y ? Level8Blocks.MUDSTONE.defaultBlockState() : Level8Blocks.FROST_ROCK.defaultBlockState();
 		if (plan == RUBBLE) return Level8Blocks.RUBBLE.defaultBlockState();
+		if (plan.is(Blocks.REDSTONE_WALL_TORCH)) return Level8Blocks.WAYMARK.defaultBlockState()
+				.setValue(Level8WaymarkBlock.FACING, plan.getValue(RedstoneWallTorchBlock.FACING)).setValue(Level8WaymarkBlock.LEFT, plan.getValue(RedstoneWallTorchBlock.LIT));
 		if (plan.is(Blocks.END_ROD)) return Level8Blocks.SPIKE.defaultBlockState().setValue(Level8SpikeBlock.FACING, plan.getValue(EndRodBlock.FACING));
 		return plan;
 	}

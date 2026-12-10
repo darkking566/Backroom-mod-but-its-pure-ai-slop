@@ -18,7 +18,7 @@ final class Level8Exits {
 	}
 
 	static void register() {
-		ExitSigns.level(Level8::is, CARVED).extra(Level8Exits::planned).register();
+		ExitSigns.level(Level8::is, CARVED).extra(Level8Exits::planned).extra(Level8Waymarks::hints).register();
 	}
 
 	static ExitSigns.Hint welcome() {

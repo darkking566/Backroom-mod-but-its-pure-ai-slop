@@ -34,6 +34,10 @@ public final class Level8Blocks {
 	/** Stone spike: grows out of any face, so sideways caves have them too (vanilla dripstone only points up or down). */
 	public static final Block SPIKE = register("l8_spike", rock(MapColor.STONE).noOcclusion().pushReaction(PushReaction.DESTROY),
 			Level8SpikeBlock::new);
+	/** B09 Ninth Avenue marker: glowing paint on the tunnel wall. Generated only, no item, and it stays (the way out). */
+	public static final Block WAYMARK = registerNoItem("l8_waymark", Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN)
+			.strength(-1.0F, 3600000.0F).noCollision().noOcclusion().noLootTable().lightLevel(s -> 4).sound(SoundType.EMPTY),
+			Level8WaymarkBlock::new);
 
 	private Level8Blocks() {
 	}

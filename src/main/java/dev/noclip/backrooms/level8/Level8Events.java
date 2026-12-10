@@ -90,9 +90,12 @@ final class Level8Events {
 		}
 	}
 
-	/** The caves' still water is not a real fluid, so isInWater misses it. */
+	/**
+	 * The caves' still water is not a real fluid, so isInWater misses it. The body's middle, not blockPosition: in a
+	 * sideways cave your feet stand against the wall, so blockPosition is the wall's rock.
+	 */
 	static boolean inWater(ServerLevel level, ServerPlayer player) {
-		return player.isInWater() || level.getBlockState(player.blockPosition()).is(Level8Blocks.STILL_WATER)
+		return player.isInWater() || level.getBlockState(BlockPos.containing(player.getBoundingBox().getCenter())).is(Level8Blocks.STILL_WATER)
 				|| level.getBlockState(BlockPos.containing(player.getEyePosition())).is(Level8Blocks.STILL_WATER);
 	}
 

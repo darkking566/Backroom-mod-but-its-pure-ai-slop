@@ -32,6 +32,8 @@ import net.minecraft.world.phys.Vec3;
 public final class Level8Shuffle {
 	/** Three minutes away. */
 	public static final int AWAY_TICKS = 3 * 60 * 20;
+	/** How long a loaded chunk may take to be fully there before its rewrite is given up (it unloaded again). */
+	static final int PENDING_TICKS = 200;
 	static final int NEAR = 48;
 
 	record CellPos(int cx, int cy, int cz) {
@@ -48,7 +50,8 @@ public final class Level8Shuffle {
 		final Map<CellPos, Long> seen = new HashMap<>();
 		/** The version each chunk of a cave was last written at (absent: 0, as generated). */
 		final Map<CellPos, Map<Long, Integer>> built = new HashMap<>();
-		final Set<Long> pendingChunks = new HashSet<>();
+		/** Chunks that loaded, and the game time they did. */
+		final Map<Long, Long> pendingChunks = new HashMap<>();
 		long scanned = -1;
 
 		State(long seed) {
@@ -66,7 +69,7 @@ public final class Level8Shuffle {
 		// Rewriting inside the load event is unsafe (the chunk is not in the level yet): queue it for the next tick.
 		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
 			State st = STATES.get(level.dimension());
-			if (st != null && !st.versions.isEmpty()) st.pendingChunks.add(chunk.getPos().pack());
+			if (st != null && !st.versions.isEmpty()) st.pendingChunks.putIfAbsent(chunk.getPos().pack(), level.getGameTime());
 		});
 		ServerLevelEvents.UNLOAD.register((server, level) -> STATES.remove(level.dimension()));
 	}
@@ -89,15 +92,23 @@ public final class Level8Shuffle {
 		if (!Level8.is(level)) return;
 		State st = state(level);
 		if (!st.pendingChunks.isEmpty()) {
-			for (long packed : new ArrayList<>(st.pendingChunks)) {
-				LevelChunk chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(packed), ChunkPos.getZ(packed));
-				if (chunk != null) syncChunk(level, st, chunk);
+			// A chunk can announce its load before it is fully there: keep it pending until it is (it was dropped
+			// before, and that slice of the cave stayed at version 0). One still not there after PENDING_TICKS is let go.
+			for (var it = st.pendingChunks.entrySet().iterator(); it.hasNext(); ) {
+				var e = it.next();
+				LevelChunk chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(e.getKey()), ChunkPos.getZ(e.getKey()));
+				if (chunk != null) {
+					syncChunk(level, st, chunk);
+					it.remove();
+				} else if (level.getGameTime() - e.getValue() > PENDING_TICKS) {
+					it.remove();
+				}
 			}
-			st.pendingChunks.clear();
 		}
 		long now = level.getGameTime();
 		if (now % 20 != 0) return;
 		see(st, player.position(), now);
+		heal(level, st, player.position());
 		if (st.scanned == now) return;
 		st.scanned = now;
 		for (var it = st.seen.entrySet().iterator(); it.hasNext(); ) {
@@ -105,6 +116,27 @@ public final class Level8Shuffle {
 			if (now - e.getValue() < AWAY_TICKS) continue;
 			it.remove();
 			bump(level, e.getKey().cx(), e.getKey().cy(), e.getKey().cz());
+		}
+	}
+
+	/**
+	 * Brings the loaded chunks of reshuffled caves near a player to their version, once a second. A chunk can miss both
+	 * the bump (not reachable through getChunkNow at that moment) and a load event (it never unloaded); this catches it.
+	 * Cheap: sync skips chunks already built at the cave's version.
+	 */
+	private static void heal(ServerLevel level, State st, Vec3 p) {
+		double reach = NEAR + Level8Caves.CELL;
+		for (CellPos cell : st.versions.keySet()) {
+			double dx = (cell.cx() + 0.5) * Level8Caves.CELL - p.x, dy = (cell.cy() + 0.5) * Level8Caves.CELL - p.y,
+					dz = (cell.cz() + 0.5) * Level8Caves.CELL - p.z;
+			if (dx * dx + dy * dy + dz * dz > reach * reach) continue;
+			int x0 = cell.cx() * Level8Caves.CELL, z0 = cell.cz() * Level8Caves.CELL;
+			for (int chx = x0 >> 4; chx <= (x0 + Level8Caves.CELL - 1) >> 4; chx++) {
+				for (int chz = z0 >> 4; chz <= (z0 + Level8Caves.CELL - 1) >> 4; chz++) {
+					LevelChunk chunk = level.getChunkSource().getChunkNow(chx, chz);
+					if (chunk != null) sync(level, st, chunk, cell);
+				}
+			}
 		}
 	}
 
@@ -156,7 +188,11 @@ public final class Level8Shuffle {
 		int cx = Math.floorDiv(chunk.getPos().getMinBlockX(), Level8Caves.CELL), cz = Math.floorDiv(chunk.getPos().getMinBlockZ(), Level8Caves.CELL);
 		for (int cy = 0; cy < Level8Caves.LAYERS; cy++) {
 			CellPos cell = new CellPos(cx, cy, cz);
-			if (st.versions.containsKey(cell)) sync(level, st, chunk, cell);
+			if (!st.versions.containsKey(cell)) continue;
+			// A chunk that loads again may have come back as generated (version 0), whatever was built in it before.
+			Map<Long, Integer> built = st.built.get(cell);
+			if (built != null) built.remove(chunk.getPos().pack());
+			sync(level, st, chunk, cell);
 		}
 	}
 

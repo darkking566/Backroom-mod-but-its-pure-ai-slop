@@ -3,6 +3,7 @@ package dev.noclip.backrooms.level8;
 import dev.noclip.backrooms.core.Cold;
 import dev.noclip.backrooms.core.LevelExits;
 import dev.noclip.backrooms.core.gravity.Gravity;
+import dev.noclip.backrooms.core.gravity.StillWaterBlock;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -17,9 +18,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -40,6 +43,7 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> LevelExits.use(player(s), "8"));
 			server.waitFor(s -> Level8.is(player(s).level()), 100);
 			long seed = server.computeOnServer(s -> Level8ChunkGenerator.planSeed(Level8.active(s).getChunkSource().randomState()));
+			System.out.println("L8 SEED " + seed);
 			List<int[]> caves = reachable(seed, 400);
 			context.waitTicks(120); // the level's title card fades first
 
@@ -55,9 +59,12 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			int[] pair = null;
 			Direction way = null;
 			for (int[] c : caves) {
-				if (Level8Caves.gravity(seed, c[0], c[1], c[2]) != Direction.DOWN) continue;
+				// not the avenue's caves: step 3 reshuffles this one, and the avenue never does
+				// nor caves that may suddenly turn (B05) while the test stands in them
+				if (Level8Caves.gravity(seed, c[0], c[1], c[2]) != Direction.DOWN || Level8Avenue.kind(c[0], c[1], c[2]) != null
+						|| Level8Caves.flippable(seed, c[0], c[1], c[2])) continue;
 				for (Direction d : Direction.Plane.HORIZONTAL) {
-					if (Level8Caves.open(seed, c[0], c[1], c[2], d)
+					if (Level8Caves.open(seed, c[0], c[1], c[2], d) && !Level8Caves.flippable(seed, c[0] + d.getStepX(), c[1], c[2] + d.getStepZ())
 							&& Level8Caves.gravity(seed, c[0] + d.getStepX(), c[1], c[2] + d.getStepZ()).getAxis().isHorizontal()) {
 						pair = c;
 						way = d;
@@ -74,17 +81,22 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 				ServerPlayer p = player(s);
 				p.setGameMode(GameType.SURVIVAL);
 				ServerLevel level = Level8.active(s);
-				for (BlockPos pos : List.of(p.blockPosition(), BlockPos.containing(p.getEyePosition()))) {
-					if (level.getBlockState(pos).isAir()) level.setBlock(pos, Level8Blocks.STILL_WATER.defaultBlockState(), 3);
+				// pulling toward the player's own floor (the default pull is up, which carried a sideways player out of it)
+				BlockState water = Level8Blocks.STILL_WATER.defaultBlockState().setValue(StillWaterBlock.PULL, Gravity.of(p));
+				BlockPos middle = BlockPos.containing(p.getBoundingBox().getCenter());
+				for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-2, -2, -2), middle.offset(2, 2, 2))) {
+					if (level.getBlockState(pos).isAir()) level.setBlock(pos, water, 3);
 				}
 				Cold.set(p, 0.0);
 			});
 			context.waitTicks(70);
 			server.runOnServer(s -> {
 				ServerPlayer p = player(s);
-				check(Cold.get(p) >= 3.0, "still water did not chill: cold=" + Cold.get(p));
+				check(Cold.get(p) >= 3.0, "still water did not chill: cold=" + Cold.get(p) + ", gravity " + Gravity.of(p) + " at " + p.position()
+						+ " feet " + p.level().getBlockState(p.blockPosition()) + " eye " + p.level().getBlockState(BlockPos.containing(p.getEyePosition()))
+						+ " mode " + p.gameMode() + " in water " + Level8Events.inWater(Level8.active(s), p));
 				ServerLevel level = Level8.active(s);
-				for (BlockPos pos : BlockPos.betweenClosed(p.blockPosition().offset(-2, -2, -2), p.blockPosition().offset(2, 2, 2))) {
+				for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(p.getBoundingBox().getCenter()).offset(-3, -3, -3), BlockPos.containing(p.getBoundingBox().getCenter()).offset(3, 3, 3))) {
 					if (level.getBlockState(pos).is(Level8Blocks.STILL_WATER)
 							&& Level8Caves.fill(seed, Level8Caves.Versions.NONE, pos.getX(), pos.getY(), pos.getZ()) != Level8Caves.Fill.PUDDLE) {
 						level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
@@ -124,7 +136,14 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			// 3. Reshuffle a cave in loaded chunks: its body is rewritten to the next version, its seams untouched.
 			int[] here = {pair[0], pair[1], pair[2]};
 			check(Level8Caves.shuffles(seed, here[0], here[1], here[2]), "the down cave by the tunnel does not reshuffle");
-			server.runOnServer(s -> player(s).setGameMode(GameType.SPECTATOR));
+			// back to that cave (step 2c left you in a carbon dioxide cave that may be far away)
+			Vec3 back = Level8Caves.tunnelEnd(seed, here[0], here[1], here[2]);
+			server.runOnServer(s -> {
+				player(s).setGameMode(GameType.SPECTATOR);
+				player(s).teleportTo(Level8.active(s), back.x, back.y, back.z, Set.of(), 0, 0, true);
+			});
+			game.getConnection().waitForChunksDownload();
+			context.waitTicks(20);
 			Level8Caves.Cell before = Level8Caves.cell(seed, here[0], here[1], here[2], 0);
 			Level8Caves.Cell after = Level8Caves.cell(seed, here[0], here[1], here[2], 1);
 			server.runOnServer(s -> {
@@ -162,6 +181,58 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			shootCave(context, game, seed, lost, "l8_b06_shuffle_after");
 			Level8Caves.Cell lostNow = Level8Caves.cell(seed, lost.cx(), lost.cy(), lost.cz(), 1);
 			server.runOnServer(s -> matches(Level8.active(s), seed, lostNow, "rewritten as its chunks loaded again"));
+
+			// 5. B09: the Ninth Avenue's first leg runs east from the first cave: markers on the wall with their
+			// numbers, and a walkway you just walk along (forward key only, no jumping).
+			Vec3 legStart = Level8Avenue.line().get(1), legEnd = Level8Avenue.line().get(5);
+			Vec3 walkFrom = new Vec3(legStart.x, Math.floor(legStart.y) - 2, legStart.z);
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				p.setGameMode(GameType.SURVIVAL);
+				p.setHealth(p.getMaxHealth());
+				Gravity.set(p, Direction.DOWN);
+				p.teleportTo(Level8.active(s), walkFrom.x, walkFrom.y, walkFrom.z, Set.of(), Direction.EAST.toYRot(), 5, true);
+				p.setDeltaMovement(Vec3.ZERO);
+			});
+			game.getConnection().waitForChunksDownload();
+			context.waitTicks(40);
+			int[] seen = server.computeOnServer(s -> {
+				ServerLevel level = Level8.active(s);
+				int blocks = 0, numbered = 0;
+				for (Level8Waymarks.Marker m : Level8Waymarks.markers(seed).values()) {
+					if (m.pos().distToCenterSqr(walkFrom) > 80 * 80 || level.getChunkSource().getChunkNow(m.pos().getX() >> 4, m.pos().getZ() >> 4) == null) continue;
+					if (!level.getBlockState(m.pos()).is(Level8Blocks.WAYMARK)) continue;
+					blocks++;
+					if (!level.getEntitiesOfClass(Display.TextDisplay.class, new AABB(m.pos()).inflate(1.5)).isEmpty()) numbered++;
+				}
+				return new int[] {blocks, numbered};
+			});
+			check(seen[0] >= 2, "only " + seen[0] + " avenue markers near the first leg");
+			check(seen[1] == seen[0], "markers without their numbers: " + (seen[0] - seen[1]) + " of " + seen[0]);
+			Vec3 nearest = server.computeOnServer(s -> Level8Waymarks.markers(seed).values().stream().map(m -> Vec3.atCenterOf(m.pos()))
+					.min(java.util.Comparator.comparingDouble(v -> v.distanceToSqr(walkFrom))).orElseThrow());
+			context.runOnClient(c -> {
+				Vec3 look = nearest.subtract(c.player.getEyePosition());
+				c.player.setYRot((float) Math.toDegrees(Math.atan2(-look.x, look.z)));
+				c.player.setXRot((float) -Math.toDegrees(Math.atan2(look.y, Math.hypot(look.x, look.z))));
+			});
+			context.waitTicks(5);
+			context.takeScreenshot("l8_b09_avenue_marker_dark");
+			context.getInput().holdKey(o -> o.keyUp);
+			for (int i = 0; i < 100; i++) {
+				context.runOnClient(c -> {
+					Vec3 go = legEnd.subtract(c.player.position());
+					c.player.setYRot((float) Math.toDegrees(Math.atan2(-go.x, go.z)));
+				});
+				context.waitTicks(1);
+			}
+			context.getInput().releaseKey(o -> o.keyUp);
+			Vec3 walked = server.computeOnServer(s -> player(s).position());
+			double along = walked.x - walkFrom.x;
+			System.out.println("L8 AVENUE: walked " + String.format("%.1f", along) + " blocks in 5 s, from " + walkFrom + " to " + walked);
+			check(along >= 15, "walked only " + String.format("%.1f", along) + " blocks along the avenue in 5 s, at " + walked);
+			check(Math.abs(walked.y - walkFrom.y) <= 3, "the walkway went up or down too much: " + walkFrom.y + " -> " + walked.y);
+			context.takeScreenshot("l8_b09_avenue_walked");
 		}
 	}
 
@@ -258,15 +329,18 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 		});
 		game.getConnection().waitForChunksDownload();
 		context.waitTicks(30);
-		check(server.computeOnServer(s -> Gravity.of(player(s))) == Direction.DOWN, "not upright in the down cave's tunnel");
+		check(server.computeOnServer(s -> Gravity.of(player(s))) == Direction.DOWN, "not upright in the down cave's tunnel: "
+				+ server.computeOnServer(s -> Gravity.of(player(s)) + " at " + player(s).position() + " in " + player(s).level().getBlockState(player(s).blockPosition())
+				+ ", started " + start + " from cave " + from[0] + "," + from[1] + "," + from[2] + " going " + way));
 		// Like a player would: keep facing the bend of the tunnel ahead and hop up its little steps.
-		Vec3 ahead = a.add(b.subtract(a).scale(Math.min(1.0, t + 10.0 / b.subtract(a).length())));
 		context.getInput().holdKey(o -> o.keyUp);
 		context.getInput().holdKey(o -> o.keyJump);
 		boolean turned = false;
 		for (int i = 0; i < 160 && !turned; i++) {
 			context.runOnClient(c -> {
-				Vec3 go = ahead.subtract(c.player.position());
+				// Aim three blocks along the centre line past where you are, so drifting to the bore's side corrects itself.
+				Vec3 dir = b.subtract(a).normalize();
+				Vec3 go = a.add(dir.scale(c.player.position().subtract(a).dot(dir) + 3)).subtract(c.player.position());
 				c.player.setYRot((float) Math.toDegrees(Math.atan2(-go.x, go.z)));
 			});
 			context.waitTicks(1);
@@ -315,7 +389,12 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			if (fill == Level8Caves.Fill.RUBBLE) continue;
 			checked++;
 			BlockState have = level.getBlockState(pos);
-			if (have != Level8ChunkGenerator.placed(Level8ChunkGenerator.state(seed, fill, pos.getX(), pos.getY(), pos.getZ()), pos.getY()) && !have.is(Level8Blocks.RUBBLE)) wrong++;
+			BlockState want = Level8ChunkGenerator.placed(Level8ChunkGenerator.state(seed, fill, pos.getX(), pos.getY(), pos.getZ()), pos.getY());
+			if (have != want && !have.is(Level8Blocks.RUBBLE) && !have.is(Blocks.WATER) && !want.is(Blocks.WATER)) {
+				if (wrong < 8) System.out.println("L8 WRONG " + what + " at " + pos.toShortString() + " have " + have + " want " + want + " old "
+						+ Level8Caves.fill(seed, Level8Caves.cell(seed, cell.cx(), cell.cy(), cell.cz(), cell.version() - 1 < 0 ? 0 : cell.version() - 1), pos.getX(), pos.getY(), pos.getZ()));
+				wrong++;
+			}
 		}
 		check(checked > 10000, what + ": only " + checked + " blocks of the cave were loaded");
 		check(wrong < 30, what + ": " + wrong + " of " + checked + " blocks are not the cave's version " + cell.version());

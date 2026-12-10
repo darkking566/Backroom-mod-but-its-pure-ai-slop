@@ -48,16 +48,20 @@ public final class ExitSigns {
 
 	/**
 	 * Words to write: graffiti.noclip_backrooms.exit.&lt;key&gt;, where, which way they face, flat on the floor or not;
-	 * {@code color} -1 writes them in the level's colour.
+	 * {@code color} -1 writes them in the level's colour; {@code args} fill the translation's %s (a marker's number).
 	 */
-	public record Hint(String key, Vec3 at, Direction facing, boolean floor, int width, int color) {
+	public record Hint(String key, Vec3 at, Direction facing, boolean floor, int width, int color, List<Object> args) {
+		public Hint(String key, Vec3 at, Direction facing, boolean floor, int width, int color) {
+			this(key, at, facing, floor, width, color, List.of());
+		}
+
 		public Hint(String key, Vec3 at, Direction facing, boolean floor, int width) {
 			this(key, at, facing, floor, width, -1);
 		}
 
 		/** The same words in another colour (written by something else: tar, blood). */
 		public Hint inColor(int rgb) {
-			return new Hint(key, at, facing, floor, width, rgb);
+			return new Hint(key, at, facing, floor, width, rgb, args);
 		}
 	}
 
@@ -232,7 +236,7 @@ public final class ExitSigns {
 		AABB around = new AABB(at.x - SAME, at.y - SAME, at.z - SAME, at.x + SAME, at.y + SAME, at.z + SAME);
 		if (!level.getEntitiesOfClass(Display.TextDisplay.class, around, e -> e.entityTags().contains(TAG)).isEmpty()) return;
 		Display.TextDisplay text = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, level);
-		text.setText(dev.noclip.backrooms.core.story.Scrawl.of(Component.translatable("graffiti.noclip_backrooms.exit." + hint.key())).withColor(color));
+		text.setText(dev.noclip.backrooms.core.story.Scrawl.of(Component.translatable("graffiti.noclip_backrooms.exit." + hint.key(), hint.args().toArray())).withColor(color));
 		text.setBackgroundColor(0);
 		text.setLineWidth(hint.width());
 		text.setBillboardConstraints(Display.BillboardConstraints.FIXED);
