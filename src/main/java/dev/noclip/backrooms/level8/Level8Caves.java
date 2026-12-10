@@ -99,7 +99,7 @@ public final class Level8Caves {
 
 	/** Whether this cave reshuffles when nobody is near (every cave but the first; B09 adds the Ninth Avenue). */
 	public static boolean shuffles(long seed, int cx, int cy, int cz) {
-		return !first(cx, cy, cz) && Level8Avenue.kind(cx, cy, cz) == null && exists(seed, cx, cy, cz);
+		return !first(cx, cy, cz) && Level8Avenue.kind(cx, cy, cz) == null && !Level8Jungle.cell(cx, cy, cz) && exists(seed, cx, cy, cz);
 	}
 
 	/**
@@ -149,7 +149,8 @@ public final class Level8Caves {
 		Direction.Axis axis = d.getAxis();
 		Direction ga = gravity(seed, cx, cy, cz), gb = gravity(seed, nx, ny, nz);
 		if (axis == ga.getAxis() || axis == gb.getAxis() || ga == gb.getOpposite()) return false;
-		if (Level8Outpost.closes(cx, cy, cz, d) || Level8Landmarks.closes(cx, cy, cz, d)) return false;
+		if (Level8Outpost.closes(cx, cy, cz, d) || Level8Landmarks.closes(cx, cy, cz, d)
+				|| Level8Jungle.closes(cx, cy, cz, d)) return false;
 		if (Level8Avenue.step(cx, cy, cz, d)) return true;
 		if (first(cx, cy, cz) || first(nx, ny, nz)) return true;
 		int ax = Math.min(cx, nx), ay = Math.min(cy, ny), az = Math.min(cz, nz);

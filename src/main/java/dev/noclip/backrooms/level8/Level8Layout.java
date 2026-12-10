@@ -77,7 +77,8 @@ public final class Level8Layout {
 	 */
 	public static Set<Landmark> implementedLandmarks() {
 		return EnumSet.of(Landmark.ENTRANCE_POOL, Landmark.EMPTY_NEST, Landmark.HAMMOTZ_BASE, Landmark.CAMPFIRE_COMMUNITY,
-				Landmark.FACE_ROCK_ROOM, Landmark.STONE_INSTRUMENT_CAVE, Landmark.MULTIDIMENSIONAL_PATH);
+				Landmark.FACE_ROCK_ROOM, Landmark.STONE_INSTRUMENT_CAVE, Landmark.MULTIDIMENSIONAL_PATH,
+				Landmark.ROTNIS_JUNGLE);
 	}
 
 	/** Box {minX, maxX, minY, maxY, minZ, maxZ} the guard samples, or null before the landmark exists. */
@@ -94,6 +95,8 @@ public final class Level8Layout {
 			case FACE_ROCK_ROOM -> box(Level8Landmarks.FACE);
 			case STONE_INSTRUMENT_CAVE -> box(Level8Landmarks.INSTRUMENTS);
 			case MULTIDIMENSIONAL_PATH -> box(Level8Landmarks.PATH);
+			case ROTNIS_JUNGLE -> new int[] {Level8Jungle.X0 + 1, Level8Jungle.X0 + Level8Caves.CELL - 2, Level8Jungle.FEET - 3, Level8Jungle.ROOF,
+					Level8Jungle.Z0 + 1, Level8Jungle.Z0 + Level8Caves.CELL - 2};
 			default -> null;
 		};
 	}

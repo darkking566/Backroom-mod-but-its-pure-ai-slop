@@ -66,6 +66,7 @@ public final class Level8 {
 		Level8Bonfire.register();
 		Level8Floods.register();
 		Level8Relics.register();
+		Level8Temple.register();
 		GravityZones.registerField(KEY, Level8Caves::zone, level -> Level8ChunkGenerator.planSeed(level.getChunkSource().randomState()));
 		LevelExits.open(KEY, Level8Travel::enter);
 	}

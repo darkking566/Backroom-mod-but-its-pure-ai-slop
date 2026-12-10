@@ -27,8 +27,13 @@ final class Level8Exits {
 	}
 
 	private static List<ExitSigns.Hint> planned(ServerLevel level, ChunkPos chunk) {
-		ExitSigns.Hint hint = welcome();
-		int x = (int) Math.floor(hint.at().x), z = (int) Math.floor(hint.at().z);
-		return x >> 4 == chunk.x() && z >> 4 == chunk.z() ? List.of(hint) : List.of();
+		List<ExitSigns.Hint> out = new java.util.ArrayList<>();
+		// Under the vent ladder in the Rotness Jungle (出入口表 "2"): a board on the wall beside it.
+		BlockPos foot = Level8Jungle.ladderFoot();
+		for (ExitSigns.Hint hint : List.of(welcome(), ExitSigns.onWall("l8.vent_warning", foot.offset(-1, 1, 1), Direction.EAST, 70))) {
+			int x = (int) Math.floor(hint.at().x), z = (int) Math.floor(hint.at().z);
+			if (x >> 4 == chunk.x() && z >> 4 == chunk.z()) out.add(hint);
+		}
+		return out;
 	}
 }

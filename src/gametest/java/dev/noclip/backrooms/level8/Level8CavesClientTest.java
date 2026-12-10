@@ -437,11 +437,27 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			// Work: a bucket of water to the keeper, with a real right-click.
 			var keeperAt = server.computeOnServer(s -> Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE).stream().filter(p -> Level8Camp.is(p, "keeper")).findFirst().orElseThrow().position());
 			server.runOnServer(s -> {
+				// Anyone wandering between us and the keeper would catch the click (the camp cook did once): step them aside.
+				for (var other : Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE)) {
+					if (!Level8Camp.is(other, "keeper") && other.position().distanceTo(keeperAt) < 3.5) other.teleportTo(keeperAt.x + 5, keeperAt.y, keeperAt.z - 4);
+				}
 				Cold.set(player(s), 50);
 				player(s).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WATER_BUCKET));
 				player(s).teleportTo(Level8.active(s), keeperAt.x, keeperAt.y, keeperAt.z + 1.2, Set.of(), 180, 25, true);
 			});
 			context.waitTicks(10);
+			// Again right before the click: fishers just back from the lake walk past the fire.
+			server.runOnServer(s -> {
+				for (var other : Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE)) {
+					if (!Level8Camp.is(other, "keeper") && other.position().distanceTo(keeperAt) < 3.5) other.teleportTo(keeperAt.x + 5, keeperAt.y, keeperAt.z - 4);
+				}
+			});
+			String inFront = server.computeOnServer(s -> {
+				var hit = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(player(s), player(s).getEyePosition(),
+						player(s).getEyePosition().add(player(s).getLookAngle().scale(4)), player(s).getBoundingBox().inflate(4), e -> e instanceof net.minecraft.world.entity.LivingEntity, 16);
+				return hit == null ? "nothing" : hit.getEntity().getName().getString() + " at " + hit.getEntity().position();
+			});
+			System.out.println("L8 BONFIRE CLICK: aiming at " + inFront + ", keeper at " + keeperAt);
 			context.getInput().pressKey(o -> o.keyUse);
 			server.waitFor(s -> Level8Bonfire.lodged(Level8.active(s), player(s)), 40);
 			check(server.computeOnServer(s -> Cold.get(player(s)) == 0 && player(s).getInventory().contains(new net.minecraft.world.item.ItemStack(Level8Items.HOT_SOUP))),
@@ -591,6 +607,43 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			check(sanityAfter < sanityBefore, "stripping a corpse cost no sanity");
 			System.out.println("L8 LANDMARKS: face, instruments and path walked into, kazoo lying there, the chime rang, corpse at " + corpse.at()
 					+ " stripped (sanity " + sanityBefore + " -> " + sanityAfter + "), " + Level8Landmarks.corpses().size() + " corpses on the avenue");
+			// 12. The Rotness Jungle (B17): the forest and the temple, the pilgrims' trip, the keeper's stew, being seen out, the vent to Level 2.
+			Vec3 jungleDoor = Level8Jungle.door();
+			server.runOnServer(s -> {
+				player(s).setHealth(player(s).getMaxHealth());
+				player(s).teleportTo(Level8.active(s), jungleDoor.x, jungleDoor.y, jungleDoor.z + 12, Set.of(), 0, 0, true);
+			});
+			context.waitTicks(100);
+			context.takeScreenshot("l8_b17_jungle");
+			check(server.computeOnServer(s -> Level8Temple.people(Level8.active(s))) == 5, "the keeper and four pilgrims are not at the temple");
+			Vec3 templeKeeperAt = Level8Temple.keeperSpot();
+			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), templeKeeperAt.x, templeKeeperAt.y, templeKeeperAt.z - 3, Set.of(), 0, -10, true));
+			context.waitTicks(40);
+			context.takeScreenshot("l8_b17_temple");
+			server.runOnServer(s -> Level8Temple.talkNow(Level8.active(s), player(s)));
+			check(server.computeOnServer(s -> player(s).getInventory().contains(new ItemStack(net.minecraft.world.item.Items.MUSHROOM_STEW))), "the keeper gave no stew");
+			server.runOnServer(s -> Level8Temple.pilgrimageNow(Level8.active(s)));
+			context.waitTicks(25 * 20);
+			check(server.computeOnServer(s -> Level8Temple.out(Level8.active(s))) == 2, "two pilgrims did not set out down the path");
+			int peopleOut = server.computeOnServer(s -> Level8Temple.people(Level8.active(s)));
+			check(peopleOut == 3, "the pilgrims never left the jungle: " + peopleOut + " still here");
+			server.runOnServer(s -> Level8Temple.backNow(Level8.active(s)));
+			context.waitTicks(30 * 20);
+			check(server.computeOnServer(s -> Level8Temple.out(Level8.active(s)) == 0 && Level8Temple.people(Level8.active(s)) == 5), "the pilgrims never came home");
+			server.runOnServer(s -> Level8Temple.brokeNow(Level8.active(s), player(s)));
+			check(server.computeOnServer(s -> player(s).position().distanceTo(Level8Temple.keeperSpot()) < 10), "one mushroom and already thrown out");
+			server.runOnServer(s -> Level8Temple.brokeNow(Level8.active(s), player(s)));
+			context.waitTicks(5);
+			check(server.computeOnServer(s -> player(s).getZ() < Level8Jungle.CZ + 2), "two mushrooms and still in the jungle");
+			// The vent: from the ladder through the roof, to Level 2; then back to Level 8 for what follows.
+			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), Level8Jungle.LADDER_X + 0.5, Level8Jungle.ROOF + 2, Level8Jungle.LADDER_Z + 0.5, Set.of(), 90, -60, true));
+			context.waitTicks(40);
+			String ventTo = server.computeOnServer(s -> player(s).level().dimension().identifier().toString());
+			check(server.computeOnServer(s -> dev.noclip.backrooms.core.BackroomsDimensions.is(player(s).level(), "2")), "climbed the vent and landed in " + ventTo);
+			server.runOnServer(s -> Level8Travel.enter(player(s)));
+			context.waitTicks(40);
+			System.out.println("L8 JUNGLE: keeper and four pilgrims at the temple, stew given, two pilgrims down the path and home again, warned then seen out, the vent led to "
+					+ ventTo);
 			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), hqDoor.getX() + 0.5, hqDoor.getY(), hqDoor.getZ() - 1.0, Set.of(), 0, 15, true));
 			context.waitTicks(5);
 			context.runOnClient(c -> {
