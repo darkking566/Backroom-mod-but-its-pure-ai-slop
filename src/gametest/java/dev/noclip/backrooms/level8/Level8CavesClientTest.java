@@ -1,6 +1,12 @@
 package dev.noclip.backrooms.level8;
 
 import dev.noclip.backrooms.core.Cold;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.InteractionHand;
+import dev.noclip.backrooms.level0.ModItems;
+import dev.noclip.backrooms.level0.FlashlightItem;
+import dev.noclip.backrooms.core.FlashlightRules;
 import dev.noclip.backrooms.core.LevelExits;
 import dev.noclip.backrooms.core.gravity.Gravity;
 import dev.noclip.backrooms.core.gravity.StillWaterBlock;
@@ -233,6 +239,51 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			check(along >= 15, "walked only " + String.format("%.1f", along) + " blocks along the avenue in 5 s, at " + walked);
 			check(Math.abs(walked.y - walkFrom.y) <= 3, "the walkway went up or down too much: " + walkFrom.y + " -> " + walked.y);
 			context.takeScreenshot("l8_b09_avenue_walked");
+
+			// 6. B10: the flashlight reaches a third as far and drains three times as fast; a torch put down off the
+			// avenue (with the real use key) crumbles once nobody has been near it for two minutes.
+			int[] spot = caves.stream().filter(c -> Level8Avenue.kind(c[0], c[1], c[2]) == null && Level8Caves.gravity(seed, c[0], c[1], c[2]) == Direction.DOWN
+					&& !Level8Caves.flippable(seed, c[0], c[1], c[2]) && Level8Caves.air(seed, c[0], c[1], c[2]) == Level8Caves.Air.NORMAL).findFirst().orElseThrow();
+			Vec3 end = Level8Caves.tunnelEnd(seed, spot[0], spot[1], spot[2]);
+			BlockPos stand = BlockPos.containing(end.x, Math.floor(end.y) - 2, end.z);
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				p.setGameMode(GameType.SURVIVAL);
+				p.teleportTo(Level8.active(s), stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, Set.of(), 0, 90, true);
+				ItemStack light = new ItemStack(ModItems.FLASHLIGHT);
+				FlashlightItem.setLit(light, true);
+				p.setItemInHand(InteractionHand.OFF_HAND, light);
+				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TORCH, 4));
+			});
+			game.getConnection().waitForChunksDownload();
+			context.waitTicks(10);
+			int battery0 = server.computeOnServer(s -> FlashlightItem.battery(player(s).getOffhandItem()));
+			context.waitTicks(41);
+			int battery1 = server.computeOnServer(s -> FlashlightItem.battery(player(s).getOffhandItem()));
+			check(battery0 - battery1 >= 2 * Level8Entropy.DRAIN && battery0 - battery1 <= 3 * Level8Entropy.DRAIN,
+					"the flashlight drained " + (battery0 - battery1) + " in two seconds, not " + 2 * Level8Entropy.DRAIN);
+			check(server.computeOnServer(s -> FlashlightRules.evaluate(Level8.active(s), player(s), false)).maxRange() < 7, "the beam is not shorter");
+			context.runOnClient(c -> c.player.setXRot(10));
+			context.waitTicks(5);
+			context.takeScreenshot("l8_b10_flashlight_play");
+			context.runOnClient(c -> c.player.setXRot(90));
+			context.waitTicks(3);
+			context.getInput().pressKey(o -> o.keyUse);
+			context.waitTicks(5);
+			BlockPos torch = server.computeOnServer(s -> {
+				for (BlockPos q : BlockPos.betweenClosed(stand.offset(-1, -1, -1), stand.offset(1, 1, 1))) {
+					if (Level8.active(s).getBlockState(q).is(Blocks.TORCH)) return q.immutable();
+				}
+				return null;
+			});
+			check(torch != null, "the use key put no torch down at " + stand);
+			check(server.computeOnServer(s -> Level8Entropy.marked(Level8.active(s), torch)), "the torch was not kept as a mark");
+			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), stand.getX() + 48.5, stand.getY(), stand.getZ() + 0.5, Set.of(), 0, 0, true));
+			context.waitTicks(25);
+			check(server.computeOnServer(s -> Level8.active(s).getBlockState(torch).is(Blocks.TORCH)), "the torch crumbled before its time");
+			server.runOnServer(s -> Level8Entropy.age(Level8.active(s), Level8Entropy.DECAY_TICKS + 20));
+			context.waitTicks(30);
+			check(server.computeOnServer(s -> !Level8.active(s).getBlockState(torch).is(Blocks.TORCH)), "the unwatched torch did not crumble");
 		}
 	}
 

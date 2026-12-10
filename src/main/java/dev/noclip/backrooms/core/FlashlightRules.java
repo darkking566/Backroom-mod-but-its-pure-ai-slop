@@ -25,12 +25,23 @@ public final class FlashlightRules {
 	}
 
 	private static final Map<String, Rule> RULES = new ConcurrentHashMap<>();
+	private static final Map<String, Integer> DRAIN = new ConcurrentHashMap<>();
 
 	private FlashlightRules() {
 	}
 
 	public static void register(String levelKey, Rule rule) {
 		RULES.put(levelKey, rule);
+	}
+
+	/** Battery spent per second of light on this level (1 elsewhere): Level 8's entropy drains it faster. */
+	public static void registerDrain(String levelKey, int perSecond) {
+		DRAIN.put(levelKey, perSecond);
+	}
+
+	public static int drain(@Nullable Level level) {
+		String key = level == null ? null : BackroomsDimensions.key(level);
+		return key == null ? 1 : DRAIN.getOrDefault(key, 1);
 	}
 
 	public static @Nullable BeamModifier evaluate(@Nullable Level level, @Nullable Player player, boolean infinite) {
