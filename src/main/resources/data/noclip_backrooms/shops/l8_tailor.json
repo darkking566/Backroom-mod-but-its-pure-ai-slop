@@ -1,7 +1,6 @@
 {
   "sells": [
     {"item": "noclip_backrooms:l8_caving_suit", "count": 1, "price": 150},
-    {"item": "noclip_backrooms:l8_hot_soup", "count": 1, "price": 25},
-    {"item": "noclip_backrooms:l8_kazoo", "count": 1, "price": 15}
+    {"item": "noclip_backrooms:l8_hot_soup", "count": 1, "price": 25}
   ]
 }

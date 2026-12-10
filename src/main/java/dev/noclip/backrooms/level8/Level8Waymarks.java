@@ -71,7 +71,7 @@ final class Level8Waymarks {
 		for (int k = 0; k <= 6; k++) {
 			BlockPos b = BlockPos.containing(mark.at().add(n.scale(k)));
 			// The Empty Nest's hall is a wall too: a marker may hang on its outside, never end up inside it.
-			Level8Caves.Fill f = Level8Outpost.inside(b.getX(), b.getY(), b.getZ()) ? Level8Caves.Fill.ROCK
+			Level8Caves.Fill f = Level8Outpost.inside(b.getX(), b.getY(), b.getZ()) || Level8Landmarks.inside(b.getX(), b.getY(), b.getZ()) ? Level8Caves.Fill.ROCK
 					: Level8Caves.fill(seed, Level8Caves.Versions.NONE, b.getX(), b.getY(), b.getZ());
 			if (f == Level8Caves.Fill.AIR) {
 				last = b;
@@ -100,6 +100,19 @@ final class Level8Waymarks {
 				out.add(new ExitSigns.Hint("l8.scrawl_" + (m.mark().number() / 9 % SCRAWLS + 1), plate.add(0, -0.62, 0), f, false, 90));
 			}
 		}
+		// The face-rock chamber's marker (附件 #10): a number lower than the avenue's own nearby.
+		BlockPos face = Level8Landmarks.faceMark();
+		if (face.getX() >> 4 == chunk.x() && face.getZ() >> 4 == chunk.z() && level.getBlockState(face).is(Level8Blocks.WAYMARK)) {
+			out.add(new ExitSigns.Hint("l8.mark", Vec3.atCenterOf(face).add(0, 0.62, 0.44), Direction.NORTH, false, 80, 0xC9E05A, List.of(faceNumber(seed))));
+		}
 		return out;
+	}
+
+	/** The face chamber's number: six lower than the avenue marker nearest it. */
+	static int faceNumber(long seed) {
+		BlockPos face = Level8Landmarks.faceMark();
+		Marker near = null;
+		for (Marker m : markers(seed).values()) if (near == null || m.pos().distSqr(face) < near.pos().distSqr(face)) near = m;
+		return Math.max(1, (near == null ? 1 : near.mark().number()) - 6);
 	}
 }

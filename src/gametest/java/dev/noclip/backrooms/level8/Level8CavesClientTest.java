@@ -503,7 +503,12 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			});
 			check(proneCave != null, "no flood-prone cave reachable");
 			int cellSize = Level8Caves.CELL;
-			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), proneCave[0] * cellSize + cellSize / 2.0, proneCave[1] * cellSize + cellSize / 2.0, proneCave[2] * cellSize + cellSize / 2.0, Set.of(), 0, 30, true));
+			// Dropped into the cave's middle to load it: a deep one would kill us on landing.
+			server.runOnServer(s -> {
+				player(s).addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 200));
+				player(s).setHealth(player(s).getMaxHealth());
+				player(s).teleportTo(Level8.active(s), proneCave[0] * cellSize + cellSize / 2.0, proneCave[1] * cellSize + cellSize / 2.0, proneCave[2] * cellSize + cellSize / 2.0, Set.of(), 0, 30, true);
+			});
 			context.waitTicks(60);
 			BlockPos floodFloor = server.computeOnServer(s -> {
 				var level = Level8.active(s);
@@ -528,6 +533,8 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			int floodLine = server.computeOnServer(s -> Level8Floods.line(Level8.active(s)));
 			check(server.computeOnServer(s -> player(s).getAirSupply()) < server.computeOnServer(s -> player(s).getMaxAirSupply()), "under the flood and still breathing");
 			context.takeScreenshot("l8_b15_flood");
+			// Breath proven; don't drown waiting out the drain (nobody left in the level would stop the floods ticking).
+			server.runOnServer(s -> player(s).addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WATER_BREATHING, 600)));
 			long dryLedges = server.computeOnServer(s -> {
 				var level = Level8.active(s);
 				long n = 0;
@@ -547,6 +554,43 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			System.out.println("L8 FLOOD: cave " + proneCave[0] + "," + proneCave[1] + "," + proneCave[2] + " flooded to y " + floodLine + " in eight seconds, breath ran short, "
 					+ dryLedges + " dry ledge spots above the water, drained");
 			server.runOnServer(s -> player(s).setAirSupply(player(s).getMaxAirSupply()));
+			// 11. Landmarks beside the avenue (B16): the face chamber, the instrument cave, the Multidimensional Path, a corpse.
+			for (Level8Landmarks.Alcove alcove : Level8Landmarks.alcoves()) {
+				int lx = alcove == Level8Landmarks.PATH ? Level8Landmarks.exitX() : alcove.cx();
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), lx + 0.5, alcove.floor(), alcove.cz() + 0.5, Set.of(), 0, 25, true));
+				context.waitTicks(80);
+				context.takeScreenshot("l8_b16_" + alcove.name() + "_door");
+				Vec3 in = alcove == Level8Landmarks.PATH ? Level8Landmarks.mazeMiddle(Level8Landmarks.cell(4, 1)).add(0.5, 0, 0.5)
+						: new Vec3(alcove.cx() + 0.5, 0, alcove.minZ() + 3.5);
+				server.runOnServer(s -> {
+					var level = Level8.active(s);
+					BlockPos at = BlockPos.containing(in.x, alcove.floor() + 4, in.z);
+					while (at.getY() > alcove.minY() && !level.getBlockState(at.below()).isSolid()) at = at.below();
+					player(s).teleportTo(level, in.x, at.getY(), in.z, Set.of(), 0, 10, true);
+				});
+				context.waitTicks(60);
+				context.takeScreenshot("l8_b16_" + alcove.name() + "_inside");
+				if (alcove != Level8Landmarks.INSTRUMENTS) continue;
+				boolean kazooLaid = server.computeOnServer(s -> !Level8.active(s).getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+						new net.minecraft.world.phys.AABB(BlockPos.containing(Level8Landmarks.kazooSpot())).inflate(2), e -> e.getItem().is(Level8Items.KAZOO)).isEmpty());
+				check(kazooLaid, "no kazoo under the notched stalactite");
+			}
+			Vec3 chime = Level8Relics.chime();
+			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), chime.x, chime.y, chime.z, Set.of(), 0, 0, true));
+			context.waitTicks(10);
+			check(server.computeOnServer(s -> Level8Relics.ringing(Level8.active(s))), "walked into the wind chime and it never rang");
+			Level8Landmarks.Corpse corpse = Level8Landmarks.corpses().getFirst();
+			Vec3 look = corpse.at().add(-Math.sin(Math.toRadians(corpse.yaw())) * 1.7, 0, Math.cos(Math.toRadians(corpse.yaw())) * 1.7);
+			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), look.x, look.y, look.z, Set.of(), corpse.yaw() + 180, 20, true));
+			context.waitTicks(80);
+			context.takeScreenshot("l8_b16_corpse");
+			float sanityBefore = server.computeOnServer(s -> dev.noclip.backrooms.core.rpg.PlayerRpg.get(player(s)).sanity());
+			check(server.computeOnServer(s -> Level8Relics.stripNow(Level8.active(s), player(s))), "no corpse sitting by the first stretch");
+			check(server.computeOnServer(s -> player(s).getInventory().contains(new ItemStack(Level8Items.CAVING_SUIT))), "stripped the corpse and got no suit");
+			float sanityAfter = server.computeOnServer(s -> dev.noclip.backrooms.core.rpg.PlayerRpg.get(player(s)).sanity());
+			check(sanityAfter < sanityBefore, "stripping a corpse cost no sanity");
+			System.out.println("L8 LANDMARKS: face, instruments and path walked into, kazoo lying there, the chime rang, corpse at " + corpse.at()
+					+ " stripped (sanity " + sanityBefore + " -> " + sanityAfter + "), " + Level8Landmarks.corpses().size() + " corpses on the avenue");
 			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), hqDoor.getX() + 0.5, hqDoor.getY(), hqDoor.getZ() - 1.0, Set.of(), 0, 15, true));
 			context.waitTicks(5);
 			context.runOnClient(c -> {

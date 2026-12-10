@@ -3957,6 +3957,8 @@
   "message.noclip_backrooms.l8_lost_girl.weak": "……你是誰？我……想不起我的名字。我好餓。",
   "message.noclip_backrooms.l8_lost_girl.remembers": "……卡拉。我叫卡拉。那裡有一堆火……我找得回去。謝謝你。",
   "message.noclip_backrooms.l8_flood": "滴水聲變快了。岩石深處有東西在轟隆作響。",
+  "message.noclip_backrooms.l8_corpse.strip": "你拿走他的背包，把橘色工作服從他身上剝下來。他的頭骨有個凹痕。",
+  "message.noclip_backrooms.l8_corpse.empty": "他身上已經什麼都不剩了。",
   "block.noclip_backrooms.l8_waymark": "第九大道路標",
   "graffiti.noclip_backrooms.exit.l8.mark": "第九大道 · %s",
   "graffiti.noclip_backrooms.exit.l8.turn_ahead": "前方轉向段：地板換到牆上，直直走進去",

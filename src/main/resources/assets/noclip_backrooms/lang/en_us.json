@@ -3957,6 +3957,8 @@
   "message.noclip_backrooms.l8_lost_girl.weak": "...Who are you? I... don't remember my name. I'm so hungry.",
   "message.noclip_backrooms.l8_lost_girl.remembers": "...Kara. My name's Kara. There was a fire... I can find it again. Thank you.",
   "message.noclip_backrooms.l8_flood": "The dripping quickens. Something deep in the rock is rumbling.",
+  "message.noclip_backrooms.l8_corpse.strip": "You take his backpack and peel the orange suit off him. His skull has a dent in it.",
+  "message.noclip_backrooms.l8_corpse.empty": "There is nothing left on him.",
   "block.noclip_backrooms.l8_waymark": "Ninth Avenue Marker",
   "graffiti.noclip_backrooms.exit.l8.mark": "NINTH AVE · %s",
   "graffiti.noclip_backrooms.exit.l8.turn_ahead": "TURNING SECTION AHEAD — the floor changes walls. Walk straight in.",

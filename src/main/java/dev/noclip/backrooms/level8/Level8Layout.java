@@ -76,7 +76,8 @@ public final class Level8Layout {
 	 * landmark here together with its box in {@link #auditBox} (and, for a room, its prop count in {@link #propGroups}).
 	 */
 	public static Set<Landmark> implementedLandmarks() {
-		return EnumSet.of(Landmark.ENTRANCE_POOL, Landmark.EMPTY_NEST, Landmark.HAMMOTZ_BASE, Landmark.CAMPFIRE_COMMUNITY);
+		return EnumSet.of(Landmark.ENTRANCE_POOL, Landmark.EMPTY_NEST, Landmark.HAMMOTZ_BASE, Landmark.CAMPFIRE_COMMUNITY,
+				Landmark.FACE_ROCK_ROOM, Landmark.STONE_INSTRUMENT_CAVE, Landmark.MULTIDIMENSIONAL_PATH);
 	}
 
 	/** Box {minX, maxX, minY, maxY, minZ, maxZ} the guard samples, or null before the landmark exists. */
@@ -90,8 +91,16 @@ public final class Level8Layout {
 					Level8Outpost.BONFIRE.maxY(), Level8Outpost.BONFIRE.minZ(), Level8Outpost.BONFIRE.maxZ()};
 			case ENTRANCE_POOL -> new int[] {POOL_X - 12, POOL_X + 12, POOL_TOP - POOL_DEPTH - 2, POOL_TOP + CAVERN_HEIGHT + 4,
 					POOL_Z - 12, POOL_Z + 12};
+			case FACE_ROCK_ROOM -> box(Level8Landmarks.FACE);
+			case STONE_INSTRUMENT_CAVE -> box(Level8Landmarks.INSTRUMENTS);
+			case MULTIDIMENSIONAL_PATH -> box(Level8Landmarks.PATH);
 			default -> null;
 		};
+	}
+
+	private static int[] box(Level8Landmarks.Alcove a) {
+		// From the walkway in: a 16-block sample needs more than the dug-in part.
+		return new int[] {a.minX(), a.maxX(), a.minY(), a.maxY(), a.cz(), a.maxZ()};
 	}
 
 	/** Groups of real-size multi-block or 3D props in a room landmark (rule 4 wants at least 3). */
