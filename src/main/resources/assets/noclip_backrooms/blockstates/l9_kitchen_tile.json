@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level9/l9_kitchen_tile",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level9/l9_kitchen_tile_v1",
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/level9/l9_kitchen_tile_1",
+        "weight": 2
+      }
+    ]
+  }
+}

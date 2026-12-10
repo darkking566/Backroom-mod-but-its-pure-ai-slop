@@ -13,6 +13,8 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TintedParticleLeavesBlock;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.fabricmc.fabric.api.object.builder.v1.block.type.BlockSetTypeBuilder;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.material.MapColor;
@@ -51,6 +53,23 @@ public final class Level9Blocks {
 	public static final Block WALLPAPER = register("l9_wallpaper", Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).strength(1.0F)
 			.sound(SoundType.WOOD), Block::new);
 	public static final Block FOUNDATION = register("l9_foundation", stone(MapColor.STONE), Block::new);
+
+	// B07: the houses (四.3).
+	private static final BlockSetType HOUSE = BlockSetTypeBuilder.copyOf(BlockSetType.OAK).register(Level9.id("house"));
+	public static final Block FRONT_DOOR = register("l9_front_door", wood(MapColor.COLOR_GREEN).strength(4.0F).noOcclusion(),
+			p -> new Level9DoorBlock(HOUSE, p));
+	public static final Block WINDOW = register("l9_window", Properties.of().mapColor(MapColor.COLOR_GRAY).strength(0.6F)
+			.sound(SoundType.GLASS).noOcclusion().isViewBlocking((s, l, pos) -> false), Block::new);
+	public static final Block GARAGE_DOOR = register("l9_garage_door", stone(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.METAL), Block::new);
+	public static final Block KITCHEN_TILE = register("l9_kitchen_tile", stone(MapColor.QUARTZ), Block::new);
+	public static final Block CEILING_LIGHT = register("l9_ceiling_light", Properties.of().mapColor(MapColor.QUARTZ).strength(0.5F)
+			.sound(SoundType.GLASS).noOcclusion().noCollision(), Block::new);
+	public static final Block PORCH_LIGHT = register("l9_porch_light", Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.5F)
+			.sound(SoundType.GLASS).noOcclusion().lightLevel(s -> s.getValue(Level9PorchLightBlock.LIT) ? 10 : 0), Level9PorchLightBlock::new);
+	public static final Block TV = register("l9_tv", Properties.of().mapColor(MapColor.COLOR_BROWN).strength(1.8F)
+			.sound(SoundType.GLASS).noOcclusion(), Level9TvBlock::new);
+	public static final Block BED = register("l9_bed", Properties.of().mapColor(MapColor.WOOL).strength(0.8F).sound(SoundType.WOOD)
+			.noOcclusion(), p -> new dev.noclip.backrooms.core.LongBedBlock(p, 9, false));
 
 	private Level9Blocks() {
 	}

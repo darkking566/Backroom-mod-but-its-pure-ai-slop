@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -51,6 +52,7 @@ public final class Level9ClientTest implements FabricClientGameTest {
 			shoot(context, game, "l9_b02_street");
 			lamps(context, game);
 			b05(context, game);
+			b07(context, game);
 
 			// Level 8's road end (plain cave floor) -> a cave mouth in the forest.
 			go(context, game, "8", s -> Level8.is(player(s).level()));
@@ -181,6 +183,80 @@ public final class Level9ClientTest implements FabricClientGameTest {
 		game.getConnection().waitForChunksRender();
 		context.waitTicks(40);
 		shoot(context, game, "l9_b05_forest");
+		server.runOnServer(s -> player(s).teleportTo((ServerLevel) player(s).level(), home[0].x, home[0].y, home[0].z, java.util.Set.of(), 0, 0, true));
+		game.getConnection().waitForChunksRender();
+	}
+
+	/** B07: a furnished house — its porch from the walk, the lock picked by holding use, the living room inside. */
+	private static void b07(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		net.minecraft.world.phys.Vec3[] home = new net.minecraft.world.phys.Vec3[1];
+		BlockPos[] door = new BlockPos[1];
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			home[0] = p.position();
+			ServerLevel level = (ServerLevel) p.level();
+			long seed = Level9ChunkGenerator.planSeed(level.getChunkSource().randomState());
+			for (int k = 0; k < 400 && door[0] == null; k++) {
+				int[] seg = Level9Layout.nearestSegment(seed, p.getBlockX() + (k % 20) * 160 - 1600, p.getBlockZ() + (k / 20) * 160 - 1600);
+				for (int side = -1; side <= 1 && door[0] == null; side += 2) {
+					var street = new Level9Layout.Street(seg[0] == 1, seg[1], seg[2], 0, side, 0, true);
+					for (int lot = 0; lot < Level9Layout.LOTS && door[0] == null; lot++) {
+						var h = Level9Houses.house(seed, street, lot);
+						if (h == null || h.kind() != Level9Houses.Kind.FULL || !h.locked()) continue;
+						int[] at = street.world(Level9Layout.LOT_NEAR + Level9Houses.V0, Level9Layout.LOT_FROM + lot * Level9Layout.LOT_W + Level9Layout.DOOR_U);
+						door[0] = new BlockPos(at[0], h.floor() + 2, at[1]);
+						int[] walk = street.world(Level9Layout.LOT_NEAR - 1, Level9Layout.LOT_FROM + lot * Level9Layout.LOT_W + Level9Layout.DOOR_U);
+						level.getChunk(walk[0] >> 4, walk[1] >> 4);
+						Direction in = Level9Houses.away(street);
+						p.teleportTo(level, walk[0] + 0.5, Level9Layout.standOn(seed, walk[0], walk[1]) + 0.1, walk[1] + 0.5, java.util.Set.of(),
+								in.toYRot(), -12, true);
+					}
+				}
+			}
+			if (door[0] == null) throw new IllegalStateException("No locked furnished house near " + p.position());
+		});
+		game.getConnection().waitForChunksRender();
+		context.waitTicks(40);
+		shoot(context, game, "l9_b07_house");
+		server.runOnServer(s -> {
+			ServerLevel level = (ServerLevel) player(s).level();
+			var state = level.getBlockState(door[0]);
+			if (!state.is(Level9Blocks.FRONT_DOOR) || !state.getValue(Level9DoorBlock.LOCKED)) {
+				throw new IllegalStateException("Expected a locked front door at " + door[0] + ", found " + state);
+			}
+			// stand on the porch facing the door
+			Direction out = state.getValue(net.minecraft.world.level.block.DoorBlock.FACING);
+			BlockPos stand = door[0].relative(out);
+			player(s).teleportTo(level, stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, java.util.Set.of(), out.getOpposite().toYRot(), 0, true);
+		});
+		// hold use: one use every 4 ticks for a little over the pick time
+		for (int t = 0; t < Level9DoorBlock.PICK_TICKS + 12; t += 4) {
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(door[0]), Direction.UP, door[0], false);
+				p.level().getBlockState(door[0]).useWithoutItem(p.level(), p, hit);
+			});
+			context.waitTicks(4);
+		}
+		server.runOnServer(s -> {
+			ServerLevel level = (ServerLevel) player(s).level();
+			if (level.getBlockState(door[0]).getValue(Level9DoorBlock.LOCKED) || level.getBlockState(door[0].above()).getValue(Level9DoorBlock.LOCKED)) {
+				throw new IllegalStateException("Holding use did not pick the lock at " + door[0]);
+			}
+			// inside: two steps past the door, looking across the living room
+			Direction out = level.getBlockState(door[0]).getValue(net.minecraft.world.level.block.DoorBlock.FACING);
+			BlockPos in = door[0].relative(out.getOpposite(), 3);
+			player(s).teleportTo(level, in.getX() + 0.5, in.getY(), in.getZ() + 0.5, java.util.Set.of(), out.getOpposite().getClockWise().toYRot() + 30, 10, true);
+			// the furniture drew: some prop in the house has its block entity
+			int props = 0;
+			for (BlockPos q : BlockPos.betweenClosed(door[0].offset(-14, -1, -14), door[0].offset(14, 3, 14))) {
+				if (level.getBlockEntity(q) instanceof dev.noclip.backrooms.props.PropBlockEntity) props++;
+			}
+			if (props < 4) throw new IllegalStateException("Only " + props + " furniture block entities in the house at " + door[0]);
+		});
+		context.waitTicks(20);
+		shoot(context, game, "l9_b07_inside");
 		server.runOnServer(s -> player(s).teleportTo((ServerLevel) player(s).level(), home[0].x, home[0].y, home[0].z, java.util.Set.of(), 0, 0, true));
 		game.getConnection().waitForChunksRender();
 	}

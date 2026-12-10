@@ -6,6 +6,7 @@ import dev.noclip.backrooms.level9.Level9ChunkGenerator.Column;
 import dev.noclip.backrooms.level9.Level9Layout.Street;
 import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.SharedConstants;
@@ -23,7 +24,7 @@ class Level9RichnessGuardTest {
 	enum Rule { LAMPS, STREETS, HOUSES, INTERIORS }
 
 	/** Rules a finished batch holds the generator to (B03 lamps; B05 streets; B07 houses and interiors). */
-	static final Set<Rule> RULES = Set.of(Rule.LAMPS, Rule.STREETS);
+	static final Set<Rule> RULES = Set.of(Rule.LAMPS, Rule.STREETS, Rule.HOUSES, Rule.INTERIORS);
 
 	@BeforeAll
 	static void bootstrap() {
@@ -114,6 +115,168 @@ class Level9RichnessGuardTest {
 					Street street = new Street(seg[0] == 1, seg[1], seg[2], 0, side, 0, true);
 					Set<StreetFeature> seen = features(seed, street);
 					assertTrue(dressedStreet(seen), "bare street " + seg[1] + "/" + seg[2] + " side " + side + ": " + seen);
+				}
+			}
+		}
+	}
+
+	// --- houses (三.2, 三.3) ---------------------------------------------------------------------------------------
+
+	enum HouseFeature { PORCH, GABLE, GARAGE, YARD }
+
+	static Set<HouseFeature> outside(Level9Houses.House h) {
+		Set<HouseFeature> seen = java.util.EnumSet.noneOf(HouseFeature.class);
+		for (int u = 0; u < Level9Houses.W; u++) {
+			for (int v = 0; v < Level9Houses.D; v++) {
+				for (int dy = 0; dy < Level9Houses.H; dy++) {
+					BlockState b = h.at(u, v, dy);
+					if (b == null) continue;
+					if (v < Level9Houses.V0 && dy == 1 && b == Level9Houses.PLANKS) seen.add(HouseFeature.PORCH);
+					if (b.getBlock() == Level9Houses.SHINGLE_STAIRS.getBlock() && dy > 7) seen.add(HouseFeature.GABLE);
+					if (b.getBlock() == Level9Houses.GARAGE_DOOR.getBlock()) seen.add(HouseFeature.GARAGE);
+				}
+			}
+		}
+		// a yard: open lawn at least four deep behind the house
+		boolean open = true;
+		for (int v = Level9Houses.V0 + Level9Houses.DEPTH + 1; v < Level9Houses.D; v++) {
+			for (int u = 2; u < Level9Houses.W - 2; u++) {
+				BlockState b = h.at(u, v, 1);
+				if (b != null && b != Level9Houses.AIR && !Level9Houses.SIZES.containsKey(b.getBlock().defaultBlockState())
+						&& b.getBlock() != Level9Houses.CHAIR.getBlock() && b != Level9Houses.PART) open = false;
+			}
+		}
+		if (open && Level9Houses.D - (Level9Houses.V0 + Level9Houses.DEPTH) >= 4) seen.add(HouseFeature.YARD);
+		return seen;
+	}
+
+	/** Distinct block kinds in a room's box (floor to ceiling, walls included) and its multi-block props. */
+	static int[] roomRichness(Level9Houses.House h, Level9Houses.Room r) {
+		Set<net.minecraft.world.level.block.Block> kinds = new java.util.HashSet<>();
+		int props = 0;
+		for (int u = r.u0() - 1; u <= r.u1() + 1; u++) {
+			for (int v = r.v0() - 1; v <= r.v1() + 1; v++) {
+				for (int dy = 1; dy <= 5; dy++) {
+					BlockState b = h.at(u, v, dy);
+					if (b == null || b.isAir()) continue;
+					kinds.add(b.getBlock());
+					boolean inside = u >= r.u0() && u <= r.u1() && v >= r.v0() && v <= r.v1();
+					if (inside && (Level9Houses.SIZES.containsKey(b.getBlock().defaultBlockState()) || b.getBlock() == Level9Houses.BED.getBlock()
+							&& b.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.BED_PART)
+							== net.minecraft.world.level.block.state.properties.BedPart.HEAD)) props++;
+				}
+			}
+		}
+		return new int[] {kinds.size(), props};
+	}
+
+	static List<Level9Houses.House> sampleHouses(long seed, int n) {
+		List<Level9Houses.House> out = new java.util.ArrayList<>();
+		for (int k = 0; out.size() < n && k < n * 20; k++) {
+			int[] seg = Level9Layout.nearestSegment(seed, (k * 7919) % 40_000 - 20_000, (k * 104_729) % 40_000 - 20_000);
+			for (int side = -1; side <= 1; side += 2) {
+				Street street = new Street(seg[0] == 1, seg[1], seg[2], 0, side, 0, true);
+				for (int lot = 0; lot < Level9Layout.LOTS; lot++) {
+					var h = Level9Houses.house(seed, street, lot);
+					if (h != null) out.add(h);
+				}
+			}
+		}
+		return out;
+	}
+
+	@Test
+	void housesAreNeverBoxesAndNeighboursDiffer() {
+		if (!RULES.contains(Rule.HOUSES)) return;
+		for (long seed : Level9LayoutTest.SEEDS) {
+			for (int k = 0; k < 40; k++) {
+				int[] seg = Level9Layout.nearestSegment(seed, (k * 7919) % 40_000 - 20_000, (k * 104_729) % 40_000 - 20_000);
+				for (int side = -1; side <= 1; side += 2) {
+					Street street = new Street(seg[0] == 1, seg[1], seg[2], 0, side, 0, true);
+					Level9Houses.House prev = null;
+					for (int lot = 0; lot < Level9Layout.LOTS; lot++) {
+						var h = Level9Houses.house(seed, street, lot);
+						if (h == null) {
+							prev = null;
+							continue;
+						}
+						Set<HouseFeature> seen = outside(h);
+						assertTrue(seen.size() >= 3, "a bare house at " + seg[1] + "/" + seg[2] + " lot " + lot + ": " + seen);
+						if (prev != null && !h.run()) assertNotEquals(prev.look(), h.look(), "neighbours alike at lot " + lot);
+						prev = h;
+					}
+				}
+			}
+		}
+	}
+
+	@Test
+	void roomsAreNeverEmptyShells() {
+		if (!RULES.contains(Rule.INTERIORS)) return;
+		int full = 0, shells = 0, collections = 0;
+		for (long seed : Level9LayoutTest.SEEDS) {
+			for (var h : sampleHouses(seed, 120)) {
+				switch (h.kind()) {
+					case FULL -> {
+						full++;
+						for (var r : h.rooms()) {
+							int[] rich = roomRichness(h, r);
+							assertTrue(rich[0] >= 6, r.name() + " has " + rich[0] + " kinds of block");
+							assertTrue(rich[1] >= 2, r.name() + " has " + rich[1] + " multi-block props");
+						}
+					}
+					case SHELL -> {
+						shells++;
+						// carpet, wallpaper, the dead light, and something left behind (boxes or leaves) in the house
+						Set<net.minecraft.world.level.block.Block> in = new java.util.HashSet<>();
+						for (var r : h.rooms()) for (int u = r.u0(); u <= r.u1(); u++) for (int v = r.v0(); v <= r.v1(); v++) for (int dy = 1; dy <= 4; dy++) {
+							BlockState b = h.at(u, v, dy);
+							if (b != null) in.add(b.getBlock());
+						}
+						int dressed = 0;
+						if (in.contains(Level9Houses.CARPET.getBlock())) dressed++;
+						if (in.contains(Level9Houses.CEILING_LIGHT.getBlock())) dressed++;
+						if (in.contains(Level9Houses.LITTER.getBlock()) || in.contains(Level9Houses.BOXES.getBlock())) dressed++;
+						dressed++; // the wallpaper ring is outside the room boxes, always there
+						assertTrue(dressed >= 3, "a bare shell: " + in);
+					}
+					case COLLECTION -> collections++;
+				}
+			}
+		}
+		assertTrue(full > 0 && shells > full && collections > 0, full + " full, " + shells + " shells, " + collections + " collections");
+	}
+
+	@Test
+	void guardCatchesABareRoom() {
+		var bare = new Level9Houses.House(64, Level9Houses.Kind.FULL, Level9Houses.Roof.SIDE_GABLE, false, false, true, false, 0,
+				List.of(new Level9Houses.Room("box", 2, 2, 5, 5)), new BlockState[Level9Houses.W * Level9Houses.D * Level9Houses.H],
+				java.util.Map.of());
+		int[] rich = roomRichness(bare, bare.rooms().get(0));
+		assertTrue(rich[0] < 6 && rich[1] < 2);
+		assertTrue(outside(bare).size() < 3 || !outside(bare).contains(HouseFeature.PORCH));
+	}
+
+	/** Every cell of a lot belongs to its own street (a constant tweak must not hand half a house to the cross street). */
+	@Test
+	void lotsBelongToTheirStreet() {
+		for (long seed : Level9LayoutTest.SEEDS) {
+			for (int k = 0; k < 20; k++) {
+				int[] seg = Level9Layout.nearestSegment(seed, (k * 7919) % 40_000 - 20_000, (k * 104_729) % 40_000 - 20_000);
+				for (int side = -1; side <= 1; side += 2) {
+					Street street = new Street(seg[0] == 1, seg[1], seg[2], 0, side, 0, true);
+					for (int a = 0; a < Level9Layout.LOTS * Level9Layout.LOT_W; a++) {
+						for (int v = 0; v < Level9Layout.LOT_D; v++) {
+							int[] w = street.world(Level9Layout.LOT_NEAR + v, Level9Layout.LOT_FROM + a);
+							Column c = Level9ChunkGenerator.column(seed, w[0], w[1]);
+							int[] lot = Level9Houses.lotOf(c);
+							assertNotNull(lot, "off its lot at " + w[0] + "," + w[1]);
+							assertEquals(street.vertical(), c.street().vertical());
+							assertEquals(street.line(), c.street().line());
+							assertEquals(street.seg(), c.street().seg());
+							assertEquals(a / Level9Layout.LOT_W, lot[0]);
+						}
+					}
 				}
 			}
 		}

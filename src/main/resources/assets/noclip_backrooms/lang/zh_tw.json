@@ -4255,5 +4255,16 @@
   "block.noclip_backrooms.l9_porch_planks": "門廊木板",
   "block.noclip_backrooms.l9_beige_carpet": "米色地毯",
   "block.noclip_backrooms.l9_wallpaper": "暗淡壁紙",
-  "block.noclip_backrooms.l9_foundation": "房屋地基"
+  "block.noclip_backrooms.l9_foundation": "房屋地基",
+  "block.noclip_backrooms.l9_front_door": "前門",
+  "block.noclip_backrooms.l9_window": "封起來的窗戶",
+  "block.noclip_backrooms.l9_garage_door": "車庫門",
+  "block.noclip_backrooms.l9_kitchen_tile": "廚房地磚",
+  "block.noclip_backrooms.l9_ceiling_light": "壞掉的吸頂燈",
+  "block.noclip_backrooms.l9_porch_light": "門廊燈",
+  "block.noclip_backrooms.l9_tv": "舊電視",
+  "block.noclip_backrooms.l9_bed": "床",
+  "message.noclip_backrooms.level9.door_locked": "鎖住了。按住右鍵撬開——會有聲音。",
+  "message.noclip_backrooms.level9.door_picked": "鎖開了。",
+  "message.noclip_backrooms.level9.dead_appliance": "沒有反應，連一點電流聲都沒有。"
 }

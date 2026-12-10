@@ -54,6 +54,12 @@ public final class Level9 {
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("level_9"), Level9ChunkGenerator.CODEC);
 		BackroomsDimensions.registerSpec(KEY, Level9ChunkGenerator::new);
 		Level9Events.register();
+		// The houses' multi-block furniture: each part learns its master from the house plan (Level9Houses).
+		dev.noclip.backrooms.props.PropParts.linkOnLoad(Level9::is, (level, pos) -> {
+			long seed = Level9ChunkGenerator.planSeed(level.getChunkSource().randomState());
+			int[] m = Level9Houses.master(seed, Level9ChunkGenerator.column(seed, pos.getX(), pos.getZ()), pos.getY());
+			return m == null ? null : new net.minecraft.core.BlockPos(m[0], m[1], m[2]);
+		});
 		LevelExits.open(KEY, Level9Travel::enter);
 	}
 }

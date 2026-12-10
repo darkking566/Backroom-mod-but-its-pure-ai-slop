@@ -14,6 +14,7 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.core.Direction;
+import dev.noclip.backrooms.props.BackroomsProps;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -105,6 +106,12 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 			ground = Math.floorDiv(halves, 2);
 			half = Math.floorMod(halves, 2) == 1;
 		}
+		if (paved < 0 && street != null && band == Band.LOTS) {
+			int[] lot = Level9Houses.lotOf(new Column(x, z, street, band, ground, false, -1, false, Level9Layout.NO_LAKE, mouth, offset,
+					along, false, List.of()));
+			Level9Houses.House house = lot == null ? null : Level9Houses.house(seed, street, lot[0]);
+			if (house != null) ground = house.floor();
+		}
 		int water = paved >= 0 ? Level9Layout.NO_LAKE : Level9Layout.lake(seed, x, z, street == null ? 400 : street.d());
 		boolean trail = mouth != null && Math.abs(along - mouth.trailAlong()) <= 1 && offset >= Level9Layout.LOT_NEAR
 				&& offset < Level9Layout.MOUTH_DEPTH;
@@ -122,6 +129,10 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 		BlockState cave = mouth(seed, c, y);
 		if (cave != null) return cave;
 		int g = c.ground();
+		if (c.band() == Band.LOTS && y >= g) {
+			BlockState house = Level9Houses.at(seed, c, y);
+			if (house != null) return house;
+		}
 		if (y > g) {
 			if (c.paved() >= 0) {
 				BlockState above = Level9Streets.above(seed, c, y);
@@ -185,6 +196,10 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 		if (plan.is(Blocks.REDSTONE_WALL_TORCH)) return lamp(plan.getValue(RedstoneWallTorchBlock.FACING),
 				plan.getValue(RedstoneWallTorchBlock.LIT) ? Level9LampBlock.Mode.STEADY : Level9LampBlock.Mode.DEAD);
 		if (plan.is(Blocks.SOUL_WALL_TORCH)) return lamp(plan.getValue(WallTorchBlock.FACING), Level9LampBlock.Mode.FLICKER);
+		if (plan.is(Blocks.LEVER)) return Level9Blocks.PORCH_LIGHT.defaultBlockState()
+				.setValue(Level9PorchLightBlock.FACING, plan.getValue(net.minecraft.world.level.block.LeverBlock.FACING))
+				.setValue(Level9PorchLightBlock.LIT, plan.getValue(net.minecraft.world.level.block.LeverBlock.POWERED));
+		if (plan.is(Blocks.BIRCH_DOOR)) return Level9Blocks.FRONT_DOOR.withPropertiesOf(plan).setValue(Level9DoorBlock.LOCKED, false);
 		Block own = Own.MAP.get(plan.getBlock());
 		if (own == null) return plan;
 		BlockState state = own.withPropertiesOf(plan);
@@ -208,7 +223,29 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 			java.util.Map.entry(Blocks.MUD, Level9Blocks.SILT),
 			java.util.Map.entry(Blocks.DARK_OAK_LOG, Level9Blocks.NIGHTWOOD_LOG),
 			java.util.Map.entry(Blocks.PALE_OAK_LOG, Level9Blocks.DEAD_LOG),
-			java.util.Map.entry(Blocks.DARK_OAK_LEAVES, Level9Blocks.NIGHTWOOD_LEAVES));
+			java.util.Map.entry(Blocks.DARK_OAK_LEAVES, Level9Blocks.NIGHTWOOD_LEAVES),
+			// B07: the houses (Level9Houses' stand-ins)
+			java.util.Map.entry(Blocks.WARPED_PLANKS, Level9Blocks.SIDING),
+			java.util.Map.entry(Blocks.DEEPSLATE_TILES, Level9Blocks.SHINGLES),
+			java.util.Map.entry(Blocks.DEEPSLATE_TILE_STAIRS, Level9Blocks.SHINGLE_STAIRS),
+			java.util.Map.entry(Blocks.DEEPSLATE_TILE_SLAB, Level9Blocks.SHINGLE_SLAB),
+			java.util.Map.entry(Blocks.SPRUCE_PLANKS, Level9Blocks.PORCH_PLANKS),
+			java.util.Map.entry(Blocks.SANDSTONE, Level9Blocks.BEIGE_CARPET),
+			java.util.Map.entry(Blocks.CUT_SANDSTONE, Level9Blocks.WALLPAPER),
+			java.util.Map.entry(Blocks.POLISHED_DIORITE, Level9Blocks.KITCHEN_TILE),
+			java.util.Map.entry(Blocks.ANDESITE, Level9Blocks.FOUNDATION),
+			java.util.Map.entry(Blocks.GLASS, Level9Blocks.WINDOW),
+			java.util.Map.entry(Blocks.IRON_BLOCK, Level9Blocks.GARAGE_DOOR),
+			java.util.Map.entry(Blocks.SPRUCE_DOOR, Level9Blocks.FRONT_DOOR),
+			java.util.Map.entry(Blocks.LANTERN, Level9Blocks.CEILING_LIGHT),
+			java.util.Map.entry(Blocks.LECTERN, Level9Blocks.TV),
+			java.util.Map.entry(Blocks.BED.red(), Level9Blocks.BED),
+			java.util.Map.entry(Blocks.LOOM, BackroomsProps.PROP_SOFA),
+			java.util.Map.entry(Blocks.SMOKER, BackroomsProps.PROP_FRIDGE),
+			java.util.Map.entry(Blocks.STONECUTTER, BackroomsProps.PROP_FOLDING_TABLE),
+			java.util.Map.entry(Blocks.BEEHIVE, BackroomsProps.PROP_WOOD_CHAIR),
+			java.util.Map.entry(Blocks.CARTOGRAPHY_TABLE, BackroomsProps.PROP_CARDBOARD_PILE),
+			java.util.Map.entry(Blocks.BARRIER, BackroomsProps.PROP_PART));
 	}
 
 	private static BlockState lamp(Direction facing, Level9LampBlock.Mode mode) {

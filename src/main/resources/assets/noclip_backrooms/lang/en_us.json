@@ -4255,5 +4255,16 @@
   "block.noclip_backrooms.l9_porch_planks": "Porch Planks",
   "block.noclip_backrooms.l9_beige_carpet": "Beige Carpet",
   "block.noclip_backrooms.l9_wallpaper": "Dull Wallpaper",
-  "block.noclip_backrooms.l9_foundation": "House Foundation"
+  "block.noclip_backrooms.l9_foundation": "House Foundation",
+  "block.noclip_backrooms.l9_front_door": "Front Door",
+  "block.noclip_backrooms.l9_window": "Boarded Window",
+  "block.noclip_backrooms.l9_garage_door": "Garage Door",
+  "block.noclip_backrooms.l9_kitchen_tile": "Kitchen Tile",
+  "block.noclip_backrooms.l9_ceiling_light": "Dead Ceiling Light",
+  "block.noclip_backrooms.l9_porch_light": "Porch Light",
+  "block.noclip_backrooms.l9_tv": "Old Television",
+  "block.noclip_backrooms.l9_bed": "Bed",
+  "message.noclip_backrooms.level9.door_locked": "Locked. Keep holding use to pick it — it's not quiet.",
+  "message.noclip_backrooms.level9.door_picked": "The lock gives.",
+  "message.noclip_backrooms.level9.dead_appliance": "Nothing. It doesn't even hum."
 }

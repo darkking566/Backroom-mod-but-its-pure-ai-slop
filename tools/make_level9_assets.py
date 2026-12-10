@@ -436,7 +436,185 @@ def base():
     cube("l9_foundation", [("", foundation(1051))])
 
 
-PARTS = {"lamp": lamp, "base": base}
+# ------------------------------------------------------------------ B07: the houses
+
+def boarded_window(seed):
+    """A sash window boarded over from inside: grey boards across, the grimy glass showing between them."""
+    rgba, hh, sm, f0, por = h.window(seed)
+    g = l7.photo("Wood051", seed + 3)
+    board = ((Y >= 20) & (Y < 44)) | ((Y >= 74) & (Y < 98))
+    wood = l7.tint((104, 96, 84), (74, 68, 60), np.sin(X * 0.1) * 0.5 + 0.5) * (1.0 + g[..., None] * 0.3)
+    nail = board & ((np.hypot(X - 14, (Y - 20) % 54 - 12) < 2.5) | (np.hypot(X - 114, (Y - 20) % 54 - 12) < 2.5))
+    rgb = np.where(board[..., None], wood, rgba[..., :3])
+    rgb = np.where(nail[..., None], 40.0, rgb)
+    alpha = np.where(board, 255.0, rgba[..., 3])
+    return np.dstack([rgb, alpha]), np.where(board, 0.7, hh), np.where(board, 0.25, sm), f0, por
+
+
+def garage_door(seed):
+    """A ribbed steel sectional door, white gone grey, a rust run at each seam."""
+    g = l7.photo("PaintedMetal004", seed)
+    rib = (Y % 32) < 3
+    run = np.clip((pfbm(S, seed + 1, 4) - 0.6) * 4, 0, 1) * ((Y % 32) < 14)
+    rgb = l7.tint((168, 168, 160), (132, 132, 126), g + 0.5) * (1.0 + g[..., None] * 0.2)
+    rgb = np.where(rib[..., None], rgb * 0.55, rgb)
+    rgb = rgb + (np.array((110, 74, 48), np.float32) - rgb) * (run[..., None] * 0.6)
+    return rgb, np.where(rib, 0.2, 0.6), 0.35, 0.9, 0.05
+
+
+def kitchen_tile(seed, dirt=None):
+    """Off-white vinyl tiles in a checker, 32 px, scuffed."""
+    g = l7.photo("Tiles107", seed)
+    check = (((X // 32) + (Y // 32)) % 2).astype(np.float32)
+    grout = ((X % 32) < 1.5) | ((Y % 32) < 1.5)
+    rgb = l7.tint((196, 190, 172), (150, 146, 134), check * 0.6) * (1.0 + g[..., None] * 0.15)
+    rgb = np.where(grout[..., None], rgb * 0.6, rgb)
+    if dirt is not None:
+        rgb = rgb + (np.array((120, 108, 88), np.float32) - rgb) * (dirt[..., None] * 0.6)
+    return rgb, np.where(grout, 0.2, 0.55), 0.55, 0.04, 0.1
+
+
+def flat(seed, base, low, photo_set="Plastic006", smooth=0.4):
+    g = l7.photo(photo_set, seed)
+    n = pfbm(S, seed + 1, 3)
+    return l7.tint(base, low, n) * (1.0 + g[..., None] * 0.2), 0.5 + g * 0.3, smooth, 0.04, 0.2
+
+
+def screen(seed):
+    """A dead CRT screen: dark grey-green glass, a dusty sheen, the curve darker at the edges."""
+    r = np.hypot(X - S / 2, Y - S / 2) / (S / 2)
+    n = pfbm(S, seed, 3)
+    rgb = l7.tint((44, 50, 46), (14, 16, 15), np.clip(r * 0.8 + n * 0.3, 0, 1))
+    return rgb, np.full((S, S), 0.5, np.float32), 0.8, 0.04, 0.0
+
+
+def quilt(seed):
+    """A faded patchwork quilt."""
+    g = l7.photo("Fabric028", seed)
+    cell = (((X // 32) * 3 + (Y // 32) * 5) % 4).astype(int)
+    cols = np.array([(124, 92, 82), (150, 138, 112), (92, 104, 96), (132, 120, 132)], np.float32)
+    rgb = cols[cell] * (1.0 + g[..., None] * 0.3)
+    seam = ((X % 32) < 1.5) | ((Y % 32) < 1.5)
+    rgb = np.where(seam[..., None], rgb * 0.7, rgb)
+    return rgb, 0.5 + g * 0.3, 0.1, 0.04, 0.7
+
+
+def bed_frame(seed):
+    g = l7.photo("Wood049", seed)
+    grain = np.sin(X * 0.08 + pfbm(S, seed + 1, 3) * 5.0) * 0.5 + 0.5
+    return l7.tint((96, 72, 52), (66, 48, 34), grain) * (1.0 + g[..., None] * 0.2), 0.5 + g * 0.2, 0.3, 0.04, 0.3
+
+
+def model(name, textures_, elements, render=None):
+    m = {"parent": "minecraft:block/block", "textures": textures_, "elements": elements}
+    if render:
+        m["render_type"] = render
+    dump(MODELS / f"{name}.json", m)
+
+
+def facing_states(name, models_by, extra=None):
+    """Blockstate over facing (and optional extra property values -> model)."""
+    variants = {}
+    for facing, y in FACING_Y.items():
+        for key, mdl in (models_by.items() if extra else [("", models_by)]):
+            v = {"model": tex(mdl)}
+            if y:
+                v["y"] = y
+            variants[f"facing={facing}" + (f",{extra}={key}" if extra else "")] = v
+    dump(STATES / f"{name}.json", {"variants": variants})
+
+
+def houses():
+    v = lambda seed, k: seed + 1000 * k  # noqa: E731
+    # the front door: Level 7's six-panel door halves, in Level 9's folder
+    for half, top in (("_bottom", False), ("_top", True)):
+        l7.save_pbr("l9_front_door" + half, *h.door_half(1101 + top, top))
+    for half in ("bottom", "top"):
+        for side in ("left", "right"):
+            for op in ("", "_open"):
+                dump(MODELS / f"l9_front_door_{half}_{side}{op}.json", {"parent": f"minecraft:block/door_{half}_{side}{op}",
+                     "textures": {"bottom": tex("l9_front_door_bottom"), "top": tex("l9_front_door_top")}})
+    closed = {"east": 0, "south": 90, "west": 180, "north": 270}
+    open_l = {"east": 90, "south": 180, "west": 270, "north": 0}
+    open_r = {"east": 270, "south": 0, "west": 90, "north": 180}
+    variants = {}
+    for facing in closed:
+        for half, part in (("lower", "bottom"), ("upper", "top")):
+            for hinge in ("left", "right"):
+                for op in ("false", "true"):
+                    for locked in ("false", "true"):
+                        mv = {"model": tex(f"l9_front_door_{part}_{hinge}{'_open' if op == 'true' else ''}")}
+                        rot = (open_l if hinge == "left" else open_r)[facing] if op == "true" else closed[facing]
+                        if rot:
+                            mv["y"] = rot
+                        variants[f"facing={facing},half={half},hinge={hinge},locked={locked},open={op}"] = mv
+    # vanilla door states also carry powered
+    dump(STATES / "l9_front_door.json", {"variants": {k.replace(",open=", ",open=") + "": val for k, val in variants.items()}})
+    dump(ITEMS / "l9_front_door.json", {"model": {"type": "minecraft:model", "model": tex("l9_front_door_bottom_left")}})
+    table = LOOT / "l9_front_door.json"
+    if not table.exists():
+        dump(table, {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item",
+             "name": "noclip_backrooms:l9_front_door"}], "conditions": [{"condition": "minecraft:survives_explosion"},
+             {"condition": "minecraft:block_state_property", "block": "noclip_backrooms:l9_front_door",
+              "properties": {"half": "lower"}}]}], "random_sequence": "noclip_backrooms:blocks/l9_front_door"})
+
+    l7.save_pbr_rgba("l9_window", *boarded_window(1111))
+    dump(MODELS / "l9_window.json", {"parent": "minecraft:block/cube_all", "render_type": "minecraft:translucent",
+                                     "textures": {"all": tex("l9_window")}})
+    dump(STATES / "l9_window.json", {"variants": {"": {"model": tex("l9_window")}}})
+    item("l9_window")
+    self_drop("l9_window")
+    cube("l9_garage_door", [("", garage_door(1121))])
+    cube("l9_kitchen_tile", [("", kitchen_tile(1131)), ("_v1", kitchen_tile(v(1131, 1))), ("_1", kitchen_tile(v(1131, 2), l7.stain(1135)))])
+
+    # the dead ceiling light: a frosted dish on a short stem, hanging from the ceiling
+    model("l9_ceiling_light", {"metal": tex("l9_lamp_metal"), "glass": tex("l9_lamp_glass_off"), "particle": tex("l9_lamp_metal")}, [
+        box([7, 13, 7], [9, 16, 9], "#metal"), box([4, 10, 4], [12, 13, 12], "#glass")])
+    dump(STATES / "l9_ceiling_light.json", {"variants": {"": {"model": tex("l9_ceiling_light")}}})
+    item("l9_ceiling_light")
+    self_drop("l9_ceiling_light")
+
+    # the porch light: a little lantern box on a wall plate (facing north = it sits on the south face of the block's
+    # north neighbour... no: it hangs on the wall behind it, toward the block's south side)
+    for suffix, glass, em in (("", "l9_lamp_glass", 12), ("_off", "l9_lamp_glass_off", 0)):
+        model("l9_porch_light" + suffix, {"metal": tex("l9_lamp_metal"), "glass": tex(glass), "particle": tex("l9_lamp_metal")}, [
+            box([5, 3, 15], [11, 12, 16], "#metal"),
+            box([6, 4, 11], [10, 10, 15], "#glass", em),
+            box([5.5, 10, 10.5], [10.5, 11.5, 15], "#metal")])
+    facing_states("l9_porch_light", {"true": "l9_porch_light", "false": "l9_porch_light_off"}, extra="lit")
+    item("l9_porch_light", tex("l9_porch_light_off"))
+    self_drop("l9_porch_light")
+
+    # the TV: a wood-cased CRT, screen on the north face
+    l7.save_pbr("l9_tv_case", *bed_frame(1141))
+    l7.save_pbr("l9_tv_screen", *screen(1143))
+    small("l9_tv_case")
+    small("l9_tv_screen")
+    case = {"case": tex("l9_tv_case"), "screen": tex("l9_tv_screen"), "particle": tex("l9_tv_case")}
+    els = [box([1, 0, 2], [15, 12, 15], "#case"), box([3, 2, 1.5], [13, 10, 2], "#screen", faces=("north",)),
+           box([4, 12, 7], [12, 13, 11], "#case")]
+    model("l9_tv", case, els)
+    facing_states("l9_tv", "l9_tv")
+    item("l9_tv")
+    self_drop("l9_tv")
+
+    # the bed, one cell long; tools/make_long_beds.py stretches it to two (head north, foot south)
+    l7.save_pbr("l9_quilt", *quilt(1151))
+    l7.save_pbr("l9_bed_frame", *bed_frame(1153))
+    small("l9_quilt")
+    small("l9_bed_frame")
+    bt = {"quilt": tex("l9_quilt"), "frame": tex("l9_bed_frame"), "pillow": tex("l9_lamp_glass_off"), "particle": tex("l9_bed_frame")}
+    model("l9_bed", bt, [
+        box([0, 0, 0], [16, 16, 2], "#frame"),            # headboard
+        box([0, 2, 2], [16, 6, 16], "#frame"),            # frame
+        box([0.5, 6, 2], [15.5, 9, 16], "#quilt"),        # mattress under the quilt
+        box([2, 9, 2.5], [14, 10.5, 6], "#pillow"),       # pillow
+        box([0, 0, 15], [2, 2, 16], "#frame"), box([14, 0, 15], [16, 2, 16], "#frame")])
+    dump(ITEMS / "l9_bed.json", {"model": {"type": "minecraft:model", "model": tex("l9_bed")}})
+    self_drop("l9_bed")
+
+
+PARTS = {"lamp": lamp, "base": base, "houses": houses}
 
 
 def main(argv):

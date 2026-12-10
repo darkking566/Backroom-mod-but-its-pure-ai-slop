@@ -47,6 +47,8 @@ KEEP = {
     "l6_reel_tape_rack", "l6_dirty_sleeping_bag", "l6_survey_tripod_dead",
     # Level 7 carryable furniture
     "l7_coffee_table", "l7_house_chair", "l7_metal_bunk_bed", "l7_folding_chair", "l7_velvet_chair", "l7_ship_phonograph",
+    # Level 9 carryable furniture
+    "l9_bed", "l9_tv",
     # electrical appliances (user, 2026-11-28): carried home like furniture
     "fridge", "stove", "old_computer", "office_photocopier", "office_vending", "vending_machine",
     "office_water_cooler", "water_dispenser", "office_desk_phone", "executive_red_phone", "treadmill", "generator",
@@ -140,6 +142,11 @@ RULES = [
     (r"l9_nightwood_log|l9_dead_log|l9_porch_planks", [d("rotten_wood_strip", 1, 2)]),
     (r"l9_siding", [d("rotten_wood_strip", 1, 2), d("rusty_nail", 1, 1, 0.4)]),
     (r"l9_shingle", [d("plaster_dust", 1, 1), d("rusty_nail", 1, 1, 0.3)]),
+    (r"l9_front_door|l9_porch_planks", [d("rotten_wood_strip", 1, 2), d("rusty_nail", 1, 1, 0.5)]),
+    (r"l9_window", [d("office_glass", 1, 1), d("rotten_wood_strip", 1, 1, 0.5)]),
+    (r"l9_garage_door", [d("scrap_metal", 1, 2), d("rusty_screws", 1, 1, 0.5)]),
+    (r"l9_kitchen_tile", [d("plaster_dust", 1, 1)]),
+    (r"l9_ceiling_light|l9_porch_light", GLASS_LIGHT),
     (r"abandoned_(car|van)", [d("scrap_metal", 2, 4), d("tire", 1, 1, 0.5), d("auto_safety_glass", 1, 1, 0.5)]),
     (r"tunnel_map|supply_notice|shipping_list", [d("damp_paper_scrap", 1, 2)]),
     (r"chalk_tally", [d("plaster_dust", 1, 1)]),

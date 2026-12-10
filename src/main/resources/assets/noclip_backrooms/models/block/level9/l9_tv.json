@@ -1,0 +1,169 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "case": "noclip_backrooms:block/level9/l9_tv_case",
+    "screen": "noclip_backrooms:block/level9/l9_tv_screen",
+    "particle": "noclip_backrooms:block/level9/l9_tv_case"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        2
+      ],
+      "to": [
+        15,
+        12,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            4,
+            15,
+            16
+          ],
+          "texture": "#case"
+        },
+        "south": {
+          "uv": [
+            1,
+            4,
+            15,
+            16
+          ],
+          "texture": "#case"
+        },
+        "east": {
+          "uv": [
+            2,
+            4,
+            15,
+            16
+          ],
+          "texture": "#case"
+        },
+        "west": {
+          "uv": [
+            2,
+            4,
+            15,
+            16
+          ],
+          "texture": "#case"
+        },
+        "up": {
+          "uv": [
+            1,
+            2,
+            15,
+            15
+          ],
+          "texture": "#case"
+        },
+        "down": {
+          "uv": [
+            1,
+            2,
+            15,
+            15
+          ],
+          "texture": "#case"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        2,
+        1.5
+      ],
+      "to": [
+        13,
+        10,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            6,
+            13,
+            14
+          ],
+          "texture": "#screen"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        12,
+        7
+      ],
+      "to": [
+        12,
+        13,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            3,
+            12,
+            4
+          ],
+          "texture": "#case"
+        },
+        "south": {
+          "uv": [
+            4,
+            3,
+            12,
+            4
+          ],
+          "texture": "#case"
+        },
+        "east": {
+          "uv": [
+            7,
+            3,
+            11,
+            4
+          ],
+          "texture": "#case"
+        },
+        "west": {
+          "uv": [
+            7,
+            3,
+            11,
+            4
+          ],
+          "texture": "#case"
+        },
+        "up": {
+          "uv": [
+            4,
+            7,
+            12,
+            11
+          ],
+          "texture": "#case"
+        },
+        "down": {
+          "uv": [
+            4,
+            7,
+            12,
+            11
+          ],
+          "texture": "#case"
+        }
+      }
+    }
+  ]
+}
