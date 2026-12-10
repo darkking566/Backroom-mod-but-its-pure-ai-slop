@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class LightmapFalloff {
 	@Inject(method = "render", at = @At("HEAD"))
 	private void noclip_backrooms$falloff(LightmapRenderState state, CallbackInfo info) {
+		dev.noclip.backrooms.core.field.TapeViewfinder.nightLight(state);
 		Look.falloff(state);
 	}
 }

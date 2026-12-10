@@ -636,6 +636,7 @@
   "key.category.noclip_backrooms.backrooms": "Backrooms",
   "key.noclip_backrooms.camcorder": "Camcorder Filter",
   "key.noclip_backrooms.camcorder_depth": "Camcorder depth of field",
+  "key.noclip_backrooms.camcorder_night": "Camcorder night vision",
   "message.noclip_backrooms.camcorder_on": "Camcorder filter on",
   "message.noclip_backrooms.camcorder_off": "Camcorder filter off",
   "block.noclip_backrooms.crew_desk": "Crew Desk",

@@ -70,6 +70,11 @@ public final class Tapes {
 	/** By tape: stopped, waiting for the client to send it. */
 	private static final Map<UUID, Session> UPLOADING = new HashMap<>();
 
+	/** How long night vision runs on one point of the camcorder's battery (its wear), in ticks. */
+	public static final int NIGHT_TICKS_PER_POINT = 300;
+	/** By player: night vision on, and for how many ticks since the last point it cost. */
+	private static final Map<UUID, Integer> NIGHT = dev.noclip.backrooms.core.ServerState.track(new HashMap<>());
+
 	/** Raises or lowers the camcorder's viewfinder; set by the client. */
 	public static Runnable raise = () -> {
 	};
@@ -84,6 +89,11 @@ public final class Tapes {
 		PayloadTypeRegistry.serverboundPlay().register(TapePayloads.Toggle.TYPE, TapePayloads.Toggle.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(TapePayloads.Chunk.TYPE, (payload, context) -> receive(context.player(), payload));
 		ServerPlayNetworking.registerGlobalReceiver(TapePayloads.Toggle.TYPE, (payload, context) -> toggle(context.player(), payload.on()));
+		PayloadTypeRegistry.serverboundPlay().register(TapePayloads.Night.TYPE, TapePayloads.Night.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(TapePayloads.Night.TYPE, (payload, context) -> {
+			if (payload.on() && holding(context.player()) != null) NIGHT.putIfAbsent(context.player().getUUID(), 0);
+			else NIGHT.remove(context.player().getUUID());
+		});
 		ServerTickEvents.END_SERVER_TICK.register(Tapes::tick);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			RECORDING.clear();
@@ -94,6 +104,19 @@ public final class Tapes {
 	private static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
 		UPLOADING.values().removeIf(s -> now - s.ended > UPLOAD_TICKS);
+		// Night vision drains the battery while it is on; put away, it is off.
+		NIGHT.entrySet().removeIf(e -> {
+			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
+			InteractionHand hand = player == null || !player.isAlive() ? null : holding(player);
+			if (hand == null) return true;
+			if (e.getValue() + 1 < NIGHT_TICKS_PER_POINT) {
+				e.setValue(e.getValue() + 1);
+				return false;
+			}
+			e.setValue(0);
+			player.getItemInHand(hand).hurtAndBreak(1, player, hand);
+			return false;
+		});
 		for (Iterator<Session> it = RECORDING.values().iterator(); it.hasNext(); ) {
 			Session session = it.next();
 			ServerPlayer player = server.getPlayerList().getPlayer(session.player);

@@ -72,8 +72,19 @@ public final class TapeClientTest implements FabricClientGameTest {
 			context.getInput().pressMouse(0);
 			context.waitFor(client -> !Tape.recording(), 40);
 			check(context.computeOnClient(client -> TapeViewfinder.raised()), "stopping lowered the camcorder");
+			// Night vision (N): green and lifted, and it runs the battery down; lowering the camcorder turns it off.
+			server.runCommand("kill @e[type=!player]");
+			int worn = server.computeOnServer(s -> player(s).getMainHandItem().getDamageValue());
+			context.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_N);
+			context.waitFor(client -> TapeViewfinder.nightVision(client), 20);
+			context.waitTicks(10);
+			context.takeScreenshot("tape_night");
+			context.waitTicks(dev.noclip.backrooms.core.field.Tapes.NIGHT_TICKS_PER_POINT + 10);
+			int after = server.computeOnServer(s -> player(s).getMainHandItem().getDamageValue());
+			check(after == worn + 1, "night vision wore the camcorder from " + worn + " to " + after);
 			context.getInput().pressMouse(1);
 			context.waitFor(client -> !TapeViewfinder.raised(), 40);
+			check(!context.computeOnClient(client -> TapeViewfinder.nightVision(client)), "night vision stayed on with the camcorder lowered");
 			server.waitFor(s -> !tape(player(s)).isEmpty(), 200);
 			long value = server.computeOnServer(s -> Evidence.value(s, tape(player(s))));
 			check(value >= 40, "a tape of a hound is worth " + value);

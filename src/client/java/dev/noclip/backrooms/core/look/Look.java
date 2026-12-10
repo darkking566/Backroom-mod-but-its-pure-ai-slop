@@ -171,6 +171,7 @@ public final class Look {
 		KeyMapping.Category category = KeyMapping.Category.register(BackroomsMod.id("backrooms"));
 		toggle = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.noclip_backrooms.camcorder", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F7, category));
 		dev.noclip.backrooms.core.field.TapeViewfinder.bindDepthKey(category);
+		dev.noclip.backrooms.core.field.TapeViewfinder.bindNightKey(category);
 		ClientLifecycleEvents.CLIENT_STARTED.register(Look::clock);
 		ClientTickEvents.END_CLIENT_TICK.register(Look::tick);
 		HudElementRegistry.addLast(BackroomsMod.id("camcorder"), CamcorderOverlay::extract);

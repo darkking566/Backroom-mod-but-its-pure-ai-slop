@@ -39,6 +39,17 @@ public final class TapePayloads {
 		}
 	}
 
+	/** Client to server: the camcorder's night vision on or off (it runs the battery down). */
+	public record Night(boolean on) implements CustomPacketPayload {
+		public static final CustomPacketPayload.Type<Night> TYPE = new CustomPacketPayload.Type<>(BackroomsMod.id("tape_night"));
+		public static final StreamCodec<ByteBuf, Night> CODEC = ByteBufCodecs.BOOL.map(Night::new, Night::on);
+
+		@Override
+		public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
 	/** Client to server: start or stop the camcorder in hand. */
 	public record Toggle(boolean on) implements CustomPacketPayload {
 		public static final CustomPacketPayload.Type<Toggle> TYPE = new CustomPacketPayload.Type<>(BackroomsMod.id("tape_toggle"));
