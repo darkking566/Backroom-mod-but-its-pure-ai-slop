@@ -1,6 +1,11 @@
 package dev.noclip.backrooms.level8;
 
 import dev.noclip.backrooms.core.Cold;
+import dev.noclip.backrooms.core.people.Stock;
+import dev.noclip.backrooms.core.people.Person;
+import dev.noclip.backrooms.core.people.Camps;
+import dev.noclip.backrooms.headquarters.OutpostDoors;
+import dev.noclip.backrooms.headquarters.Headquarters;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.InteractionHand;
@@ -284,6 +289,80 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> Level8Entropy.age(Level8.active(s), Level8Entropy.DECAY_TICKS + 20));
 			context.waitTicks(30);
 			check(server.computeOnServer(s -> !Level8.active(s).getBlockState(torch).is(Blocks.TORCH)), "the unwatched torch did not crumble");
+
+			// 7. B12: the Empty Nest. From the walkway in through the doorway with the real keys, then the headquarters
+			// door with the use key takes you to M.E.G.'s headquarters.
+			Vec3 doorway = Level8Outpost.doorway();
+			BlockPos hqDoor = Level8Outpost.door();
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				p.setGameMode(GameType.SURVIVAL);
+				p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+				p.teleportTo(Level8.active(s), doorway.x, doorway.y, doorway.z - 1.5, Set.of(), 0, 10, true);
+			});
+			game.getConnection().waitForChunksDownload();
+			context.waitTicks(30);
+			check(server.computeOnServer(s -> Level8.active(s).getBlockState(hqDoor).is(OutpostDoors.DOOR)), "no headquarters door at " + hqDoor);
+			context.takeScreenshot("l8_b12_outpost_doorway");
+			context.getInput().holdKey(o -> o.keyUp);
+			for (int t = 0; t < 100 && server.computeOnServer(s -> player(s).getZ()) < hqDoor.getZ() - 1.2; t++) {
+				context.runOnClient(c -> c.player.setYRot(0));
+				context.waitTicks(1);
+			}
+			context.getInput().releaseKey(o -> o.keyUp);
+			double reached = server.computeOnServer(s -> player(s).getZ());
+			// Through the doorway and well into the hall; its people may be about in the aisle, so the rest is a teleport.
+			check(reached >= Level8Outpost.MIN_Z + 3, "walked in only to z " + reached + ", the doorway is at " + Level8Outpost.MIN_Z);
+			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), hqDoor.getX() + 0.5, hqDoor.getY(), hqDoor.getZ() - 1.0, Set.of(), 0, 15, true));
+			context.waitTicks(5);
+			context.runOnClient(c -> c.player.setYRot(180));
+			context.waitTicks(5);
+			context.takeScreenshot("l8_b12_outpost_inside");
+
+			// 7b. The Empty Nest's people: all seven, the commander cannot be hurt, the rest live their days (a thirsty
+			// radio operator drinks from the barrels).
+			server.waitFor(s -> Level8Camp.people(Level8.active(s)).size() >= Level8Camp.ROSTER.size(), 400);
+			check(server.computeOnServer(s -> Level8Camp.people(Level8.active(s)).stream().filter(p -> Level8Camp.is(p, "commander"))
+					.allMatch(Person::isInvulnerable)), "the commander can be hurt");
+			server.runOnServer(s -> {
+				Camps.stock(Level8.KEY, Level8Outpost.middle()).set(Stock.Good.WATER, Stock.FULL);
+				Level8Camp.people(Level8.active(s)).stream().filter(p -> Level8Camp.is(p, "radio")).forEach(p -> Camps.setNeeds(p, 90, 0, 0));
+			});
+			server.waitFor(s -> Level8Camp.people(Level8.active(s)).stream().filter(p -> Level8Camp.is(p, "radio"))
+					.allMatch(p -> Camps.needs(p).thirst < 5), 1200);
+			context.takeScreenshot("l8_b12_outpost_people");
+			// 7c. Waymarks fade when not repainted and come back fresh.
+			BlockPos nearMark = Level8Waymarks.markers(seed).values().stream().map(m -> m.pos())
+					.min(java.util.Comparator.comparingDouble(p -> p.distSqr(hqDoor))).orElseThrow();
+			server.runOnServer(s -> Level8Upkeep.paintAll(Level8.active(s), Level8.active(s).getGameTime() - 3 * Level8Upkeep.FADE_STEP - 1));
+			server.waitFor(s -> Level8.active(s).getBlockState(nearMark).getValue(Level8WaymarkBlock.FADE) == 3, 60);
+			server.runOnServer(s -> Level8Upkeep.paintAll(Level8.active(s), Level8.active(s).getGameTime()));
+			server.waitFor(s -> Level8.active(s).getBlockState(nearMark).getValue(Level8WaymarkBlock.FADE) == 0, 60);
+			// 7d. The crew walks out of sight; back again they repaint the stalest stretches; lost, newcomers take their places.
+			server.runOnServer(s -> Level8Upkeep.startNow(Level8.active(s)));
+			server.waitFor(s -> Level8Upkeep.awayNow(Level8.active(s)) == 2, 1500);
+			long sent = server.computeOnServer(s -> Level8.active(s).getGameTime());
+			server.runOnServer(s -> Level8Upkeep.endTripNow(Level8.active(s), false));
+			check(server.computeOnServer(s -> Level8Upkeep.lastPainted(Level8.active(s), 0)) >= sent, "the crew came back and painted nothing");
+			server.waitFor(s -> Level8Camp.people(Level8.active(s)).stream().filter(p -> Level8Camp.is(p, "crew")).count() == 2
+					&& Level8Camp.people(Level8.active(s)).stream().noneMatch(Level8Upkeep::away), 1500);
+			server.runOnServer(s -> Level8Upkeep.startNow(Level8.active(s)));
+			server.waitFor(s -> Level8Upkeep.awayNow(Level8.active(s)) == 2, 1500);
+			server.runOnServer(s -> Level8Upkeep.endTripNow(Level8.active(s), true));
+			check(server.computeOnServer(s -> Level8Camp.people(Level8.active(s)).stream().noneMatch(p -> Level8Camp.is(p, "crew"))),
+					"a lost crew member came back");
+			context.waitTicks(25);
+			server.runOnServer(s -> Level8Camp.hurry(Level8.active(s)));
+			server.waitFor(s -> Level8Camp.people(Level8.active(s)).stream().filter(p -> Level8Camp.is(p, "crew")).count() == 2, 100);
+			System.out.println("L8 NEST: seven people, the radio operator drank, waymarks faded and came back, the crew went out and came back, lost ones replaced");
+			context.runOnClient(c -> {
+				c.player.setYRot(0);
+				c.player.setXRot(15);
+			});
+			context.waitTicks(5);
+			context.getInput().pressKey(o -> o.keyUse);
+			server.waitFor(s -> Headquarters.is(player(s).level()), 200);
+			System.out.println("L8 OUTPOST: walked in to z " + reached + ", through the headquarters door");
 		}
 	}
 

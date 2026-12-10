@@ -6,11 +6,10 @@ import dev.noclip.backrooms.core.PlayerTicks;
 import dev.noclip.backrooms.core.ServerState;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 
 /**
@@ -30,8 +29,8 @@ public final class Level8Entropy {
 	static final int WATCH = 32;
 	/** Two minutes unwatched. */
 	static final long DECAY_TICKS = 2 * 60 * 20;
-	/** Marks by level: position to the last game time someone was near. */
-	private static final Map<ResourceKey<Level>, Map<Long, Long>> MARKS = ServerState.track(new HashMap<>());
+	/** Marks by level (the level itself: a deleted and rebuilt Level 8 starts clean): position to when someone was last near. */
+	private static final Map<ServerLevel, Map<Long, Long>> MARKS = ServerState.track(new WeakHashMap<>());
 
 	private Level8Entropy() {
 	}
@@ -45,7 +44,7 @@ public final class Level8Entropy {
 
 	private static void placed(ServerLevel level, BlockPos pos, ServerPlayer player) {
 		if (!Level8.is(level) || player.isCreative() || onAvenue(pos)) return;
-		MARKS.computeIfAbsent(level.dimension(), k -> new HashMap<>()).put(pos.asLong(), level.getGameTime());
+		MARKS.computeIfAbsent(level, k -> new HashMap<>()).put(pos.asLong(), level.getGameTime());
 	}
 
 	static boolean onAvenue(BlockPos pos) {
@@ -55,13 +54,13 @@ public final class Level8Entropy {
 
 	/** Tests: whether this position is a kept mark. */
 	static boolean marked(ServerLevel level, BlockPos pos) {
-		Map<Long, Long> marks = MARKS.get(level.dimension());
+		Map<Long, Long> marks = MARKS.get(level);
 		return marks != null && marks.containsKey(pos.asLong());
 	}
 
 	/** Tests: as if {@code ticks} had passed since every mark was last watched. */
 	static void age(ServerLevel level, long ticks) {
-		Map<Long, Long> marks = MARKS.get(level.dimension());
+		Map<Long, Long> marks = MARKS.get(level);
 		if (marks != null) marks.replaceAll((pos, t) -> t - ticks);
 	}
 
@@ -74,7 +73,7 @@ public final class Level8Entropy {
 		ServerLevel level = player.level();
 		// once a second per level: the level's first player does it for everyone
 		if (!Level8.is(level) || level.getGameTime() % 20 != 0 || level.players().getFirst() != player) return;
-		Map<Long, Long> marks = MARKS.get(level.dimension());
+		Map<Long, Long> marks = MARKS.get(level);
 		if (marks == null || marks.isEmpty()) return;
 		long now = level.getGameTime();
 		for (var it = marks.entrySet().iterator(); it.hasNext(); ) {

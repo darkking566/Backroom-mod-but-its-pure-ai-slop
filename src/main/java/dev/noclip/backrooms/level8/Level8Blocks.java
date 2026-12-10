@@ -36,8 +36,11 @@ public final class Level8Blocks {
 			Level8SpikeBlock::new);
 	/** B09 Ninth Avenue marker: glowing paint on the tunnel wall. Generated only, no item, and it stays (the way out). */
 	public static final Block WAYMARK = registerNoItem("l8_waymark", Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN)
-			.strength(-1.0F, 3600000.0F).noCollision().noOcclusion().noLootTable().lightLevel(s -> 4).sound(SoundType.EMPTY),
+			.strength(-1.0F, 3600000.0F).noCollision().noOcclusion().noLootTable().lightLevel(s -> 9 - 2 * s.getValue(Level8WaymarkBlock.FADE)).sound(SoundType.EMPTY),
 			Level8WaymarkBlock::new);
+	/** A camp cot (Empty Nest sick bay, B12): two cells long; part of the outpost, so it cannot be broken or taken. */
+	public static final Block COT = registerNoItem("l8_cot", Properties.of().mapColor(MapColor.COLOR_GREEN)
+			.strength(-1.0F, 3600000.0F).noOcclusion().noLootTable().sound(SoundType.WOOL), Level8CotBlock::new);
 
 	private Level8Blocks() {
 	}

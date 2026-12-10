@@ -59,6 +59,8 @@ public final class Level8 {
 		Level8Shuffle.register();
 		Level8Events.register();
 		Level8Entropy.register();
+		Level8Camp.register();
+		Level8Upkeep.register();
 		GravityZones.registerField(KEY, Level8Caves::zone, level -> Level8ChunkGenerator.planSeed(level.getChunkSource().randomState()));
 		LevelExits.open(KEY, Level8Travel::enter);
 	}

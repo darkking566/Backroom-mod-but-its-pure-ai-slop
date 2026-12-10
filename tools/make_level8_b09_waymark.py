@@ -3,7 +3,8 @@
 A 64px prop: the M.E.G. falcon over an arrow, in faintly glowing yellow-green paint (#C9E05A) with worn, chipped edges,
 on a transparent plate (the rock behind shows through). Writes the texture (mod + realistic pack, _n/_s with the paint
 emissive), the two models (arrow right, arrow left: the same texture mirrored) and the blockstate. Generated only, so
-no item. Rerunnable; touches only l8_waymark files.  Run from repo root:  py -I tools/make_level8_b09_waymark.py
+no item. B12 adds three faded looks (fade=1..3: paint flaking away, the glow dimming) for stretches the Empty Nest's
+crew has not repainted; fade=0 is the B09 look unchanged. Rerunnable; touches only l8_waymark files.  Run from repo root:  py -I tools/make_level8_b09_waymark.py
 """
 import json
 from pathlib import Path
@@ -60,23 +61,40 @@ def main():
     # labPBR _s: low smoothness, dielectric, emissive where painted (the faint glow)
     s = np.dstack([np.full((S, S), 60), np.full((S, S), 10), np.zeros((S, S)), alpha * 120]).astype(np.uint8)
     Image.fromarray(s, "RGBA").save(real / "l8_waymark_s.png")
-    tex = "noclip_backrooms:block/level8/l8_waymark"
+    # Faded looks: more of the paint gone and what is left duller, its glow weaker (the base stays as it was).
+    names = {0: "l8_waymark"}
+    for fade in (1, 2, 3):
+        name = f"l8_waymark_fade{fade}"
+        names[fade] = name
+        gone = np.where(wear < 0.12 + edge * 0.35 + fade * 0.2, 0.0, 1.0)
+        a2 = m * gone * (1.0 - 0.18 * fade)
+        dull = rgb * (1.0 - 0.15 * fade) + np.array([90, 90, 80], np.float32) * 0.15 * fade
+        img = np.dstack([np.clip(dull, 0, 255), a2 * 235]).astype(np.uint8)
+        for d in (ASSETS / "textures/block/level8", real):
+            Image.fromarray(img, "RGBA").save(d / f"{name}.png")
+        Image.fromarray(n, "RGBA").save(real / f"{name}_n.png")
+        s2 = np.dstack([np.full((S, S), 60), np.full((S, S), 10), np.zeros((S, S)), a2 * 120 * (1 - fade / 3.5)]).astype(np.uint8)
+        Image.fromarray(s2, "RGBA").save(real / f"{name}_s.png")
     models = ASSETS / "models/block/level8"
     models.mkdir(parents=True, exist_ok=True)
-    for name, uv in (("l8_waymark", [0, 0, 16, 16]), ("l8_waymark_left", [16, 0, 0, 16])):
-        model = {"parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout",
-                 "textures": {"paint": tex, "particle": tex},
-                 "elements": [{"from": [0, 0, 15.9], "to": [16, 16, 15.9], "shade": False, "light_emission": 12,
-                               "faces": {"north": {"uv": uv, "texture": "#paint"}}}]}
-        (models / f"{name}.json").write_text(json.dumps(model, indent=2) + "\n", encoding="utf-8")
+    glow = {0: 12, 1: 8, 2: 4, 3: 1}
+    for fade, base in names.items():
+        tex = f"noclip_backrooms:block/level8/{base}"
+        for suffix, uv in (("", [0, 0, 16, 16]), ("_left", [16, 0, 0, 16])):
+            model = {"parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout",
+                     "textures": {"paint": tex, "particle": tex},
+                     "elements": [{"from": [0, 0, 15.9], "to": [16, 16, 15.9], "shade": False, "light_emission": glow[fade],
+                                   "faces": {"north": {"uv": uv, "texture": "#paint"}}}]}
+            (models / f"{base}{suffix}.json").write_text(json.dumps(model, indent=2) + "\n", encoding="utf-8")
     rot = {"north": 0, "east": 90, "south": 180, "west": 270}
     variants = {}
     for f, y in rot.items():
         for left in ("false", "true"):
-            v = {"model": f"noclip_backrooms:block/level8/{'l8_waymark_left' if left == 'true' else 'l8_waymark'}"}
-            if y:
-                v["y"] = y
-            variants[f"facing={f},left={left}"] = v
+            for fade, base in names.items():
+                v = {"model": f"noclip_backrooms:block/level8/{base}{'_left' if left == 'true' else ''}"}
+                if y:
+                    v["y"] = y
+                variants[f"facing={f},fade={fade},left={left}"] = v
     (ASSETS / "blockstates/l8_waymark.json").write_text(json.dumps({"variants": variants}, indent=2) + "\n", encoding="utf-8")
     assert alpha.sum() > 300, "the falcon and arrow came out empty"
     print("wrote l8_waymark")

@@ -1,0 +1,36 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "paint": "noclip_backrooms:block/level8/l8_waymark_fade1",
+    "particle": "noclip_backrooms:block/level8/l8_waymark_fade1"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        15.9
+      ],
+      "to": [
+        16,
+        16,
+        15.9
+      ],
+      "shade": false,
+      "light_emission": 8,
+      "faces": {
+        "north": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#paint"
+        }
+      }
+    }
+  ]
+}

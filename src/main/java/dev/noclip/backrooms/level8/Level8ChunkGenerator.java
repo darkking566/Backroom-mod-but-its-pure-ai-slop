@@ -10,7 +10,12 @@ import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
+import dev.noclip.backrooms.core.LongBedBlock;
 import dev.noclip.backrooms.core.gravity.StillWaterBlock;
+import dev.noclip.backrooms.headquarters.OutpostDoorBlock;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EndRodBlock;
@@ -59,6 +64,8 @@ final class Level8ChunkGenerator extends ChunkGenerator {
 	static BlockState blockAt(long seed, int x, int y, int z) {
 		if (y <= Level8Layout.MIN_Y || y >= Level8Layout.MAX_Y) return BEDROCK;
 		if (y < Level8Caves.ENTRANCE_MIN_Y || !Level8Layout.inCavern(seed, x, z)) {
+			BlockState outpost = Level8Outpost.at(x, y, z);
+			if (outpost != null) return outpost;
 			if (Level8Caves.inLink(x, y, z)) return AIR;
 			BlockState mark = Level8Waymarks.at(seed, x, y, z);
 			if (mark != null) return mark;
@@ -109,6 +116,9 @@ final class Level8ChunkGenerator extends ChunkGenerator {
 		if (plan == RUBBLE) return Level8Blocks.RUBBLE.defaultBlockState();
 		if (plan.is(Blocks.REDSTONE_WALL_TORCH)) return Level8Blocks.WAYMARK.defaultBlockState()
 				.setValue(Level8WaymarkBlock.FACING, plan.getValue(RedstoneWallTorchBlock.FACING)).setValue(Level8WaymarkBlock.LEFT, plan.getValue(RedstoneWallTorchBlock.LIT));
+		if (plan.is(Blocks.IRON_DOOR)) return OutpostDoorBlock.of("meg", plan.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER, Direction.Axis.X);
+		if (plan.is(Blocks.BED.red())) return Level8Blocks.COT.defaultBlockState().setValue(LongBedBlock.FACING, plan.getValue(BedBlock.FACING))
+				.setValue(LongBedBlock.PART, plan.getValue(BedBlock.PART));
 		if (plan.is(Blocks.END_ROD)) return Level8Blocks.SPIKE.defaultBlockState().setValue(Level8SpikeBlock.FACING, plan.getValue(EndRodBlock.FACING));
 		return plan;
 	}

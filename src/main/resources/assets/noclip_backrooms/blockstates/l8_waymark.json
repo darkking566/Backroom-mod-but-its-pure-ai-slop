@@ -1,33 +1,123 @@
 {
   "variants": {
-    "facing=north,left=false": {
+    "facing=north,fade=0,left=false": {
       "model": "noclip_backrooms:block/level8/l8_waymark"
     },
-    "facing=north,left=true": {
+    "facing=north,fade=1,left=false": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_fade1"
+    },
+    "facing=north,fade=2,left=false": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_fade2"
+    },
+    "facing=north,fade=3,left=false": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_fade3"
+    },
+    "facing=north,fade=0,left=true": {
       "model": "noclip_backrooms:block/level8/l8_waymark_left"
     },
-    "facing=east,left=false": {
+    "facing=north,fade=1,left=true": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_fade1_left"
+    },
+    "facing=north,fade=2,left=true": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_fade2_left"
+    },
+    "facing=north,fade=3,left=true": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_fade3_left"
+    },
+    "facing=east,fade=0,left=false": {
       "model": "noclip_backrooms:block/level8/l8_waymark",
       "y": 90
     },
-    "facing=east,left=true": {
+    "facing=east,fade=1,left=false": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_fade1",
+      "y": 90
+    },
+    "facing=east,fade=2,left=false": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_fade2",
+      "y": 90
+    },
+    "facing=east,fade=3,left=false": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_fade3",
+      "y": 90
+    },
+    "facing=east,fade=0,left=true": {
       "model": "noclip_backrooms:block/level8/l8_waymark_left",
       "y": 90
     },
-    "facing=south,left=false": {
+    "facing=east,fade=1,left=true": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_fade1_left",
+      "y": 90
+    },
+    "facing=east,fade=2,left=true": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_fade2_left",
+      "y": 90
+    },
+    "facing=east,fade=3,left=true": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_fade3_left",
+      "y": 90
+    },
+    "facing=south,fade=0,left=false": {
       "model": "noclip_backrooms:block/level8/l8_waymark",
       "y": 180
     },
-    "facing=south,left=true": {
+    "facing=south,fade=1,left=false": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_fade1",
+      "y": 180
+    },
+    "facing=south,fade=2,left=false": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_fade2",
+      "y": 180
+    },
+    "facing=south,fade=3,left=false": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_fade3",
+      "y": 180
+    },
+    "facing=south,fade=0,left=true": {
       "model": "noclip_backrooms:block/level8/l8_waymark_left",
       "y": 180
     },
-    "facing=west,left=false": {
+    "facing=south,fade=1,left=true": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_fade1_left",
+      "y": 180
+    },
+    "facing=south,fade=2,left=true": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_fade2_left",
+      "y": 180
+    },
+    "facing=south,fade=3,left=true": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_fade3_left",
+      "y": 180
+    },
+    "facing=west,fade=0,left=false": {
       "model": "noclip_backrooms:block/level8/l8_waymark",
       "y": 270
     },
-    "facing=west,left=true": {
+    "facing=west,fade=1,left=false": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_fade1",
+      "y": 270
+    },
+    "facing=west,fade=2,left=false": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_fade2",
+      "y": 270
+    },
+    "facing=west,fade=3,left=false": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_fade3",
+      "y": 270
+    },
+    "facing=west,fade=0,left=true": {
       "model": "noclip_backrooms:block/level8/l8_waymark_left",
+      "y": 270
+    },
+    "facing=west,fade=1,left=true": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_fade1_left",
+      "y": 270
+    },
+    "facing=west,fade=2,left=true": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_fade2_left",
+      "y": 270
+    },
+    "facing=west,fade=3,left=true": {
+      "model": "noclip_backrooms:block/level8/l8_waymark_fade3_left",
       "y": 270
     }
   }

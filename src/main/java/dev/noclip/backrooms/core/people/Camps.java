@@ -677,6 +677,20 @@ public final class Camps {
 		return null;
 	}
 
+	/** For a level's own errands: floor someone can walk over (as the camps' people walk). */
+	public static boolean walkable(ServerLevel level, BlockPos feet) {
+		return open(level, feet);
+	}
+
+	/** A level takes this one off their days for a while (out on an errand of its own): whatever they were at is put down. */
+	public static void forget(Person person) {
+		State state = STATES.remove(person.getUUID());
+		if (state == null) return;
+		if (person.activity() == Activity.SLEEP) wake(person, state);
+		else abandon(person, state);
+		person.hold(null);
+	}
+
 	/** Floor someone can walk over: something underfoot, and nothing in the way or only something as low as a bedroll. */
 	private static boolean open(ServerLevel level, BlockPos feet) {
 		if (!level.isLoaded(feet) || level.getBlockState(feet.below()).getCollisionShape(level, feet.below()).isEmpty()) return false;
