@@ -23,7 +23,9 @@ public enum ShopRole {
 	/** Level 0's wanderer (core.story.Wanderer): once he has shown the way to Level 1, flashlights and walkie-talkies. */
 	WANDERER("wanderer", "trader"),
 	/** Level 8's Hammotz tailor, at the loom: the orange caving suit and hot soup. */
-	L8_TAILOR("l8_tailor", "colonist");
+	L8_TAILOR("l8_tailor", "colonist"),
+	/** Level 8's B.N.T.G. caravan trader, met on the avenue: dried fruit and vegetables. */
+	L8_CARAVAN("l8_caravan", "trader");
 
 	private final String id, look;
 

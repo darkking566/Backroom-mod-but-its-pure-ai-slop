@@ -797,6 +797,72 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 				System.out.println("L8 ANCIENT: eight places shot, " + relics + " relics (sanity " + mindBefore + " -> " + mindAfter + "), " + scouts
 						+ " scouts and the door to 203, the undertow drew a swimmer to " + drawn + ", the cracks gave way, a bridge plank snapped, the road ended");
 			}
+			if (TestFilter.section("wanderers")) {
+				// 15. The people on the move (B20): the caravan tops up Hammotz, the runner sets out, the hunters leave a ration.
+				Level8Outpost.Hall hm = Level8Outpost.HAMMOTZ;
+				BlockPos inHall = hm.middle();
+				server.runOnServer(s -> {
+					player(s).setGameMode(GameType.SURVIVAL);
+					player(s).setInvulnerable(true);
+					player(s).teleportTo(Level8.active(s), inHall.getX() + 0.5, inHall.getY(), inHall.getZ() + 0.5, Set.of(), 0, 0, true);
+				});
+				context.waitTicks(40);
+				int[] stockBefore = server.computeOnServer(s -> {
+					var stock = dev.noclip.backrooms.core.people.Camps.stock(Level8.KEY, inHall);
+					// Earlier sections may have filled it to the brim (Stock.FULL): short of medicine, as a camp waiting on the caravan.
+					stock.set(dev.noclip.backrooms.core.people.Stock.Good.MEDICINE, 1);
+					Level8Wanderers.caravanBefore(Level8.active(s), "hammotz");
+					Level8Wanderers.runnerHome(Level8.active(s));
+					return new int[] {stock.count(dev.noclip.backrooms.core.people.Stock.Good.MEDICINE)};
+				});
+				context.waitTicks(20);
+				int caravanPeople = server.computeOnServer(s -> Level8Wanderers.caravanPeople(Level8.active(s)));
+				check(caravanPeople == 3, caravanPeople + " of the caravan (two and a mule) on the walkway");
+				int runner = server.computeOnServer(s -> Level8Wanderers.runnerPeople(Level8.active(s)));
+				check(runner == 1, runner + " supply runners at Hammotz");
+				server.waitFor(s -> Level8Wanderers.resting(Level8.active(s)) > 0, 200);
+				int medicineAfter = server.computeOnServer(s -> dev.noclip.backrooms.core.people.Camps.stock(Level8.KEY, inHall)
+						.count(dev.noclip.backrooms.core.people.Stock.Good.MEDICINE));
+				check(medicineAfter > stockBefore[0], "the caravan came and Hammotz's medicine went " + stockBefore[0] + " -> " + medicineAfter);
+				boolean trades = server.computeOnServer(s -> !Level8.active(s).getEntitiesOfClass(dev.noclip.backrooms.core.people.Person.class,
+						player(s).getBoundingBox().inflate(40), p -> p.entityTags().contains(dev.noclip.backrooms.core.trade.ShopRole.L8_CARAVAN.tag())).isEmpty());
+				check(trades, "no caravan trader to trade with");
+				Vec3 caravanSpot = server.computeOnServer(s -> Level8Wanderers.caravanAt(Level8.active(s)));
+				server.runOnServer(s -> {
+					Vec3 eye = caravanSpot.add(-6, 0, 0);
+					player(s).teleportTo(Level8.active(s), eye.x, standY(Level8.active(s), BlockPos.containing(eye), (int) eye.y - 4, (int) eye.y + 4), eye.z,
+							Set.of(), -90, 10, true);
+				});
+				context.waitTicks(20);
+				server.runCommand("effect give @a minecraft:night_vision 10 0 true");
+				context.waitTicks(6);
+				context.takeScreenshot("l8_b20_caravan_lit_audit");
+				server.runCommand("effect clear @a minecraft:night_vision");
+				// The hunters: near their camp, near death.
+				Vec3 camp = server.computeOnServer(s -> Level8Wanderers.campAt(Level8.active(s)));
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), camp.x + 5, standY(Level8.active(s), BlockPos.containing(camp.add(5, 0, 0)),
+						(int) camp.y - 4, (int) camp.y + 4), camp.z, Set.of(), 90, 10, true));
+				game.getConnection().waitForChunksRender();
+				context.waitTicks(40);
+				int hunters = server.computeOnServer(s -> Level8Wanderers.hunters(Level8.active(s)));
+				check(hunters == 3, hunters + " hunters at their camp");
+				server.runCommand("effect give @a minecraft:night_vision 10 0 true");
+				context.waitTicks(6);
+				context.takeScreenshot("l8_b20_hunters_lit_audit");
+				server.runCommand("effect clear @a minecraft:night_vision");
+				server.runOnServer(s -> player(s).setHealth(2));
+				server.waitFor(s -> Level8Wanderers.campLeaving(Level8.active(s)), 100);
+				boolean bread = server.computeOnServer(s -> !Level8.active(s).getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+						player(s).getBoundingBox().inflate(4), i -> i.getItem().is(net.minecraft.world.item.Items.BREAD)).isEmpty()
+						|| player(s).getInventory().countItem(net.minecraft.world.item.Items.BREAD) > 0);
+				check(bread, "the hunters left no ration by someone near death");
+				server.runOnServer(s -> {
+					player(s).setHealth(player(s).getMaxHealth());
+					player(s).setInvulnerable(false);
+				});
+				System.out.println("L8 WANDERERS: caravan of " + caravanPeople + " topped up Hammotz (medicine " + stockBefore[0] + " -> " + medicineAfter
+						+ "), " + runner + " runner set out for camp 4, " + hunters + " hunters left a ration and broke camp");
+			}
 			if (TestFilter.section("outpost")) {
 				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), hqDoor.getX() + 0.5, hqDoor.getY(), hqDoor.getZ() - 1.0, Set.of(), 0, 15, true));
 				context.waitTicks(5);
