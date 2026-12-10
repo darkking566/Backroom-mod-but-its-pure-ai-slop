@@ -1051,6 +1051,11 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 		game.getConnection().waitForChunksDownload();
 		game.getConnection().waitForChunksRender();
 		context.waitTicks(40);
+		if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris")) {
+			// Under shaders sections build slower, and whatever is not drawn yet shows as the overworld sky (the pack ignores fog).
+			context.waitTicks(100);
+			game.getConnection().waitForChunksRender();
+		}
 		server.runCommand("effect give @a minecraft:night_vision 10 0 true");
 		context.waitTicks(6);
 		context.takeScreenshot(name + "_lit_audit");

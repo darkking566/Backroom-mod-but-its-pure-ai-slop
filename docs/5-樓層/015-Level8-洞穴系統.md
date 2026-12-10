@@ -468,9 +468,9 @@ Minecraft 本身只有往下的重力。要做到上面那些，得改玩家的�
 - **分包**：`level_packs.json` 的樓層包 1 加入 `"8"` 與貼圖資料夾 `level_8 → level8`（`LevelPacksTest` 跟著改成 10 層）；換到 Level 8 時只載共用貼圖＋`level8` 資料夾。
 - **借用貼圖**：`LevelAtlasClientTest` 原本沒涵蓋 Level 8，補上六個取樣柱（入口、空巢、荒原、封鎖線、林地、寒潭，取樣高度都在上層 y 300；其餘靠 `level8` 程式點名的方塊）；結果 Level 8 用到 67 種方塊、**不向別層借任何貼圖**，所以 `level_atlas.json` 不用加東西。
 - **效能**：新增 `perf` 段，站在空巢、漢莫茲、篝火、荒原、林地各等 10 秒：伺服器平均每刻 0.5～0.8 毫秒（上限 50）。只量伺服器，沒量開光影時的用戶端 FPS。
-- **1080p 雙模式**：不開光影（`-Pfullres`，危險帶／古老帶／遊走的人／出入口共 22 處夜視＋原亮度）全部清楚、無紫黑格；開光影（`-Pfullres -Pshaders`，古老帶＋出入口）功能全過，但鎮、蜂巢、寒潭、路盡頭幾張在洞頂該有的地方畫出白天天空——同一處不開光影時洞頂與吊鏈都在，研判是開光影時區塊還沒建完就拍了（光影包不讀遊戲霧距離，沒畫出的地方就畫成主世界天空），待加長等待重拍確認。
+- **1080p 雙模式**：不開光影（`-Pfullres`，危險帶／古老帶／遊走的人／出入口共 22 處夜視＋原亮度）全部清楚、無紫黑格；開光影（`-Pfullres -Pshaders`，古老帶＋出入口）功能全過，但鎮、蜂巢、寒潭、路盡頭幾張在洞頂該有的地方畫出白天天空——同一處不開光影時洞頂與吊鏈都在，是開光影時區塊還沒建完就拍了（光影包不讀遊戲霧距離，沒畫出的地方就畫成主世界天空）；`shootPlace` 在有 Iris 時多等 5 秒再等一次區塊，重拍後八處都是暗的洞頂，天空消失。
 - **已知偶發**：整段 Level 8 跑完後關遊戲曾卡死一次（渲染執行緒在 `IntegratedServer.halt`、伺服器執行緒停在測試框架的 phaser），測試內容全過，原因未查明。
-- **驗證**：`gradlew build` 全過；`-Plevels=atlas -PwriteAtlas` 過；`-Plevels=8 -Pfullres -Psections=danger,ancient,wanderers,ways,perf` 全過；`-Pshaders -Psections=ancient,ways` 全過。
+- **驗證**：`gradlew build` 全過；`-Plevels=atlas -PwriteAtlas` 過；`-Plevels=8 -Pfullres -Psections=danger,ancient,wanderers,ways,perf` 全過；`-Pshaders -Psections=ancient,ways` 全過，加長等待後 `-Pshaders -Psections=ancient` 重拍確認。
 
 ## 五、出入口完整接線表
 
