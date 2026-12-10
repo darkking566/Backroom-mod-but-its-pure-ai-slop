@@ -63,6 +63,19 @@ final class Level8ChunkGenerator extends ChunkGenerator {
 		return randomState.getOrCreateRandomFactory(Level8.id("level_8_plan")).at(0, 0, 0).nextLong();
 	}
 
+	/**
+	 * The flesh boundary (附件 #32, 原創 as the world's edge): about 1,600 blocks out the rock turns to flesh over the last
+	 * {@value #FLESH_BAND}, then there is only flesh; dig as you like, it never ends.
+	 * <p>shortcut: the flesh does not pulse and breaks like any block; caves run into it rather than closing before it.
+	 */
+	static final int FLESH_RADIUS = 1600, FLESH_BAND = 48;
+
+	static boolean flesh(int x, int y, int z, Level8Caves.Fill plan) {
+		double r = Math.hypot(x, z);
+		if (r >= FLESH_RADIUS) return true;
+		return r > FLESH_RADIUS - FLESH_BAND && plan == Level8Caves.Fill.ROCK && Level8Caves.unit(0, x, y, z, 130) < (r - FLESH_RADIUS + FLESH_BAND) / FLESH_BAND;
+	}
+
 	static BlockState blockAt(long seed, int x, int y, int z) {
 		if (y <= Level8Layout.MIN_Y || y >= Level8Layout.MAX_Y) return BEDROCK;
 		if (y < Level8Caves.ENTRANCE_MIN_Y || !Level8Layout.inCavern(seed, x, z)) {
@@ -76,7 +89,9 @@ final class Level8ChunkGenerator extends ChunkGenerator {
 			BlockState mark = Level8Waymarks.at(seed, x, y, z);
 			if (mark != null) return mark;
 			// Chunks are always built at version 0; Level8Shuffle rewrites reshuffled caves as they load.
-			return state(seed, Level8Caves.fill(seed, Level8Caves.Versions.NONE, x, y, z), x, y, z);
+			Level8Caves.Fill plan = Level8Caves.fill(seed, Level8Caves.Versions.NONE, x, y, z);
+			if (flesh(x, y, z, plan)) return Blocks.NETHER_WART_BLOCK.defaultBlockState();
+			return state(seed, plan, x, y, z);
 		}
 		int floor = Level8Layout.floorY(seed, x, z);
 		BlockState sign = sign(x, y, z, floor);

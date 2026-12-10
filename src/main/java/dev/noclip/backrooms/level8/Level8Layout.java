@@ -79,7 +79,8 @@ public final class Level8Layout {
 		return EnumSet.of(Landmark.ENTRANCE_POOL, Landmark.EMPTY_NEST, Landmark.HAMMOTZ_BASE, Landmark.CAMPFIRE_COMMUNITY,
 				Landmark.FACE_ROCK_ROOM, Landmark.STONE_INSTRUMENT_CAVE, Landmark.MULTIDIMENSIONAL_PATH,
 				Landmark.ROTNIS_JUNGLE, Landmark.BARRENS, Landmark.BNTG_OUTPOST_3, Landmark.UEC_CORDON, Landmark.SPIDER_NESTS,
-				Landmark.NEW_MOVILE, Landmark.TAR_PITS);
+				Landmark.NEW_MOVILE, Landmark.TAR_PITS, Landmark.ARM_WOODLAND, Landmark.MASKED_CHURCH_RUINS, Landmark.KAVIGOST_TOWN,
+				Landmark.HIVE, Landmark.HAMMOTZ_CAMP_4, Landmark.COLD_POOLS, Landmark.AVENUE_END, Landmark.OLD_CAMPS);
 	}
 
 	/** Box {minX, maxX, minY, maxY, minZ, maxZ} the guard samples, or null before the landmark exists. */
@@ -104,15 +105,24 @@ public final class Level8Layout {
 			case SPIDER_NESTS -> box(Level8SideCaves.SPIDERS);
 			case NEW_MOVILE -> box(Level8SideCaves.MOVILE);
 			case TAR_PITS -> box(Level8SideCaves.TAR);
+			case ARM_WOODLAND -> box(Level8SideCaves.WOODLAND);
+			case MASKED_CHURCH_RUINS -> box(Level8SideCaves.CHURCH);
+			case KAVIGOST_TOWN -> box(Level8SideCaves.TOWN);
+			case HIVE -> box(Level8SideCaves.HIVE);
+			case HAMMOTZ_CAMP_4 -> box(Level8SideCaves.CAMP4);
+			case COLD_POOLS -> box(Level8SideCaves.POOL);
+			case AVENUE_END -> box(Level8SideCaves.ROAD);
+			case OLD_CAMPS -> box(Level8SideCaves.OLD_CAMP);
+			// FLESH_BOUNDARY: the world's edge (Level8ChunkGenerator.flesh), a wall rather than a place: nothing to audit.
 			default -> null;
 		};
 	}
 
 	/** A side cave: its dug cells one block in from their walls (the cordon: its alcove off the walkway). */
 	private static int[] box(Level8SideCaves.Side s) {
-		int[] a = s.depth() == 0 ? s.world(-5, 3) : s.world(-Level8Caves.CELL / 2 + 1, s.first() + 1);
+		int[] a = s.depth() == 0 ? s.world(-5, 3) : s.world(-Level8Caves.CELL / 2 + 1, s.first() + 4);
 		int[] b = s.depth() == 0 ? s.world(5, 13) : s.world(Level8Caves.CELL / 2 - 2, s.first() + s.depth() * Level8Caves.CELL - 2);
-		return new int[] {Math.min(a[0], b[0]), Math.max(a[0], b[0]), s.feet() - 3, s.feet() + (s.depth() == 0 ? 6 : 15),
+		return new int[] {Math.min(a[0], b[0]), Math.max(a[0], b[0]), s.feet() - (s == Level8SideCaves.POOL ? 10 : 3), s.feet() + (s.depth() == 0 ? 6 : s == Level8SideCaves.WOODLAND ? 24 : 15),
 				Math.min(a[1], b[1]), Math.max(a[1], b[1])};
 	}
 
@@ -134,6 +144,12 @@ public final class Level8Layout {
 			case BARRENS -> 12;
 			case BNTG_OUTPOST_3 -> 6;
 			case UEC_CORDON -> 4;
+			// The church: the chapel, its pews, the altar, the pens; Kavigost: a dozen huts, the wall, ore heaps; camp 4: two
+			// tents, the gear rack, the fire, the 203 door; the old camps: three tents, the bridge, lantern posts.
+			case MASKED_CHURCH_RUINS -> 5;
+			case KAVIGOST_TOWN -> 12;
+			case HAMMOTZ_CAMP_4 -> 5;
+			case OLD_CAMPS -> 5;
 			default -> 0;
 		};
 	}

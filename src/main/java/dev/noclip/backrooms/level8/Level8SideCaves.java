@@ -102,18 +102,29 @@ public final class Level8SideCaves {
 		/** The ground's top block: the walkway's floor by the doorway, rolling up to three blocks either way inside. */
 		int ground(int x, int z) {
 			int lz = outward(x, z) - HALF;
+			// The old camps' bridge stays level with the walkway (it spans the chasm on rock either side).
+			if (name.equals("old_camp") && lz >= 12 && lz <= 17) return feet - 1;
 			double roll = Math.min(1, lz / 3.0) * (3.4 * Math.sin(x * 0.31) + 2.4 * Math.cos(z * 0.27) + 1.5 * Math.sin((x + z) * 0.47) - 0.4);
-			return feet - 1 + (int) Math.max(-Math.min(3, lz), Math.min(Math.min(3, lz), Math.round(roll)));
+			// Level for the first two blocks in from the doorway, then up to a block more each step.
+			int reach = Math.min(3, Math.max(0, lz - 2));
+			return feet - 1 + (int) Math.max(-reach, Math.min(reach, Math.round(roll)));
 		}
 
 		/** The roof: sagging and uneven (the guard wants a rough ceiling), taller in Neo Moville. */
 		int roof(int x, int z) {
 			double sag = 2.5 * Math.sin(x * 0.23) + 2.0 * Math.cos(z * 0.29) + 1.5 * Math.cos((x - z) * 0.41) + Level8Caves.unit(0, x, feet, z, 70) * 2;
-			return feet + (name.equals("movile") ? 12 : 8) + (int) Math.round(sag);
+			int base = switch (name) {
+				case "movile", "town", "church" -> 12;
+				case "woodland" -> 16;
+				default -> 8;
+			};
+			return feet + base + (int) Math.round(sag);
 		}
 	}
 
 	public static final Side BARRENS, MINE, CORDON, SPIDERS, TAR, MOVILE;
+	/** B19: the ancient band's places, then the bottom's, then the road at the avenue's end. */
+	public static final Side WOODLAND, TOWN, CHURCH, HIVE, CAMP4, POOL, OLD_CAMP, ROAD;
 	public static final List<Side> SIDES;
 
 	static {
@@ -128,7 +139,16 @@ public final class Level8SideCaves {
 		SPIDERS = pick("spiders", 1, used, taken);
 		TAR = pick("tar", 1, used, taken);
 		CORDON = pick("cordon", 0, used, taken);
-		SIDES = List.of(BARRENS, MINE, CORDON, SPIDERS, TAR, MOVILE);
+		int ancient = Level8Layout.ANCIENT_MIN_Y, danger = Level8Layout.DANGER_MIN_Y;
+		WOODLAND = pick("woodland", 2, used, taken, ancient, danger);
+		TOWN = pick("town", 2, used, taken, ancient, danger);
+		CHURCH = pick("church", 1, used, taken, ancient, danger);
+		HIVE = pick("hive", 1, used, taken, ancient, danger);
+		CAMP4 = pick("camp4", 1, used, taken, ancient, danger);
+		POOL = pick("pool", 1, used, taken, 0, ancient);
+		OLD_CAMP = pick("old_camp", 1, used, taken, 0, ancient);
+		ROAD = road();
+		SIDES = List.of(BARRENS, MINE, CORDON, SPIDERS, TAR, MOVILE, WOODLAND, TOWN, CHURCH, HIVE, CAMP4, POOL, OLD_CAMP, ROAD);
 	}
 
 	private Level8SideCaves() {
@@ -140,12 +160,16 @@ public final class Level8SideCaves {
 	 * stretches). Halls, landmarks and the jungle keep two caves clear.
 	 */
 	private static Side pick(String name, int depth, List<int[]> used, List<int[]> taken) {
+		return pick(name, depth, used, taken, Level8Layout.DANGER_MIN_Y, Level8Layout.SETTLEMENT_MIN_Y);
+	}
+
+	private static Side pick(String name, int depth, List<int[]> used, List<int[]> taken, int minY, int maxY) {
 		List<int[]> stops = Level8Avenue.stops();
 		List<Vec3> line = Level8Avenue.line();
 		for (int i = 1; i + 1 < stops.size(); i++) {
 			int[] c = stops.get(i);
 			Vec3 here = line.get(i), prev = line.get(i - 1), next = line.get(i + 1);
-			if (here.y < Level8Layout.DANGER_MIN_Y || here.y >= Level8Layout.SETTLEMENT_MIN_Y || Level8Avenue.kind(c[0], c[1], c[2]) != Level8Avenue.Kind.STOP) continue;
+			if (here.y < minY || here.y >= maxY || Level8Avenue.kind(c[0], c[1], c[2]) != Level8Avenue.Kind.STOP) continue;
 			if (prev.y != here.y || next.y != here.y) continue;
 			boolean eastWest = prev.z == here.z && next.z == here.z, northSouth = prev.x == here.x && next.x == here.x;
 			if (!eastWest && !northSouth) continue;
@@ -159,7 +183,17 @@ public final class Level8SideCaves {
 				return new Side(name, c, depth, out, c[0] * CELL + HALF, c[2] * CELL + HALF, (int) Math.floor(c[1] * CELL + HALF - 5.0) - 2);
 			}
 		}
-		throw new IllegalStateException("no danger-band avenue stop for " + name);
+		throw new IllegalStateException("no avenue stop between y " + minY + " and " + maxY + " for " + name);
+	}
+
+	/** The avenue's end (#30): its last stop, the way it was heading, one cell on into a road. */
+	private static Side road() {
+		List<int[]> stops = Level8Avenue.stops();
+		List<Vec3> line = Level8Avenue.line();
+		int[] c = stops.getLast();
+		Vec3 last = line.getLast(), before = line.get(line.size() - 2);
+		Direction out = Direction.getApproximateNearest(last.x - before.x, 0, last.z - before.z);
+		return new Side("road", c, 1, out, c[0] * CELL + HALF, c[2] * CELL + HALF, (int) Math.floor(c[1] * CELL + HALF - 5.0) - 2);
 	}
 
 	private static boolean free(int[] c, Direction out, int depth, List<int[]> taken) {
@@ -210,14 +244,34 @@ public final class Level8SideCaves {
 		for (Side s : SIDES) {
 			if (!s.inside(x, y, z)) continue;
 			if (s.passage(x, y, z)) return s == CORDON ? cordon(s, x, y, z) : passage(s, x, y, z);
+			int a = s.across(x, z), o = s.outward(x, z) - HALF;
+			if (s == CAMP4 && o >= DOOR_O) return camp4Door(s, a, o, x, y, z);
 			if (s == CORDON || !s.open(x, z)) return Blocks.STONE.defaultBlockState();
 			int g = s.ground(x, z), top = s.roof(x, z);
+			if (s == POOL && y < g && y >= g - POOL_DEPTH && poolAt(s, x, z)) return Blocks.WATER.defaultBlockState();
+			if (s == OLD_CAMP && y < g && y >= g - PIT_DEPTH && pit(o)) return y == g - PIT_DEPTH ? Blocks.GRAVEL.defaultBlockState()
+					// A ladder up the near wall, out of the chasm.
+					: a == 3 && o == 13 && y > g - PIT_DEPTH ? Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, s.out())
+					: Blocks.AIR.defaultBlockState();
 			if (y < g || y > top) return Blocks.STONE.defaultBlockState();
-			int a = s.across(x, z), o = s.outward(x, z) - HALF;
 			if (y == top) return Level8Caves.unit(0, x, y, z, 71) < 0.1
 					? Blocks.END_ROD.defaultBlockState().setValue(EndRodBlock.FACING, Direction.DOWN) : roof(s, x, y, z);
-			BlockState b = s == BARRENS ? barrens(a, o, x, y - g, z) : s == MINE ? mine(s, a, o, x, y - g, z) : s == SPIDERS ? spiders(s, a, o, x, y - g, z)
-					: s == TAR ? tar(s, x, y - g, z) : movile(a, o, x, y - g, z);
+			int h = y - g;
+			BlockState b = switch (s.name()) {
+				case "barrens" -> barrens(a, o, x, h, z);
+				case "mine" -> mine(s, a, o, x, h, z);
+				case "spiders" -> spiders(s, a, o, x, h, z);
+				case "tar" -> tar(s, x, h, z);
+				case "movile" -> movile(a, o, x, h, z);
+				case "woodland" -> woodland(a, o, x, h, z);
+				case "town" -> town(a, o, x, h, z, top - g);
+				case "church" -> church(s, a, o, x, h, z, top - g);
+				case "hive" -> hive(s, a, o, x, h, z);
+				case "camp4" -> camp4(a, o, x, h, z);
+				case "pool" -> pool(s, a, o, x, h, z);
+				case "old_camp" -> oldCamp(s, a, o, x, h, z);
+				default -> road(a, o, x, h, z);
+			};
 			if (b != null) return b;
 			if (y == g) {
 				if (Level8Caves.unit(0, x, y, z, 72) < 0.07) return Blocks.GRAVEL.defaultBlockState();
@@ -234,7 +288,8 @@ public final class Level8SideCaves {
 	/** The top layer under the roof: ore in the mine, webs in the nests, open elsewhere. */
 	private static BlockState roof(Side s, int x, int y, int z) {
 		if (s == MINE && Level8Caves.unit(0, x, y, z, 74) < 0.15) return Blocks.COPPER_ORE.defaultBlockState();
-		if (s == SPIDERS) return Blocks.COBWEB.defaultBlockState();
+		if (s == SPIDERS || s == HIVE && Level8Caves.unit(0, x, y, z, 76) < 0.6) return s == HIVE ? Blocks.WOOL.lightGray().defaultBlockState() : Blocks.COBWEB.defaultBlockState();
+		if (s == POOL && Level8Caves.unit(0, x, y, z, 77) < 0.5) return Blocks.PACKED_ICE.defaultBlockState();
 		return Blocks.AIR.defaultBlockState();
 	}
 
@@ -332,6 +387,188 @@ public final class Level8SideCaves {
 		int[] p0 = s.world(-7, mid - 3), p1 = s.world(6, mid + 4), p2 = s.world(-3, mid + 9);
 		return new int[][] {{p0[0], p0[1], 3}, {p1[0], p1[1], 3}, {p2[0], p2[1], 2}};
 	}
+
+	// ---- B19 ------------------------------------------------------------------------------------------------------
+
+	/** Where Hammotz camp 4's back wall stands (local out from the cave's start), the door to 203 in it. */
+	static final int DOOR_O = 28;
+	static final int POOL_RADIUS = 8, POOL_DEPTH = 3, PIT_DEPTH = 6;
+
+	/** The arm woodland: arm-shaped spikes on a jittered grid, thick ones two wide, red moss about their roots. */
+	private static @Nullable BlockState woodland(int a, int o, int x, int h, int z) {
+		if (Math.abs(a) <= 1) return h == 0 && Level8Caves.unit(0, x, 95, z, 96) < 0.3 ? Blocks.CRIMSON_NYLIUM.defaultBlockState() : null;
+		int gx = Math.floorDiv(a + HALF, 6), gz = Math.floorDiv(o, 6);
+		int ax = gx * 6 - HALF + 1 + (int) (Level8Caves.unit(0, gx, 97, gz, 98) * 4), az = gz * 6 + 1 + (int) (Level8Caves.unit(0, gx, 99, gz, 100) * 4);
+		if (Math.abs(ax) <= 2) ax += ax < 0 ? -2 : 3;
+		boolean thick = Level8Caves.unit(0, gx, 101, gz, 102) < 0.3;
+		int tall = 4 + (int) (Level8Caves.unit(0, gx, 103, gz, 104) * (thick ? 9 : 6));
+		boolean arm = (a == ax || thick && a == ax + 1) && (o == az || thick && o == az + 1);
+		if (arm && h >= 1 && h <= tall) return Blocks.CALCITE.defaultBlockState();
+		// The hand: fingers one block out from the top on every side.
+		if (Math.abs(a - ax) + Math.abs(o - az) == 1 + (thick ? 1 : 0) && h == tall && !arm) return Blocks.CALCITE.defaultBlockState();
+		boolean root = Math.abs(a - ax) <= 2 && Math.abs(o - az) <= 2;
+		if (root && h == 0) return Blocks.CRIMSON_NYLIUM.defaultBlockState();
+		if (root && h == 1 && Level8Caves.unit(0, x, 105, z, 106) < 0.2) return Blocks.CRIMSON_ROOTS.defaultBlockState();
+		if (arm && h == tall + 1) return Blocks.SHROOMLIGHT.defaultBlockState();
+		// It rains in here: puddles between the arms.
+		if (h == 0 && !root && Level8Caves.unit(0, x, 123, z, 124) < 0.08) return Blocks.WATER.defaultBlockState();
+		return null;
+	}
+
+	/** Kavigost: a wall with a gate across the near end, stone huts in rows, ore heaps, a mine mouth at the back. */
+	private static @Nullable BlockState town(int a, int o, int x, int h, int z, int height) {
+		if (o == 4 && Math.abs(a) > 2 && h >= 1 && h <= 4) return Blocks.COBBLESTONE_WALL.defaultBlockState();
+		int hx = Math.floorMod(a + HALF, 8), hz = Math.floorMod(o - 7, 9), row = Math.floorDiv(o - 7, 9);
+		boolean hut = o >= 7 && row <= 4 && Math.abs(a) > 3 && hx >= 1 && hx <= 5 && hz >= 1 && hz <= 5;
+		if (hut) {
+			boolean wall = hx == 1 || hx == 5 || hz == 1 || hz == 5, door = hx == 3 && hz == 1;
+			if (h >= 1 && h <= 3 && wall && !(door && h <= 2)) return Blocks.STONE_BRICKS.defaultBlockState();
+			if (h == 4) return Blocks.STONE_BRICK_SLAB.defaultBlockState();
+			if (h == 1 && hx == 4 && hz == 4) return Blocks.BARREL.defaultBlockState();
+			return null;
+		}
+		if (h == 1 && Math.abs(a) == 2 && Math.floorMod(o, 11) == 5) return Blocks.IRON_ORE.defaultBlockState();
+		if (h == 1 && Math.abs(a) == 3 && Math.floorMod(o, 11) == 5) return Blocks.RAW_IRON_BLOCK.defaultBlockState();
+		if (h == 2 && Math.abs(a) == 2 && Math.floorMod(o, 11) == 5) return Blocks.COAL_ORE.defaultBlockState();
+		// Lamps on chains hung from the roof over the street, long burnt out.
+		if (Math.abs(a) == 1 && Math.floorMod(o, 7) == 3 && h >= 6 && h < height) return h == 6 ? Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true) : Blocks.IRON_CHAIN.defaultBlockState();
+		return null;
+	}
+
+	/** The church ruins: a stone chapel with pews and an altar, iron-barred pens either side, a spire. */
+	private static @Nullable BlockState church(Side s, int a, int o, int x, int h, int z, int height) {
+		boolean chapel = Math.abs(a) <= 5 && o >= 6 && o <= 20;
+		if (chapel) {
+			boolean wall = Math.abs(a) == 5 || o == 6 || o == 20, door = o == 6 && Math.abs(a) <= 1 && h <= 3;
+			// Ruined: each stretch of wall broken off at its own height (whole, never with holes that leave bricks hanging).
+			int wallTop = Level8Caves.unit(0, x, 0, z, 107) < 0.3 ? 2 + (int) (Level8Caves.unit(0, x, 1, z, 107) * 3) : 5;
+			if (h >= 1 && h <= wallTop && wall && !door) return Blocks.STONE_BRICKS.defaultBlockState();
+			if (h == 6 && wall && wallTop == 5) return Blocks.MOSSY_STONE_BRICK_SLAB.defaultBlockState();
+			if (h == 1 && Math.abs(a) >= 2 && Math.abs(a) <= 3 && Math.floorMod(o, 3) == 0 && o > 7 && o < 17) {
+				return Blocks.OAK_STAIRS.defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, s.out().getOpposite());
+			}
+			if (o == 18 && Math.abs(a) <= 1 && h == 1) return Blocks.CHISELED_STONE_BRICKS.defaultBlockState();
+			if (o == 18 && a == 0 && h == 2) return Blocks.CANDLE.defaultBlockState();
+			// The spire over the door, as high as the roof allows.
+			if (o == 6 && Math.abs(a) == 2 && h >= 6 && h < height) return Blocks.STONE_BRICK_WALL.defaultBlockState();
+			return null;
+		}
+		boolean pen = Math.abs(a) >= 8 && Math.abs(a) <= 12 && o >= 8 && o <= 20;
+		if (pen && (Math.abs(a) == 8 || o == 8 || o == 20 || Math.floorMod(o - 8, 4) == 0) && h >= 1 && h <= 3) return Blocks.IRON_BARS.defaultBlockState();
+		if (pen && h == 1 && Level8Caves.unit(0, x, 108, z, 109) < 0.05) return Blocks.BONE_BLOCK.defaultBlockState();
+		return null;
+	}
+
+	/** The hive: paper cocoons over the walls and roof, eggs in clutches, a great cocoon in the middle. */
+	private static @Nullable BlockState hive(Side s, int a, int o, int x, int h, int z) {
+		double edge = Math.hypot(a / (HALF - 1.5), (o - s.depth() * HALF) / (s.depth() * HALF - 1.5));
+		double r = Level8Caves.unit(0, x, h, z, 110);
+		if (Math.abs(a) <= 1) return null;
+		if (h >= 1 && edge > 0.72 && r < 0.6) return (r < 0.3 ? Blocks.WOOL.white() : Blocks.WOOL.lightGray()).defaultBlockState();
+		double mid = Math.hypot(a, o - s.depth() * HALF);
+		if (mid < 3.5 && h >= 1 && h <= 5 - (int) mid) return Blocks.WOOL.white().defaultBlockState();
+		// Egg film in clutches (frogspawn would need water under it).
+		if (h == 1 && Level8Caves.unit(0, x, 111, z, 112) < 0.04) return Blocks.CARPET.white().defaultBlockState();
+		return null;
+	}
+
+	/** Hammotz camp 4: two tents, a rope line, a gear rack, a fire pit; the back wall with the door to 203. */
+	private static @Nullable BlockState camp4(int a, int o, int x, int h, int z) {
+		for (int tent : new int[] {-6, 6}) {
+			int ta = a - tent, to = o - 12;
+			if (Math.abs(ta) <= 2 && Math.abs(to) <= 2) {
+				if (Math.abs(ta) == 2 && Math.abs(to) == 2 && h >= 1 && h <= 2) return Blocks.SPRUCE_FENCE.defaultBlockState();
+				if (h == 3) return (tent < 0 ? Blocks.WOOL.orange() : Blocks.WOOL.green()).defaultBlockState();
+				if (h == 1 && Math.abs(ta) <= 1 && Math.abs(to) <= 1) return Blocks.CARPET.gray().defaultBlockState();
+				return null;
+			}
+		}
+		if (a == 0 && o == 18 && h == 1) return Blocks.CAMPFIRE.defaultBlockState();
+		// The gear rack: posts and a rail of chains, a chest at its foot.
+		if (a == -3 && o >= 20 && o <= 24 && (o == 20 || o == 24) && h >= 1 && h <= 4) return Blocks.SPRUCE_FENCE.defaultBlockState();
+		if (a == -3 && o > 20 && o < 24 && h == 4) return Blocks.SPRUCE_SLAB.defaultBlockState();
+		if (a == -3 && o > 20 && o < 24 && h == 3) return Blocks.IRON_CHAIN.defaultBlockState();
+		if (a == -4 && o == 22 && h == 1) return Blocks.CHEST.defaultBlockState();
+		// A rope line between the tents.
+		if (o == 12 && Math.abs(a) <= 3 && h == 3) return Blocks.IRON_CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.ChainBlock.AXIS,
+				Direction.Axis.X);
+		return null;
+	}
+
+	/** The back of camp 4: rock, but a door to Level 203 on the middle line, a step of floor before it. */
+	private static BlockState camp4Door(Side s, int a, int o, int x, int y, int z) {
+		int[] before = s.world(0, HALF + DOOR_O - 1);
+		int h = y - (s.ground(before[0], before[1]) + 1);
+		if (a != 0 || o > DOOR_O + 1 || h < 0 || h > 1) return Blocks.STONE.defaultBlockState();
+		if (o == DOOR_O + 1) return Blocks.AIR.defaultBlockState();
+		return Blocks.DARK_OAK_DOOR.defaultBlockState().setValue(net.minecraft.world.level.block.DoorBlock.FACING, s.out().getOpposite())
+				.setValue(net.minecraft.world.level.block.DoorBlock.HALF, h == 0 ? net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER
+						: net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER);
+	}
+
+	/** Behind 203's door, standing on that step. */
+	static boolean door203(int x, int y, int z) {
+		return !CAMP4.passage(x, y, z) && CAMP4.inside(x, y, z) && CAMP4.across(x, z) == 0 && CAMP4.outward(x, z) - HALF == DOOR_O + 1;
+	}
+
+	/** The cold pool: black water sunk in the middle under frosted rock, ice about the rim, the ground cracked by it. */
+	static boolean poolAt(Side s, int x, int z) {
+		Vec3 m = s.middle();
+		return Math.hypot(x + 0.5 - m.x, z + 0.5 - m.z) <= POOL_RADIUS;
+	}
+
+	private static @Nullable BlockState pool(Side s, int a, int o, int x, int h, int z) {
+		if (poolAt(s, x, z)) return h == 0 ? Blocks.WATER.defaultBlockState() : null;
+		Vec3 m = s.middle();
+		double d = Math.hypot(x + 0.5 - m.x, z + 0.5 - m.z);
+		if (h == 0 && d <= POOL_RADIUS + 2 && Level8Caves.unit(0, x, 113, z, 114) < 0.5) return Blocks.PACKED_ICE.defaultBlockState();
+		if (h == 0 && crack(s, x, z)) return Blocks.SUSPICIOUS_GRAVEL.defaultBlockState();
+		return null;
+	}
+
+	/** A patch of cracked ground by the pool that gives way (Level8Ancient): a 3-block cross near the far wall. */
+	static boolean crack(Side s, int x, int z) {
+		int[] c = s.world(5, HALF + s.depth() * HALF + POOL_RADIUS + 3);
+		return Math.abs(x - c[0]) + Math.abs(z - c[1]) <= 1;
+	}
+
+	/** The old camps: a chasm across the cave, a plank bridge over it, rotten tents and dumped supplies either side. */
+	static boolean pit(int o) {
+		return o >= 13 && o <= 16;
+	}
+
+	private static @Nullable BlockState oldCamp(Side s, int a, int o, int x, int h, int z) {
+		if (pit(o)) return Math.abs(a) <= 1 && h == 0 ? Blocks.OAK_PLANKS.defaultBlockState() : null;
+		for (int[] t : new int[][] {{-6, 7}, {5, 22}, {-5, 24}}) {
+			int ta = a - t[0], to = o - t[1];
+			if (Math.abs(ta) <= 2 && Math.abs(to) <= 2) {
+				if (Math.abs(ta) == 2 && Math.abs(to) == 2 && h >= 1 && h <= 2) return Blocks.DARK_OAK_FENCE.defaultBlockState();
+				if (h == 3 && Level8Caves.unit(0, x, 115, z, 116) < 0.7) return Blocks.WOOL.brown().defaultBlockState();
+				return null;
+			}
+		}
+		if (h == 1 && Math.abs(a) >= 4 && Level8Caves.unit(0, x, 117, z, 118) < 0.04) return Blocks.BARREL.defaultBlockState();
+		if (h == 1 && Math.abs(a) >= 4 && Level8Caves.unit(0, x, 119, z, 120) < 0.03) return Blocks.CHEST.defaultBlockState();
+		// Old lantern posts, fallen dark.
+		if (Math.abs(a) == 2 && Math.floorMod(o, 9) == 4 && !pit(o)) return h >= 1 && h <= 3 ? Blocks.DARK_OAK_FENCE.defaultBlockState()
+				: h == 4 ? Blocks.LANTERN.defaultBlockState() : null;
+		return null;
+	}
+
+	/** The road: rock floor turning to rubble then asphalt down the middle, a dim light growing at the far end. */
+	private static @Nullable BlockState road(int a, int o, int x, int h, int z) {
+		if (h == 0 && Math.abs(a) <= 3) {
+			if (o < 6) return Level8Caves.unit(0, x, 121, z, 122) < o / 6.0 ? Blocks.GRAVEL.defaultBlockState() : null;
+			if (o < 10) return Level8Caves.unit(0, x, 121, z, 122) < (o - 6) / 4.0 ? Blocks.CONCRETE.black().defaultBlockState() : Blocks.GRAVEL.defaultBlockState();
+			return a == 0 && Math.floorMod(o, 4) < 2 ? Blocks.CONCRETE.yellow().defaultBlockState() : Blocks.CONCRETE.black().defaultBlockState();
+		}
+		// The light at the end: a glow set into the far wall at eye height.
+		if (Math.abs(a) <= 1 && o >= ROAD_END && h >= 1 && h <= 3) return Blocks.OCHRE_FROGLIGHT.defaultBlockState();
+		return null;
+	}
+
+	/** Where the road's light is; walk up to it and the level ends (Level8Ancient). */
+	static final int ROAD_END = 27;
 
 	/** Neo Moville: yellow-white mats over the floor and pools, glowing growth, a route of lanterns down the middle. */
 	private static @Nullable BlockState movile(int a, int o, int x, int h, int z) {

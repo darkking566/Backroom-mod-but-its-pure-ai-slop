@@ -12,6 +12,7 @@ import net.minecraft.world.InteractionHand;
 import dev.noclip.backrooms.level0.ModItems;
 import dev.noclip.backrooms.level0.FlashlightItem;
 import dev.noclip.backrooms.core.FlashlightRules;
+import dev.noclip.backrooms.TestFilter;
 import dev.noclip.backrooms.core.LevelExits;
 import dev.noclip.backrooms.core.gravity.Gravity;
 import dev.noclip.backrooms.core.gravity.StillWaterBlock;
@@ -58,664 +59,795 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			List<int[]> caves = reachable(seed, 400);
 			context.waitTicks(120); // the level's title card fades first
 
-			// 1. The three profiles in down caves, and one sideways cave.
-			for (Level8Caves.Type type : new Level8Caves.Type[] {Level8Caves.Type.TUBE, Level8Caves.Type.VADOSE, Level8Caves.Type.BREAKDOWN}) {
-				Level8Caves.Cell cell = find(seed, caves, c -> c.type() == type && c.gravity() == Direction.DOWN && !c.lying());
-				shootCave(context, game, seed, cell, "l8_b06_" + type.name().toLowerCase());
-			}
-			Level8Caves.Cell sideways = find(seed, caves, c -> c.gravity().getAxis().isHorizontal() && c.type() != Level8Caves.Type.VADOSE);
-			shootCave(context, game, seed, sideways, "l8_b06_sideways_" + sideways.gravity().getSerializedName());
-
-			// 2. Walk a real tunnel from a down cave into a sideways one: you turn, land on its floor, barely hurt.
+			// Shared between sections: the tunnel's cave pair (reshuffle reuses it), the headquarters door, how far in the nest walk got.
 			int[] pair = null;
-			Direction way = null;
-			for (int[] c : caves) {
-				// not the avenue's caves: step 3 reshuffles this one, and the avenue never does
-				// nor caves that may suddenly turn (B05) while the test stands in them
-				if (Level8Caves.gravity(seed, c[0], c[1], c[2]) != Direction.DOWN || Level8Avenue.kind(c[0], c[1], c[2]) != null
-						|| Level8Caves.flippable(seed, c[0], c[1], c[2])) continue;
-				for (Direction d : Direction.Plane.HORIZONTAL) {
-					if (Level8Caves.open(seed, c[0], c[1], c[2], d) && !Level8Caves.flippable(seed, c[0] + d.getStepX(), c[1], c[2] + d.getStepZ())
-							&& Level8Caves.gravity(seed, c[0] + d.getStepX(), c[1], c[2] + d.getStepZ()).getAxis().isHorizontal()) {
-						pair = c;
-						way = d;
-						break;
-					}
-				}
-				if (pair != null) break;
-			}
-			check(pair != null, "no tunnel from a down cave into a sideways one among the first caves");
-			crossSeam(context, game, seed, pair, way);
-
-			// 2b. B08: standing in the caves' still water chills you (it is not a real fluid, isInWater misses it).
-			server.runOnServer(s -> {
-				ServerPlayer p = player(s);
-				p.setGameMode(GameType.SURVIVAL);
-				ServerLevel level = Level8.active(s);
-				// pulling toward the player's own floor (the default pull is up, which carried a sideways player out of it)
-				BlockState water = Level8Blocks.STILL_WATER.defaultBlockState().setValue(StillWaterBlock.PULL, Gravity.of(p));
-				BlockPos middle = BlockPos.containing(p.getBoundingBox().getCenter());
-				for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-2, -2, -2), middle.offset(2, 2, 2))) {
-					if (level.getBlockState(pos).isAir()) level.setBlock(pos, water, 3);
-				}
-				Cold.set(p, 0.0);
-			});
-			context.waitTicks(70);
-			server.runOnServer(s -> {
-				ServerPlayer p = player(s);
-				check(Cold.get(p) >= 3.0, "still water did not chill: cold=" + Cold.get(p) + ", gravity " + Gravity.of(p) + " at " + p.position()
-						+ " feet " + p.level().getBlockState(p.blockPosition()) + " eye " + p.level().getBlockState(BlockPos.containing(p.getEyePosition()))
-						+ " mode " + p.gameMode() + " in water " + Level8Events.inWater(Level8.active(s), p));
-				ServerLevel level = Level8.active(s);
-				for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(p.getBoundingBox().getCenter()).offset(-3, -3, -3), BlockPos.containing(p.getBoundingBox().getCenter()).offset(3, 3, 3))) {
-					if (level.getBlockState(pos).is(Level8Blocks.STILL_WATER)
-							&& Level8Caves.fill(seed, Level8Caves.Versions.NONE, pos.getX(), pos.getY(), pos.getZ()) != Level8Caves.Fill.PUDDLE) {
-						level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-					}
-				}
-				Cold.set(p, 0.0);
-			});
-
-			// 2c. B08: a carbon dioxide cave takes your breath even out of the water.
-			Level8Caves.Cell co2 = null;
-			for (int cx = -12; cx <= 12 && co2 == null; cx++) {
-				for (int cy = 1; cy < 7 && co2 == null; cy++) {
-					for (int cz = -12; cz <= 12 && co2 == null; cz++) {
-						Level8Caves.Cell c = Level8Caves.cell(seed, cx, cy, cz, 0);
-						if (c.type() != Level8Caves.Type.ROCK && c.gravity() == Direction.DOWN && Level8Caves.air(seed, cx, cy, cz) == Level8Caves.Air.CO2) co2 = c;
-					}
-				}
-			}
-			check(co2 != null, "no carbon dioxide cave near the middle");
-			Level8Caves.Cell bad = co2;
-			Vec3 badFeet = bad.center().add(eyeLocal(seed, bad)).subtract(0, 1.62, 0);
-			server.runOnServer(s -> {
-				ServerPlayer p = player(s);
-				p.setGameMode(GameType.SPECTATOR);
-				Gravity.set(p, Direction.DOWN);
-				p.teleportTo(Level8.active(s), badFeet.x, badFeet.y, badFeet.z, Set.of(), 0, 0, true);
-			});
-			game.getConnection().waitForChunksDownload();
-			server.runOnServer(s -> {
-				player(s).setGameMode(GameType.SURVIVAL);
-				player(s).setAirSupply(player(s).getMaxAirSupply());
-			});
-			context.waitTicks(60);
-			server.runOnServer(s -> check(player(s).getAirSupply() <= 260, "carbon dioxide left the breath at " + player(s).getAirSupply()));
-			server.runOnServer(s -> player(s).setAirSupply(player(s).getMaxAirSupply()));
-
-			// 3. Reshuffle a cave in loaded chunks: its body is rewritten to the next version, its seams untouched.
-			int[] here = {pair[0], pair[1], pair[2]};
-			check(Level8Caves.shuffles(seed, here[0], here[1], here[2]), "the down cave by the tunnel does not reshuffle");
-			// back to that cave (step 2c left you in a carbon dioxide cave that may be far away)
-			Vec3 back = Level8Caves.tunnelEnd(seed, here[0], here[1], here[2]);
-			server.runOnServer(s -> {
-				player(s).setGameMode(GameType.SPECTATOR);
-				player(s).teleportTo(Level8.active(s), back.x, back.y, back.z, Set.of(), 0, 0, true);
-			});
-			game.getConnection().waitForChunksDownload();
-			context.waitTicks(20);
-			Level8Caves.Cell before = Level8Caves.cell(seed, here[0], here[1], here[2], 0);
-			Level8Caves.Cell after = Level8Caves.cell(seed, here[0], here[1], here[2], 1);
-			server.runOnServer(s -> {
-				long t0 = System.nanoTime();
-				Level8Shuffle.bump(Level8.active(s), here[0], here[1], here[2]);
-				System.out.println("[l8_b06] rewriting one loaded cave took " + (System.nanoTime() - t0) / 1_000_000 + " ms");
-			});
-			context.waitTicks(5);
-			server.runOnServer(s -> {
-				ServerLevel level = Level8.active(s);
-				check(Level8Shuffle.version(level, here[0], here[1], here[2]) == 1, "the bump did not take");
-				matches(level, seed, after, "rewritten in loaded chunks");
-				seamsKept(level, seed, before, after);
-			});
-			// The client got the new blocks too.
-			BlockPos changed = server.computeOnServer(s -> firstDifference(seed, before, after));
-			check(changed != null, "versions 0 and 1 of the cave are the same");
-			BlockState want = server.computeOnServer(s -> Level8.active(s).getBlockState(changed));
-			context.waitTicks(10);
-			check(context.computeOnClient(c -> c.level.getBlockState(changed)) == want, "the client still shows the old cave at " + changed);
-
-			// 4. Leave a cave for three minutes: it is another cave when you come back (its chunks unloaded meanwhile).
-			Level8Caves.Cell lost = find(seed, caves, c -> Level8Caves.shuffles(seed, c.cx(), c.cy(), c.cz()) && c.gravity() == Direction.DOWN
-					&& c.type() != Level8Caves.Type.VADOSE && Level8Caves.cell(seed, c.cx(), c.cy(), c.cz(), 1).type() != Level8Caves.Type.VADOSE
-					&& c.type() != Level8Caves.cell(seed, c.cx(), c.cy(), c.cz(), 1).type()
-					&& !(c.cx() == here[0] && c.cy() == here[1] && c.cz() == here[2]));
-			shootCave(context, game, seed, lost, "l8_b06_shuffle_before");
-			check(server.computeOnServer(s -> Level8Shuffle.seen(Level8.active(s), lost.cx(), lost.cy(), lost.cz())), "standing in the cave did not count as near it");
-			Vec3 far = lost.center().add(40 * Level8Caves.CELL, 0, 0);
-			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), far.x, far.y, far.z, Set.of(), 0, 0, true));
-			int chx = Level8Caves.CELL * lost.cx() >> 4, chz = Level8Caves.CELL * lost.cz() >> 4;
-			server.waitFor(s -> Level8.active(s).getChunkSource().getChunkNow(chx, chz) == null, 1200);
-			server.runOnServer(s -> Level8Shuffle.age(Level8.active(s), Level8Shuffle.AWAY_TICKS));
-			server.waitFor(s -> Level8Shuffle.version(Level8.active(s), lost.cx(), lost.cy(), lost.cz()) == 1, 60);
-			shootCave(context, game, seed, lost, "l8_b06_shuffle_after");
-			Level8Caves.Cell lostNow = Level8Caves.cell(seed, lost.cx(), lost.cy(), lost.cz(), 1);
-			server.runOnServer(s -> matches(Level8.active(s), seed, lostNow, "rewritten as its chunks loaded again"));
-
-			// 5. B09: the Ninth Avenue's first leg runs east from the first cave: markers on the wall with their
-			// numbers, and a walkway you just walk along (forward key only, no jumping).
-			Vec3 legStart = Level8Avenue.line().get(1), legEnd = Level8Avenue.line().get(5);
-			Vec3 walkFrom = new Vec3(legStart.x, Math.floor(legStart.y) - 2, legStart.z);
-			server.runOnServer(s -> {
-				ServerPlayer p = player(s);
-				p.setGameMode(GameType.SURVIVAL);
-				p.setHealth(p.getMaxHealth());
-				Gravity.set(p, Direction.DOWN);
-				p.teleportTo(Level8.active(s), walkFrom.x, walkFrom.y, walkFrom.z, Set.of(), Direction.EAST.toYRot(), 5, true);
-				p.setDeltaMovement(Vec3.ZERO);
-			});
-			game.getConnection().waitForChunksDownload();
-			context.waitTicks(40);
-			int[] seen = server.computeOnServer(s -> {
-				ServerLevel level = Level8.active(s);
-				int blocks = 0, numbered = 0;
-				for (Level8Waymarks.Marker m : Level8Waymarks.markers(seed).values()) {
-					if (m.pos().distToCenterSqr(walkFrom) > 80 * 80 || level.getChunkSource().getChunkNow(m.pos().getX() >> 4, m.pos().getZ() >> 4) == null) continue;
-					if (!level.getBlockState(m.pos()).is(Level8Blocks.WAYMARK)) continue;
-					blocks++;
-					if (!level.getEntitiesOfClass(Display.TextDisplay.class, new AABB(m.pos()).inflate(1.5)).isEmpty()) numbered++;
-				}
-				return new int[] {blocks, numbered};
-			});
-			check(seen[0] >= 2, "only " + seen[0] + " avenue markers near the first leg");
-			check(seen[1] == seen[0], "markers without their numbers: " + (seen[0] - seen[1]) + " of " + seen[0]);
-			Vec3 nearest = server.computeOnServer(s -> Level8Waymarks.markers(seed).values().stream().map(m -> Vec3.atCenterOf(m.pos()))
-					.min(java.util.Comparator.comparingDouble(v -> v.distanceToSqr(walkFrom))).orElseThrow());
-			context.runOnClient(c -> {
-				Vec3 look = nearest.subtract(c.player.getEyePosition());
-				c.player.setYRot((float) Math.toDegrees(Math.atan2(-look.x, look.z)));
-				c.player.setXRot((float) -Math.toDegrees(Math.atan2(look.y, Math.hypot(look.x, look.z))));
-			});
-			context.waitTicks(5);
-			context.takeScreenshot("l8_b09_avenue_marker_dark");
-			context.getInput().holdKey(o -> o.keyUp);
-			for (int i = 0; i < 100; i++) {
-				context.runOnClient(c -> {
-					Vec3 go = legEnd.subtract(c.player.position());
-					c.player.setYRot((float) Math.toDegrees(Math.atan2(-go.x, go.z)));
-				});
-				context.waitTicks(1);
-			}
-			context.getInput().releaseKey(o -> o.keyUp);
-			Vec3 walked = server.computeOnServer(s -> player(s).position());
-			double along = walked.x - walkFrom.x;
-			System.out.println("L8 AVENUE: walked " + String.format("%.1f", along) + " blocks in 5 s, from " + walkFrom + " to " + walked);
-			check(along >= 15, "walked only " + String.format("%.1f", along) + " blocks along the avenue in 5 s, at " + walked);
-			check(Math.abs(walked.y - walkFrom.y) <= 3, "the walkway went up or down too much: " + walkFrom.y + " -> " + walked.y);
-			context.takeScreenshot("l8_b09_avenue_walked");
-
-			// 6. B10: the flashlight reaches a third as far and drains three times as fast; a torch put down off the
-			// avenue (with the real use key) crumbles once nobody has been near it for two minutes.
-			int[] spot = caves.stream().filter(c -> Level8Avenue.kind(c[0], c[1], c[2]) == null && Level8Caves.gravity(seed, c[0], c[1], c[2]) == Direction.DOWN
-					&& !Level8Caves.flippable(seed, c[0], c[1], c[2]) && Level8Caves.air(seed, c[0], c[1], c[2]) == Level8Caves.Air.NORMAL).findFirst().orElseThrow();
-			Vec3 end = Level8Caves.tunnelEnd(seed, spot[0], spot[1], spot[2]);
-			BlockPos stand = BlockPos.containing(end.x, Math.floor(end.y) - 2, end.z);
-			server.runOnServer(s -> {
-				ServerPlayer p = player(s);
-				p.setGameMode(GameType.SURVIVAL);
-				p.teleportTo(Level8.active(s), stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, Set.of(), 0, 90, true);
-				ItemStack light = new ItemStack(ModItems.FLASHLIGHT);
-				FlashlightItem.setLit(light, true);
-				p.setItemInHand(InteractionHand.OFF_HAND, light);
-				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TORCH, 4));
-			});
-			game.getConnection().waitForChunksDownload();
-			context.waitTicks(10);
-			int battery0 = server.computeOnServer(s -> FlashlightItem.battery(player(s).getOffhandItem()));
-			context.waitTicks(41);
-			int battery1 = server.computeOnServer(s -> FlashlightItem.battery(player(s).getOffhandItem()));
-			check(battery0 - battery1 >= 2 * Level8Entropy.DRAIN && battery0 - battery1 <= 3 * Level8Entropy.DRAIN,
-					"the flashlight drained " + (battery0 - battery1) + " in two seconds, not " + 2 * Level8Entropy.DRAIN);
-			check(server.computeOnServer(s -> FlashlightRules.evaluate(Level8.active(s), player(s), false)).maxRange() < 7, "the beam is not shorter");
-			context.runOnClient(c -> c.player.setXRot(10));
-			context.waitTicks(5);
-			context.takeScreenshot("l8_b10_flashlight_play");
-			context.runOnClient(c -> c.player.setXRot(90));
-			context.waitTicks(3);
-			context.getInput().pressKey(o -> o.keyUse);
-			context.waitTicks(5);
-			BlockPos torch = server.computeOnServer(s -> {
-				for (BlockPos q : BlockPos.betweenClosed(stand.offset(-1, -1, -1), stand.offset(1, 1, 1))) {
-					if (Level8.active(s).getBlockState(q).is(Blocks.TORCH)) return q.immutable();
-				}
-				return null;
-			});
-			check(torch != null, "the use key put no torch down at " + stand);
-			check(server.computeOnServer(s -> Level8Entropy.marked(Level8.active(s), torch)), "the torch was not kept as a mark");
-			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), stand.getX() + 48.5, stand.getY(), stand.getZ() + 0.5, Set.of(), 0, 0, true));
-			context.waitTicks(25);
-			check(server.computeOnServer(s -> Level8.active(s).getBlockState(torch).is(Blocks.TORCH)), "the torch crumbled before its time");
-			server.runOnServer(s -> Level8Entropy.age(Level8.active(s), Level8Entropy.DECAY_TICKS + 20));
-			context.waitTicks(30);
-			check(server.computeOnServer(s -> !Level8.active(s).getBlockState(torch).is(Blocks.TORCH)), "the unwatched torch did not crumble");
-
-			// 7. B12: the Empty Nest. From the walkway in through the doorway with the real keys, then the headquarters
-			// door with the use key takes you to M.E.G.'s headquarters.
-			Vec3 doorway = Level8Outpost.doorway();
 			BlockPos hqDoor = Level8Outpost.door();
-			server.runOnServer(s -> {
-				ServerPlayer p = player(s);
-				p.setGameMode(GameType.SURVIVAL);
-				p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-				p.teleportTo(Level8.active(s), doorway.x, doorway.y, doorway.z - 1.5, Set.of(), 0, 10, true);
-			});
-			game.getConnection().waitForChunksDownload();
-			context.waitTicks(30);
-			check(server.computeOnServer(s -> Level8.active(s).getBlockState(hqDoor).is(OutpostDoors.DOOR)), "no headquarters door at " + hqDoor);
-			context.takeScreenshot("l8_b12_outpost_doorway");
-			context.getInput().holdKey(o -> o.keyUp);
-			for (int t = 0; t < 100 && server.computeOnServer(s -> player(s).getZ()) < hqDoor.getZ() - 1.2; t++) {
-				context.runOnClient(c -> c.player.setYRot(0));
-				context.waitTicks(1);
+			double reached = Double.NaN;
+			if (TestFilter.section("profiles")) {
+				// 1. The three profiles in down caves, and one sideways cave.
+				for (Level8Caves.Type type : new Level8Caves.Type[] {Level8Caves.Type.TUBE, Level8Caves.Type.VADOSE, Level8Caves.Type.BREAKDOWN}) {
+					Level8Caves.Cell cell = find(seed, caves, c -> c.type() == type && c.gravity() == Direction.DOWN && !c.lying());
+					shootCave(context, game, seed, cell, "l8_b06_" + type.name().toLowerCase());
+				}
+				Level8Caves.Cell sideways = find(seed, caves, c -> c.gravity().getAxis().isHorizontal() && c.type() != Level8Caves.Type.VADOSE);
+				shootCave(context, game, seed, sideways, "l8_b06_sideways_" + sideways.gravity().getSerializedName());
 			}
-			context.getInput().releaseKey(o -> o.keyUp);
-			double reached = server.computeOnServer(s -> player(s).getZ());
-			// Through the doorway and well into the hall; its people may be about in the aisle, so the rest is a teleport.
-			check(reached >= Level8Outpost.MIN_Z + 3, "walked in only to z " + reached + ", the doorway is at " + Level8Outpost.MIN_Z);
-			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), hqDoor.getX() + 0.5, hqDoor.getY(), hqDoor.getZ() - 1.0, Set.of(), 0, 15, true));
-			context.waitTicks(5);
-			context.runOnClient(c -> c.player.setYRot(180));
-			context.waitTicks(5);
-			context.takeScreenshot("l8_b12_outpost_inside");
+			if (TestFilter.section("tunnel") || TestFilter.section("reshuffle")) {
+				// 2. Walk a real tunnel from a down cave into a sideways one: you turn, land on its floor, barely hurt.
+				Direction way = null;
+				for (int[] c : caves) {
+					// not the avenue's caves: step 3 reshuffles this one, and the avenue never does
+					// nor caves that may suddenly turn (B05) while the test stands in them
+					if (Level8Caves.gravity(seed, c[0], c[1], c[2]) != Direction.DOWN || Level8Avenue.kind(c[0], c[1], c[2]) != null
+							|| Level8Caves.flippable(seed, c[0], c[1], c[2])) continue;
+					for (Direction d : Direction.Plane.HORIZONTAL) {
+						if (Level8Caves.open(seed, c[0], c[1], c[2], d) && !Level8Caves.flippable(seed, c[0] + d.getStepX(), c[1], c[2] + d.getStepZ())
+								&& Level8Caves.gravity(seed, c[0] + d.getStepX(), c[1], c[2] + d.getStepZ()).getAxis().isHorizontal()) {
+							pair = c;
+							way = d;
+							break;
+						}
+					}
+					if (pair != null) break;
+				}
+				check(pair != null, "no tunnel from a down cave into a sideways one among the first caves");
+				crossSeam(context, game, seed, pair, way);
+			}
+			if (TestFilter.section("chill")) {
+				// 2b. B08: standing in the caves' still water chills you (it is not a real fluid, isInWater misses it).
+				server.runOnServer(s -> {
+					ServerPlayer p = player(s);
+					p.setGameMode(GameType.SURVIVAL);
+					ServerLevel level = Level8.active(s);
+					// pulling toward the player's own floor (the default pull is up, which carried a sideways player out of it)
+					BlockState water = Level8Blocks.STILL_WATER.defaultBlockState().setValue(StillWaterBlock.PULL, Gravity.of(p));
+					BlockPos middle = BlockPos.containing(p.getBoundingBox().getCenter());
+					for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-2, -2, -2), middle.offset(2, 2, 2))) {
+						if (level.getBlockState(pos).isAir()) level.setBlock(pos, water, 3);
+					}
+					Cold.set(p, 0.0);
+				});
+				context.waitTicks(70);
+				server.runOnServer(s -> {
+					ServerPlayer p = player(s);
+					check(Cold.get(p) >= 3.0, "still water did not chill: cold=" + Cold.get(p) + ", gravity " + Gravity.of(p) + " at " + p.position()
+							+ " feet " + p.level().getBlockState(p.blockPosition()) + " eye " + p.level().getBlockState(BlockPos.containing(p.getEyePosition()))
+							+ " mode " + p.gameMode() + " in water " + Level8Events.inWater(Level8.active(s), p));
+					ServerLevel level = Level8.active(s);
+					for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(p.getBoundingBox().getCenter()).offset(-3, -3, -3), BlockPos.containing(p.getBoundingBox().getCenter()).offset(3, 3, 3))) {
+						if (level.getBlockState(pos).is(Level8Blocks.STILL_WATER)
+								&& Level8Caves.fill(seed, Level8Caves.Versions.NONE, pos.getX(), pos.getY(), pos.getZ()) != Level8Caves.Fill.PUDDLE) {
+							level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+						}
+					}
+					Cold.set(p, 0.0);
+				});
+			}
+			if (TestFilter.section("co2")) {
+				// 2c. B08: a carbon dioxide cave takes your breath even out of the water.
+				Level8Caves.Cell co2 = null;
+				for (int cx = -12; cx <= 12 && co2 == null; cx++) {
+					for (int cy = 1; cy < 7 && co2 == null; cy++) {
+						for (int cz = -12; cz <= 12 && co2 == null; cz++) {
+							Level8Caves.Cell c = Level8Caves.cell(seed, cx, cy, cz, 0);
+							if (c.type() != Level8Caves.Type.ROCK && c.gravity() == Direction.DOWN && Level8Caves.air(seed, cx, cy, cz) == Level8Caves.Air.CO2) co2 = c;
+						}
+					}
+				}
+				check(co2 != null, "no carbon dioxide cave near the middle");
+				Level8Caves.Cell bad = co2;
+				Vec3 badFeet = bad.center().add(eyeLocal(seed, bad)).subtract(0, 1.62, 0);
+				server.runOnServer(s -> {
+					ServerPlayer p = player(s);
+					p.setGameMode(GameType.SPECTATOR);
+					Gravity.set(p, Direction.DOWN);
+					p.teleportTo(Level8.active(s), badFeet.x, badFeet.y, badFeet.z, Set.of(), 0, 0, true);
+				});
+				game.getConnection().waitForChunksDownload();
+				server.runOnServer(s -> {
+					player(s).setGameMode(GameType.SURVIVAL);
+					player(s).setAirSupply(player(s).getMaxAirSupply());
+				});
+				context.waitTicks(60);
+				server.runOnServer(s -> check(player(s).getAirSupply() <= 260, "carbon dioxide left the breath at " + player(s).getAirSupply()));
+				server.runOnServer(s -> player(s).setAirSupply(player(s).getMaxAirSupply()));
+			}
+			if (TestFilter.section("reshuffle")) {
+				// 3. Reshuffle a cave in loaded chunks: its body is rewritten to the next version, its seams untouched.
+				int[] here = {pair[0], pair[1], pair[2]};
+				check(Level8Caves.shuffles(seed, here[0], here[1], here[2]), "the down cave by the tunnel does not reshuffle");
+				// back to that cave (step 2c left you in a carbon dioxide cave that may be far away)
+				Vec3 back = Level8Caves.tunnelEnd(seed, here[0], here[1], here[2]);
+				server.runOnServer(s -> {
+					player(s).setGameMode(GameType.SPECTATOR);
+					player(s).teleportTo(Level8.active(s), back.x, back.y, back.z, Set.of(), 0, 0, true);
+				});
+				game.getConnection().waitForChunksDownload();
+				context.waitTicks(20);
+				Level8Caves.Cell before = Level8Caves.cell(seed, here[0], here[1], here[2], 0);
+				Level8Caves.Cell after = Level8Caves.cell(seed, here[0], here[1], here[2], 1);
+				server.runOnServer(s -> {
+					long t0 = System.nanoTime();
+					Level8Shuffle.bump(Level8.active(s), here[0], here[1], here[2]);
+					System.out.println("[l8_b06] rewriting one loaded cave took " + (System.nanoTime() - t0) / 1_000_000 + " ms");
+				});
+				context.waitTicks(5);
+				server.runOnServer(s -> {
+					ServerLevel level = Level8.active(s);
+					check(Level8Shuffle.version(level, here[0], here[1], here[2]) == 1, "the bump did not take");
+					matches(level, seed, after, "rewritten in loaded chunks");
+					seamsKept(level, seed, before, after);
+				});
+				// The client got the new blocks too.
+				BlockPos changed = server.computeOnServer(s -> firstDifference(seed, before, after));
+				check(changed != null, "versions 0 and 1 of the cave are the same");
+				BlockState want = server.computeOnServer(s -> Level8.active(s).getBlockState(changed));
+				context.waitTicks(10);
+				check(context.computeOnClient(c -> c.level.getBlockState(changed)) == want, "the client still shows the old cave at " + changed);
+			}
+			if (TestFilter.section("away")) {
+				// 4. Leave a cave for three minutes: it is another cave when you come back (its chunks unloaded meanwhile).
+				int[] here = pair == null ? new int[3] : new int[] {pair[0], pair[1], pair[2]}; // not the cave reshuffle just used
+				Level8Caves.Cell lost = find(seed, caves, c -> Level8Caves.shuffles(seed, c.cx(), c.cy(), c.cz()) && c.gravity() == Direction.DOWN
+						&& c.type() != Level8Caves.Type.VADOSE && Level8Caves.cell(seed, c.cx(), c.cy(), c.cz(), 1).type() != Level8Caves.Type.VADOSE
+						&& c.type() != Level8Caves.cell(seed, c.cx(), c.cy(), c.cz(), 1).type()
+						&& !(c.cx() == here[0] && c.cy() == here[1] && c.cz() == here[2]));
+				shootCave(context, game, seed, lost, "l8_b06_shuffle_before");
+				check(server.computeOnServer(s -> Level8Shuffle.seen(Level8.active(s), lost.cx(), lost.cy(), lost.cz())), "standing in the cave did not count as near it");
+				Vec3 far = lost.center().add(40 * Level8Caves.CELL, 0, 0);
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), far.x, far.y, far.z, Set.of(), 0, 0, true));
+				int chx = Level8Caves.CELL * lost.cx() >> 4, chz = Level8Caves.CELL * lost.cz() >> 4;
+				server.waitFor(s -> Level8.active(s).getChunkSource().getChunkNow(chx, chz) == null, 1200);
+				server.runOnServer(s -> Level8Shuffle.age(Level8.active(s), Level8Shuffle.AWAY_TICKS));
+				server.waitFor(s -> Level8Shuffle.version(Level8.active(s), lost.cx(), lost.cy(), lost.cz()) == 1, 60);
+				shootCave(context, game, seed, lost, "l8_b06_shuffle_after");
+				Level8Caves.Cell lostNow = Level8Caves.cell(seed, lost.cx(), lost.cy(), lost.cz(), 1);
+				server.runOnServer(s -> matches(Level8.active(s), seed, lostNow, "rewritten as its chunks loaded again"));
+			}
+			if (TestFilter.section("avenue")) {
+				// 5. B09: the Ninth Avenue's first leg runs east from the first cave: markers on the wall with their
+				// numbers, and a walkway you just walk along (forward key only, no jumping).
+				Vec3 legStart = Level8Avenue.line().get(1), legEnd = Level8Avenue.line().get(5);
+				Vec3 walkFrom = new Vec3(legStart.x, Math.floor(legStart.y) - 2, legStart.z);
+				server.runOnServer(s -> {
+					ServerPlayer p = player(s);
+					p.setGameMode(GameType.SURVIVAL);
+					p.setHealth(p.getMaxHealth());
+					Gravity.set(p, Direction.DOWN);
+					p.teleportTo(Level8.active(s), walkFrom.x, walkFrom.y, walkFrom.z, Set.of(), Direction.EAST.toYRot(), 5, true);
+					p.setDeltaMovement(Vec3.ZERO);
+				});
+				game.getConnection().waitForChunksDownload();
+				context.waitTicks(40);
+				int[] seen = server.computeOnServer(s -> {
+					ServerLevel level = Level8.active(s);
+					int blocks = 0, numbered = 0;
+					for (Level8Waymarks.Marker m : Level8Waymarks.markers(seed).values()) {
+						if (m.pos().distToCenterSqr(walkFrom) > 80 * 80 || level.getChunkSource().getChunkNow(m.pos().getX() >> 4, m.pos().getZ() >> 4) == null) continue;
+						if (!level.getBlockState(m.pos()).is(Level8Blocks.WAYMARK)) continue;
+						blocks++;
+						if (!level.getEntitiesOfClass(Display.TextDisplay.class, new AABB(m.pos()).inflate(1.5)).isEmpty()) numbered++;
+					}
+					return new int[] {blocks, numbered};
+				});
+				check(seen[0] >= 2, "only " + seen[0] + " avenue markers near the first leg");
+				check(seen[1] == seen[0], "markers without their numbers: " + (seen[0] - seen[1]) + " of " + seen[0]);
+				Vec3 nearest = server.computeOnServer(s -> Level8Waymarks.markers(seed).values().stream().map(m -> Vec3.atCenterOf(m.pos()))
+						.min(java.util.Comparator.comparingDouble(v -> v.distanceToSqr(walkFrom))).orElseThrow());
+				context.runOnClient(c -> {
+					Vec3 look = nearest.subtract(c.player.getEyePosition());
+					c.player.setYRot((float) Math.toDegrees(Math.atan2(-look.x, look.z)));
+					c.player.setXRot((float) -Math.toDegrees(Math.atan2(look.y, Math.hypot(look.x, look.z))));
+				});
+				context.waitTicks(5);
+				context.takeScreenshot("l8_b09_avenue_marker_dark");
+				context.getInput().holdKey(o -> o.keyUp);
+				for (int i = 0; i < 100; i++) {
+					context.runOnClient(c -> {
+						Vec3 go = legEnd.subtract(c.player.position());
+						c.player.setYRot((float) Math.toDegrees(Math.atan2(-go.x, go.z)));
+					});
+					context.waitTicks(1);
+				}
+				context.getInput().releaseKey(o -> o.keyUp);
+				Vec3 walked = server.computeOnServer(s -> player(s).position());
+				double along = walked.x - walkFrom.x;
+				System.out.println("L8 AVENUE: walked " + String.format("%.1f", along) + " blocks in 5 s, from " + walkFrom + " to " + walked);
+				check(along >= 15, "walked only " + String.format("%.1f", along) + " blocks along the avenue in 5 s, at " + walked);
+				check(Math.abs(walked.y - walkFrom.y) <= 3, "the walkway went up or down too much: " + walkFrom.y + " -> " + walked.y);
+				context.takeScreenshot("l8_b09_avenue_walked");
+			}
+			if (TestFilter.section("dark")) {
+				// 6. B10: the flashlight reaches a third as far and drains three times as fast; a torch put down off the
+				// avenue (with the real use key) crumbles once nobody has been near it for two minutes.
+				int[] spot = caves.stream().filter(c -> Level8Avenue.kind(c[0], c[1], c[2]) == null && Level8Caves.gravity(seed, c[0], c[1], c[2]) == Direction.DOWN
+						&& !Level8Caves.flippable(seed, c[0], c[1], c[2]) && Level8Caves.air(seed, c[0], c[1], c[2]) == Level8Caves.Air.NORMAL).findFirst().orElseThrow();
+				Vec3 end = Level8Caves.tunnelEnd(seed, spot[0], spot[1], spot[2]);
+				BlockPos stand = BlockPos.containing(end.x, Math.floor(end.y) - 2, end.z);
+				server.runOnServer(s -> {
+					ServerPlayer p = player(s);
+					p.setGameMode(GameType.SURVIVAL);
+					p.teleportTo(Level8.active(s), stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, Set.of(), 0, 90, true);
+					ItemStack light = new ItemStack(ModItems.FLASHLIGHT);
+					FlashlightItem.setLit(light, true);
+					p.setItemInHand(InteractionHand.OFF_HAND, light);
+					p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TORCH, 4));
+				});
+				game.getConnection().waitForChunksDownload();
+				context.waitTicks(10);
+				int battery0 = server.computeOnServer(s -> FlashlightItem.battery(player(s).getOffhandItem()));
+				context.waitTicks(41);
+				int battery1 = server.computeOnServer(s -> FlashlightItem.battery(player(s).getOffhandItem()));
+				check(battery0 - battery1 >= 2 * Level8Entropy.DRAIN && battery0 - battery1 <= 3 * Level8Entropy.DRAIN,
+						"the flashlight drained " + (battery0 - battery1) + " in two seconds, not " + 2 * Level8Entropy.DRAIN);
+				check(server.computeOnServer(s -> FlashlightRules.evaluate(Level8.active(s), player(s), false)).maxRange() < 7, "the beam is not shorter");
+				context.runOnClient(c -> c.player.setXRot(10));
+				context.waitTicks(5);
+				context.takeScreenshot("l8_b10_flashlight_play");
+				context.runOnClient(c -> c.player.setXRot(90));
+				context.waitTicks(3);
+				context.getInput().pressKey(o -> o.keyUse);
+				context.waitTicks(5);
+				BlockPos torch = server.computeOnServer(s -> {
+					for (BlockPos q : BlockPos.betweenClosed(stand.offset(-1, -1, -1), stand.offset(1, 1, 1))) {
+						if (Level8.active(s).getBlockState(q).is(Blocks.TORCH)) return q.immutable();
+					}
+					return null;
+				});
+				check(torch != null, "the use key put no torch down at " + stand);
+				check(server.computeOnServer(s -> Level8Entropy.marked(Level8.active(s), torch)), "the torch was not kept as a mark");
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), stand.getX() + 48.5, stand.getY(), stand.getZ() + 0.5, Set.of(), 0, 0, true));
+				context.waitTicks(25);
+				check(server.computeOnServer(s -> Level8.active(s).getBlockState(torch).is(Blocks.TORCH)), "the torch crumbled before its time");
+				server.runOnServer(s -> Level8Entropy.age(Level8.active(s), Level8Entropy.DECAY_TICKS + 20));
+				context.waitTicks(30);
+				check(server.computeOnServer(s -> !Level8.active(s).getBlockState(torch).is(Blocks.TORCH)), "the unwatched torch did not crumble");
+			}
+			if (TestFilter.section("nest")) {
+				// 7. B12: the Empty Nest. From the walkway in through the doorway with the real keys, then the headquarters
+				// door with the use key takes you to M.E.G.'s headquarters.
+				Vec3 doorway = Level8Outpost.doorway();
+				server.runOnServer(s -> {
+					ServerPlayer p = player(s);
+					p.setGameMode(GameType.SURVIVAL);
+					p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+					p.teleportTo(Level8.active(s), doorway.x, doorway.y, doorway.z - 1.5, Set.of(), 0, 10, true);
+				});
+				game.getConnection().waitForChunksDownload();
+				context.waitTicks(30);
+				check(server.computeOnServer(s -> Level8.active(s).getBlockState(hqDoor).is(OutpostDoors.DOOR)), "no headquarters door at " + hqDoor);
+				context.takeScreenshot("l8_b12_outpost_doorway");
+				context.getInput().holdKey(o -> o.keyUp);
+				for (int t = 0; t < 100 && server.computeOnServer(s -> player(s).getZ()) < hqDoor.getZ() - 1.2; t++) {
+					context.runOnClient(c -> c.player.setYRot(0));
+					context.waitTicks(1);
+				}
+				context.getInput().releaseKey(o -> o.keyUp);
+				reached = server.computeOnServer(s -> player(s).getZ());
+				// Through the doorway and well into the hall; its people may be about in the aisle, so the rest is a teleport.
+				check(reached >= Level8Outpost.MIN_Z + 3, "walked in only to z " + reached + ", the doorway is at " + Level8Outpost.MIN_Z);
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), hqDoor.getX() + 0.5, hqDoor.getY(), hqDoor.getZ() - 1.0, Set.of(), 0, 15, true));
+				context.waitTicks(5);
+				context.runOnClient(c -> c.player.setYRot(180));
+				context.waitTicks(5);
+				context.takeScreenshot("l8_b12_outpost_inside");
 
-			// 7b. The Empty Nest's people: all seven, the commander cannot be hurt, the rest live their days (a thirsty
-			// radio operator drinks from the barrels).
-			server.waitFor(s -> Level8Camp.people(Level8.active(s)).size() >= Level8Camp.ROSTER.size(), 400);
-			check(server.computeOnServer(s -> Level8Camp.people(Level8.active(s)).stream().filter(p -> Level8Camp.is(p, "commander"))
-					.allMatch(Person::isInvulnerable)), "the commander can be hurt");
-			server.runOnServer(s -> {
-				Camps.stock(Level8.KEY, Level8Outpost.middle()).set(Stock.Good.WATER, Stock.FULL);
-				Level8Camp.people(Level8.active(s)).stream().filter(p -> Level8Camp.is(p, "radio")).forEach(p -> Camps.setNeeds(p, 90, 0, 0));
-			});
-			server.waitFor(s -> Level8Camp.people(Level8.active(s)).stream().filter(p -> Level8Camp.is(p, "radio"))
-					.allMatch(p -> Camps.needs(p).thirst < 5), 1200);
-			context.takeScreenshot("l8_b12_outpost_people");
-			// 7c. Waymarks fade when not repainted and come back fresh.
-			BlockPos nearMark = Level8Waymarks.markers(seed).values().stream().map(m -> m.pos())
-					.min(java.util.Comparator.comparingDouble(p -> p.distSqr(hqDoor))).orElseThrow();
-			server.runOnServer(s -> Level8Upkeep.paintAll(Level8.active(s), Level8.active(s).getGameTime() - 3 * Level8Upkeep.FADE_STEP - 1));
-			server.waitFor(s -> Level8.active(s).getBlockState(nearMark).getValue(Level8WaymarkBlock.FADE) == 3, 60);
-			server.runOnServer(s -> Level8Upkeep.paintAll(Level8.active(s), Level8.active(s).getGameTime()));
-			server.waitFor(s -> Level8.active(s).getBlockState(nearMark).getValue(Level8WaymarkBlock.FADE) == 0, 60);
-			// 7d. The crew walks out of sight; back again they repaint the stalest stretches; lost, newcomers take their places.
-			server.runOnServer(s -> Level8Upkeep.startNow(Level8.active(s)));
-			server.waitFor(s -> Level8Upkeep.awayNow(Level8.active(s)) == 2, 1500);
-			long sent = server.computeOnServer(s -> Level8.active(s).getGameTime());
-			server.runOnServer(s -> Level8Upkeep.endTripNow(Level8.active(s), false));
-			check(server.computeOnServer(s -> Level8Upkeep.lastPainted(Level8.active(s), 0)) >= sent, "the crew came back and painted nothing");
-			server.waitFor(s -> Level8Camp.people(Level8.active(s)).stream().filter(p -> Level8Camp.is(p, "crew")).count() == 2
-					&& Level8Camp.people(Level8.active(s)).stream().noneMatch(Level8Upkeep::away), 1500);
-			server.runOnServer(s -> Level8Upkeep.startNow(Level8.active(s)));
-			server.waitFor(s -> Level8Upkeep.awayNow(Level8.active(s)) == 2, 1500);
-			server.runOnServer(s -> Level8Upkeep.endTripNow(Level8.active(s), true));
-			check(server.computeOnServer(s -> Level8Camp.people(Level8.active(s)).stream().noneMatch(p -> Level8Camp.is(p, "crew"))),
-					"a lost crew member came back");
-			context.waitTicks(25);
-			server.runOnServer(s -> Level8Camp.hurry(Level8.active(s)));
-			server.waitFor(s -> Level8Camp.people(Level8.active(s)).stream().filter(p -> Level8Camp.is(p, "crew")).count() == 2, 100);
-			System.out.println("L8 NEST: seven people, the radio operator drank, waymarks faded and came back, the crew went out and came back, lost ones replaced");
-			// 8. Hammotz, one cave on down the avenue (B13): six people, explorers out and back with news, the lab's food.
-			var ham = Level8Outpost.HAMMOTZ;
-			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), ham.cx() + 0.5, ham.floor(), ham.minZ() + 1.5, Set.of(), 0, 10, true));
-			server.waitFor(s -> Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ).size() >= Level8Camp.HAMMOTZ.roster().size(), 400);
-			check(server.computeOnServer(s -> Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ).stream()
-					.filter(p -> Level8Camp.is(p, "leader")).allMatch(p -> p.isInvulnerable())), "Hammotz's leader can be hurt");
-			context.waitTicks(40);
-			context.takeScreenshot("l8_b13_hammotz_inside");
-			server.runOnServer(s -> Level8Hammotz.startNow(Level8.active(s)));
-			server.waitFor(s -> Level8Hammotz.awayNow(Level8.active(s)) == 2, 1500);
-			server.runOnServer(s -> Level8Hammotz.endTripNow(Level8.active(s), false));
-			String news = server.computeOnServer(s -> ((net.minecraft.network.chat.contents.TranslatableContents) Level8Hammotz.news(Level8.active(s)).getContents()).getKey());
-			check(news.startsWith("message.noclip_backrooms.l8_explorer."), "the explorers came back with no news: " + news);
-			server.waitFor(s -> Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ).stream().filter(p -> Level8Camp.is(p, "explorer")).count() == 2
-					&& Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ).stream().noneMatch(Level8Hammotz::away), 1500);
-			server.runOnServer(s -> Level8Hammotz.startNow(Level8.active(s)));
-			server.waitFor(s -> Level8Hammotz.awayNow(Level8.active(s)) == 2, 1500);
-			server.runOnServer(s -> Level8Hammotz.endTripNow(Level8.active(s), true));
-			String lostNews = server.computeOnServer(s -> ((net.minecraft.network.chat.contents.TranslatableContents) Level8Hammotz.news(Level8.active(s)).getContents()).getKey());
-			check(lostNews.equals("message.noclip_backrooms.l8_leader.lost"), "the leader does not know who was lost: " + lostNews);
-			server.runOnServer(s -> {
-				Camps.stock(Level8.KEY, ham.middle()).set(Stock.Good.FOOD, 0);
-				Level8Hammotz.labNow(Level8.active(s));
-			});
-			server.waitFor(s -> Camps.stock(Level8.KEY, ham.middle()).count(Stock.Good.FOOD) > 0, 40);
-			System.out.println("L8 HAMMOTZ: six people, explorers back with " + news + ", the lost reported, the lab made food");
-			// 8b. The tailor serves; the guide is hired with two real right-clicks and walks us down the avenue to B14's cave.
-			check(server.computeOnServer(s -> Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ).stream().filter(p -> Level8Camp.is(p, "tailor"))
-					.allMatch(p -> dev.noclip.backrooms.core.trade.ShopRole.of(p) == dev.noclip.backrooms.core.trade.ShopRole.L8_TAILOR)), "the tailor does not serve");
-			var guideAt = server.computeOnServer(s -> Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ).stream()
-					.filter(p -> Level8Camp.is(p, "guide")).findFirst().orElseThrow().position());
-			server.runOnServer(s -> {
-				dev.noclip.backrooms.core.economy.Wallet.set(player(s), 100);
-				player(s).teleportTo(Level8.active(s), guideAt.x, guideAt.y, guideAt.z - 1.2, Set.of(), 0, 25, true);
-			});
-			context.waitTicks(10);
-			String aimed = context.computeOnClient(c -> c.hitResult instanceof net.minecraft.world.phys.EntityHitResult e ? e.getEntity().getName().getString() : String.valueOf(c.hitResult == null ? null : c.hitResult.getType()));
-			String guideWhere = server.computeOnServer(s -> Level8.active(s).getEntitiesOfClass(Person.class, player(s).getBoundingBox().inflate(6),
-					p -> true).stream().map(p -> p.getName().getString() + "@" + p.blockPosition().toShortString()).toList().toString());
-			System.out.println("L8 GUIDE AIM: " + aimed + " near " + guideWhere + " guide at " + guideAt);
-			// The lab researcher once stood in front of the guide and caught the click: anyone near steps behind us first.
-			Runnable clearGuide = () -> server.runOnServer(s -> {
-				for (var other : Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ)) {
-					if (!Level8Camp.is(other, "guide") && other.position().distanceTo(guideAt) < 3.5) other.teleportTo(guideAt.x + 1, guideAt.y, guideAt.z - 3.5);
-				}
-			});
-			clearGuide.run();
-			context.waitTicks(2);
-			context.getInput().pressKey(o -> o.keyUse);
-			context.waitTicks(10);
-			clearGuide.run();
-			context.waitTicks(2);
-			context.getInput().pressKey(o -> o.keyUse);
-			server.waitFor(s -> Level8Hammotz.guidingNow(Level8.active(s)), 40);
-			check(server.computeOnServer(s -> dev.noclip.backrooms.core.economy.Wallet.of(player(s))) == 100 - Level8Hammotz.GUIDE_PRICE, "the guide's fee was not taken once");
-			for (int t = 0; t < 2400 && server.computeOnServer(s -> Level8Hammotz.guidingNow(Level8.active(s))); t += 5) {
-				// Keep up with the guide (standing where they are).
-				server.runOnServer(s -> Level8.active(s).getEntitiesOfClass(Person.class, player(s).getBoundingBox().inflate(Level8Hammotz.WAIT + 2),
-						p -> Level8Camp.is(p, "guide")).stream().findFirst().ifPresent(g -> player(s).teleportTo(Level8.active(s), g.getX(), g.getY(), g.getZ(), Set.of(), g.getYRot(), 10, true)));
-				if (t == 300) context.takeScreenshot("l8_b13_guide_avenue");
-				context.waitTicks(5);
+				// 7b. The Empty Nest's people: all seven, the commander cannot be hurt, the rest live their days (a thirsty
+				// radio operator drinks from the barrels).
+				server.waitFor(s -> Level8Camp.people(Level8.active(s)).size() >= Level8Camp.ROSTER.size(), 400);
+				check(server.computeOnServer(s -> Level8Camp.people(Level8.active(s)).stream().filter(p -> Level8Camp.is(p, "commander"))
+						.allMatch(Person::isInvulnerable)), "the commander can be hurt");
+				server.runOnServer(s -> {
+					Camps.stock(Level8.KEY, Level8Outpost.middle()).set(Stock.Good.WATER, Stock.FULL);
+					Level8Camp.people(Level8.active(s)).stream().filter(p -> Level8Camp.is(p, "radio")).forEach(p -> Camps.setNeeds(p, 90, 0, 0));
+				});
+				server.waitFor(s -> Level8Camp.people(Level8.active(s)).stream().filter(p -> Level8Camp.is(p, "radio"))
+						.allMatch(p -> Camps.needs(p).thirst < 5), 1200);
+				context.takeScreenshot("l8_b12_outpost_people");
+				// 7c. Waymarks fade when not repainted and come back fresh.
+				BlockPos nearMark = Level8Waymarks.markers(seed).values().stream().map(m -> m.pos())
+						.min(java.util.Comparator.comparingDouble(p -> p.distSqr(hqDoor))).orElseThrow();
+				server.runOnServer(s -> Level8Upkeep.paintAll(Level8.active(s), Level8.active(s).getGameTime() - 3 * Level8Upkeep.FADE_STEP - 1));
+				server.waitFor(s -> Level8.active(s).getBlockState(nearMark).getValue(Level8WaymarkBlock.FADE) == 3, 60);
+				server.runOnServer(s -> Level8Upkeep.paintAll(Level8.active(s), Level8.active(s).getGameTime()));
+				server.waitFor(s -> Level8.active(s).getBlockState(nearMark).getValue(Level8WaymarkBlock.FADE) == 0, 60);
+				// 7d. The crew walks out of sight; back again they repaint the stalest stretches; lost, newcomers take their places.
+				server.runOnServer(s -> Level8Upkeep.startNow(Level8.active(s)));
+				server.waitFor(s -> Level8Upkeep.awayNow(Level8.active(s)) == 2, 1500);
+				long sent = server.computeOnServer(s -> Level8.active(s).getGameTime());
+				server.runOnServer(s -> Level8Upkeep.endTripNow(Level8.active(s), false));
+				check(server.computeOnServer(s -> Level8Upkeep.lastPainted(Level8.active(s), 0)) >= sent, "the crew came back and painted nothing");
+				server.waitFor(s -> Level8Camp.people(Level8.active(s)).stream().filter(p -> Level8Camp.is(p, "crew")).count() == 2
+						&& Level8Camp.people(Level8.active(s)).stream().noneMatch(Level8Upkeep::away), 1500);
+				server.runOnServer(s -> Level8Upkeep.startNow(Level8.active(s)));
+				server.waitFor(s -> Level8Upkeep.awayNow(Level8.active(s)) == 2, 1500);
+				server.runOnServer(s -> Level8Upkeep.endTripNow(Level8.active(s), true));
+				check(server.computeOnServer(s -> Level8Camp.people(Level8.active(s)).stream().noneMatch(p -> Level8Camp.is(p, "crew"))),
+						"a lost crew member came back");
+				context.waitTicks(25);
+				server.runOnServer(s -> Level8Camp.hurry(Level8.active(s)));
+				server.waitFor(s -> Level8Camp.people(Level8.active(s)).stream().filter(p -> Level8Camp.is(p, "crew")).count() == 2, 100);
+				System.out.println("L8 NEST: seven people, the radio operator drank, waymarks faded and came back, the crew went out and came back, lost ones replaced");
 			}
-			Vec3 dest = Level8Hammotz.way().getLast();
-			double off = server.computeOnServer(s -> player(s).position().distanceTo(dest));
-			check(off < 6, "the guide stopped " + off + " from the destination cave");
-			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), hqDoor.getX() + 0.5, hqDoor.getY(), hqDoor.getZ() - 1.0, Set.of(), 0, 15, true));
-			server.runOnServer(s -> Level8Hammotz.guideHomeNow(Level8.active(s)));
-			server.waitFor(s -> Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ).stream().filter(p -> Level8Camp.is(p, "guide")).count() == 1, 100);
-			System.out.println("L8 GUIDE: hired for " + Level8Hammotz.GUIDE_PRICE + ", walked " + Level8Hammotz.way().size() + " stops to " + off + " from the destination, home again");
-			// 9. The bonfire community (B14): its fires follow the food; fishers bring fish; work buys a bath and a bunk; Kara's story.
-			var fire = Level8Outpost.BONFIRE;
-			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), fire.cx() + 0.5, fire.floor(), fire.minZ() + 1.5, Set.of(), 0, 10, true));
-			server.waitFor(s -> Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE).size() >= Level8Camp.BONFIRE.roster().size(), 400);
-			BlockPos lesser = new BlockPos(fire.cx() + Level8Outpost.FIRES[1][0], fire.floor(), fire.minZ() + Level8Outpost.FIRES[1][1]);
-			server.runOnServer(s -> Level8Bonfire.stock().set(Stock.Good.FOOD, Stock.FULL));
-			server.waitFor(s -> Level8.active(s).getBlockState(lesser).getValue(net.minecraft.world.level.block.CampfireBlock.LIT), 60);
-			context.waitTicks(20);
-			context.takeScreenshot("l8_b14_bonfire_fed");
-			server.runOnServer(s -> Level8Bonfire.stock().set(Stock.Good.FOOD, 0));
-			server.waitFor(s -> !Level8.active(s).getBlockState(lesser).getValue(net.minecraft.world.level.block.CampfireBlock.LIT), 60);
-			context.waitTicks(20);
-			context.takeScreenshot("l8_b14_bonfire_hungry");
-			server.runOnServer(s -> Level8Bonfire.fishNow(Level8.active(s)));
-			server.waitFor(s -> Level8Bonfire.fishersAway(Level8.active(s)) == 2, 1500);
-			server.runOnServer(s -> {
-				Level8Bonfire.stock().set(Stock.Good.FOOD, 0);
-				Level8Bonfire.endFishingNow(Level8.active(s));
-			});
-			check(server.computeOnServer(s -> Level8Bonfire.stock().count(Stock.Good.FOOD)) == 2 * Level8Bonfire.CATCH, "the fishers brought no fish");
-			// Work: a bucket of water to the keeper, with a real right-click.
-			var keeperAt = server.computeOnServer(s -> Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE).stream().filter(p -> Level8Camp.is(p, "keeper")).findFirst().orElseThrow().position());
-			server.runOnServer(s -> {
-				// Anyone wandering between us and the keeper would catch the click (the camp cook did once): step them aside.
-				for (var other : Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE)) {
-					if (!Level8Camp.is(other, "keeper") && other.position().distanceTo(keeperAt) < 3.5) other.teleportTo(keeperAt.x + 5, keeperAt.y, keeperAt.z - 4);
+			if (TestFilter.section("hammotz")) {
+				// 8. Hammotz, one cave on down the avenue (B13): six people, explorers out and back with news, the lab's food.
+				var ham = Level8Outpost.HAMMOTZ;
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), ham.cx() + 0.5, ham.floor(), ham.minZ() + 1.5, Set.of(), 0, 10, true));
+				server.waitFor(s -> Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ).size() >= Level8Camp.HAMMOTZ.roster().size(), 400);
+				check(server.computeOnServer(s -> Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ).stream()
+						.filter(p -> Level8Camp.is(p, "leader")).allMatch(p -> p.isInvulnerable())), "Hammotz's leader can be hurt");
+				context.waitTicks(40);
+				context.takeScreenshot("l8_b13_hammotz_inside");
+				server.runOnServer(s -> Level8Hammotz.startNow(Level8.active(s)));
+				server.waitFor(s -> Level8Hammotz.awayNow(Level8.active(s)) == 2, 1500);
+				server.runOnServer(s -> Level8Hammotz.endTripNow(Level8.active(s), false));
+				String news = server.computeOnServer(s -> ((net.minecraft.network.chat.contents.TranslatableContents) Level8Hammotz.news(Level8.active(s)).getContents()).getKey());
+				check(news.startsWith("message.noclip_backrooms.l8_explorer."), "the explorers came back with no news: " + news);
+				server.waitFor(s -> Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ).stream().filter(p -> Level8Camp.is(p, "explorer")).count() == 2
+						&& Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ).stream().noneMatch(Level8Hammotz::away), 1500);
+				server.runOnServer(s -> Level8Hammotz.startNow(Level8.active(s)));
+				server.waitFor(s -> Level8Hammotz.awayNow(Level8.active(s)) == 2, 1500);
+				server.runOnServer(s -> Level8Hammotz.endTripNow(Level8.active(s), true));
+				String lostNews = server.computeOnServer(s -> ((net.minecraft.network.chat.contents.TranslatableContents) Level8Hammotz.news(Level8.active(s)).getContents()).getKey());
+				check(lostNews.equals("message.noclip_backrooms.l8_leader.lost"), "the leader does not know who was lost: " + lostNews);
+				server.runOnServer(s -> {
+					Camps.stock(Level8.KEY, ham.middle()).set(Stock.Good.FOOD, 0);
+					Level8Hammotz.labNow(Level8.active(s));
+				});
+				server.waitFor(s -> Camps.stock(Level8.KEY, ham.middle()).count(Stock.Good.FOOD) > 0, 40);
+				System.out.println("L8 HAMMOTZ: six people, explorers back with " + news + ", the lost reported, the lab made food");
+			}
+			if (TestFilter.section("guide")) {
+				// 8b. The tailor serves; the guide is hired with two real right-clicks and walks us down the avenue to B14's cave.
+				check(server.computeOnServer(s -> Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ).stream().filter(p -> Level8Camp.is(p, "tailor"))
+						.allMatch(p -> dev.noclip.backrooms.core.trade.ShopRole.of(p) == dev.noclip.backrooms.core.trade.ShopRole.L8_TAILOR)), "the tailor does not serve");
+				var guideAt = server.computeOnServer(s -> Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ).stream()
+						.filter(p -> Level8Camp.is(p, "guide")).findFirst().orElseThrow().position());
+				server.runOnServer(s -> {
+					dev.noclip.backrooms.core.economy.Wallet.set(player(s), 100);
+					player(s).teleportTo(Level8.active(s), guideAt.x, guideAt.y, guideAt.z - 1.2, Set.of(), 0, 25, true);
+				});
+				context.waitTicks(10);
+				String aimed = context.computeOnClient(c -> c.hitResult instanceof net.minecraft.world.phys.EntityHitResult e ? e.getEntity().getName().getString() : String.valueOf(c.hitResult == null ? null : c.hitResult.getType()));
+				String guideWhere = server.computeOnServer(s -> Level8.active(s).getEntitiesOfClass(Person.class, player(s).getBoundingBox().inflate(6),
+						p -> true).stream().map(p -> p.getName().getString() + "@" + p.blockPosition().toShortString()).toList().toString());
+				System.out.println("L8 GUIDE AIM: " + aimed + " near " + guideWhere + " guide at " + guideAt);
+				// The lab researcher once stood in front of the guide and caught the click: anyone near steps behind us first.
+				Runnable clearGuide = () -> server.runOnServer(s -> {
+					for (var other : Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ)) {
+						if (!Level8Camp.is(other, "guide") && other.position().distanceTo(guideAt) < 3.5) other.teleportTo(guideAt.x + 1, guideAt.y, guideAt.z - 3.5);
+					}
+				});
+				clearGuide.run();
+				context.waitTicks(2);
+				context.getInput().pressKey(o -> o.keyUse);
+				context.waitTicks(10);
+				clearGuide.run();
+				context.waitTicks(2);
+				context.getInput().pressKey(o -> o.keyUse);
+				server.waitFor(s -> Level8Hammotz.guidingNow(Level8.active(s)), 40);
+				check(server.computeOnServer(s -> dev.noclip.backrooms.core.economy.Wallet.of(player(s))) == 100 - Level8Hammotz.GUIDE_PRICE, "the guide's fee was not taken once");
+				for (int t = 0; t < 2400 && server.computeOnServer(s -> Level8Hammotz.guidingNow(Level8.active(s))); t += 5) {
+					// Keep up with the guide (standing where they are).
+					server.runOnServer(s -> Level8.active(s).getEntitiesOfClass(Person.class, player(s).getBoundingBox().inflate(Level8Hammotz.WAIT + 2),
+							p -> Level8Camp.is(p, "guide")).stream().findFirst().ifPresent(g -> player(s).teleportTo(Level8.active(s), g.getX(), g.getY(), g.getZ(), Set.of(), g.getYRot(), 10, true)));
+					if (t == 300) context.takeScreenshot("l8_b13_guide_avenue");
+					context.waitTicks(5);
 				}
-				Cold.set(player(s), 50);
-				player(s).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WATER_BUCKET));
-				player(s).teleportTo(Level8.active(s), keeperAt.x, keeperAt.y, keeperAt.z + 1.2, Set.of(), 180, 25, true);
-			});
-			context.waitTicks(10);
-			// Again right before the click: fishers just back from the lake walk past the fire.
-			server.runOnServer(s -> {
-				for (var other : Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE)) {
-					if (!Level8Camp.is(other, "keeper") && other.position().distanceTo(keeperAt) < 3.5) other.teleportTo(keeperAt.x + 5, keeperAt.y, keeperAt.z - 4);
-				}
-			});
-			String inFront = server.computeOnServer(s -> {
-				var hit = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(player(s), player(s).getEyePosition(),
-						player(s).getEyePosition().add(player(s).getLookAngle().scale(4)), player(s).getBoundingBox().inflate(4), e -> e instanceof net.minecraft.world.entity.LivingEntity, 16);
-				return hit == null ? "nothing" : hit.getEntity().getName().getString() + " at " + hit.getEntity().position();
-			});
-			System.out.println("L8 BONFIRE CLICK: aiming at " + inFront + ", keeper at " + keeperAt);
-			context.getInput().pressKey(o -> o.keyUse);
-			server.waitFor(s -> Level8Bonfire.lodged(Level8.active(s), player(s)), 40);
-			check(server.computeOnServer(s -> Cold.get(player(s)) == 0 && player(s).getInventory().contains(new net.minecraft.world.item.ItemStack(Level8Items.HOT_SOUP))),
-					"the bath or the soup did not come with the work");
-			// Kara: the kazoo; later gone; the lost girl past the turn; food; home again (without her mother).
-			var karaAt = server.computeOnServer(s -> Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE).stream().filter(p -> Level8Camp.is(p, "kara")).findFirst().orElseThrow().position());
-			server.runOnServer(s -> {
-				player(s).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Level8Items.KAZOO));
-				player(s).teleportTo(Level8.active(s), karaAt.x, karaAt.y, karaAt.z + 1.2, Set.of(), 180, 30, true);
-			});
-			context.waitTicks(10);
-			context.getInput().pressKey(o -> o.keyUse);
-			server.waitFor(s -> Level8Bonfire.kara(Level8.active(s)) == Level8Bonfire.Kara.GIFTED, 40);
-			Vec3 lostAt = Level8Bonfire.lostSpot();
-			server.runOnServer(s -> {
-				Level8Bonfire.karaLeavesNow(Level8.active(s));
-				player(s).teleportTo(Level8.active(s), lostAt.x, lostAt.y, lostAt.z, Set.of(), 0, 10, true);
-			});
-			server.waitFor(s -> Level8Bonfire.kara(Level8.active(s)) == Level8Bonfire.Kara.GONE, 60);
-			var girlAt = server.computeOnServer(s -> {
-				var found = Level8.active(s).getEntitiesOfClass(Person.class, player(s).getBoundingBox().inflate(10), p -> p.entityTags().contains(Level8Bonfire.LOST_TAG));
-				return found.isEmpty() ? null : found.getFirst().position();
-			});
-			for (int t = 0; girlAt == null && t < 100; t += 5) {
-				context.waitTicks(5);
-				girlAt = server.computeOnServer(s -> {
+				Vec3 dest = Level8Hammotz.way().getLast();
+				double off = server.computeOnServer(s -> player(s).position().distanceTo(dest));
+				check(off < 6, "the guide stopped " + off + " from the destination cave");
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), hqDoor.getX() + 0.5, hqDoor.getY(), hqDoor.getZ() - 1.0, Set.of(), 0, 15, true));
+				server.runOnServer(s -> Level8Hammotz.guideHomeNow(Level8.active(s)));
+				server.waitFor(s -> Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ).stream().filter(p -> Level8Camp.is(p, "guide")).count() == 1, 100);
+				System.out.println("L8 GUIDE: hired for " + Level8Hammotz.GUIDE_PRICE + ", walked " + Level8Hammotz.way().size() + " stops to " + off + " from the destination, home again");
+			}
+			if (TestFilter.section("bonfire")) {
+				// 9. The bonfire community (B14): its fires follow the food; fishers bring fish; work buys a bath and a bunk; Kara's story.
+				var fire = Level8Outpost.BONFIRE;
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), fire.cx() + 0.5, fire.floor(), fire.minZ() + 1.5, Set.of(), 0, 10, true));
+				server.waitFor(s -> Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE).size() >= Level8Camp.BONFIRE.roster().size(), 400);
+				BlockPos lesser = new BlockPos(fire.cx() + Level8Outpost.FIRES[1][0], fire.floor(), fire.minZ() + Level8Outpost.FIRES[1][1]);
+				server.runOnServer(s -> Level8Bonfire.stock().set(Stock.Good.FOOD, Stock.FULL));
+				server.waitFor(s -> Level8.active(s).getBlockState(lesser).getValue(net.minecraft.world.level.block.CampfireBlock.LIT), 60);
+				context.waitTicks(20);
+				context.takeScreenshot("l8_b14_bonfire_fed");
+				server.runOnServer(s -> Level8Bonfire.stock().set(Stock.Good.FOOD, 0));
+				server.waitFor(s -> !Level8.active(s).getBlockState(lesser).getValue(net.minecraft.world.level.block.CampfireBlock.LIT), 60);
+				context.waitTicks(20);
+				context.takeScreenshot("l8_b14_bonfire_hungry");
+				server.runOnServer(s -> Level8Bonfire.fishNow(Level8.active(s)));
+				server.waitFor(s -> Level8Bonfire.fishersAway(Level8.active(s)) == 2, 1500);
+				server.runOnServer(s -> {
+					Level8Bonfire.stock().set(Stock.Good.FOOD, 0);
+					Level8Bonfire.endFishingNow(Level8.active(s));
+				});
+				check(server.computeOnServer(s -> Level8Bonfire.stock().count(Stock.Good.FOOD)) == 2 * Level8Bonfire.CATCH, "the fishers brought no fish");
+				// Work: a bucket of water to the keeper, with a real right-click.
+				var keeperAt = server.computeOnServer(s -> Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE).stream().filter(p -> Level8Camp.is(p, "keeper")).findFirst().orElseThrow().position());
+				server.runOnServer(s -> {
+					// Anyone wandering between us and the keeper would catch the click (the camp cook did once): step them aside.
+					for (var other : Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE)) {
+						if (!Level8Camp.is(other, "keeper") && other.position().distanceTo(keeperAt) < 3.5) other.teleportTo(keeperAt.x + 5, keeperAt.y, keeperAt.z - 4);
+					}
+					Cold.set(player(s), 50);
+					player(s).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WATER_BUCKET));
+					player(s).teleportTo(Level8.active(s), keeperAt.x, keeperAt.y, keeperAt.z + 1.2, Set.of(), 180, 25, true);
+				});
+				context.waitTicks(10);
+				// Again right before the click: fishers just back from the lake walk past the fire.
+				server.runOnServer(s -> {
+					for (var other : Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE)) {
+						if (!Level8Camp.is(other, "keeper") && other.position().distanceTo(keeperAt) < 3.5) other.teleportTo(keeperAt.x + 5, keeperAt.y, keeperAt.z - 4);
+					}
+				});
+				String inFront = server.computeOnServer(s -> {
+					var hit = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(player(s), player(s).getEyePosition(),
+							player(s).getEyePosition().add(player(s).getLookAngle().scale(4)), player(s).getBoundingBox().inflate(4), e -> e instanceof net.minecraft.world.entity.LivingEntity, 16);
+					return hit == null ? "nothing" : hit.getEntity().getName().getString() + " at " + hit.getEntity().position();
+				});
+				System.out.println("L8 BONFIRE CLICK: aiming at " + inFront + ", keeper at " + keeperAt);
+				context.getInput().pressKey(o -> o.keyUse);
+				server.waitFor(s -> Level8Bonfire.lodged(Level8.active(s), player(s)), 40);
+				check(server.computeOnServer(s -> Cold.get(player(s)) == 0 && player(s).getInventory().contains(new net.minecraft.world.item.ItemStack(Level8Items.HOT_SOUP))),
+						"the bath or the soup did not come with the work");
+				// Kara: the kazoo; later gone; the lost girl past the turn; food; home again (without her mother).
+				var karaAt = server.computeOnServer(s -> Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE).stream().filter(p -> Level8Camp.is(p, "kara")).findFirst().orElseThrow().position());
+				server.runOnServer(s -> {
+					player(s).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Level8Items.KAZOO));
+					player(s).teleportTo(Level8.active(s), karaAt.x, karaAt.y, karaAt.z + 1.2, Set.of(), 180, 30, true);
+				});
+				context.waitTicks(10);
+				context.getInput().pressKey(o -> o.keyUse);
+				server.waitFor(s -> Level8Bonfire.kara(Level8.active(s)) == Level8Bonfire.Kara.GIFTED, 40);
+				Vec3 lostAt = Level8Bonfire.lostSpot();
+				server.runOnServer(s -> {
+					Level8Bonfire.karaLeavesNow(Level8.active(s));
+					player(s).teleportTo(Level8.active(s), lostAt.x, lostAt.y, lostAt.z, Set.of(), 0, 10, true);
+				});
+				server.waitFor(s -> Level8Bonfire.kara(Level8.active(s)) == Level8Bonfire.Kara.GONE, 60);
+				var girlAt = server.computeOnServer(s -> {
 					var found = Level8.active(s).getEntitiesOfClass(Person.class, player(s).getBoundingBox().inflate(10), p -> p.entityTags().contains(Level8Bonfire.LOST_TAG));
 					return found.isEmpty() ? null : found.getFirst().position();
 				});
-			}
-			check(girlAt != null, "no lost girl past the turn");
-			Vec3 girl = girlAt;
-			// Back along the avenue toward the camp a step and a half, facing her.
-			Vec3 toCamp = Vec3.atCenterOf(fire.middle()).subtract(girl).multiply(1, 0, 1).normalize().scale(1.5);
-			float yaw = (float) Math.toDegrees(Math.atan2(toCamp.x, -toCamp.z));
-			server.runOnServer(s -> {
-				player(s).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD));
-				player(s).teleportTo(Level8.active(s), girl.x + toCamp.x, girl.y, girl.z + toCamp.z, Set.of(), yaw, 30, true);
-			});
-			context.waitTicks(20);
-			context.takeScreenshot("l8_b14_lost_girl");
-			context.getInput().pressKey(o -> o.keyUse);
-			server.waitFor(s -> Level8Bonfire.kara(Level8.active(s)) == Level8Bonfire.Kara.BACK, 40);
-			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), fire.cx() + 0.5, fire.floor(), fire.minZ() + 1.5, Set.of(), 0, 10, true));
-			server.waitFor(s -> Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE).stream().anyMatch(p -> Level8Camp.is(p, "kara"))
-					&& Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE).stream().noneMatch(p -> Level8Camp.is(p, "mother")), 100);
-			System.out.println("L8 BONFIRE: eight people, fires follow the food, fishers brought fish, a bucket of water bought a bath and a bunk, Kara's story walked through");
-			// 10. A flood (B15): a flood-prone cave near the start floods six blocks in eight seconds, takes our breath, drains.
-			int[] proneCave = server.computeOnServer(s -> {
-				long floodSeed = Level8ChunkGenerator.planSeed(Level8.active(s).getChunkSource().randomState());
-				int[] best = null;
-				// Flood-prone caves are below the upper band: some seeds only reach down after a few hundred caves.
-				for (int[] c : reachable(floodSeed, 3000)) {
-					if (Level8Caves.floodProne(floodSeed, c[0], c[1], c[2])) {
-						best = c;
-						break;
-					}
+				for (int t = 0; girlAt == null && t < 100; t += 5) {
+					context.waitTicks(5);
+					girlAt = server.computeOnServer(s -> {
+						var found = Level8.active(s).getEntitiesOfClass(Person.class, player(s).getBoundingBox().inflate(10), p -> p.entityTags().contains(Level8Bonfire.LOST_TAG));
+						return found.isEmpty() ? null : found.getFirst().position();
+					});
 				}
-				return best;
-			});
-			check(proneCave != null, "no flood-prone cave reachable");
-			int cellSize = Level8Caves.CELL;
-			// Dropped into the cave's middle to load it: a deep one would kill us on landing.
-			server.runOnServer(s -> {
-				player(s).addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 200));
-				player(s).setHealth(player(s).getMaxHealth());
-				player(s).teleportTo(Level8.active(s), proneCave[0] * cellSize + cellSize / 2.0, proneCave[1] * cellSize + cellSize / 2.0, proneCave[2] * cellSize + cellSize / 2.0, Set.of(), 0, 30, true);
-			});
-			context.waitTicks(60);
-			BlockPos floodFloor = server.computeOnServer(s -> {
-				var level = Level8.active(s);
-				for (int y = proneCave[1] * cellSize; y < proneCave[1] * cellSize + cellSize; y++) {
-					for (int x = proneCave[0] * cellSize; x < proneCave[0] * cellSize + cellSize; x++) {
-						for (int z = proneCave[2] * cellSize; z < proneCave[2] * cellSize + cellSize; z++) {
-							BlockPos at = new BlockPos(x, y, z);
-							if (level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir() && !level.getBlockState(at.below()).isAir()) return at;
-						}
-					}
-				}
-				return null;
-			});
-			check(floodFloor != null, "nowhere to stand in the flood-prone cave");
-			server.runOnServer(s -> {
-				player(s).teleportTo(Level8.active(s), floodFloor.getX() + 0.5, floodFloor.getY(), floodFloor.getZ() + 0.5, Set.of(), 0, 30, true);
-				player(s).setAirSupply(player(s).getMaxAirSupply());
-				Level8Floods.startAt(Level8.active(s), proneCave[0], proneCave[1], proneCave[2]);
-			});
-			context.waitTicks(Level8Floods.WARN_TICKS + Level8Floods.RISE_TICKS + 10);
-			check(server.computeOnServer(s -> Level8.active(s).getBlockState(floodFloor.above()).is(Level8Blocks.STILL_WATER)), "eight seconds and no water at head height");
-			int floodLine = server.computeOnServer(s -> Level8Floods.line(Level8.active(s)));
-			check(server.computeOnServer(s -> player(s).getAirSupply()) < server.computeOnServer(s -> player(s).getMaxAirSupply()), "under the flood and still breathing");
-			context.takeScreenshot("l8_b15_flood");
-			// Breath proven; don't drown waiting out the drain (nobody left in the level would stop the floods ticking).
-			server.runOnServer(s -> player(s).addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WATER_BREATHING, 600)));
-			long dryLedges = server.computeOnServer(s -> {
-				var level = Level8.active(s);
-				long n = 0;
-				for (int y = floodLine; y < proneCave[1] * cellSize + cellSize; y++) {
-					for (int x = proneCave[0] * cellSize; x < proneCave[0] * cellSize + cellSize; x++) {
-						for (int z = proneCave[2] * cellSize; z < proneCave[2] * cellSize + cellSize; z++) {
-							BlockPos at = new BlockPos(x, y, z);
-							if (level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir() && level.getBlockState(at.below()).isSolid()) n++;
-						}
-					}
-				}
-				return n;
-			});
-			server.runOnServer(s -> Level8Floods.drainNow(Level8.active(s)));
-			context.waitTicks(Level8Floods.DRAIN_TICKS + 20);
-			check(server.computeOnServer(s -> !Level8Floods.flooding(Level8.active(s)) && !Level8.active(s).getBlockState(floodFloor).is(Level8Blocks.STILL_WATER)), "the flood never drained");
-			System.out.println("L8 FLOOD: cave " + proneCave[0] + "," + proneCave[1] + "," + proneCave[2] + " flooded to y " + floodLine + " in eight seconds, breath ran short, "
-					+ dryLedges + " dry ledge spots above the water, drained");
-			server.runOnServer(s -> player(s).setAirSupply(player(s).getMaxAirSupply()));
-			// 11. Landmarks beside the avenue (B16): the face chamber, the instrument cave, the Multidimensional Path, a corpse.
-			for (Level8Landmarks.Alcove alcove : Level8Landmarks.alcoves()) {
-				int lx = alcove == Level8Landmarks.PATH ? Level8Landmarks.exitX() : alcove.cx();
-				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), lx + 0.5, alcove.floor(), alcove.cz() + 0.5, Set.of(), 0, 25, true));
-				context.waitTicks(80);
-				context.takeScreenshot("l8_b16_" + alcove.name() + "_door");
-				Vec3 in = alcove == Level8Landmarks.PATH ? Level8Landmarks.mazeMiddle(Level8Landmarks.cell(4, 1)).add(0.5, 0, 0.5)
-						: new Vec3(alcove.cx() + 0.5, 0, alcove.minZ() + 3.5);
+				check(girlAt != null, "no lost girl past the turn");
+				Vec3 girl = girlAt;
+				// Back along the avenue toward the camp a step and a half, facing her.
+				Vec3 toCamp = Vec3.atCenterOf(fire.middle()).subtract(girl).multiply(1, 0, 1).normalize().scale(1.5);
+				float yaw = (float) Math.toDegrees(Math.atan2(toCamp.x, -toCamp.z));
 				server.runOnServer(s -> {
-					var level = Level8.active(s);
-					int y = standY(level, BlockPos.containing(in.x, 0, in.z), alcove.minY(), alcove.maxY());
-					player(s).teleportTo(level, in.x, y, in.z, Set.of(), 0, 10, true);
+					player(s).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD));
+					player(s).teleportTo(Level8.active(s), girl.x + toCamp.x, girl.y, girl.z + toCamp.z, Set.of(), yaw, 30, true);
+				});
+				context.waitTicks(20);
+				context.takeScreenshot("l8_b14_lost_girl");
+				context.getInput().pressKey(o -> o.keyUse);
+				server.waitFor(s -> Level8Bonfire.kara(Level8.active(s)) == Level8Bonfire.Kara.BACK, 40);
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), fire.cx() + 0.5, fire.floor(), fire.minZ() + 1.5, Set.of(), 0, 10, true));
+				server.waitFor(s -> Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE).stream().anyMatch(p -> Level8Camp.is(p, "kara"))
+						&& Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE).stream().noneMatch(p -> Level8Camp.is(p, "mother")), 100);
+				System.out.println("L8 BONFIRE: eight people, fires follow the food, fishers brought fish, a bucket of water bought a bath and a bunk, Kara's story walked through");
+			}
+			if (TestFilter.section("flood")) {
+				// 10. A flood (B15): a flood-prone cave near the start floods six blocks in eight seconds, takes our breath, drains.
+				int[] proneCave = server.computeOnServer(s -> {
+					long floodSeed = Level8ChunkGenerator.planSeed(Level8.active(s).getChunkSource().randomState());
+					int[] best = null;
+					// Flood-prone caves are below the upper band: some seeds only reach down after a few hundred caves.
+					for (int[] c : reachable(floodSeed, 3000)) {
+						if (Level8Caves.floodProne(floodSeed, c[0], c[1], c[2])) {
+							best = c;
+							break;
+						}
+					}
+					return best;
+				});
+				check(proneCave != null, "no flood-prone cave reachable");
+				int cellSize = Level8Caves.CELL;
+				// Dropped into the cave's middle to load it: a deep one would kill us on landing.
+				server.runOnServer(s -> {
+					player(s).addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 200));
+					player(s).setHealth(player(s).getMaxHealth());
+					player(s).teleportTo(Level8.active(s), proneCave[0] * cellSize + cellSize / 2.0, proneCave[1] * cellSize + cellSize / 2.0, proneCave[2] * cellSize + cellSize / 2.0, Set.of(), 0, 30, true);
 				});
 				context.waitTicks(60);
-				context.takeScreenshot("l8_b16_" + alcove.name() + "_inside");
-				if (alcove != Level8Landmarks.INSTRUMENTS) continue;
-				boolean kazooLaid = server.computeOnServer(s -> !Level8.active(s).getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
-						new net.minecraft.world.phys.AABB(BlockPos.containing(Level8Landmarks.kazooSpot())).inflate(2), e -> e.getItem().is(Level8Items.KAZOO)).isEmpty());
-				check(kazooLaid, "no kazoo under the notched stalactite");
+				BlockPos floodFloor = server.computeOnServer(s -> {
+					var level = Level8.active(s);
+					for (int y = proneCave[1] * cellSize; y < proneCave[1] * cellSize + cellSize; y++) {
+						for (int x = proneCave[0] * cellSize; x < proneCave[0] * cellSize + cellSize; x++) {
+							for (int z = proneCave[2] * cellSize; z < proneCave[2] * cellSize + cellSize; z++) {
+								BlockPos at = new BlockPos(x, y, z);
+								if (level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir() && !level.getBlockState(at.below()).isAir()) return at;
+							}
+						}
+					}
+					return null;
+				});
+				check(floodFloor != null, "nowhere to stand in the flood-prone cave");
+				server.runOnServer(s -> {
+					player(s).teleportTo(Level8.active(s), floodFloor.getX() + 0.5, floodFloor.getY(), floodFloor.getZ() + 0.5, Set.of(), 0, 30, true);
+					player(s).setAirSupply(player(s).getMaxAirSupply());
+					Level8Floods.startAt(Level8.active(s), proneCave[0], proneCave[1], proneCave[2]);
+				});
+				context.waitTicks(Level8Floods.WARN_TICKS + Level8Floods.RISE_TICKS + 10);
+				check(server.computeOnServer(s -> Level8.active(s).getBlockState(floodFloor.above()).is(Level8Blocks.STILL_WATER)), "eight seconds and no water at head height");
+				int floodLine = server.computeOnServer(s -> Level8Floods.line(Level8.active(s)));
+				check(server.computeOnServer(s -> player(s).getAirSupply()) < server.computeOnServer(s -> player(s).getMaxAirSupply()), "under the flood and still breathing");
+				context.takeScreenshot("l8_b15_flood");
+				// Breath proven; don't drown waiting out the drain (nobody left in the level would stop the floods ticking).
+				server.runOnServer(s -> player(s).addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WATER_BREATHING, 600)));
+				long dryLedges = server.computeOnServer(s -> {
+					var level = Level8.active(s);
+					long n = 0;
+					for (int y = floodLine; y < proneCave[1] * cellSize + cellSize; y++) {
+						for (int x = proneCave[0] * cellSize; x < proneCave[0] * cellSize + cellSize; x++) {
+							for (int z = proneCave[2] * cellSize; z < proneCave[2] * cellSize + cellSize; z++) {
+								BlockPos at = new BlockPos(x, y, z);
+								if (level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir() && level.getBlockState(at.below()).isSolid()) n++;
+							}
+						}
+					}
+					return n;
+				});
+				server.runOnServer(s -> Level8Floods.drainNow(Level8.active(s)));
+				context.waitTicks(Level8Floods.DRAIN_TICKS + 20);
+				check(server.computeOnServer(s -> !Level8Floods.flooding(Level8.active(s)) && !Level8.active(s).getBlockState(floodFloor).is(Level8Blocks.STILL_WATER)), "the flood never drained");
+				System.out.println("L8 FLOOD: cave " + proneCave[0] + "," + proneCave[1] + "," + proneCave[2] + " flooded to y " + floodLine + " in eight seconds, breath ran short, "
+						+ dryLedges + " dry ledge spots above the water, drained");
+				server.runOnServer(s -> player(s).setAirSupply(player(s).getMaxAirSupply()));
 			}
-			Vec3 chime = Level8Relics.chime();
-			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), chime.x, chime.y, chime.z, Set.of(), 0, 0, true));
-			context.waitTicks(10);
-			check(server.computeOnServer(s -> Level8Relics.ringing(Level8.active(s))), "walked into the wind chime and it never rang");
-			Level8Landmarks.Corpse corpse = Level8Landmarks.corpses().getFirst();
-			Vec3 look = corpse.at().add(-Math.sin(Math.toRadians(corpse.yaw())) * 1.7, 0, Math.cos(Math.toRadians(corpse.yaw())) * 1.7);
-			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), look.x, standY(Level8.active(s), BlockPos.containing(look), (int) look.y - 4, (int) look.y + 4), look.z,
-					Set.of(), corpse.yaw() + 180, 20, true));
-			context.waitTicks(80);
-			context.takeScreenshot("l8_b16_corpse");
-			float sanityBefore = server.computeOnServer(s -> dev.noclip.backrooms.core.rpg.PlayerRpg.get(player(s)).sanity());
-			check(server.computeOnServer(s -> Level8Relics.stripNow(Level8.active(s), player(s))), "no corpse sitting by the first stretch");
-			check(server.computeOnServer(s -> player(s).getInventory().contains(new ItemStack(Level8Items.CAVING_SUIT))), "stripped the corpse and got no suit");
-			float sanityAfter = server.computeOnServer(s -> dev.noclip.backrooms.core.rpg.PlayerRpg.get(player(s)).sanity());
-			check(sanityAfter < sanityBefore, "stripping a corpse cost no sanity");
-			System.out.println("L8 LANDMARKS: face, instruments and path walked into, kazoo lying there, the chime rang, corpse at " + corpse.at()
-					+ " stripped (sanity " + sanityBefore + " -> " + sanityAfter + "), " + Level8Landmarks.corpses().size() + " corpses on the avenue");
-			// 12. The Rotness Jungle (B17): the forest and the temple, the pilgrims' trip, the keeper's stew, being seen out, the vent to Level 2.
-			Vec3 jungleDoor = Level8Jungle.door();
-			server.runOnServer(s -> {
-				player(s).setHealth(player(s).getMaxHealth());
-				player(s).teleportTo(Level8.active(s), jungleDoor.x, jungleDoor.y, jungleDoor.z + 12, Set.of(), 0, 0, true);
-			});
-			context.waitTicks(100);
-			context.takeScreenshot("l8_b17_jungle");
-			check(server.computeOnServer(s -> Level8Temple.people(Level8.active(s))) == 5, "the keeper and four pilgrims are not at the temple");
-			Vec3 templeKeeperAt = Level8Temple.keeperSpot();
-			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), templeKeeperAt.x, templeKeeperAt.y, templeKeeperAt.z - 3, Set.of(), 0, -10, true));
-			context.waitTicks(40);
-			context.takeScreenshot("l8_b17_temple");
-			server.runOnServer(s -> Level8Temple.talkNow(Level8.active(s), player(s)));
-			check(server.computeOnServer(s -> player(s).getInventory().contains(new ItemStack(net.minecraft.world.item.Items.MUSHROOM_STEW))), "the keeper gave no stew");
-			server.runOnServer(s -> Level8Temple.pilgrimageNow(Level8.active(s)));
-			context.waitTicks(25 * 20);
-			check(server.computeOnServer(s -> Level8Temple.out(Level8.active(s))) == 2, "two pilgrims did not set out down the path");
-			int peopleOut = server.computeOnServer(s -> Level8Temple.people(Level8.active(s)));
-			check(peopleOut == 3, "the pilgrims never left the jungle: " + peopleOut + " still here");
-			server.runOnServer(s -> Level8Temple.backNow(Level8.active(s)));
-			context.waitTicks(30 * 20);
-			check(server.computeOnServer(s -> Level8Temple.out(Level8.active(s)) == 0 && Level8Temple.people(Level8.active(s)) == 5), "the pilgrims never came home");
-			server.runOnServer(s -> Level8Temple.brokeNow(Level8.active(s), player(s)));
-			check(server.computeOnServer(s -> player(s).position().distanceTo(Level8Temple.keeperSpot()) < 10), "one mushroom and already thrown out");
-			server.runOnServer(s -> Level8Temple.brokeNow(Level8.active(s), player(s)));
-			context.waitTicks(5);
-			check(server.computeOnServer(s -> player(s).getZ() < Level8Jungle.CZ + 2), "two mushrooms and still in the jungle");
-			// The vent: from the ladder through the roof, to Level 2; then back to Level 8 for what follows.
-			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), Level8Jungle.LADDER_X + 0.5, Level8Jungle.ROOF + 2, Level8Jungle.LADDER_Z + 0.5, Set.of(), 90, -60, true));
-			context.waitTicks(40);
-			String ventTo = server.computeOnServer(s -> player(s).level().dimension().identifier().toString());
-			check(server.computeOnServer(s -> dev.noclip.backrooms.core.BackroomsDimensions.is(player(s).level(), "2")), "climbed the vent and landed in " + ventTo);
-			server.runOnServer(s -> Level8Travel.enter(player(s)));
-			context.waitTicks(40);
-			System.out.println("L8 JUNGLE: keeper and four pilgrims at the temple, stew given, two pilgrims down the path and home again, warned then seen out, the vent led to "
-					+ ventTo);
-			// 13. The danger band's places (B18): each walked into; the barrens' thieves, the mine's exiles, the cordon's guns, the tar.
-			for (Level8SideCaves.Side side : Level8SideCaves.SIDES) {
-				Vec3 door = side.door();
+			if (TestFilter.section("landmarks")) {
+				// 11. Landmarks beside the avenue (B16): the face chamber, the instrument cave, the Multidimensional Path, a corpse.
+				for (Level8Landmarks.Alcove alcove : Level8Landmarks.alcoves()) {
+					int lx = alcove == Level8Landmarks.PATH ? Level8Landmarks.exitX() : alcove.cx();
+					server.runOnServer(s -> player(s).teleportTo(Level8.active(s), lx + 0.5, alcove.floor(), alcove.cz() + 0.5, Set.of(), 0, 25, true));
+					context.waitTicks(80);
+					context.takeScreenshot("l8_b16_" + alcove.name() + "_door");
+					Vec3 in = alcove == Level8Landmarks.PATH ? Level8Landmarks.mazeMiddle(Level8Landmarks.cell(4, 1)).add(0.5, 0, 0.5)
+							: new Vec3(alcove.cx() + 0.5, 0, alcove.minZ() + 3.5);
+					server.runOnServer(s -> {
+						var level = Level8.active(s);
+						int y = standY(level, BlockPos.containing(in.x, 0, in.z), alcove.minY(), alcove.maxY());
+						player(s).teleportTo(level, in.x, y, in.z, Set.of(), 0, 10, true);
+					});
+					context.waitTicks(60);
+					context.takeScreenshot("l8_b16_" + alcove.name() + "_inside");
+					if (alcove != Level8Landmarks.INSTRUMENTS) continue;
+					boolean kazooLaid = server.computeOnServer(s -> !Level8.active(s).getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+							new net.minecraft.world.phys.AABB(BlockPos.containing(Level8Landmarks.kazooSpot())).inflate(2), e -> e.getItem().is(Level8Items.KAZOO)).isEmpty());
+					check(kazooLaid, "no kazoo under the notched stalactite");
+				}
+				Vec3 chime = Level8Relics.chime();
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), chime.x, chime.y, chime.z, Set.of(), 0, 0, true));
+				context.waitTicks(10);
+				check(server.computeOnServer(s -> Level8Relics.ringing(Level8.active(s))), "walked into the wind chime and it never rang");
+				Level8Landmarks.Corpse corpse = Level8Landmarks.corpses().getFirst();
+				Vec3 look = corpse.at().add(-Math.sin(Math.toRadians(corpse.yaw())) * 1.7, 0, Math.cos(Math.toRadians(corpse.yaw())) * 1.7);
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), look.x, standY(Level8.active(s), BlockPos.containing(look), (int) look.y - 4, (int) look.y + 4), look.z,
+						Set.of(), corpse.yaw() + 180, 20, true));
+				context.waitTicks(80);
+				context.takeScreenshot("l8_b16_corpse");
+				float sanityBefore = server.computeOnServer(s -> dev.noclip.backrooms.core.rpg.PlayerRpg.get(player(s)).sanity());
+				check(server.computeOnServer(s -> Level8Relics.stripNow(Level8.active(s), player(s))), "no corpse sitting by the first stretch");
+				check(server.computeOnServer(s -> player(s).getInventory().contains(new ItemStack(Level8Items.CAVING_SUIT))), "stripped the corpse and got no suit");
+				float sanityAfter = server.computeOnServer(s -> dev.noclip.backrooms.core.rpg.PlayerRpg.get(player(s)).sanity());
+				check(sanityAfter < sanityBefore, "stripping a corpse cost no sanity");
+				System.out.println("L8 LANDMARKS: face, instruments and path walked into, kazoo lying there, the chime rang, corpse at " + corpse.at()
+						+ " stripped (sanity " + sanityBefore + " -> " + sanityAfter + "), " + Level8Landmarks.corpses().size() + " corpses on the avenue");
+			}
+			if (TestFilter.section("jungle")) {
+				// 12. The Rotness Jungle (B17): the forest and the temple, the pilgrims' trip, the keeper's stew, being seen out, the vent to Level 2.
+				Vec3 jungleDoor = Level8Jungle.door();
 				server.runOnServer(s -> {
 					player(s).setHealth(player(s).getMaxHealth());
-					player(s).teleportTo(Level8.active(s), door.x, door.y, door.z, Set.of(), side.out().toYRot(), 10, true);
+					player(s).teleportTo(Level8.active(s), jungleDoor.x, jungleDoor.y, jungleDoor.z + 12, Set.of(), 0, 0, true);
 				});
-				context.waitTicks(80);
-				context.takeScreenshot("l8_b18_" + side.name());
+				context.waitTicks(100);
+				context.takeScreenshot("l8_b17_jungle");
+				check(server.computeOnServer(s -> Level8Temple.people(Level8.active(s))) == 5, "the keeper and four pilgrims are not at the temple");
+				Vec3 templeKeeperAt = Level8Temple.keeperSpot();
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), templeKeeperAt.x, templeKeeperAt.y, templeKeeperAt.z - 3, Set.of(), 0, -10, true));
+				context.waitTicks(40);
+				context.takeScreenshot("l8_b17_temple");
+				server.runOnServer(s -> Level8Temple.talkNow(Level8.active(s), player(s)));
+				check(server.computeOnServer(s -> player(s).getInventory().contains(new ItemStack(net.minecraft.world.item.Items.MUSHROOM_STEW))), "the keeper gave no stew");
+				server.runOnServer(s -> Level8Temple.pilgrimageNow(Level8.active(s)));
+				context.waitTicks(25 * 20);
+				check(server.computeOnServer(s -> Level8Temple.out(Level8.active(s))) == 2, "two pilgrims did not set out down the path");
+				int peopleOut = server.computeOnServer(s -> Level8Temple.people(Level8.active(s)));
+				check(peopleOut == 3, "the pilgrims never left the jungle: " + peopleOut + " still here");
+				server.runOnServer(s -> Level8Temple.backNow(Level8.active(s)));
+				context.waitTicks(30 * 20);
+				check(server.computeOnServer(s -> Level8Temple.out(Level8.active(s)) == 0 && Level8Temple.people(Level8.active(s)) == 5), "the pilgrims never came home");
+				server.runOnServer(s -> Level8Temple.brokeNow(Level8.active(s), player(s)));
+				check(server.computeOnServer(s -> player(s).position().distanceTo(Level8Temple.keeperSpot()) < 10), "one mushroom and already thrown out");
+				server.runOnServer(s -> Level8Temple.brokeNow(Level8.active(s), player(s)));
+				context.waitTicks(5);
+				check(server.computeOnServer(s -> player(s).getZ() < Level8Jungle.CZ + 2), "two mushrooms and still in the jungle");
+				// The vent: from the ladder through the roof, to Level 2; then back to Level 8 for what follows.
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), Level8Jungle.LADDER_X + 0.5, Level8Jungle.ROOF + 2, Level8Jungle.LADDER_Z + 0.5, Set.of(), 90, -60, true));
+				context.waitTicks(40);
+				String ventTo = server.computeOnServer(s -> player(s).level().dimension().identifier().toString());
+				check(server.computeOnServer(s -> dev.noclip.backrooms.core.BackroomsDimensions.is(player(s).level(), "2")), "climbed the vent and landed in " + ventTo);
+				server.runOnServer(s -> Level8Travel.enter(player(s)));
+				context.waitTicks(40);
+				System.out.println("L8 JUNGLE: keeper and four pilgrims at the temple, stew given, two pilgrims down the path and home again, warned then seen out, the vent led to "
+						+ ventTo);
 			}
-			Vec3 barrensIn = Level8SideCaves.BARRENS.middle();
-			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), barrensIn.x, Level8SideCaves.BARRENS.ground((int) Math.floor(barrensIn.x), (int) Math.floor(barrensIn.z)) + 1,
-					barrensIn.z, Set.of(), 0, 0, true));
-			context.waitTicks(40);
-			int exiles = server.computeOnServer(s -> Level8Danger.people(Level8.active(s), Level8SideCaves.BARRENS));
-			check(exiles == 4, "the barrens hold " + exiles + " people, not three exiles and the old man");
-			server.runOnServer(s -> player(s).getInventory().setItem(20, new ItemStack(net.minecraft.world.item.Items.BREAD)));
-			check(server.computeOnServer(s -> Level8Danger.steal(Level8.active(s), player(s)) && player(s).getInventory().getItem(20).isEmpty()), "the exile's hand came out empty");
-			int miners = server.computeOnServer(s -> Level8.active(s).getEntitiesOfClass(net.minecraft.world.entity.monster.illager.Vindicator.class,
-					new net.minecraft.world.phys.AABB(BlockPos.containing(Level8SideCaves.MINE.middle())).inflate(40), e -> e.entityTags().contains(Level8Danger.TAG)).size());
-			check(miners == Level8Danger.MINERS, "the mine holds " + miners + " hateful exiles");
-			server.runOnServer(s -> Level8.active(s).getEntitiesOfClass(net.minecraft.world.entity.monster.illager.Vindicator.class,
-					new net.minecraft.world.phys.AABB(BlockPos.containing(Level8SideCaves.MINE.middle())).inflate(40)).forEach(e -> e.discard()));
-			Vec3 wire = Level8SideCaves.CORDON.worldVec(0, 5, Level8SideCaves.CORDON.feet());
-			server.runOnServer(s -> {
-				// Invulnerable: a server catching up after lag runs more ticks than the test waits, and three shots kill.
-				player(s).setInvulnerable(true);
-				player(s).teleportTo(Level8.active(s), wire.x, wire.y, wire.z, Set.of(), Level8SideCaves.CORDON.out().toYRot(), 0, true);
-			});
-			int shotsBefore = server.computeOnServer(s -> Level8Danger.shots(Level8.active(s)));
-			context.waitTicks(70);
-			int shotsAt = server.computeOnServer(s -> Level8Danger.shots(Level8.active(s))) - shotsBefore;
-			context.takeScreenshot("l8_b18_cordon_wire");
-			check(server.computeOnServer(s -> Level8Danger.people(Level8.active(s), Level8SideCaves.CORDON)) == 2, "no two guards behind the wire");
-			check(shotsAt > 0, "warned, stayed at the wire, and nobody fired");
-			server.runOnServer(s -> {
-				player(s).setInvulnerable(false);
-				player(s).setHealth(player(s).getMaxHealth());
-			});
-			java.util.concurrent.atomic.AtomicReference<String> tarTo = new java.util.concurrent.atomic.AtomicReference<>();
-			dev.noclip.backrooms.core.LevelExits.onUse((p, to) -> tarTo.set(to));
-			int[] deep = Level8SideCaves.pits(Level8SideCaves.TAR)[2];
-			server.runOnServer(s -> {
-				player(s).setHealth(player(s).getMaxHealth());
-				player(s).teleportTo(Level8.active(s), deep[0] + 0.5, Level8SideCaves.TAR.ground(deep[0], deep[1]) + 1, deep[1] + 0.5, Set.of(), 0, 30, true);
-			});
-			context.waitTicks(Level8Danger.SINK_TICKS + 40);
-			check("41".equals(tarTo.get()) || "91".equals(tarTo.get()), "stood in the deep tar pool and it pulled toward " + tarTo.get());
-			System.out.println("L8 DANGER: six places walked into, " + exiles + " in the barrens and a pocket picked, " + miners
-					+ " hateful exiles in the mine, warned then shot at " + shotsAt + " times at the cordon, the tar pulled toward Level " + tarTo.get());
-			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), hqDoor.getX() + 0.5, hqDoor.getY(), hqDoor.getZ() - 1.0, Set.of(), 0, 15, true));
-			context.waitTicks(5);
-			context.runOnClient(c -> {
-				c.player.setYRot(0);
-				c.player.setXRot(15);
-			});
-			context.waitTicks(5);
-			context.getInput().pressKey(o -> o.keyUse);
-			server.waitFor(s -> Headquarters.is(player(s).level()), 200);
-			System.out.println("L8 OUTPOST: walked in to z " + reached + ", through the headquarters door");
+			if (TestFilter.section("danger")) {
+				// 13. The danger band's places (B18): each walked into; the barrens' thieves, the mine's exiles, the cordon's guns, the tar.
+				for (Level8SideCaves.Side side : List.of(Level8SideCaves.BARRENS, Level8SideCaves.MINE, Level8SideCaves.CORDON, Level8SideCaves.SPIDERS,
+						Level8SideCaves.TAR, Level8SideCaves.MOVILE)) {
+					shootPlace(context, game, side, "l8_b18_" + side.name());
+				}
+				Vec3 barrensIn = Level8SideCaves.BARRENS.middle();
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), barrensIn.x, Level8SideCaves.BARRENS.ground((int) Math.floor(barrensIn.x), (int) Math.floor(barrensIn.z)) + 1,
+						barrensIn.z, Set.of(), 0, 0, true));
+				context.waitTicks(40);
+				int exiles = server.computeOnServer(s -> Level8Danger.people(Level8.active(s), Level8SideCaves.BARRENS));
+				check(exiles == 4, "the barrens hold " + exiles + " people, not three exiles and the old man");
+				server.runOnServer(s -> player(s).getInventory().setItem(20, new ItemStack(net.minecraft.world.item.Items.BREAD)));
+				check(server.computeOnServer(s -> Level8Danger.steal(Level8.active(s), player(s)) && player(s).getInventory().getItem(20).isEmpty()), "the exile's hand came out empty");
+				int miners = server.computeOnServer(s -> Level8.active(s).getEntitiesOfClass(net.minecraft.world.entity.monster.illager.Vindicator.class,
+						new net.minecraft.world.phys.AABB(BlockPos.containing(Level8SideCaves.MINE.middle())).inflate(40), e -> e.entityTags().contains(Level8Danger.TAG)).size());
+				check(miners == Level8Danger.MINERS, "the mine holds " + miners + " hateful exiles");
+				server.runOnServer(s -> Level8.active(s).getEntitiesOfClass(net.minecraft.world.entity.monster.illager.Vindicator.class,
+						new net.minecraft.world.phys.AABB(BlockPos.containing(Level8SideCaves.MINE.middle())).inflate(40)).forEach(e -> e.discard()));
+				Vec3 wire = Level8SideCaves.CORDON.worldVec(0, 5, Level8SideCaves.CORDON.feet());
+				server.runOnServer(s -> {
+					// Invulnerable: a server catching up after lag runs more ticks than the test waits, and three shots kill.
+					player(s).setInvulnerable(true);
+					player(s).teleportTo(Level8.active(s), wire.x, wire.y, wire.z, Set.of(), Level8SideCaves.CORDON.out().toYRot(), 0, true);
+				});
+				int shotsBefore = server.computeOnServer(s -> Level8Danger.shots(Level8.active(s)));
+				context.waitTicks(70);
+				int shotsAt = server.computeOnServer(s -> Level8Danger.shots(Level8.active(s))) - shotsBefore;
+				context.takeScreenshot("l8_b18_cordon_wire");
+				check(server.computeOnServer(s -> Level8Danger.people(Level8.active(s), Level8SideCaves.CORDON)) == 2, "no two guards behind the wire");
+				check(shotsAt > 0, "warned, stayed at the wire, and nobody fired");
+				server.runOnServer(s -> {
+					player(s).setInvulnerable(false);
+					player(s).setHealth(player(s).getMaxHealth());
+				});
+				java.util.concurrent.atomic.AtomicReference<String> tarTo = new java.util.concurrent.atomic.AtomicReference<>();
+				dev.noclip.backrooms.core.LevelExits.onUse((p, to) -> tarTo.set(to));
+				int[] deep = Level8SideCaves.pits(Level8SideCaves.TAR)[2];
+				server.runOnServer(s -> {
+					player(s).setHealth(player(s).getMaxHealth());
+					player(s).teleportTo(Level8.active(s), deep[0] + 0.5, Level8SideCaves.TAR.ground(deep[0], deep[1]) + 1, deep[1] + 0.5, Set.of(), 0, 30, true);
+				});
+				context.waitTicks(Level8Danger.SINK_TICKS + 40);
+				check("41".equals(tarTo.get()) || "91".equals(tarTo.get()), "stood in the deep tar pool and it pulled toward " + tarTo.get());
+				System.out.println("L8 DANGER: six places walked into, " + exiles + " in the barrens and a pocket picked, " + miners
+						+ " hateful exiles in the mine, warned then shot at " + shotsAt + " times at the cordon, the tar pulled toward Level " + tarTo.get());
+			}
+			if (TestFilter.section("ancient")) {
+				// 14. The ancient and bottom bands (B19): each place shot lit and dark; relics, camp 4's door, the pool, the bridge, the road.
+				for (Level8SideCaves.Side side : List.of(Level8SideCaves.WOODLAND, Level8SideCaves.TOWN, Level8SideCaves.CHURCH, Level8SideCaves.HIVE,
+						Level8SideCaves.CAMP4, Level8SideCaves.POOL, Level8SideCaves.OLD_CAMP, Level8SideCaves.ROAD)) {
+					shootPlace(context, game, side, "l8_b19_" + side.name());
+				}
+				server.runOnServer(s -> {
+					player(s).setGameMode(GameType.SURVIVAL);
+					player(s).setInvulnerable(true);
+				});
+				// Inside the chapel door, ten blocks short of the altar (the middle is a block from it: the relic would be picked up).
+				int[] churchSpot = Level8SideCaves.CHURCH.world(0, Level8Caves.CELL / 2 + 8);
+				Vec3 churchIn = new Vec3(churchSpot[0] + 0.5, Level8SideCaves.CHURCH.feet(), churchSpot[1] + 0.5);
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), churchIn.x, standY(Level8.active(s), BlockPos.containing(churchIn), (int) churchIn.y - 6, (int) churchIn.y + 8),
+						churchIn.z, Set.of(), 0, 0, true));
+				context.waitTicks(40);
+				int relics = server.computeOnServer(s -> Level8Ancient.relicsLying(Level8.active(s)));
+				check(relics == Level8Ancient.RELICS, relics + " cursed relics in the church ruins");
+				float mindBefore = server.computeOnServer(s -> {
+					player(s).getInventory().setItem(21, Level8Ancient.relic());
+					return dev.noclip.backrooms.core.rpg.PlayerRpg.get(player(s)).sanity();
+				});
+				context.waitTicks(45);
+				float mindAfter = server.computeOnServer(s -> {
+					player(s).getInventory().setItem(21, ItemStack.EMPTY);
+					return dev.noclip.backrooms.core.rpg.PlayerRpg.get(player(s)).sanity();
+				});
+				check(mindAfter < mindBefore, "carried a cursed relic and it cost nothing");
+				Level8SideCaves.Side camp = Level8SideCaves.CAMP4;
+				Vec3 campIn = camp.middle();
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), campIn.x, standY(Level8.active(s), BlockPos.containing(campIn), (int) campIn.y - 6, (int) campIn.y + 8),
+						campIn.z, Set.of(), 0, 0, true));
+				context.waitTicks(40);
+				int scouts = server.computeOnServer(s -> Level8Ancient.scouts(Level8.active(s)));
+				check(scouts == 2, scouts + " scouts at camp 4");
+				int[] before203 = camp.world(0, Level8Caves.CELL / 2 + Level8SideCaves.DOOR_O - 1), step203 = camp.world(0, Level8Caves.CELL / 2 + Level8SideCaves.DOOR_O + 1);
+				int base203 = camp.ground(before203[0], before203[1]) + 1;
+				java.util.concurrent.atomic.AtomicReference<String> leftTo = new java.util.concurrent.atomic.AtomicReference<>();
+				dev.noclip.backrooms.core.LevelExits.onUse((p, to) -> leftTo.set(to));
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), step203[0] + 0.5, base203, step203[1] + 0.5, Set.of(), 0, 0, true));
+				context.waitTicks(10);
+				check("203".equals(leftTo.get()), "stepped behind camp 4's door and went toward " + leftTo.get());
+				Level8SideCaves.Side pool = Level8SideCaves.POOL;
+				Vec3 poolMid = pool.middle();
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), poolMid.x + 5, pool.ground((int) Math.floor(poolMid.x + 5), (int) Math.floor(poolMid.z)), poolMid.z,
+						Set.of(), 0, 0, true));
+				context.waitTicks(40);
+				double drawn = server.computeOnServer(s -> new Vec3(player(s).getX() - poolMid.x, 0, player(s).getZ() - poolMid.z).length());
+				check(drawn < 4.8, "the undertow left a swimmer " + drawn + " from the middle");
+				int[] crack = pool.world(5, Level8Caves.CELL / 2 + pool.depth() * Level8Caves.CELL / 2 + Level8SideCaves.POOL_RADIUS + 3);
+				leftTo.set(null);
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), crack[0] + 0.5, pool.ground(crack[0], crack[1]) + 1, crack[1] + 0.5, Set.of(), 0, 0, true));
+				context.waitTicks(Level8Ancient.CRACK_TICKS + 15);
+				check("9".equals(leftTo.get()), "stood on the cracks by the pool and went toward " + leftTo.get());
+				Level8SideCaves.Side old = Level8SideCaves.OLD_CAMP;
+				int[] plank = old.world(0, Level8Caves.CELL / 2 + 14);
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), plank[0] + 0.5, old.feet(), plank[1] + 0.5, Set.of(), 0, 0, true));
+				server.waitFor(s -> !Level8.active(s).getBlockState(new BlockPos(plank[0], old.feet() - 1, plank[1])).is(net.minecraft.world.level.block.Blocks.OAK_PLANKS), 400);
+				Level8SideCaves.Side road = Level8SideCaves.ROAD;
+				int[] roadEnd = road.world(0, Level8Caves.CELL / 2 + Level8SideCaves.ROAD_END - 1);
+				leftTo.set(null);
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), roadEnd[0] + 0.5,
+						standY(Level8.active(s), new BlockPos(roadEnd[0], 0, roadEnd[1]), road.feet() - 6, road.feet() + 6), roadEnd[1] + 0.5, Set.of(), road.out().toYRot(), 0, true));
+				context.waitTicks(10);
+				check("9".equals(leftTo.get()), "walked up to the light at the road's end and went toward " + leftTo.get());
+				server.runOnServer(s -> player(s).setInvulnerable(false));
+				System.out.println("L8 ANCIENT: eight places shot, " + relics + " relics (sanity " + mindBefore + " -> " + mindAfter + "), " + scouts
+						+ " scouts and the door to 203, the undertow drew a swimmer to " + drawn + ", the cracks gave way, a bridge plank snapped, the road ended");
+			}
+			if (TestFilter.section("outpost")) {
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), hqDoor.getX() + 0.5, hqDoor.getY(), hqDoor.getZ() - 1.0, Set.of(), 0, 15, true));
+				context.waitTicks(5);
+				context.runOnClient(c -> {
+					c.player.setYRot(0);
+					c.player.setXRot(15);
+				});
+				context.waitTicks(5);
+				context.getInput().pressKey(o -> o.keyUse);
+				server.waitFor(s -> Headquarters.is(player(s).level()), 200);
+				System.out.println("L8 OUTPOST: walked in to z " + reached + ", through the headquarters door");
+			}
 		}
+	}
+
+	/** A place walked into from its doorway: night-vision and plain shots (the plan's paired screenshots). */
+	private static void shootPlace(ClientGameTestContext context, TestSingleplayerContext game, Level8SideCaves.Side side, String name) {
+		var server = game.getServer();
+		// Back from the middle, looking on in: the farthest spot (14 down to 4 back) with four blocks of clear air ahead at eye height.
+		Direction out = side.out();
+		server.runOnServer(s -> {
+			ServerLevel level = Level8.active(s);
+			player(s).setInvulnerable(true);
+			player(s).setHealth(player(s).getMaxHealth());
+			Vec3 eye = side.middle();
+			int y = side.feet();
+			for (int back = 14; back >= 4; back--) {
+				Vec3 at = side.middle().subtract(out.getStepX() * back, 0, out.getStepZ() * back);
+				int sy = standY(level, BlockPos.containing(at), side.feet() - 6, side.feet() + 6);
+				boolean clear = true;
+				for (int k = 0; k <= 4 && clear; k++) {
+					clear = level.getBlockState(BlockPos.containing(at).atY(sy + 1).relative(out, k)).isAir();
+				}
+				if (clear) {
+					eye = at;
+					y = sy;
+					break;
+				}
+			}
+			player(s).teleportTo(level, eye.x, y, eye.z, Set.of(), out.toYRot(), 10, true);
+		});
+		game.getConnection().waitForChunksDownload();
+		game.getConnection().waitForChunksRender();
+		context.waitTicks(40);
+		server.runCommand("effect give @a minecraft:night_vision 10 0 true");
+		context.waitTicks(6);
+		context.takeScreenshot(name + "_lit_audit");
+		server.runCommand("effect clear @a minecraft:night_vision");
+		context.waitTicks(6);
+		context.takeScreenshot(name + "_play");
+		server.runOnServer(s -> player(s).setInvulnerable(false));
 	}
 
 	/**

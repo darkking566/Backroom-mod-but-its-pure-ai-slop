@@ -33,14 +33,22 @@ final class Level8Exits {
 		// Under the vent ladder in the Rotness Jungle (出入口表 "2"): a board on the wall beside it.
 		BlockPos foot = Level8Jungle.ladderFoot();
 		// The glowing glyphs by the spider nests' mouth (附件 #21), on the passage's west wall.
-		var spiders = Level8SideCaves.SPIDERS;
-		int[] g = spiders.world(-2, 4);
-		BlockPos glyph = new BlockPos(g[0], spiders.feet() + 1, g[1]);
+		// B19: the hive's one word, the church's glyphs and relic warning, the 203 door, the old record, the crack, the road.
 		for (ExitSigns.Hint hint : List.of(welcome(), ExitSigns.onWall("l8.vent_warning", foot.offset(-1, 1, 1), Direction.EAST, 70),
-				ExitSigns.onWall("l8.spider_glyph", glyph, spiders.out().getCounterClockWise(), 60).inColor(GLYPH))) {
+				passage(Level8SideCaves.SPIDERS, "l8.spider_glyph", -2, 4).inColor(GLYPH), passage(Level8SideCaves.HIVE, "l8.hive_pray", -2, 6),
+				passage(Level8SideCaves.CHURCH, "l8.church_glyphs", -2, 5).inColor(GLYPH), passage(Level8SideCaves.CHURCH, "l8.relic_warning", 2, 9),
+				passage(Level8SideCaves.CAMP4, "l8.door_203", -2, 7), passage(Level8SideCaves.OLD_CAMP, "l8.old_record", 2, 6),
+				passage(Level8SideCaves.POOL, "l8.crack_warning", -2, 8), passage(Level8SideCaves.ROAD, "l8.road_end", 2, 6))) {
 			int x = (int) Math.floor(hint.at().x), z = (int) Math.floor(hint.at().z);
 			if (x >> 4 == chunk.x() && z >> 4 == chunk.z()) out.add(hint);
 		}
 		return out;
+	}
+
+	/** A hint on a place's passage wall: across -2 (left going in) or 2, some way along. */
+	private static ExitSigns.Hint passage(Level8SideCaves.Side side, String key, int across, int along) {
+		int[] w = side.world(across, along);
+		Direction facing = across < 0 ? side.out().getCounterClockWise() : side.out().getClockWise();
+		return ExitSigns.onWall(key, new BlockPos(w[0], side.feet() + 1, w[1]), facing, 60);
 	}
 }
