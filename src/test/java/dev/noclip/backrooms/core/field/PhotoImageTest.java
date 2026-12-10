@@ -55,6 +55,24 @@ class PhotoImageTest {
 	}
 
 	@Test
+	void aFigureComesOutDarkAndHidesBehindWhatIsNearer() {
+		// Bright grey everywhere; the right half of the frame is a wall 2 blocks off, the rest 30 off.
+		PhotoImage.Depth depth = (u, v) -> u > 0.5 ? 2 : 30;
+		PhotoImage.Ghost free = PhotoImage.figure(0.3, 0.2, 0.9, 10, depth), hidden = PhotoImage.figure(0.7, 0.2, 0.9, 10, depth);
+		byte[] plain = PhotoImage.develop((x, y) -> 0xB0B0B0, 300, 200, 4L, 0, depth);
+		byte[] haunted = PhotoImage.develop((x, y) -> 0xB0B0B0, 300, 200, 4L, 0, depth, free);
+		byte[] behind = PhotoImage.develop((x, y) -> 0xB0B0B0, 300, 200, 4L, 0, depth, hidden);
+		int chestX = (int) (0.3 * PhotoImage.WIDTH), chestY = (int) (0.45 * PhotoImage.HEIGHT);
+		int lit = PhotoImage.argb(plain, chestX, chestY) >> 8 & 255, dark = PhotoImage.argb(haunted, chestX, chestY) >> 8 & 255;
+		assertTrue(dark < lit - 80, "figure " + dark + ", place " + lit);
+		// Beside the figure, the picture is what it was.
+		assertEquals(PhotoImage.argb(plain, chestX + 60, chestY), PhotoImage.argb(haunted, chestX + 60, chestY));
+		int wallX = (int) (0.7 * PhotoImage.WIDTH);
+		assertEquals(PhotoImage.argb(plain, wallX, chestY), PhotoImage.argb(behind, wallX, chestY), "a figure behind a near wall does not show");
+		assertEquals(null, PhotoImage.figure(0.5, 0.5, 0.5, 10, depth));
+	}
+
+	@Test
 	void zoomNarrowsTheFrameAndIsKeptInRange() {
 		assertEquals(Math.cos(Math.toRadians(25)), PhotoImage.minDot(25, 1), 1e-9);
 		assertTrue(PhotoImage.minDot(25, 4) > PhotoImage.minDot(25, 2));

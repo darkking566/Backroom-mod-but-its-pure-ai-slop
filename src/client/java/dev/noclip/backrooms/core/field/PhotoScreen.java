@@ -195,8 +195,25 @@ public final class PhotoScreen extends Screen {
 		UUID id = Photos.id(photo);
 		Identifier texture = id == null ? null : PhotoClient.texture(id);
 		if (texture == null) return false;
-		g.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, w, h, w, h);
+		float developed = PhotoClient.developed(id);
+		Identifier clean = developed < 1 ? PhotoClient.cleanTexture(id) : null;
+		if (clean == null) {
+			g.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, w, h, w, h);
+		} else {
+			// The figure comes out last, over the place already there.
+			g.blit(RenderPipelines.GUI_TEXTURED, clean, x, y, 0, 0, w, h, w, h);
+			int figure = (int) (255 * smooth(0.7F, 1, developed));
+			g.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, w, h, w, h, figure << 24 | 0xFFFFFF);
+		}
+		// Milky blue-grey at first, the picture rising through it.
+		int milk = (int) (255 * (1 - smooth(0.04F, 0.7F, developed)));
+		if (milk > 0) g.fill(x, y, x + w, y + h, milk << 24 | 0xD6DBD8);
 		return true;
+	}
+
+	private static float smooth(float from, float to, float t) {
+		float k = Math.max(0, Math.min(1, (t - from) / (to - from)));
+		return k * k * (3 - 2 * k);
 	}
 
 	private void heldUp(GuiGraphicsExtractor g) {

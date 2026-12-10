@@ -37,11 +37,21 @@ public final class PhotoImage {
 		double blocks(double u, double v);
 	}
 
+	/** How much a figure that was not there covers what is seen at {@code u, v} of the frame (0..1). */
+	public interface Ghost {
+		double cover(double u, double v);
+	}
+
+	public static byte[] develop(Source screen, int width, int height, long seed, float exposure, Depth depth) {
+		return develop(screen, width, height, seed, exposure, depth, null);
+	}
+
 	/**
 	 * The middle 3:2 of a {@code width}×{@code height} screen, shrunk and developed, {@code exposure} stops brighter or
-	 * darker. The flash is strong in the dark and only a touch where the place is already lit.
+	 * darker. The flash is strong in the dark and only a touch where the place is already lit. A {@code ghost}, if any,
+	 * comes out as a dark shape the flash does not reach.
 	 */
-	public static byte[] develop(Source screen, int width, int height, long seed, float exposure, Depth depth) {
+	public static byte[] develop(Source screen, int width, int height, long seed, float exposure, Depth depth, Ghost ghost) {
 		double gain = Math.pow(2, exposure);
 		int cropW = Math.min(width, height * 3 / 2), cropH = Math.min(height, width * 2 / 3);
 		int left = (width - cropW) / 2, top = (height - cropH) / 2;
@@ -61,6 +71,13 @@ public final class PhotoImage {
 					}
 				}
 				mean += (0.3 * rgb[i] + 0.6 * rgb[i + 1] + 0.1 * rgb[i + 2]) / (WIDTH * HEIGHT);
+				// After the metering: the camera did not see it, so it does not change the exposure.
+				if (ghost != null) {
+					double dark = 1 - 0.93 * ghost.cover((x + 0.5) / WIDTH, (y + 0.5) / HEIGHT);
+					rgb[i] *= dark;
+					rgb[i + 1] *= dark;
+					rgb[i + 2] *= dark;
+				}
 			}
 		}
 		double strength = Math.max(0.2, Math.min(1, (0.7 - mean) / 0.35));
@@ -82,6 +99,29 @@ public final class PhotoImage {
 			}
 		}
 		return out;
+	}
+
+	/**
+	 * A tall thin figure standing in the frame: its middle at {@code centre} across, from {@code top} to {@code feet}
+	 * down (0..1 of the frame), {@code distance} blocks away, so hidden behind whatever is nearer.
+	 */
+	public static Ghost figure(double centre, double top, double feet, double distance, Depth depth) {
+		double tall = feet - top;
+		if (!(tall > 0.02)) return null;
+		double soft = 1.5 / (tall * HEIGHT); // about a pixel and a half of edge
+		return (u, v) -> {
+			// In figure heights: y down from the top of the head, x out from the middle.
+			double y = (v - top) / tall, x = Math.abs(u - centre) * WIDTH / HEIGHT / tall;
+			if (y < -0.05 || y > 1.05 || x > 0.2) return 0;
+			double head = 0.06 - Math.hypot(x * 0.06 / 0.042, y - 0.07);
+			double half = y < 0.28 ? 0.045 + (y - 0.13) / 0.15 * 0.05 : 0.095 - (y - 0.28) / 0.72 * 0.04;
+			double body = Math.min(half - x, Math.min(y - 0.12, 1 - y));
+			double cover = Math.max(0, Math.min(1, Math.max(head, body) / soft + 0.5));
+			if (cover == 0 || depth.blocks(u, v) < distance - 0.3) return 0;
+			// The legs thin out into the dark.
+			double legs = Math.max(0, Math.min(1, (y - 0.75) / 0.25));
+			return cover * (1 - 0.4 * legs * legs * (3 - 2 * legs));
+		};
 	}
 
 	/** Bright things roll off into white rather than clipping flat. */

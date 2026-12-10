@@ -173,6 +173,10 @@ public final class FieldClientTest implements FabricClientGameTest {
 			// The viewfinder, as a player works it: hold use, wheel for zoom, sneak+wheel for exposure, attack for the shutter.
 			server.runCommand("clear @a");
 			server.runOnServer(s -> player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(FieldKit.CAMERA)));
+			// Room ahead for a figure to stand in, and this shot is to have one.
+			server.runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 0");
+			server.runCommand("execute as @a at @s run fill ~-4 ~ ~1 ~4 ~3 ~20 air");
+			context.runOnClient(client -> dev.noclip.backrooms.core.field.PhotoClient.forceGhost = true);
 			context.waitTicks(45);
 			check(!server.computeOnServer(s -> Evidence.shoot(player(s), 1)), "the shutter went with the camera not held up");
 			context.getInput().holdMouse(1);
@@ -200,6 +204,12 @@ public final class FieldClientTest implements FabricClientGameTest {
 				p.gameMode.useItem(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND);
 			});
 			context.waitFor(client -> client.gui.screen() instanceof PhotoScreen screen && screen.showingPicture(), 200);
+			// Fresh, it is still coming out; the figure only at the end.
+			check(context.computeOnClient(client -> dev.noclip.backrooms.core.field.PhotoClient.hasGhost(framed)), "no figure came out on a forced shot");
+			check(context.computeOnClient(client -> dev.noclip.backrooms.core.field.PhotoClient.developed(framed) < 0.5F), "a fresh photo was already developed");
+			context.takeScreenshot("field_photo_developing");
+			context.waitFor(client -> dev.noclip.backrooms.core.field.PhotoClient.developed(framed) >= 1, 500);
+			context.waitTicks(2);
 			context.takeScreenshot("field_viewfinder_photo");
 			context.runOnClient(client -> client.gui.screen().onClose());
 			server.runCommand("clear @a");
@@ -367,7 +377,8 @@ public final class FieldClientTest implements FabricClientGameTest {
 			server.runCommand("kill @e[type=!player]");
 			spawnBuyer(server);
 			long before = server.computeOnServer(s -> dev.noclip.backrooms.core.economy.Wallet.of(player(s)));
-			check(server.computeOnServer(s -> sell(s, FieldKit.PHOTO)) == Shops.Outcome.DONE, "the buyer would not take the photo");
+			Shops.Outcome sold = server.computeOnServer(s -> sell(s, FieldKit.PHOTO));
+			check(sold == Shops.Outcome.DONE, "the buyer would not take the photo: " + sold);
 			// The quota is common currency now; a photo is paid in credits, all of it.
 			check(server.computeOnServer(s -> dev.noclip.backrooms.core.economy.Wallet.of(player(s))) >= before + photo,
 					"the photo was not paid in credits");
@@ -591,7 +602,8 @@ public final class FieldClientTest implements FabricClientGameTest {
 	}
 
 	private static Shops.Outcome sell(MinecraftServer server, Item item) {
-		var offers = Shops.offers(ShopRole.BUYER);
+		// The list this player is offered: trade counts its index there, not in the buyer's full list.
+		var offers = Shops.offersFor(player(server), ShopRole.BUYER);
 		for (int i = 0; i < offers.size(); i++) {
 			if (offers.get(i).fromPlayer() && offers.get(i).goods().is(item)) return Shops.trade(player(server), ShopRole.BUYER, i, 1);
 		}
