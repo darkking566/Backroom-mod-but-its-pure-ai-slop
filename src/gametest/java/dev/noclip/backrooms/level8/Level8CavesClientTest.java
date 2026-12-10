@@ -385,16 +385,16 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			check(server.computeOnServer(s -> Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ).stream().filter(p -> Level8Camp.is(p, "tailor"))
 					.allMatch(p -> dev.noclip.backrooms.core.trade.ShopRole.of(p) == dev.noclip.backrooms.core.trade.ShopRole.L8_TAILOR)), "the tailor does not serve");
 			var guideAt = server.computeOnServer(s -> Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ).stream()
-					.filter(p -> Level8Camp.is(p, "guide")).findFirst().orElseThrow().blockPosition());
+					.filter(p -> Level8Camp.is(p, "guide")).findFirst().orElseThrow().position());
 			server.runOnServer(s -> {
 				dev.noclip.backrooms.core.economy.Wallet.set(player(s), 100);
-				player(s).teleportTo(Level8.active(s), guideAt.getX() + 0.5, guideAt.getY(), guideAt.getZ() - 1.2, Set.of(), 0, 25, true);
+				player(s).teleportTo(Level8.active(s), guideAt.x, guideAt.y, guideAt.z - 1.2, Set.of(), 0, 25, true);
 			});
 			context.waitTicks(10);
 			String aimed = context.computeOnClient(c -> c.hitResult instanceof net.minecraft.world.phys.EntityHitResult e ? e.getEntity().getName().getString() : String.valueOf(c.hitResult == null ? null : c.hitResult.getType()));
 			String guideWhere = server.computeOnServer(s -> Level8.active(s).getEntitiesOfClass(Person.class, player(s).getBoundingBox().inflate(6),
 					p -> true).stream().map(p -> p.getName().getString() + "@" + p.blockPosition().toShortString()).toList().toString());
-			System.out.println("L8 GUIDE AIM: " + aimed + " near " + guideWhere + " guide spot " + guideAt.toShortString());
+			System.out.println("L8 GUIDE AIM: " + aimed + " near " + guideWhere + " guide at " + guideAt);
 			context.getInput().pressKey(o -> o.keyUse);
 			context.waitTicks(10);
 			context.getInput().pressKey(o -> o.keyUse);
@@ -414,6 +414,81 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> Level8Hammotz.guideHomeNow(Level8.active(s)));
 			server.waitFor(s -> Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ).stream().filter(p -> Level8Camp.is(p, "guide")).count() == 1, 100);
 			System.out.println("L8 GUIDE: hired for " + Level8Hammotz.GUIDE_PRICE + ", walked " + Level8Hammotz.way().size() + " stops to " + off + " from the destination, home again");
+			// 9. The bonfire community (B14): its fires follow the food; fishers bring fish; work buys a bath and a bunk; Kara's story.
+			var fire = Level8Outpost.BONFIRE;
+			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), fire.cx() + 0.5, fire.floor(), fire.minZ() + 1.5, Set.of(), 0, 10, true));
+			server.waitFor(s -> Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE).size() >= Level8Camp.BONFIRE.roster().size(), 400);
+			BlockPos lesser = new BlockPos(fire.cx() + Level8Outpost.FIRES[1][0], fire.floor(), fire.minZ() + Level8Outpost.FIRES[1][1]);
+			server.runOnServer(s -> Level8Bonfire.stock().set(Stock.Good.FOOD, Stock.FULL));
+			server.waitFor(s -> Level8.active(s).getBlockState(lesser).getValue(net.minecraft.world.level.block.CampfireBlock.LIT), 60);
+			context.waitTicks(20);
+			context.takeScreenshot("l8_b14_bonfire_fed");
+			server.runOnServer(s -> Level8Bonfire.stock().set(Stock.Good.FOOD, 0));
+			server.waitFor(s -> !Level8.active(s).getBlockState(lesser).getValue(net.minecraft.world.level.block.CampfireBlock.LIT), 60);
+			context.waitTicks(20);
+			context.takeScreenshot("l8_b14_bonfire_hungry");
+			server.runOnServer(s -> Level8Bonfire.fishNow(Level8.active(s)));
+			server.waitFor(s -> Level8Bonfire.fishersAway(Level8.active(s)) == 2, 1500);
+			server.runOnServer(s -> {
+				Level8Bonfire.stock().set(Stock.Good.FOOD, 0);
+				Level8Bonfire.endFishingNow(Level8.active(s));
+			});
+			check(server.computeOnServer(s -> Level8Bonfire.stock().count(Stock.Good.FOOD)) == 2 * Level8Bonfire.CATCH, "the fishers brought no fish");
+			// Work: a bucket of water to the keeper, with a real right-click.
+			var keeperAt = server.computeOnServer(s -> Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE).stream().filter(p -> Level8Camp.is(p, "keeper")).findFirst().orElseThrow().position());
+			server.runOnServer(s -> {
+				Cold.set(player(s), 50);
+				player(s).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WATER_BUCKET));
+				player(s).teleportTo(Level8.active(s), keeperAt.x, keeperAt.y, keeperAt.z + 1.2, Set.of(), 180, 25, true);
+			});
+			context.waitTicks(10);
+			context.getInput().pressKey(o -> o.keyUse);
+			server.waitFor(s -> Level8Bonfire.lodged(Level8.active(s), player(s)), 40);
+			check(server.computeOnServer(s -> Cold.get(player(s)) == 0 && player(s).getInventory().contains(new net.minecraft.world.item.ItemStack(Level8Items.HOT_SOUP))),
+					"the bath or the soup did not come with the work");
+			// Kara: the kazoo; later gone; the lost girl past the turn; food; home again (without her mother).
+			var karaAt = server.computeOnServer(s -> Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE).stream().filter(p -> Level8Camp.is(p, "kara")).findFirst().orElseThrow().position());
+			server.runOnServer(s -> {
+				player(s).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Level8Items.KAZOO));
+				player(s).teleportTo(Level8.active(s), karaAt.x, karaAt.y, karaAt.z + 1.2, Set.of(), 180, 30, true);
+			});
+			context.waitTicks(10);
+			context.getInput().pressKey(o -> o.keyUse);
+			server.waitFor(s -> Level8Bonfire.kara(Level8.active(s)) == Level8Bonfire.Kara.GIFTED, 40);
+			Vec3 lostAt = Level8Bonfire.lostSpot();
+			server.runOnServer(s -> {
+				Level8Bonfire.karaLeavesNow(Level8.active(s));
+				player(s).teleportTo(Level8.active(s), lostAt.x, lostAt.y, lostAt.z, Set.of(), 0, 10, true);
+			});
+			server.waitFor(s -> Level8Bonfire.kara(Level8.active(s)) == Level8Bonfire.Kara.GONE, 60);
+			var girlAt = server.computeOnServer(s -> {
+				var found = Level8.active(s).getEntitiesOfClass(Person.class, player(s).getBoundingBox().inflate(10), p -> p.entityTags().contains(Level8Bonfire.LOST_TAG));
+				return found.isEmpty() ? null : found.getFirst().position();
+			});
+			for (int t = 0; girlAt == null && t < 100; t += 5) {
+				context.waitTicks(5);
+				girlAt = server.computeOnServer(s -> {
+					var found = Level8.active(s).getEntitiesOfClass(Person.class, player(s).getBoundingBox().inflate(10), p -> p.entityTags().contains(Level8Bonfire.LOST_TAG));
+					return found.isEmpty() ? null : found.getFirst().position();
+				});
+			}
+			check(girlAt != null, "no lost girl past the turn");
+			Vec3 girl = girlAt;
+			// Back along the avenue toward the camp a step and a half, facing her.
+			Vec3 toCamp = Vec3.atCenterOf(fire.middle()).subtract(girl).multiply(1, 0, 1).normalize().scale(1.5);
+			float yaw = (float) Math.toDegrees(Math.atan2(toCamp.x, -toCamp.z));
+			server.runOnServer(s -> {
+				player(s).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD));
+				player(s).teleportTo(Level8.active(s), girl.x + toCamp.x, girl.y, girl.z + toCamp.z, Set.of(), yaw, 30, true);
+			});
+			context.waitTicks(20);
+			context.takeScreenshot("l8_b14_lost_girl");
+			context.getInput().pressKey(o -> o.keyUse);
+			server.waitFor(s -> Level8Bonfire.kara(Level8.active(s)) == Level8Bonfire.Kara.BACK, 40);
+			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), fire.cx() + 0.5, fire.floor(), fire.minZ() + 1.5, Set.of(), 0, 10, true));
+			server.waitFor(s -> Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE).stream().anyMatch(p -> Level8Camp.is(p, "kara"))
+					&& Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE).stream().noneMatch(p -> Level8Camp.is(p, "mother")), 100);
+			System.out.println("L8 BONFIRE: eight people, fires follow the food, fishers brought fish, a bucket of water bought a bath and a bunk, Kara's story walked through");
 			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), hqDoor.getX() + 0.5, hqDoor.getY(), hqDoor.getZ() - 1.0, Set.of(), 0, 15, true));
 			context.waitTicks(5);
 			context.runOnClient(c -> {

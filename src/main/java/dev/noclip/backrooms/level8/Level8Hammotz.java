@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
  * sometimes one does not come back at all (the leader tells you; a newcomer takes the place in time). The laboratory
  * makes food turn up out of nowhere (原文), a portion every few minutes. The leader repeats the latest news.
  * <p>The guide (hired for {@value #GUIDE_PRICE} credits: right-click, then again to pay) walks a player down the avenue to
- * {@link #GUIDE_TO}, where the bonfire community will be (B14), waiting whenever they fall behind and saying what lies
+ * {@link #GUIDE_TO}, the bonfire community (B14), waiting whenever they fall behind and saying what lies
  * ahead; then they go home (away a while, holding their place). A player who wanders off loses the guide, and the fee.
  * <p>shortcut: explorers go out only while someone is near the base (no trips as numbers); the "go out with an explorer"
  * job is later. A guide caught mid-walk by a server restart stands where they were (the state is in memory).
@@ -46,7 +46,7 @@ final class Level8Hammotz {
 	private static final int SCOUT = 4;
 	/** The guide's fee in credits, and where they take you: five stops on, past the ramp down. */
 	static final int GUIDE_PRICE = 60;
-	static final int[] GUIDE_TO = Level8Avenue.stopAfter(Level8Outpost.HAMMOTZ.cave(), 5);
+	static final int[] GUIDE_TO = Level8Outpost.BONFIRE.cave();
 	/** The guide waits beyond this, gives up beyond {@link #LEAVE} or after {@link #GUIDE_TICKS}; home after {@link #HOME_TICKS}. */
 	static final double WAIT = 8, LEAVE = 48, ARRIVED = 3, SPEED = 0.16;
 	static final int GUIDE_TICKS = 6 * 60 * 20, HOME_TICKS = 3 * 60 * 20;

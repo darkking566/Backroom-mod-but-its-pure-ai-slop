@@ -25,6 +25,9 @@ import org.jspecify.annotations.Nullable;
  *       headquarters in the middle of the back wall.</li>
  *   <li>{@link #HAMMOTZ}: the Hammotz cavers' main base (附件 #14, B13) in the next avenue cave: the leader's desk, the
  *       tailor's loom, the laboratory bench, the soup pot and smoker, three bunks, supply barrels and a stove.</li>
+ *   <li>{@link #BONFIRE}: the bonfire community (附件 #15, B14) five stops on, where Hammotz's guide brings you: no lamps,
+ *       only its fires ({@link #FIRES}: the big one, and two more lit while there is food), the fish barrels, the soup pot,
+ *       the water butt, four bunks, a rug where the child plays.</li>
  * </ul>
  * Plan blocks are vanilla stand-ins (unit tests cannot register blocks): the iron door is the headquarters door and
  * the red bed an l8_cot ({@link Level8ChunkGenerator#placed}); stone is the band's rock.
@@ -86,7 +89,10 @@ public final class Level8Outpost {
 
 	public static final Hall NEST = hall("nest", Level8Avenue.outpost(), Level8Outpost::nest);
 	public static final Hall HAMMOTZ = hall("hammotz", Level8Avenue.stopAfter(Level8Avenue.outpost(), 1), Level8Outpost::hammotz);
-	public static final List<Hall> HALLS = List.of(NEST, HAMMOTZ);
+	public static final Hall BONFIRE = hall("bonfire", Level8Avenue.stopAfter(HAMMOTZ.cave(), 5), Level8Outpost::bonfire);
+	public static final List<Hall> HALLS = List.of(NEST, HAMMOTZ, BONFIRE);
+	/** The bonfire community's fires {dx, lz}: the first always burns, the others only while the camp has food. */
+	static final int[][] FIRES = {{-3, 5}, {-2, 5}, {3, 8}};
 
 	/** The Empty Nest's box, kept by name for the code and tests written against it (B12). */
 	static final int CX = NEST.cx, CZ = NEST.cz, FLOOR = NEST.floor;
@@ -103,7 +109,8 @@ public final class Level8Outpost {
 			LANTERN = Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true),
 			WEB = Blocks.COBWEB.defaultBlockState(), LOOM = Blocks.LOOM.defaultBlockState(),
 			LAB = Blocks.BREWING_STAND.defaultBlockState(), POT = Blocks.CAULDRON.defaultBlockState(),
-			SMOKER = Blocks.SMOKER.defaultBlockState();
+			SMOKER = Blocks.SMOKER.defaultBlockState(), WATER_BUTT = Blocks.WATER_CAULDRON.defaultBlockState(),
+			RUG = Blocks.CARPET.red().defaultBlockState();
 
 	private Level8Outpost() {
 	}
@@ -233,6 +240,23 @@ public final class Level8Outpost {
 		if (lz == 6 && h == 0 && dx == 3) return SMOKER;
 		// The stove at the back.
 		if (lz == 9 && dx == -2 && h == 0) return STOVE;
+		return null;
+	}
+
+	private static @Nullable BlockState bonfire(int lx, int lz, int dx, int h) {
+		// No lamps: cobwebs up in the dark corners, the fires light the hall.
+		if (h == 4) return lx == 1 && lz == 9 || lx == 13 && lz == 1 || lx == 1 && lz == 1 ? WEB : null;
+		for (int[] f : FIRES) if (dx == f[0] && lz == f[1] && h == 0) return STOVE;
+		// Bunks along the east wall.
+		for (int row = 2; row <= 8; row += 2) if (lz == row && h == 0 && cot(lx, 12) != null) return cot(lx, 12);
+		// The fish barrels along the west wall, every other stack three high.
+		if (lx == 1 && lz >= 2 && lz <= 8 && h <= (lz % 2 == 0 ? 2 : 1)) return BARREL;
+		// The kitchen inside the doorway: soup pot and smoker; the water butt by the keeper.
+		if (lz == 2 && h == 0 && dx == 3) return POT;
+		if (lz == 2 && h == 0 && dx == 4) return SMOKER;
+		if (lz == 2 && h == 0 && dx == -3) return WATER_BUTT;
+		// The child's rug.
+		if (lz == 7 && h == 0 && dx == -4) return RUG;
 		return null;
 	}
 }

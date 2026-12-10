@@ -76,7 +76,7 @@ public final class Level8Layout {
 	 * landmark here together with its box in {@link #auditBox} (and, for a room, its prop count in {@link #propGroups}).
 	 */
 	public static Set<Landmark> implementedLandmarks() {
-		return EnumSet.of(Landmark.ENTRANCE_POOL, Landmark.EMPTY_NEST, Landmark.HAMMOTZ_BASE);
+		return EnumSet.of(Landmark.ENTRANCE_POOL, Landmark.EMPTY_NEST, Landmark.HAMMOTZ_BASE, Landmark.CAMPFIRE_COMMUNITY);
 	}
 
 	/** Box {minX, maxX, minY, maxY, minZ, maxZ} the guard samples, or null before the landmark exists. */
@@ -86,6 +86,8 @@ public final class Level8Layout {
 					Level8Outpost.MIN_Z, Level8Outpost.MAX_Z};
 			case HAMMOTZ_BASE -> new int[] {Level8Outpost.HAMMOTZ.minX(), Level8Outpost.HAMMOTZ.maxX(), Level8Outpost.HAMMOTZ.minY(),
 					Level8Outpost.HAMMOTZ.maxY(), Level8Outpost.HAMMOTZ.minZ(), Level8Outpost.HAMMOTZ.maxZ()};
+			case CAMPFIRE_COMMUNITY -> new int[] {Level8Outpost.BONFIRE.minX(), Level8Outpost.BONFIRE.maxX(), Level8Outpost.BONFIRE.minY(),
+					Level8Outpost.BONFIRE.maxY(), Level8Outpost.BONFIRE.minZ(), Level8Outpost.BONFIRE.maxZ()};
 			case ENTRANCE_POOL -> new int[] {POOL_X - 12, POOL_X + 12, POOL_TOP - POOL_DEPTH - 2, POOL_TOP + CAVERN_HEIGHT + 4,
 					POOL_Z - 12, POOL_Z + 12};
 			default -> null;
@@ -98,6 +100,8 @@ public final class Level8Layout {
 		return switch (landmark) {
 			case EMPTY_NEST -> 4;
 			case HAMMOTZ_BASE -> 3;
+			// The bonfire community: four two-cell bunks.
+			case CAMPFIRE_COMMUNITY -> 4;
 			default -> 0;
 		};
 	}

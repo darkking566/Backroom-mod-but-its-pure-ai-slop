@@ -28,9 +28,9 @@ import net.minecraft.world.level.Level;
 
 /**
  * What Hammotz sells (附件 #14, B13): the orange caving suit its tailor sews (Wikidot: worn against hypothermia) and the
- * hot soup from its kitchen.
- * <p>shortcut: both wear vanilla art (a leather chestplate dyed orange, the mushroom stew bowl), no 64px textures of
- * their own yet.
+ * hot soup from its kitchen; the kazoo of the bonfire community's story (B14).
+ * <p>shortcut: all wear vanilla art (a leather chestplate dyed orange, the mushroom stew bowl, the goat horn), no 64px
+ * textures of their own yet.
  */
 public final class Level8Items {
 	private static final ResourceKey<CreativeModeTab> GEAR_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Level8.id("tools_props_and_gear"));
@@ -46,6 +46,8 @@ public final class Level8Items {
 			.component(DataComponents.DYED_COLOR, new DyedItemColor(SUIT_ORANGE)), Item::new);
 	public static final Item HOT_SOUP = register("l8_hot_soup", new Item.Properties().stacksTo(1)
 			.food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.6F).build()).usingConvertsTo(Items.BOWL), SoupItem::new);
+	/** The kazoo Kara wishes for (B14's story). */
+	public static final Item KAZOO = register("l8_kazoo", new Item.Properties().stacksTo(1), Item::new);
 
 	private Level8Items() {
 	}
@@ -54,6 +56,7 @@ public final class Level8Items {
 		CreativeModeTabEvents.modifyOutputEvent(GEAR_TAB).register(output -> {
 			output.accept(CAVING_SUIT);
 			output.accept(HOT_SOUP);
+			output.accept(KAZOO);
 		});
 	}
 

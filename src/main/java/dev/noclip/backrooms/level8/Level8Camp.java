@@ -38,6 +38,9 @@ import org.jspecify.annotations.Nullable;
  *       repaint: Level8Upkeep), the radio operator, the medic, the surveyor and a guard.</li>
  *   <li>Hammotz (B13): the leader at the desk (posted, cannot die), two explorers (out into the lost caves: Level8Hammotz),
  *       the researcher, the tailor at the loom and the guide (posted: they serve players).</li>
+ *   <li>The bonfire community (B14): the keeper by the water butt (posted: gives work for a bath and a bunk), the cook,
+ *       two fishers and a water carrier (out to the lake and the pools: Level8Bonfire), a caretaker, and Kara with her
+ *       mother by the fire (posted: Kara's story).</li>
  * </ul>
  * They get thirsty, hungry, tired and, outside the halls, cold; they drink and eat from the supply barrels, sleep on the
  * cots and warm up at the stove. Whoever is missing (dead, lost outside) is replaced by a newcomer walking in off the
@@ -76,7 +79,13 @@ final class Level8Camp {
 					new String[] {"researcher", "technician"}, new String[] {"tailor", "colonist"}, new String[] {"guide", "wanderer"}),
 			Set.of("leader", "tailor", "guide"), Set.of("leader"),
 			new Camp(p -> p.entityTags().contains(ROLE + "explorer"), s -> s.is(Blocks.BARREL), true), 2, null);
-	static final List<Settlement> SETTLEMENTS = List.of(NEST, HAMMOTZ);
+	static final Settlement BONFIRE = new Settlement("bonfire", Level8Outpost.BONFIRE, "noclip_backrooms_l8_bonfire",
+			List.of(new String[] {"keeper", "granny"}, new String[] {"cook", "colonist"}, new String[] {"fisher", "drifter"},
+					new String[] {"fisher", "drifter"}, new String[] {"carrier", "mechanic"}, new String[] {"caretaker", "student"},
+					new String[] {"mother", "maiden"}, new String[] {"kara", "girl"}),
+			Set.of("keeper", "mother", "kara"), Set.of("kara"),
+			new Camp(p -> p.entityTags().contains(ROLE + "carrier"), s -> s.is(Blocks.BARREL), true), 3, null);
+	static final List<Settlement> SETTLEMENTS = List.of(NEST, HAMMOTZ, BONFIRE);
 
 	/** The Empty Nest's roster and tag, kept by name (B12). */
 	static final List<String[]> ROSTER = NEST.roster();
@@ -234,20 +243,21 @@ final class Level8Camp {
 			for (Person person : people(level, s)) {
 				if (s.posted().stream().anyMatch(role -> is(person, role))) {
 					if (!Level8Hammotz.guiding(person)) post(level, s, person);
-				} else if (!Level8Upkeep.away(person) && !Level8Hammotz.away(person) && Camps.lives(level, person)) {
+				} else if (!Level8Upkeep.away(person) && !Level8Hammotz.away(person) && !Level8Bonfire.away(person) && Camps.lives(level, person)) {
 					Camps.tick(level, person, now);
 				}
 			}
 			if (s == NEST) Level8Upkeep.tick(level, now);
-			else Level8Hammotz.tick(level, now);
+			else if (s == HAMMOTZ) Level8Hammotz.tick(level, now);
+			else Level8Bonfire.tick(level, now);
 		}
 	}
 
-	/** Someone at a post keeps to it (back to it when jostled off) and turns to whoever comes near. */
+	/** Someone at a post keeps to it (back to it when jostled off at all) and turns to whoever comes near. */
 	private static void post(ServerLevel level, Settlement s, Person person) {
 		String role = s.posted().stream().filter(r -> is(person, r)).findFirst().orElseThrow();
 		BlockPos spot = spot(s, role, 0);
-		if (person.position().distanceTo(Vec3.atBottomCenterOf(spot)) > 1) person.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, person.getYRot(), 0);
+		if (person.position().distanceTo(Vec3.atBottomCenterOf(spot)) > 0.3) person.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, person.getYRot(), 0);
 		ServerPlayer near = null;
 		for (ServerPlayer p : level.players()) if (!p.isSpectator() && p.distanceTo(person) < 6) near = p;
 		Camps.face(person, near != null ? near.position() : s.hall().doorway());
@@ -255,7 +265,8 @@ final class Level8Camp {
 
 	/** How many of a role are out of the hall (away on a trip, guiding someone): they still hold their place. */
 	private static long away(ServerLevel level, Settlement s, String role) {
-		return s == NEST ? Level8Upkeep.awayCount(level, role) : Level8Hammotz.awayCount(level, role);
+		return s == NEST ? Level8Upkeep.awayCount(level, role) : s == HAMMOTZ ? Level8Hammotz.awayCount(level, role)
+				: Level8Bonfire.awayCount(level, role);
 	}
 
 	/** Fills empty places: at once the first time, then a newcomer from the avenue some while after someone is gone. */
@@ -306,6 +317,9 @@ final class Level8Camp {
 		if (role.equals("commander")) return new BlockPos(hall.cx() + 3, hall.floor(), hall.minZ() + 3);
 		if (role.equals("leader")) return new BlockPos(hall.cx() - 3, hall.floor(), hall.minZ() + 3);
 		if (role.equals("tailor")) return new BlockPos(hall.cx() + 3, hall.floor(), hall.minZ() + 3);
+		if (role.equals("keeper")) return new BlockPos(hall.cx() - 3, hall.floor(), hall.minZ() + 3);
+		if (role.equals("kara")) return new BlockPos(hall.cx() - 3, hall.floor(), hall.minZ() + 7);
+		if (role.equals("mother")) return new BlockPos(hall.cx() - 2, hall.floor(), hall.minZ() + 7);
 		int i = 0;
 		for (String[] r : s.roster()) {
 			if (r[0].equals(role) && index-- == 0) break;

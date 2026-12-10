@@ -137,4 +137,22 @@ class Level8OutpostTest {
 			}
 		}
 	}
+
+	@Test
+	void theBonfireIsWhereTheGuideStopsWithItsFiresAndTheLostGirlsPlace() {
+		var hall = Level8Outpost.BONFIRE;
+		var end = Level8Hammotz.way().getLast();
+		assertTrue(Math.abs(end.x - (hall.cx() + 0.5)) < 1 && Math.abs(end.z - (hall.cz() + 0.5)) < 1, "the guide stops away from the bonfire's doorway: " + end);
+		for (long seed : SEEDS) {
+			for (int[] f : Level8Outpost.FIRES) {
+				assertTrue(Level8ChunkGenerator.blockAt(seed, hall.cx() + f[0], hall.floor(), hall.minZ() + f[1]).is(Blocks.CAMPFIRE), "no fire at " + f[0] + "," + f[1]);
+			}
+			var at = Level8Bonfire.lostSpot();
+			int x = (int) Math.floor(at.x), y = (int) Math.floor(at.y), z = (int) Math.floor(at.z);
+			assertTrue(Level8ChunkGenerator.blockAt(seed, x, y, z).isAir() && Level8ChunkGenerator.blockAt(seed, x, y + 1, z).isAir(), "the lost girl's place is in rock");
+			assertFalse(Level8ChunkGenerator.blockAt(seed, x, y - 1, z).isAir(), "the lost girl's place is over air");
+		}
+		assertTrue(Level8Bonfire.lostSpot().distanceTo(net.minecraft.world.phys.Vec3.atCenterOf(hall.middle())) > Level8Bonfire.ABOUT,
+				"from the lost girl's place one is still about the camp");
+	}
 }
