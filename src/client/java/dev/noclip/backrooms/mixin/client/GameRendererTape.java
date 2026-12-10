@@ -28,6 +28,7 @@ public abstract class GameRendererTape {
 	/** Here the world's depth is about to be thrown away for the hand. */
 	@Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/CommandEncoder;clearDepthTexture(Lcom/mojang/blaze3d/textures/GpuTexture;D)V"))
 	private void noclip_backrooms$camcorderFocus(CallbackInfo ci) {
+		dev.noclip.backrooms.core.look.Look.screenPass(mainRenderTarget(), resourcePool);
 		TapeViewfinder.focus(mainRenderTarget(), resourcePool);
 	}
 

@@ -102,11 +102,16 @@ public final class PhotoClient {
 		PhotoImage.Ghost ghost = ghost(client, frame, depth, new Random(id.getMostSignificantBits()));
 		Viewfinder.captured();
 		DEVELOPING.put(id, Util.getMillis());
+		boolean mono = PhotoImage.monochrome(client.level);
 		Screenshot.takeScreenshot(client.gameRenderer.mainRenderTarget(), screen -> {
 			try (screen) {
 				long seed = id.getLeastSignificantBits();
 				byte[] pixels = PhotoImage.develop(screen::getPixel, screen.getWidth(), screen.getHeight(), seed, exposure, depth, ghost);
 				if (ghost != null) CLEAN.put(id, PhotoImage.develop(screen::getPixel, screen.getWidth(), screen.getHeight(), seed, exposure, depth));
+				if (mono) {
+					PhotoImage.grey(pixels);
+					if (CLEAN.containsKey(id)) PhotoImage.grey(CLEAN.get(id));
+				}
 				if (ClientPlayNetworking.canSend(PhotoPayloads.Upload.TYPE)) ClientPlayNetworking.send(new PhotoPayloads.Upload(id, pixels));
 			}
 		});

@@ -4231,5 +4231,7 @@
   "subtitles.noclip_backrooms.level7.ocean_swell": "巨浪翻湧拍擊",
   "subtitles.noclip_backrooms.level7.thing_wake": "水下傳來巨物湧流",
   "subtitles.noclip_backrooms.level7.mirror_eerie": "倒懸水面傳來低語",
-  "subtitles.noclip_backrooms.level7.mirror_shatter": "鏡像水面驟然碎裂"
+  "subtitles.noclip_backrooms.level7.mirror_shatter": "鏡像水面驟然碎裂",
+  "block.noclip_backrooms.l9_lamp_post": "路燈桿",
+  "block.noclip_backrooms.l9_sodium_lamp": "鈉燈路燈"
 }

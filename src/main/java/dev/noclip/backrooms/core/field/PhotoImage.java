@@ -18,6 +18,27 @@ public final class PhotoImage {
 	}
 
 	/** A viewfinder zoom a client claims, kept to what the camera can do. */
+	/** Levels whose photos come out black and white (Level 9's fog eats colour, docs/5-樓層/016-Level9-黑暗郊區.md 二.2). */
+	private static final java.util.Set<String> MONOCHROME = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+	public static void monochrome(String levelKey) {
+		MONOCHROME.add(levelKey);
+	}
+
+	public static boolean monochrome(net.minecraft.world.level.Level level) {
+		String key = dev.noclip.backrooms.core.BackroomsDimensions.key(level);
+		return key != null && MONOCHROME.contains(key);
+	}
+
+	/** The same picture in greys (luma), in place. */
+	public static byte[] grey(byte[] image) {
+		for (int i = 0; i + 2 < image.length; i += 3) {
+			int l = (int) Math.round(0.299 * (image[i] & 255) + 0.587 * (image[i + 1] & 255) + 0.114 * (image[i + 2] & 255));
+			image[i] = image[i + 1] = image[i + 2] = (byte) l;
+		}
+		return image;
+	}
+
 	public static float clampZoom(float zoom) {
 		return zoom >= 1 ? Math.min(zoom, MAX_ZOOM) : 1; // the comparison also turns NaN away
 	}

@@ -49,6 +49,7 @@ public final class Level9ClientTest implements FabricClientGameTest {
 			go(context, game, "9", s -> Level9.is(player(s).level()));
 			server.runOnServer(s -> expect(s, Landing.STREET, Band.ROAD));
 			shoot(context, game, "l9_b02_street");
+			lamps(context, game);
 
 			// Level 8's road end (plain cave floor) -> a cave mouth in the forest.
 			go(context, game, "8", s -> Level8.is(player(s).level()));
@@ -65,6 +66,62 @@ public final class Level9ClientTest implements FabricClientGameTest {
 			go(context, game, "8", s -> Level8.is(player(s).level()));
 			server.waitFor(s -> Level9.active(s) == null, 400);
 		}
+	}
+
+	/**
+	 * B03/B04: the nearest steady lamp up the street is a lit sodium lamp throwing light on the road; the zone reaches the
+	 * client; a minute outside in survival chills.
+	 */
+	private static void lamps(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		BlockPos[] head = new BlockPos[1];
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			long seed = Level9ChunkGenerator.planSeed(level.getChunkSource().randomState());
+			for (int r = 0; r < 200 && head[0] == null; r++) {
+				for (int dx = -r; dx <= r && head[0] == null; dx++) {
+					for (int dz = -r; dz <= r && head[0] == null; dz++) {
+						if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+						var c = Level9ChunkGenerator.column(seed, p.getBlockX() + dx, p.getBlockZ() + dz);
+						if (Level9Streets.lampAt(c) && Level9Streets.mode(seed, c.x(), c.z()) == Level9Streets.LampMode.STEADY) {
+							head[0] = new BlockPos(c.x(), c.ground() + Level9Streets.POST + 1, c.z());
+						}
+					}
+				}
+			}
+			if (head[0] == null) throw new IllegalStateException("No steady lamp near " + p.position());
+			level.getChunk(head[0]);
+			var state = level.getBlockState(head[0]);
+			if (!state.is(Level9Blocks.SODIUM_LAMP) || !state.getValue(Level9LampBlock.LIT)) {
+				throw new IllegalStateException("Expected a lit sodium lamp at " + head[0] + ", found " + state);
+			}
+			var facing = state.getValue(Level9LampBlock.FACING);
+			BlockPos road = head[0].relative(facing, 2).below(Level9Streets.POST);
+			p.teleportTo(level, road.getX() + 0.5 + facing.getStepX() * 6, road.getY(), road.getZ() + 0.5 + facing.getStepZ() * 6,
+					java.util.Set.of(), facing.getOpposite().toYRot(), -10, true);
+		});
+		game.getConnection().waitForChunksDownload();
+		context.waitTicks(40);
+		server.runOnServer(s -> {
+			ServerLevel level = (ServerLevel) player(s).level();
+			BlockPos below = head[0].below(Level9Streets.POST);
+			int light = level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, below.relative(level.getBlockState(head[0]).getValue(Level9LampBlock.FACING)));
+			if (light < 8) throw new IllegalStateException("The lamp at " + head[0] + " lights the ground under it only to " + light);
+		});
+		shoot(context, game, "l9_b03_lamp");
+		int zone = context.computeOnClient(c -> c.player.getAttachedOrElse(Level9Events.ZONE, -1));
+		if (zone != 0) throw new IllegalStateException("The street's zone did not reach the client: " + zone);
+		server.runOnServer(s -> {
+			player(s).setGameMode(GameType.SURVIVAL);
+			dev.noclip.backrooms.core.Cold.set(player(s), 0);
+		});
+		context.waitTicks(100);
+		server.runOnServer(s -> {
+			double cold = dev.noclip.backrooms.core.Cold.get(player(s));
+			player(s).setGameMode(GameType.CREATIVE);
+			if (cold <= 0.1) throw new IllegalStateException("Five seconds outside did not chill: " + cold);
+		});
 	}
 
 	private static void go(ClientGameTestContext context, TestSingleplayerContext game, String key,

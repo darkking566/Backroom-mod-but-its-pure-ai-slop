@@ -13,7 +13,10 @@ import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RedstoneWallTorchBlock;
+import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -83,6 +86,8 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 		if (y <= Level9Layout.MIN_Y) return BEDROCK;
 		BlockState cave = mouth(seed, c, y);
 		if (cave != null) return cave;
+		BlockState street = Level9Streets.at(seed, c, y);
+		if (street != null) return street;
 		int g = c.ground();
 		if (y > g) return AIR;
 		if (y < g - 3) return STONE;
@@ -125,7 +130,17 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 
 	/** The plan's stand-ins as they go into the world (B06 swaps in Level 9's own blocks). */
 	static BlockState placed(BlockState plan) {
+		if (plan == Level9Streets.POLE) return Level9Blocks.LAMP_POST.defaultBlockState();
+		if (plan == Level9Streets.FOOT) return Level9Blocks.LAMP_POST.defaultBlockState().setValue(Level9PostBlock.BASE, true);
+		if (plan.is(Blocks.REDSTONE_WALL_TORCH)) return lamp(plan.getValue(RedstoneWallTorchBlock.FACING),
+				plan.getValue(RedstoneWallTorchBlock.LIT) ? Level9LampBlock.Mode.STEADY : Level9LampBlock.Mode.DEAD);
+		if (plan.is(Blocks.SOUL_WALL_TORCH)) return lamp(plan.getValue(WallTorchBlock.FACING), Level9LampBlock.Mode.FLICKER);
 		return plan;
+	}
+
+	private static BlockState lamp(Direction facing, Level9LampBlock.Mode mode) {
+		return Level9Blocks.SODIUM_LAMP.defaultBlockState().setValue(Level9LampBlock.FACING, facing)
+				.setValue(Level9LampBlock.MODE, mode).setValue(Level9LampBlock.LIT, mode != Level9LampBlock.Mode.DEAD);
 	}
 
 	@Override

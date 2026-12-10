@@ -81,7 +81,7 @@ public final class Look {
 				LEVEL_4 = new Mood(16, 62, 0.05F), LEVEL_5 = new Mood(14, 48, 0.07F),
 				LEVEL_5_BOILER = new Mood(6, 28, 0.13F),
 				LEVEL_6_UPPER = new Mood(8, 34, 0.12F), LEVEL_6_MID = new Mood(2, 9, 0.35F),
-				LEVEL_6_LOWER = new Mood(2, 8, 0.38F), LEVEL_7 = new Mood(14, 72, 0.08F),
+				LEVEL_6_LOWER = new Mood(2, 8, 0.38F), LEVEL_7 = new Mood(14, 72, 0.08F), LEVEL_9 = new Mood(4, 40, 0.13F),
 				DEFAULT = new Mood(9, 44, 0.11F);
 		static final Mood ZENITH = new Mood(24, 320, 0.11F);
 		static final Mood GAMMA = new Mood(20, 90, 0.03F);
@@ -95,6 +95,7 @@ public final class Look {
 				case "level_5" -> LEVEL_5;
 				case "level_6" -> LEVEL_6_MID;
 				case "level_7" -> LEVEL_7;
+				case "level_9" -> LEVEL_9;
 				default -> DEFAULT;
 			};
 		}
@@ -130,6 +131,34 @@ public final class Look {
 
 	public static void registerAirFog(String levelPath, AirFog fog) {
 		AIR_FOGS.add(new LevelAirFog(levelPath, fog));
+	}
+
+	/** A level's full-screen colour pass (Level 9's fog-faded colour): the post effect to run, or null for none. */
+	public interface ScreenPass {
+		@org.jspecify.annotations.Nullable Identifier effect(Minecraft client);
+	}
+
+	private record LevelScreenPass(String levelPath, ScreenPass pass) {
+	}
+
+	private static final List<LevelScreenPass> SCREEN_PASSES = new ArrayList<>();
+
+	public static void registerScreenPass(String levelPath, ScreenPass pass) {
+		SCREEN_PASSES.add(new LevelScreenPass(levelPath, pass));
+	}
+
+	/** With the world drawn (before the hand): the current level's colour pass, if it has one. Colour needs no depth. */
+	public static void screenPass(com.mojang.blaze3d.pipeline.RenderTarget target, com.mojang.blaze3d.resource.GraphicsResourceAllocator resources) {
+		Minecraft client = Minecraft.getInstance();
+		if (client.level == null || litAuditMode || SCREEN_PASSES.isEmpty()) return;
+		String path = dev.noclip.backrooms.core.BackroomsDimensions.basePath(client.level.dimension().identifier());
+		for (LevelScreenPass p : SCREEN_PASSES) {
+			if (!p.levelPath().equals(path)) continue;
+			Identifier id = p.pass().effect(client);
+			if (id == null) continue;
+			var chain = client.getShaderManager().getPostChain(id, net.minecraft.client.renderer.LevelTargetBundle.MAIN_TARGETS);
+			if (chain != null) chain.process(target, resources);
+		}
 	}
 
 	public static float flashlightStrength() {

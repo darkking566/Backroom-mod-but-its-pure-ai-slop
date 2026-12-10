@@ -4231,5 +4231,7 @@
   "subtitles.noclip_backrooms.level7.ocean_swell": "Ocean swell crashes",
   "subtitles.noclip_backrooms.level7.thing_wake": "Huge wake churns underwater",
   "subtitles.noclip_backrooms.level7.mirror_eerie": "Inverted water whispers",
-  "subtitles.noclip_backrooms.level7.mirror_shatter": "Mirror surface ruptures"
+  "subtitles.noclip_backrooms.level7.mirror_shatter": "Mirror surface ruptures",
+  "block.noclip_backrooms.l9_lamp_post": "Lamp Post",
+  "block.noclip_backrooms.l9_sodium_lamp": "Sodium Street Lamp"
 }
