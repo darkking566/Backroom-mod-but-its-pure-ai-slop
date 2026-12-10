@@ -45,8 +45,9 @@ class Level8SideCavesTest {
 		for (Side s : Level8SideCaves.SIDES) {
 			assertEquals(Level8Avenue.Kind.STOP, Level8Avenue.kind(s.walk()[0], s.walk()[1], s.walk()[2]), s.name());
 			int[] band = switch (s.name()) {
-				case "woodland", "town", "church", "hive", "camp4" -> new int[] {Level8Layout.ANCIENT_MIN_Y, Level8Layout.DANGER_MIN_Y};
-				case "pool", "old_camp", "road" -> new int[] {0, Level8Layout.ANCIENT_MIN_Y};
+				case "woodland", "town", "church", "hive", "camp4", "ledge205" -> new int[] {Level8Layout.ANCIENT_MIN_Y, Level8Layout.DANGER_MIN_Y};
+				case "pool", "old_camp", "road", "ring69" -> new int[] {0, Level8Layout.ANCIENT_MIN_Y};
+				case "silver", "wall93" -> new int[] {Level8Layout.SETTLEMENT_MIN_Y, Level8Layout.HEIGHT};
 				default -> new int[] {Level8Layout.DANGER_MIN_Y, Level8Layout.SETTLEMENT_MIN_Y};
 			};
 			assertTrue(s.feet() >= band[0] && s.feet() < band[1], s.name() + " at " + s.feet());

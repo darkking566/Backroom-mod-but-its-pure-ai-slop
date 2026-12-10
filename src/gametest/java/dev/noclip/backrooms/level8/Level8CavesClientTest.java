@@ -863,6 +863,130 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 				System.out.println("L8 WANDERERS: caravan of " + caravanPeople + " topped up Hammotz (medicine " + stockBefore[0] + " -> " + medicineAfter
 						+ "), " + runner + " runner set out for camp 4, " + hunters + " hunters left a ration and broke camp");
 			}
+			if (TestFilter.section("ways")) {
+				// 16. The ways out that ask something of you (B21): the silver tunnel, the scratched wall, the ledge, the ring, a hard fall.
+				java.util.concurrent.atomic.AtomicReference<String> wentTo = new java.util.concurrent.atomic.AtomicReference<>();
+				dev.noclip.backrooms.core.LevelExits.onUse((p, to) -> wentTo.set(to));
+				server.runOnServer(s -> {
+					player(s).setGameMode(GameType.SURVIVAL);
+					player(s).setInvulnerable(true);
+				});
+				for (Level8SideCaves.Side side : List.of(Level8SideCaves.SILVER, Level8SideCaves.WALL93, Level8SideCaves.LEDGE205, Level8SideCaves.RING69)) {
+					shootPlace(context, game, side, "l8_b21_" + side.name());
+				}
+				server.runOnServer(s -> player(s).setInvulnerable(true));
+				Level8SideCaves.Side silver = Level8SideCaves.SILVER;
+				int[] silverEnd = silver.world(0, 2 + Level8SideCaves.SILVER_END - 1);
+				wentTo.set(null);
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), silverEnd[0] + 0.5, silver.feet(), silverEnd[1] + 0.5, Set.of(), silver.out().toYRot(), 0, true));
+				context.waitTicks(10);
+				check("75".equals(wentTo.get()), "walked the silver tunnel to its end and went toward " + wentTo.get());
+				Level8SideCaves.Side wall = Level8SideCaves.WALL93;
+				int[] atWall = wall.world(0, 2 + Level8SideCaves.WALL93_AT - 1);
+				wentTo.set(null);
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), atWall[0] + 0.5, wall.feet(), atWall[1] + 0.5, Set.of(), wall.out().toYRot(), 0, true));
+				context.waitTicks(5);
+				context.getInput().holdKey(o -> o.keyShift);
+				context.waitTicks(Level8Ways.CROUCH_TICKS + 20);
+				context.getInput().releaseKey(o -> o.keyShift);
+				check("93".equals(wentTo.get()), "crouched at the scratched wall and went toward " + wentTo.get());
+				Level8SideCaves.Side ledge = Level8SideCaves.LEDGE205;
+				int[] onLedge = ledge.world(0, 2 + (Level8SideCaves.LEDGE_FROM + Level8SideCaves.LEDGE_TO) / 2);
+				wentTo.set(null);
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), onLedge[0] + 0.5, ledge.feet() + 1, onLedge[1] + 0.5, Set.of(), ledge.out().toYRot(), -30, true));
+				context.waitTicks(10);
+				for (int j = 0; j < 3; j++) {
+					context.getInput().holdKeyFor(o -> o.keyJump, 3);
+					context.waitTicks(14);
+				}
+				check("205".equals(wentTo.get()), "jumped three times on the ledge and went toward " + wentTo.get());
+				Level8SideCaves.Side ring = Level8SideCaves.RING69;
+				int[] inRing = ring.world(0, 2 + Level8SideCaves.RING_AT);
+				wentTo.set(null);
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), inRing[0] + 0.5, ring.feet(), inRing[1] + 0.5, Set.of(), 0, 0, true));
+				context.waitTicks(Level8Ways.RING_TICKS + 15);
+				check("69".equals(wentTo.get()), "stood in the worn ring and went toward " + wentTo.get());
+				// A hard fall (more than half your health), with the chance forced: out to some open level, then straight back.
+				Level8Ways.fallChance = 1;
+				wentTo.set(null);
+				Vec3 woods = Level8SideCaves.WOODLAND.middle();
+				server.runOnServer(s -> {
+					ServerPlayer pl = player(s);
+					pl.setInvulnerable(false);
+					pl.setHealth(pl.getMaxHealth());
+					int floor = standY(Level8.active(s), BlockPos.containing(woods), (int) woods.y - 6, (int) woods.y + 6);
+					pl.teleportTo(Level8.active(s), woods.x, floor + pl.getMaxHealth() / 2 + 5, woods.z, Set.of(), 0, 0, true);
+				});
+				// Not onGround: right after the teleport it still says the ground before.
+				server.waitFor(s -> wentTo.get() != null, 100);
+				Level8Ways.fallChance = 0.1;
+				String fellTo = wentTo.get();
+				server.runOnServer(s -> {
+					ServerPlayer pl = player(s);
+					pl.setHealth(pl.getMaxHealth());
+					pl.teleportTo(Level8.active(s), woods.x, standY(Level8.active(s), BlockPos.containing(woods), (int) woods.y - 6, (int) woods.y + 6), woods.z,
+							Set.of(), 0, 0, true);
+				});
+				check(fellTo != null && !fellTo.equals(Level8.KEY), "a hard fall went toward " + fellTo);
+				System.out.println("L8 WAYS: silver tunnel to 75, scratched wall to 93, ledge to 205, worn ring to 69, a hard fall out to Level " + fellTo);
+			}
+			if (TestFilter.section("happenings")) {
+				// 17. B21's small happenings (forced, not waited for) and the spider glyph photo handed in at the Nest.
+				Level8Outpost.Hall nestHall = Level8Outpost.NEST;
+				server.runOnServer(s -> {
+					ServerPlayer pl = player(s);
+					pl.setGameMode(GameType.SURVIVAL);
+					pl.setInvulnerable(false);
+					pl.setHealth(pl.getMaxHealth());
+					pl.teleportTo(Level8.active(s), nestHall.cx() - 6 + 0.5, nestHall.floor(), nestHall.cz() + 0.5, Set.of(), -90, 0, true);
+				});
+				context.waitTicks(40);
+				float healthBefore = server.computeOnServer(s -> {
+					Level8Happenings.force(player(s), "legs");
+					return player(s).getHealth();
+				});
+				context.waitTicks(Level8Happenings.LEGS_TICKS + 10);
+				float healthAfter = server.computeOnServer(s -> player(s).getHealth());
+				check(healthAfter < healthBefore, "stood still with something on the leg and it did not bite (" + healthBefore + " -> " + healthAfter + ")");
+				server.runOnServer(s -> {
+					player(s).setHealth(player(s).getMaxHealth());
+					Level8Happenings.force(player(s), "rumble");
+					Level8Happenings.force(player(s), "stuck");
+					Level8Happenings.force(player(s), "giant");
+					Level8Happenings.force(player(s), "scream");
+				});
+				context.waitTicks(10);
+				boolean arm = server.computeOnServer(s -> !Level8.active(s).getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+						player(s).getBoundingBox().inflate(8), i -> i.getItem().is(net.minecraft.world.item.Items.ROTTEN_FLESH)).isEmpty());
+				check(arm, "the rumble left no torn-off arm");
+				int stuckBodies = server.computeOnServer(s -> Level8Happenings.stuckBodies(Level8.active(s)));
+				check(stuckBodies >= 1, "no body stuck in the passage ahead");
+				context.takeScreenshot("l8_b21_stuck_body");
+				// The glyph photo: the scene is in frame from across the passage, and the Nest's surveyor takes the photo.
+				Level8SideCaves.Side nests = Level8SideCaves.SPIDERS;
+				int[] across = nests.world(1, 4);
+				Vec3 glyphAt = Level8Exits.glyph();
+				boolean framed = server.computeOnServer(s -> {
+					Vec3 eye = new Vec3(across[0] + 0.5, nests.feet() + 1.62, across[1] + 0.5);
+					player(s).teleportTo(Level8.active(s), eye.x, nests.feet(), eye.z, Set.of(), 0, 0, true);
+					return Level8Happenings.glyphSpot(Level8.active(s), player(s), eye, glyphAt.subtract(eye)) != null;
+				});
+				check(framed, "the spider nests' glyphs are not a scene for the camera");
+				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), nestHall.cx() + 0.5, nestHall.floor(), nestHall.cz() + 0.5, Set.of(), 0, 0, true));
+				server.waitFor(s -> Level8Camp.people(Level8.active(s), Level8Camp.NEST).stream().anyMatch(p -> Level8Camp.is(p, "commander")), 200);
+				boolean taken = server.computeOnServer(s -> {
+					ItemStack photo = new ItemStack(dev.noclip.backrooms.core.field.FieldKit.PHOTO);
+					net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+					tag.putString("subject", Level8Happenings.GLYPH_SCENE);
+					photo.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+					player(s).getInventory().setItem(22, photo);
+					var commander = Level8Camp.people(Level8.active(s), Level8Camp.NEST).stream().filter(p -> Level8Camp.is(p, "commander")).findFirst().orElseThrow();
+					return Level8Happenings.handIn(player(s), commander) && player(s).getInventory().getItem(22).isEmpty();
+				});
+				check(taken, "the Nest did not take the glyph photo");
+				System.out.println("L8 HAPPENINGS: legs bit (" + healthBefore + " -> " + healthAfter + "), a torn arm after the rumble, " + stuckBodies
+						+ " stuck body, the giant and the scream played, the glyphs framed and the photo handed in");
+			}
 			if (TestFilter.section("outpost")) {
 				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), hqDoor.getX() + 0.5, hqDoor.getY(), hqDoor.getZ() - 1.0, Set.of(), 0, 15, true));
 				context.waitTicks(5);

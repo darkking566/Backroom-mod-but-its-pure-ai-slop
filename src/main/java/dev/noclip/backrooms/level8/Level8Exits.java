@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.phys.Vec3;
 
 /** Words in Level 8 (core.ExitSigns). B02: only the M.E.G. welcome sign by the entrance pool; B21 adds every exit. */
 final class Level8Exits {
@@ -38,11 +39,25 @@ final class Level8Exits {
 				passage(Level8SideCaves.SPIDERS, "l8.spider_glyph", -2, 4).inColor(GLYPH), passage(Level8SideCaves.HIVE, "l8.hive_pray", -2, 6),
 				passage(Level8SideCaves.CHURCH, "l8.church_glyphs", -2, 5).inColor(GLYPH), passage(Level8SideCaves.CHURCH, "l8.relic_warning", 2, 9),
 				passage(Level8SideCaves.CAMP4, "l8.door_203", -2, 7), passage(Level8SideCaves.OLD_CAMP, "l8.old_record", 2, 6),
-				passage(Level8SideCaves.POOL, "l8.crack_warning", -2, 8), passage(Level8SideCaves.ROAD, "l8.road_end", 2, 6))) {
+				passage(Level8SideCaves.POOL, "l8.crack_warning", -2, 8), passage(Level8SideCaves.ROAD, "l8.road_end", 2, 6),
+				// B21: the tar's warning, the silver tunnel's, the scratched wall itself, the ledge's.
+				passage(Level8SideCaves.TAR, "l8.tar_warning", 2, 5), passage(Level8SideCaves.SILVER, "l8.silver_warning", -2, 3),
+				endWall(Level8SideCaves.WALL93, "l8.wall93", Level8SideCaves.WALL93_AT), passage(Level8SideCaves.LEDGE205, "l8.ledge205", -4, 5))) {
 			int x = (int) Math.floor(hint.at().x), z = (int) Math.floor(hint.at().z);
 			if (x >> 4 == chunk.x() && z >> 4 == chunk.z()) out.add(hint);
 		}
 		return out;
+	}
+
+	/** Where the spider nests' glyphs are written (the camera's scene: Level8Happenings). */
+	static Vec3 glyph() {
+		return passage(Level8SideCaves.SPIDERS, "l8.spider_glyph", -2, 4).at();
+	}
+
+	/** A hint on the wall that ends an alcove ({@code at} blocks in from its mouth), facing back out. */
+	private static ExitSigns.Hint endWall(Level8SideCaves.Side side, String key, int at) {
+		int[] w = side.world(0, 2 + at);
+		return ExitSigns.onWall(key, new BlockPos(w[0], side.feet() + 1, w[1]), side.out().getOpposite(), 60);
 	}
 
 	/** A hint on a place's passage wall: across -2 (left going in) or 2, some way along. */

@@ -29,6 +29,8 @@ public final class Level8ClientTest implements FabricClientGameTest {
 
 			server.runOnServer(s -> {
 				if (!LevelExits.isOpen("8")) throw new IllegalStateException("Exit key 8 is not open");
+				// Idle underwater while the chunks download: a lagging server catching up drowned the player (twice in five runs).
+				player(s).setInvulnerable(true);
 				LevelExits.use(player(s), "8");
 			});
 			server.waitFor(s -> Level8.is(player(s).level()), 100);
@@ -63,6 +65,8 @@ public final class Level8ClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> {
 				ServerPlayer p = player(s);
 				p.setGameMode(GameType.SURVIVAL);
+				p.setInvulnerable(false);
+				p.setAirSupply(p.getMaxAirSupply());
 				double[] at = Level8Layout.arrival();
 				p.teleportTo(Level8.active(s), at[0], at[1], at[2], Set.of(), Level8Layout.ARRIVAL_YAW, 0, true);
 			});

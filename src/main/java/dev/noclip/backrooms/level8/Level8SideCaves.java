@@ -125,6 +125,8 @@ public final class Level8SideCaves {
 	public static final Side BARRENS, MINE, CORDON, SPIDERS, TAR, MOVILE;
 	/** B19: the ancient band's places, then the bottom's, then the road at the avenue's end. */
 	public static final Side WOODLAND, TOWN, CHURCH, HIVE, CAMP4, POOL, OLD_CAMP, ROAD;
+	/** B21: the alcoves of the ways out with nothing else to them: 75's silver tunnel, 93's wall, 205's ledge, 69's worn ring. */
+	public static final Side SILVER, WALL93, LEDGE205, RING69;
 	public static final List<Side> SIDES;
 
 	static {
@@ -148,7 +150,13 @@ public final class Level8SideCaves {
 		POOL = pick("pool", 1, used, taken, 0, ancient);
 		OLD_CAMP = pick("old_camp", 1, used, taken, 0, ancient);
 		ROAD = road();
-		SIDES = List.of(BARRENS, MINE, CORDON, SPIDERS, TAR, MOVILE, WOODLAND, TOWN, CHURCH, HIVE, CAMP4, POOL, OLD_CAMP, ROAD);
+		int top = Level8Layout.HEIGHT;
+		SILVER = pick("silver", 0, used, taken, Level8Layout.SETTLEMENT_MIN_Y, top);
+		WALL93 = pick("wall93", 0, used, taken, Level8Layout.SETTLEMENT_MIN_Y, top);
+		LEDGE205 = pick("ledge205", 0, used, taken, ancient, danger);
+		RING69 = pick("ring69", 0, used, taken, 0, ancient);
+		SIDES = List.of(BARRENS, MINE, CORDON, SPIDERS, TAR, MOVILE, WOODLAND, TOWN, CHURCH, HIVE, CAMP4, POOL, OLD_CAMP, ROAD,
+				SILVER, WALL93, LEDGE205, RING69);
 	}
 
 	private Level8SideCaves() {
@@ -243,7 +251,11 @@ public final class Level8SideCaves {
 	static @Nullable BlockState at(int x, int y, int z) {
 		for (Side s : SIDES) {
 			if (!s.inside(x, y, z)) continue;
-			if (s.passage(x, y, z)) return s == CORDON ? cordon(s, x, y, z) : passage(s, x, y, z);
+			if (s.passage(x, y, z)) return switch (s.name()) {
+				case "cordon" -> cordon(s, x, y, z);
+				case "silver", "wall93", "ledge205", "ring69" -> exitAlcove(s, x, y, z);
+				default -> passage(s, x, y, z);
+			};
 			int a = s.across(x, z), o = s.outward(x, z) - HALF;
 			if (s == CAMP4 && o >= DOOR_O) return camp4Door(s, a, o, x, y, z);
 			if (s == CORDON || !s.open(x, z)) return Blocks.STONE.defaultBlockState();
@@ -316,6 +328,50 @@ public final class Level8SideCaves {
 		if (a == 3 && lz == 9 && h == 0) return Blocks.SMOOTH_STONE_SLAB.defaultBlockState();
 		if (a == -3 && lz == 9 && h <= 1) return Blocks.IRON_BLOCK.defaultBlockState();
 		return Blocks.AIR.defaultBlockState();
+	}
+
+	/** Where along an exit alcove (local, from its mouth) each one's thing is. */
+	static final int SILVER_END = 10, WALL93_AT = 8, LEDGE_FROM = 7, LEDGE_TO = 9, RING_AT = 7;
+
+	/**
+	 * The exit alcoves (出入口表), each a dead end off the walkway: 75's narrow tunnel lined in silver (iron) to its end;
+	 * 93's passage up to a scratched wall; 205's tall alcove with a ledge of rock to stand on; 69's dry floor worn into a
+	 * ring by feet.
+	 */
+	private static BlockState exitAlcove(Side s, int x, int y, int z) {
+		int a = s.across(x, z), lz = s.outward(x, z) - 2, h = y - s.feet();
+		BlockState rock = Blocks.STONE.defaultBlockState(), air = Blocks.AIR.defaultBlockState();
+		switch (s.name()) {
+			case "silver" -> {
+				if (Math.abs(a) > 2 || h > 3 || lz > SILVER_END + 1) return rock;
+				return Math.abs(a) == 2 || h == -1 || h == 3 || lz == SILVER_END + 1 ? Blocks.IRON_BLOCK.defaultBlockState() : air;
+			}
+			case "wall93" -> {
+				if (Math.abs(a) > 2 || h > 3 || lz > WALL93_AT) return rock;
+				if (lz == WALL93_AT) return Blocks.CHISELED_STONE_BRICKS.defaultBlockState();
+				return Math.abs(a) == 2 || h == 3 ? rock : h == -1 ? Blocks.GRAVEL.defaultBlockState() : air;
+			}
+			case "ledge205" -> {
+				if (Math.abs(a) > 4 || h > 6 || lz > LEDGE_TO + 2) return rock;
+				if (Math.abs(a) == 4 || h == 6 || lz == LEDGE_TO + 2) return h >= 4 && Level8Caves.unit(0, x, y, z, 78) < 0.3 ? Blocks.END_ROD.defaultBlockState()
+						.setValue(EndRodBlock.FACING, Direction.DOWN) : rock;
+				if (h == -1) return Blocks.GRAVEL.defaultBlockState();
+				// The ledge: a block of smooth rock, three by three, to stand on and look up from.
+				if (h == 0 && Math.abs(a) <= 1 && lz >= LEDGE_FROM && lz <= LEDGE_TO) return Blocks.SMOOTH_STONE.defaultBlockState();
+				return air;
+			}
+			default -> {
+				if (Math.abs(a) > 4 || h > 5 || lz > RING_AT + 4) return rock;
+				if (Math.abs(a) == 4 || h == 5 || lz == RING_AT + 4) return rock;
+				if (h == -1) {
+					// A ring worn into the floor by feet going round and round (packed dirt), the middle untouched.
+					int da = a, dz = lz - RING_AT;
+					double r = Math.sqrt(da * da + dz * dz);
+					return r >= 1.5 && r < 2.6 ? Blocks.PACKED_MUD.defaultBlockState() : Blocks.GRAVEL.defaultBlockState();
+				}
+				return air;
+			}
+		}
 	}
 
 	/** The barrens: tents on a grid (posts, a wool roof, a filthy sheet), long poles with ropes hanging off them. */
