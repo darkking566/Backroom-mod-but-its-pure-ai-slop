@@ -987,6 +987,26 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 				System.out.println("L8 HAPPENINGS: legs bit (" + healthBefore + " -> " + healthAfter + "), a torn arm after the rumble, " + stuckBodies
 						+ " stuck body, the giant and the scream played, the glyphs framed and the photo handed in");
 			}
+			if (TestFilter.section("perf")) {
+				// 18. B22's check-up: the server's tick time standing at the busiest spots once their chunks are in (the plan: no lag).
+				StringBuilder ticks = new StringBuilder();
+				double worst = 0;
+				List<Object[]> spots = List.of(new Object[] {"nest", Vec3.atCenterOf(Level8Outpost.NEST.middle())},
+						new Object[] {"hammotz", Vec3.atCenterOf(Level8Outpost.HAMMOTZ.middle())}, new Object[] {"bonfire", Vec3.atCenterOf(Level8Outpost.BONFIRE.middle())},
+						new Object[] {"danger", Level8SideCaves.BARRENS.middle()}, new Object[] {"woodland", Level8SideCaves.WOODLAND.middle()});
+				for (Object[] spot : spots) {
+					Vec3 at = (Vec3) spot[1];
+					server.runOnServer(s -> player(s).teleportTo(Level8.active(s), at.x, standY(Level8.active(s), BlockPos.containing(at), (int) at.y - 6, (int) at.y + 6), at.z,
+							Set.of(), 0, 0, true));
+					game.getConnection().waitForChunksRender();
+					context.waitTicks(200);
+					double ms = server.computeOnServer(s -> s.getAverageTickTimeNanos() / 1.0e6);
+					worst = Math.max(worst, ms);
+					ticks.append(spot[0]).append(' ').append(String.format(java.util.Locale.ROOT, "%.1f", ms)).append(" ms, ");
+				}
+				System.out.println("L8 PERF: average server tick " + ticks + "worst " + String.format(java.util.Locale.ROOT, "%.1f", worst) + " ms (budget 50)");
+				check(worst < 50, "the server falls behind in Level 8: " + ticks);
+			}
 			if (TestFilter.section("outpost")) {
 				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), hqDoor.getX() + 0.5, hqDoor.getY(), hqDoor.getZ() - 1.0, Set.of(), 0, 15, true));
 				context.waitTicks(5);

@@ -72,7 +72,15 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 			new Level("level_4", "level4", 33, SPOTS),
 			new Level("level_5", "level5", 33, SPOTS),
 			new Level("level_7", "level7", 140, SPOTS),
+			// Level 8: six columns (entrance, Nest, barrens, cordon, woodland, pool) sampled at the upper band; the blocks its code names cover the rest.
+			new Level("level_8", "level8", 300, new int[][] {{0, 0}, spot8(net.minecraft.world.phys.Vec3.atCenterOf(dev.noclip.backrooms.level8.Level8Outpost.NEST.middle())),
+					spot8(dev.noclip.backrooms.level8.Level8SideCaves.BARRENS.middle()), spot8(dev.noclip.backrooms.level8.Level8SideCaves.CORDON.door()),
+					spot8(dev.noclip.backrooms.level8.Level8SideCaves.WOODLAND.middle()), spot8(dev.noclip.backrooms.level8.Level8SideCaves.POOL.middle())}),
 			new Level("headquarters", "org", 80, new int[][]{{0, 0}, {0, 160}, {-70, 80}}));
+
+	private static int[] spot8(net.minecraft.world.phys.Vec3 at) {
+		return new int[] {(int) Math.floor(at.x), (int) Math.floor(at.z)};
+	}
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
