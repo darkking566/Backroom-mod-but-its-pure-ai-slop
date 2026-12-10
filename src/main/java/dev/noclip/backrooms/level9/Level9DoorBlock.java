@@ -55,8 +55,16 @@ public class Level9DoorBlock extends DoorBlock {
 
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-		return state.getValue(LOCKED) ? pick(state, level, pos, player) : super.useWithoutItem(state, level, pos, player, hit);
+		if (state.getValue(LOCKED)) return pick(state, level, pos, player);
+		// 四.3 (Wikidot): stepping into a house now and then puts you somewhere else entirely
+		if (!state.getValue(OPEN) && player instanceof ServerPlayer sp && Level9.is(level) && level.getRandom().nextFloat() < TO_53) {
+			dev.noclip.backrooms.core.LevelExits.use(sp, "53");
+		}
+		return super.useWithoutItem(state, level, pos, player, hit);
 	}
+
+	/** The chance an opened house door leads to Level 53 (四.3, 暫定 1%). */
+	static final float TO_53 = 0.01F;
 
 	private InteractionResult pick(BlockState state, Level level, BlockPos pos, Player player) {
 		if (!(player instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
