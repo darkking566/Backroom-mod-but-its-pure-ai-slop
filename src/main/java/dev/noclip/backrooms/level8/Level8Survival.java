@@ -42,7 +42,8 @@ public final class Level8Survival {
 	/** One second of cold, wearing the caving suit or not (it keeps water out too: half the chill). */
 	public static double nextCold(double cold, boolean inWater, boolean poolBand, boolean nearFire, Level8Caves.Air air, boolean suit) {
 		if (nearFire) return Math.max(0.0, cold - FIRE_WARMTH);
-		if (inWater) return Math.min(Cold.MAX, cold + WATER_CHILL * (suit ? 0.5 : 1));
+		// The cold pools at the bottom (寒潭) chill twice as fast as water higher up.
+		if (inWater) return Math.min(Cold.MAX, cold + WATER_CHILL * (poolBand ? 2 : 1) * (suit ? 0.5 : 1));
 		if (air == Level8Caves.Air.HOT) return Math.max(0.0, cold - HOT_WARMTH);
 		double cap = (poolBand ? POOL_BAND_CAP : CAVE_CAP) * (suit ? SUIT : 1);
 		if (cold > cap) return Math.max(cap, cold - DRYING); // the air alone never takes you past its cap

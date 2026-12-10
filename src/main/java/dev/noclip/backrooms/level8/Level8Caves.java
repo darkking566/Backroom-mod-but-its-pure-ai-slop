@@ -102,6 +102,22 @@ public final class Level8Caves {
 		return !first(cx, cy, cz) && Level8Avenue.kind(cx, cy, cz) == null && exists(seed, cx, cy, cz);
 	}
 
+	/**
+	 * A drowned diving tube (四.4, B15): about one cave in twenty below the settlements is water from wall to wall
+	 * (still water drawn down: it never spills into the tunnels), never one on the avenue or by the first cave.
+	 * Like gravity and air it does not change with the shuffle.
+	 */
+	public static boolean flooded(long seed, int cx, int cy, int cz) {
+		return cy * CELL < Level8Layout.SETTLEMENT_MIN_Y && shuffles(seed, cx, cy, cz) && !besideFirst(cx, cy, cz)
+				&& gravity(seed, cx, cy, cz) == Direction.DOWN && unit(seed, cx, cy, cz, 30) < 0.05;
+	}
+
+	/** A low cave that floods now and then (四.4: in eight seconds, B15): about a quarter of the down caves below the entrance band. */
+	public static boolean floodProne(long seed, int cx, int cy, int cz) {
+		return cy * CELL < Level8Layout.UPPER_MIN_Y && shuffles(seed, cx, cy, cz) && !besideFirst(cx, cy, cz) && !flooded(seed, cx, cy, cz)
+				&& gravity(seed, cx, cy, cz) == Direction.DOWN && unit(seed, cx, cy, cz, 31) < 0.25;
+	}
+
 	// ---- hashing --------------------------------------------------------------------------------------------------
 
 	static double unit(long seed, int a, int b, int c, int salt) {

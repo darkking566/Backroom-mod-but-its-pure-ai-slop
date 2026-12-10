@@ -1,15 +1,22 @@
 package dev.noclip.backrooms.level8;
 
+import dev.noclip.backrooms.BackroomsMod;
 import dev.noclip.backrooms.core.Cold;
 import dev.noclip.backrooms.core.PlayerTicks;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.block.CampfireBlock;
 
 /** Level 8's per-player tick (B08): cold, bad air and hot caves (Level8Survival); the state lives on the player. */
@@ -37,6 +44,11 @@ final class Level8Events {
 		Cold.frost(player);
 		Level8Caves.Air air = air(level, player.blockPosition());
 		boolean co2 = air == Level8Caves.Air.CO2 && !player.isCreative();
+		// Head under the caves' still water (drowned tubes, floods, sideways pools): no breath, as in real water (B15).
+		if (!player.isCreative() && level.getBlockState(BlockPos.containing(player.getEyePosition())).is(Level8Blocks.STILL_WATER)) {
+			player.setAirSupply(Level8Survival.co2Air(player.getAirSupply()));
+			if (player.getAirSupply() == 0 && player.tickCount % 20 == 0) player.hurtServer(level, level.damageSources().drown(), 2.0F);
+		}
 		if (co2) {
 			// Runs after vanilla's tick gave the breath back, so this is the net loss.
 			player.setAirSupply(Level8Survival.co2Air(player.getAirSupply()));
@@ -47,7 +59,21 @@ final class Level8Events {
 		} else if (player.hasAttached(IN_CO2)) {
 			player.removeAttached(IN_CO2);
 		}
-		if (player.tickCount % 20 == 0) everySecond(level, player, air);
+		if (player.tickCount % 20 == 0) {
+			everySecond(level, player, air);
+			almondWater(player);
+		}
+	}
+
+	/** Everything that holds water here holds almond water (四.4): a bottle filled at any pool turns to it. */
+	static void almondWater(ServerPlayer player) {
+		var inventory = player.getInventory();
+		for (int i = 0; i < inventory.getContainerSize(); i++) {
+			ItemStack stack = inventory.getItem(i);
+			PotionContents potion = stack.get(DataComponents.POTION_CONTENTS);
+			if (!stack.is(Items.POTION) || potion == null || !potion.is(Potions.WATER)) continue;
+			inventory.setItem(i, new ItemStack(BuiltInRegistries.ITEM.getValue(BackroomsMod.id("almond_water")), stack.getCount()));
+		}
 	}
 
 	static Level8Caves.Air air(ServerLevel level, BlockPos at) {

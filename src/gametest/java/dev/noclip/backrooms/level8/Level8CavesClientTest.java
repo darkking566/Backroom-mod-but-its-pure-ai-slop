@@ -489,6 +489,64 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			server.waitFor(s -> Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE).stream().anyMatch(p -> Level8Camp.is(p, "kara"))
 					&& Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE).stream().noneMatch(p -> Level8Camp.is(p, "mother")), 100);
 			System.out.println("L8 BONFIRE: eight people, fires follow the food, fishers brought fish, a bucket of water bought a bath and a bunk, Kara's story walked through");
+			// 10. A flood (B15): a flood-prone cave near the start floods six blocks in eight seconds, takes our breath, drains.
+			int[] proneCave = server.computeOnServer(s -> {
+				long floodSeed = Level8ChunkGenerator.planSeed(Level8.active(s).getChunkSource().randomState());
+				int[] best = null;
+				for (int[] c : reachable(floodSeed, 400)) {
+					if (Level8Caves.floodProne(floodSeed, c[0], c[1], c[2])) {
+						best = c;
+						break;
+					}
+				}
+				return best;
+			});
+			check(proneCave != null, "no flood-prone cave reachable");
+			int cellSize = Level8Caves.CELL;
+			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), proneCave[0] * cellSize + cellSize / 2.0, proneCave[1] * cellSize + cellSize / 2.0, proneCave[2] * cellSize + cellSize / 2.0, Set.of(), 0, 30, true));
+			context.waitTicks(60);
+			BlockPos floodFloor = server.computeOnServer(s -> {
+				var level = Level8.active(s);
+				for (int y = proneCave[1] * cellSize; y < proneCave[1] * cellSize + cellSize; y++) {
+					for (int x = proneCave[0] * cellSize; x < proneCave[0] * cellSize + cellSize; x++) {
+						for (int z = proneCave[2] * cellSize; z < proneCave[2] * cellSize + cellSize; z++) {
+							BlockPos at = new BlockPos(x, y, z);
+							if (level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir() && !level.getBlockState(at.below()).isAir()) return at;
+						}
+					}
+				}
+				return null;
+			});
+			check(floodFloor != null, "nowhere to stand in the flood-prone cave");
+			server.runOnServer(s -> {
+				player(s).teleportTo(Level8.active(s), floodFloor.getX() + 0.5, floodFloor.getY(), floodFloor.getZ() + 0.5, Set.of(), 0, 30, true);
+				player(s).setAirSupply(player(s).getMaxAirSupply());
+				Level8Floods.startAt(Level8.active(s), proneCave[0], proneCave[1], proneCave[2]);
+			});
+			context.waitTicks(Level8Floods.WARN_TICKS + Level8Floods.RISE_TICKS + 10);
+			check(server.computeOnServer(s -> Level8.active(s).getBlockState(floodFloor.above()).is(Level8Blocks.STILL_WATER)), "eight seconds and no water at head height");
+			int floodLine = server.computeOnServer(s -> Level8Floods.line(Level8.active(s)));
+			check(server.computeOnServer(s -> player(s).getAirSupply()) < server.computeOnServer(s -> player(s).getMaxAirSupply()), "under the flood and still breathing");
+			context.takeScreenshot("l8_b15_flood");
+			long dryLedges = server.computeOnServer(s -> {
+				var level = Level8.active(s);
+				long n = 0;
+				for (int y = floodLine; y < proneCave[1] * cellSize + cellSize; y++) {
+					for (int x = proneCave[0] * cellSize; x < proneCave[0] * cellSize + cellSize; x++) {
+						for (int z = proneCave[2] * cellSize; z < proneCave[2] * cellSize + cellSize; z++) {
+							BlockPos at = new BlockPos(x, y, z);
+							if (level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir() && level.getBlockState(at.below()).isSolid()) n++;
+						}
+					}
+				}
+				return n;
+			});
+			server.runOnServer(s -> Level8Floods.drainNow(Level8.active(s)));
+			context.waitTicks(Level8Floods.DRAIN_TICKS + 20);
+			check(server.computeOnServer(s -> !Level8Floods.flooding(Level8.active(s)) && !Level8.active(s).getBlockState(floodFloor).is(Level8Blocks.STILL_WATER)), "the flood never drained");
+			System.out.println("L8 FLOOD: cave " + proneCave[0] + "," + proneCave[1] + "," + proneCave[2] + " flooded to y " + floodLine + " in eight seconds, breath ran short, "
+					+ dryLedges + " dry ledge spots above the water, drained");
+			server.runOnServer(s -> player(s).setAirSupply(player(s).getMaxAirSupply()));
 			server.runOnServer(s -> player(s).teleportTo(Level8.active(s), hqDoor.getX() + 0.5, hqDoor.getY(), hqDoor.getZ() - 1.0, Set.of(), 0, 15, true));
 			context.waitTicks(5);
 			context.runOnClient(c -> {

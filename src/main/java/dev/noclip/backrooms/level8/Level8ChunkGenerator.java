@@ -38,6 +38,8 @@ final class Level8ChunkGenerator extends ChunkGenerator {
 
 	private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 	private static final BlockState WATER = Blocks.WATER.defaultBlockState();
+	/** Plan stand-in for a drowned diving tube's still water (drawn down); unit tests cannot register blocks. */
+	private static final BlockState DROWNED = Blocks.BUBBLE_COLUMN.defaultBlockState();
 	private static final BlockState BEDROCK = Blocks.BEDROCK.defaultBlockState();
 	private static final BlockState ROCK = Blocks.STONE.defaultBlockState();
 	private static final BlockState RUBBLE = Blocks.GRAVEL.defaultBlockState();
@@ -89,7 +91,8 @@ final class Level8ChunkGenerator extends ChunkGenerator {
 	/** The block for one fill of the cave network, as a plan (see {@link #placed}); still water pulls toward its cave's floor. */
 	static BlockState state(long seed, Level8Caves.Fill fill, int x, int y, int z) {
 		return switch (fill) {
-			case AIR -> AIR;
+			case AIR -> Level8Caves.flooded(seed, Math.floorDiv(x, Level8Caves.CELL), Math.floorDiv(y, Level8Caves.CELL), Math.floorDiv(z, Level8Caves.CELL))
+					? DROWNED : AIR;
 			case ROCK -> ROCK;
 			case RUBBLE -> RUBBLE;
 			case SPIKE_FLOOR -> SPIKE.setValue(EndRodBlock.FACING, gravity(seed, x, y, z).getOpposite());
@@ -119,6 +122,7 @@ final class Level8ChunkGenerator extends ChunkGenerator {
 		if (plan.is(Blocks.IRON_DOOR)) return OutpostDoorBlock.of("meg", plan.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER, Direction.Axis.X);
 		if (plan.is(Blocks.BED.red())) return Level8Blocks.COT.defaultBlockState().setValue(LongBedBlock.FACING, plan.getValue(BedBlock.FACING))
 				.setValue(LongBedBlock.PART, plan.getValue(BedBlock.PART));
+		if (plan == DROWNED) return Level8Blocks.STILL_WATER.defaultBlockState().setValue(StillWaterBlock.PULL, Direction.DOWN);
 		if (plan.is(Blocks.END_ROD)) return Level8Blocks.SPIKE.defaultBlockState().setValue(Level8SpikeBlock.FACING, plan.getValue(EndRodBlock.FACING));
 		return plan;
 	}
