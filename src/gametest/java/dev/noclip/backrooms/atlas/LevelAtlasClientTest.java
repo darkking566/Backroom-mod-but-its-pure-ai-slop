@@ -76,6 +76,8 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 			new Level("level_8", "level8", 300, new int[][] {{0, 0}, spot8(net.minecraft.world.phys.Vec3.atCenterOf(dev.noclip.backrooms.level8.Level8Outpost.NEST.middle())),
 					spot8(dev.noclip.backrooms.level8.Level8SideCaves.BARRENS.middle()), spot8(dev.noclip.backrooms.level8.Level8SideCaves.CORDON.door()),
 					spot8(dev.noclip.backrooms.level8.Level8SideCaves.WOODLAND.middle()), spot8(dev.noclip.backrooms.level8.Level8SideCaves.POOL.middle())}),
+			// Level 10: open fields from above (ground ~60-70); the buildings' blocks are named by its code.
+			new Level("level_10", "level10", 96, SPOTS),
 			new Level("headquarters", "org", 80, new int[][]{{0, 0}, {0, 160}, {-70, 80}}));
 
 	private static int[] spot8(net.minecraft.world.phys.Vec3 at) {
