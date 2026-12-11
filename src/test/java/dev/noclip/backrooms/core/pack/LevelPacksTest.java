@@ -19,14 +19,14 @@ class LevelPacksTest {
 			var packs = root.getAsJsonArray("packs");
 			assertTrue(packs.size() >= 4, "expected at least 4 pack tiers covering 0..199");
 
-			// Pack 1 lists all 10 currently implemented levels and their texture folders.
+			// Pack 1 lists all 11 currently implemented levels and their texture folders.
 			JsonObject pack1 = packs.get(0).getAsJsonObject();
 			assertEquals("pack_001", pack1.get("id").getAsString());
 			assertEquals("0-49", pack1.get("range").getAsString());
 			var levels = pack1.getAsJsonArray("levels");
-			assertEquals(10, levels.size());
+			assertEquals(11, levels.size());
 			var folders = pack1.getAsJsonObject("textureFolders");
-			for (String dim : List.of("level_0", "level_0.1", "level_1", "level_2", "level_3", "level_4", "level_5", "level_6", "level_7", "level_8")) {
+			for (String dim : List.of("level_0", "level_0.1", "level_1", "level_2", "level_3", "level_4", "level_5", "level_6", "level_7", "level_8", "level_9")) {
 				assertTrue(folders.has(dim), "missing textureFolder for " + dim);
 			}
 		}
