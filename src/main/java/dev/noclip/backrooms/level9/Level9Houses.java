@@ -79,6 +79,8 @@ final class Level9Houses {
 	static final BlockState BED = Blocks.BED.red().defaultBlockState();
 	static final BlockState SOFA = Blocks.LOOM.defaultBlockState();
 	static final BlockState FRIDGE = Blocks.SMOKER.defaultBlockState();
+	/** The kitchen cupboard (Level9CupboardBlock), searched once. */
+	static final BlockState CUPBOARD = Blocks.CHISELED_BOOKSHELF.defaultBlockState();
 	static final BlockState TABLE = Blocks.STONECUTTER.defaultBlockState();
 	static final BlockState CHAIR = Blocks.BEEHIVE.defaultBlockState();
 	static final BlockState BOXES = Blocks.CARTOGRAPHY_TABLE.defaultBlockState();
@@ -116,7 +118,7 @@ final class Level9Houses {
 		return new int[] {a / W, a % W, v};
 	}
 
-	/** The house on a lot, or null where a cave trail crosses it. */
+	/** The house on a lot, or null where a cave trail crosses it or a house burned down (Level9Sites, → 84). */
 	static @Nullable House house(long seed, Street s, int lot) {
 		long key = Level9Layout.hash(seed, s.line() * 2 + (s.vertical() ? 1 : 0), s.seg() * 16 + lot * 2 + (s.side() > 0 ? 1 : 0), 80);
 		House h;
@@ -124,7 +126,7 @@ final class Level9Houses {
 			h = HOUSES.get(key);
 		}
 		if (h == null) {
-			h = Level9Layout.trailLot(seed, s, lot) ? NONE : build(seed, s, lot);
+			h = Level9Layout.trailLot(seed, s, lot) || Level9Sites.ruinLot(seed, s, lot) ? NONE : build(seed, s, lot);
 			synchronized (HOUSES) {
 				HOUSES.put(key, h);
 			}
@@ -432,6 +434,7 @@ final class Level9Houses {
 			one(living, CHAIR, living.u1(), living.v0() + 1, along.getOpposite());
 			// kitchen: fridge in a back corner, table and chairs
 			row(kitchen, FRIDGE, kitchen.v1(), toStreet);
+			row(kitchen, CUPBOARD, kitchen.v1(), toStreet);
 			if (!row(kitchen, TABLE, kitchen.v0() + 1, toStreet)) row(kitchen, TABLE, kitchen.v0(), toStreet);
 			one(kitchen, CHAIR, kitchen.u0(), kitchen.v0(), away);
 			one(kitchen, CHAIR, kitchen.u1(), kitchen.v0(), away);
@@ -461,6 +464,7 @@ final class Level9Houses {
 				if (((seed >>> (i * 3)) & 1) == 0) {
 					row(r, BOXES, r.v1() - 1, away.getOpposite());
 				}
+				if (r.name().equals("kitchen") && ((seed >>> 9) & 1) == 0) row(r, CUPBOARD, r.v1(), away.getOpposite());
 				for (int u = r.u0(); u <= r.u1(); u++) {
 					for (int v = r.v0(); v <= r.v1(); v++) {
 						if (get(u, v, 2) == AIR && Math.floorMod((u * 31 + v * 17) ^ (int) seed, 7) == 0) set(u, v, 2, LITTER);

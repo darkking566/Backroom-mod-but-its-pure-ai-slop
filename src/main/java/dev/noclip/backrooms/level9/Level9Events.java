@@ -21,6 +21,9 @@ public final class Level9Events {
 	/** The zone the player stands in (Level9Survival.zone), synced to them for Level9Client's fog. */
 	public static final AttachmentType<Integer> ZONE = AttachmentRegistry.create(Level9.id("l9_zone"),
 			builder -> builder.initializer(() -> 0).persistent(Codec.INT).syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
+	/** Damp toward the hydrolysis bacteria (Level9Survival.nextDamp), kept with the player. */
+	public static final AttachmentType<Double> DAMP = AttachmentRegistry.create(Level9.id("l9_damp"),
+			builder -> builder.initializer(() -> 0.0).persistent(Codec.DOUBLE));
 	private static final double STANDARD_RANGE = 18.0;
 
 	private Level9Events() {
@@ -28,6 +31,7 @@ public final class Level9Events {
 
 	static void register() {
 		Cold.registerLevel(Level9::is);
+		dev.noclip.backrooms.core.sickness.Sickness.register();
 		PhotoImage.monochrome(Level9.KEY);
 		FlashlightRules.register(Level9.KEY, (level, player, infinite) -> new FlashlightRules.BeamModifier(
 				STANDARD_RANGE * (infinite ? 4.0 / 3.0 : 1.0) * Level9Survival.BEAM_SCALE, 12, false, (float) Level9Survival.BEAM_SCALE));
@@ -44,12 +48,14 @@ public final class Level9Events {
 		if (!(player.level() instanceof ServerLevel level) || !Level9.is(level)) {
 			if (player.hasAttached(ZONE)) player.removeAttached(ZONE);
 			Level9Watch.leave(player);
+			Level9Exits.leave(player);
 			return;
 		}
 		if (player.isSpectator()) return;
 		Cold.frost(player);
 		Level9Watch.tick(player, level);
 		if (player.tickCount % 20 != 0) return;
+		Level9Exits.second(player, level);
 		BlockPos at = player.blockPosition();
 		int zone = Level9Survival.zone(Level9Layout.band(Level9Layout.street(seed(level), at.getX(), at.getZ())));
 		if (player.getAttachedOrElse(ZONE, -1) != zone) player.setAttached(ZONE, zone);
@@ -57,6 +63,15 @@ public final class Level9Events {
 		Level9Survival.Shelter shelter = shelter(level, player);
 		Level9Watch.second(player, level, shelter != Level9Survival.Shelter.OUTSIDE);
 		Cold.set(player, Level9Survival.nextCold(Cold.get(player), shelter, player.isInWater()));
+		if (dev.noclip.backrooms.core.sickness.Sickness.stage(player, dev.noclip.backrooms.core.sickness.Diseases.HYDROLYSIS) < 0) {
+			double damp = Level9Survival.nextDamp(player.getAttachedOrElse(DAMP, 0.0), player.isInWater(), zone, shelter,
+					dev.noclip.backrooms.core.sickness.Diseases.waterproof(player));
+			if (damp >= Level9Survival.DAMP_FULL) {
+				damp = 0;
+				dev.noclip.backrooms.core.sickness.Sickness.infect(player, dev.noclip.backrooms.core.sickness.Diseases.HYDROLYSIS);
+			}
+			player.setAttached(DAMP, damp);
+		}
 		Cold.hurt(level, player);
 	}
 

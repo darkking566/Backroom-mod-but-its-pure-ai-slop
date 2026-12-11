@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/template_trapdoor_top",
+  "textures": {
+    "texture": "noclip_backrooms:block/level9/l9_cellar_door"
+  }
+}

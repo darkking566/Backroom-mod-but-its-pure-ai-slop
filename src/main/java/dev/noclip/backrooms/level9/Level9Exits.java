@@ -1,16 +1,29 @@
 package dev.noclip.backrooms.level9;
 
 import dev.noclip.backrooms.core.ExitSigns;
+import dev.noclip.backrooms.core.LevelExits;
+import dev.noclip.backrooms.core.ServerState;
+import dev.noclip.backrooms.level9.Level9Highway.Walk;
+import dev.noclip.backrooms.level9.Level9Sites.Kind;
+import dev.noclip.backrooms.level9.Level9Sites.Site;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Words in Level 9 (core.ExitSigns). B08: the neighbourhood watch's rules on the lamp posts (四.2 告示, rewritten, not
- * copied); B09 adds every way out.
+ * Level 9's ways out (五.2) and the words by them (core.ExitSigns, rewritten, not copied): the watch's rules on the lamp
+ * posts (四.2), the miles left on the highway's arrow signs, and a line by each exit Level9Sites draws. Once a second
+ * each player's walks along the highway and the power line are counted (Level9Highway) and the exits under their feet
+ * are tried; each exit is tried at most every ten seconds, so a refusal is not repeated every step.
  */
 final class Level9Exits {
 	/** Notice paper, faded under the sodium light. */
@@ -20,11 +33,108 @@ final class Level9Exits {
 	/** About a third of the lamp posts carry a notice. */
 	static final double NOTICE_CHANCE = 0.35;
 
+	/** The arrow signs' white paint. */
+	private static final int SIGN_PAINT = 0xF2F2EA;
+	/** Ticks between tries of one exit. */
+	static final int RETRY = 200;
+	/** Each try at the end of the power line has this chance (四.6, 有機率). */
+	static final double WIRE_CHANCE = 0.3;
+	/** Crouching on the crack this many seconds (五.2: 3 秒). */
+	static final int CRACK_SECONDS = 3;
+
+	/** Per player: their walk along a highway, and along a power line. */
+	private static final Map<UUID, Walk> HIGHWAY = ServerState.track(new HashMap<>()), WIRE = ServerState.track(new HashMap<>());
+	/** Per player: when each exit was last tried (game time), and seconds crouched on the crack. */
+	private static final Map<UUID, Map<String, Long>> TRIED = ServerState.track(new HashMap<>());
+	private static final Map<UUID, Integer> CROUCHED = ServerState.track(new HashMap<>());
+
 	private Level9Exits() {
 	}
 
 	static void register() {
 		ExitSigns.level(Level9::is, PAPER).extra(Level9Exits::planned).register();
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity instanceof ServerPlayer player) leave(player);
+		});
+	}
+
+	/** Leaving the level or dying: the walks start over (四.6). */
+	static void leave(ServerPlayer player) {
+		HIGHWAY.remove(player.getUUID());
+		WIRE.remove(player.getUUID());
+		CROUCHED.remove(player.getUUID());
+	}
+
+	static Walk highwayWalk(ServerPlayer player) {
+		return HIGHWAY.get(player.getUUID());
+	}
+
+	/** Sets a player's highway walk (the acceptance test starts one near the end instead of walking 16,000 blocks). */
+	static void setHighwayWalk(ServerPlayer player, Walk walk) {
+		HIGHWAY.put(player.getUUID(), walk);
+	}
+
+	/** Once a second in Level 9. */
+	static void second(ServerPlayer player, ServerLevel level) {
+		if (player.isSpectator()) return;
+		long seed = Level9Events.seed(level), now = level.getGameTime();
+		UUID id = player.getUUID();
+		double x = player.getX(), z = player.getZ();
+		Level9Layout.Highway h = Level9Highway.at(seed, x, z);
+		Walk walk = h == null ? null : Level9Highway.next(HIGHWAY.get(id), Level9Highway.key(h), h.progress(z), Level9Highway.sideways(h, x), 1);
+		if (walk == null) HIGHWAY.remove(id);
+		else HIGHWAY.put(id, walk);
+		if (walk != null && Level9Highway.arrived(walk, h.length())) tryExit(player, "11", now);
+
+		int[] wire = Level9Highway.wire(seed, (int) Math.floor(x), (int) Math.floor(z), (int) Level9Highway.SLACK);
+		Walk along = wire == null ? null : Level9Highway.next(WIRE.get(id), (long) wire[2] << 32 ^ (wire[0] & 0xFFFFFFFFL), wire[1],
+				Math.abs(z - wire[0]), 1);
+		if (along == null) WIRE.remove(id);
+		else WIRE.put(id, along);
+		if (along != null && along.best() >= Level9Highway.WIRE_WALK && along.walked() >= Level9Highway.WIRE_WALK
+				&& tryExit(player, "113:roll", now) && level.getRandom().nextDouble() < WIRE_CHANCE) {
+			LevelExits.use(player, "113");
+		}
+
+		BlockPos feet = player.blockPosition();
+		Site site = Level9ChunkGenerator.column(seed, feet.getX(), feet.getZ(), false).site();
+		int crouched = 0;
+		if (site != null) {
+			switch (site.kind()) {
+				case AIRPORT -> {
+					if (Level9Highway.inside(new int[] {site.a(), site.b()})) tryExit(player, "36", now);
+				}
+				case FIELD -> {
+					if (site.a() >= Level9Sites.FIELD_FROM + 6 && Math.abs(site.b()) <= 4) tryExit(player, "10", now);
+				}
+				case SNOW -> {
+					if (site.a() == 0 && site.b() == 0 && feet.getY() <= site.floor() + 2) tryExit(player, "9.1", now);
+				}
+				case CRACK -> {
+					if (player.isCrouching() && level.getBlockState(feet.below()).is(Level9Blocks.CRACKED_ASPHALT)) {
+						crouched = CROUCHED.getOrDefault(id, 0) + 1;
+						if (crouched >= CRACK_SECONDS) {
+							crouched = 0;
+							tryExit(player, "60", now);
+						}
+					}
+				}
+				default -> {
+				}
+			}
+		}
+		if (crouched == 0) CROUCHED.remove(id);
+		else CROUCHED.put(id, crouched);
+	}
+
+	/** Tries an exit unless it was tried in the last ten seconds; a key with ':' only takes the turn (the 113 roll). */
+	private static boolean tryExit(ServerPlayer player, String key, long now) {
+		Map<String, Long> tried = TRIED.computeIfAbsent(player.getUUID(), u -> new HashMap<>());
+		Long last = tried.get(key);
+		if (last != null && now - last < (key.endsWith(":roll") ? RETRY * 6 : RETRY) && now >= last) return false;
+		tried.put(key, now);
+		if (!key.contains(":")) LevelExits.use(player, key);
+		return true;
 	}
 
 	private static List<ExitSigns.Hint> planned(ServerLevel level, ChunkPos chunk) {
@@ -32,11 +142,58 @@ final class Level9Exits {
 		List<ExitSigns.Hint> out = new ArrayList<>();
 		for (int x = chunk.getMinBlockX(); x <= chunk.getMaxBlockX(); x++) {
 			for (int z = chunk.getMinBlockZ(); z <= chunk.getMaxBlockZ(); z++) {
-				ExitSigns.Hint hint = notice(seed, Level9ChunkGenerator.column(seed, x, z, false));
+				Level9ChunkGenerator.Column c = Level9ChunkGenerator.column(seed, x, z, false);
+				ExitSigns.Hint hint = notice(seed, c);
 				if (hint != null) out.add(hint);
+				if (c.site() != null) words(seed, c, out);
 			}
 		}
 		return out;
+	}
+
+	/** The words a place's column carries, if any. */
+	static void words(long seed, Level9ChunkGenerator.Column c, List<ExitSigns.Hint> out) {
+		Site site = c.site();
+		int x = c.x(), z = c.z(), g = c.ground();
+		switch (site.kind()) {
+			case SIGN -> {
+				var h = site.highway();
+				double p = h.progress(z);
+				Vec3 at = new Vec3(x + 0.5 - 0.15, g + Level9Highway.SIGN_HEIGHT + 0.3, z + 0.5);
+				out.add(new ExitSigns.Hint("l9.highway_miles", at, Direction.WEST, false, 50, SIGN_PAINT,
+						List.of(Level9Highway.milesLeft(seed, h, p))));
+				if (Math.round(p) == 0) out.add(ExitSigns.onFloor("l9.follow_arrows", new BlockPos(x - 1, g + 1, z), Direction.WEST));
+			}
+			case AIRPORT -> {
+				if (site.a() == Level9Highway.TERMINAL_NEAR && site.b() == 0) {
+					out.add(ExitSigns.onWall("l9.flights_cancelled", new BlockPos(x, site.floor() + 4, z), Direction.EAST, 90));
+				}
+			}
+			case CRACK -> {
+				if (site.a() == 0 && site.b() == 0) out.add(ExitSigns.onFloor("l9.road_below", new BlockPos(x, g + 1, z), facingAcross(c)));
+			}
+			case TRAIL -> {
+				if (site.a() == Level9Sites.TRAIL_FROM && site.b() == 0) out.add(ExitSigns.onFloor("l9.field_way", new BlockPos(x, g + 1, z), facingAcross(c)));
+			}
+			case WIRE -> {
+				if (site.a() == Level9Highway.POLE_EVERY) out.add(ExitSigns.onWall("l9.wire_plate", new BlockPos(x, g + 3, z), Direction.EAST, 60));
+			}
+			case SNOW -> {
+				if (site.a() == 0 && site.b() == -1) out.add(ExitSigns.onWall("l9.snow_squeeze", new BlockPos(x, g + 3, z), Direction.NORTH, 60));
+			}
+			case RUIN -> {
+				if (site.a() == Level9Sites.CELLAR_U + 1 && site.b() == Level9Sites.CELLAR_V) {
+					out.add(ExitSigns.onFloor("l9.not_a_cellar", new BlockPos(x, g + 1, z), facingAcross(c)));
+				}
+			}
+			default -> {
+			}
+		}
+	}
+
+	/** Toward the street, across it: the side someone walking in from the street reads words from. */
+	private static Direction facingAcross(Level9ChunkGenerator.Column c) {
+		return Level9Streets.towardRoad(c.street());
 	}
 
 	/** The notice on a lamp post, if this post has one: on the side facing the sidewalk, at eye height. */

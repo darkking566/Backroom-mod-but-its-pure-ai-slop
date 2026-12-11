@@ -51,6 +51,7 @@ public final class Level9 {
 
 	public static void register() {
 		Level9Blocks.register();
+		Level9Items.register();
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("level_9"), Level9ChunkGenerator.CODEC);
 		BackroomsDimensions.registerSpec(KEY, Level9ChunkGenerator::new);
 		Level9Events.register();

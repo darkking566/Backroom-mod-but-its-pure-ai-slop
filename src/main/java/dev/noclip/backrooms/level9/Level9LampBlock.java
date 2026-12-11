@@ -80,10 +80,10 @@ public class Level9LampBlock extends HorizontalDirectionalBlock {
 	}
 
 	/** Toggles left in a lamp's burst; lamps forget theirs when the server stops, and simply settle where they are. */
-	private final java.util.Map<Long, Integer> burst = new java.util.concurrent.ConcurrentHashMap<>();
+	private final java.util.Map<Long, Integer> burst = dev.noclip.backrooms.core.ServerState.track(new java.util.concurrent.ConcurrentHashMap<>());
 
 	/** Lamps the watch has put out (四.2): until when (game time) each stays dark. */
-	private final java.util.Map<Long, Long> out = new java.util.concurrent.ConcurrentHashMap<>();
+	private final java.util.Map<Long, Long> out = dev.noclip.backrooms.core.ServerState.track(new java.util.concurrent.ConcurrentHashMap<>());
 
 	/** The watch puts a lamp out after {@code delay} ticks, for {@code ticks}; it comes back as it was. */
 	static void watchOut(ServerLevel level, BlockPos pos, int delay, int ticks) {

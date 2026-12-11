@@ -614,7 +614,122 @@ def houses():
     self_drop("l9_bed")
 
 
-PARTS = {"lamp": lamp, "base": base, "houses": houses}
+# ------------------------------------------------------------------ B09: the ways out
+
+def arrow_plate(seed, left):
+    """Highway green with a white border and a fat white arrow pointing left (or right), the paint chalky and scratched."""
+    g = l7.photo("PaintedMetal004", seed)
+    n = pfbm(S, seed + 1, 4)
+    rgb = l7.tint((38, 96, 62), (26, 70, 46), n) * (1.0 + g[..., None] * 0.25)
+    u = X if left else S - 1 - X
+    border = (X < 6) | (X >= S - 6) | (Y < 22) | (Y >= S - 22)
+    border &= ~((X < 2) | (X >= S - 2) | (Y < 18) | (Y >= S - 18))
+    head = (u >= 14) & (u < 54) & (np.abs(Y - S / 2) < (u - 14) * 0.9)
+    shaft = (u >= 50) & (u < 112) & (np.abs(Y - S / 2) < 9)
+    white = border | head | shaft
+    scratch = np.clip((pfbm(S, seed + 2, 4, grids=(8, 16, 32, 64)) - 0.62) * 6, 0, 1)
+    rgb = np.where(white[..., None], np.array((222, 222, 210), np.float32) * (1 - scratch[..., None] * 0.4), rgb)
+    edge = (Y < 18) | (Y >= S - 18)
+    rgb = np.where(edge[..., None], rgb * 0.0 + 70.0, rgb)
+    return rgb, 0.5 + g * 0.2, np.where(white, 0.45, 0.35), 0.04, 0.1
+
+
+def cracked_asphalt(seed):
+    """Asphalt with a ring of deep cracks a block and a half across, as if something pushed up from below."""
+    rgb, hh, sm, f0, por = asphalt(seed)
+    r = np.hypot(X - S / 2, Y - S / 2)
+    ring = np.exp(-((r - 46) / 3.0) ** 2) + np.exp(-((r - 30) / 2.0) ** 2) * 0.6
+    ang = np.arctan2(Y - S / 2, X - S / 2)
+    spokes = np.clip(np.cos(ang * 7 + pfbm(S, seed + 5, 3) * 4) - 0.94, 0, 1) * 16 * (r < 60)
+    c = np.clip(ring + spokes, 0, 1)
+    rgb = rgb * (1 - c[..., None] * 0.8)
+    return rgb, np.asarray(hh) - c * 0.6, sm, f0, por
+
+
+def charred_boards(seed):
+    """Boards gone black and silver at the edges from an old fire."""
+    g = l7.photo("Wood051", seed)
+    grain = np.sin(X * 0.09 + pfbm(S, seed + 1, 3) * 6) * 0.5 + 0.5
+    seam = (Y % 32) < 2
+    rgb = l7.tint((58, 50, 44), (22, 20, 19), grain) * (1.0 + g[..., None] * 0.35)
+    rgb = np.where(seam[..., None], rgb * 0.4, rgb)
+    return rgb, np.where(seam, 0.1, 0.5 + g * 0.3), 0.15, 0.04, 0.4
+
+
+def exits():
+    l7.save_pbr("l9_arrow_left", *arrow_plate(1201, True))
+    l7.save_pbr("l9_arrow_right", *arrow_plate(1201, False))
+    small("l9_arrow_left")
+    small("l9_arrow_right")
+    # the plate stands along z; facing north the arrow points north: left on the west face, right on the east face
+    model("l9_arrow_sign", {"left": tex("l9_arrow_left"), "right": tex("l9_arrow_right"), "edge": tex("l9_lamp_metal"),
+                            "particle": tex("l9_arrow_left")}, [
+        box([7.5, 2, 0], [8.5, 14, 16], "#edge", faces=("north", "south", "up", "down")),
+        box([7.5, 2, 0], [8.5, 14, 16], "#left", faces=("west",)),
+        box([7.5, 2, 0], [8.5, 14, 16], "#right", faces=("east",)),
+        box([7, 0, 7], [9, 2, 9], "#edge")])
+    facing_states("l9_arrow_sign", "l9_arrow_sign")
+    item("l9_arrow_sign")
+    self_drop("l9_arrow_sign")
+    cube("l9_cracked_asphalt", [("", cracked_asphalt(1211))])
+    l7.save_pbr("l9_cellar_door", *charred_boards(1221))
+    small("l9_cellar_door")
+    for part in ("bottom", "top", "open"):
+        dump(MODELS / f"l9_cellar_door_{part}.json", {"parent": f"minecraft:block/template_trapdoor_{part}",
+                                                      "textures": {"texture": tex("l9_cellar_door")}})
+    variants = {}
+    for facing, rot in FACING_Y.items():
+        for half in ("bottom", "top"):
+            for opened in ("false", "true"):
+                v = {"model": tex(f"l9_cellar_door_{'open' if opened == 'true' else half}")}
+                if rot:
+                    v["y"] = rot
+                variants[f"facing={facing},half={half},open={opened}"] = v
+    dump(STATES / "l9_cellar_door.json", {"variants": variants})
+    item("l9_cellar_door", tex("l9_cellar_door_bottom"))
+    self_drop("l9_cellar_door")
+
+
+# ------------------------------------------------------------------ B11: the kitchen cupboard, expired almond water
+
+def cupboard_front(seed, searched):
+    """Two painted cabinet doors over a drawer, cream paint gone grey and chipped; searched, one door hangs ajar."""
+    g = l7.photo("Wood051", seed)
+    n = pfbm(S, seed + 1, 4)
+    rgb = l7.tint((176, 168, 146), (128, 122, 106), n) * (1.0 + g[..., None] * 0.15)
+    frame = (X < 6) | (X >= S - 6) | (Y < 6) | (Y >= S - 6) | ((X >= 61) & (X < 67)) | ((Y >= 34) & (Y < 40))
+    rgb = np.where(frame[..., None], rgb * 0.75, rgb)
+    knob = (np.hypot(X - 54, Y - 80) < 3) | (np.hypot(X - 74, Y - 80) < 3) | (np.hypot(X - 64, Y - 20) < 3)
+    rgb = np.where(knob[..., None], 60.0, rgb)
+    if searched:
+        gap = (X >= 67) & (X < 80) & (Y >= 40) & (Y < S - 6)
+        rgb = np.where(gap[..., None], 18.0, rgb)
+    chip = np.clip((pfbm(S, seed + 3, 4, grids=(8, 16, 32, 64)) - 0.66) * 6, 0, 1)
+    rgb = rgb + (np.array((104, 84, 62), np.float32) - rgb) * chip[..., None]
+    return rgb, np.where(frame, 0.4, 0.6), 0.3, 0.04, 0.2
+
+
+def kitchen():
+    l7.save_pbr("l9_cupboard_front", *cupboard_front(1303, False))
+    l7.save_pbr("l9_cupboard_front_open", *cupboard_front(1303, True))
+    for suffix in ("", "_open"):
+        dump(MODELS / f"l9_cupboard{suffix}.json", {"parent": "minecraft:block/orientable", "textures": {
+            "front": tex(f"l9_cupboard_front{suffix}"), "side": tex("l9_porch_planks"), "top": tex("l9_porch_planks")}})
+    variants = {}
+    for facing, y in FACING_Y.items():
+        for searched, suffix in (("false", ""), ("true", "_open")):
+            v = {"model": tex(f"l9_cupboard{suffix}")}
+            if y:
+                v["y"] = y
+            variants[f"facing={facing},searched={searched}"] = v
+    dump(STATES / "l9_cupboard.json", {"variants": variants})
+    item("l9_cupboard")
+    self_drop("l9_cupboard")
+    # the expired bottle looks exactly like the good one
+    dump(ITEMS / "l9_expired_almond_water.json", {"model": {"type": "minecraft:model", "model": "noclip_backrooms:item/level1/almond_water"}})
+
+
+PARTS = {"lamp": lamp, "base": base, "houses": houses, "exits": exits, "kitchen": kitchen}
 
 
 def main(argv):

@@ -71,6 +71,16 @@ public final class Level9Blocks {
 	public static final Block BED = register("l9_bed", Properties.of().mapColor(MapColor.WOOL).strength(0.8F).sound(SoundType.WOOD)
 			.noOcclusion(), p -> new dev.noclip.backrooms.core.LongBedBlock(p, 9, false));
 
+	// B09: the ways out (五.2).
+	public static final Block ARROW_SIGN = register("l9_arrow_sign", Properties.of().mapColor(MapColor.COLOR_GREEN).strength(1.5F)
+			.sound(SoundType.METAL).noOcclusion(), Level9ArrowSignBlock::new);
+	public static final Block CRACKED_ASPHALT = register("l9_cracked_asphalt", stone(MapColor.COLOR_BLACK), Block::new);
+	public static final Block CELLAR_DOOR = register("l9_cellar_door", wood(MapColor.COLOR_BROWN).strength(3.0F).noOcclusion(),
+			p -> new Level9CellarDoorBlock(HOUSE, p));
+
+	// B11: the kitchen cupboard, where expired almond water turns up (四.9).
+	public static final Block CUPBOARD = register("l9_cupboard", wood(MapColor.WOOD).strength(2.0F), Level9CupboardBlock::new);
+
 	private Level9Blocks() {
 	}
 

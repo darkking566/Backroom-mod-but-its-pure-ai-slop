@@ -118,9 +118,14 @@ public final class Level9Watch {
 		advance(player, level, v);
 	}
 
+	/** A player's watch state; someone coming back (a relog) starts at the stage they already reached, so nothing refires. */
+	private static long[] state(ServerPlayer player) {
+		return STATE.computeIfAbsent(player.getUUID(), u -> new long[] {stage(get(player)), 0, 0, 0});
+	}
+
 	/** Every tick in Level 9: jumps, the dark's end. */
 	static void tick(ServerPlayer player, ServerLevel level) {
-		long[] s = STATE.computeIfAbsent(player.getUUID(), u -> new long[4]);
+		long[] s = state(player);
 		boolean ground = player.onGround();
 		if (s[3] == 1 && !ground && player.getDeltaMovement().y > 0.3) s[2]++;
 		s[3] = ground ? 1 : 0;
@@ -132,7 +137,7 @@ public final class Level9Watch {
 
 	/** Once a second in Level 9. */
 	static void second(ServerPlayer player, ServerLevel level, boolean indoors) {
-		long[] s = STATE.computeIfAbsent(player.getUUID(), u -> new long[4]);
+		long[] s = state(player);
 		int jumps = (int) s[2];
 		s[2] = 0;
 		if (player.isCreative() || player.isSpectator() || s[1] != 0) return;
@@ -145,7 +150,7 @@ public final class Level9Watch {
 
 	/** Fires each warning stage once on the way up; falling well below a stage lets it fire again. */
 	private static void advance(ServerPlayer player, ServerLevel level, double v) {
-		long[] s = STATE.computeIfAbsent(player.getUUID(), u -> new long[4]);
+		long[] s = state(player);
 		if (s[1] != 0) return;
 		int reached = stage(v);
 		while (s[0] > 0 && v < threshold((int) s[0]) - 15) s[0]--;
@@ -209,6 +214,8 @@ public final class Level9Watch {
 		List<BlockPos> posts = find(level, player.blockPosition(), 24, 6, st -> st.is(Level9Blocks.LAMP_POST));
 		if (posts.isEmpty()) return;
 		BlockPos post = posts.getFirst();
+		if (!level.getEntitiesOfClass(Display.TextDisplay.class, new net.minecraft.world.phys.AABB(post).inflate(1.5),
+				e -> e.entityTags().contains("l9_watch_notice")).isEmpty()) return;
 		Display.TextDisplay text = new Display.TextDisplay(net.minecraft.world.entity.EntityTypes.TEXT_DISPLAY, level);
 		text.setBillboardConstraints(Display.BillboardConstraints.FIXED);
 		text.setBackgroundColor(0xC0E8E0C8);

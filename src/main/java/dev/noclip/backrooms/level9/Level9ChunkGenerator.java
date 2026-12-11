@@ -70,7 +70,8 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 	 * along that street, whether a cave trail runs over it, and the trees that reach it.
 	 */
 	record Column(int x, int z, @Nullable Street street, Band band, int ground, boolean half, int paved, boolean crossing,
-			int water, @Nullable Mouth mouth, int offset, int along, boolean trail, List<Level9Forest.Tree> trees) {
+			int water, @Nullable Mouth mouth, int offset, int along, boolean trail, List<Level9Forest.Tree> trees,
+			Level9Sites.@Nullable Site site) {
 	}
 
 	static Column column(long seed, int x, int z) {
@@ -108,7 +109,7 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 		}
 		if (paved < 0 && street != null && band == Band.LOTS) {
 			int[] lot = Level9Houses.lotOf(new Column(x, z, street, band, ground, false, -1, false, Level9Layout.NO_LAKE, mouth, offset,
-					along, false, List.of()));
+					along, false, List.of(), null));
 			Level9Houses.House house = lot == null ? null : Level9Houses.house(seed, street, lot[0]);
 			if (house != null) ground = house.floor();
 		}
@@ -117,7 +118,12 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 				&& offset < Level9Layout.MOUTH_DEPTH;
 		List<Level9Forest.Tree> trees = withTrees && street == null || withTrees && street.d() > Level9Layout.BACK - Level9Forest.REACH
 				? Level9Forest.near(seed, x, z) : List.of();
-		return new Column(x, z, street, band, ground, half, paved, crossing, water, mouth, offset, along, trail, trees);
+		Column c = new Column(x, z, street, band, ground, half, paved, crossing, water, mouth, offset, along, trail, trees, null);
+		Level9Sites.Site site = Level9Sites.site(seed, c);
+		if (site == null) return c;
+		if (site.kind() == Level9Sites.Kind.AIRPORT) ground = site.floor();
+		if (site.kind() == Level9Sites.Kind.AIRPORT || site.kind() == Level9Sites.Kind.CRACK) water = Level9Layout.NO_LAKE;
+		return new Column(x, z, street, band, ground, half, paved, crossing, water, mouth, offset, along, trail, trees, site);
 	}
 
 	static BlockState blockAt(long seed, int x, int y, int z) {
@@ -128,6 +134,10 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 		if (y <= Level9Layout.MIN_Y) return BEDROCK;
 		BlockState cave = mouth(seed, c, y);
 		if (cave != null) return cave;
+		if (c.site() != null) {
+			BlockState place = Level9Sites.at(seed, c, y);
+			if (place != null) return place;
+		}
 		int g = c.ground();
 		if (c.band() == Band.LOTS && y >= g) {
 			BlockState house = Level9Houses.at(seed, c, y);
@@ -239,6 +249,10 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 			java.util.Map.entry(Blocks.SPRUCE_DOOR, Level9Blocks.FRONT_DOOR),
 			java.util.Map.entry(Blocks.LANTERN, Level9Blocks.CEILING_LIGHT),
 			java.util.Map.entry(Blocks.LECTERN, Level9Blocks.TV),
+			java.util.Map.entry(Blocks.GLAZED_TERRACOTTA.green(), Level9Blocks.ARROW_SIGN),
+			java.util.Map.entry(Blocks.CRACKED_STONE_BRICKS, Level9Blocks.CRACKED_ASPHALT),
+			java.util.Map.entry(Blocks.DARK_OAK_TRAPDOOR, Level9Blocks.CELLAR_DOOR),
+			java.util.Map.entry(Blocks.CHISELED_BOOKSHELF, Level9Blocks.CUPBOARD),
 			java.util.Map.entry(Blocks.BED.red(), Level9Blocks.BED),
 			java.util.Map.entry(Blocks.LOOM, BackroomsProps.PROP_SOFA),
 			java.util.Map.entry(Blocks.SMOKER, BackroomsProps.PROP_FRIDGE),

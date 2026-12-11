@@ -32,6 +32,19 @@ public final class Level9Survival {
 	}
 
 	/** The zone the client's fog and colour follow: 0 street, 1 house lots, 2 the back band, 3 the forest. */
+	/** Damp (四.9, hydrolysis bacteria): still water soaks you fast, the deep fog slowly; a roof dries you out. */
+	public static final double DAMP_WATER = 2.0, DAMP_FOG = 0.08, DAMP_DRY = 0.5, DAMP_FULL = 100.0;
+
+	/**
+	 * Damp after a second: {@code zone} 0 street .. 3 forest (the fog thickens with it), {@code protection} 0..1 from
+	 * waterproof clothes (Diseases.waterproof). Reaching {@link #DAMP_FULL} is catching the bacteria.
+	 */
+	public static double nextDamp(double damp, boolean inWater, int zone, Shelter shelter, double protection) {
+		double gain = (inWater ? DAMP_WATER : 0) + (shelter == Shelter.OUTSIDE ? DAMP_FOG * zone : 0);
+		double d = gain > 0 ? damp + gain * (1 - protection) : damp - DAMP_DRY;
+		return Math.max(0, Math.min(DAMP_FULL, d));
+	}
+
 	public static int zone(Level9Layout.Band band) {
 		return switch (band) {
 			case ROAD, SIDEWALK -> 0;

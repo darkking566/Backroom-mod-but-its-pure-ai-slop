@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -54,6 +55,8 @@ public final class Level9ClientTest implements FabricClientGameTest {
 			b05(context, game);
 			b07(context, game);
 			b08(context, game);
+			b09(context, game);
+			b11(context, game);
 
 			// Level 8's road end (plain cave floor) -> a cave mouth in the forest.
 			go(context, game, "8", s -> Level8.is(player(s).level()));
@@ -169,14 +172,17 @@ public final class Level9ClientTest implements FabricClientGameTest {
 				}
 			}
 			if (at == null) throw new IllegalStateException("No forest near " + p.position());
-			int trees = 0;
+			int trees = 0, land = 0;
 			for (int dx = -12; dx <= 12; dx++) {
 				for (int dz = -12; dz <= 12; dz++) {
 					var c = Level9ChunkGenerator.column(seed, at[0] + dx, at[1] + dz);
+					// lakes have no trees: the density is over dry ground
+					if (c.water() == Level9Layout.NO_LAKE) land++;
 					for (var t : c.trees()) if (t.x() == c.x() && t.z() == c.z() && !t.dead()) trees++;
 				}
 			}
-			if (trees < 8) throw new IllegalStateException("A thin forest at " + at[0] + "," + at[1] + ": " + trees + " trees in 25x25");
+			if (trees < 8.0 * land / 625 - 0.5) throw new IllegalStateException("A thin forest at " + at[0] + "," + at[1] + ": " + trees
+					+ " trees on " + land + " dry columns of 25x25");
 			level.getChunk(at[0] >> 4, at[1] >> 4);
 			p.teleportTo(level, at[0] + 0.5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at[0], at[1]) + 0.1,
 					at[1] + 0.5, java.util.Set.of(), 30, 0, true);
@@ -328,6 +334,180 @@ public final class Level9ClientTest implements FabricClientGameTest {
 			if (v > Level9Watch.AFTER + 1) throw new IllegalStateException("After the dark the attention is still " + v);
 			var lamps = Level9Watch.find((ServerLevel) p.level(), p.blockPosition(), 3, Level9Streets.POST + 3, st -> st.is(Level9Blocks.SODIUM_LAMP));
 			if (lamps.isEmpty()) throw new IllegalStateException("After the dark the player is not under a lamp: " + p.blockPosition());
+		});
+	}
+
+	/** Exits tried while the test runs (LevelExits.onUse), newest last. */
+	private static final java.util.List<String> USED = new java.util.concurrent.CopyOnWriteArrayList<>();
+	private static boolean listening;
+
+	/** Puts the player at a spot, waits for the world round it, and expects the given exit to be tried there. */
+	private static void expectExit(ClientGameTestContext context, TestSingleplayerContext game, String exit, int[] at, int y,
+			@org.jspecify.annotations.Nullable String shot, Runnable whileThere) {
+		var server = game.getServer();
+		USED.clear();
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			level.getChunk(at[0] >> 4, at[1] >> 4);
+			p.teleportTo(level, at[0] + 0.5, y, at[1] + 0.5, java.util.Set.of(), p.getYRot(), 10, true);
+		});
+		game.getConnection().waitForChunksRender();
+		whileThere.run();
+		context.waitTicks(50);
+		if (shot != null) shoot(context, game, shot);
+		if (!USED.contains(exit)) {
+			String state = server.computeOnServer(s -> "walk " + Level9Exits.highwayWalk(player(s)) + ", at " + player(s).position() + ", mode "
+					+ player(s).gameMode() + ", alive " + player(s).isAlive() + ", highway " + Level9Highway.at(Level9Events.seed((ServerLevel) player(s).level()),
+					player(s).getX(), player(s).getZ()));
+			throw new IllegalStateException("Exit " + exit + " was not tried at " + at[0] + "," + y + "," + at[1] + "; tried " + USED + "; " + state);
+		}
+	}
+
+	/** B09: each way out is tried where it should be — the city at the highway's end, the airport, the field, the snow, the crack, the cellar. */
+	private static void b09(ClientGameTestContext context, TestSingleplayerContext game) {
+		if (!listening) {
+			listening = true;
+			dev.noclip.backrooms.core.LevelExits.onUse((player, level) -> USED.add(level));
+		}
+		var server = game.getServer();
+		long seed = server.computeOnServer(s -> Level9ChunkGenerator.planSeed(((ServerLevel) player(s).level()).getChunkSource().randomState()));
+		int px = server.computeOnServer(s -> player(s).getBlockX()), pz = server.computeOnServer(s -> player(s).getBlockZ());
+		server.runOnServer(s -> player(s).setGameMode(GameType.SURVIVAL));
+
+		// the highway's end: a walk already most of the way, the last steps taken on foot
+		Level9Layout.Highway h = null;
+		for (int i = Math.floorDiv(px, Level9Layout.CELL) - 60; h == null; i++) {
+			if (Level9Layout.highwayLine(seed, i)) h = Level9Layout.section(seed, i, Math.floorDiv(pz, 40_000));
+		}
+		Level9Layout.Highway road = h;
+		int lineX = road.line() * Level9Layout.CELL + 2;
+		int nearEnd = road.start() + road.dir() * (road.length() - 6), past = road.start() + road.dir() * road.length();
+		expectExit(context, game, "11", new int[] {lineX, past}, (int) Math.ceil(Level9Layout.standOn(seed, lineX, past)), null, () -> {
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				ServerLevel level = (ServerLevel) p.level();
+				level.getChunk(lineX >> 4, nearEnd >> 4);
+				p.teleportTo(level, lineX + 0.5, Level9Layout.standOn(seed, lineX, nearEnd) + 0.1, nearEnd + 0.5, java.util.Set.of(), 0, 0, true);
+				Level9Exits.setHighwayWalk(p, new Level9Highway.Walk(Level9Highway.key(road), road.length() * 0.4, road.length() - 6, 0));
+			});
+			context.waitTicks(30);
+			server.runOnServer(s -> player(s).teleportTo((ServerLevel) player(s).level(), lineX + 0.5,
+					Level9Layout.standOn(seed, lineX, past) + 0.1, road.start() + road.dir() * (road.length() - 0.5), java.util.Set.of(), 0, 0, true));
+		});
+
+		// the airport's terminal
+		int az = Level9Highway.airportZ(seed, road), ax = road.line() * Level9Layout.CELL - 1 - 16;
+		int floor = server.computeOnServer(s -> Level9ChunkGenerator.column(seed, ax, az, false).site().floor());
+		int doorX = road.line() * Level9Layout.CELL - 1 - 2;
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			((ServerLevel) p.level()).getChunk(doorX >> 4, az >> 4);
+			p.teleportTo((ServerLevel) p.level(), doorX + 0.5, floor + 1, az + 0.5, java.util.Set.of(), 90, 0, true);
+		});
+		game.getConnection().waitForChunksRender();
+		context.waitTicks(20);
+		shoot(context, game, "l9_b09_airport");
+		expectExit(context, game, "36", new int[] {ax, az}, floor + 1, null, () -> { });
+
+		// the trail's wheat field, the crack, the burnt-out house: found street by street round the player
+		int[] field = null, crack = null, cellar = null;
+		for (int k = 0; k < 900 && (field == null || crack == null || cellar == null); k++) {
+			int[] seg = Level9Layout.nearestSegment(seed, px + (k % 30) * 160 - 2400, pz + (k / 30) * 160 - 2400);
+			for (int side = -1; side <= 1; side += 2) {
+				var st = new Level9Layout.Street(seg[0] == 1, seg[1], seg[2], 0, side, 0, true);
+				if (field == null && Level9Sites.trailOn(seed, st)) {
+					int[] f = st.world(Level9Sites.FIELD_FROM + 10, Level9Sites.TRAIL_ALONG);
+					var c = Level9ChunkGenerator.column(seed, f[0], f[1], false);
+					if (c.site() != null && c.site().kind() == Level9Sites.Kind.FIELD) field = f;
+				}
+				if (crack == null && Level9Sites.crackOn(seed, st)) {
+					int[] f = st.world(1, Level9Sites.CRACK_ALONG);
+					var c = Level9ChunkGenerator.column(seed, f[0], f[1], false);
+					if (c.site() != null && c.site().kind() == Level9Sites.Kind.CRACK) crack = f;
+				}
+				for (int lot = 0; cellar == null && lot < Level9Layout.LOTS; lot++) {
+					if (!Level9Sites.ruinLot(seed, st, lot)) continue;
+					int[] f = st.world(Level9Layout.LOT_NEAR + Level9Sites.CELLAR_V, Level9Layout.LOT_FROM + lot * Level9Layout.LOT_W + Level9Sites.CELLAR_U);
+					var c = Level9ChunkGenerator.column(seed, f[0], f[1], false);
+					if (c.site() != null && c.site().kind() == Level9Sites.Kind.RUIN) cellar = f;
+				}
+			}
+		}
+		if (field == null || crack == null || cellar == null) throw new IllegalStateException("Missing a way out near the player: field "
+				+ java.util.Arrays.toString(field) + ", crack " + java.util.Arrays.toString(crack) + ", cellar " + java.util.Arrays.toString(cellar));
+		int[] fieldAt = field, crackAt = crack, cellarAt = cellar;
+		expectExit(context, game, "10", fieldAt, Level9ChunkGenerator.column(seed, fieldAt[0], fieldAt[1], false).ground() + 1, "l9_b09_field", () -> { });
+		int crackG = Level9ChunkGenerator.column(seed, crackAt[0], crackAt[1], false).ground();
+		expectExit(context, game, "60", crackAt, crackG + 1, null, () -> {
+			context.getInput().holdKey(options -> options.keyShift);
+			context.waitTicks(20 * (Level9Exits.CRACK_SECONDS + 2));
+			context.getInput().releaseKey(options -> options.keyShift);
+		});
+		int cellarG = Level9ChunkGenerator.column(seed, cellarAt[0], cellarAt[1], false).ground();
+		BlockPos cellarDoor = new BlockPos(cellarAt[0], cellarG, cellarAt[1]);
+		expectExit(context, game, "84", new int[] {cellarAt[0] + 1, cellarAt[1] + 1}, cellarG + 1, "l9_b09_ruin", () -> server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			var state = p.level().getBlockState(cellarDoor);
+			if (!state.is(Level9Blocks.CELLAR_DOOR)) throw new IllegalStateException("No cellar door at " + cellarDoor + ": " + state);
+			state.useWithoutItem(p.level(), p, new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(cellarDoor),
+					Direction.UP, cellarDoor, false));
+		}));
+
+		// the snow round a hollow tree, deep in a forest
+		int[] snow = null;
+		for (int bx = Math.floorDiv(px, Level9Sites.SNOW_BUCKET) - 40; snow == null && bx < Math.floorDiv(px, Level9Sites.SNOW_BUCKET) + 40; bx++) {
+			for (int bz = Math.floorDiv(pz, Level9Sites.SNOW_BUCKET) - 40; snow == null && bz < Math.floorDiv(pz, Level9Sites.SNOW_BUCKET) + 40; bz++) {
+				if (Level9Layout.unit(seed, bx, bz, 84) >= Level9Sites.SNOW_CHANCE) continue;
+				int cx = bx * Level9Sites.SNOW_BUCKET + Level9Sites.SNOW_BUCKET / 2, cz = bz * Level9Sites.SNOW_BUCKET + Level9Sites.SNOW_BUCKET / 2;
+				var c = Level9ChunkGenerator.column(seed, cx, cz, false);
+				if (c.site() != null && c.site().kind() == Level9Sites.Kind.SNOW && c.site().a() == 0 && c.site().b() == 0) snow = new int[] {cx, cz};
+			}
+		}
+		if (snow == null) throw new IllegalStateException("No snow patch near the player");
+		int[] snowAt = snow;
+		int snowG = Level9ChunkGenerator.column(seed, snowAt[0], snowAt[1], false).ground();
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			((ServerLevel) p.level()).getChunk(snowAt[0] >> 4, snowAt[1] >> 4);
+			p.teleportTo((ServerLevel) p.level(), snowAt[0] + 0.5, snowG + 1, snowAt[1] - 4.5, java.util.Set.of(), 0, 5, true);
+		});
+		game.getConnection().waitForChunksRender();
+		context.waitTicks(20);
+		shoot(context, game, "l9_b09_snow");
+		expectExit(context, game, "9.1", snowAt, snowG + 1, null, () -> { });
+		server.runOnServer(s -> player(s).setGameMode(GameType.CREATIVE));
+	}
+
+	/** B11: expired almond water carries the Mandela virus; good almond water by hot water rinses the itch away. */
+	private static void b11(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		String mandela = dev.noclip.backrooms.core.sickness.Diseases.MANDELA;
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			new net.minecraft.world.item.ItemStack(Level9Items.EXPIRED_ALMOND_WATER).finishUsingItem(p.level(), p);
+			if (dev.noclip.backrooms.core.sickness.Sickness.stage(p, mandela) != 0) throw new IllegalStateException("Expired almond water did not infect");
+			p.level().setBlockAndUpdate(p.blockPosition().east(2), net.minecraft.world.level.block.Blocks.CAMPFIRE.defaultBlockState());
+		});
+		context.waitTicks(25);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			var almond = BuiltInRegistries.ITEM.getValue(dev.noclip.backrooms.BackroomsMod.id("almond_water"));
+			new net.minecraft.world.item.ItemStack(almond).finishUsingItem(p.level(), p);
+		});
+		context.waitTicks(45);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			if (!dev.noclip.backrooms.core.sickness.Diseases.nearHotWater(p)) throw new IllegalStateException("No lit fire near " + p.blockPosition()
+					+ ": " + p.level().getBlockState(p.blockPosition().east(2)));
+			p.level().setBlockAndUpdate(p.blockPosition().east(2), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+			p.setGameMode(GameType.CREATIVE);
+			if (dev.noclip.backrooms.core.sickness.Sickness.stage(p, mandela) >= 0) {
+				var almond = BuiltInRegistries.ITEM.getValue(dev.noclip.backrooms.BackroomsMod.id("almond_water"));
+				throw new IllegalStateException("Rinsing by the fire did not stop the itch: drunk " + p.getStats().getValue(
+						net.minecraft.stats.Stats.ITEM_USED.get(almond)) + ", almond " + almond + ", stage " + dev.noclip.backrooms.core.sickness.Sickness.stage(p, mandela));
+			}
 		});
 	}
 
