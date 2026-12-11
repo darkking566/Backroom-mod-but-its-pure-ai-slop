@@ -216,6 +216,37 @@ final class Level8Camp {
 		return people(level, NEST);
 	}
 
+	/** A settlement as core.people.Trips sees it: its people, its hall, the walkway out east or west of the hall. */
+	static dev.noclip.backrooms.core.people.Trips.Home home(Settlement s) {
+		return new dev.noclip.backrooms.core.people.Trips.Home() {
+			@Override
+			public boolean is(Person person, String role) {
+				return Level8Camp.is(person, role);
+			}
+
+			@Override
+			public String look(Person person) {
+				return Level8Camp.look(person);
+			}
+
+			@Override
+			public @Nullable Person spawn(ServerLevel level, String role, String look, BlockPos at) {
+				return Level8Camp.spawn(level, s, role, look, at);
+			}
+
+			@Override
+			public BlockPos middle() {
+				return s.hall().middle();
+			}
+
+			@Override
+			public net.minecraft.world.phys.Vec3 out(boolean east) {
+				int out = dev.noclip.backrooms.core.people.Trips.OUT;
+				return new net.minecraft.world.phys.Vec3(s.hall().cx() + (east ? out : -out) + 0.5, s.hall().floor(), s.hall().cz() + 0.5);
+			}
+		};
+	}
+
 	static String look(Person person) {
 		return BuiltInRegistries.ENTITY_TYPE.getKey(person.getType()).getPath().substring("person_".length());
 	}

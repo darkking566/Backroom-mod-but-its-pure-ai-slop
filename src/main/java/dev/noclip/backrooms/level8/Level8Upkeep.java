@@ -4,6 +4,7 @@ import dev.noclip.backrooms.core.PlayerTicks;
 import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.people.Camps;
 import dev.noclip.backrooms.core.people.Person;
+import dev.noclip.backrooms.core.people.Trips;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -19,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
  * off along the avenue to repaint the stalest stretches of waymarks; each one who comes back repaints a stretch. A
  * stretch not repainted fades a step every {@value #FADE_MINUTES} minutes, down to barely there (Level8WaymarkBlock.FADE).
  * With the crew dead or lost, the avenue slowly goes dark; newcomers (Level8Camp) take the crew's places in time.
- * <p>shortcut: the trip itself is Level8Trips' timer (the stretches lie up to 2,000 blocks off); they are not met on the road. While nobody is near the outpost
+ * <p>shortcut: the trip itself is core.people.Trips' timer (the stretches lie up to 2,000 blocks off); they are not met on the road. While nobody is near the outpost
  * the crew's trips go on as numbers, with no one lost.
  * <p>shortcut: all of this is in memory; a restart repaints everything.
  */
@@ -34,20 +35,20 @@ final class Level8Upkeep {
 	private static final class State {
 		final long[] painted;
 		int[] stretches = new int[0];
-		final Level8Trips.Trip trip;
+		final Trips.Trip trip;
 
 		State(long now) {
 			painted = new long[stretches()];
 			Arrays.fill(painted, now);
-			trip = new Level8Trips.Trip(now, REST_TICKS, 2);
+			trip = new Trips.Trip(now, REST_TICKS, 2);
 		}
 	}
 
 	/** The crew's trips: set off toward the stalest stretches, one each; each one back repaints one. */
-	private static final Level8Trips.Kind CREW = new Level8Trips.Kind() {
+	private static final Trips.Kind CREW = new Trips.Kind() {
 		@Override
-		public Level8Camp.Settlement settlement() {
-			return Level8Camp.NEST;
+		public Trips.Home home() {
+			return Level8Camp.home(Level8Camp.NEST);
 		}
 
 		@Override
@@ -71,7 +72,7 @@ final class Level8Upkeep {
 		}
 
 		@Override
-		public void start(ServerLevel level, Level8Trips.Trip trip, List<Person> going, long now) {
+		public void start(ServerLevel level, Trips.Trip trip, List<Person> going, long now) {
 			State s = state(level);
 			Integer[] order = stalest(s);
 			s.stretches = new int[Math.min(going.size(), order.length)];
@@ -81,7 +82,7 @@ final class Level8Upkeep {
 		}
 
 		@Override
-		public void home(ServerLevel level, Level8Trips.Trip trip, List<Person> back, int lost, long now) {
+		public void home(ServerLevel level, Trips.Trip trip, List<Person> back, int lost, long now) {
 			State s = state(level);
 			for (int i = 0; i < Math.min(back.size(), s.stretches.length); i++) s.painted[s.stretches[i]] = now;
 		}
@@ -129,7 +130,7 @@ final class Level8Upkeep {
 
 	/** Called by Level8Camp each tick while someone is near the outpost (its people are loaded). */
 	static void tick(ServerLevel level, long ignored) {
-		Level8Trips.tick(level, CREW, state(level).trip, Level8Camp.people(level, Level8Camp.NEST), level.getRandom()::nextDouble);
+		Trips.tick(level, CREW, state(level).trip, Level8Camp.people(level, Level8Camp.NEST), level.getRandom()::nextDouble);
 	}
 
 	private static Integer[] stalest(State s) {
@@ -145,7 +146,7 @@ final class Level8Upkeep {
 		if (!Level8.is(level) || level.players().getFirst() != player || level.getGameTime() % 20 != 0) return;
 		State s = state(level);
 		long now = level.getGameTime();
-		Level8Trips.Trip t = s.trip;
+		Trips.Trip t = s.trip;
 		if (!Level8Camp.watched(level, Level8Camp.NEST) && !t.busy() && now >= t.rest && t.home > 0) {
 			// Unwatched: a trip done in one go, everyone back.
 			Integer[] order = stalest(s);
@@ -173,8 +174,8 @@ final class Level8Upkeep {
 	}
 
 	static void endTripNow(ServerLevel level, boolean allLost) {
-		Level8Trips.Trip t = state(level).trip;
-		if (!t.away.isEmpty() && t.leaving.isEmpty()) Level8Trips.home(level, CREW, t, level.getGameTime(), () -> allLost ? 0 : 1);
+		Trips.Trip t = state(level).trip;
+		if (!t.away.isEmpty() && t.leaving.isEmpty()) Trips.home(level, CREW, t, level.getGameTime(), () -> allLost ? 0 : 1);
 	}
 
 	static long lastPainted(ServerLevel level, int stretch) {
@@ -182,7 +183,7 @@ final class Level8Upkeep {
 	}
 
 	static int leavingOrAway(ServerLevel level) {
-		Level8Trips.Trip t = state(level).trip;
+		Trips.Trip t = state(level).trip;
 		return t.leaving.size() + t.away.size();
 	}
 

@@ -6,6 +6,7 @@ import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.people.Camps;
 import dev.noclip.backrooms.core.people.People;
 import dev.noclip.backrooms.core.people.Person;
+import dev.noclip.backrooms.core.people.Trips;
 import dev.noclip.backrooms.core.people.Stock;
 import dev.noclip.backrooms.core.people.Stock.Good;
 import java.util.HashMap;
@@ -48,7 +49,7 @@ import org.jspecify.annotations.Nullable;
  *       mother does not come back).</li>
  * </ul>
  * <p>The lost girl waits on the walkway before the U.E.C. cordon (B18); the kazoo lies in the stone instrument cave
- * (B16). shortcut: the fishers' lake is a trip timer like every trip (Level8Trips). All of it is in memory.
+ * (B16). shortcut: the fishers' lake is a trip timer like every trip (core.people.Trips). All of it is in memory.
  */
 final class Level8Bonfire {
 	static final int TRIP_TICKS = 4 * 60 * 20, REST_TICKS = 3 * 60 * 20;
@@ -65,7 +66,7 @@ final class Level8Bonfire {
 	}
 
 	private static final class State {
-		final Level8Trips.Trip fishing, water;
+		final Trips.Trip fishing, water;
 		Kara kara = Kara.HOME;
 		long gifted;
 		/** Players who have done the work and not yet slept. */
@@ -73,18 +74,18 @@ final class Level8Bonfire {
 		final Map<UUID, Long> clicked = new HashMap<>();
 
 		State(long now) {
-			fishing = new Level8Trips.Trip(now, REST_TICKS, 2);
-			water = new Level8Trips.Trip(now + REST_TICKS / 2, REST_TICKS, 1);
+			fishing = new Trips.Trip(now, REST_TICKS, 2);
+			water = new Trips.Trip(now + REST_TICKS / 2, REST_TICKS, 1);
 		}
 	}
 
 	private static final Map<ServerLevel, State> STATES = ServerState.track(new WeakHashMap<>());
 
-	private static Level8Trips.Kind trip(String role, Good good, int each, double lost) {
-		return new Level8Trips.Kind() {
+	private static Trips.Kind trip(String role, Good good, int each, double lost) {
+		return new Trips.Kind() {
 			@Override
-			public Level8Camp.Settlement settlement() {
-				return Level8Camp.BONFIRE;
+			public Trips.Home home() {
+				return Level8Camp.home(Level8Camp.BONFIRE);
 			}
 
 			@Override
@@ -108,13 +109,13 @@ final class Level8Bonfire {
 			}
 
 			@Override
-			public void home(ServerLevel level, Level8Trips.Trip trip, List<Person> back, int lostCount, long now) {
+			public void home(ServerLevel level, Trips.Trip trip, List<Person> back, int lostCount, long now) {
 				stock().add(good, back.size() * each);
 			}
 		};
 	}
 
-	static final Level8Trips.Kind FISHING = trip("fisher", Good.FOOD, CATCH, 0.05), WATER = trip("carrier", Good.WATER, CARRY, 0.05);
+	static final Trips.Kind FISHING = trip("fisher", Good.FOOD, CATCH, 0.05), WATER = trip("carrier", Good.WATER, CARRY, 0.05);
 
 	private Level8Bonfire() {
 	}
@@ -152,8 +153,8 @@ final class Level8Bonfire {
 	static void tick(ServerLevel level, long ignored) {
 		State s = state(level);
 		List<Person> people = Level8Camp.people(level, Level8Camp.BONFIRE);
-		Level8Trips.tick(level, FISHING, s.fishing, people, level.getRandom()::nextDouble);
-		Level8Trips.tick(level, WATER, s.water, people, level.getRandom()::nextDouble);
+		Trips.tick(level, FISHING, s.fishing, people, level.getRandom()::nextDouble);
+		Trips.tick(level, WATER, s.water, people, level.getRandom()::nextDouble);
 		if (level.getGameTime() % 20 != 0) return;
 		fires(level);
 		for (Person p : people) {
@@ -305,8 +306,8 @@ final class Level8Bonfire {
 	}
 
 	static void endFishingNow(ServerLevel level) {
-		Level8Trips.Trip t = state(level).fishing;
-		if (!t.away.isEmpty() && t.leaving.isEmpty()) Level8Trips.home(level, FISHING, t, level.getGameTime(), () -> 1);
+		Trips.Trip t = state(level).fishing;
+		if (!t.away.isEmpty() && t.leaving.isEmpty()) Trips.home(level, FISHING, t, level.getGameTime(), () -> 1);
 	}
 
 	static int fishersAway(ServerLevel level) {

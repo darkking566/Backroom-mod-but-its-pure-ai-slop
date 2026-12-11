@@ -1,8 +1,5 @@
-package dev.noclip.backrooms.level8;
+package dev.noclip.backrooms.core.people;
 
-import dev.noclip.backrooms.core.people.Camps;
-import dev.noclip.backrooms.core.people.Person;
-import dev.noclip.backrooms.core.people.Routes;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -13,20 +10,38 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
- * People of a settlement going out on trips (the Empty Nest's waymark crew, B12; the Hammotz explorers, B13): when
+ * People of a settlement going out on trips (Level 8: the Empty Nest's waymark crew, the Hammotz explorers, the
+ * bonfire's fishers; Level 9's scavengers; docs/5-樓層/016-Level9-黑暗郊區.md 四.8, B10, moved here from level8): when
  * rested, the healthy ones of a role walk out of the hall along the walkway, are off the world once out of sight, and
  * after the trip's time come back down the walkway (each may be lost) and walk back in.
  * <p>shortcut: away is a timer (entities in unloaded chunks stand still); they are not met on the road.
  */
-final class Level8Trips {
-	/** How far down the walkway they walk before they are out of sight. */
-	static final int OUT = 15;
+public final class Trips {
+	/** How far down the walkway they walk before they are out of sight (a Home's {@link Home#out} may use it). */
+	public static final int OUT = 15;
+
+	/** The settlement they set out from: who holds which role, how someone back is put into the world, the way out. */
+	public interface Home {
+		boolean is(Person person, String role);
+
+		/** The look (skin) someone has, so the one who comes back looks the same. */
+		String look(Person person);
+
+		@Nullable Person spawn(ServerLevel level, String role, String look, BlockPos at);
+
+		/** Where they walk back to. */
+		BlockPos middle();
+
+		/** Out of sight down the way out, east or west. */
+		Vec3 out(boolean east);
+	}
 
 	/** What one kind of trip does at its start and end. */
-	interface Kind {
-		Level8Camp.Settlement settlement();
+	public interface Kind {
+		Home home();
 
 		String role();
 
@@ -45,44 +60,44 @@ final class Level8Trips {
 		void home(ServerLevel level, Trip trip, List<Person> back, int lost, long now);
 	}
 
-	record Away(UUID id, String look, float health) {
+	public record Away(UUID id, String look, float health) {
 	}
 
-	static final class Trip {
-		final List<UUID> leaving = new ArrayList<>();
-		final List<Away> away = new ArrayList<>();
-		final List<UUID> returning = new ArrayList<>();
-		final Map<UUID, List<BlockPos>> paths = new HashMap<>();
-		boolean east;
-		long back, rest;
+	public static final class Trip {
+		public final List<UUID> leaving = new ArrayList<>();
+		public final List<Away> away = new ArrayList<>();
+		public final List<UUID> returning = new ArrayList<>();
+		public final Map<UUID, List<BlockPos>> paths = new HashMap<>();
+		public boolean east;
+		public long back, rest;
 		/** Of the role at home when the hall was last loaded (unwatched trips go on as numbers with them). */
-		int home;
+		public int home;
 
-		Trip(long now, int restTicks, int home) {
+		public Trip(long now, int restTicks, int home) {
 			rest = now + restTicks;
 			this.home = home;
 		}
 
-		boolean busy() {
+		public boolean busy() {
 			return !away.isEmpty() || !leaving.isEmpty();
 		}
 
-		boolean walking(UUID id) {
+		public boolean walking(UUID id) {
 			return leaving.contains(id) || returning.contains(id);
 		}
 	}
 
-	private Level8Trips() {
+	private Trips() {
 	}
 
 	/** One tick while the settlement's people are loaded. */
-	static void tick(ServerLevel level, Kind kind, Trip t, List<Person> people, DoubleSupplier roll) {
+	public static void tick(ServerLevel level, Kind kind, Trip t, List<Person> people, DoubleSupplier roll) {
 		long now = level.getGameTime();
-		t.home = (int) people.stream().filter(p -> Level8Camp.is(p, kind.role()) && !t.leaving.contains(p.getUUID())).count();
+		t.home = (int) people.stream().filter(p -> kind.home().is(p, kind.role()) && !t.leaving.contains(p.getUUID())).count();
 		walk(level, kind, t, t.leaving, true);
 		walk(level, kind, t, t.returning, false);
 		if (!t.busy() && now >= t.rest) {
-			List<Person> going = people.stream().filter(p -> Level8Camp.is(p, kind.role()) && p.isAlive() && p.getHealth() >= 14
+			List<Person> going = people.stream().filter(p -> kind.home().is(p, kind.role()) && p.isAlive() && p.getHealth() >= 14
 					&& !t.returning.contains(p.getUUID())).toList();
 			if (going.isEmpty()) t.rest = now + kind.restTicks();
 			else {
@@ -96,9 +111,8 @@ final class Level8Trips {
 		if (!t.away.isEmpty() && t.leaving.isEmpty() && now >= t.back) home(level, kind, t, now, roll);
 	}
 
-	static Vec3 out(Kind kind, Trip t) {
-		Level8Outpost.Hall hall = kind.settlement().hall();
-		return new Vec3(hall.cx() + (t.east ? OUT : -OUT) + 0.5, hall.floor(), hall.cz() + 0.5);
+	public static Vec3 out(Kind kind, Trip t) {
+		return kind.home().out(t.east);
 	}
 
 	/** One tick of them walking out of the hall (or back in); off the world once out of sight. */
@@ -110,7 +124,7 @@ final class Level8Trips {
 				it.remove();
 				continue;
 			}
-			BlockPos target = leaving ? BlockPos.containing(out(kind, t)) : kind.settlement().hall().middle();
+			BlockPos target = leaving ? BlockPos.containing(out(kind, t)) : kind.home().middle();
 			List<BlockPos> path = t.paths.computeIfAbsent(id, k -> {
 				List<BlockPos> way = Routes.find(p.blockPosition(), target, at -> Camps.walkable(level, at));
 				return way != null ? new ArrayList<>(way) : new ArrayList<>(List.of(target));
@@ -120,7 +134,7 @@ final class Level8Trips {
 				t.paths.remove(id);
 				it.remove();
 				if (leaving) {
-					t.away.add(new Away(p.getUUID(), Level8Camp.look(p), p.getHealth()));
+					t.away.add(new Away(p.getUUID(), kind.home().look(p), p.getHealth()));
 					p.discard();
 				}
 				continue;
@@ -135,7 +149,7 @@ final class Level8Trips {
 	}
 
 	/** The trip is over: each comes back unless its roll is under the kind's lost chance. */
-	static void home(ServerLevel level, Kind kind, Trip t, long now, DoubleSupplier roll) {
+	public static void home(ServerLevel level, Kind kind, Trip t, long now, DoubleSupplier roll) {
 		List<Person> back = new ArrayList<>();
 		int lost = 0;
 		for (Away a : t.away) {
@@ -143,7 +157,7 @@ final class Level8Trips {
 				lost++;
 				continue;
 			}
-			Person p = Level8Camp.spawn(level, kind.settlement(), kind.role(), a.look(), BlockPos.containing(out(kind, t)));
+			Person p = kind.home().spawn(level, kind.role(), a.look(), BlockPos.containing(out(kind, t)));
 			if (p == null) continue;
 			p.setHealth(Math.max(1, a.health()));
 			t.returning.add(p.getUUID());

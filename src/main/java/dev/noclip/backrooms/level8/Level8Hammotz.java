@@ -3,6 +3,7 @@ package dev.noclip.backrooms.level8;
 import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.people.Camps;
 import dev.noclip.backrooms.core.people.Person;
+import dev.noclip.backrooms.core.people.Trips;
 import dev.noclip.backrooms.core.people.Stock.Good;
 import dev.noclip.backrooms.core.PlayerTicks;
 import dev.noclip.backrooms.core.economy.Wallet;
@@ -68,7 +69,7 @@ final class Level8Hammotz {
 	}
 
 	private static final class State {
-		final Level8Trips.Trip trip;
+		final Trips.Trip trip;
 		boolean late, lateRolled;
 		@Nullable Component news;
 		long lab;
@@ -80,17 +81,17 @@ final class Level8Hammotz {
 		final Map<UUID, Long> clicked = new HashMap<>();
 
 		State(long now) {
-			trip = new Level8Trips.Trip(now, REST_TICKS, 2);
+			trip = new Trips.Trip(now, REST_TICKS, 2);
 			lab = now + LAB_TICKS;
 		}
 	}
 
 	private static final Map<ServerLevel, State> STATES = ServerState.track(new WeakHashMap<>());
 
-	private static final Level8Trips.Kind EXPLORERS = new Level8Trips.Kind() {
+	private static final Trips.Kind EXPLORERS = new Trips.Kind() {
 		@Override
-		public Level8Camp.Settlement settlement() {
-			return Level8Camp.HAMMOTZ;
+		public Trips.Home home() {
+			return Level8Camp.home(Level8Camp.HAMMOTZ);
 		}
 
 		@Override
@@ -114,12 +115,12 @@ final class Level8Hammotz {
 		}
 
 		@Override
-		public void start(ServerLevel level, Level8Trips.Trip trip, List<Person> going, long now) {
+		public void start(ServerLevel level, Trips.Trip trip, List<Person> going, long now) {
 			trip.east = level.getRandom().nextBoolean();
 		}
 
 		@Override
-		public void home(ServerLevel level, Level8Trips.Trip trip, List<Person> back, int lost, long now) {
+		public void home(ServerLevel level, Trips.Trip trip, List<Person> back, int lost, long now) {
 			State s = state(level);
 			Component report = back.isEmpty() ? null : report(Level8ChunkGenerator.planSeed(level.getChunkSource().randomState()), level.getRandom());
 			if (!back.isEmpty()) {
@@ -249,7 +250,7 @@ final class Level8Hammotz {
 	static void tick(ServerLevel level, long ignored) {
 		State s = state(level);
 		long now = level.getGameTime();
-		Level8Trips.Trip t = s.trip;
+		Trips.Trip t = s.trip;
 		// Due back: one time in four the caves have shuffled behind them and they are late.
 		if (!t.away.isEmpty() && t.leaving.isEmpty() && t.back > 0 && now >= t.back && !s.lateRolled) {
 			s.lateRolled = true;
@@ -259,7 +260,7 @@ final class Level8Hammotz {
 			}
 		}
 		List<Person> people = Level8Camp.people(level, Level8Camp.HAMMOTZ);
-		Level8Trips.tick(level, EXPLORERS, t, people, level.getRandom()::nextDouble);
+		Trips.tick(level, EXPLORERS, t, people, level.getRandom()::nextDouble);
 		if (s.guideHome > 0 && now >= s.guideHome) {
 			s.guideHome = 0;
 			Level8Camp.spawn(level, Level8Camp.HAMMOTZ, "guide", "wanderer", Level8Camp.spot(Level8Camp.HAMMOTZ, "guide", 0));
@@ -341,8 +342,8 @@ final class Level8Hammotz {
 	}
 
 	static void endTripNow(ServerLevel level, boolean allLost) {
-		Level8Trips.Trip t = state(level).trip;
-		if (!t.away.isEmpty() && t.leaving.isEmpty()) Level8Trips.home(level, EXPLORERS, t, level.getGameTime(), () -> allLost ? 0 : 1);
+		Trips.Trip t = state(level).trip;
+		if (!t.away.isEmpty() && t.leaving.isEmpty()) Trips.home(level, EXPLORERS, t, level.getGameTime(), () -> allLost ? 0 : 1);
 	}
 
 	static int awayNow(ServerLevel level) {
