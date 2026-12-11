@@ -205,6 +205,7 @@
     "block/level4/omega_cot"
   ],
   "level_7": [],
+  "level_8": [],
   "shared": [
     "block/level0/exit_bar",
     "block/level0/fun_door",
@@ -412,6 +413,11 @@
     "block/level7/l7_prop_seat_fabric",
     "block/level7/l7_prop_tar",
     "block/level7/l7_prop_velvet",
-    "block/level7/l7_prop_veneer"
+    "block/level7/l7_prop_veneer",
+    "block/level9/l9_bed_frame",
+    "block/level9/l9_lamp_glass_off",
+    "block/level9/l9_quilt",
+    "block/level9/l9_tv_case",
+    "block/level9/l9_tv_screen"
   ]
 }
