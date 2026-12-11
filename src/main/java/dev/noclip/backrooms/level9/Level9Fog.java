@@ -16,7 +16,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -82,7 +81,6 @@ final class Level9Fog {
 				for (ServerPlayer p : level.players()) {
 					if (p.position().distanceTo(fog.at) > START * 2) continue;
 					level.playSound(null, p.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.AMBIENT, 2.0F, 0.5F);
-					if (t == 0) p.sendOverlayMessage(Component.translatable("message.noclip_backrooms.l9.fog.rumble").withStyle(ChatFormatting.GRAY));
 				}
 			}
 			return;
@@ -113,6 +111,11 @@ final class Level9Fog {
 		Vec3 from = player.position().add(Math.cos(angle) * START, 0, Math.sin(angle) * START);
 		Vec3 dir = player.position().subtract(from).multiply(1, 0, 1).normalize();
 		FOGS.put(level, new Fog(from, dir, level.getGameTime()));
+		for (ServerPlayer p : level.players()) {
+			if (p.position().distanceTo(from) <= START * 2) {
+				p.sendOverlayMessage(Component.translatable("message.noclip_backrooms.l9.fog.rumble").withStyle(ChatFormatting.GRAY));
+			}
+		}
 	}
 
 	/** For tests: puts the fog right on a spot now, past its warning; or ends it now (the crater where it passed). */
@@ -127,22 +130,31 @@ final class Level9Fog {
 		return crater(level, fog.nearest);
 	}
 
-	/** Digs the crater: a bowl of air with loose earth at its bottom, where the chunks are loaded. */
-	private static BlockPos crater(ServerLevel level, Vec3 where) {
+	/**
+	 * Digs the crater: a bowl of air with loose earth at its bottom, dug from the planned ground (not a roof or a tree
+	 * top), where the chunks are loaded. Settlements are spared: none if it is centred in one, and their columns kept.
+	 */
+	static BlockPos crater(ServerLevel level, Vec3 where) {
+		long seed = Level9Events.seed(level);
 		int cx = (int) Math.floor(where.x), cz = (int) Math.floor(where.z);
-		if (!level.isLoaded(new BlockPos(cx, 0, cz))) return new BlockPos(cx, 0, cz);
-		int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz);
+		var middle = Level9ChunkGenerator.column(seed, cx, cz, false);
+		int top = middle.ground() + 1;
+		if (!level.isLoaded(new BlockPos(cx, 0, cz)) || place(middle)) return new BlockPos(cx, top - 1, cz);
 		for (int dx = -CRATER; dx <= CRATER; dx++) {
 			for (int dz = -CRATER; dz <= CRATER; dz++) {
 				double r = Math.sqrt(dx * dx + dz * dz) / CRATER;
 				if (r > 1) continue;
 				BlockPos column = new BlockPos(cx + dx, 0, cz + dz);
-				if (!level.isLoaded(column)) continue;
+				if (!level.isLoaded(column) || place(Level9ChunkGenerator.column(seed, cx + dx, cz + dz, false))) continue;
 				int bottom = top - 1 - (int) Math.round(CRATER_DEEP * Math.sqrt(1 - r * r));
 				for (int y = top + 12; y > bottom; y--) level.setBlock(column.atY(y), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 				level.setBlock(column.atY(bottom), Blocks.COARSE_DIRT.defaultBlockState(), Block.UPDATE_ALL);
 			}
 		}
 		return new BlockPos(cx, top - 1 - CRATER_DEEP, cz);
+	}
+
+	private static boolean place(Level9ChunkGenerator.Column c) {
+		return c.site() != null && c.site().kind() == Level9Sites.Kind.PLACE;
 	}
 }

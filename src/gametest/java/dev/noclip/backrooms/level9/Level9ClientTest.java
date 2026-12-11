@@ -763,8 +763,20 @@ public final class Level9ClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> {
 			ServerPlayer p = player(s);
 			if (!p.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS)) throw new IllegalStateException("Not blind in the black fog");
-			BlockPos crater = Level9Fog.endNow((ServerLevel) p.level());
-			if (crater == null || !p.level().getBlockState(crater.above(2)).isAir()) throw new IllegalStateException("No crater: " + crater);
+			ServerLevel level = (ServerLevel) p.level();
+			BlockPos crater = Level9Fog.endNow(level);
+			if (crater == null || !level.getBlockState(crater.above(2)).isAir()) throw new IllegalStateException("No crater: " + crater);
+			int planned = Level9ChunkGenerator.column(seed, crater.getX(), crater.getZ(), false).ground();
+			if (!level.getBlockState(crater).is(net.minecraft.world.level.block.Blocks.COARSE_DIRT) || crater.getY() > planned) {
+				throw new IllegalStateException("The crater's floor is " + level.getBlockState(crater) + " at " + crater + ", the ground is at " + planned);
+			}
+			// a fog passing over a settlement leaves it standing
+			Level9Places.Place home = Level9Places.nearest(seed, p.getBlockX(), p.getBlockZ(), Level9Places.Kind.S93);
+			BlockPos yard = Level9Camp.pos(level, home, Level9Places.DOORWAY, 2).below();
+			level.getChunk(yard);
+			var before = level.getBlockState(yard);
+			Level9Fog.crater(level, Vec3.atCenterOf(yard));
+			if (level.getBlockState(yard) != before) throw new IllegalStateException("The fog cratered Site 9.3's yard");
 			p.removeAllEffects();
 			p.setGameMode(GameType.CREATIVE);
 		});
