@@ -419,10 +419,9 @@ final class Level8Wanderers {
 
 	static Vec3 campAt(ServerLevel level) {
 		State s = state(level);
-		if (s.camp < 0) {
-			s.camp = campStops().getFirst();
-			s.campSince = level.getGameTime();
-		}
+		if (s.camp < 0) s.camp = campStops().getFirst();
+		// Fresh: a camp past its 15 minutes moves the first tick its chunk's entities are not in yet, as the caller walks up.
+		s.campSince = level.getGameTime();
 		return feet(s.camp);
 	}
 
