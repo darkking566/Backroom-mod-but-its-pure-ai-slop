@@ -27,7 +27,9 @@ import org.jspecify.annotations.Nullable;
  */
 final class Level9Places {
 	static final int REGION = 3;
-	static final int FIRST_LOT = 2, W = 2 * Level9Layout.LOT_W, D = Level9Layout.LOT_D, H = 8;
+	static final int FIRST_LOT = 2, W = 2 * Level9Layout.LOT_W, D = Level9Layout.LOT_D, H = 13;
+	/** The tree house's room (walls included) and the height of its floor; the trunk's two by two at TRUNK_U, TRUNK_V. */
+	static final int TU0 = 9, TU1 = 22, TV0 = 8, TV1 = 19, UP = 5, TRUNK_U = 15, TRUNK_V = 13;
 	/** The building (walls included), its wall height, the doorway's u, the HQ door's u in the back wall. */
 	static final int BU0 = 5, BU1 = 26, BV0 = 10, BV1 = 21, WALL = 4, DOORWAY = 15, HQ_U = 15;
 
@@ -41,7 +43,7 @@ final class Level9Places {
 	/** The medical center's sickbeds down the side walls: the v of each pair. */
 	static final int[] SICKBEDS = {15, 17};
 
-	enum Kind { S93, CLINIC }
+	enum Kind { S93, CLINIC, SHOP, TREEHOUSE }
 
 	/** One settlement: what it is and the street side whose lots {@link #FIRST_LOT} and the next it stands on. */
 	record Place(Kind kind, boolean vertical, int line, int seg, int side) {
@@ -69,6 +71,7 @@ final class Level9Places {
 
 		boolean inside(int x, int z) {
 			int[] l = local(x, z);
+			if (kind == Kind.TREEHOUSE) return l[0] > TU0 && l[0] < TU1 && l[1] > TV0 && l[1] < TV1;
 			return l[0] > BU0 && l[0] < BU1 && l[1] > BV0 && l[1] < BV1;
 		}
 
@@ -194,6 +197,7 @@ final class Level9Places {
 	/** The plan block at lot coordinates; null keeps the (flattened) ground as it is. */
 	static @Nullable BlockState at(Kind kind, Street s, int u, int v, int dy) {
 		if (u < 0 || u >= W || v < 0 || v >= D || dy < 0) return null;
+		if (kind == Kind.TREEHOUSE) return treehouse(s, u, v, dy);
 		boolean building = u >= BU0 && u <= BU1 && v >= BV0 && v <= BV1;
 		boolean wall = building && (u == BU0 || u == BU1 || v == BV0 || v == BV1);
 		if (dy == 0) return wall ? CONCRETE : building ? FLOOR : null;
@@ -215,6 +219,7 @@ final class Level9Places {
 			}
 			if (dy != 1) return Level9Houses.AIR;
 			if (kind == Kind.CLINIC) return clinic(away, along, u, v);
+			if (kind == Kind.SHOP) return shop(away, u, v);
 			// the chief's desk (left) and the recruiter's (right), facing the doorway
 			if (v == 13 && (u >= 9 && u <= 11 || u >= 19 && u <= 21)) return DESK;
 			// bunks along the back wall, heads to it, either side of the clear way to the HQ door
@@ -256,5 +261,53 @@ final class Level9Places {
 	private static BlockState bed(Direction facing, boolean head) {
 		return Level9Houses.BED.setValue(BlockStateProperties.HORIZONTAL_FACING, facing)
 				.setValue(BlockStateProperties.BED_PART, head ? BedPart.HEAD : BedPart.FOOT);
+	}
+
+	/** The village shop's floor: three stalls across the front, the order desk at the back, the bar in a corner, bunks. */
+	private static BlockState shop(Direction away, int u, int v) {
+		if (v == 13 && (u >= 7 && u <= 9 || u >= 14 && u <= 16 || u >= 21 && u <= 23)) return DESK;
+		if (v == 17 && u >= 14 && u <= 16) return DESK;
+		if ((v == BV1 - 1 || v == BV1 - 2) && (u == 8 || u == 10 || u == 21 || u == 23)) return bed(away, v == BV1 - 1);
+		if (v == BV1 - 1 && (u == HQ_U - 2 || u == HQ_U + 2)) return BARREL;
+		if (u == BU0 + 1 && (v == 16 || v == 17)) return MEDIC;
+		return Level9Houses.AIR;
+	}
+
+	/**
+	 * The tree house bar (Fandom: behind a row of houses): a nightwood trunk through a plank room up on posts, a ladder
+	 * to its door, the bar counter and stools inside, the crown over the roof.
+	 */
+	private static @Nullable BlockState treehouse(Street s, int u, int v, int dy) {
+		Direction away = Level9Houses.away(s);
+		boolean trunk = (u == TRUNK_U || u == TRUNK_U + 1) && (v == TRUNK_V || v == TRUNK_V + 1);
+		if (dy == 0) return null;
+		if (trunk && dy <= H - 2) return Level9Forest.LOG;
+		int du = Math.max(TRUNK_U - u, u - TRUNK_U - 1), dv = Math.max(TRUNK_V - v, v - TRUNK_V - 1);
+		if (dy >= UP + 5 && dy <= H - 1 && du * du + dv * dv <= (dy == H - 1 ? 9 : 25)) return Level9Forest.LEAVES;
+		boolean room = u >= TU0 && u <= TU1 && v >= TV0 && v <= TV1;
+		boolean wall = room && (u == TU0 || u == TU1 || v == TV0 || v == TV1);
+		if (room) {
+			if (dy < UP) return (u == TU0 || u == TU1) && (v == TV0 || v == TV1) || u == DOORWAY && v == TV0 ? Level9Forest.LOG : Level9Houses.AIR;
+			if (dy == UP) return Level9Houses.PLANKS;
+			if (dy == UP + 4) return Level9Houses.SHINGLES;
+			if (wall) {
+				if (v == TV0 && (u == DOORWAY || u == DOORWAY + 1) && dy <= UP + 2) return Level9Houses.AIR;
+				if ((v == TV0 || v == TV1) && (u == 11 || u == 20) && dy == UP + 2) return Level9Houses.WINDOW;
+				return Level9Houses.SIDING;
+			}
+			if (dy == UP + 3) return (u == 12 || u == 19) && v == 13 ? Level9Houses.CEILING_LIGHT : Level9Houses.AIR;
+			if (dy != UP + 1) return Level9Houses.AIR;
+			if (v == 16 && u >= 11 && u <= 13) return DESK;
+			if (v == 14 && (u == 11 || u == 13) || v == 11 && (u == 19 || u == 20)) return Level9Houses.CHAIR;
+			return Level9Houses.AIR;
+		}
+		// the ladder up to the door
+		if (u == DOORWAY && v == TV0 - 1 && dy <= UP) return Blocks.LADDER.defaultBlockState()
+				.setValue(BlockStateProperties.HORIZONTAL_FACING, away.getOpposite());
+		if (dy == 1) {
+			boolean gate = v == 1 && u >= DOORWAY - 1 && u <= DOORWAY + 2;
+			if (!gate && (v == 1 || v == D - 1) || (u == 0 || u == W - 1) && v >= 1) return FENCE;
+		}
+		return Level9Houses.AIR;
 	}
 }

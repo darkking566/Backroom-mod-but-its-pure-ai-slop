@@ -61,6 +61,7 @@ public final class Level9ClientTest implements FabricClientGameTest {
 			b09(context, game);
 			b11(context, game);
 			b12(context, game);
+			b13(context, game);
 			b10(context, game);
 
 			// Level 8's road end (plain cave floor) -> a cave mouth in the forest.
@@ -578,6 +579,60 @@ public final class Level9ClientTest implements FabricClientGameTest {
 		});
 		context.waitTicks(10);
 		shoot(context, game, "l9_b12_patient");
+	}
+
+	/** Goes to the nearest settlement of a kind, waits for its people, returns it. */
+	private static Level9Places.Place visit(ClientGameTestContext context, TestSingleplayerContext game, Level9Places.Kind kind, int u, int v, int dy) {
+		var server = game.getServer();
+		Level9Places.Place o = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			long seed = Level9ChunkGenerator.planSeed(level.getChunkSource().randomState());
+			Level9Places.Place near = Level9Places.nearest(seed, p.getBlockX(), p.getBlockZ(), kind);
+			if (near == null) throw new IllegalStateException("No " + kind + " near " + p.position());
+			BlockPos at = Level9Camp.pos(level, near, u, v).above(dy);
+			level.getChunk(at);
+			p.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+			return near;
+		});
+		game.getConnection().waitForChunksRender();
+		context.waitTicks(60);
+		int people = server.computeOnServer(s -> Level9Camp.people((ServerLevel) player(s).level(), o).size());
+		int want = Level9Camp.PLANS.get(kind).roster().size();
+		if (people != want) throw new IllegalStateException(people + " of " + want + " at the " + kind);
+		return o;
+	}
+
+	/** B13: the village shop's stalls dearer while a carrier's goods are short; nobody hurt in the tree house. */
+	private static void b13(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		Level9Places.Place shop = visit(context, game, Level9Places.Kind.SHOP, 22, 11, 1);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(Level9Camp.pos(level, shop, 22, 14)).add(0, 1.6, 0));
+			var role = dev.noclip.backrooms.core.trade.ShopRole.L9_SUPPLIES;
+			int usual = dev.noclip.backrooms.core.trade.Shops.offersFor(p, role).getFirst().price();
+			Level9Camp.shortNow(level, shop, "supply_vendor");
+			int dear = dev.noclip.backrooms.core.trade.Shops.offersFor(p, role).getFirst().price();
+			if (dear * 100 < usual * Level9Camp.SHORT_MARKUP - 100) throw new IllegalStateException("Short supplies cost " + dear + ", usually " + usual);
+			Level9Camp.shortNow(level, shop, null);
+		});
+		context.waitTicks(10);
+		shoot(context, game, "l9_b13_shop");
+		Level9Places.Place tree = visit(context, game, Level9Places.Kind.TREEHOUSE, 12, 11, Level9Places.UP + 1);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			p.setGameMode(GameType.SURVIVAL);
+			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(Level9Camp.pos(level, tree, 12, 16)).add(0, Level9Places.UP + 1, 0));
+			float before = p.getHealth();
+			p.hurtServer(level, level.damageSources().generic(), 4);
+			if (p.getHealth() < before) throw new IllegalStateException("Hurt inside the tree house");
+			p.setGameMode(GameType.CREATIVE);
+		});
+		context.waitTicks(10);
+		shoot(context, game, "l9_b13_treehouse");
 	}
 
 	/** B10: Site 9.3 - its people fill in, the scavengers go out and come back (or not, and are replaced), its door leads to M.E.G. */

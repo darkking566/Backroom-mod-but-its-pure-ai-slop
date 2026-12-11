@@ -1,0 +1,9 @@
+{
+  "sells": [
+    {"item": "noclip_backrooms:lockpick_set", "count": 1, "price": 45},
+    {"item": "noclip_backrooms:improvised_crowbar", "count": 1, "price": 60},
+    {"item": "noclip_backrooms:guide_line", "count": 1, "price": 40},
+    {"item": "noclip_backrooms:chalk", "count": 1, "price": 10},
+    {"item": "noclip_backrooms:barricade_planks", "count": 4, "price": 30}
+  ]
+}

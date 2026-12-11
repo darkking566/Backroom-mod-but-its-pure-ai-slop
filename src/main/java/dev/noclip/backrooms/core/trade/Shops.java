@@ -53,6 +53,8 @@ public final class Shops {
 	private static final double REACH = 8;
 	private static final Map<UUID, Long> LAST_OPEN = ServerState.track(new ConcurrentHashMap<>());
 	private static Map<ShopRole, List<OfferEntry>> entries;
+	/** Per role, what its prices are now for this player, in percent of the usual (a level's shortages; set at start-up). */
+	private static final Map<ShopRole, java.util.function.ToIntFunction<ServerPlayer>> MARKUPS = new java.util.concurrent.ConcurrentHashMap<>();
 
 	private record OfferEntry(ShopOffer offer, int minFloor) {
 	}
@@ -198,10 +200,16 @@ public final class Shops {
 		return List.copyOf(filtered);
 	}
 
+	/** A level's own rule for a role's prices (e.g. Level 9's shop dearer while its carriers' goods are short), in percent. */
+	public static void markup(ShopRole role, java.util.function.ToIntFunction<ServerPlayer> percent) {
+		MARKUPS.put(role, percent);
+	}
+
 	/** Active offers visible to {@code player} (Black Market scales by current trip floor depth). */
 	public static List<ShopOffer> offersFor(ServerPlayer player, ShopRole role) {
 		List<ShopOffer> base = offersForCredits(player, role);
 		if (!coinMerchant(player, role)) return base;
+		int markup = MARKUPS.containsKey(role) ? MARKUPS.get(role).applyAsInt(player) : 100;
 		List<ShopOffer> out = new java.util.ArrayList<>();
 		for (ShopOffer o : base) {
 			if (o.fromPlayer()) {
@@ -214,7 +222,7 @@ public final class Shops {
 				int paid = coinsPaid(o.price());
 				if (paid > 0) out.add(new ShopOffer(o.goods(), paid, o.extra(), true));
 			} else {
-				out.add(new ShopOffer(o.goods(), coinsToPay(o.price()), o.extra(), false));
+				out.add(new ShopOffer(o.goods(), (int) Math.ceil(coinsToPay(o.price()) * markup / 100.0), o.extra(), false));
 			}
 		}
 		return out;

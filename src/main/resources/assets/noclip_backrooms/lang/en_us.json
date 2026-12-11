@@ -4338,5 +4338,22 @@
   "sickness.noclip_backrooms.canine.stage_1": "bloodlust",
   "sickness.noclip_backrooms.canine.stage_2": "losing control",
   "graffiti.noclip_backrooms.exit.l9.clinic_sign": "+ NINTH MEDICAL CENTER +\nAll who come in peace",
-  "message.noclip_backrooms.npc_life.role.l9_clinic": "[Clinician] Feeling off? I can tell you what you've caught. Right-click me."
+  "message.noclip_backrooms.npc_life.role.l9_clinic": "[Clinician] Feeling off? I can tell you what you've caught. Right-click me.",
+  "resident.noclip_backrooms.l9_manager": "Shop Manager",
+  "resident.noclip_backrooms.l9_gear_vendor": "Gear Stall",
+  "resident.noclip_backrooms.l9_tool_vendor": "Tool Stall",
+  "resident.noclip_backrooms.l9_supply_vendor": "Supply Stall",
+  "resident.noclip_backrooms.l9_carrier": "Carrier",
+  "resident.noclip_backrooms.l9_bartender": "Bartender",
+  "resident.noclip_backrooms.l9_shop_guard": "Shop Guard",
+  "resident.noclip_backrooms.l9_any_e": "Any E.",
+  "resident.noclip_backrooms.l9_regular": "Regular",
+  "guild.noclip_backrooms.role.l9_gear": "Gear Stall",
+  "guild.noclip_backrooms.role.l9_tools": "Tool Stall",
+  "guild.noclip_backrooms.role.l9_supplies": "Supply Stall",
+  "message.noclip_backrooms.npc_life.role.l9_gear": "[Gear] Lights, batteries, something warm. Prices are the manager's, not mine. Right-click me.",
+  "message.noclip_backrooms.npc_life.role.l9_tools": "[Tools] Picks, bars, line. Fixed prices, no haggling. Right-click me.",
+  "message.noclip_backrooms.npc_life.role.l9_supplies": "[Supplies] Water, food, bandages. When the carriers don't make it, it costs more. Right-click me.",
+  "graffiti.noclip_backrooms.exit.l9.shop_sign": "COUNTRY HOUSE - TRADING POST\nFixed prices. No haggling.",
+  "graffiti.noclip_backrooms.exit.l9.treehouse_rule": "No harm in here.\nNot to anyone. Not by anyone."
 }

@@ -184,12 +184,19 @@ final class Level9Exits {
 				if (site.a() == 0 && site.b() == -1) out.add(ExitSigns.onWall("l9.snow_squeeze", new BlockPos(x, g + 3, z), Direction.NORTH, 60));
 			}
 			case PLACE -> {
-				// Site 9.3's notice board, or the medical center's name, on the front wall left of the doorway, read from the yard
-				if (site.a() == Level9Places.DOORWAY - 3 && site.b() == Level9Places.BV0) {
-					boolean clinic = Level9Places.of(seed, c.street()).kind() == Level9Places.Kind.CLINIC;
-					BlockPos wall = new BlockPos(x, site.floor() + (clinic ? 3 : 2), z);
-					out.add(clinic ? new ExitSigns.Hint("l9.clinic_sign", ExitSigns.onWall("l9.clinic_sign", wall, facingAcross(c), 90).at(),
-							facingAcross(c), false, 90, CLINIC_RED, List.of()) : ExitSigns.onWall("l9.outpost_board", wall, facingAcross(c), 70));
+				// Each settlement's words: Site 9.3's notice board, the medical center's and the shop's names on the front wall
+				// left of the doorway, read from the yard; the tree house's rule on the path in from the gate.
+				Level9Places.Kind kind = Level9Places.of(seed, c.street()).kind();
+				if (kind == Level9Places.Kind.TREEHOUSE) {
+					if (site.a() == Level9Places.DOORWAY && site.b() == 3) out.add(ExitSigns.onFloor("l9.treehouse_rule", new BlockPos(x, g + 1, z), facingAcross(c)));
+				} else if (site.a() == Level9Places.DOORWAY - 3 && site.b() == Level9Places.BV0) {
+					BlockPos wall = new BlockPos(x, site.floor() + (kind == Level9Places.Kind.S93 ? 2 : 3), z);
+					out.add(switch (kind) {
+						case CLINIC -> new ExitSigns.Hint("l9.clinic_sign", ExitSigns.onWall("l9.clinic_sign", wall, facingAcross(c), 90).at(),
+								facingAcross(c), false, 90, CLINIC_RED, List.of());
+						case SHOP -> ExitSigns.onWall("l9.shop_sign", wall, facingAcross(c), 90);
+						default -> ExitSigns.onWall("l9.outpost_board", wall, facingAcross(c), 70);
+					});
 				}
 			}
 			case RUIN -> {

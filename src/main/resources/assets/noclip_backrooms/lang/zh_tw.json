@@ -4338,5 +4338,22 @@
   "sickness.noclip_backrooms.canine.stage_1": "嗜血",
   "sickness.noclip_backrooms.canine.stage_2": "失控",
   "graffiti.noclip_backrooms.exit.l9.clinic_sign": "＋ 第九醫療中心 ＋\n凡帶善意而來者",
-  "message.noclip_backrooms.npc_life.role.l9_clinic": "［臨床醫師］哪裡不舒服？我看得出你染上了什麼。右鍵找我。"
+  "message.noclip_backrooms.npc_life.role.l9_clinic": "［臨床醫師］哪裡不舒服？我看得出你染上了什麼。右鍵找我。",
+  "resident.noclip_backrooms.l9_manager": "小屋管理員",
+  "resident.noclip_backrooms.l9_gear_vendor": "裝備攤",
+  "resident.noclip_backrooms.l9_tool_vendor": "工具攤",
+  "resident.noclip_backrooms.l9_supply_vendor": "補給攤",
+  "resident.noclip_backrooms.l9_carrier": "搬運工",
+  "resident.noclip_backrooms.l9_bartender": "酒保",
+  "resident.noclip_backrooms.l9_shop_guard": "小屋守衛",
+  "resident.noclip_backrooms.l9_any_e": "Any E.",
+  "resident.noclip_backrooms.l9_regular": "常客",
+  "guild.noclip_backrooms.role.l9_gear": "裝備攤",
+  "guild.noclip_backrooms.role.l9_tools": "工具攤",
+  "guild.noclip_backrooms.role.l9_supplies": "補給攤",
+  "message.noclip_backrooms.npc_life.role.l9_gear": "［裝備］燈、電池、保暖的東西。價錢是管理員定的，不是我。右鍵找我。",
+  "message.noclip_backrooms.npc_life.role.l9_tools": "［工具］撬鎖器、撬棍、引導繩。定價，不殺價。右鍵找我。",
+  "message.noclip_backrooms.npc_life.role.l9_supplies": "［補給］水、食物、繃帶。搬運工沒回來的時候會比較貴。右鍵找我。",
+  "graffiti.noclip_backrooms.exit.l9.shop_sign": "鄉村小屋・交易站\n照牌價，不殺價。",
+  "graffiti.noclip_backrooms.exit.l9.treehouse_rule": "這裡面不准傷害。\n誰都不准傷人，誰也傷不了誰。"
 }

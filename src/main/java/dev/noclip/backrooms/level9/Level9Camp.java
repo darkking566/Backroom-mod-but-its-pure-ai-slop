@@ -57,23 +57,47 @@ import org.jspecify.annotations.Nullable;
 final class Level9Camp {
 	private static final String TAG = "noclip_backrooms_l9_", ROLE = "noclip_backrooms_l9_role_", PATIENT = "noclip_backrooms_l9_patient";
 
-	/** What each kind of settlement has: who (role, look) in the order filled, who keeps a post, who cannot die, who goes out. */
-	record Plan(List<String[]> roster, Set<String> posted, Set<String> immortal, String goes, Camp camp) {
+	/**
+	 * What each kind of settlement has: who (role, look) in the order filled, who keeps a post and where ({u, v, dy} in
+	 * the order the posted come in the roster), who cannot die, who goes out (null: nobody).
+	 */
+	record Plan(List<String[]> roster, Set<String> posted, List<int[]> posts, Set<String> immortal, @Nullable String goes, Camp camp) {
 	}
+
+	private static final List<int[]> DESKS = List.of(new int[] {10, 14, 0}, new int[] {20, 14, 0});
+	/** The shop's stall keepers and what each sells (core.trade.Shops). */
+	static final Map<String, ShopRole> STALLS = Map.of("gear_vendor", ShopRole.L9_GEAR, "tool_vendor", ShopRole.L9_TOOLS,
+			"supply_vendor", ShopRole.L9_SUPPLIES);
+	static final List<String> STALL_ORDER = List.of("gear_vendor", "tool_vendor", "supply_vendor");
 
 	static final Map<Kind, Plan> PLANS = new EnumMap<>(Map.of(
 			Kind.S93, new Plan(List.of(new String[] {"chief", "meg_patrol"}, new String[] {"recruiter", "clerk"},
 					new String[] {"medic", "medic"}, new String[] {"instructor", "meg_patrol"}, new String[] {"scavenger", "drifter"},
 					new String[] {"scavenger", "mechanic"}, new String[] {"lodger", "wanderer"}, new String[] {"lodger", "colonist"}),
-					Set.of("chief", "recruiter"), Set.of("chief"), "scavenger", camp("scavenger")),
+					Set.of("chief", "recruiter"), DESKS, Set.of("chief"), "scavenger", camp("scavenger")),
 			Kind.CLINIC, new Plan(List.of(new String[] {"director", "elder"}, new String[] {"clinician", "medic"},
 					new String[] {"pharmacologist", "technician"}, new String[] {"pharmacologist", "technician"},
 					new String[] {"biologist", "archivist"}, new String[] {"nurse", "maiden"}, new String[] {"guard", "ironfist"},
 					new String[] {"guard", "ironfist"}),
-					Set.of("director", "clinician"), Set.of("director"), "guard", camp("guard"))));
+					Set.of("director", "clinician"), DESKS, Set.of("director"), "guard", camp("guard")),
+			Kind.SHOP, new Plan(List.of(new String[] {"manager", "colonist"}, new String[] {"gear_vendor", "trader"},
+					new String[] {"tool_vendor", "mechanic"}, new String[] {"supply_vendor", "granny"}, new String[] {"carrier", "drifter"},
+					new String[] {"carrier", "commuter"}, new String[] {"bartender", "clerk"}, new String[] {"shop_guard", "meg_patrol"}),
+					Set.of("manager", "gear_vendor", "tool_vendor", "supply_vendor"),
+					List.of(new int[] {15, 18, 0}, new int[] {8, 14, 0}, new int[] {15, 14, 0}, new int[] {22, 14, 0}),
+					Set.of("manager", "gear_vendor", "tool_vendor", "supply_vendor"), "carrier", camp("carrier")),
+			Kind.TREEHOUSE, new Plan(List.of(new String[] {"any_e", "shadow_worker"}, new String[] {"regular", "lost"},
+					new String[] {"regular", "wanderer"}, new String[] {"regular", "tourist"}),
+					Set.of("any_e", "regular"), List.of(new int[] {12, 17, Level9Places.UP}, new int[] {11, 14, Level9Places.UP},
+							new int[] {13, 14, Level9Places.UP}, new int[] {19, 11, Level9Places.UP}),
+					Set.of("any_e"), null, camp("nobody"))));
 	static final int TRIP_TICKS = 4 * 60 * 20, REST_TICKS = 3 * 60 * 20;
 	/** Scavengers: the chance one is lost, comes back sick; a lodger slips away. Guards: the chance one comes back hurt. */
 	static final double LOST = 0.1, SICK = 0.08, LEAVES = 0.15, HURT = 0.3, GUARD_LOST = 0.03;
+	/** A shop's stall whose goods did not come in sells dearer, by this much (percent of the usual price). */
+	static final int SHORT_MARKUP = 150;
+	/** The chance each second that one of the tree house's regulars has moved on (about once an hour). */
+	static final double REGULAR_LEAVES = 1.0 / 3600;
 	/** How long the sick lie in the medical center: ten minutes. */
 	static final int PATIENT_TICKS = 10 * 60 * 20;
 	/** Out of the building: Level 9 is colder than inside but kinder than Level 8's caves. */
@@ -95,6 +119,8 @@ final class Level9Camp {
 	private static final Map<ServerLevel, Map<String, State>> STATES = ServerState.track(new WeakHashMap<>());
 	/** Per level: the looks of the sick on their way to the medical center (any of them). */
 	private static final Map<ServerLevel, ArrayDeque<String>> SENT = ServerState.track(new WeakHashMap<>());
+	/** Per level and shop: the stall whose goods the carriers did not bring in (absent: everything came). */
+	private static final Map<ServerLevel, Map<String, String>> SHORT = ServerState.track(new WeakHashMap<>());
 
 	/**
 	 * Level 9's plan seed (Camps.Site's key/inside/roam get no level). Every Level 9 is made from the world's seed, so
@@ -188,6 +214,24 @@ final class Level9Camp {
 		Camps.site(Level9.KEY, SITE);
 		PlayerTicks.register(Level9Camp::tick);
 		Level9Watch.quietZone((level, at) -> place(level, at) != null);
+		for (var stall : STALLS.entrySet()) dev.noclip.backrooms.core.trade.Shops.markup(stall.getValue(), player -> {
+			Place o = player.level() instanceof ServerLevel level && Level9.is(level) ? place(level, player.blockPosition()) : null;
+			return o != null && stall.getKey().equals(SHORT.getOrDefault(player.level(), Map.of()).get(o.name())) ? SHORT_MARKUP : 100;
+		});
+		// The tree house: no attack, no fight, no harm inside its fence (Fandom: Any E.'s one rule).
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
+				!(entity.level() instanceof ServerLevel level && Level9.is(level) && peaceful(level, entity.blockPosition())));
+	}
+
+	/** Inside the tree house's fence, where nobody can be hurt. */
+	static boolean peaceful(ServerLevel level, BlockPos at) {
+		Place o = place(level, at);
+		return o != null && o.kind() == Kind.TREEHOUSE;
+	}
+
+	/** The stall of a shop short of its goods, or null. */
+	static @Nullable String shortOf(ServerLevel level, Place o) {
+		return SHORT.getOrDefault(level, Map.of()).get(o.name());
 	}
 
 	static String tag(Kind kind) {
@@ -266,30 +310,43 @@ final class Level9Camp {
 			if (now % 20 == 0) {
 				Newcomers.fill(level, place(o));
 				if (o.kind() == Kind.CLINIC) patients(level, o, now);
+				if (o.kind() == Kind.TREEHOUSE && level.getRandom().nextDouble() < REGULAR_LEAVES) {
+					// the regulars change: one has moved on, and another will turn up in a while
+					people(level, o).stream().filter(p -> is(p, "regular")).findAny().ifPresent(Person::discard);
+				}
 			}
 			for (Person person : people(level, o)) {
 				if (plan.posted().stream().anyMatch(role -> is(person, role))) post(level, o, person);
 				else if (!away(person) && Camps.lives(level, person)) Camps.tick(level, person, now);
 			}
-			Trips.tick(level, kind(level, o), state(level, o).trip, people(level, o), level.getRandom()::nextDouble);
+			if (plan.goes() != null) Trips.tick(level, kind(level, o), state(level, o).trip, people(level, o), level.getRandom()::nextDouble);
 		}
 	}
 
 	/** Someone at a post keeps to it and turns to whoever comes near. */
 	private static void post(ServerLevel level, Place o, Person person) {
 		String role = PLANS.get(o.kind()).posted().stream().filter(r -> is(person, r)).findFirst().orElseThrow();
-		BlockPos spot = spot(level, o, role, 0);
+		// the same role at several posts (the tree house's regulars): each keeps one, in the order of their ids
+		int index = (int) people(level, o).stream().filter(p -> is(p, role) && p.getUUID().compareTo(person.getUUID()) < 0).count();
+		BlockPos spot = spot(level, o, role, index);
 		if (person.position().distanceTo(Vec3.atBottomCenterOf(spot)) > 0.3) person.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, person.getYRot(), 0);
 		ServerPlayer near = null;
 		for (ServerPlayer p : level.players()) if (!p.isSpectator() && p.distanceTo(person) < 6) near = p;
 		Camps.face(person, near != null ? near.position() : Vec3.atCenterOf(pos(level, o, Level9Places.DOORWAY, Level9Places.BV0)));
 	}
 
-	/** Where each starts: the two posted behind their desks (left, right), the rest down the aisle toward the back. */
+	/** Where each starts: the posted at their posts, the rest down the aisle toward the back. */
 	static BlockPos spot(ServerLevel level, Place o, String role, int index) {
-		List<String> posted = PLANS.get(o.kind()).roster().stream().map(r -> r[0]).filter(PLANS.get(o.kind()).posted()::contains).toList();
-		if (posted.indexOf(role) == 0) return pos(level, o, 10, 14);
-		if (posted.indexOf(role) == 1) return pos(level, o, 20, 14);
+		Plan plan = PLANS.get(o.kind());
+		int k = 0, seen = 0;
+		for (String[] r : plan.roster()) {
+			if (!plan.posted().contains(r[0])) continue;
+			if (r[0].equals(role) && seen++ == index) {
+				int[] post = plan.posts().get(k);
+				return pos(level, o, post[0], post[1]).above(post[2]);
+			}
+			k++;
+		}
 		int i = 0;
 		for (String[] r : PLANS.get(o.kind()).roster()) {
 			if (r[0].equals(role) && index-- == 0) break;
@@ -450,7 +507,7 @@ final class Level9Camp {
 
 			@Override
 			public double lost() {
-				return outpost ? LOST : GUARD_LOST;
+				return o.kind() == Kind.CLINIC ? GUARD_LOST : LOST;
 			}
 
 			@Override
@@ -460,6 +517,13 @@ final class Level9Camp {
 
 			@Override
 			public void home(ServerLevel l, Trips.Trip trip, List<Person> back, int lost, long now) {
+				if (o.kind() == Kind.SHOP) {
+					// what a carrier who did not come back was bringing is short until the next trip brings it
+					Map<String, String> shorts = SHORT.computeIfAbsent(l, k -> new HashMap<>());
+					if (lost > 0) shorts.put(o.name(), STALL_ORDER.get(l.getRandom().nextInt(STALL_ORDER.size())));
+					else shorts.remove(o.name());
+					return;
+				}
 				if (!outpost) {
 					for (Person p : back) if (l.getRandom().nextDouble() < HURT) p.setHealth(Math.max(1, p.getHealth() - 6));
 					return;
@@ -498,6 +562,7 @@ final class Level9Camp {
 		person.addTag(ROLE + role);
 		// The clinician serves at the desk (core.trade.Shops answers the click: core.sickness.Clinic and the shop).
 		if (role.equals("clinician")) person.addTag(ShopRole.L9_CLINIC.tag());
+		if (STALLS.containsKey(role)) person.addTag(STALLS.get(role).tag());
 		return person;
 	}
 
@@ -519,5 +584,10 @@ final class Level9Camp {
 
 	static int awayNow(ServerLevel level, Place o) {
 		return state(level, o).trip.away.size();
+	}
+
+	static void shortNow(ServerLevel level, Place o, @Nullable String stall) {
+		if (stall == null) SHORT.computeIfAbsent(level, k -> new HashMap<>()).remove(o.name());
+		else SHORT.computeIfAbsent(level, k -> new HashMap<>()).put(o.name(), stall);
 	}
 }

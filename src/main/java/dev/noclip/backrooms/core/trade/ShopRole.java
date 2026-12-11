@@ -27,7 +27,11 @@ public enum ShopRole {
 	/** Level 8's B.N.T.G. caravan trader, met on the avenue: dried fruit and vegetables. */
 	L8_CARAVAN("l8_caravan", "trader"),
 	/** Level 9's Ninth Medical Center clinician, at the desk: diagnosis and treatment (core.sickness.Clinic), the hazmat suit. */
-	L9_CLINIC("l9_clinic", "medic");
+	L9_CLINIC("l9_clinic", "medic"),
+	/** Level 9's village shop (the colonists' trading base): gear, tools and supplies, one stall each. */
+	L9_GEAR("l9_gear", "trader"),
+	L9_TOOLS("l9_tools", "mechanic"),
+	L9_SUPPLIES("l9_supplies", "granny");
 
 	private final String id, look;
 
