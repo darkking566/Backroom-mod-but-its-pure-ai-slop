@@ -192,4 +192,26 @@ class Level10LayoutTest {
 			}
 		}
 	}
+
+	/** Level10Exits finds a barn's papers through the plots of the chunk's columns: each paper must lie in its barn's plot. */
+	@Test
+	void everyPaperLiesInItsBarnsPlot() {
+		int papers = 0;
+		for (long seed : SEEDS) {
+			for (int pi = -40; pi <= 40; pi++) {
+				for (int pj = -40; pj <= 40; pj++) {
+					Level10Buildings.Building b = Level10Buildings.of(seed, pi, pj);
+					if (b == null || b.kind() != Level10Buildings.Kind.BARN || b.variant() == Level10Buildings.Variant.PLAIN) continue;
+					for (int[] at : b.variant() == Level10Buildings.Variant.MEG ? new int[][] {Level10Buildings.NOTICE_AT, Level10Buildings.SLIP_AT}
+							: new int[][] {Level10Buildings.DIARY_AT}) {
+						int[] w = b.world(at[0], at[2]);
+						Level10Layout.Column c = Level10ChunkGenerator.column(seed, w[0], w[1]);
+						assertEquals(pi + "/" + pj, c.pi() + "/" + c.pj(), b.variant() + " paper at " + w[0] + "," + w[1] + " (seed " + seed + ")");
+						papers++;
+					}
+				}
+			}
+		}
+		assertTrue(papers > 20, "only " + papers + " papers looked at");
+	}
 }

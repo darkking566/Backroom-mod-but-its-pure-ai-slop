@@ -217,7 +217,11 @@ final class Level10Micro {
 			int[] w = b.world(Level10Buildings.Kind.BARN.w / 2, -1);
 			BlockPos step = new BlockPos(w[0], b.pad() + 1, w[1]);
 			double d = step.distToCenterSqr(player.position());
-			if (d < 14 * 14 || d > 64 * 64 || !level.isLoaded(step) || !level.getBlockState(step).isAir()) continue;
+			if (d < 14 * 14 || d > 64 * 64 || !level.isLoaded(step)) continue;
+			// the doorstep may be grown over (meadow grass) or a block or two up where the ground rises
+			while (!level.getBlockState(step).canBeReplaced() && step.getY() < b.pad() + 3) step = step.above();
+			if (!level.getBlockState(step).canBeReplaced()) continue;
+			if (!level.getBlockState(step).isAir()) level.destroyBlock(step, false);
 			ItemEntity bundle = new ItemEntity(level, step.getX() + 0.5, step.getY() + 0.05, step.getZ() + 0.5, new ItemStack(Level10Items.WHEAT_BUNDLE));
 			bundle.setDeltaMovement(Vec3.ZERO);
 			level.addFreshEntity(bundle);

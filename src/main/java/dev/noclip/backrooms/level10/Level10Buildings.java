@@ -379,6 +379,7 @@ final class Level10Buildings {
 		for (int[] c : new int[][] {{0, 0}, {4, 0}, {0, 5}, {4, 5}}) t.fill(c[0], 1, c[1], c[0], 3, c[1], t.log(TIMBER, 0, 1, 0));
 		t.door(SHED_DOOR, 2, 0, t.out, t.roll == 1);
 		t.set(4, 2, 3, AIR); // a window hole on the right
+		t.set(0, 2, 2, AIR); // and one on the left: with the door shut it is not black inside
 		t.gableAlongV(4, TIN_STAIRS, TIN_SLAB, OLD_PLANKS, 0, 5);
 		t.fill(1, 1, 1, 3, 3, 4, AIR);
 		t.set(1, 1, 4, t.log(LUMBER, 0, 0, 1));
@@ -402,6 +403,7 @@ final class Level10Buildings {
 		t.set(1, 1, 2, OLD_SLAB);
 		t.set(1, 3, 2, LAMP_DEAD); // a lantern on its hook, long out
 		t.set(1, 3, 3, AIR); // the vent under the eaves
+		t.set(1, 3, 0, AIR); // the gap over the door, where the crescent would be
 		// a lean-to roof, higher at the front
 		t.fill(0, 4, 0, 2, 4, 1, t.slab(TIN_SLAB, true));
 		t.fill(0, 4, 2, 2, 4, 3, t.slab(TIN_SLAB, false));

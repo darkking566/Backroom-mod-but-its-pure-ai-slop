@@ -59,6 +59,9 @@ public final class Level10Blocks {
 	public static final Block POLE = registerNoItem("l10_pole", fixture(MapColor.COLOR_BROWN), RotatedPillarBlock::new);
 	public static final Block POLE_TOP = registerNoItem("l10_pole_top", fixture(MapColor.COLOR_BROWN).noOcclusion(), FenceBlock::new);
 	public static final Block FIELD_POST = register("l10_field_post", wood(MapColor.WOOD).noOcclusion(), FenceBlock::new);
+	/** The post by a canola patch, a yellow rag knotted round its top (docs 七.2, exit 184): no item, it is a marker. */
+	public static final Block RAG_POST = registerNoItem("l10_rag_post", wood(MapColor.COLOR_YELLOW).noOcclusion(),
+			p -> new Level10PropBlock(p, Block.column(6, 0, 16)));
 	public static final Block SCARECROW = register("l10_scarecrow", Properties.of().mapColor(MapColor.WOOL).strength(0.8F).sound(SoundType.WOOL)
 			.noOcclusion(), p -> new Level10PropBlock(p, Block.box(2, 0, 3, 14, 14, 13)));
 	public static final Block PAW_PRINTS = registerNoItem("l10_paw_prints", Properties.of().mapColor(MapColor.DIRT).strength(0.2F)

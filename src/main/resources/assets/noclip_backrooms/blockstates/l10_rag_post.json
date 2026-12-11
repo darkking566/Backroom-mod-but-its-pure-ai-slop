@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noclip_backrooms:block/level10/l10_rag_post"
+    },
+    "facing=east": {
+      "model": "noclip_backrooms:block/level10/l10_rag_post",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "noclip_backrooms:block/level10/l10_rag_post",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noclip_backrooms:block/level10/l10_rag_post",
+      "y": 270
+    }
+  }
+}

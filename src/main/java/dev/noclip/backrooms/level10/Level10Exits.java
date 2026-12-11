@@ -173,7 +173,7 @@ final class Level10Exits {
 					Column c = Level10ChunkGenerator.column(seed, cp[0], cp[1]);
 					if (c.cover() != Cover.CANOLA && c.building() == null) {
 						// on the post itself, facing away from the patch, above the wheat
-						Vec3 at = Vec3.atBottomCenterOf(new BlockPos(cp[0], c.ground() + 2, cp[1])).add(0.16, 0.35, 0);
+						Vec3 at = Vec3.atBottomCenterOf(new BlockPos(cp[0], c.ground() + 2, cp[1])).add(0.16, -0.05, 0);
 						out.add(new ExitSigns.Hint("l10.canola_yellow", at, Direction.EAST, false, 40));
 					}
 				}

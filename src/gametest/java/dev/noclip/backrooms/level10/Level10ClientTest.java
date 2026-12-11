@@ -3,6 +3,7 @@ package dev.noclip.backrooms.level10;
 import dev.noclip.backrooms.TestFilter;
 import dev.noclip.backrooms.core.LevelExits;
 import dev.noclip.backrooms.level10.Level10Layout.Column;
+import net.minecraft.core.Direction;
 import dev.noclip.backrooms.level10.Level10Layout.Cover;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -93,18 +94,25 @@ public final class Level10ClientTest implements FabricClientGameTest {
 				long seed = Level10ChunkGenerator.planSeed(level.getChunkSource().randomState());
 				int[] f = find(seed, p.getBlockX(), p.getBlockZ(), want);
 				if (f == null) throw new IllegalStateException("No " + want + " within reach of " + p.position());
-				// stand back from it on dry ground, looking at it
-				for (int r = 10; r < 40; r++) {
-					Column c = Level10Layout.column(seed, f[0], f[1] - r);
-					if (c.water() == Level10Layout.NO_LAKE && c.cover() != Cover.HEDGE && c.cover() != Cover.BUILDING) {
-						at[0] = f[0];
-						at[1] = c.ground() + 3;
-						at[2] = f[1] - r;
-						break;
+				// stand back from it on dry ground, looking at it (a hedge may run along the first way looked)
+				float yaw = 0;
+				search:
+				for (Direction back : new Direction[] {Direction.NORTH, Direction.WEST, Direction.SOUTH, Direction.EAST}) {
+					for (int r = 10; r < 40; r++) {
+						int x = f[0] + back.getStepX() * r, z = f[1] + back.getStepZ() * r;
+						Column c = Level10Layout.column(seed, x, z);
+						if (c.water() == Level10Layout.NO_LAKE && c.cover() != Cover.HEDGE && c.cover() != Cover.BUILDING) {
+							at[0] = x;
+							at[1] = c.ground() + 3;
+							at[2] = z;
+							yaw = back.getOpposite().toYRot();
+							break search;
+						}
 					}
 				}
+				if (at[1] == 0) throw new IllegalStateException("No dry ground to look at the " + want + " at " + f[0] + "," + f[1] + " from");
 				level.getChunk(new BlockPos(at[0], at[1], at[2]));
-				p.teleportTo(level, at[0] + 0.5, at[1], at[2] + 0.5, Set.of(), 0, 15, true);
+				p.teleportTo(level, at[0] + 0.5, at[1], at[2] + 0.5, Set.of(), yaw, 15, true);
 			});
 			shoot(context, game, "l10_b04_" + want.name().toLowerCase());
 		}
@@ -390,8 +398,13 @@ public final class Level10ClientTest implements FabricClientGameTest {
 			Level10Buildings.Building b = building(seed, p.getBlockX(), p.getBlockZ(), Level10Buildings.Kind.BARN, Level10Buildings.Variant.PLAIN);
 			int[] stand = b.world(Level10Buildings.Kind.BARN.w / 2, -20);
 			level.getChunk(new BlockPos(stand[0], b.pad(), stand[1]));
+			int[] door = b.world(Level10Buildings.Kind.BARN.w / 2, -1);
+			BlockPos step = new BlockPos(door[0], b.pad() + 1, door[1]);
+			level.getChunk(step);
 			p.teleportTo(level, stand[0] + 0.5, b.pad() + 2, stand[1] + 0.5, Set.of(), b.in().toYRot(), 15, true);
-			if (!Level10Micro.happen(level, p, Level10Micro.Kind.DOORSTEP)) throw new IllegalStateException("No doorstep wheat by the barn at " + p.position());
+			if (!Level10Micro.happen(level, p, Level10Micro.Kind.DOORSTEP)) throw new IllegalStateException("No doorstep wheat by the barn at "
+					+ p.position() + ": step " + step + " is " + level.getBlockState(step) + ", above " + level.getBlockState(step.above())
+					+ ", " + Math.sqrt(step.distToCenterSqr(p.position())) + " away");
 		});
 		shoot(context, game, "l10_b11_doorstep");
 	}

@@ -989,6 +989,23 @@ def worm():
     Image.fromarray(img).save(ASSETS / "textures/entity/field_worm.png")
 
 
+def rag():
+    """The canola patch's post: weathered wood with a yellow rag knotted round its top, two tails blowing off it
+    (docs 七.2; Wikidot: the yellow there is not wheat). Tails point north in the model; the blockstate turns them."""
+    rgb, hh, sm, f0, por = burlap(2701)
+    yellow = rgb * np.array((1.25, 1.05, 0.30), np.float32)
+    fade = (np.sin(X * 0.05 + 1.3) * np.sin(Y * 0.07)) * 0.5 + 0.5  # sun-bleached patches
+    yellow = yellow * (0.85 + fade[..., None] * 0.25)
+    prop("l10_yellow_rag", (yellow, hh, sm, f0, por))
+    t = {"post": tex("l10_post_wood"), "rag": tex("l10_yellow_rag"), "particle": tex("l10_yellow_rag")}
+    model("l10_rag_post", t, [
+        box([6, 0, 6], [10, 16, 10], "#post"),
+        box([5.5, 11, 5.5], [10.5, 14, 10.5], "#rag"),
+        box([6.6, 8, 2.2], [7.4, 13.5, 5.5], "#rag"),
+        box([8.6, 6.5, 3.2], [9.4, 12.5, 5.5], "#rag")])
+    facing_states("l10_rag_post", "l10_rag_post")
+
+
 def flat_cutouts():
     """See-through textures get a flat labPBR height: shader parallax (POM) on a cutout plant or carpet carves it into
     dark slats (seen with Complementary, 2026-12-12). Leaves keep a shallow relief (alpha >= 102), like Level 9's."""
@@ -1011,11 +1028,11 @@ def flat_cutouts():
 
 
 PARTS = {"ground": ground, "plants": plants, "hedges": hedges, "barns": barns, "stock": stock, "items": items, "worm": worm,
-         "flat": flat_cutouts}
+         "flat": flat_cutouts, "rag": rag}
 
 
 # Registered without an item (road furniture, the quiet door, tracks in the mud): no item model, nothing dropped.
-NO_ITEM = ("l10_waymark_post", "l10_pole", "l10_pole_top", "l10_quiet_door", "l10_paw_prints")
+NO_ITEM = ("l10_rag_post", "l10_waymark_post", "l10_pole", "l10_pole_top", "l10_quiet_door", "l10_paw_prints")
 
 
 def main(argv):

@@ -350,5 +350,9 @@
   "subtitles.noclip_backrooms.level10.bark": [
     "遠處有狗在叫",
     "A dog barks, far off"
+  ],
+  "block.noclip_backrooms.l10_rag_post": [
+    "綁著黃布的木樁",
+    "Post with a Yellow Rag"
   ]
 }

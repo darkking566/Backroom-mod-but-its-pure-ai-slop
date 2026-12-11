@@ -62,6 +62,8 @@ final class Level10ChunkGenerator extends ChunkGenerator {
 	static final BlockState POLE = Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState();
 	static final BlockState POLE_TOP = Blocks.DARK_OAK_FENCE.defaultBlockState();
 	static final BlockState FIELD_POST = Blocks.SPRUCE_FENCE.defaultBlockState();
+	/** The canola post's top, the rag's tails blowing north: the words on its east face stay clear. */
+	static final BlockState RAG_POST = Blocks.LOOM.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH);
 	static final Block SCARECROW = Blocks.CARVED_PUMPKIN;
 	static final BlockState PAW_PRINTS = Blocks.SNOW.defaultBlockState();
 	/** Utility poles stand this far off the long road's track centre near its city end. */
@@ -196,7 +198,7 @@ final class Level10ChunkGenerator extends ChunkGenerator {
 			int[] canola = Level10Layout.canola(seed, c.pi(), c.pj());
 			if (canola != null) {
 				int[] cp = Level10Layout.canolaPost(canola);
-				if (cp[0] == x && cp[1] == z) return FIELD_POST;
+				if (cp[0] == x && cp[1] == z) return dy == 2 ? RAG_POST : FIELD_POST;
 			}
 		}
 		if (field) {
@@ -283,6 +285,7 @@ final class Level10ChunkGenerator extends ChunkGenerator {
 				Map.entry(Blocks.STRIPPED_DARK_OAK_LOG, Level10Blocks.POLE),
 				Map.entry(Blocks.DARK_OAK_FENCE, Level10Blocks.POLE_TOP),
 				Map.entry(Blocks.SPRUCE_FENCE, Level10Blocks.FIELD_POST),
+				Map.entry(Blocks.LOOM, Level10Blocks.RAG_POST),
 				Map.entry(Blocks.CARVED_PUMPKIN, Level10Blocks.SCARECROW),
 				Map.entry(Blocks.SNOW, Level10Blocks.PAW_PRINTS),
 				// the buildings (Level10Buildings' stand-ins)
