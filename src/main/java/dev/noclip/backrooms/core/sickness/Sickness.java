@@ -59,6 +59,7 @@ public final class Sickness {
 		registered = true;
 		java.util.Objects.requireNonNull(Data.CASES);
 		Diseases.register();
+		Clinic.register();
 		PlayerTicks.register(Sickness::tick);
 	}
 
@@ -84,7 +85,8 @@ public final class Sickness {
 		return s >= stages.length ? null : new Case(s, t);
 	}
 
-	private static Map<String, Case> cases(ServerPlayer player) {
+	/** Every disease the player has, by id. */
+	public static Map<String, Case> cases(ServerPlayer player) {
 		return player.getAttachedOrElse(Data.CASES, Map.of());
 	}
 

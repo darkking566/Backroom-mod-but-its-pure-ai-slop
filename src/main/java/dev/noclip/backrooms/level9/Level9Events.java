@@ -78,8 +78,8 @@ public final class Level9Events {
 
 	static Level9Survival.Shelter shelter(ServerLevel level, ServerPlayer player) {
 		BlockPos at = player.blockPosition();
-		var outpost = Level9Camp.outpost(level, at);
-		if (outpost != null && outpost.inside(at.getX(), at.getZ())) return Level9Survival.Shelter.CAMP;
+		var place = Level9Camp.place(level, at);
+		if (place != null && place.inside(at.getX(), at.getZ())) return Level9Survival.Shelter.CAMP;
 		return level.canSeeSky(BlockPos.containing(player.getEyePosition())) ? Level9Survival.Shelter.OUTSIDE : Level9Survival.Shelter.INDOORS;
 	}
 }

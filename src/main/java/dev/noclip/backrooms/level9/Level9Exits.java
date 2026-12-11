@@ -27,6 +27,8 @@ import net.minecraft.world.phys.Vec3;
  */
 final class Level9Exits {
 	/** Notice paper, faded under the sodium light. */
+	/** The medical center's red cross. */
+	private static final int CLINIC_RED = 0xD02020;
 	private static final int PAPER = 0xD8D2BC;
 	/** The rules a post may carry (graffiti.noclip_backrooms.exit.l9.rule_N); the last few are the twisted ones. */
 	static final int RULES = 8;
@@ -181,10 +183,13 @@ final class Level9Exits {
 			case SNOW -> {
 				if (site.a() == 0 && site.b() == -1) out.add(ExitSigns.onWall("l9.snow_squeeze", new BlockPos(x, g + 3, z), Direction.NORTH, 60));
 			}
-			case OUTPOST -> {
-				// Site 9.3's notice board, on the front wall left of the doorway, read from the yard
-				if (site.a() == Level9Outpost.DOORWAY - 3 && site.b() == Level9Outpost.BV0) {
-					out.add(ExitSigns.onWall("l9.outpost_board", new BlockPos(x, site.floor() + 2, z), facingAcross(c), 70));
+			case PLACE -> {
+				// Site 9.3's notice board, or the medical center's name, on the front wall left of the doorway, read from the yard
+				if (site.a() == Level9Places.DOORWAY - 3 && site.b() == Level9Places.BV0) {
+					boolean clinic = Level9Places.of(seed, c.street()).kind() == Level9Places.Kind.CLINIC;
+					BlockPos wall = new BlockPos(x, site.floor() + (clinic ? 3 : 2), z);
+					out.add(clinic ? new ExitSigns.Hint("l9.clinic_sign", ExitSigns.onWall("l9.clinic_sign", wall, facingAcross(c), 90).at(),
+							facingAcross(c), false, 90, CLINIC_RED, List.of()) : ExitSigns.onWall("l9.outpost_board", wall, facingAcross(c), 70));
 				}
 			}
 			case RUIN -> {

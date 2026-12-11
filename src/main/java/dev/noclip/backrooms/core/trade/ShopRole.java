@@ -25,7 +25,9 @@ public enum ShopRole {
 	/** Level 8's Hammotz tailor, at the loom: the orange caving suit and hot soup. */
 	L8_TAILOR("l8_tailor", "colonist"),
 	/** Level 8's B.N.T.G. caravan trader, met on the avenue: dried fruit and vegetables. */
-	L8_CARAVAN("l8_caravan", "trader");
+	L8_CARAVAN("l8_caravan", "trader"),
+	/** Level 9's Ninth Medical Center clinician, at the desk: diagnosis and treatment (core.sickness.Clinic), the hazmat suit. */
+	L9_CLINIC("l9_clinic", "medic");
 
 	private final String id, look;
 

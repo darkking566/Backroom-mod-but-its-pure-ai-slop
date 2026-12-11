@@ -10,13 +10,18 @@ import dev.noclip.backrooms.core.people.People;
 import dev.noclip.backrooms.core.people.Person;
 import dev.noclip.backrooms.core.people.Stock.Good;
 import dev.noclip.backrooms.core.people.Trips;
-import dev.noclip.backrooms.level9.Level9Outpost.Outpost;
+import dev.noclip.backrooms.core.trade.ShopRole;
+import dev.noclip.backrooms.level9.Level9Places.Kind;
+import dev.noclip.backrooms.level9.Level9Places.Place;
+import java.util.ArrayDeque;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -33,28 +38,51 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The people of Level 9's settlements (四.8) living their days through core/people/Camps. B10: Site 9.3, M.E.G.'s outpost
- * (Level9Outpost): the chief at the left desk and the recruiter at the right (posted; the chief cannot die), the medic, the
- * instructor (drills in the yard), two scavengers (out to the houses down the street through core/people/Trips; one lost
- * leaves the stock short) and two lodgers (one may be taken on as a scavenger when one is lost; now and then one is just
- * gone, 原文「成員最終消失或選擇離開」). Empty places fill again through core/people/Newcomers.
- * <p>The other settlements (B12–B13) join here as more kinds of place beside the outposts.
- * <p>shortcut: no "short-handed" notice on the board, no joining at the recruiter (joining is at the headquarters), no
- * labour for a bed (outposts have no beds that settle you, 2026-12-01); trips and stock are in memory.
+ * The people of Level 9's settlements (四.8, Level9Places) living their days through core/people/Camps; empty places
+ * fill again through core/people/Newcomers, and each settlement's trips go through core/people/Trips.
+ * <ul>
+ *   <li>Site 9.3, M.E.G.'s outpost (B10): the chief at the left desk and the recruiter at the right (posted; the chief
+ *       cannot die), the medic, the instructor (drills in the yard), two scavengers (out to the houses down the street;
+ *       each one back brings food and water, one now and then comes back sick and is sent to the medical center; when one
+ *       is lost a lodger takes the place) and two lodgers (now and then one is just gone, 原文「成員最終消失或選擇離開」).</li>
+ *   <li>The Ninth Medical Center (B12): the director (cannot die) and the clinician at their desks (posted; the clinician
+ *       diagnoses, treats and sells: core/sickness/Clinic), two pharmacologists, a biologist, a nurse and two of Kappa IV's
+ *       bodies who go out on patrol and sometimes come back hurt. The sick sent from the outposts lie in its sickbeds a
+ *       while, then go.</li>
+ * </ul>
+ * <p>shortcut: no "short-handed" notice, no joining at the recruiter (joining is at the headquarters), no labour for a
+ * bed (outposts have no beds that settle you, 2026-12-01); a sick NPC is a patient by number, not by core/sickness; trips,
+ * stock and patients are in memory.
  */
 final class Level9Camp {
-	static final String TAG = "noclip_backrooms_l9_s93";
-	private static final String ROLE = "noclip_backrooms_l9_role_";
-	static final List<String[]> ROSTER = List.of(new String[] {"chief", "meg_patrol"}, new String[] {"recruiter", "clerk"},
-			new String[] {"medic", "medic"}, new String[] {"instructor", "meg_patrol"}, new String[] {"scavenger", "drifter"},
-			new String[] {"scavenger", "mechanic"}, new String[] {"lodger", "wanderer"}, new String[] {"lodger", "colonist"});
-	static final Set<String> POSTED = Set.of("chief", "recruiter"), IMMORTAL = Set.of("chief");
-	static final Camp CAMP = new Camp(p -> p.entityTags().contains(ROLE + "scavenger"), s -> s.is(Blocks.BARREL), true);
+	private static final String TAG = "noclip_backrooms_l9_", ROLE = "noclip_backrooms_l9_role_", PATIENT = "noclip_backrooms_l9_patient";
+
+	/** What each kind of settlement has: who (role, look) in the order filled, who keeps a post, who cannot die, who goes out. */
+	record Plan(List<String[]> roster, Set<String> posted, Set<String> immortal, String goes, Camp camp) {
+	}
+
+	static final Map<Kind, Plan> PLANS = new EnumMap<>(Map.of(
+			Kind.S93, new Plan(List.of(new String[] {"chief", "meg_patrol"}, new String[] {"recruiter", "clerk"},
+					new String[] {"medic", "medic"}, new String[] {"instructor", "meg_patrol"}, new String[] {"scavenger", "drifter"},
+					new String[] {"scavenger", "mechanic"}, new String[] {"lodger", "wanderer"}, new String[] {"lodger", "colonist"}),
+					Set.of("chief", "recruiter"), Set.of("chief"), "scavenger", camp("scavenger")),
+			Kind.CLINIC, new Plan(List.of(new String[] {"director", "elder"}, new String[] {"clinician", "medic"},
+					new String[] {"pharmacologist", "technician"}, new String[] {"pharmacologist", "technician"},
+					new String[] {"biologist", "archivist"}, new String[] {"nurse", "maiden"}, new String[] {"guard", "ironfist"},
+					new String[] {"guard", "ironfist"}),
+					Set.of("director", "clinician"), Set.of("director"), "guard", camp("guard"))));
 	static final int TRIP_TICKS = 4 * 60 * 20, REST_TICKS = 3 * 60 * 20;
-	static final double LOST = 0.1, LEAVES = 0.15;
+	/** Scavengers: the chance one is lost, comes back sick; a lodger slips away. Guards: the chance one comes back hurt. */
+	static final double LOST = 0.1, SICK = 0.08, LEAVES = 0.15, HURT = 0.3, GUARD_LOST = 0.03;
+	/** How long the sick lie in the medical center: ten minutes. */
+	static final int PATIENT_TICKS = 10 * 60 * 20;
 	/** Out of the building: Level 9 is colder than inside but kinder than Level 8's caves. */
 	static final float CHILL = 100F / (8 * 60 * 20);
 	private static final double NEAR = 64;
+
+	private static Camp camp(String goes) {
+		return new Camp(p -> p.entityTags().contains(ROLE + goes), s -> s.is(Blocks.BARREL), true);
+	}
 
 	private static final class State {
 		final Trips.Trip trip;
@@ -65,59 +93,71 @@ final class Level9Camp {
 	}
 
 	private static final Map<ServerLevel, Map<String, State>> STATES = ServerState.track(new WeakHashMap<>());
+	/** Per level: the looks of the sick on their way to the medical center (any of them). */
+	private static final Map<ServerLevel, ArrayDeque<String>> SENT = ServerState.track(new WeakHashMap<>());
+
+	/**
+	 * Level 9's plan seed (Camps.Site's key/inside/roam get no level). Every Level 9 is made from the world's seed, so
+	 * one value serves them all; it is set before anything here asks.
+	 */
+	private static volatile long seed;
 
 	private static final Camps.Site SITE = new Camps.Site() {
 		@Override
 		public @Nullable Camp camp(ServerLevel level, BlockPos at) {
-			return Level9.is(level) && outpost(level, at) != null ? CAMP : null;
+			Place o = Level9.is(level) ? place(level, at) : null;
+			return o == null ? null : PLANS.get(o.kind()).camp();
 		}
 
 		@Override
 		public long key(BlockPos at) {
-			Outpost o = Level9Outpost.at(seed, at.getX(), at.getZ());
+			Place o = Level9Places.at(seed, at.getX(), at.getZ());
 			return o == null ? 0 : o.name().hashCode();
 		}
 
 		@Override
 		public boolean resident(Person person) {
-			return person.entityTags().contains(TAG) && POSTED.stream().noneMatch(role -> is(person, role));
+			for (Kind kind : Kind.values()) {
+				if (person.entityTags().contains(tag(kind))) return PLANS.get(kind).posted().stream().noneMatch(role -> is(person, role));
+			}
+			return false;
 		}
 
 		@Override
 		public BlockPos middle(Person person) {
-			Outpost o = outpost((ServerLevel) person.level(), person.blockPosition());
+			Place o = place((ServerLevel) person.level(), person.blockPosition());
 			return o == null ? person.blockPosition() : Level9Camp.middle((ServerLevel) person.level(), o);
 		}
 
 		@Override
 		public boolean inside(BlockPos at) {
-			Outpost o = Level9Outpost.at(seed, at.getX(), at.getZ());
+			Place o = Level9Places.at(seed, at.getX(), at.getZ());
 			return o != null && o.inside(at.getX(), at.getZ());
 		}
 
 		@Override
 		public boolean roam(BlockPos at) {
-			return Level9Outpost.at(seed, at.getX(), at.getZ()) != null;
+			return Level9Places.at(seed, at.getX(), at.getZ()) != null;
 		}
 
 		@Override
 		public @Nullable BlockPos search(Person person, RandomSource random) {
 			// The yard, where things get dropped off.
-			Outpost o = outpost((ServerLevel) person.level(), person.blockPosition());
+			Place o = place((ServerLevel) person.level(), person.blockPosition());
 			if (o == null) return null;
-			int[] w = o.world(2 + random.nextInt(Level9Outpost.W - 4), 2 + random.nextInt(Level9Outpost.BV0 - 3));
+			int[] w = o.world(2 + random.nextInt(Level9Places.W - 4), 2 + random.nextInt(Level9Places.BV0 - 3));
 			return new BlockPos(w[0], person.getBlockY(), w[1]);
 		}
 
 		@Override
 		public boolean work(BlockState block) {
 			return block.is(Blocks.BREWING_STAND) || block.is(Blocks.CRAFTING_TABLE) || block.is(Blocks.NOTE_BLOCK)
-					|| block.is(Blocks.TARGET) || block.is(Blocks.HAY_BLOCK);
+					|| block.is(Blocks.TARGET) || block.is(Blocks.HAY_BLOCK) || block.is(Blocks.CAULDRON);
 		}
 
 		@Override
 		public float chill(ServerLevel level, Person person) {
-			Outpost o = outpost(level, person.blockPosition());
+			Place o = place(level, person.blockPosition());
 			return o != null && o.inside(person.getBlockX(), person.getBlockZ()) ? 0 : CHILL;
 		}
 
@@ -131,20 +171,15 @@ final class Level9Camp {
 
 		@Override
 		public void reward(ServerLevel level, ServerPlayer player, Person person) {
-			Orgs.reward(player, "meg", 1);
+			// The medical center belongs to no organization the player can join.
+			if (person.entityTags().contains(tag(Kind.S93))) Orgs.reward(player, "meg", 1);
 		}
 
 		@Override
 		public String leaves(Person person) {
-			return is(person, "medic") ? "noclip_backrooms:bandage" : "noclip_backrooms:almond_water";
+			return is(person, "medic") || is(person, "nurse") ? "noclip_backrooms:bandage" : "noclip_backrooms:almond_water";
 		}
 	};
-
-	/**
-	 * Level 9's plan seed (Camps.Site's key/inside/roam get no level). Every Level 9 is made from the world's seed, so
-	 * one value serves them all; it is set before anything here asks.
-	 */
-	private static volatile long seed;
 
 	private Level9Camp() {
 	}
@@ -152,12 +187,16 @@ final class Level9Camp {
 	static void register() {
 		Camps.site(Level9.KEY, SITE);
 		PlayerTicks.register(Level9Camp::tick);
-		Level9Watch.quietZone((level, at) -> outpost(level, at) != null);
+		Level9Watch.quietZone((level, at) -> place(level, at) != null);
 	}
 
-	static @Nullable Outpost outpost(ServerLevel level, BlockPos at) {
+	static String tag(Kind kind) {
+		return TAG + kind.name().toLowerCase(java.util.Locale.ROOT);
+	}
+
+	static @Nullable Place place(ServerLevel level, BlockPos at) {
 		seed = Level9Events.seed(level);
-		return Level9Outpost.at(seed, at.getX(), at.getZ());
+		return Level9Places.at(seed, at.getX(), at.getZ());
 	}
 
 	static boolean is(Person person, String role) {
@@ -168,31 +207,35 @@ final class Level9Camp {
 		return BuiltInRegistries.ENTITY_TYPE.getKey(person.getType()).getPath().substring("person_".length());
 	}
 
-	static int floor(ServerLevel level, Outpost o) {
-		return Level9Outpost.floor(Level9Events.seed(level), o);
+	static int floor(ServerLevel level, Place o) {
+		return Level9Places.floor(Level9Events.seed(level), o);
 	}
 
-	static BlockPos pos(ServerLevel level, Outpost o, int u, int v) {
+	static BlockPos pos(ServerLevel level, Place o, int u, int v) {
 		int[] w = o.world(u, v);
 		return new BlockPos(w[0], floor(level, o) + 1, w[1]);
 	}
 
-	static BlockPos middle(ServerLevel level, Outpost o) {
-		return pos(level, o, Level9Outpost.DOORWAY, 15);
+	static BlockPos middle(ServerLevel level, Place o) {
+		return pos(level, o, Level9Places.DOORWAY, 15);
 	}
 
-	static AABB area(ServerLevel level, Outpost o) {
-		int[] a = o.world(-8, -Level9Outpost.D), b = o.world(Level9Outpost.W + 8, Level9Outpost.D + 8);
+	static AABB area(ServerLevel level, Place o) {
+		int[] a = o.world(-8, -Level9Places.D), b = o.world(Level9Places.W + 8, Level9Places.D + 8);
 		int f = floor(level, o);
 		return new AABB(Math.min(a[0], b[0]), f - 4, Math.min(a[1], b[1]), Math.max(a[0], b[0]) + 1, f + 8, Math.max(a[1], b[1]) + 1);
 	}
 
-	static List<Person> people(ServerLevel level, Outpost o) {
-		return level.getEntitiesOfClass(Person.class, area(level, o), p -> p.entityTags().contains(TAG)
+	static List<Person> people(ServerLevel level, Place o) {
+		return level.getEntitiesOfClass(Person.class, area(level, o), p -> p.entityTags().contains(tag(o.kind()))
 				&& o.grounds(p.getBlockX(), p.getBlockZ()));
 	}
 
-	private static State state(ServerLevel level, Outpost o) {
+	static List<Person> patients(ServerLevel level, Place o) {
+		return level.getEntitiesOfClass(Person.class, area(level, o), p -> p.entityTags().contains(PATIENT) && o.grounds(p.getBlockX(), p.getBlockZ()));
+	}
+
+	private static State state(ServerLevel level, Place o) {
 		return STATES.computeIfAbsent(level, k -> new HashMap<>()).computeIfAbsent(o.name(), k -> new State(level.getGameTime()));
 	}
 
@@ -200,12 +243,12 @@ final class Level9Camp {
 		return STATES.values().stream().flatMap(m -> m.values().stream()).anyMatch(s -> s.trip.walking(person.getUUID()));
 	}
 
-	/** The outposts someone is near enough for their people to be loaded and living. */
-	static List<Outpost> watched(ServerLevel level) {
+	/** The settlements someone is near enough for their people to be loaded and living. */
+	static List<Place> watched(ServerLevel level) {
 		seed = Level9Events.seed(level);
-		List<Outpost> out = new java.util.ArrayList<>();
+		List<Place> out = new java.util.ArrayList<>();
 		for (ServerPlayer p : level.players()) {
-			for (Outpost o : Level9Outpost.around(seed, p.getBlockX(), p.getBlockZ())) {
+			for (Place o : Level9Places.around(seed, p.getBlockX(), p.getBlockZ())) {
 				if (out.contains(o)) continue;
 				BlockPos m = middle(level, o);
 				if (p.position().distanceTo(Vec3.atCenterOf(m)) < NEAR && level.areEntitiesLoaded(ChunkPos.pack(m.getX() >> 4, m.getZ() >> 4))) out.add(o);
@@ -218,10 +261,14 @@ final class Level9Camp {
 		ServerLevel level = player.level();
 		if (!Level9.is(level) || level.players().getFirst() != player) return;
 		int now = level.getServer().getTickCount();
-		for (Outpost o : watched(level)) {
-			if (now % 20 == 0) Newcomers.fill(level, place(o));
+		for (Place o : watched(level)) {
+			Plan plan = PLANS.get(o.kind());
+			if (now % 20 == 0) {
+				Newcomers.fill(level, place(o));
+				if (o.kind() == Kind.CLINIC) patients(level, o, now);
+			}
 			for (Person person : people(level, o)) {
-				if (POSTED.stream().anyMatch(role -> is(person, role))) post(level, o, person);
+				if (plan.posted().stream().anyMatch(role -> is(person, role))) post(level, o, person);
 				else if (!away(person) && Camps.lives(level, person)) Camps.tick(level, person, now);
 			}
 			Trips.tick(level, kind(level, o), state(level, o).trip, people(level, o), level.getRandom()::nextDouble);
@@ -229,28 +276,71 @@ final class Level9Camp {
 	}
 
 	/** Someone at a post keeps to it and turns to whoever comes near. */
-	private static void post(ServerLevel level, Outpost o, Person person) {
-		String role = POSTED.stream().filter(r -> is(person, r)).findFirst().orElseThrow();
+	private static void post(ServerLevel level, Place o, Person person) {
+		String role = PLANS.get(o.kind()).posted().stream().filter(r -> is(person, r)).findFirst().orElseThrow();
 		BlockPos spot = spot(level, o, role, 0);
 		if (person.position().distanceTo(Vec3.atBottomCenterOf(spot)) > 0.3) person.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, person.getYRot(), 0);
 		ServerPlayer near = null;
 		for (ServerPlayer p : level.players()) if (!p.isSpectator() && p.distanceTo(person) < 6) near = p;
-		Camps.face(person, near != null ? near.position() : Vec3.atCenterOf(pos(level, o, Level9Outpost.DOORWAY, Level9Outpost.BV0)));
+		Camps.face(person, near != null ? near.position() : Vec3.atCenterOf(pos(level, o, Level9Places.DOORWAY, Level9Places.BV0)));
 	}
 
-	/** Where each starts: the chief and the recruiter behind their desks, the rest down the aisle toward the HQ door. */
-	static BlockPos spot(ServerLevel level, Outpost o, String role, int index) {
-		if (role.equals("chief")) return pos(level, o, 10, 14);
-		if (role.equals("recruiter")) return pos(level, o, 20, 14);
+	/** Where each starts: the two posted behind their desks (left, right), the rest down the aisle toward the back. */
+	static BlockPos spot(ServerLevel level, Place o, String role, int index) {
+		List<String> posted = PLANS.get(o.kind()).roster().stream().map(r -> r[0]).filter(PLANS.get(o.kind()).posted()::contains).toList();
+		if (posted.indexOf(role) == 0) return pos(level, o, 10, 14);
+		if (posted.indexOf(role) == 1) return pos(level, o, 20, 14);
 		int i = 0;
-		for (String[] r : ROSTER) {
+		for (String[] r : PLANS.get(o.kind()).roster()) {
 			if (r[0].equals(role) && index-- == 0) break;
 			i++;
 		}
 		return pos(level, o, i % 2 == 0 ? 13 : 18, 12 + i);
 	}
 
-	private static Newcomers.Place place(Outpost o) {
+	/** The sick sent here lie in the free sickbeds; after a while they get up and go. */
+	private static void patients(ServerLevel level, Place o, int now) {
+		List<Person> lying = patients(level, o);
+		for (Person p : lying) if (p.tickCount > PATIENT_TICKS) p.discard();
+		ArrayDeque<String> sent = SENT.get(level);
+		if (sent == null || sent.isEmpty()) return;
+		for (int bv : Level9Places.SICKBEDS) {
+			for (int u : new int[] {Level9Places.BU0 + 1, Level9Places.BU1 - 1}) {
+				if (sent.isEmpty()) return;
+				BlockPos head = pos(level, o, u, bv);
+				BlockState bed = level.getBlockState(head);
+				if (!(bed.getBlock() instanceof dev.noclip.backrooms.core.LongBedBlock long2)) continue;
+				BlockPos foot = long2.partner(head, bed);
+				Vec3 middle = Vec3.atCenterOf(head).add(Vec3.atCenterOf(foot)).scale(0.5);
+				if (lying.stream().anyMatch(p -> p.position().distanceTo(middle) < 1.5)) continue;
+				Person p = People.type(sent.poll()).create(level, EntitySpawnReason.EVENT);
+				if (p == null) continue;
+				// Lying on it, drawn from the feet toward the head (as core.people.Camps lays sleepers down).
+				Direction up = Direction.getNearest(head.getX() - foot.getX(), 0, head.getZ() - foot.getZ(), Direction.NORTH);
+				float yaw = 90 - up.toYRot();
+				double top = bed.getCollisionShape(level, head).max(Direction.Axis.Y) + 0.01;
+				p.snapTo(foot.getX() + 0.5 - up.getStepX() * 0.4, head.getY() + top, foot.getZ() + 0.5 - up.getStepZ() * 0.4, yaw, 0);
+				p.setYBodyRot(yaw);
+				p.setYHeadRot(yaw);
+				p.setNoAi(true);
+				p.setCustomName(Component.translatable("resident.noclip_backrooms.l9_patient"));
+				p.setPersistenceRequired();
+				level.addFreshEntity(p);
+				p.addTag(PATIENT);
+				p.setPose(net.minecraft.world.entity.Pose.SLEEPING);
+				p.startActivity(dev.noclip.backrooms.core.people.Activity.SLEEP);
+			}
+		}
+	}
+
+	/** Someone sick is sent off to the medical center. */
+	static void sendToClinic(ServerLevel level, Person person) {
+		SENT.computeIfAbsent(level, k -> new ArrayDeque<>()).add(look(person));
+		person.discard();
+	}
+
+	private static Newcomers.Place place(Place o) {
+		Plan plan = PLANS.get(o.kind());
 		return new Newcomers.Place() {
 			@Override
 			public String name() {
@@ -259,12 +349,12 @@ final class Level9Camp {
 
 			@Override
 			public List<String[]> roster() {
-				return ROSTER;
+				return plan.roster();
 			}
 
 			@Override
 			public boolean loaded(ServerLevel level) {
-				int[] a = o.world(0, 0), b = o.world(Level9Outpost.W - 1, Level9Outpost.D - 1);
+				int[] a = o.world(0, 0), b = o.world(Level9Places.W - 1, Level9Places.D - 1);
 				for (int x = Math.min(a[0], b[0]) >> 4; x <= Math.max(a[0], b[0]) >> 4; x++) {
 					for (int z = Math.min(a[1], b[1]) >> 4; z <= Math.max(a[1], b[1]) >> 4; z++) {
 						if (!level.areEntitiesLoaded(ChunkPos.pack(x, z))) return false;
@@ -286,7 +376,7 @@ final class Level9Camp {
 			@Override
 			public long away(ServerLevel level, String role) {
 				State s = STATES.getOrDefault(level, Map.of()).get(o.name());
-				return s == null || !role.equals("scavenger") ? 0 : s.trip.away.size();
+				return s == null || !role.equals(plan.goes()) ? 0 : s.trip.away.size();
 			}
 
 			@Override
@@ -297,18 +387,19 @@ final class Level9Camp {
 			@Override
 			public BlockPos entry(ServerLevel level) {
 				// in off the street, at the gate
-				return pos(level, o, Level9Outpost.DOORWAY, -2);
+				return pos(level, o, Level9Places.DOORWAY, -2);
 			}
 
 			@Override
 			public @Nullable Person spawn(ServerLevel level, String role, String look, BlockPos at) {
-				return Level9Camp.spawn(level, role, look, at);
+				return Level9Camp.spawn(level, o.kind(), role, look, at);
 			}
 		};
 	}
 
-	/** The scavengers' trips: down the street to the houses and back; each one home brings food and water. */
-	private static Trips.Kind kind(ServerLevel level, Outpost o) {
+	/** A settlement's trips: the outpost's scavengers to the houses down the street, the medical center's guards on patrol. */
+	private static Trips.Kind kind(ServerLevel level, Place o) {
+		boolean outpost = o.kind() == Kind.S93;
 		return new Trips.Kind() {
 			@Override
 			public Trips.Home home() {
@@ -325,7 +416,7 @@ final class Level9Camp {
 
 					@Override
 					public @Nullable Person spawn(ServerLevel l, String role, String look, BlockPos at) {
-						return Level9Camp.spawn(l, role, look, at);
+						return Level9Camp.spawn(l, o.kind(), role, look, at);
 					}
 
 					@Override
@@ -337,14 +428,14 @@ final class Level9Camp {
 					public Vec3 out(boolean east) {
 						// Out of the gate and along the front of the lots to the corner; the street (a step lower) is
 						// beyond Routes' flat ground, so they go out of sight there.
-						return Vec3.atBottomCenterOf(pos(level, o, east ? Level9Outpost.W - 1 : 0, 0));
+						return Vec3.atBottomCenterOf(pos(level, o, east ? Level9Places.W - 1 : 0, 0));
 					}
 				};
 			}
 
 			@Override
 			public String role() {
-				return "scavenger";
+				return PLANS.get(o.kind()).goes();
 			}
 
 			@Override
@@ -359,7 +450,7 @@ final class Level9Camp {
 
 			@Override
 			public double lost() {
-				return LOST;
+				return outpost ? LOST : GUARD_LOST;
 			}
 
 			@Override
@@ -369,9 +460,14 @@ final class Level9Camp {
 
 			@Override
 			public void home(ServerLevel l, Trips.Trip trip, List<Person> back, int lost, long now) {
+				if (!outpost) {
+					for (Person p : back) if (l.getRandom().nextDouble() < HURT) p.setHealth(Math.max(1, p.getHealth() - 6));
+					return;
+				}
 				BlockPos m = Level9Camp.middle(l, o);
 				Camps.stock(Level9.KEY, m).add(Good.FOOD, back.size());
 				Camps.stock(Level9.KEY, m).add(Good.WATER, back.size());
+				for (Person p : back) if (l.getRandom().nextDouble() < SICK) sendToClinic(l, p);
 				List<Person> lodgers = people(l, o).stream().filter(p -> Level9Camp.is(p, "lodger")).toList();
 				if (lost > 0 && !lodgers.isEmpty()) {
 					// one of the lodgers is taken on in the lost one's place
@@ -387,39 +483,41 @@ final class Level9Camp {
 		};
 	}
 
-	/** Puts one of the outpost's people into the world (then the tags: tagging first gets them cleared on load). */
-	static @Nullable Person spawn(ServerLevel level, String role, String look, BlockPos at) {
+	/** Puts one of a settlement's people into the world (then the tags: tagging first gets them cleared on load). */
+	static @Nullable Person spawn(ServerLevel level, Kind kind, String role, String look, BlockPos at) {
 		Person person = People.type(look).create(level, EntitySpawnReason.EVENT);
 		if (person == null) return null;
 		person.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 180, 0);
 		person.setNoAi(true);
-		person.setInvulnerable(IMMORTAL.contains(role));
+		person.setInvulnerable(PLANS.get(kind).immortal().contains(role));
 		person.setCustomName(Component.translatable("resident.noclip_backrooms.l9_" + role));
 		person.setCustomNameVisible(true);
 		person.setPersistenceRequired();
 		level.addFreshEntity(person);
-		person.addTag(TAG);
+		person.addTag(tag(kind));
 		person.addTag(ROLE + role);
+		// The clinician serves at the desk (core.trade.Shops answers the click: core.sickness.Clinic and the shop).
+		if (role.equals("clinician")) person.addTag(ShopRole.L9_CLINIC.tag());
 		return person;
 	}
 
 	// --- tests --------------------------------------------------------------------------------------------------
 
-	static void startNow(ServerLevel level, Outpost o) {
+	static void startNow(ServerLevel level, Place o) {
 		state(level, o).trip.rest = 0;
 	}
 
-	static void endTripNow(ServerLevel level, Outpost o, boolean allLost) {
+	static void endTripNow(ServerLevel level, Place o, boolean allLost) {
 		Trips.Trip t = state(level, o).trip;
 		if (!t.away.isEmpty() && t.leaving.isEmpty()) Trips.home(level, kind(level, o), t, level.getGameTime(), () -> allLost ? 0 : 1);
 	}
 
-	static int leavingOrAway(ServerLevel level, Outpost o) {
+	static int leavingOrAway(ServerLevel level, Place o) {
 		Trips.Trip t = state(level, o).trip;
 		return t.leaving.size() + t.away.size();
 	}
 
-	static int awayNow(ServerLevel level, Outpost o) {
+	static int awayNow(ServerLevel level, Place o) {
 		return state(level, o).trip.away.size();
 	}
 }

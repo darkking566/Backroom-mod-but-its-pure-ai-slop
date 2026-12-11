@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
  * Each column has at most one; {@link #site} finds it once per column.
  */
 final class Level9Sites {
-	enum Kind { SIGN, AIRPORT, WIRE, CRACK, TRAIL, FIELD, SNOW, RUIN, OUTPOST }
+	enum Kind { SIGN, AIRPORT, WIRE, CRACK, TRAIL, FIELD, SNOW, RUIN, PLACE }
 
 	/**
 	 * A column's place: what it is, two numbers that place the column in it (the airport: offset and along; the wire:
@@ -73,9 +73,9 @@ final class Level9Sites {
 	static @Nullable Site site(long seed, Column c) {
 		if (c.trail()) return null; // the cave trail down from Level 8 always gets through
 		int[] onLot = c.band() == Band.LOTS ? Level9Houses.lotOf(c) : null;
-		if (onLot != null && Level9Outpost.on(seed, c.street(), onLot[0])) {
-			Level9Outpost.Outpost o = Level9Outpost.of(seed, c.street());
-			return new Site(Kind.OUTPOST, (onLot[0] - Level9Outpost.FIRST_LOT) * Level9Layout.LOT_W + onLot[1], onLot[2], Level9Outpost.floor(seed, o), null);
+		if (onLot != null && Level9Places.on(seed, c.street(), onLot[0])) {
+			Level9Places.Place o = Level9Places.of(seed, c.street());
+			return new Site(Kind.PLACE, (onLot[0] - Level9Places.FIRST_LOT) * Level9Layout.LOT_W + onLot[1], onLot[2], Level9Places.floor(seed, o), null);
 		}
 		Street s = c.street();
 		Highway sign = Level9Highway.sign(seed, c);
@@ -161,7 +161,7 @@ final class Level9Sites {
 			case FIELD -> y == g ? FARMLAND : y == g + 1 ? WHEAT : y > g ? Level9ChunkGenerator.AIR : null;
 			case SNOW -> snow(site, g, y);
 			case RUIN -> ruin(seed, c, site, g, y);
-			case OUTPOST -> Level9Outpost.at(c.street(), site.a(), site.b(), y - site.floor());
+			case PLACE -> Level9Places.at(Level9Places.of(seed, c.street()).kind(), c.street(), site.a(), site.b(), y - site.floor());
 		};
 	}
 

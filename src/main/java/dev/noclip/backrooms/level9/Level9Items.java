@@ -1,5 +1,13 @@
 package dev.noclip.backrooms.level9;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.EquipmentAssets;
+
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
 import dev.noclip.backrooms.core.sickness.Diseases;
 import dev.noclip.backrooms.core.sickness.Sickness;
@@ -28,12 +36,25 @@ public final class Level9Items {
 	 * mind the same, and carries the Mandela virus. The label's date is the only tell.
 	 */
 	public static final Item EXPIRED_ALMOND_WATER = register("l9_expired_almond_water");
+	/**
+	 * The Ninth Medical Center's waterproof suit (四.9): worn, damp never builds up (core.sickness.Diseases.waterproof
+	 * knows it by its id). shortcut: vanilla art, a leather chestplate dyed hazard yellow; no 64px texture of its own yet.
+	 */
+	public static final Item HAZMAT_SUIT = registerItem("l9_hazmat_suit", new Item.Properties().humanoidArmor(new ArmorMaterial(10,
+			java.util.Map.of(ArmorType.HELMET, 0, ArmorType.CHESTPLATE, 1, ArmorType.LEGGINGS, 0, ArmorType.BOOTS, 0, ArmorType.BODY, 0),
+			5, SoundEvents.ARMOR_EQUIP_LEATHER, 0.0F, 0.0F, ItemTags.REPAIRS_LEATHER_ARMOR, EquipmentAssets.LEATHER), ArmorType.CHESTPLATE)
+			.component(DataComponents.DYED_COLOR, new DyedItemColor(0xE4E400)));
 
 	private Level9Items() {
 	}
 
 	public static void register() {
 		// loads the fields above
+	}
+
+	private static Item registerItem(String name, Item.Properties properties) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Level9.id(name));
+		return Registry.register(BuiltInRegistries.ITEM, key, new Item(properties.setId(key)));
 	}
 
 	private static Item register(String name) {

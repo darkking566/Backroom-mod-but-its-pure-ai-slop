@@ -1,0 +1,7 @@
+{
+  "sells": [
+    {"item": "noclip_backrooms:l9_hazmat_suit", "count": 1, "price": 160},
+    {"item": "noclip_backrooms:almond_water", "count": 1, "price": 20},
+    {"item": "noclip_backrooms:bandage", "count": 2, "price": 18}
+  ]
+}

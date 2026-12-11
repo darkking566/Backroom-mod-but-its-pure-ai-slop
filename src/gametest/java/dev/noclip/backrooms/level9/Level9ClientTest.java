@@ -60,6 +60,7 @@ public final class Level9ClientTest implements FabricClientGameTest {
 			b08(context, game);
 			b09(context, game);
 			b11(context, game);
+			b12(context, game);
 			b10(context, game);
 
 			// Level 8's road end (plain cave floor) -> a cave mouth in the forest.
@@ -515,16 +516,80 @@ public final class Level9ClientTest implements FabricClientGameTest {
 		});
 	}
 
-	/** B10: Site 9.3 - its people fill in, the scavengers go out and come back (or not, and are replaced), its door leads to M.E.G. */
-	private static void b10(ClientGameTestContext context, TestSingleplayerContext game) {
+	/** B12: the Ninth Medical Center - its people, each sickness treated once (the end of Mandela refused), a sick NPC brought in. */
+	private static void b12(ClientGameTestContext context, TestSingleplayerContext game) {
 		var server = game.getServer();
-		Level9Outpost.Outpost o = server.computeOnServer(s -> {
+		Level9Places.Place o = server.computeOnServer(s -> {
 			ServerPlayer p = player(s);
 			ServerLevel level = (ServerLevel) p.level();
 			long seed = Level9ChunkGenerator.planSeed(level.getChunkSource().randomState());
-			Level9Outpost.Outpost near = Level9Outpost.nearest(seed, p.getBlockX(), p.getBlockZ());
+			Level9Places.Place near = Level9Places.nearest(seed, p.getBlockX(), p.getBlockZ(), Level9Places.Kind.CLINIC);
+			if (near == null) throw new IllegalStateException("No medical center near " + p.position());
+			BlockPos yard = Level9Camp.pos(level, near, Level9Places.DOORWAY, 5);
+			level.getChunk(yard);
+			p.setGameMode(GameType.CREATIVE);
+			p.teleportTo(level, yard.getX() + 0.5, yard.getY(), yard.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+			return near;
+		});
+		game.getConnection().waitForChunksRender();
+		context.waitTicks(60);
+		int people = server.computeOnServer(s -> Level9Camp.people((ServerLevel) player(s).level(), o).size());
+		int want = Level9Camp.PLANS.get(Level9Places.Kind.CLINIC).roster().size();
+		if (people != want) throw new IllegalStateException(people + " of " + want + " at the medical center");
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			BlockPos desk = Level9Camp.pos(level, o, 20, 12);
+			p.teleportTo(level, desk.getX() + 0.5, desk.getY(), desk.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(Level9Camp.pos(level, o, 20, 14)).add(0, 0.6, 0));
+			dev.noclip.backrooms.core.economy.Economy.giveCoins(p, 40);
+			String[][] cases = {{dev.noclip.backrooms.core.sickness.Diseases.HYDROLYSIS, "2"}, {dev.noclip.backrooms.core.sickness.Diseases.MANDELA, "1"},
+					{dev.noclip.backrooms.core.sickness.Diseases.CANINE, "1"}};
+			for (String[] c : cases) {
+				dev.noclip.backrooms.core.sickness.Sickness.set(p, c[0], new dev.noclip.backrooms.core.sickness.Sickness.Case(Integer.parseInt(c[1]), 6000));
+				if (!dev.noclip.backrooms.core.sickness.Clinic.treat(p, c[0])) throw new IllegalStateException("Not treated: " + c[0]);
+			}
+			if (dev.noclip.backrooms.core.sickness.Sickness.stage(p, cases[0][0]) >= 0 || dev.noclip.backrooms.core.sickness.Sickness.stage(p, cases[1][0]) >= 0) {
+				throw new IllegalStateException("Hydrolysis or Mandela still there after treatment");
+			}
+			var canine = dev.noclip.backrooms.core.sickness.Sickness.cases(p).get(cases[2][0]);
+			if (canine == null || canine.ticks() != 0) throw new IllegalStateException("Painkillers should hold canine syndrome back, not cure it: " + canine);
+			dev.noclip.backrooms.core.sickness.Sickness.set(p, cases[1][0], new dev.noclip.backrooms.core.sickness.Sickness.Case(2, 0));
+			if (dev.noclip.backrooms.core.sickness.Clinic.treat(p, cases[1][0])) throw new IllegalStateException("The end of Mandela was treated");
+			dev.noclip.backrooms.core.sickness.Sickness.cure(p, cases[1][0]);
+			dev.noclip.backrooms.core.sickness.Sickness.cure(p, cases[2][0]);
+			// someone sick sent from an outpost
+			var sickOne = dev.noclip.backrooms.core.people.People.type("drifter").create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+			sickOne.snapTo(p.getX(), p.getY(), p.getZ(), 0, 0);
+			level.addFreshEntity(sickOne);
+			Level9Camp.sendToClinic(level, sickOne);
+		});
+		context.waitTicks(10);
+		shoot(context, game, "l9_b12_clinician");
+		context.waitTicks(40);
+		int patients = server.computeOnServer(s -> Level9Camp.patients((ServerLevel) player(s).level(), o).size());
+		if (patients != 1) throw new IllegalStateException(patients + " patients in the sickbeds after one was sent");
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			BlockPos look = Level9Camp.pos(level, o, Level9Places.BU0 + 4, Level9Places.SICKBEDS[0]);
+			p.teleportTo(level, look.getX() + 0.5, look.getY(), look.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(Level9Camp.patients(level, o).getFirst().blockPosition()));
+		});
+		context.waitTicks(10);
+		shoot(context, game, "l9_b12_patient");
+	}
+
+	/** B10: Site 9.3 - its people fill in, the scavengers go out and come back (or not, and are replaced), its door leads to M.E.G. */
+	private static void b10(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		Level9Places.Place o = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			long seed = Level9ChunkGenerator.planSeed(level.getChunkSource().randomState());
+			Level9Places.Place near = Level9Places.nearest(seed, p.getBlockX(), p.getBlockZ(), Level9Places.Kind.S93);
 			if (near == null) throw new IllegalStateException("No outpost near " + p.position());
-			BlockPos yard = Level9Camp.pos(level, near, Level9Outpost.DOORWAY, 5);
+			BlockPos yard = Level9Camp.pos(level, near, Level9Places.DOORWAY, 5);
 			level.getChunk(yard);
 			p.setGameMode(GameType.CREATIVE);
 			p.teleportTo(level, yard.getX() + 0.5, yard.getY(), yard.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
@@ -539,7 +604,7 @@ public final class Level9ClientTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		shoot(context, game, "l9_b10_outpost");
 		int people = server.computeOnServer(s -> Level9Camp.people((ServerLevel) player(s).level(), o).size());
-		if (people != Level9Camp.ROSTER.size()) throw new IllegalStateException(people + " of " + Level9Camp.ROSTER.size() + " at Site 9.3");
+		if (people != Level9Camp.PLANS.get(Level9Places.Kind.S93).roster().size()) throw new IllegalStateException(people + " of " + Level9Camp.PLANS.get(Level9Places.Kind.S93).roster().size() + " at Site 9.3");
 		// the scavengers set off and walk out of sight
 		server.runOnServer(s -> Level9Camp.startNow((ServerLevel) player(s).level(), o));
 		for (int t = 0; t < 60 * 20 && server.computeOnServer(s -> Level9Camp.awayNow((ServerLevel) player(s).level(), o)) < 2; t += 20) context.waitTicks(20);
@@ -555,11 +620,11 @@ public final class Level9ClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> dev.noclip.backrooms.core.people.Newcomers.hurry((ServerLevel) player(s).level()));
 		context.waitTicks(60);
 		int after = server.computeOnServer(s -> Level9Camp.people((ServerLevel) player(s).level(), o).size());
-		if (after != Level9Camp.ROSTER.size()) throw new IllegalStateException(after + " at Site 9.3 after the newcomers came");
+		if (after != Level9Camp.PLANS.get(Level9Places.Kind.S93).roster().size()) throw new IllegalStateException(after + " at Site 9.3 after the newcomers came");
 		// the door: M.E.G.'s, and through it to the headquarters, remembering Level 9
 		BlockPos door = server.computeOnServer(s -> {
 			ServerLevel level = (ServerLevel) player(s).level();
-			BlockPos d = Level9Camp.pos(level, o, Level9Outpost.HQ_U, Level9Outpost.BV1);
+			BlockPos d = Level9Camp.pos(level, o, Level9Places.HQ_U, Level9Places.BV1);
 			BlockState st = level.getBlockState(d);
 			if (!st.is(dev.noclip.backrooms.headquarters.OutpostDoors.DOOR) || !dev.noclip.backrooms.headquarters.OutpostDoorBlock.org(st).equals("meg")) {
 				throw new IllegalStateException("Not M.E.G.'s door at " + d + ": " + st);
@@ -568,7 +633,7 @@ public final class Level9ClientTest implements FabricClientGameTest {
 		});
 		server.runOnServer(s -> {
 			ServerPlayer p = player(s);
-			BlockPos front = Level9Camp.pos((ServerLevel) p.level(), o, Level9Outpost.HQ_U, Level9Outpost.BV1 - 1);
+			BlockPos front = Level9Camp.pos((ServerLevel) p.level(), o, Level9Places.HQ_U, Level9Places.BV1 - 1);
 			p.teleportTo((ServerLevel) p.level(), front.getX() + 0.5, front.getY(), front.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
 			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(door));
 		});

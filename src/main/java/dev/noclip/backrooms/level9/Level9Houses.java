@@ -126,7 +126,7 @@ final class Level9Houses {
 			h = HOUSES.get(key);
 		}
 		if (h == null) {
-			h = Level9Layout.trailLot(seed, s, lot) || Level9Sites.ruinLot(seed, s, lot) || Level9Outpost.on(seed, s, lot) ? NONE : build(seed, s, lot);
+			h = Level9Layout.trailLot(seed, s, lot) || Level9Sites.ruinLot(seed, s, lot) || Level9Places.on(seed, s, lot) ? NONE : build(seed, s, lot);
 			synchronized (HOUSES) {
 				HOUSES.put(key, h);
 			}

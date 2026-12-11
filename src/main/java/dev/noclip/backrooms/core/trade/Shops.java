@@ -88,6 +88,7 @@ public final class Shops {
 				dev.noclip.backrooms.core.org.Licenses.martialMasterTalk(serverPlayer);
 			} else {
 				if (role == ShopRole.MEDIC) Treatment.offer(serverPlayer);
+				if (role == ShopRole.L9_CLINIC) dev.noclip.backrooms.core.sickness.Clinic.offer(serverPlayer);
 				if ((role == ShopRole.BUYER || role == ShopRole.BLACK_MARKET) && Appraisal.hasAppraisable(serverPlayer)) {
 					Appraisal.offer(serverPlayer);
 				}
