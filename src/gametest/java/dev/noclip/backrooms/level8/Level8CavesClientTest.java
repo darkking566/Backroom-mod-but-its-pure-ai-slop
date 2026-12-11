@@ -695,11 +695,8 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 				check(exiles == 4, "the barrens hold " + exiles + " people, not three exiles and the old man");
 				server.runOnServer(s -> player(s).getInventory().setItem(20, new ItemStack(net.minecraft.world.item.Items.BREAD)));
 				check(server.computeOnServer(s -> Level8Danger.steal(Level8.active(s), player(s)) && player(s).getInventory().getItem(20).isEmpty()), "the exile's hand came out empty");
-				int miners = server.computeOnServer(s -> Level8.active(s).getEntitiesOfClass(net.minecraft.world.entity.monster.illager.Vindicator.class,
-						new net.minecraft.world.phys.AABB(BlockPos.containing(Level8SideCaves.MINE.middle())).inflate(40), e -> e.entityTags().contains(Level8Danger.TAG)).size());
-				check(miners == Level8Danger.MINERS, "the mine holds " + miners + " hateful exiles");
-				server.runOnServer(s -> Level8.active(s).getEntitiesOfClass(net.minecraft.world.entity.monster.illager.Vindicator.class,
-						new net.minecraft.world.phys.AABB(BlockPos.containing(Level8SideCaves.MINE.middle())).inflate(40)).forEach(e -> e.discard()));
+				check(server.computeOnServer(s -> Level8.active(s).getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class,
+						new net.minecraft.world.phys.AABB(BlockPos.containing(Level8SideCaves.MINE.middle())).inflate(40)).isEmpty()), "the mine should hold no monsters");
 				Vec3 wire = Level8SideCaves.CORDON.worldVec(0, 5, Level8SideCaves.CORDON.feet());
 				server.runOnServer(s -> {
 					// Invulnerable: a server catching up after lag runs more ticks than the test waits, and three shots kill.
@@ -725,8 +722,7 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 				});
 				context.waitTicks(Level8Danger.SINK_TICKS + 40);
 				check("41".equals(tarTo.get()) || "91".equals(tarTo.get()), "stood in the deep tar pool and it pulled toward " + tarTo.get());
-				System.out.println("L8 DANGER: six places walked into, " + exiles + " in the barrens and a pocket picked, " + miners
-						+ " hateful exiles in the mine, warned then shot at " + shotsAt + " times at the cordon, the tar pulled toward Level " + tarTo.get());
+				System.out.println("L8 DANGER: six places walked into, " + exiles + " in the barrens and a pocket picked, the mine empty of monsters, warned then shot at " + shotsAt + " times at the cordon, the tar pulled toward Level " + tarTo.get());
 			}
 			if (TestFilter.section("ancient")) {
 				// 14. The ancient and bottom bands (B19): each place shot lit and dark; relics, camp 4's door, the pool, the bridge, the road.

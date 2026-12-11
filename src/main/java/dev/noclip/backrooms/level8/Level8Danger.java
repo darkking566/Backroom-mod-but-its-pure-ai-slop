@@ -23,9 +23,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.spider.CaveSpider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -36,23 +33,21 @@ import org.jspecify.annotations.Nullable;
  * Who lives in the danger band's places and what they do (Level8SideCaves; B18).
  * <ul>
  *   <li>Barrens: three exiles who pick your pockets if you stand close, and the old man who suddenly strangles.</li>
- *   <li>B.N.T.G. outpost 3: hateful exiles who attack on sight.</li>
  *   <li>U.E.C. cordon: two guards behind the wire; step up to it and they warn you once, step closer and they shoot.</li>
- *   <li>Spider nests: cave spiders keep coming while you are in there.</li>
  *   <li>Tar pits: tar holds your feet; stay in the deepest pool and it takes you down, elsewhere (41 or 91).</li>
  * </ul>
  * Neo Moville's sulfur air is Level8Caves.air (Level8Events hurts after three minutes).
+ * No hostile mobs: the mine's hateful exiles and the nests' cave spiders are left out (user, 2026-12-11; first version spawns no monsters).
  * <p>shortcut: the sorrow-corpses' infection, the tar hands and the death moths are not creatures yet; people stand
  * where they are put (no needs); state is in memory.
  */
 final class Level8Danger {
 	static final String TAG = "noclip_backrooms_l8_danger", ROLE = "noclip_backrooms_l8_danger_role.";
 	static final double STEAL_CHANCE = 0.12, STRANGLE_CHANCE = 0.15, NEAR = 48;
-	static final int WARN_TICKS = 5 * 60 * 20, SINK_TICKS = 3 * 20, SPIDERS = 5, MINERS = 3;
+	static final int WARN_TICKS = 5 * 60 * 20, SINK_TICKS = 3 * 20;
 
 	private static final class State {
 		final Map<String, UUID> people = new HashMap<>();
-		boolean miners;
 		int shots;
 		final Map<UUID, Long> warned = new HashMap<>();
 		final Map<UUID, Integer> sinking = new HashMap<>();
@@ -97,11 +92,10 @@ final class Level8Danger {
 		else s.sinking.remove(player.getUUID());
 		if (now % 20 != 0) return;
 		if (side == Level8SideCaves.BARRENS) barrens(level, player);
-		if (side == Level8SideCaves.SPIDERS && now % 200 == 0) spiders(level, player);
 		if (level.players().getFirst() == player) gather(level, s);
 	}
 
-	/** Each second (first player): people at their posts where someone is near; the mine's exiles once. */
+	/** Each second (first player): people at their posts where someone is near. */
 	private static void gather(ServerLevel level, State s) {
 		for (int i = 0; i < POSTS.size(); i++) {
 			Post post = POSTS.get(i);
@@ -121,20 +115,6 @@ final class Level8Danger {
 			p.addTag(ROLE + post.role());
 			Camps.face(p, post.side().door());
 			s.people.put(key, p.getUUID());
-		}
-		Side mine = Level8SideCaves.MINE;
-		if (!s.miners && near(level, mine.middle())) {
-			s.miners = true;
-			for (int i = 0; i < MINERS; i++) {
-				var m = EntityTypes.VINDICATOR.create(level, EntitySpawnReason.EVENT);
-				if (m == null) continue;
-				int[] w = mine.world(-3 + i * 3, Level8Caves.CELL + 4 - i * 4);
-				m.snapTo(w[0] + 0.5, mine.ground(w[0], w[1]) + 1, w[1] + 0.5, 180, 0);
-				m.setCustomName(Component.translatable("resident.noclip_backrooms.l8_hateful_exile"));
-				m.setPersistenceRequired();
-				level.addFreshEntity(m);
-				m.addTag(TAG);
-			}
 		}
 	}
 
@@ -185,26 +165,6 @@ final class Level8Danger {
 			level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 0.6F, 2.0F);
 			player.hurtServer(level, level.damageSources().generic(), 4.0F);
 			player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.l8_uec_shot"));
-		}
-	}
-
-	/** Spider nests: a cave spider out of the webs every ten seconds, up to five about. */
-	private static void spiders(ServerLevel level, ServerPlayer player) {
-		Side side = Level8SideCaves.SPIDERS;
-		Vec3 m = side.middle();
-		if (level.getEntitiesOfClass(CaveSpider.class, new AABB(m, m).inflate(24)).size() >= SPIDERS) return;
-		var r = level.getRandom();
-		for (int tries = 0; tries < 8; tries++) {
-			int x = (int) Math.floor(m.x) + r.nextInt(21) - 10, z = (int) Math.floor(m.z) + r.nextInt(21) - 10;
-			if (!side.open(x, z) || player.position().distanceTo(new Vec3(x, player.getY(), z)) < 6) continue;
-			BlockPos feet = new BlockPos(x, side.ground(x, z) + 1, z);
-			if (!level.getBlockState(feet).isAir() && !level.getBlockState(feet).is(Blocks.COBWEB)) continue;
-			Mob spider = EntityTypes.CAVE_SPIDER.create(level, EntitySpawnReason.EVENT);
-			if (spider == null) return;
-			spider.snapTo(x + 0.5, feet.getY(), z + 0.5, 0, 0);
-			level.addFreshEntity(spider);
-			spider.addTag(TAG);
-			return;
 		}
 	}
 
