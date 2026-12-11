@@ -373,6 +373,12 @@ public final class Level9ClientTest implements FabricClientGameTest {
 					player(s).getX(), player(s).getZ()));
 			throw new IllegalStateException("Exit " + exit + " was not tried at " + at[0] + "," + y + "," + at[1] + "; tried " + USED + "; " + state);
 		}
+		// an exit to a level that is made (10 since 2026-12-12) really goes there: come back for the next one
+		if (server.computeOnServer(s -> !Level9.is(player(s).level()))) {
+			server.runOnServer(s -> dev.noclip.backrooms.core.LevelExits.use(player(s), "9"));
+			server.waitFor(s -> Level9.is(player(s).level()), 400);
+			game.getConnection().waitForChunksRender();
+		}
 	}
 
 	/** B09: each way out is tried where it should be — the city at the highway's end, the airport, the field, the snow, the crack, the cellar. */
