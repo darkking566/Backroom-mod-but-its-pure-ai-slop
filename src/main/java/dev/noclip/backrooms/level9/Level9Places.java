@@ -43,7 +43,7 @@ final class Level9Places {
 	/** The medical center's sickbeds down the side walls: the v of each pair. */
 	static final int[] SICKBEDS = {15, 17};
 
-	enum Kind { S93, CLINIC, SHOP, TREEHOUSE }
+	enum Kind { S93, CLINIC, SHOP, TREEHOUSE, AEG }
 
 	/** One settlement: what it is and the street side whose lots {@link #FIRST_LOT} and the next it stands on. */
 	record Place(Kind kind, boolean vertical, int line, int seg, int side) {
@@ -220,6 +220,7 @@ final class Level9Places {
 			if (dy != 1) return Level9Houses.AIR;
 			if (kind == Kind.CLINIC) return clinic(away, along, u, v);
 			if (kind == Kind.SHOP) return shop(away, u, v);
+			if (kind == Kind.AEG) return aeg(away, u, v);
 			// the chief's desk (left) and the recruiter's (right), facing the doorway
 			if (v == 13 && (u >= 9 && u <= 11 || u >= 19 && u <= 21)) return DESK;
 			// bunks along the back wall, heads to it, either side of the clear way to the HQ door
@@ -270,6 +271,15 @@ final class Level9Places {
 		if ((v == BV1 - 1 || v == BV1 - 2) && (u == 8 || u == 10 || u == 21 || u == 23)) return bed(away, v == BV1 - 1);
 		if (v == BV1 - 1 && (u == HQ_U - 2 || u == HQ_U + 2)) return BARREL;
 		if (u == BU0 + 1 && (v == 16 || v == 17)) return MEDIC;
+		return Level9Houses.AIR;
+	}
+
+	/** The A.E.G. outpost's floor: the registration desk, the gear racks, four bunks. */
+	private static BlockState aeg(Direction away, int u, int v) {
+		if (v == 13 && u >= 8 && u <= 22 && u != DOORWAY && u != DOORWAY + 1) return DESK;
+		if (v == BV1 - 1 && u >= 18 && u <= 23) return BARREL;
+		if ((v == BV1 - 1 || v == BV1 - 2) && (u == 7 || u == 9 || u == 11 || u == 13)) return bed(away, v == BV1 - 1);
+		if (u == BU1 - 1 && (v == 15 || v == 16)) return RADIO;
 		return Level9Houses.AIR;
 	}
 

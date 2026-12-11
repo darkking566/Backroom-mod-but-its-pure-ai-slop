@@ -31,7 +31,9 @@ public enum ShopRole {
 	/** Level 9's village shop (the colonists' trading base): gear, tools and supplies, one stall each. */
 	L9_GEAR("l9_gear", "trader"),
 	L9_TOOLS("l9_tools", "mechanic"),
-	L9_SUPPLIES("l9_supplies", "granny");
+	L9_SUPPLIES("l9_supplies", "granny"),
+	/** Level 9's A.E.G. outpost quartermaster: registers wanderers and hands out lights once a day (no shop). */
+	L9_AEG("l9_aeg", "mechanic");
 
 	private final String id, look;
 

@@ -55,6 +55,8 @@ public final class Shops {
 	private static Map<ShopRole, List<OfferEntry>> entries;
 	/** Per role, what its prices are now for this player, in percent of the usual (a level's shortages; set at start-up). */
 	private static final Map<ShopRole, java.util.function.ToIntFunction<ServerPlayer>> MARKUPS = new java.util.concurrent.ConcurrentHashMap<>();
+	/** Per role, what a level does instead of opening a shop (e.g. Level 9's A.E.G. quartermaster hands out gear; set at start-up). */
+	private static final Map<ShopRole, java.util.function.Consumer<ServerPlayer>> ACTIONS = new java.util.concurrent.ConcurrentHashMap<>();
 
 	private record OfferEntry(ShopOffer offer, int minFloor) {
 	}
@@ -81,7 +83,9 @@ public final class Shops {
 			long now = serverPlayer.level().getGameTime();
 			Long last = LAST_OPEN.put(serverPlayer.getUUID(), now);
 			if (last != null && now - last < 5 && now >= last) return InteractionResult.SUCCESS;
-			if (role == ShopRole.MASTER) {
+			if (ACTIONS.containsKey(role)) {
+				ACTIONS.get(role).accept(serverPlayer);
+			} else if (role == ShopRole.MASTER) {
 				// No assignments any more (the user, 2026-11-30): M.E.G.'s people only trade.
 				serverPlayer.sendSystemMessage(Component.translatable("message.noclip_backrooms.commander.trade_only"));
 			} else if (role == ShopRole.WANDERER && dev.noclip.backrooms.core.story.Wanderer.talk(serverPlayer, (Person) entity)) {
@@ -203,6 +207,11 @@ public final class Shops {
 	/** A level's own rule for a role's prices (e.g. Level 9's shop dearer while its carriers' goods are short), in percent. */
 	public static void markup(ShopRole role, java.util.function.ToIntFunction<ServerPlayer> percent) {
 		MARKUPS.put(role, percent);
+	}
+
+	/** A level's own answer to a click on a role, in place of its shop. */
+	public static void action(ShopRole role, java.util.function.Consumer<ServerPlayer> action) {
+		ACTIONS.put(role, action);
 	}
 
 	/** Active offers visible to {@code player} (Black Market scales by current trip floor depth). */

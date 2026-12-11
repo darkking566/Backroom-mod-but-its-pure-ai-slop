@@ -195,6 +195,7 @@ final class Level9Exits {
 						case CLINIC -> new ExitSigns.Hint("l9.clinic_sign", ExitSigns.onWall("l9.clinic_sign", wall, facingAcross(c), 90).at(),
 								facingAcross(c), false, 90, CLINIC_RED, List.of());
 						case SHOP -> ExitSigns.onWall("l9.shop_sign", wall, facingAcross(c), 90);
+						case AEG -> ExitSigns.onWall("l9.aeg_sign", wall, facingAcross(c), 90);
 						default -> ExitSigns.onWall("l9.outpost_board", wall, facingAcross(c), 70);
 					});
 				}

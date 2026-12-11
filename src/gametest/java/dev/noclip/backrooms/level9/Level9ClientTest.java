@@ -62,6 +62,7 @@ public final class Level9ClientTest implements FabricClientGameTest {
 			b11(context, game);
 			b12(context, game);
 			b13(context, game);
+			b14(context, game);
 			b10(context, game);
 
 			// Level 8's road end (plain cave floor) -> a cave mouth in the forest.
@@ -494,7 +495,9 @@ public final class Level9ClientTest implements FabricClientGameTest {
 			p.setGameMode(GameType.SURVIVAL);
 			new net.minecraft.world.item.ItemStack(Level9Items.EXPIRED_ALMOND_WATER).finishUsingItem(p.level(), p);
 			if (dev.noclip.backrooms.core.sickness.Sickness.stage(p, mandela) != 0) throw new IllegalStateException("Expired almond water did not infect");
-			p.level().setBlockAndUpdate(p.blockPosition().east(2), net.minecraft.world.level.block.Blocks.CAMPFIRE.defaultBlockState());
+			// dry, even where the walk ended by a puddle (a waterlogged campfire is out)
+			p.level().setBlockAndUpdate(p.blockPosition().east(2), net.minecraft.world.level.block.Blocks.CAMPFIRE.defaultBlockState()
+					.setValue(net.minecraft.world.level.block.CampfireBlock.WATERLOGGED, false));
 		});
 		context.waitTicks(25);
 		server.runOnServer(s -> {
@@ -633,6 +636,80 @@ public final class Level9ClientTest implements FabricClientGameTest {
 		});
 		context.waitTicks(10);
 		shoot(context, game, "l9_b13_treehouse");
+	}
+
+	/** B14: the A.E.G. outpost (a day's lights, the patrol out and back), a noisy player told off, idle talk, the hunters. */
+	private static void b14(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		Level9Places.Place o = visit(context, game, Level9Places.Kind.AEG, 20, 11, 1);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(Level9Camp.pos(level, o, 20, 14)).add(0, 1.6, 0));
+			java.util.function.IntSupplier sticks = () -> p.getInventory().countItem(dev.noclip.backrooms.core.field.FieldKit.GLOW_STICK);
+			int had = sticks.getAsInt();
+			Level9Camp.issue(p);
+			if (sticks.getAsInt() != had + 4) throw new IllegalStateException("No lights from the A.E.G.: " + (sticks.getAsInt() - had));
+			Level9Camp.issue(p);
+			if (sticks.getAsInt() != had + 4) throw new IllegalStateException("A second kit the same day");
+			Level9Camp.talkNow(level, o);
+		});
+		context.waitTicks(30);
+		if (!server.computeOnServer(s -> Level9Camp.talked((ServerLevel) player(s).level(), o))) throw new IllegalStateException("Nobody talked at the A.E.G. outpost");
+		shoot(context, game, "l9_b14_aeg");
+		// the patrol goes out along the street and comes back
+		server.runOnServer(s -> Level9Camp.startNow((ServerLevel) player(s).level(), o));
+		for (int t = 0; t < 60 * 20 && server.computeOnServer(s -> Level9Camp.awayNow((ServerLevel) player(s).level(), o)) < 2; t += 20) context.waitTicks(20);
+		if (server.computeOnServer(s -> Level9Camp.awayNow((ServerLevel) player(s).level(), o)) < 2) throw new IllegalStateException("The patrol did not go out");
+		server.runOnServer(s -> Level9Camp.endTripNow((ServerLevel) player(s).level(), o, false));
+		context.waitTicks(40);
+		long patrol = server.computeOnServer(s -> Level9Camp.people((ServerLevel) player(s).level(), o).stream().filter(p -> Level9Camp.is(p, "patrol")).count());
+		if (patrol != 2) throw new IllegalStateException(patrol + " of the patrol back");
+		// running out in the yard gets you told off
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			BlockPos yard = Level9Camp.pos(level, o, Level9Places.DOORWAY, 5);
+			p.teleportTo(level, yard.getX() + 0.5, yard.getY(), yard.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+			p.setGameMode(GameType.SURVIVAL);
+			p.setSprinting(true);
+		});
+		for (int t = 0; t < 60 && !server.computeOnServer(s -> Level9Camp.reminded(player(s))); t += 5) {
+			server.runOnServer(s -> player(s).setSprinting(true));
+			context.waitTicks(5);
+		}
+		if (!server.computeOnServer(s -> Level9Camp.reminded(player(s)))) throw new IllegalStateException("Nobody told the running player off");
+		// the hunters come down the street, speak in passing, and go
+		boolean started = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			p.setSprinting(false);
+			p.setGameMode(GameType.CREATIVE);
+			long seed = Level9ChunkGenerator.planSeed(level.getChunkSource().randomState());
+			var street = Level9Layout.street(seed, p.getBlockX(), p.getBlockZ());
+			int[] walk = street.world(6, (int) street.along() + 60);
+			level.getChunk(new BlockPos(walk[0], 0, walk[1]));
+			int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, walk[0], walk[1]);
+			p.teleportTo(level, walk[0] + 0.5, y, walk[1] + 0.5, java.util.Set.of(), 0, 0, true);
+			return Level9Hunters.start(level, p);
+		});
+		if (!started) throw new IllegalStateException("No hunters could come down the street");
+		for (int t = 0; t < 40 * 20 && !server.computeOnServer(s -> Level9Hunters.spoke((ServerLevel) player(s).level())); t += 20) context.waitTicks(20);
+		if (!server.computeOnServer(s -> Level9Hunters.spoke((ServerLevel) player(s).level()))) throw new IllegalStateException("The hunters passed without a word: " + server.computeOnServer(s -> {
+			ServerLevel level = (ServerLevel) player(s).level();
+			var who = Level9Hunters.squad(level);
+			return "player " + player(s).position() + ", squad " + (who == null ? "gone" : who.stream().map(id -> String.valueOf(level.getEntity(id) == null ? null : level.getEntity(id).position())).toList());
+		}));
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			var who = Level9Hunters.squad(level);
+			if (who != null && level.getEntity(who.getFirst()) != null) {
+				p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, level.getEntity(who.getFirst()).getEyePosition());
+			}
+		});
+		context.waitTicks(5);
+		shoot(context, game, "l9_b14_hunters");
 	}
 
 	/** B10: Site 9.3 - its people fill in, the scavengers go out and come back (or not, and are replaced), its door leads to M.E.G. */

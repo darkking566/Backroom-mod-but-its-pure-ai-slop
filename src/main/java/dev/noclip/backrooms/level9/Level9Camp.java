@@ -90,7 +90,10 @@ final class Level9Camp {
 					new String[] {"regular", "wanderer"}, new String[] {"regular", "tourist"}),
 					Set.of("any_e", "regular"), List.of(new int[] {12, 17, Level9Places.UP}, new int[] {11, 14, Level9Places.UP},
 							new int[] {13, 14, Level9Places.UP}, new int[] {19, 11, Level9Places.UP}),
-					Set.of("any_e"), null, camp("nobody"))));
+					Set.of("any_e"), null, camp("nobody")),
+			Kind.AEG, new Plan(List.of(new String[] {"aeg_chief", "official"}, new String[] {"quartermaster", "mechanic"},
+					new String[] {"patrol", "argos"}, new String[] {"patrol", "ironfist"}),
+					Set.of("aeg_chief", "quartermaster"), DESKS, Set.of("aeg_chief", "quartermaster"), "patrol", camp("patrol"))));
 	static final int TRIP_TICKS = 4 * 60 * 20, REST_TICKS = 3 * 60 * 20;
 	/** Scavengers: the chance one is lost, comes back sick; a lodger slips away. Guards: the chance one comes back hurt. */
 	static final double LOST = 0.1, SICK = 0.08, LEAVES = 0.15, HURT = 0.3, GUARD_LOST = 0.03;
@@ -110,6 +113,8 @@ final class Level9Camp {
 
 	private static final class State {
 		final Trips.Trip trip;
+		/** When someone last did not come back (0: nobody yet); when the next idle talk may be. */
+		long lostAt, nextTalk;
 
 		State(long now) {
 			trip = new Trips.Trip(now, REST_TICKS, 2);
@@ -121,6 +126,14 @@ final class Level9Camp {
 	private static final Map<ServerLevel, ArrayDeque<String>> SENT = ServerState.track(new WeakHashMap<>());
 	/** Per level and shop: the stall whose goods the carriers did not bring in (absent: everything came). */
 	private static final Map<ServerLevel, Map<String, String>> SHORT = ServerState.track(new WeakHashMap<>());
+	/** Per player: the day the A.E.G. last gave them gear; when they were last told to keep quiet. */
+	private static final Map<java.util.UUID, Long> ISSUED = ServerState.track(new HashMap<>());
+	private static final Map<java.util.UUID, Long> REMINDED = ServerState.track(new HashMap<>());
+	/** How often people talk among themselves, and how often one tells a noisy player off (ticks). */
+	static final int TALK_TICKS = 45 * 20, REMIND_TICKS = 30 * 20;
+	/** The A.E.G.'s day of gear (decision 6: lights only). */
+	private static final List<String[]> GEAR = List.of(new String[] {"noclip_backrooms:flashlight", "1"},
+			new String[] {"noclip_backrooms:glow_stick", "4"}, new String[] {"noclip_backrooms:phosphor_flare", "2"});
 
 	/**
 	 * Level 9's plan seed (Camps.Site's key/inside/roam get no level). Every Level 9 is made from the world's seed, so
@@ -214,6 +227,7 @@ final class Level9Camp {
 		Camps.site(Level9.KEY, SITE);
 		PlayerTicks.register(Level9Camp::tick);
 		Level9Watch.quietZone((level, at) -> place(level, at) != null);
+		dev.noclip.backrooms.core.trade.Shops.action(ShopRole.L9_AEG, Level9Camp::issue);
 		for (var stall : STALLS.entrySet()) dev.noclip.backrooms.core.trade.Shops.markup(stall.getValue(), player -> {
 			Place o = player.level() instanceof ServerLevel level && Level9.is(level) ? place(level, player.blockPosition()) : null;
 			return o != null && stall.getKey().equals(SHORT.getOrDefault(player.level(), Map.of()).get(o.name())) ? SHORT_MARKUP : 100;
@@ -310,6 +324,8 @@ final class Level9Camp {
 			if (now % 20 == 0) {
 				Newcomers.fill(level, place(o));
 				if (o.kind() == Kind.CLINIC) patients(level, o, now);
+				remind(level, o);
+				talk(level, o);
 				if (o.kind() == Kind.TREEHOUSE && level.getRandom().nextDouble() < REGULAR_LEAVES) {
 					// the regulars change: one has moved on, and another will turn up in a while
 					people(level, o).stream().filter(p -> is(p, "regular")).findAny().ifPresent(Person::discard);
@@ -321,6 +337,82 @@ final class Level9Camp {
 			}
 			if (plan.goes() != null) Trips.tick(level, kind(level, o), state(level, o).trip, people(level, o), level.getRandom()::nextDouble);
 		}
+	}
+
+	/**
+	 * The A.E.G. quartermaster registers a wanderer and hands out the day's lights (decision 6: once a day each); none
+	 * while the patrol is short of people.
+	 */
+	static void issue(ServerPlayer player) {
+		ServerLevel level = player.level();
+		Place o = Level9.is(level) ? place(level, player.blockPosition()) : null;
+		if (o == null || o.kind() != Kind.AEG) return;
+		State s = state(level, o);
+		long patrol = people(level, o).stream().filter(p -> is(p, "patrol")).count() + s.trip.away.size();
+		String said;
+		long day = level.getGameTime() / 24000;
+		if (patrol < 2) said = "short";
+		else if (ISSUED.getOrDefault(player.getUUID(), -1L) == day) said = "again";
+		else {
+			ISSUED.put(player.getUUID(), day);
+			for (String[] g : GEAR) {
+				ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(g[0])), Integer.parseInt(g[1]));
+				if (!player.getInventory().add(stack)) player.drop(stack, false);
+			}
+			said = "issued";
+		}
+		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.l9.aeg." + said));
+	}
+
+	/** The watch's rule kept by everyone (四.8 rule 5): running or a lit light by a settlement gets you told off. */
+	private static void remind(ServerLevel level, Place o) {
+		for (ServerPlayer p : level.players()) {
+			if (p.isSpectator() || p.isCreative() || o.inside(p.getBlockX(), p.getBlockZ())) continue;
+			if (p.position().distanceTo(Vec3.atCenterOf(middle(level, o))) > 24) continue;
+			String what = Level9Watch.electronics(p) ? "light" : p.isSprinting() ? "run" : null;
+			if (what == null || level.getGameTime() < REMINDED.getOrDefault(p.getUUID(), 0L)) continue;
+			Person by = people(level, o).stream().filter(x -> !away(x) && x.distanceTo(p) < 16).findAny().orElse(null);
+			if (by == null) continue;
+			REMINDED.put(p.getUUID(), level.getGameTime() + REMIND_TICKS);
+			p.sendSystemMessage(line(by, "message.noclip_backrooms.l9.remind." + what));
+		}
+	}
+
+	/** Two of them idle together say a few words about how things are (四.8 rule 7), heard by whoever is near. */
+	private static void talk(ServerLevel level, Place o) {
+		State s = state(level, o);
+		long now = level.getGameTime();
+		if (now < s.nextTalk) return;
+		Vec3 at = Vec3.atCenterOf(middle(level, o));
+		List<ServerPlayer> near = level.players().stream().filter(p -> !p.isSpectator() && p.position().distanceTo(at) < 20).toList();
+		List<Person> idle = people(level, o).stream().filter(p -> !away(p)).toList();
+		if (near.isEmpty() || idle.size() < 2) return;
+		s.nextTalk = now + TALK_TICKS;
+		String topic = topic(level, o, s, now);
+		Person a = idle.get(level.getRandom().nextInt(idle.size()));
+		Person b = idle.stream().filter(p -> p != a).findAny().orElseThrow();
+		for (ServerPlayer p : near) {
+			p.sendSystemMessage(line(a, "message.noclip_backrooms.l9.talk." + topic + ".a"));
+			p.sendSystemMessage(line(b, "message.noclip_backrooms.l9.talk." + topic + ".b"));
+		}
+	}
+
+	/** What they talk about: the sick, what is short, who is out or did not come back, or nothing much. */
+	static String topic(ServerLevel level, Place o, long now) {
+		return topic(level, o, state(level, o), now);
+	}
+
+	private static String topic(ServerLevel level, Place o, State s, long now) {
+		if (o.kind() == Kind.CLINIC && !patients(level, o).isEmpty()) return "cough";
+		if (shortOf(level, o) != null) return "short";
+		if (s.lostAt != 0 && now - s.lostAt < 10 * 60 * 20) return "lost";
+		if (!s.trip.away.isEmpty()) return "out";
+		return "idle" + (int) (now / TALK_TICKS % 3);
+	}
+
+	private static Component line(Person by, String key) {
+		return Component.translatable("message.noclip_backrooms.l9.said", by.getDisplayName(), Component.translatable(key))
+				.withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC);
 	}
 
 	/** Someone at a post keeps to it and turns to whoever comes near. */
@@ -507,7 +599,7 @@ final class Level9Camp {
 
 			@Override
 			public double lost() {
-				return o.kind() == Kind.CLINIC ? GUARD_LOST : LOST;
+				return o.kind() == Kind.CLINIC || o.kind() == Kind.AEG ? GUARD_LOST : LOST;
 			}
 
 			@Override
@@ -517,6 +609,7 @@ final class Level9Camp {
 
 			@Override
 			public void home(ServerLevel l, Trips.Trip trip, List<Person> back, int lost, long now) {
+				if (lost > 0) state(l, o).lostAt = now;
 				if (o.kind() == Kind.SHOP) {
 					// what a carrier who did not come back was bringing is short until the next trip brings it
 					Map<String, String> shorts = SHORT.computeIfAbsent(l, k -> new HashMap<>());
@@ -563,6 +656,7 @@ final class Level9Camp {
 		// The clinician serves at the desk (core.trade.Shops answers the click: core.sickness.Clinic and the shop).
 		if (role.equals("clinician")) person.addTag(ShopRole.L9_CLINIC.tag());
 		if (STALLS.containsKey(role)) person.addTag(STALLS.get(role).tag());
+		if (role.equals("quartermaster")) person.addTag(ShopRole.L9_AEG.tag());
 		return person;
 	}
 
@@ -589,5 +683,18 @@ final class Level9Camp {
 	static void shortNow(ServerLevel level, Place o, @Nullable String stall) {
 		if (stall == null) SHORT.computeIfAbsent(level, k -> new HashMap<>()).remove(o.name());
 		else SHORT.computeIfAbsent(level, k -> new HashMap<>()).put(o.name(), stall);
+	}
+
+	/** Lets them talk again now; whether they did on the next second shows in {@link #talked}. */
+	static void talkNow(ServerLevel level, Place o) {
+		state(level, o).nextTalk = 0;
+	}
+
+	static boolean talked(ServerLevel level, Place o) {
+		return state(level, o).nextTalk > level.getGameTime();
+	}
+
+	static boolean reminded(ServerPlayer player) {
+		return REMINDED.getOrDefault(player.getUUID(), 0L) > player.level().getGameTime();
 	}
 }

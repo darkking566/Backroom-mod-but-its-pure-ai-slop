@@ -36,6 +36,7 @@ public final class Level9Events {
 		FlashlightRules.register(Level9.KEY, (level, player, infinite) -> new FlashlightRules.BeamModifier(
 				STANDARD_RANGE * (infinite ? 4.0 / 3.0 : 1.0) * Level9Survival.BEAM_SCALE, 12, false, (float) Level9Survival.BEAM_SCALE));
 		PlayerTicks.register(Level9Events::tick);
+		Level9Hunters.register();
 		Level9Watch.register();
 		Level9Exits.register();
 		Level9Camp.register();
