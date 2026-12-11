@@ -1015,6 +1015,8 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 				server.waitFor(s -> Headquarters.is(player(s).level()), 200);
 				System.out.println("L8 OUTPOST: walked in to z " + reached + ", through the headquarters door");
 			}
+			// Sections turn invulnerability on and the next one turns it off; with only some selected, it would stay on.
+			server.runOnServer(s -> player(s).setInvulnerable(false));
 		}
 	}
 
