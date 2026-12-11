@@ -66,6 +66,7 @@ public final class Level9ClientTest implements FabricClientGameTest {
 			b15(context, game);
 			b15b(context, game);
 			b16(context, game);
+			b17(context, game);
 			b10(context, game);
 
 			// Level 8's road end (plain cave floor) -> a cave mouth in the forest.
@@ -766,6 +767,35 @@ public final class Level9ClientTest implements FabricClientGameTest {
 			if (crater == null || !p.level().getBlockState(crater.above(2)).isAir()) throw new IllegalStateException("No crater: " + crater);
 			p.removeAllEffects();
 			p.setGameMode(GameType.CREATIVE);
+		});
+	}
+
+	/** B17: the small happenings - on the street the wings round a lamp, a porch light or a lit window; the eyes, the call, the snow. */
+	private static void b17(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		Level9Places.Place shop = visit(context, game, Level9Places.Kind.SHOP, Level9Places.DOORWAY, -5, 1);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			if (!Level9Micro.happen(level, p, Level9Micro.Kind.WINGS)) throw new IllegalStateException("No lamp for the wings near " + p.position());
+			if (Level9Micro.showing(p) != Level9Micro.Kind.WINGS) throw new IllegalStateException("The wings did not start");
+			boolean porch = Level9Micro.happen(level, p, Level9Micro.Kind.PORCH), window = Level9Micro.happen(level, p, Level9Micro.Kind.WINDOW);
+			if (!porch && !window) throw new IllegalStateException("Neither a porch light nor a window near " + p.position());
+			if (!Level9Micro.happen(level, p, Level9Micro.Kind.CALL)) throw new IllegalStateException("No call");
+			if (!Level9Micro.happen(level, p, Level9Micro.Kind.SNOW) || !p.hasAttached(Level9Watch.Data.SNOW)) throw new IllegalStateException("No snow");
+			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(Level9Camp.pos(level, shop, Level9Places.DOORWAY, -12)));
+			if (!Level9Micro.happen(level, p, Level9Micro.Kind.EYES) || Level9Micro.showing(p) != Level9Micro.Kind.EYES) throw new IllegalStateException("No eyes");
+		});
+		context.waitTicks(60);
+		shoot(context, game, "l9_b17_eyes");
+		// turning away puts them out
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, p.getEyePosition().subtract(p.getLookAngle().scale(10)));
+		});
+		context.waitTicks(10);
+		server.runOnServer(s -> {
+			if (Level9Micro.showing(player(s)) != null) throw new IllegalStateException("The eyes stayed when looked away from");
 		});
 	}
 

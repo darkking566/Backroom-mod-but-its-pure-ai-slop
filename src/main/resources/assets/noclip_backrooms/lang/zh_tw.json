@@ -4421,5 +4421,19 @@
   "message.noclip_backrooms.l9.fog.rumble": "遠方傳來低沉的轟鳴，地面在震動。",
   "graffiti.noclip_backrooms.exit.l9.clump_warning": "小心肢團\n不要進去，不要碰牆。",
   "graffiti.noclip_backrooms.exit.l9.tube_white": "亮白光的那條才是路。\n不是房子上的窗戶。",
-  "graffiti.noclip_backrooms.exit.l9.greenhouse_warm": "裡面比較暖"
+  "graffiti.noclip_backrooms.exit.l9.greenhouse_warm": "裡面比較暖",
+  "graffiti.noclip_backrooms.exit.l9.house_number": "%s",
+  "graffiti.noclip_backrooms.exit.l9.expedition_note": "（一張濕掉的紙，墨水都暈開了）\n從豎井頂上掉下來。至少這上面沒有蜘蛛。\n可是房子之間有東西在看。\n腦袋裡一直是雪花。",
+  "graffiti.noclip_backrooms.exit.l9.lost_notebook": "（一本攤開的筆記）\n我很怕黑，還是硬著頭皮走過洞穴。\n結果出來是這裡：草坪、門廊、信箱。\n過日子需要的都有，就是沒有人在過。",
+  "message.noclip_backrooms.l9.micro.help": "樹林那邊隱約傳來：「救命！拜託，誰來救救我！」",
+  "message.noclip_backrooms.l9.micro.name": "樹林那邊隱約有人在叫：「%s？」",
+  "message.noclip_backrooms.l9.micro.stars": "霧變薄了，天上有幾顆星。總覺得它們也在看你。",
+  "message.noclip_backrooms.l9.micro.stars_fewer": "星星比剛才少了。",
+  "message.noclip_backrooms.l9.micro.stars_gone": "你看著看著，又一顆星熄了。",
+  "whisper.noclip_backrooms.level9.0": "模範公民這時候都睡了。",
+  "whisper.noclip_backrooms.level9.1": "用走的，不要跑。跑步很沒禮貌。",
+  "whisper.noclip_backrooms.level9.2": "把燈關掉，鄰居要睡覺。",
+  "whisper.noclip_backrooms.level9.3": "這是個好社區，請保持下去。",
+  "whisper.noclip_backrooms.level9.4": "有人記下了你經過的時間。",
+  "whisper.noclip_backrooms.level9.5": "謝謝你讓街上保持安靜。"
 }

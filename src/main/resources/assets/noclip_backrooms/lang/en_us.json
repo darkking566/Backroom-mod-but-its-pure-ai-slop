@@ -4421,5 +4421,19 @@
   "message.noclip_backrooms.l9.fog.rumble": "A low rumble, far off. The ground trembles.",
   "graffiti.noclip_backrooms.exit.l9.clump_warning": "BEWARE OF THE CLUMP\nDo not go in. Do not touch the walls.",
   "graffiti.noclip_backrooms.exit.l9.tube_white": "the one with the WHITE light is the way.\nnot the windows on the houses.",
-  "graffiti.noclip_backrooms.exit.l9.greenhouse_warm": "it's warmer inside"
+  "graffiti.noclip_backrooms.exit.l9.greenhouse_warm": "it's warmer inside",
+  "graffiti.noclip_backrooms.exit.l9.house_number": "%s",
+  "graffiti.noclip_backrooms.exit.l9.expedition_note": "(a wet page, the ink run)\nFell from the top of the shaft. No spiders up here, at least.\nSomething watches from between the houses though.\nMy head's full of static.",
+  "graffiti.noclip_backrooms.exit.l9.lost_notebook": "(a notebook, left open)\nI hate the dark. I walked the caves anyway.\nAnd came out here: lawns, porches, mailboxes.\nEverything a life needs. Nobody living it.",
+  "message.noclip_backrooms.l9.micro.help": "From the trees, faint: \"Help! Please, someone, help!\"",
+  "message.noclip_backrooms.l9.micro.name": "From the trees, faint, someone calls: \"%s?\"",
+  "message.noclip_backrooms.l9.micro.stars": "The fog thins. A few stars up there. You could swear they're looking back.",
+  "message.noclip_backrooms.l9.micro.stars_fewer": "Fewer stars than before.",
+  "message.noclip_backrooms.l9.micro.stars_gone": "One more star goes out while you watch.",
+  "whisper.noclip_backrooms.level9.0": "Model citizens are asleep by now.",
+  "whisper.noclip_backrooms.level9.1": "Walk. Don't run. Running is rude.",
+  "whisper.noclip_backrooms.level9.2": "Lights off. The neighbours are trying to sleep.",
+  "whisper.noclip_backrooms.level9.3": "It's a good neighbourhood. Keep it that way.",
+  "whisper.noclip_backrooms.level9.4": "Someone noted the time you passed.",
+  "whisper.noclip_backrooms.level9.5": "Thank you for keeping the street quiet."
 }

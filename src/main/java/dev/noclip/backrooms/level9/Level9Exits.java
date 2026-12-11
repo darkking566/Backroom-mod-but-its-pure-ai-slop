@@ -154,9 +154,49 @@ final class Level9Exits {
 				ExitSigns.Hint hint = notice(seed, c);
 				if (hint != null) out.add(hint);
 				if (c.site() != null) words(seed, c, out);
+				else homes(seed, c, out);
+				Level9Layout.Mouth m = c.mouth();
+				// #11: the expedition's wet note in the trees by the trail up from Level 8
+				if (m != null && c.offset() == Level9Layout.MOUTH_DEPTH - 12 && c.along() == m.trailAlong() + 2) {
+					out.add(ExitSigns.onFloor("l9.expedition_note", new BlockPos(x, c.ground() + 1, z), facingAcross(c)));
+				}
 			}
 		}
 		return out;
+	}
+
+	/** Chance an empty house has the lost one's notebook on its living room floor (#12). */
+	static final double NOTEBOOK = 0.04;
+
+	/**
+	 * A house's words: its number by the front door (#4: numbers start again each block; a repeated stretch's houses all
+	 * carry the same one), and now and then the notebook in an empty one (#12).
+	 */
+	static void homes(long seed, Level9ChunkGenerator.Column c, List<ExitSigns.Hint> out) {
+		var s = c.street();
+		if (c.band() != Level9Layout.Band.LOTS || s == null) return;
+		int[] lot = Level9Houses.lotOf(c);
+		Level9Houses.House h = lot == null ? null : Level9Houses.house(seed, s, lot[0]);
+		if (h == null) return;
+		if (lot[1] == Level9Layout.DOOR_U + 1 && lot[2] == Level9Houses.V0) {
+			out.add(withArgs(ExitSigns.onWall("l9.house_number", new BlockPos(c.x(), h.floor() + 3, c.z()), facingAcross(c), 20),
+					List.of(houseNumber(s, lot[0], h.run()))));
+		}
+		if (h.kind() == Level9Houses.Kind.SHELL
+				&& Level9Layout.unit(seed, s.line() * 2 + (s.vertical() ? 1 : 0), s.seg() * 16 + lot[0] * 2 + (s.side() > 0 ? 1 : 0), 89) < NOTEBOOK) {
+			Level9Houses.Room r = h.rooms().getFirst();
+			if (lot[1] == (r.u0() + r.u1()) / 2 && lot[2] == (r.v0() + r.v1()) / 2) {
+				out.add(ExitSigns.onFloor("l9.lost_notebook", new BlockPos(c.x(), h.floor() + 2, c.z()), facingAcross(c)));
+			}
+		}
+	}
+
+	static int houseNumber(Level9Layout.Street s, int lot, boolean run) {
+		return (Math.floorMod(s.seg(), 9) + 1) * 100 + (run ? 0 : lot * 2) + (s.side() > 0 ? 1 : 2);
+	}
+
+	private static ExitSigns.Hint withArgs(ExitSigns.Hint h, List<Object> args) {
+		return new ExitSigns.Hint(h.key(), h.at(), h.facing(), h.floor(), h.width(), h.color(), args);
 	}
 
 	/** The words a place's column carries, if any. */

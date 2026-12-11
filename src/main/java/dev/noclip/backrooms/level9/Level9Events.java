@@ -38,6 +38,7 @@ public final class Level9Events {
 		PlayerTicks.register(Level9Events::tick);
 		Level9Hunters.register();
 		Level9Fog.register();
+		Level9Micro.register();
 		Level9Watch.register();
 		Level9Exits.register();
 		Level9Camp.register();

@@ -86,10 +86,22 @@ public final class Whispers {
 		return min + player.getRandom().nextInt(max - min + 1);
 	}
 
+	/** Levels with lines of their own (level key -> how many: whisper.noclip_backrooms.level&lt;key&gt;.n); fixed at start-up. */
+	private static final Map<String, Integer> OWN = new HashMap<>();
+
+	/** A level's own lines, said in its voice half the time there. */
+	public static void ownLines(String levelKey, int count) {
+		OWN.put(levelKey, count);
+	}
+
 	/** One thought, in grey italics, signed by nobody. */
 	public static void whisper(ServerPlayer player) {
-		player.sendSystemMessage(Component.translatable("whisper.noclip_backrooms." + player.getRandom().nextInt(LINES))
-				.withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+		String level = dev.noclip.backrooms.core.BackroomsDimensions.key(player.level());
+		Integer own = level == null ? null : OWN.get(level);
+		String key = own != null && player.getRandom().nextBoolean()
+				? "whisper.noclip_backrooms.level" + level + "." + player.getRandom().nextInt(own)
+				: "whisper.noclip_backrooms." + player.getRandom().nextInt(LINES);
+		player.sendSystemMessage(Component.translatable(key).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
 	}
 
 	/** Which way the wanderer is from the player, by walkie-talkie or on a wall. Returns whether a hint was given. */
