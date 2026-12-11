@@ -5,6 +5,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -30,6 +32,14 @@ final class Level9Places {
 	static final int FIRST_LOT = 2, W = 2 * Level9Layout.LOT_W, D = Level9Layout.LOT_D, H = 13;
 	/** The tree house's room (walls included) and the height of its floor; the trunk's two by two at TRUNK_U, TRUNK_V. */
 	static final int TU0 = 9, TU1 = 22, TV0 = 8, TV1 = 19, UP = 5, TRUNK_U = 15, TRUNK_V = 13;
+	/** Site 9.4's lab under the building: its depth, and the ladder shaft down at (SHAFT_U, BV1 - 1). */
+	static final int LAB_DEPTH = 6, SHAFT_U = 8;
+	/** The two outsides' walls: Site 9.5's grey ring, Demon's Dawn's black one (both closed, 四.8). */
+	static final int FORT_H = 7, DAWN_H = 10;
+	static final BlockState FORT_WALL = Blocks.POLISHED_ANDESITE.defaultBlockState(), FORT_GATE = Blocks.POLISHED_DEEPSLATE.defaultBlockState(),
+			SEARCHLIGHT = Blocks.SEA_LANTERN.defaultBlockState(), DAWN_WALL = Blocks.DEEPSLATE_BRICKS.defaultBlockState(),
+			DAWN_SPIRE = Blocks.BLACKSTONE.defaultBlockState(), DAWN_GATE = Blocks.DARK_OAK_PLANKS.defaultBlockState(),
+			PUMPKIN = Blocks.JACK_O_LANTERN.defaultBlockState();
 	/** The building (walls included), its wall height, the doorway's u, the HQ door's u in the back wall. */
 	static final int BU0 = 5, BU1 = 26, BV0 = 10, BV1 = 21, WALL = 4, DOORWAY = 15, HQ_U = 15;
 
@@ -43,7 +53,25 @@ final class Level9Places {
 	/** The medical center's sickbeds down the side walls: the v of each pair. */
 	static final int[] SICKBEDS = {15, 17};
 
-	enum Kind { S93, CLINIC, SHOP, TREEHOUSE, AEG }
+	enum Kind { S93, CLINIC, SHOP, TREEHOUSE, AEG, S94, MEGCN, DAWN, CANNIBAL }
+
+	/** The kinds every region has; the rest (四.8: 比較遠的街區群) stand in one region of each two by two. */
+	static final java.util.List<Kind> NEAR = java.util.List.of(Kind.S93, Kind.CLINIC, Kind.SHOP, Kind.TREEHOUSE, Kind.AEG);
+
+	static boolean far(Kind kind) {
+		return !NEAR.contains(kind);
+	}
+
+	/** The kinds region (ri, rj) has, in the order they take its street sides. */
+	static java.util.List<Kind> kinds(long seed, int ri, int rj) {
+		java.util.List<Kind> out = new java.util.ArrayList<>(NEAR);
+		for (Kind k : Kind.values()) {
+			if (!far(k)) continue;
+			long h = Level9Layout.hash(seed, Math.floorDiv(ri, 2), Math.floorDiv(rj, 2), 95 + k.ordinal());
+			if (Math.floorMod(h, 4L) == (Math.floorMod(ri, 2) * 2 + Math.floorMod(rj, 2))) out.add(k);
+		}
+		return out;
+	}
 
 	/** One settlement: what it is and the street side whose lots {@link #FIRST_LOT} and the next it stands on. */
 	record Place(Kind kind, boolean vertical, int line, int seg, int side) {
@@ -115,10 +143,11 @@ final class Level9Places {
 	}
 
 	private static java.util.List<Place> pick(long seed, int ri, int rj) {
-		java.util.List<Place> out = new java.util.ArrayList<>(Kind.values().length);
+		java.util.List<Kind> kinds = kinds(seed, ri, rj);
+		java.util.List<Place> out = new java.util.ArrayList<>(kinds.size());
 		int n = REGION * REGION * 4;
 		int start = (int) Math.floorMod(Level9Layout.hash(seed, ri, rj, 94), (long) n);
-		for (int k = 0; k < n && out.size() < Kind.values().length; k++) {
+		for (int k = 0; k < n && out.size() < kinds.size(); k++) {
 			int c = (start + k) % n;
 			int i = ri * REGION + c % REGION, j = rj * REGION + c / REGION % REGION;
 			boolean vertical = (c / (REGION * REGION) & 1) == 0;
@@ -128,7 +157,7 @@ final class Level9Places {
 			if (!street) continue;
 			int line = vertical ? i : j, seg = vertical ? j : i;
 			if (Level9Layout.mouth(seed, vertical, line, seg, side) != null) continue;
-			out.add(new Place(Kind.values()[out.size()], vertical, line, seg, side));
+			out.add(new Place(kinds.get(out.size()), vertical, line, seg, side));
 		}
 		return java.util.List.copyOf(out);
 	}
@@ -196,8 +225,12 @@ final class Level9Places {
 
 	/** The plan block at lot coordinates; null keeps the (flattened) ground as it is. */
 	static @Nullable BlockState at(Kind kind, Street s, int u, int v, int dy) {
-		if (u < 0 || u >= W || v < 0 || v >= D || dy < 0) return null;
+		if (u < 0 || u >= W || v < 0 || v >= D) return null;
+		if (kind == Kind.S94 && dy < 0) return lab(Level9Houses.away(s), u, v, dy);
+		if (dy < 0) return null;
 		if (kind == Kind.TREEHOUSE) return treehouse(s, u, v, dy);
+		if (kind == Kind.MEGCN || kind == Kind.DAWN) return walled(kind, u, v, dy);
+		if (kind == Kind.S94 && u == SHAFT_U && v == BV1 - 1 && dy <= 1) return ladder(Level9Houses.away(s));
 		boolean building = u >= BU0 && u <= BU1 && v >= BV0 && v <= BV1;
 		boolean wall = building && (u == BU0 || u == BU1 || v == BV0 || v == BV1);
 		if (dy == 0) return wall ? CONCRETE : building ? FLOOR : null;
@@ -207,20 +240,30 @@ final class Level9Places {
 			if (dy == WALL + 1) return CONCRETE;
 			if (dy > WALL + 1) return Level9Houses.AIR;
 			if (wall) {
-				if (v == BV0 && (u == DOORWAY || u == DOORWAY + 1) && dy <= 2) return Level9Houses.AIR;
+				if (v == BV0 && (u == DOORWAY || u == DOORWAY + 1) && dy <= 2) {
+					// the cannibals' place has a pair of front doors, to shut behind a guest (Level9Camp's siege)
+					if (kind != Kind.CANNIBAL) return Level9Houses.AIR;
+					return Level9Houses.OPEN_DOOR.setValue(DoorBlock.FACING, away.getOpposite())
+							.setValue(DoorBlock.HINGE, u == DOORWAY ? DoorHingeSide.LEFT : DoorHingeSide.RIGHT)
+							.setValue(DoorBlock.HALF, dy == 1 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
+				}
 				if (kind == Kind.S93 && v == BV1 && u == HQ_U && dy <= 2) return HQ_DOOR.setValue(BlockStateProperties.HORIZONTAL_FACING, along)
 						.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, dy == 1 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
-				if (v == BV0 && (u == 8 || u == 9 || u == 22 || u == 23) && (dy == 2 || dy == 3)) return Level9Houses.WINDOW;
+				if (v == BV0 && (u == 8 || u == 9 || u == 22 || u == 23) && (dy == 2 || dy == 3)) return kind == Kind.S94 ? Level9Houses.AIR : Level9Houses.WINDOW;
+				// Site 9.4: long empty, the walls broken through here and there
+				if (kind == Kind.S94 && dy >= 2 && Math.floorMod(u * 7 + v * 13 + dy * 5, 11) == 0) return Level9Houses.AIR;
 				return CONCRETE;
 			}
 			if (dy == WALL) {
-				if ((u == 10 || u == 21) && v == 15 || u == HQ_U && (v == 12 || v == 18)) return Level9Houses.CEILING_LIGHT;
+				if (kind != Kind.S94 && ((u == 10 || u == 21) && v == 15 || u == HQ_U && (v == 12 || v == 18))) return Level9Houses.CEILING_LIGHT;
 				return Level9Houses.AIR;
 			}
 			if (dy != 1) return Level9Houses.AIR;
 			if (kind == Kind.CLINIC) return clinic(away, along, u, v);
 			if (kind == Kind.SHOP) return shop(away, u, v);
 			if (kind == Kind.AEG) return aeg(away, u, v);
+			if (kind == Kind.S94) return office(away, u, v);
+			if (kind == Kind.CANNIBAL) return cannibal(away, u, v);
 			// the chief's desk (left) and the recruiter's (right), facing the doorway
 			if (v == 13 && (u >= 9 && u <= 11 || u >= 19 && u <= 21)) return DESK;
 			// bunks along the back wall, heads to it, either side of the clear way to the HQ door
@@ -272,6 +315,67 @@ final class Level9Places {
 		if (v == BV1 - 1 && (u == HQ_U - 2 || u == HQ_U + 2)) return BARREL;
 		if (u == BU0 + 1 && (v == 16 || v == 17)) return MEDIC;
 		return Level9Houses.AIR;
+	}
+
+	private static BlockState ladder(Direction away) {
+		return Blocks.LADDER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, away.getOpposite());
+	}
+
+	/** The cannibals' tells (decision 7): the kitchen's freezer and the jars of eyes, in the back corner. */
+	static final int FREEZER_U = BU1 - 1, FREEZER_V = BV1 - 1, JARS_U = BU1 - 3;
+	static final BlockState FREEZER = Blocks.QUARTZ_PILLAR.defaultBlockState(), JAR = Blocks.TINTED_GLASS.defaultBlockState();
+
+	/** The cannibals' place: a warm welcome desk, bunks made up for guests, a big table, and the kitchen at the back. */
+	private static BlockState cannibal(Direction away, int u, int v) {
+		if (v == 13 && u >= 13 && u <= 17) return DESK;
+		if ((v == BV1 - 1 || v == BV1 - 2) && (u == 6 || u == 8 || u == 10 || u == 12)) return bed(away, v == BV1 - 1);
+		if (v == 16 && u >= 17 && u <= 21) return DESK;
+		if (u == FREEZER_U && v == FREEZER_V) return FREEZER;
+		if (v == BV1 - 1 && (u == JARS_U || u == JARS_U - 1)) return JAR;
+		if (v == BV1 - 1 && u == FREEZER_U - 4) return MEDIC;
+		return Level9Houses.AIR;
+	}
+
+	/** Site 9.4's offices above: rows of desks, the filing cabinets (searched once, Level9CupboardBlock) along the front. */
+	private static BlockState office(Direction away, int u, int v) {
+		if ((v == 13 || v == 17) && (u >= 11 && u <= 13 || u >= 18 && u <= 20)) return DESK;
+		if ((v == 14 || v == 18) && (u == 12 || u == 19)) return Level9Houses.CHAIR;
+		if (v == BV0 + 1 && (u >= 6 && u <= 7 || u >= 24 && u <= 25)) return Level9Houses.CUPBOARD.setValue(BlockStateProperties.HORIZONTAL_FACING, away);
+		return Level9Houses.AIR;
+	}
+
+	/**
+	 * Site 9.4's research level under the offices (Fandom: 地下研究區, strictly apart from above): the sample store's
+	 * cabinets (rarer finds, Level9CupboardBlock), the benches, a desk, a few lights still on; down the ladder only.
+	 */
+	private static @Nullable BlockState lab(Direction away, int u, int v, int dy) {
+		if (dy < -LAB_DEPTH || u < BU0 || u > BU1 || v < BV0 || v > BV1) return null;
+		if (u == SHAFT_U && v == BV1 - 1) return dy == -LAB_DEPTH ? CONCRETE : ladder(away);
+		if (dy == -LAB_DEPTH || u == BU0 || u == BU1 || v == BV0 || v == BV1) return CONCRETE;
+		if (dy == -1) return (u == 11 || u == 20) && v == 15 ? Level9Houses.CEILING_LIGHT : Level9Houses.AIR;
+		if (dy != -LAB_DEPTH + 1) return Level9Houses.AIR;
+		if (v == BV0 + 1 && u >= 9 && u <= 22) return Level9Houses.CUPBOARD.setValue(BlockStateProperties.HORIZONTAL_FACING, away);
+		if (v == 16 && (u >= 17 && u <= 19)) return LAB;
+		if (v == 16 && u == 12) return DESK;
+		return Level9Houses.AIR;
+	}
+
+	/** Site 9.5 or Demon's Dawn from outside: a closed ring of wall round the lot, a shut gate, a roof over it all. */
+	private static @Nullable BlockState walled(Kind kind, int u, int v, int dy) {
+		boolean dawn = kind == Kind.DAWN;
+		int h = dawn ? DAWN_H : FORT_H;
+		if (u < 1 || u > W - 2 || v < 2 || v > D - 1 || dy == 0) return null;
+		boolean edge = u == 1 || u == W - 2 || v == 2 || v == D - 1;
+		boolean corner = (u == 1 || u == W - 2) && (v == 2 || v == D - 1);
+		if (corner && dy > h) {
+			if (dawn) return dy <= h + 4 ? DAWN_SPIRE : null;
+			return dy == h + 1 ? FORT_WALL : dy == h + 2 ? SEARCHLIGHT : null;
+		}
+		if (dy > h) return dawn && edge && dy == h + 1 && Math.floorMod(u + v, 4) == 0 ? PUMPKIN : null;
+		if (dy == h) return dawn ? DAWN_WALL : FORT_WALL;
+		if (!edge) return Level9Houses.AIR;
+		if (v == 2 && u >= DOORWAY - 1 && u <= DOORWAY + 2 && dy <= 4) return dawn ? DAWN_GATE : FORT_GATE;
+		return dawn ? DAWN_WALL : FORT_WALL;
 	}
 
 	/** The A.E.G. outpost's floor: the registration desk, the gear racks, four bunks. */

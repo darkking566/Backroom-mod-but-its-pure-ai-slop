@@ -93,7 +93,20 @@ final class Level9Camp {
 					Set.of("any_e"), null, camp("nobody")),
 			Kind.AEG, new Plan(List.of(new String[] {"aeg_chief", "official"}, new String[] {"quartermaster", "mechanic"},
 					new String[] {"patrol", "argos"}, new String[] {"patrol", "ironfist"}),
-					Set.of("aeg_chief", "quartermaster"), DESKS, Set.of("aeg_chief", "quartermaster"), "patrol", camp("patrol"))));
+					Set.of("aeg_chief", "quartermaster"), DESKS, Set.of("aeg_chief", "quartermaster"), "patrol", camp("patrol")),
+			Kind.S94, new Plan(List.of(), Set.of(), List.of(), Set.of(), null, camp("nobody")),
+			Kind.MEGCN, new Plan(List.of(new String[] {"fort_guard", "uec"}, new String[] {"fort_guard", "uec"}, new String[] {"fort_guard", "official"}),
+					Set.of("fort_guard"), List.of(new int[] {Level9Places.DOORWAY - 2, 1, 0}, new int[] {Level9Places.DOORWAY + 3, 1, 0},
+							new int[] {Level9Places.DOORWAY + 6, 1, 0}), Set.of(), null, camp("nobody")),
+			Kind.DAWN, new Plan(List.of(new String[] {"dawn_guard", "remodeler"}, new String[] {"dawn_guard", "jerry"},
+					new String[] {"dawn_guard", "remodeler"}, new String[] {"dawn_guard", "jerry"}),
+					Set.of("dawn_guard"), List.of(new int[] {4, 1, 0}, new int[] {Level9Places.DOORWAY - 2, 1, 0},
+							new int[] {Level9Places.DOORWAY + 3, 1, 0}, new int[] {Level9Places.W - 5, 1, 0}), Set.of(), null, camp("nobody")),
+			Kind.CANNIBAL, new Plan(List.of(new String[] {"host", "colonist"}, new String[] {"greeter", "granny"}, new String[] {"greeter", "student"},
+					new String[] {"cook", "mechanic"}, new String[] {"guest", "drifter"}, new String[] {"guest", "clerk"}),
+					Set.of("host", "greeter", "cook"), List.of(new int[] {15, 14, 0}, new int[] {Level9Places.DOORWAY - 3, 0, 0},
+							new int[] {Level9Places.DOORWAY + 4, 0, 0}, new int[] {Level9Places.FREEZER_U - 2, Level9Places.FREEZER_V - 1, 0}),
+					Set.of(), null, camp("nobody"))));
 	static final int TRIP_TICKS = 4 * 60 * 20, REST_TICKS = 3 * 60 * 20;
 	/** Scavengers: the chance one is lost, comes back sick; a lodger slips away. Guards: the chance one comes back hurt. */
 	static final double LOST = 0.1, SICK = 0.08, LEAVES = 0.15, HURT = 0.3, GUARD_LOST = 0.03;
@@ -131,6 +144,17 @@ final class Level9Camp {
 	private static final Map<java.util.UUID, Long> REMINDED = ServerState.track(new HashMap<>());
 	/** How often people talk among themselves, and how often one tells a noisy player off (ticks). */
 	static final int TALK_TICKS = 45 * 20, REMIND_TICKS = 30 * 20;
+	/** The cannibals (decision 7): how long a guest may stay inside before they close in; how near a tell gives them away. */
+	static final int STAY_TICKS = 3 * 60 * 20, FED_TICKS = 10 * 60 * 20;
+	static final double TELL = 2.5;
+	/** Per level and place: whom the cannibals are closing in on; the places whose people were all killed. */
+	private static final Map<ServerLevel, Map<String, java.util.UUID>> SIEGES = ServerState.track(new WeakHashMap<>());
+	private static final Map<ServerLevel, Set<String>> DISPERSED = ServerState.track(new WeakHashMap<>());
+	/** Per player: when they came into a cannibals' place; when the host last fed them. */
+	private static final Map<java.util.UUID, Long> GUEST_SINCE = ServerState.track(new HashMap<>());
+	private static final Map<java.util.UUID, Long> FED = ServerState.track(new HashMap<>());
+	/** What Demon's Dawn's guards do to someone on their lot, each second (they throw things; no fight to win). */
+	static final float DAWN_HIT = 3;
 	/** The A.E.G.'s day of gear (decision 6: lights only). */
 	private static final List<String[]> GEAR = List.of(new String[] {"noclip_backrooms:flashlight", "1"},
 			new String[] {"noclip_backrooms:glow_stick", "4"}, new String[] {"noclip_backrooms:phosphor_flare", "2"});
@@ -226,8 +250,12 @@ final class Level9Camp {
 	static void register() {
 		Camps.site(Level9.KEY, SITE);
 		PlayerTicks.register(Level9Camp::tick);
-		Level9Watch.quietZone((level, at) -> place(level, at) != null);
+		Level9Watch.quietZone((level, at) -> {
+			Place o = place(level, at);
+			return o != null && safe(o.kind());
+		});
 		dev.noclip.backrooms.core.trade.Shops.action(ShopRole.L9_AEG, Level9Camp::issue);
+		dev.noclip.backrooms.core.trade.Shops.action(ShopRole.L9_HOST, Level9Camp::feed);
 		for (var stall : STALLS.entrySet()) dev.noclip.backrooms.core.trade.Shops.markup(stall.getValue(), player -> {
 			Place o = player.level() instanceof ServerLevel level && Level9.is(level) ? place(level, player.blockPosition()) : null;
 			return o != null && stall.getKey().equals(SHORT.getOrDefault(player.level(), Map.of()).get(o.name())) ? SHORT_MARKUP : 100;
@@ -237,10 +265,15 @@ final class Level9Camp {
 				!(entity.level() instanceof ServerLevel level && Level9.is(level) && peaceful(level, entity.blockPosition())));
 	}
 
+	/** A settlement that takes people in (its grounds are quiet, inside is a camp); not the ruin, the fortress or the party. */
+	static boolean safe(Kind kind) {
+		return kind != Kind.S94 && kind != Kind.MEGCN && kind != Kind.DAWN;
+	}
+
 	/** Inside the tree house's fence, where nobody can be hurt. */
 	static boolean peaceful(ServerLevel level, BlockPos at) {
 		Place o = place(level, at);
-		return o != null && o.kind() == Kind.TREEHOUSE;
+		return o != null && o.kind() == Kind.TREEHOUSE && o.local(at.getX(), at.getZ())[1] >= 1;
 	}
 
 	/** The stall of a shop short of its goods, or null. */
@@ -322,15 +355,18 @@ final class Level9Camp {
 		for (Place o : watched(level)) {
 			Plan plan = PLANS.get(o.kind());
 			if (now % 20 == 0) {
-				Newcomers.fill(level, place(o));
+				if (!dispersed(level, o)) Newcomers.fill(level, place(o));
 				if (o.kind() == Kind.CLINIC) patients(level, o, now);
-				remind(level, o);
-				talk(level, o);
+				if (safe(o.kind())) {
+					remind(level, o);
+					talk(level, o);
+				} else guard(level, o);
 				if (o.kind() == Kind.TREEHOUSE && level.getRandom().nextDouble() < REGULAR_LEAVES) {
 					// the regulars change: one has moved on, and another will turn up in a while
 					people(level, o).stream().filter(p -> is(p, "regular")).findAny().ifPresent(Person::discard);
 				}
 			}
+			if (o.kind() == Kind.CANNIBAL && cannibals(level, o, now)) continue;
 			for (Person person : people(level, o)) {
 				if (plan.posted().stream().anyMatch(role -> is(person, role))) post(level, o, person);
 				else if (!away(person) && Camps.lives(level, person)) Camps.tick(level, person, now);
@@ -362,6 +398,134 @@ final class Level9Camp {
 			said = "issued";
 		}
 		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.l9.aeg." + said));
+	}
+
+	/**
+	 * The guards outside Site 9.5 and Demon's Dawn: the fortress's turn you away (it is not open, 四.8); the party's warn
+	 * you off the sign and strike whoever steps onto their lot (they hate people). Once a second.
+	 */
+	private static void guard(ServerLevel level, Place o) {
+		if (o.kind() == Kind.S94) return;
+		boolean dawn = o.kind() == Kind.DAWN;
+		for (ServerPlayer p : level.players()) {
+			if (p.isSpectator() || !o.grounds(p.getBlockX(), p.getBlockZ())) continue;
+			Person by = people(level, o).stream().filter(x -> x.distanceTo(p) < 12).min(java.util.Comparator.comparingDouble(x -> x.distanceTo(p))).orElse(null);
+			if (by == null) continue;
+			boolean crossed = o.local(p.getBlockX(), p.getBlockZ())[1] >= 1;
+			if (dawn && crossed && !p.isCreative()) {
+				p.hurtServer(level, level.damageSources().mobAttack(by), DAWN_HIT);
+				if (level.getGameTime() >= REMINDED.getOrDefault(p.getUUID(), 0L)) {
+					REMINDED.put(p.getUUID(), level.getGameTime() + REMIND_TICKS);
+					p.sendSystemMessage(line(by, "message.noclip_backrooms.l9.dawn.attack"));
+				}
+				continue;
+			}
+			if (level.getGameTime() < REMINDED.getOrDefault(p.getUUID(), 0L)) continue;
+			REMINDED.put(p.getUUID(), level.getGameTime() + REMIND_TICKS);
+			p.sendSystemMessage(line(by, "message.noclip_backrooms.l9." + (dawn ? "dawn.warn" : "fort.away")));
+		}
+	}
+
+	/** The host's welcome: free food for a guest (once in ten minutes), and a bed for the night if they like. */
+	static void feed(ServerPlayer player) {
+		ServerLevel level = player.level();
+		Place o = Level9.is(level) ? place(level, player.blockPosition()) : null;
+		if (o == null || o.kind() != Kind.CANNIBAL) return;
+		boolean fed = level.getGameTime() < FED.getOrDefault(player.getUUID(), Long.MIN_VALUE / 2) + FED_TICKS;
+		if (!fed) {
+			FED.put(player.getUUID(), level.getGameTime());
+			for (var stack : List.of(new ItemStack(net.minecraft.world.item.Items.COOKED_PORKCHOP, 2),
+					new ItemStack(BuiltInRegistries.ITEM.getValue(dev.noclip.backrooms.BackroomsMod.id("almond_water"))))) {
+				if (!player.getInventory().add(stack)) player.drop(stack, false);
+			}
+		}
+		player.sendSystemMessage(Component.translatable("message.noclip_backrooms.l9.cannibal." + (fed ? "again" : "fed")));
+	}
+
+	/**
+	 * The cannibals' place, each tick: greeters call to whoever passes; a guest who goes near the freezer or the jars, or
+	 * stays too long, has the doors shut behind them and everyone closing in; killing them all ends it for good there.
+	 * Returns true while they are closing in (their usual life is off).
+	 */
+	private static boolean cannibals(ServerLevel level, Place o, int now) {
+		Map<String, java.util.UUID> sieges = SIEGES.computeIfAbsent(level, k -> new HashMap<>());
+		List<Person> them = people(level, o).stream().filter(Person::isAlive).toList();
+		java.util.UUID target = sieges.get(o.name());
+		if (target == null) {
+			if (now % 20 != 0) return false;
+			for (ServerPlayer p : level.players()) {
+				if (p.isSpectator() || !o.grounds(p.getBlockX(), p.getBlockZ())) continue;
+				if (!o.inside(p.getBlockX(), p.getBlockZ())) {
+					GUEST_SINCE.remove(p.getUUID());
+					Person greeter = them.stream().filter(x -> is(x, "greeter") && x.distanceTo(p) < 10).findAny().orElse(null);
+					if (greeter != null && level.getGameTime() >= REMINDED.getOrDefault(p.getUUID(), 0L)) {
+						REMINDED.put(p.getUUID(), level.getGameTime() + REMIND_TICKS);
+						p.sendSystemMessage(line(greeter, "message.noclip_backrooms.l9.cannibal.welcome"));
+					}
+					continue;
+				}
+				long since = GUEST_SINCE.computeIfAbsent(p.getUUID(), k -> level.getGameTime());
+				boolean tell = Vec3.atCenterOf(pos(level, o, Level9Places.FREEZER_U, Level9Places.FREEZER_V)).distanceTo(p.position()) < TELL + 0.5
+						|| Vec3.atCenterOf(pos(level, o, Level9Places.JARS_U, Level9Places.FREEZER_V)).distanceTo(p.position()) < TELL + 0.5;
+				if (!p.isCreative() && !them.isEmpty() && (tell || level.getGameTime() - since > STAY_TICKS)) {
+					sieges.put(o.name(), p.getUUID());
+					doors(level, o, false);
+					p.sendSystemMessage(line(them.getFirst(), "message.noclip_backrooms.l9.cannibal." + (tell ? "seen" : "stayed")));
+					return true;
+				}
+			}
+			return false;
+		}
+		ServerPlayer prey = level.getPlayerByUUID(target) instanceof ServerPlayer sp ? sp : null;
+		if (them.isEmpty() || prey == null || !prey.isAlive() || prey.isSpectator()
+				|| prey.position().distanceTo(Vec3.atCenterOf(middle(level, o))) > 32) {
+			if (them.isEmpty()) DISPERSED.computeIfAbsent(level, k -> new java.util.HashSet<>()).add(o.name());
+			sieges.remove(o.name());
+			GUEST_SINCE.remove(target);
+			return false;
+		}
+		for (Person p : them) {
+			Vec3 gap = new Vec3(prey.getX() - p.getX(), 0, prey.getZ() - p.getZ());
+			Camps.face(p, prey.getEyePosition());
+			if (gap.horizontalDistance() > 1.6) {
+				Vec3 step = gap.normalize().scale(0.13);
+				p.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(step.x, -0.1, step.z));
+				if (p.horizontalCollision) p.setPos(p.getX(), p.getY() + 0.6, p.getZ());
+			} else if ((now + p.getId()) % 20 == 0) {
+				prey.hurtServer(level, level.damageSources().mobAttack(p), CANNIBAL_HIT);
+			}
+		}
+		return true;
+	}
+
+	/** What one of them does to their guest each second, once beside them. */
+	static final float CANNIBAL_HIT = 2;
+
+	/** Shuts (or opens) the cannibals' front doors. */
+	private static void doors(ServerLevel level, Place o, boolean open) {
+		for (int u = Level9Places.DOORWAY; u <= Level9Places.DOORWAY + 1; u++) {
+			for (int dy = 0; dy <= 1; dy++) {
+				BlockPos at = pos(level, o, u, Level9Places.BV0).above(dy);
+				BlockState state = level.getBlockState(at);
+				if (state.hasProperty(net.minecraft.world.level.block.DoorBlock.OPEN)) {
+					level.setBlock(at, state.setValue(net.minecraft.world.level.block.DoorBlock.OPEN, open), net.minecraft.world.level.block.Block.UPDATE_ALL);
+				}
+			}
+		}
+	}
+
+	/** Whether a door is one the cannibals are holding shut. */
+	static boolean sealed(ServerLevel level, BlockPos at) {
+		Place o = place(level, at);
+		return o != null && o.kind() == Kind.CANNIBAL && SIEGES.getOrDefault(level, Map.of()).containsKey(o.name());
+	}
+
+	static boolean dispersed(ServerLevel level, Place o) {
+		return DISPERSED.getOrDefault(level, Set.of()).contains(o.name());
+	}
+
+	static java.util.@Nullable UUID siege(ServerLevel level, Place o) {
+		return SIEGES.getOrDefault(level, Map.of()).get(o.name());
 	}
 
 	/** The watch's rule kept by everyone (四.8 rule 5): running or a lit light by a settlement gets you told off. */
@@ -657,6 +821,7 @@ final class Level9Camp {
 		if (role.equals("clinician")) person.addTag(ShopRole.L9_CLINIC.tag());
 		if (STALLS.containsKey(role)) person.addTag(STALLS.get(role).tag());
 		if (role.equals("quartermaster")) person.addTag(ShopRole.L9_AEG.tag());
+		if (role.equals("host")) person.addTag(ShopRole.L9_HOST.tag());
 		return person;
 	}
 
@@ -697,4 +862,9 @@ final class Level9Camp {
 	static boolean reminded(ServerPlayer player) {
 		return REMINDED.getOrDefault(player.getUUID(), 0L) > player.level().getGameTime();
 	}
+
+	static void forgetReminded(ServerPlayer player) {
+		REMINDED.remove(player.getUUID());
+	}
+
 }

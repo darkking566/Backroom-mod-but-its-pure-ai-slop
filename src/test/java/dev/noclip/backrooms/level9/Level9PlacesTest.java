@@ -28,7 +28,7 @@ class Level9PlacesTest {
 		for (int k = 0; k < 40; k++) {
 			int x = (int) (Level9Layout.unit(SEED, k, 0, 1) * 200_000) - 100_000, z = (int) (Level9Layout.unit(SEED, k, 1, 1) * 200_000) - 100_000;
 			var spot = Level9Layout.landing(SEED, Level9Layout.Landing.STREET, x, z);
-			for (Level9Places.Kind kind : Level9Places.Kind.values()) {
+			for (Level9Places.Kind kind : Level9Places.NEAR) {
 				Place o = Level9Places.nearest(SEED, (int) spot.x(), (int) spot.z(), kind);
 				assertNotNull(o, "no " + kind + " near " + x + "," + z);
 				int[] m = o.world(Level9Places.W / 2, Level9Places.D / 2);
@@ -37,6 +37,33 @@ class Level9PlacesTest {
 			}
 		}
 		assertTrue(far <= 8, far + " of 80 (arrival, kind) pairs have their nearest outpost more than two regions off");
+	}
+
+	@Test
+	void theFarOnesAreWithinFourRegionsOfAnyArrival() {
+		for (int k = 0; k < 20; k++) {
+			int x = (int) (Level9Layout.unit(SEED, k, 2, 1) * 200_000) - 100_000, z = (int) (Level9Layout.unit(SEED, k, 3, 1) * 200_000) - 100_000;
+			for (Level9Places.Kind kind : Level9Places.Kind.values()) {
+				if (!Level9Places.far(kind)) continue;
+				Place o = Level9Places.nearest(SEED, x, z, kind);
+				assertNotNull(o, "no " + kind + " near " + x + "," + z);
+				int[] m = o.world(Level9Places.W / 2, Level9Places.D / 2);
+				assertTrue(Math.hypot(m[0] - x, m[1] - z) < 4 * Level9Places.REGION * Level9Layout.CELL, kind + " too far from " + x + "," + z);
+			}
+		}
+	}
+
+	@Test
+	void siteNinePointFourHasItsLabBelowAndALadderDown() {
+		Place o = Level9Places.nearest(SEED, 0, 0, Level9Places.Kind.S94);
+		assertNotNull(o);
+		int floor = Level9Places.floor(SEED, o);
+		int[] w = o.world(Level9Places.SHAFT_U, Level9Places.BV1 - 1);
+		var c = Level9ChunkGenerator.column(SEED, w[0], w[1], false);
+		for (int dy = -Level9Places.LAB_DEPTH + 1; dy <= 1; dy++) assertTrue(Level9ChunkGenerator.blockAt(SEED, c, floor + dy).is(Blocks.LADDER), "no ladder at " + dy);
+		int[] in = o.world(15, 15);
+		var lab = Level9ChunkGenerator.column(SEED, in[0], in[1], false);
+		assertTrue(Level9ChunkGenerator.blockAt(SEED, lab, floor - 3).isAir(), "the lab is not hollow");
 	}
 
 	@Test

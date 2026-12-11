@@ -63,6 +63,8 @@ public final class Level9ClientTest implements FabricClientGameTest {
 			b12(context, game);
 			b13(context, game);
 			b14(context, game);
+			b15(context, game);
+			b15b(context, game);
 			b10(context, game);
 
 			// Level 8's road end (plain cave floor) -> a cave mouth in the forest.
@@ -628,10 +630,19 @@ public final class Level9ClientTest implements FabricClientGameTest {
 			ServerPlayer p = player(s);
 			ServerLevel level = (ServerLevel) p.level();
 			p.setGameMode(GameType.SURVIVAL);
+			p.setInvulnerable(false);
 			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(Level9Camp.pos(level, tree, 12, 16)).add(0, Level9Places.UP + 1, 0));
 			float before = p.getHealth();
 			p.hurtServer(level, level.damageSources().generic(), 4);
 			if (p.getHealth() < before) throw new IllegalStateException("Hurt inside the tree house");
+			// and the same blow does land outside its fence (so the rule above is what kept it off)
+			BlockPos out = Level9Camp.pos(level, tree, Level9Places.DOORWAY, -4);
+			p.teleportTo(level, out.getX() + 0.5, out.getY(), out.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+			p.hurtServer(level, level.damageSources().generic(), 4);
+			if (p.getHealth() >= before) throw new IllegalStateException("Not hurt outside the tree house either");
+			p.setHealth(p.getMaxHealth());
+			BlockPos back = Level9Camp.pos(level, tree, 12, 11).above(Level9Places.UP);
+			p.teleportTo(level, back.getX() + 0.5, back.getY(), back.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
 			p.setGameMode(GameType.CREATIVE);
 		});
 		context.waitTicks(10);
@@ -710,6 +721,135 @@ public final class Level9ClientTest implements FabricClientGameTest {
 		});
 		context.waitTicks(5);
 		shoot(context, game, "l9_b14_hunters");
+	}
+
+	/** Looks at a spot of a settlement (lot coordinates and height above its floor). */
+	private static void look(TestSingleplayerContext game, Level9Places.Place o, int u, int v, int dy) {
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(Level9Camp.pos(level, o, u, v).above(dy)));
+		});
+	}
+
+	private static final net.minecraft.world.Difficulty[] DIFFICULTY_BEFORE = {net.minecraft.world.Difficulty.PEACEFUL};
+
+	/** B15a: Site 9.4's offices and the lab under them; Site 9.5's guards turn you away; Demon's Dawn strikes trespassers. */
+	private static void b15(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		Level9Places.Place ruin = visit(context, game, Level9Places.Kind.S94, Level9Places.DOORWAY, 3, 1);
+		look(game, ruin, Level9Places.DOORWAY, Level9Places.BV0, 3);
+		context.waitTicks(5);
+		shoot(context, game, "l9_b15_s94");
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			BlockPos at = Level9Camp.pos(level, ruin, 15, 18).below(Level9Places.LAB_DEPTH);
+			p.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+			BlockPos cabinet = Level9Camp.pos(level, ruin, 15, Level9Places.BV0 + 1).below(Level9Places.LAB_DEPTH);
+			if (!level.getBlockState(cabinet).is(Level9Blocks.CUPBOARD)) throw new IllegalStateException("No sample cabinet at " + cabinet + ": " + level.getBlockState(cabinet));
+			if (!Level9CupboardBlock.sampleStore(level, cabinet)) throw new IllegalStateException("The lab's cabinet is not Site 9.4's sample store");
+			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(cabinet));
+		});
+		context.waitTicks(10);
+		shoot(context, game, "l9_b15_s94_lab");
+		Level9Places.Place fort = visit(context, game, Level9Places.Kind.MEGCN, Level9Places.DOORWAY, -3, 1);
+		server.runOnServer(s -> Level9Camp.forgetReminded(player(s)));
+		context.waitTicks(30);
+		if (!server.computeOnServer(s -> Level9Camp.reminded(player(s)))) throw new IllegalStateException("Site 9.5's guards said nothing");
+		look(game, fort, Level9Places.DOORWAY, 2, 4);
+		context.waitTicks(5);
+		shoot(context, game, "l9_b15_megcn");
+		Level9Places.Place dawn = visit(context, game, Level9Places.Kind.DAWN, Level9Places.DOORWAY, -3, 1);
+		look(game, dawn, Level9Places.DOORWAY, 2, 5);
+		context.waitTicks(5);
+		shoot(context, game, "l9_b15_dawn");
+		float before = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			DIFFICULTY_BEFORE[0] = s.getWorldData().getDifficulty();
+			BlockPos lot = Level9Camp.pos(level, dawn, 8, 1);
+			p.teleportTo(level, lot.getX() + 0.5, lot.getY(), lot.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+			p.setGameMode(GameType.SURVIVAL);
+			// other levels' tests may leave the player invulnerable; this check needs the blows to land
+			p.setInvulnerable(false);
+			p.setHealth(p.getMaxHealth());
+			// a guard's blow scales with difficulty, so nothing on peaceful (the test world's)
+			s.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+			return p.getHealth();
+		});
+		context.waitTicks(45);
+		float after = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			float h = p.getHealth();
+			p.setGameMode(GameType.CREATIVE);
+			p.setHealth(p.getMaxHealth());
+			s.setDifficulty(DIFFICULTY_BEFORE[0], true);
+			return h;
+		});
+		if (after >= before) throw new IllegalStateException("Demon's Dawn let someone stand on its lot: health " + before + " -> " + after);
+	}
+
+	/** B15b: the cannibals' fake shelter: free food, the kitchen gives them away, doors shut and they close in; killed, it stays empty. */
+	private static void b15b(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		Level9Places.Place o = visit(context, game, Level9Places.Kind.CANNIBAL, 15, 11, 1);
+		look(game, o, 15, 14, 1);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			int had = p.getInventory().countItem(net.minecraft.world.item.Items.COOKED_PORKCHOP);
+			Level9Camp.feed(p);
+			if (p.getInventory().countItem(net.minecraft.world.item.Items.COOKED_PORKCHOP) != had + 2) throw new IllegalStateException("The host gave no food");
+		});
+		context.waitTicks(5);
+		shoot(context, game, "l9_b15b_host");
+		float before = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			DIFFICULTY_BEFORE[0] = s.getWorldData().getDifficulty();
+			s.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+			p.setGameMode(GameType.SURVIVAL);
+			p.setInvulnerable(false);
+			p.setHealth(p.getMaxHealth());
+			BlockPos kitchen = Level9Camp.pos(level, o, Level9Places.FREEZER_U - 1, Level9Places.FREEZER_V - 1);
+			p.teleportTo(level, kitchen.getX() + 0.5, kitchen.getY(), kitchen.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(Level9Camp.pos(level, o, Level9Places.JARS_U, Level9Places.FREEZER_V)));
+			return p.getHealth();
+		});
+		context.waitTicks(30);
+		if (server.computeOnServer(s -> Level9Camp.siege((ServerLevel) player(s).level(), o)) == null) throw new IllegalStateException("The kitchen gave nothing away");
+		boolean shut = server.computeOnServer(s -> {
+			ServerLevel level = (ServerLevel) player(s).level();
+			BlockPos door = Level9Camp.pos(level, o, Level9Places.DOORWAY, Level9Places.BV0);
+			return !level.getBlockState(door).getValue(net.minecraft.world.level.block.DoorBlock.OPEN) && Level9Camp.sealed(level, door);
+		});
+		if (!shut) throw new IllegalStateException("The doors were not shut");
+		shoot(context, game, "l9_b15b_tell");
+		// they are deadly all together: wait only until the first blows land
+		for (int t = 0; t < 200 && server.computeOnServer(s -> player(s).getHealth()) >= before; t += 5) context.waitTicks(5);
+		float after = server.computeOnServer(s -> player(s).getHealth());
+		if (after >= before) throw new IllegalStateException("They closed in and did nothing: " + before + " -> " + after);
+		if (after <= 0) throw new IllegalStateException("Killed before the check");
+		// fight them off: once they are all dead it is over, and nobody moves in again
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			p.setHealth(p.getMaxHealth());
+			for (var them : Level9Camp.people(level, o)) them.kill(level);
+		});
+		context.waitTicks(25);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			if (Level9Camp.siege(level, o) != null || !Level9Camp.dispersed(level, o)) throw new IllegalStateException("Still besieged, or not dispersed");
+			dev.noclip.backrooms.core.people.Newcomers.hurry(level);
+			p.setGameMode(GameType.CREATIVE);
+			p.setHealth(p.getMaxHealth());
+			s.setDifficulty(DIFFICULTY_BEFORE[0], true);
+		});
+		context.waitTicks(40);
+		int back = server.computeOnServer(s -> Level9Camp.people((ServerLevel) player(s).level(), o).size());
+		if (back != 0) throw new IllegalStateException(back + " moved back into a dispersed cannibals' place");
 	}
 
 	/** B10: Site 9.3 - its people fill in, the scavengers go out and come back (or not, and are replaced), its door leads to M.E.G. */

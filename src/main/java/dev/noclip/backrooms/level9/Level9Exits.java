@@ -187,7 +187,17 @@ final class Level9Exits {
 				// Each settlement's words: Site 9.3's notice board, the medical center's and the shop's names on the front wall
 				// left of the doorway, read from the yard; the tree house's rule on the path in from the gate.
 				Level9Places.Kind kind = Level9Places.of(seed, c.street()).kind();
-				if (kind == Level9Places.Kind.TREEHOUSE) {
+				if (kind == Level9Places.Kind.MEGCN || kind == Level9Places.Kind.DAWN) {
+					if (site.a() == Level9Places.DOORWAY - 3 && site.b() == 2) {
+						String key = kind == Level9Places.Kind.DAWN ? "l9.dawn_sign" : "l9.megcn_sign";
+						out.add(ExitSigns.onWall(key, new BlockPos(x, site.floor() + 3, z), facingAcross(c), 90));
+					}
+				} else if (kind == Level9Places.Kind.S94 && site.b() == Level9Places.BV1 && (site.a() == 20 || site.a() == 14)) {
+					// the notes left on the back wall: the office's above, the lab's below
+					boolean lab = site.a() == 14;
+					out.add(ExitSigns.onWall(lab ? "l9.s94_lab_note" : "l9.s94_office_note",
+							new BlockPos(x, site.floor() + (lab ? -Level9Places.LAB_DEPTH + 3 : 2), z), facingAcross(c), 80));
+				} else if (kind == Level9Places.Kind.TREEHOUSE) {
 					if (site.a() == Level9Places.DOORWAY && site.b() == 3) out.add(ExitSigns.onFloor("l9.treehouse_rule", new BlockPos(x, g + 1, z), facingAcross(c)));
 				} else if (site.a() == Level9Places.DOORWAY - 3 && site.b() == Level9Places.BV0) {
 					BlockPos wall = new BlockPos(x, site.floor() + (kind == Level9Places.Kind.S93 ? 2 : 3), z);
@@ -196,6 +206,10 @@ final class Level9Exits {
 								facingAcross(c), false, 90, CLINIC_RED, List.of());
 						case SHOP -> ExitSigns.onWall("l9.shop_sign", wall, facingAcross(c), 90);
 						case AEG -> ExitSigns.onWall("l9.aeg_sign", wall, facingAcross(c), 90);
+						case S94 -> ExitSigns.onWall("l9.s94_sign", wall, facingAcross(c), 90);
+						// a stolen sign: M.E.G.'s or a shelter's, whichever this place took (decision 7)
+						case CANNIBAL -> ExitSigns.onWall((Level9Places.of(seed, c.street()).name().hashCode() & 1) == 0
+								? "l9.cannibal_sign_meg" : "l9.cannibal_sign_shelter", wall, facingAcross(c), 90);
 						default -> ExitSigns.onWall("l9.outpost_board", wall, facingAcross(c), 70);
 					});
 				}

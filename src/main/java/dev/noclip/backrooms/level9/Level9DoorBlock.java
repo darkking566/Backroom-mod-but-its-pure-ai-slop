@@ -56,6 +56,14 @@ public class Level9DoorBlock extends DoorBlock {
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (state.getValue(LOCKED)) return pick(state, level, pos, player);
+		// the cannibals hold their front doors shut while they close in on a guest (Level9Camp)
+		if (player instanceof ServerPlayer sp && level instanceof net.minecraft.server.level.ServerLevel sl && Level9.is(level)) {
+			if (Level9Camp.sealed(sl, pos)) {
+				sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.l9.cannibal.held"));
+				return InteractionResult.SUCCESS;
+			}
+			if (Level9Camp.place(sl, pos) != null) return super.useWithoutItem(state, level, pos, player, hit);
+		}
 		// 四.3 (Wikidot): stepping into a house now and then puts you somewhere else entirely
 		if (!state.getValue(OPEN) && player instanceof ServerPlayer sp && Level9.is(level) && level.getRandom().nextFloat() < TO_53) {
 			dev.noclip.backrooms.core.LevelExits.use(sp, "53");

@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -57,7 +58,12 @@ public class Level9CupboardBlock extends HorizontalDirectionalBlock {
 		Level9Watch.noise(sp, Level9Watch.BREAK);
 		float r = level.getRandom().nextFloat();
 		ItemStack found = ItemStack.EMPTY;
-		if (r < 0.45F) {
+		if (sampleStore((ServerLevel) level, pos)) {
+			// Site 9.4's sample store: what M.E.G. left behind down there is rarer, and something is always left
+			String[] rare = {"almond_elixir", "battery_cell", "bandage", "bio_scanner", "almond_water"};
+			String id = rare[r < 0.1F ? 3 : r < 0.3F ? 0 : r < 0.55F ? 1 : r < 0.8F ? 2 : 4];
+			found = new ItemStack(BuiltInRegistries.ITEM.getValue(dev.noclip.backrooms.BackroomsMod.id(id)));
+		} else if (r < 0.45F) {
 			found = level.getRandom().nextFloat() < EXPIRED ? new ItemStack(Level9Items.EXPIRED_ALMOND_WATER)
 					: new ItemStack(BuiltInRegistries.ITEM.getValue(dev.noclip.backrooms.BackroomsMod.id("almond_water")));
 		} else if (r < 0.7F) {
@@ -66,5 +72,12 @@ public class Level9CupboardBlock extends HorizontalDirectionalBlock {
 		if (found.isEmpty()) sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.level9.cupboard_empty"));
 		else Block.popResourceFromFace(level, pos, state.getValue(FACING), found);
 		return InteractionResult.SUCCESS;
+	}
+
+	/** Whether this cabinet is in Site 9.4's research level, under its offices. */
+	static boolean sampleStore(ServerLevel level, BlockPos pos) {
+		Level9Places.Place o = Level9.is(level) ? Level9Camp.place(level, pos) : null;
+		if (o == null || o.kind() != Level9Places.Kind.S94) return false;
+		return pos.getY() < Level9Places.floor(Level9ChunkGenerator.planSeed(level.getChunkSource().randomState()), o);
 	}
 }

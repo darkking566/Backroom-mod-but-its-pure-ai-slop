@@ -33,7 +33,9 @@ public enum ShopRole {
 	L9_TOOLS("l9_tools", "mechanic"),
 	L9_SUPPLIES("l9_supplies", "granny"),
 	/** Level 9's A.E.G. outpost quartermaster: registers wanderers and hands out lights once a day (no shop). */
-	L9_AEG("l9_aeg", "mechanic");
+	L9_AEG("l9_aeg", "mechanic"),
+	/** Level 9's cannibals' host, pretending to keep a shelter: free food and a bed (no shop). */
+	L9_HOST("l9_host", "colonist");
 
 	private final String id, look;
 
