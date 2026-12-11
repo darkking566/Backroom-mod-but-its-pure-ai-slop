@@ -82,6 +82,7 @@ public final class Look {
 				LEVEL_5_BOILER = new Mood(6, 28, 0.13F),
 				LEVEL_6_UPPER = new Mood(8, 34, 0.12F), LEVEL_6_MID = new Mood(2, 9, 0.35F),
 				LEVEL_6_LOWER = new Mood(2, 8, 0.38F), LEVEL_7 = new Mood(14, 72, 0.08F), LEVEL_9 = new Mood(4, 40, 0.13F),
+				SKYBREAK = new Mood(52, 235, 0.03F),
 				DEFAULT = new Mood(9, 44, 0.11F);
 		static final Mood ZENITH = new Mood(24, 320, 0.11F);
 		static final Mood GAMMA = new Mood(20, 90, 0.03F);
@@ -96,6 +97,7 @@ public final class Look {
 				case "level_6" -> LEVEL_6_MID;
 				case "level_7" -> LEVEL_7;
 				case "level_9" -> LEVEL_9;
+				case "level_skybreak" -> SKYBREAK;
 				default -> DEFAULT;
 			};
 		}

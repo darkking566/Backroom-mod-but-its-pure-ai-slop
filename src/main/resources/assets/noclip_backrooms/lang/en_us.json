@@ -4276,5 +4276,15 @@
   "graffiti.noclip_backrooms.exit.l9.rule_6": "A MODEL CITIZEN IS ALREADY ASLEEP",
   "graffiti.noclip_backrooms.exit.l9.rule_7": "NEIGHBOURHOOD WATCH — THE NEIGHBOURHOOD IS WATCHING",
   "whisper.noclip_backrooms.level9.watching": "Someone across the street is watching.",
-  "notice.noclip_backrooms.level9.last_reminder": "FINAL REMINDER\nPlease keep the noise down."
+  "notice.noclip_backrooms.level9.last_reminder": "FINAL REMINDER\nPlease keep the noise down.",
+  "block.noclip_backrooms.sb_shadow_turf": "Shadowed Meadow Turf",
+  "block.noclip_backrooms.sb_edge_turf": "Sun-Edge Meadow Turf",
+  "block.noclip_backrooms.sb_sunlit_turf": "Sunlit Golden Turf",
+  "block.noclip_backrooms.sb_shadow_grass": "Shadowed Meadow Grass",
+  "block.noclip_backrooms.sb_shadow_tall_grass": "Tall Shadowed Meadow Grass",
+  "block.noclip_backrooms.sb_edge_grass": "Sun-Edge Grass",
+  "block.noclip_backrooms.sb_sunlit_grass": "Sunlit Golden Grass",
+  "block.noclip_backrooms.sb_pylon_lattice": "Horizon Pylon Lattice",
+  "block.noclip_backrooms.sb_pylon_crossarm": "Horizon Pylon Crossarm",
+  "entity.noclip_backrooms.skybreak_phenomenon": "Skybreak Canopy"
 }

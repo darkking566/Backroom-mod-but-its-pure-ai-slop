@@ -22,7 +22,7 @@ BLOCKSTATES = ROOT / "src/main/resources/assets/noclip_backrooms/blockstates"
 HOLDERS = ["level0/ModBlocks.java", "level0/Level0EventBlocks.java", "level0p1/ZenithBlocks.java", "level1/Level1Blocks.java",
            "level2/Level2Blocks.java", "level3/Level3Blocks.java", "level3/Level3HazardBlocks.java", "level4/Level4Blocks.java",
            "level5/Level5Blocks.java", "level6/Level6Blocks.java", "level7/Level7Blocks.java",
-           "level8/Level8Blocks.java", "level9/Level9Blocks.java"]
+           "level8/Level8Blocks.java", "level9/Level9Blocks.java", "skybreak/SkybreakBlocks.java"]
 
 # Beds, chests, workbenches and furniture a player may carry home: they keep dropping themselves, and their textures
 # stay in every level's block atlas (LevelAtlasClientTest counts them as shared).
@@ -62,6 +62,9 @@ def d(item, lo=1, hi=1, chance=1.0):
 # Valuable parts (copper wire, circuit boards) come with a chance, so pulling down a corridor of lights is not a mint.
 GLASS_LIGHT = [d("glass_tube_shard", 1, 2), d("copper_wire", 1, 1, 0.3)]
 RULES = [
+    # Skybreak scenic meadow & horizon pylons
+    (r"sb_shadow_turf|sb_edge_turf|sb_sunlit_turf|sb_shadow_grass|sb_shadow_tall_grass|sb_edge_grass|sb_sunlit_grass", [d("plaster_dust", 1, 1)]),
+    (r"sb_pylon_lattice|sb_pylon_crossarm", [d("scrap_metal", 1, 2)]),
     # Level 6 Middle-tier structural, 3D relief, and B04 multi-block props
     (r"l6_dangling_fluorescent|l6_shattered_lamp_debris", GLASS_LIGHT),
     (r"l6_tar_pipe_bundle|l6_tar_valve_station", [d("iron_pipe", 1, 2), d("pipe_valve", 1, 1, 0.45), d("rusty_screws", 1, 2, 0.5)]),

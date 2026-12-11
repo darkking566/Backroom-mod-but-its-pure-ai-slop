@@ -114,6 +114,7 @@ public final class BackroomsClient implements ClientModInitializer {
 		dev.noclip.backrooms.level7.Level7Client.register();
 		dev.noclip.backrooms.level8.Level8Client.register();
 		dev.noclip.backrooms.level9.Level9Client.register();
+		dev.noclip.backrooms.skybreak.SkybreakClient.register();
 		FloorsClient.register();
 		ShopClient.register();
 		dev.noclip.backrooms.core.org.OrgClient.register();
