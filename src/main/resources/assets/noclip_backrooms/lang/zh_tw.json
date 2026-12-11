@@ -4435,5 +4435,15 @@
   "whisper.noclip_backrooms.level9.2": "把燈關掉，鄰居要睡覺。",
   "whisper.noclip_backrooms.level9.3": "這是個好社區，請保持下去。",
   "whisper.noclip_backrooms.level9.4": "有人記下了你經過的時間。",
-  "whisper.noclip_backrooms.level9.5": "謝謝你讓街上保持安靜。"
+  "whisper.noclip_backrooms.level9.5": "謝謝你讓街上保持安靜。",
+  "block.noclip_backrooms.sb_shadow_turf": "陰影原野草地",
+  "block.noclip_backrooms.sb_edge_turf": "光緣草地",
+  "block.noclip_backrooms.sb_sunlit_turf": "日照金光草地",
+  "block.noclip_backrooms.sb_shadow_grass": "風吹暗草",
+  "block.noclip_backrooms.sb_shadow_tall_grass": "風吹高暗草",
+  "block.noclip_backrooms.sb_edge_grass": "光緣草葉",
+  "block.noclip_backrooms.sb_sunlit_grass": "金光草葉",
+  "block.noclip_backrooms.sb_pylon_lattice": "遠方高壓電塔桁架",
+  "block.noclip_backrooms.sb_pylon_crossarm": "高壓電塔橫擔",
+  "entity.noclip_backrooms.skybreak_phenomenon": "裂雲天幕"
 }

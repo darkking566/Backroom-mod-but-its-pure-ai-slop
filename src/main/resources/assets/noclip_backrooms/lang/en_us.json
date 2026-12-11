@@ -4435,5 +4435,15 @@
   "whisper.noclip_backrooms.level9.2": "Lights off. The neighbours are trying to sleep.",
   "whisper.noclip_backrooms.level9.3": "It's a good neighbourhood. Keep it that way.",
   "whisper.noclip_backrooms.level9.4": "Someone noted the time you passed.",
-  "whisper.noclip_backrooms.level9.5": "Thank you for keeping the street quiet."
+  "whisper.noclip_backrooms.level9.5": "Thank you for keeping the street quiet.",
+  "block.noclip_backrooms.sb_shadow_turf": "Shadowed Meadow Turf",
+  "block.noclip_backrooms.sb_edge_turf": "Sun-Edge Meadow Turf",
+  "block.noclip_backrooms.sb_sunlit_turf": "Sunlit Golden Turf",
+  "block.noclip_backrooms.sb_shadow_grass": "Shadowed Meadow Grass",
+  "block.noclip_backrooms.sb_shadow_tall_grass": "Tall Shadowed Meadow Grass",
+  "block.noclip_backrooms.sb_edge_grass": "Sun-Edge Grass",
+  "block.noclip_backrooms.sb_sunlit_grass": "Sunlit Golden Grass",
+  "block.noclip_backrooms.sb_pylon_lattice": "Horizon Pylon Lattice",
+  "block.noclip_backrooms.sb_pylon_crossarm": "Horizon Pylon Crossarm",
+  "entity.noclip_backrooms.skybreak_phenomenon": "Skybreak Canopy"
 }
