@@ -1,0 +1,193 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stave": "noclip_backrooms:block/level10/l10_stave",
+    "hoop": "noclip_backrooms:block/level10/l10_hoop",
+    "nails": "noclip_backrooms:block/level10/l10_nails",
+    "particle": "noclip_backrooms:block/level10/l10_stave"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        14,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            2,
+            14,
+            16
+          ],
+          "texture": "#stave"
+        },
+        "south": {
+          "uv": [
+            2,
+            2,
+            14,
+            16
+          ],
+          "texture": "#stave"
+        },
+        "east": {
+          "uv": [
+            2,
+            2,
+            14,
+            16
+          ],
+          "texture": "#stave"
+        },
+        "west": {
+          "uv": [
+            2,
+            2,
+            14,
+            16
+          ],
+          "texture": "#stave"
+        },
+        "down": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "#stave"
+        }
+      }
+    },
+    {
+      "from": [
+        1.8,
+        2,
+        1.8
+      ],
+      "to": [
+        14.2,
+        3,
+        14.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.8,
+            13,
+            14.2,
+            14
+          ],
+          "texture": "#hoop"
+        },
+        "south": {
+          "uv": [
+            1.8,
+            13,
+            14.2,
+            14
+          ],
+          "texture": "#hoop"
+        },
+        "east": {
+          "uv": [
+            1.8,
+            13,
+            14.2,
+            14
+          ],
+          "texture": "#hoop"
+        },
+        "west": {
+          "uv": [
+            1.8,
+            13,
+            14.2,
+            14
+          ],
+          "texture": "#hoop"
+        }
+      }
+    },
+    {
+      "from": [
+        1.8,
+        11,
+        1.8
+      ],
+      "to": [
+        14.2,
+        12,
+        14.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.8,
+            4,
+            14.2,
+            5
+          ],
+          "texture": "#hoop"
+        },
+        "south": {
+          "uv": [
+            1.8,
+            4,
+            14.2,
+            5
+          ],
+          "texture": "#hoop"
+        },
+        "east": {
+          "uv": [
+            1.8,
+            4,
+            14.2,
+            5
+          ],
+          "texture": "#hoop"
+        },
+        "west": {
+          "uv": [
+            1.8,
+            4,
+            14.2,
+            5
+          ],
+          "texture": "#hoop"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        13.5,
+        2
+      ],
+      "to": [
+        14,
+        14,
+        14
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "#stave"
+        }
+      }
+    }
+  ]
+}

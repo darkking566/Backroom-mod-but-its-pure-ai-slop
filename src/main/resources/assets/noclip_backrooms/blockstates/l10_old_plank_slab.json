@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "noclip_backrooms:block/level10/l10_old_plank_slab"
+    },
+    "type=top": {
+      "model": "noclip_backrooms:block/level10/l10_old_plank_slab_top"
+    },
+    "type=double": {
+      "model": "noclip_backrooms:block/level10/l10_old_planks"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level10/l10_barn_shingles",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level10/l10_barn_shingles_v1",
+        "weight": 2
+      }
+    ]
+  }
+}

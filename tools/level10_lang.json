@@ -1,0 +1,354 @@
+{
+  "block.noclip_backrooms.l10_soil": [
+    "田土",
+    "Field Earth"
+  ],
+  "block.noclip_backrooms.l10_worm_soil": [
+    "蟲窩土",
+    "Wormed Earth"
+  ],
+  "block.noclip_backrooms.l10_field_soil": [
+    "翻過的田土",
+    "Tilled Field"
+  ],
+  "block.noclip_backrooms.l10_meadow": [
+    "草地",
+    "Meadow"
+  ],
+  "block.noclip_backrooms.l10_rut": [
+    "車轍土",
+    "Cart Rut"
+  ],
+  "block.noclip_backrooms.l10_lake_mud": [
+    "湖邊泥",
+    "Lakeside Mud"
+  ],
+  "block.noclip_backrooms.l10_asphalt_patch": [
+    "殘破柏油",
+    "Broken Asphalt"
+  ],
+  "block.noclip_backrooms.l10_fieldstone": [
+    "田石",
+    "Fieldstone"
+  ],
+  "block.noclip_backrooms.l10_wheat": [
+    "熟麥",
+    "Ripe Wheat"
+  ],
+  "block.noclip_backrooms.l10_lodged_wheat": [
+    "倒伏的麥",
+    "Lodged Wheat"
+  ],
+  "block.noclip_backrooms.l10_stubble": [
+    "麥茬",
+    "Stubble"
+  ],
+  "block.noclip_backrooms.l10_canola": [
+    "油菜花",
+    "Canola"
+  ],
+  "block.noclip_backrooms.l10_meadow_grass": [
+    "野草",
+    "Meadow Grass"
+  ],
+  "block.noclip_backrooms.l10_hedge_log": [
+    "樹籬樹幹",
+    "Hedgerow Trunk"
+  ],
+  "block.noclip_backrooms.l10_hedge_leaves": [
+    "樹籬",
+    "Hedgerow"
+  ],
+  "block.noclip_backrooms.l10_waymark_post": [
+    "路標樁",
+    "Waymark Post"
+  ],
+  "block.noclip_backrooms.l10_pole": [
+    "電線桿",
+    "Utility Pole"
+  ],
+  "block.noclip_backrooms.l10_pole_top": [
+    "電線桿橫擔",
+    "Pole Crossarm"
+  ],
+  "block.noclip_backrooms.l10_field_post": [
+    "田界樁",
+    "Field Post"
+  ],
+  "block.noclip_backrooms.l10_scarecrow": [
+    "稻草人",
+    "Scarecrow"
+  ],
+  "block.noclip_backrooms.l10_paw_prints": [
+    "狗的腳印",
+    "Paw Prints"
+  ],
+  "block.noclip_backrooms.l10_barn_planks": [
+    "紅色穀倉板",
+    "Red Barn Boards"
+  ],
+  "block.noclip_backrooms.l10_sooty_planks": [
+    "燻黑的木板",
+    "Sooty Boards"
+  ],
+  "block.noclip_backrooms.l10_old_planks": [
+    "舊木板",
+    "Old Boards"
+  ],
+  "block.noclip_backrooms.l10_old_plank_slab": [
+    "舊木板半磚",
+    "Old Board Slab"
+  ],
+  "block.noclip_backrooms.l10_floorboards": [
+    "地板",
+    "Floorboards"
+  ],
+  "block.noclip_backrooms.l10_floorboard_stairs": [
+    "木樓梯",
+    "Floorboard Stairs"
+  ],
+  "block.noclip_backrooms.l10_siding": [
+    "白色護牆板",
+    "White Siding"
+  ],
+  "block.noclip_backrooms.l10_wallpaper": [
+    "碎花壁紙",
+    "Sprig Wallpaper"
+  ],
+  "block.noclip_backrooms.l10_timber": [
+    "手斧樑",
+    "Hewn Beam"
+  ],
+  "block.noclip_backrooms.l10_barn_shingles": [
+    "穀倉屋瓦",
+    "Barn Shingles"
+  ],
+  "block.noclip_backrooms.l10_barn_shingle_stairs": [
+    "穀倉屋瓦樓梯",
+    "Barn Shingle Stairs"
+  ],
+  "block.noclip_backrooms.l10_barn_shingle_slab": [
+    "穀倉屋瓦半磚",
+    "Barn Shingle Slab"
+  ],
+  "block.noclip_backrooms.l10_tin_roof": [
+    "鐵皮屋頂",
+    "Tin Roof"
+  ],
+  "block.noclip_backrooms.l10_tin_roof_stairs": [
+    "鐵皮屋頂樓梯",
+    "Tin Roof Stairs"
+  ],
+  "block.noclip_backrooms.l10_tin_roof_slab": [
+    "鐵皮屋頂半磚",
+    "Tin Roof Slab"
+  ],
+  "block.noclip_backrooms.l10_stained_step": [
+    "有污漬的地板",
+    "Stained Floorboards"
+  ],
+  "block.noclip_backrooms.l10_rail_fence": [
+    "木欄杆",
+    "Rail Fence"
+  ],
+  "block.noclip_backrooms.l10_rail_gate": [
+    "木欄門",
+    "Rail Gate"
+  ],
+  "block.noclip_backrooms.l10_window": [
+    "穀倉窗",
+    "Barn Window"
+  ],
+  "block.noclip_backrooms.l10_shed_door": [
+    "棚屋門",
+    "Shed Door"
+  ],
+  "block.noclip_backrooms.l10_farmhouse_door": [
+    "農舍門",
+    "Farmhouse Door"
+  ],
+  "block.noclip_backrooms.l10_quiet_door": [
+    "嗡嗡響的門",
+    "Humming Door"
+  ],
+  "block.noclip_backrooms.l10_hay_bale": [
+    "乾草捆",
+    "Hay Bale"
+  ],
+  "block.noclip_backrooms.l10_loose_hay": [
+    "散落的乾草",
+    "Loose Hay"
+  ],
+  "block.noclip_backrooms.l10_wheat_sheaf": [
+    "麥束",
+    "Wheat Sheaf"
+  ],
+  "block.noclip_backrooms.l10_lumber_pile": [
+    "木材堆",
+    "Lumber Pile"
+  ],
+  "block.noclip_backrooms.l10_nail_keg": [
+    "釘子桶",
+    "Nail Keg"
+  ],
+  "block.noclip_backrooms.l10_meg_crate": [
+    "M.E.G. 補給箱",
+    "M.E.G. Supply Crate"
+  ],
+  "block.noclip_backrooms.l10_cupboard": [
+    "農舍櫥櫃",
+    "Farmhouse Cupboard"
+  ],
+  "block.noclip_backrooms.l10_cart": [
+    "手推車",
+    "Hand Cart"
+  ],
+  "block.noclip_backrooms.l10_milk_can": [
+    "牛奶罐",
+    "Milk Can"
+  ],
+  "block.noclip_backrooms.l10_feed_sack": [
+    "飼料袋",
+    "Feed Sack"
+  ],
+  "block.noclip_backrooms.l10_tool_rack": [
+    "農具架",
+    "Tool Rack"
+  ],
+  "block.noclip_backrooms.l10_trough": [
+    "木槽",
+    "Trough"
+  ],
+  "block.noclip_backrooms.l10_table": [
+    "農舍餐桌",
+    "Farmhouse Table"
+  ],
+  "block.noclip_backrooms.l10_bedroll": [
+    "行軍鋪蓋",
+    "Bedroll"
+  ],
+  "block.noclip_backrooms.l10_notice_board": [
+    "告示板",
+    "Notice Board"
+  ],
+  "block.noclip_backrooms.l10_burnt_pot": [
+    "燒黑的鍋",
+    "Burnt Pot"
+  ],
+  "block.noclip_backrooms.l10_dog_bowl": [
+    "狗碗",
+    "Dog Bowl"
+  ],
+  "block.noclip_backrooms.l10_stove": [
+    "鑄鐵爐",
+    "Cook Stove"
+  ],
+  "block.noclip_backrooms.l10_oil_lamp": [
+    "油燈",
+    "Oil Lamp"
+  ],
+  "block.noclip_backrooms.l10_work_lamp": [
+    "M.E.G. 工作燈",
+    "M.E.G. Work Lamp"
+  ],
+  "item.noclip_backrooms.l10_wheat_bundle": [
+    "一把麥穗",
+    "Bundle of Wheat"
+  ],
+  "tooltip.noclip_backrooms.l10_wheat_bundle": [
+    "永遠不會壞。吃再多也不會飽。",
+    "It never spoils. It never fills you, either."
+  ],
+  "message.noclip_backrooms.level10.searched": [
+    "裡面什麼都沒有了。",
+    "Nothing left in here."
+  ],
+  "message.noclip_backrooms.level10.rut_barren": [
+    "車轍的土太硬了，什麼都種不起來。",
+    "The rut is packed too hard. Nothing will take root here."
+  ],
+  "entity.noclip_backrooms.field_worm": [
+    "田蟲",
+    "Field Worm"
+  ],
+  "message.noclip_backrooms.level10.worms": [
+    "土裡有東西在動……",
+    "Something is moving in the earth..."
+  ],
+  "message.noclip_backrooms.level10.slip": [
+    "你踩到蟲，腳下一滑。",
+    "Your foot comes down on the worms and slides."
+  ],
+  "graffiti.noclip_backrooms.exit.l10.road_ruts": [
+    "這條路有車走過。\n跟著車轍走。",
+    "Something with wheels came this way.\nFollow the ruts."
+  ],
+  "graffiti.noclip_backrooms.exit.l10.canola_yellow": [
+    "黃的不是麥子。",
+    "The yellow isn't wheat."
+  ],
+  "graffiti.noclip_backrooms.exit.l10.lake_deep": [
+    "游得夠深，\n就不在這裡了。",
+    "Swim down far enough\nand you won't be here anymore."
+  ],
+  "graffiti.noclip_backrooms.exit.l10.quiet_door": [
+    "請勿打擾\n房客休息中",
+    "DO NOT DISTURB\nGuest resting"
+  ],
+  "graffiti.noclip_backrooms.exit.l10.meg_notice": [
+    "【M.E.G. 通告】\n營養檢驗未過，停止收割。\n這裡的麥子永遠不會壞，\n也永遠養不活人。",
+    "[M.E.G. NOTICE]\nFailed nutrition test.\nHarvest stopped.\nThis wheat never spoils,\nand never keeps anyone alive."
+  ],
+  "graffiti.noclip_backrooms.exit.l10.lab_slip": [
+    "（一張化驗單）\n湖水：清澈，無毒，可直接飲用。\n小麥：熱量趨近於零，測不到蛋白質。\n結論：水可以喝，別靠麥子過活。",
+    "(A lab slip)\nLake water: clear, non-toxic, safe to drink.\nWheat: next to no calories, no protein found.\nConclusion: drink the water. Don't live on the wheat."
+  ],
+  "graffiti.noclip_backrooms.exit.l10.diary": [
+    "（一本攤開的日記）\n那天我們在野餐，一抬頭公園就不見了。\n走過黃色的走廊、滴水的管道、沒人的街。\n這裡有麥子，放一整季都不會爛，\n我們以為終於可以停下來了。\n可是每天都更沒力氣。\n最後一頁只寫著：今天帶狗去湖邊。",
+    "(An open diary)\nWe were having a picnic. When we looked up, the park was gone.\nYellow halls, dripping pipes, empty streets.\nThen this place: wheat that doesn't rot, not in a whole season.\nWe thought we could finally stop.\nBut every day we had less strength.\nThe last page only says: taking the dog to the lake today."
+  ],
+  "whisper.noclip_backrooms.level10.0": [
+    "好像回到家了。",
+    "It feels like coming home."
+  ],
+  "whisper.noclip_backrooms.level10.1": [
+    "風吹過來的時候，麥子都在點頭。",
+    "When the wind comes, all the wheat nods."
+  ],
+  "whisper.noclip_backrooms.level10.2": [
+    "這裡什麼都不缺，就是缺人。",
+    "Nothing is missing here except people."
+  ],
+  "whisper.noclip_backrooms.level10.3": [
+    "你在這裡多久了？",
+    "How long have you been here?"
+  ],
+  "whisper.noclip_backrooms.level10.4": [
+    "再吃一口就飽了吧。",
+    "One more mouthful and you'll be full."
+  ],
+  "whisper.noclip_backrooms.level10.5": [
+    "遠處好像有拖拉機的聲音。",
+    "Is that a tractor, far off?"
+  ],
+  "whisper.noclip_backrooms.level10.6": [
+    "湖邊應該很涼快。",
+    "It must be cool down by the lake."
+  ],
+  "whisper.noclip_backrooms.level10.7": [
+    "不要挖太深。",
+    "Don't dig too deep."
+  ],
+  "subtitles.noclip_backrooms.level10.wind": [
+    "麥浪沙沙作響",
+    "Wheat rustles in the wind"
+  ],
+  "subtitles.noclip_backrooms.level10.tractor": [
+    "遠處有拖拉機的聲音",
+    "A tractor, far off"
+  ],
+  "subtitles.noclip_backrooms.level10.bark": [
+    "遠處有狗在叫",
+    "A dog barks, far off"
+  ]
+}

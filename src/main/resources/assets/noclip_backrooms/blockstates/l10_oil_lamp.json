@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "mode=lit": {
+      "model": "noclip_backrooms:block/level10/l10_oil_lamp"
+    },
+    "mode=dead": {
+      "model": "noclip_backrooms:block/level10/l10_oil_lamp_dead"
+    },
+    "mode=fallen": {
+      "model": "noclip_backrooms:block/level10/l10_oil_lamp_fallen"
+    }
+  }
+}

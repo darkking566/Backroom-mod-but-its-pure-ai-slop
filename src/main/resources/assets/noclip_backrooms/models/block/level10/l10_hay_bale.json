@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "noclip_backrooms:block/level10/l10_hay_side",
+    "end": "noclip_backrooms:block/level10/l10_hay_end"
+  }
+}

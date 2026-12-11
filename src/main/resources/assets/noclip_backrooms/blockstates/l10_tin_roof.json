@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level10/l10_tin_roof",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level10/l10_tin_roof_v1",
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/level10/l10_tin_roof_3",
+        "weight": 2
+      }
+    ]
+  }
+}

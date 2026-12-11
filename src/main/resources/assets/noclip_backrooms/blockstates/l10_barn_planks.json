@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level10/l10_barn_planks",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level10/l10_barn_planks_v1",
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/level10/l10_barn_planks_3",
+        "weight": 2
+      }
+    ]
+  }
+}

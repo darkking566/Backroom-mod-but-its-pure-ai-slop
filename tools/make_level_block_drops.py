@@ -22,7 +22,7 @@ BLOCKSTATES = ROOT / "src/main/resources/assets/noclip_backrooms/blockstates"
 HOLDERS = ["level0/ModBlocks.java", "level0/Level0EventBlocks.java", "level0p1/ZenithBlocks.java", "level1/Level1Blocks.java",
            "level2/Level2Blocks.java", "level3/Level3Blocks.java", "level3/Level3HazardBlocks.java", "level4/Level4Blocks.java",
            "level5/Level5Blocks.java", "level6/Level6Blocks.java", "level7/Level7Blocks.java",
-           "level8/Level8Blocks.java", "level9/Level9Blocks.java"]
+           "level8/Level8Blocks.java", "level9/Level9Blocks.java", "level10/Level10Blocks.java"]
 
 # Beds, chests, workbenches and furniture a player may carry home: they keep dropping themselves, and their textures
 # stay in every level's block atlas (LevelAtlasClientTest counts them as shared).
@@ -49,6 +49,8 @@ KEEP = {
     "l7_coffee_table", "l7_house_chair", "l7_metal_bunk_bed", "l7_folding_chair", "l7_velvet_chair", "l7_ship_phonograph",
     # Level 9 carryable furniture
     "l9_bed", "l9_tv",
+    # Level 10 carryable farm furniture
+    "l10_cart", "l10_milk_can", "l10_table", "l10_stove", "l10_oil_lamp", "l10_work_lamp", "l10_bedroll", "l10_scarecrow",
     # electrical appliances (user, 2026-11-28): carried home like furniture
     "fridge", "stove", "old_computer", "office_photocopier", "office_vending", "vending_machine",
     "office_water_cooler", "water_dispenser", "office_desk_phone", "executive_red_phone", "treadmill", "generator",
@@ -151,6 +153,23 @@ RULES = [
     (r"l9_cracked_asphalt", [d("concrete_rubble", 1, 2)]),
     (r"l9_cellar_door", [d("rotten_wood_strip", 1, 2), d("rusty_nail", 1, 1, 0.5)]),
     (r"l9_cupboard", [d("rotten_wood_strip", 1, 2), d("rusty_screws", 1, 1, 0.4)]),
+    (r"l10_soil|l10_worm_soil|l10_field_soil|l10_meadow$|l10_rut|l10_lake_mud|l10_hedge_leaves|l10_paw_prints", []),
+    (r"l10_wheat$", [d("l10_wheat_bundle", 1, 1)]),
+    (r"l10_lodged_wheat", [d("l10_wheat_bundle", 1, 1, 0.5)]),
+    (r"l10_wheat_sheaf", [d("l10_wheat_bundle", 3, 5)]),
+    (r"l10_stubble|l10_canola|l10_meadow_grass|l10_loose_hay|l10_hay_bale", []),
+    (r"l10_asphalt_patch|l10_fieldstone", [d("concrete_rubble", 1, 1)]),
+    (r"l10_hedge_log|l10_field_post|l10_rail_|l10_timber|l10_lumber_pile|l10_floorboard|l10_trough", [d("rotten_wood_strip", 1, 2)]),
+    (r"l10_barn_planks|l10_sooty_planks|l10_old_plank|l10_siding|l10_stained_step|l10_tool_rack|l10_notice_board",
+     [d("rotten_wood_strip", 1, 2), d("rusty_nail", 1, 1, 0.5)]),
+    (r"l10_shed_door|l10_farmhouse_door", [d("rotten_wood_strip", 1, 2), d("rusty_nail", 1, 1, 0.5)]),
+    (r"l10_wallpaper", [d("damp_paper_scrap", 1, 1), d("plaster_dust", 1, 1, 0.5)]),
+    (r"l10_barn_shingle", [d("rotten_wood_strip", 1, 1), d("rusty_nail", 1, 1, 0.3)]),
+    (r"l10_tin_roof", [d("scrap_metal", 1, 1), d("rusty_nail", 1, 1, 0.4)]),
+    (r"l10_window", [d("office_glass", 1, 1), d("rotten_wood_strip", 1, 1, 0.5)]),
+    (r"l10_nail_keg|l10_meg_crate|l10_cupboard", [d("rotten_wood_strip", 1, 2)]),
+    (r"l10_feed_sack", [d("rags", 1, 2)]),
+    (r"l10_burnt_pot|l10_dog_bowl", [d("scrap_metal", 1, 1)]),
     (r"abandoned_(car|van)", [d("scrap_metal", 2, 4), d("tire", 1, 1, 0.5), d("auto_safety_glass", 1, 1, 0.5)]),
     (r"tunnel_map|supply_notice|shipping_list", [d("damp_paper_scrap", 1, 2)]),
     (r"chalk_tally", [d("plaster_dust", 1, 1)]),

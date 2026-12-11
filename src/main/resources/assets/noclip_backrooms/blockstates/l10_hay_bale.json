@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "noclip_backrooms:block/level10/l10_hay_bale"
+    },
+    "axis=z": {
+      "model": "noclip_backrooms:block/level10/l10_hay_bale_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "noclip_backrooms:block/level10/l10_hay_bale_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

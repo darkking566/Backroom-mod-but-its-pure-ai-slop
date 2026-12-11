@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cross",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "cross": "noclip_backrooms:block/level10/l10_meadow_grass",
+    "particle": "noclip_backrooms:block/level10/l10_meadow_grass"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level10/l10_sooty_planks",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level10/l10_sooty_planks_v1",
+        "weight": 2
+      }
+    ]
+  }
+}

@@ -199,6 +199,11 @@
       "item": "noclip_backrooms:recorded_tape",
       "count": 1,
       "price": 0
+    },
+    {
+      "item": "noclip_backrooms:l10_wheat_bundle",
+      "count": 16,
+      "price": 2
     }
   ]
 }

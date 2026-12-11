@@ -82,6 +82,7 @@ public final class Look {
 				LEVEL_5_BOILER = new Mood(6, 28, 0.13F),
 				LEVEL_6_UPPER = new Mood(8, 34, 0.12F), LEVEL_6_MID = new Mood(2, 9, 0.35F),
 				LEVEL_6_LOWER = new Mood(2, 8, 0.38F), LEVEL_7 = new Mood(14, 72, 0.08F), LEVEL_9 = new Mood(4, 40, 0.13F),
+				LEVEL_10 = new Mood(36, 176, 0.05F),
 				DEFAULT = new Mood(9, 44, 0.11F);
 		static final Mood ZENITH = new Mood(24, 320, 0.11F);
 		static final Mood GAMMA = new Mood(20, 90, 0.03F);
@@ -96,6 +97,7 @@ public final class Look {
 				case "level_6" -> LEVEL_6_MID;
 				case "level_7" -> LEVEL_7;
 				case "level_9" -> LEVEL_9;
+				case "level_10" -> LEVEL_10;
 				default -> DEFAULT;
 			};
 		}
@@ -320,6 +322,11 @@ public final class Look {
 			r = 0.30F;
 			g = 0.33F;
 			b = 0.34F;
+		} else if (mood == Mood.LEVEL_10) {
+			// a low grey overcast over the wheat (docs: fog #9A9E9C, a dull day that never ends)
+			r = 0.50F;
+			g = 0.52F;
+			b = 0.51F;
 		} else if (mood == Mood.LEVEL_6_MID || mood == Mood.LEVEL_6_LOWER) {
 			r = 0.008F;
 			g = 0.010F;
@@ -336,9 +343,9 @@ public final class Look {
 			float clearStart = Math.max(Math.max(darkStart, 48.0F), clearEnd * 0.5F);
 			fog.environmentalStart = Mth.lerp(nv, darkStart, clearStart);
 			fog.environmentalEnd = Mth.lerp(nv, darkEnd, clearEnd);
-			float lr = mood == Mood.LEVEL_4 ? r : Math.max(r, 0.14F);
-			float lg = mood == Mood.LEVEL_4 ? g : Math.max(g, 0.14F);
-			float lb = mood == Mood.LEVEL_4 ? b : Math.max(b, 0.13F);
+			float lr = mood == Mood.LEVEL_4 || mood == Mood.LEVEL_10 ? r : Math.max(r, 0.14F);
+			float lg = mood == Mood.LEVEL_4 || mood == Mood.LEVEL_10 ? g : Math.max(g, 0.14F);
+			float lb = mood == Mood.LEVEL_4 || mood == Mood.LEVEL_10 ? b : Math.max(b, 0.13F);
 			fog.color.set(Mth.lerp(nv, r, lr), Mth.lerp(nv, g, lg), Mth.lerp(nv, b, lb), 1.0F);
 		} else {
 			fog.environmentalStart = darkStart;

@@ -3,7 +3,7 @@ package dev.noclip.backrooms.level9;
 import dev.noclip.backrooms.core.ExitSigns;
 import dev.noclip.backrooms.core.LevelExits;
 import dev.noclip.backrooms.core.ServerState;
-import dev.noclip.backrooms.level9.Level9Highway.Walk;
+import dev.noclip.backrooms.core.RoadWalk.Walk;
 import dev.noclip.backrooms.level9.Level9Sites.Kind;
 import dev.noclip.backrooms.level9.Level9Sites.Site;
 import java.util.ArrayList;

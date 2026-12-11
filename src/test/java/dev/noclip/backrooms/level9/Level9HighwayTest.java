@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.noclip.backrooms.level9.Level9Highway.Walk;
+import dev.noclip.backrooms.core.RoadWalk.Walk;
 import dev.noclip.backrooms.level9.Level9Layout.Highway;
 import java.util.EnumSet;
 import java.util.Set;

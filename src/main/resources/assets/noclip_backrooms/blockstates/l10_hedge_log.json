@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "noclip_backrooms:block/level10/l10_hedge_log"
+    },
+    "axis=z": {
+      "model": "noclip_backrooms:block/level10/l10_hedge_log_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "noclip_backrooms:block/level10/l10_hedge_log_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

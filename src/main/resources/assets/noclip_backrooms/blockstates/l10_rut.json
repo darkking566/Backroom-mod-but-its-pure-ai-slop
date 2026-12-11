@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level10/l10_rut",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level10/l10_rut_v1",
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/level10/l10_rut_1",
+        "weight": 2
+      }
+    ]
+  }
+}

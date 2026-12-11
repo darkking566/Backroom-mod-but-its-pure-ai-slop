@@ -1,5 +1,7 @@
 package dev.noclip.backrooms.level9;
 
+import dev.noclip.backrooms.core.RoadWalk;
+import dev.noclip.backrooms.core.RoadWalk.Walk;
 import dev.noclip.backrooms.level9.Level9Layout.Highway;
 import org.jspecify.annotations.Nullable;
 
@@ -22,7 +24,7 @@ final class Level9Highway {
 	/** Back or sideways this far and the count starts over (四.6). */
 	static final double SLACK = 64;
 	/** No one walks faster than this many blocks a second. */
-	static final double FASTEST = 12;
+	static final double FASTEST = RoadWalk.FASTEST;
 	/** How much of the road has to be walked in one go for the end to count. */
 	static final double HALF = 0.5;
 
@@ -56,32 +58,19 @@ final class Level9Highway {
 
 	// --- the walk counter ----------------------------------------------------------------------------------------
 
-	/** One walk along one road ({@code key}): where it was joined, the best reached, when the end was last tried. */
-	record Walk(long key, double joined, double best, long tried) {
-		double walked() {
-			return best - joined;
-		}
-	}
-
+	/** A highway's key for its walk (core.RoadWalk.Walk). */
 	static long key(Highway h) {
 		return (long) h.line() << 32 ^ (h.start() & 0xFFFFFFFFL);
 	}
 
-	/**
-	 * The walk after a second at {@code progress} along road {@code key}, {@code side} blocks off its line; a new walk
-	 * starts at {@code progress} whenever the old one breaks. Null when not on a road at all.
-	 */
+	/** The walk after a second at {@code progress} along road {@code key}, {@code side} off its line (core.RoadWalk). */
 	static @Nullable Walk next(@Nullable Walk walk, long key, double progress, double side, double seconds) {
-		if (side > SLACK) return null;
-		if (walk == null || walk.key() != key || progress < walk.best() - SLACK || progress - walk.best() > FASTEST * seconds) {
-			return new Walk(key, progress, progress, walk != null && walk.key() == key ? walk.tried() : 0);
-		}
-		return new Walk(key, walk.joined(), Math.max(walk.best(), progress), walk.tried());
+		return RoadWalk.next(walk, key, progress, side, seconds, SLACK);
 	}
 
 	/** Whether a walk has reached the city end of a road of {@code length}. */
 	static boolean arrived(Walk walk, double length) {
-		return walk.best() >= length - 1 && walk.walked() >= length * HALF; // within the road's last block
+		return RoadWalk.arrived(walk, length, HALF);
 	}
 
 	// --- signs ---------------------------------------------------------------------------------------------------

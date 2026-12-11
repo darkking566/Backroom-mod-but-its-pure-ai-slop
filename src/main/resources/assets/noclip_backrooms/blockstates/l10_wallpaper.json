@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level10/l10_wallpaper",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level10/l10_wallpaper_v1",
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/level10/l10_wallpaper_1",
+        "weight": 2
+      }
+    ]
+  }
+}

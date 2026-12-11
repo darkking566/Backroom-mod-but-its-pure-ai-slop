@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/carpet",
+  "textures": {
+    "wool": "noclip_backrooms:block/level10/l10_canvas",
+    "particle": "noclip_backrooms:block/level10/l10_canvas"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "noclip_backrooms:block/level10/l10_barn_shingles_v1"
+  }
+}

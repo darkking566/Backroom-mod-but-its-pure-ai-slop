@@ -3108,5 +3108,70 @@
         "pitch": 1.02
       }
     ]
+  },
+  "l10_wind": {
+    "subtitle": "subtitles.noclip_backrooms.level10.wind",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level10/wind_1",
+        "attenuation_distance": 48,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:level10/wind_2",
+        "attenuation_distance": 48,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:level10/wind_3",
+        "attenuation_distance": 48,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:level10/wind_4",
+        "attenuation_distance": 48,
+        "volume": 0.9
+      }
+    ]
+  },
+  "l10_tractor": {
+    "subtitle": "subtitles.noclip_backrooms.level10.tractor",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level10/tractor_1",
+        "attenuation_distance": 96,
+        "volume": 1.0
+      },
+      {
+        "name": "noclip_backrooms:level10/tractor_2",
+        "attenuation_distance": 96,
+        "volume": 1.0
+      },
+      {
+        "name": "noclip_backrooms:level10/tractor_3",
+        "attenuation_distance": 96,
+        "volume": 1.0
+      }
+    ]
+  },
+  "l10_bark": {
+    "subtitle": "subtitles.noclip_backrooms.level10.bark",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level10/bark_1",
+        "attenuation_distance": 128,
+        "volume": 1.0
+      },
+      {
+        "name": "noclip_backrooms:level10/bark_2",
+        "attenuation_distance": 128,
+        "volume": 1.0
+      },
+      {
+        "name": "noclip_backrooms:level10/bark_3",
+        "attenuation_distance": 128,
+        "volume": 1.0
+      }
+    ]
   }
 }

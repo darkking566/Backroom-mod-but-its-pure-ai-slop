@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noclip_backrooms:block/level10/l10_milk_can"
+    },
+    "facing=east": {
+      "model": "noclip_backrooms:block/level10/l10_milk_can",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "noclip_backrooms:block/level10/l10_milk_can",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noclip_backrooms:block/level10/l10_milk_can",
+      "y": 270
+    }
+  }
+}

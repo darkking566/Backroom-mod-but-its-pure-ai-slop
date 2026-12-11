@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level10/l10_asphalt_patch",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level10/l10_asphalt_patch_v1",
+        "weight": 2
+      }
+    ]
+  }
+}

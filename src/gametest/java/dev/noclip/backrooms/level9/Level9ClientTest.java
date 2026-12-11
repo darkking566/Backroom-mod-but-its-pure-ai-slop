@@ -400,7 +400,7 @@ public final class Level9ClientTest implements FabricClientGameTest {
 				ServerLevel level = (ServerLevel) p.level();
 				level.getChunk(lineX >> 4, nearEnd >> 4);
 				p.teleportTo(level, lineX + 0.5, Level9Layout.standOn(seed, lineX, nearEnd) + 0.1, nearEnd + 0.5, java.util.Set.of(), 0, 0, true);
-				Level9Exits.setHighwayWalk(p, new Level9Highway.Walk(Level9Highway.key(road), road.length() * 0.4, road.length() - 6, 0));
+				Level9Exits.setHighwayWalk(p, new dev.noclip.backrooms.core.RoadWalk.Walk(Level9Highway.key(road), road.length() * 0.4, road.length() - 6, 0));
 			});
 			context.waitTicks(30);
 			server.runOnServer(s -> player(s).teleportTo((ServerLevel) player(s).level(), lineX + 0.5,

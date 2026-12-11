@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/fence_inventory",
+  "textures": {
+    "texture": "noclip_backrooms:block/level10/l10_waymark_wood"
+  }
+}

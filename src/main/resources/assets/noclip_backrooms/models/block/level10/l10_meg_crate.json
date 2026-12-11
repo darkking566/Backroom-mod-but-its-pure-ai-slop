@@ -1,0 +1,151 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "side": "noclip_backrooms:block/level10/l10_crate_side",
+    "plain": "noclip_backrooms:block/level10/l10_crate_plain",
+    "particle": "noclip_backrooms:block/level10/l10_crate_side"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        2
+      ],
+      "to": [
+        15,
+        11,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            5,
+            15,
+            16
+          ],
+          "texture": "#side"
+        },
+        "south": {
+          "uv": [
+            1,
+            5,
+            15,
+            16
+          ],
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        2
+      ],
+      "to": [
+        15,
+        11,
+        14
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            2,
+            5,
+            14,
+            16
+          ],
+          "texture": "#plain"
+        },
+        "west": {
+          "uv": [
+            2,
+            5,
+            14,
+            16
+          ],
+          "texture": "#plain"
+        },
+        "down": {
+          "uv": [
+            1,
+            2,
+            15,
+            14
+          ],
+          "texture": "#plain"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        11,
+        1.5
+      ],
+      "to": [
+        15.5,
+        12,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.5,
+            4,
+            15.5,
+            5
+          ],
+          "texture": "#plain"
+        },
+        "south": {
+          "uv": [
+            0.5,
+            4,
+            15.5,
+            5
+          ],
+          "texture": "#plain"
+        },
+        "east": {
+          "uv": [
+            1.5,
+            4,
+            14.5,
+            5
+          ],
+          "texture": "#plain"
+        },
+        "west": {
+          "uv": [
+            1.5,
+            4,
+            14.5,
+            5
+          ],
+          "texture": "#plain"
+        },
+        "up": {
+          "uv": [
+            0.5,
+            1.5,
+            15.5,
+            14.5
+          ],
+          "texture": "#plain"
+        },
+        "down": {
+          "uv": [
+            0.5,
+            1.5,
+            15.5,
+            14.5
+          ],
+          "texture": "#plain"
+        }
+      }
+    }
+  ]
+}

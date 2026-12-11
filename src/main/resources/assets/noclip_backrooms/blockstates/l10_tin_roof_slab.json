@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "noclip_backrooms:block/level10/l10_tin_roof_slab"
+    },
+    "type=top": {
+      "model": "noclip_backrooms:block/level10/l10_tin_roof_slab_top"
+    },
+    "type=double": {
+      "model": "noclip_backrooms:block/level10/l10_tin_roof"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "variants": {
+    "facing=north,tipped=false": {
+      "model": "noclip_backrooms:block/level10/l10_stove"
+    },
+    "facing=north,tipped=true": {
+      "model": "noclip_backrooms:block/level10/l10_stove",
+      "x": 90
+    },
+    "facing=east,tipped=false": {
+      "model": "noclip_backrooms:block/level10/l10_stove",
+      "y": 90
+    },
+    "facing=east,tipped=true": {
+      "model": "noclip_backrooms:block/level10/l10_stove",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,tipped=false": {
+      "model": "noclip_backrooms:block/level10/l10_stove",
+      "y": 180
+    },
+    "facing=south,tipped=true": {
+      "model": "noclip_backrooms:block/level10/l10_stove",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,tipped=false": {
+      "model": "noclip_backrooms:block/level10/l10_stove",
+      "y": 270
+    },
+    "facing=west,tipped=true": {
+      "model": "noclip_backrooms:block/level10/l10_stove",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

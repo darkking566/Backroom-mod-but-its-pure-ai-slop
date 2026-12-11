@@ -179,7 +179,7 @@
 | [`level7`](014-Level7-深海恐懼症.md) | Level 7：深海恐懼症（Thalassophobia） | `7` | Wikidot / Fandom 共通 | 未開放 |
 | [`level8`](015-Level8-洞穴系統.md) | Level 8：洞穴系統（Cave System） | `8` | Wikidot 中文維基＋Fandom 中文維基雙版整合 | 企劃定案（未開放，分 B01～B22 共 22 小批，實體另開工作，附[結構與地標](015-Level8-洞穴系統（結構與地標）.md)） |
 | [`level9`](016-Level9-黑暗郊區.md) | Level 9：黑暗郊區（Darkened Suburbs） | `9` | Wikidot / Fandom 共通 | 企劃定案（2026-12-10，下一步 B02） |
-| [`level10`](017-Level10-豐裕麥田.md) | Level 10：豐裕麥田（Bumper Crop） | `10` | Wikidot 中文維基 | 企劃定案（2026-12-11，分 B01～B12 共 12 小批，下一步 B02） |
+| [`level10`](017-Level10-豐裕麥田.md) | Level 10：豐裕麥田（Bumper Crop） | `10` | Wikidot 中文維基 | 待實機驗收（2026-12-12，B02～B12 做完；使用者試玩點頭才算完成） |
 | [`level11`](018-Level11-無盡城市.md) | Level 11：無盡城市（The Endless City） | `11` | Wikidot / Fandom 共通 | 未開放 |
 
 ## 子樓層（Level 1 已預留出口）
