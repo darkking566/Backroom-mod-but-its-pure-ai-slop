@@ -181,6 +181,12 @@ final class Level9Exits {
 			case SNOW -> {
 				if (site.a() == 0 && site.b() == -1) out.add(ExitSigns.onWall("l9.snow_squeeze", new BlockPos(x, g + 3, z), Direction.NORTH, 60));
 			}
+			case OUTPOST -> {
+				// Site 9.3's notice board, on the front wall left of the doorway, read from the yard
+				if (site.a() == Level9Outpost.DOORWAY - 3 && site.b() == Level9Outpost.BV0) {
+					out.add(ExitSigns.onWall("l9.outpost_board", new BlockPos(x, site.floor() + 2, z), facingAcross(c), 70));
+				}
+			}
 			case RUIN -> {
 				if (site.a() == Level9Sites.CELLAR_U + 1 && site.b() == Level9Sites.CELLAR_V) {
 					out.add(ExitSigns.onFloor("l9.not_a_cellar", new BlockPos(x, g + 1, z), facingAcross(c)));

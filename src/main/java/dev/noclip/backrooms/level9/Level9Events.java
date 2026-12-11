@@ -38,6 +38,7 @@ public final class Level9Events {
 		PlayerTicks.register(Level9Events::tick);
 		Level9Watch.register();
 		Level9Exits.register();
+		Level9Camp.register();
 	}
 
 	static long seed(ServerLevel level) {
@@ -76,7 +77,9 @@ public final class Level9Events {
 	}
 
 	static Level9Survival.Shelter shelter(ServerLevel level, ServerPlayer player) {
-		// shortcut: settlements (B10 onward) count as CAMP once they register their grounds; until then a roof is a roof.
+		BlockPos at = player.blockPosition();
+		var outpost = Level9Camp.outpost(level, at);
+		if (outpost != null && outpost.inside(at.getX(), at.getZ())) return Level9Survival.Shelter.CAMP;
 		return level.canSeeSky(BlockPos.containing(player.getEyePosition())) ? Level9Survival.Shelter.OUTSIDE : Level9Survival.Shelter.INDOORS;
 	}
 }

@@ -1,19 +1,17 @@
 package dev.noclip.backrooms.level8;
 
 import dev.noclip.backrooms.core.PlayerTicks;
-import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.org.Orgs;
 import dev.noclip.backrooms.core.people.Camps;
 import dev.noclip.backrooms.core.people.Camps.Camp;
+import dev.noclip.backrooms.core.people.Newcomers;
 import dev.noclip.backrooms.core.people.People;
 import dev.noclip.backrooms.core.people.Person;
 import dev.noclip.backrooms.core.people.Stock.Good;
 import dev.noclip.backrooms.items.BackroomsItems;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -90,13 +88,9 @@ final class Level8Camp {
 	/** The Empty Nest's roster and tag, kept by name (B12). */
 	static final List<String[]> ROSTER = NEST.roster();
 	static final String TAG = NEST.tag();
-	/** A missing person's place is filled this long after it was found empty: ten minutes. */
-	static final int REPLACE_TICKS = 10 * 60 * 20;
 	/** Out of the halls: cold to the bone in four minutes. */
 	static final float CHILL = 100F / (4 * 60 * 20);
 	private static final double NEAR = 64;
-	/** Per level (the level itself: a rebuilt Level 8 starts over): when each missing place (settlement:role#index) was first found empty. */
-	private static final Map<ServerLevel, Map<String, Long>> MISSING = ServerState.track(new WeakHashMap<>());
 
 	private static final Camps.Site SITE = new Camps.Site() {
 		@Override
@@ -302,39 +296,64 @@ final class Level8Camp {
 
 	/** Fills empty places: at once the first time, then a newcomer from the avenue some while after someone is gone. */
 	private static void fill(ServerLevel level, Settlement s) {
-		Level8Outpost.Hall hall = s.hall();
-		for (int dx = -1; dx <= 1; dx++) {
-			for (int dz = -1; dz <= 1; dz++) {
-				if (!level.areEntitiesLoaded(ChunkPos.pack((hall.cx() >> 4) + dx, (hall.maxZ() >> 4) + dz))) return;
+		Newcomers.fill(level, new Newcomers.Place() {
+			@Override
+			public String name() {
+				return s.name();
 			}
-		}
-		List<Person> here = people(level, s);
-		Map<String, Long> missing = MISSING.computeIfAbsent(level, k -> new HashMap<>());
-		boolean first = here.isEmpty() && missing.keySet().stream().noneMatch(k -> k.startsWith(s.name() + ":"))
-				&& s.roster().stream().allMatch(r -> away(level, s, r[0]) == 0);
-		Map<String, Integer> seen = new HashMap<>();
-		for (String[] r : s.roster()) {
-			String role = r[0];
-			int index = seen.merge(role, 1, Integer::sum) - 1;
-			String place = s.name() + ":" + role + "#" + index;
-			long count = here.stream().filter(p -> is(p, role)).count() + away(level, s, role);
-			if (count > index) {
-				missing.remove(place);
-				continue;
+
+			@Override
+			public List<String[]> roster() {
+				return s.roster();
 			}
-			long since = missing.computeIfAbsent(place, k -> level.getGameTime());
-			if (first) spawn(level, s, role, r[1], spot(s, role, index));
-			else if (level.getGameTime() - since >= REPLACE_TICKS) {
+
+			@Override
+			public boolean loaded(ServerLevel l) {
+				Level8Outpost.Hall hall = s.hall();
+				for (int dx = -1; dx <= 1; dx++) {
+					for (int dz = -1; dz <= 1; dz++) {
+						if (!l.areEntitiesLoaded(ChunkPos.pack((hall.cx() >> 4) + dx, (hall.maxZ() >> 4) + dz))) return false;
+					}
+				}
+				return true;
+			}
+
+			@Override
+			public List<Person> people(ServerLevel l) {
+				return Level8Camp.people(l, s);
+			}
+
+			@Override
+			public boolean is(Person person, String role) {
+				return Level8Camp.is(person, role);
+			}
+
+			@Override
+			public long away(ServerLevel l, String role) {
+				return Level8Camp.away(l, s, role);
+			}
+
+			@Override
+			public BlockPos spot(ServerLevel l, String role, int index) {
+				return Level8Camp.spot(s, role, index);
+			}
+
+			@Override
+			public BlockPos entry(ServerLevel l) {
 				// In off the avenue, on the walkway a little up the way.
-				spawn(level, s, role, r[1], new BlockPos(hall.cx() - 8, hall.floor(), hall.cz()));
-				missing.remove(place);
+				return new BlockPos(s.hall().cx() - 8, s.hall().floor(), s.hall().cz());
 			}
-		}
+
+			@Override
+			public @Nullable Person spawn(ServerLevel l, String role, String look, BlockPos at) {
+				return Level8Camp.spawn(l, s, role, look, at);
+			}
+		});
 	}
 
 	/** Tests: as if every empty place had been empty long enough. */
 	static void hurry(ServerLevel level) {
-		MISSING.getOrDefault(level, Map.of()).replaceAll((place, since) -> since - REPLACE_TICKS);
+		Newcomers.hurry(level);
 	}
 
 	/** The Empty Nest's starting spots (B12). */

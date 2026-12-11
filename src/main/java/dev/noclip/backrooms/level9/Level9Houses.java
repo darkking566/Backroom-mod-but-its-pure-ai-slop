@@ -118,7 +118,7 @@ final class Level9Houses {
 		return new int[] {a / W, a % W, v};
 	}
 
-	/** The house on a lot, or null where a cave trail crosses it or a house burned down (Level9Sites, → 84). */
+	/** The house on a lot, or null where a cave trail crosses it, a house burned down (Level9Sites, → 84) or Site 9.3 stands. */
 	static @Nullable House house(long seed, Street s, int lot) {
 		long key = Level9Layout.hash(seed, s.line() * 2 + (s.vertical() ? 1 : 0), s.seg() * 16 + lot * 2 + (s.side() > 0 ? 1 : 0), 80);
 		House h;
@@ -126,7 +126,7 @@ final class Level9Houses {
 			h = HOUSES.get(key);
 		}
 		if (h == null) {
-			h = Level9Layout.trailLot(seed, s, lot) || Level9Sites.ruinLot(seed, s, lot) ? NONE : build(seed, s, lot);
+			h = Level9Layout.trailLot(seed, s, lot) || Level9Sites.ruinLot(seed, s, lot) || Level9Outpost.on(seed, s, lot) ? NONE : build(seed, s, lot);
 			synchronized (HOUSES) {
 				HOUSES.put(key, h);
 			}

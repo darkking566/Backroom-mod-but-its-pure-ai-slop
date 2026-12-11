@@ -1,5 +1,8 @@
 package dev.noclip.backrooms.level9;
 
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import dev.noclip.backrooms.core.people.Camps;
 import dev.noclip.backrooms.core.LevelExits;
 import dev.noclip.backrooms.level7.Level7;
 import dev.noclip.backrooms.level8.Level8;
@@ -57,6 +60,7 @@ public final class Level9ClientTest implements FabricClientGameTest {
 			b08(context, game);
 			b09(context, game);
 			b11(context, game);
+			b10(context, game);
 
 			// Level 8's road end (plain cave floor) -> a cave mouth in the forest.
 			go(context, game, "8", s -> Level8.is(player(s).level()));
@@ -507,6 +511,77 @@ public final class Level9ClientTest implements FabricClientGameTest {
 				var almond = BuiltInRegistries.ITEM.getValue(dev.noclip.backrooms.BackroomsMod.id("almond_water"));
 				throw new IllegalStateException("Rinsing by the fire did not stop the itch: drunk " + p.getStats().getValue(
 						net.minecraft.stats.Stats.ITEM_USED.get(almond)) + ", almond " + almond + ", stage " + dev.noclip.backrooms.core.sickness.Sickness.stage(p, mandela));
+			}
+		});
+	}
+
+	/** B10: Site 9.3 - its people fill in, the scavengers go out and come back (or not, and are replaced), its door leads to M.E.G. */
+	private static void b10(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		Level9Outpost.Outpost o = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			long seed = Level9ChunkGenerator.planSeed(level.getChunkSource().randomState());
+			Level9Outpost.Outpost near = Level9Outpost.nearest(seed, p.getBlockX(), p.getBlockZ());
+			if (near == null) throw new IllegalStateException("No outpost near " + p.position());
+			BlockPos yard = Level9Camp.pos(level, near, Level9Outpost.DOORWAY, 5);
+			level.getChunk(yard);
+			p.setGameMode(GameType.CREATIVE);
+			p.teleportTo(level, yard.getX() + 0.5, yard.getY(), yard.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+			return near;
+		});
+		game.getConnection().waitForChunksRender();
+		context.waitTicks(60);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(Level9Camp.middle((ServerLevel) p.level(), o)));
+		});
+		context.waitTicks(5);
+		shoot(context, game, "l9_b10_outpost");
+		int people = server.computeOnServer(s -> Level9Camp.people((ServerLevel) player(s).level(), o).size());
+		if (people != Level9Camp.ROSTER.size()) throw new IllegalStateException(people + " of " + Level9Camp.ROSTER.size() + " at Site 9.3");
+		// the scavengers set off and walk out of sight
+		server.runOnServer(s -> Level9Camp.startNow((ServerLevel) player(s).level(), o));
+		for (int t = 0; t < 60 * 20 && server.computeOnServer(s -> Level9Camp.awayNow((ServerLevel) player(s).level(), o)) < 2; t += 20) context.waitTicks(20);
+		if (server.computeOnServer(s -> Level9Camp.awayNow((ServerLevel) player(s).level(), o)) < 2) {
+			throw new IllegalStateException("The scavengers did not get out: " + server.computeOnServer(s -> Level9Camp.leavingOrAway((ServerLevel) player(s).level(), o)));
+		}
+		// all lost: a lodger takes one place, the other is filled by a newcomer once hurried
+		server.runOnServer(s -> Level9Camp.endTripNow((ServerLevel) player(s).level(), o, true));
+		context.waitTicks(40);
+		long scavengers = server.computeOnServer(s -> Level9Camp.people((ServerLevel) player(s).level(), o).stream()
+				.filter(p -> Level9Camp.is(p, "scavenger")).count());
+		if (scavengers != 1) throw new IllegalStateException(scavengers + " scavengers after both were lost (a lodger should step up)");
+		server.runOnServer(s -> dev.noclip.backrooms.core.people.Newcomers.hurry((ServerLevel) player(s).level()));
+		context.waitTicks(60);
+		int after = server.computeOnServer(s -> Level9Camp.people((ServerLevel) player(s).level(), o).size());
+		if (after != Level9Camp.ROSTER.size()) throw new IllegalStateException(after + " at Site 9.3 after the newcomers came");
+		// the door: M.E.G.'s, and through it to the headquarters, remembering Level 9
+		BlockPos door = server.computeOnServer(s -> {
+			ServerLevel level = (ServerLevel) player(s).level();
+			BlockPos d = Level9Camp.pos(level, o, Level9Outpost.HQ_U, Level9Outpost.BV1);
+			BlockState st = level.getBlockState(d);
+			if (!st.is(dev.noclip.backrooms.headquarters.OutpostDoors.DOOR) || !dev.noclip.backrooms.headquarters.OutpostDoorBlock.org(st).equals("meg")) {
+				throw new IllegalStateException("Not M.E.G.'s door at " + d + ": " + st);
+			}
+			return d;
+		});
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			BlockPos front = Level9Camp.pos((ServerLevel) p.level(), o, Level9Outpost.HQ_U, Level9Outpost.BV1 - 1);
+			p.teleportTo((ServerLevel) p.level(), front.getX() + 0.5, front.getY(), front.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(door));
+		});
+		context.waitTicks(10);
+		shoot(context, game, "l9_b10_hq_door");
+		server.runOnServer(s -> player(s).level().getBlockState(door).useWithoutItem(player(s).level(), player(s),
+				new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(door), net.minecraft.core.Direction.UP, door, false)));
+		context.waitTicks(60);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			if (!dev.noclip.backrooms.headquarters.Headquarters.is(p.level())) throw new IllegalStateException("Not at the headquarters: " + p.level().dimension());
+			if (!Level9.KEY.equals(p.getAttached(dev.noclip.backrooms.headquarters.Headquarters.CAME_FROM))) {
+				throw new IllegalStateException("Came from " + p.getAttached(dev.noclip.backrooms.headquarters.Headquarters.CAME_FROM));
 			}
 		});
 	}

@@ -121,8 +121,8 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 		Column c = new Column(x, z, street, band, ground, half, paved, crossing, water, mouth, offset, along, trail, trees, null);
 		Level9Sites.Site site = Level9Sites.site(seed, c);
 		if (site == null) return c;
-		if (site.kind() == Level9Sites.Kind.AIRPORT) ground = site.floor();
-		if (site.kind() == Level9Sites.Kind.AIRPORT || site.kind() == Level9Sites.Kind.CRACK) water = Level9Layout.NO_LAKE;
+		if (site.kind() == Level9Sites.Kind.AIRPORT || site.kind() == Level9Sites.Kind.OUTPOST) ground = site.floor();
+		if (site.kind() == Level9Sites.Kind.AIRPORT || site.kind() == Level9Sites.Kind.CRACK || site.kind() == Level9Sites.Kind.OUTPOST) water = Level9Layout.NO_LAKE;
 		return new Column(x, z, street, band, ground, half, paved, crossing, water, mouth, offset, along, trail, trees, site);
 	}
 
@@ -209,6 +209,10 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 		if (plan.is(Blocks.LEVER)) return Level9Blocks.PORCH_LIGHT.defaultBlockState()
 				.setValue(Level9PorchLightBlock.FACING, plan.getValue(net.minecraft.world.level.block.LeverBlock.FACING))
 				.setValue(Level9PorchLightBlock.LIT, plan.getValue(net.minecraft.world.level.block.LeverBlock.POWERED));
+		// Site 9.3's door to M.E.G.'s headquarters (an own case: withPropertiesOf would leave its organisation unset)
+		if (plan.is(Blocks.IRON_DOOR)) return dev.noclip.backrooms.headquarters.OutpostDoorBlock.of("meg",
+				plan.getValue(net.minecraft.world.level.block.DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER,
+				plan.getValue(net.minecraft.world.level.block.DoorBlock.FACING).getAxis());
 		if (plan.is(Blocks.BIRCH_DOOR)) return Level9Blocks.FRONT_DOOR.withPropertiesOf(plan).setValue(Level9DoorBlock.LOCKED, false);
 		Block own = Own.MAP.get(plan.getBlock());
 		if (own == null) return plan;

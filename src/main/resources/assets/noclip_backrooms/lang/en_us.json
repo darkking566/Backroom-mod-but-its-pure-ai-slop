@@ -4297,5 +4297,12 @@
   "message.noclip_backrooms.sickness.better": "You feel wonderful. Better than in days.",
   "message.noclip_backrooms.sickness.breathless": "Each breath is hard work.",
   "message.noclip_backrooms.sickness.lunge": "Your legs move before you decide to.",
-  "message.noclip_backrooms.sickness.rinsed": "Hot water and clean almond water. The itch is gone."
+  "message.noclip_backrooms.sickness.rinsed": "Hot water and clean almond water. The itch is gone.",
+  "resident.noclip_backrooms.l9_chief": "Site 9.3 Chief",
+  "resident.noclip_backrooms.l9_recruiter": "M.E.G. Recruiter",
+  "resident.noclip_backrooms.l9_medic": "Site 9.3 Medic",
+  "resident.noclip_backrooms.l9_instructor": "Instructor",
+  "resident.noclip_backrooms.l9_scavenger": "Scavenger",
+  "resident.noclip_backrooms.l9_lodger": "Lodger",
+  "graffiti.noclip_backrooms.exit.l9.outpost_board": "SITE 9.3 - M.E.G.\nWalk, don't run. Lights off on the street.\nA medic inside for the sick and the hurt.\nHeadquarters: steel door, back wall."
 }

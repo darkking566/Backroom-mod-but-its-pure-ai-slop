@@ -4297,5 +4297,12 @@
   "message.noclip_backrooms.sickness.better": "你覺得好極了，好幾天沒這麼舒服過。",
   "message.noclip_backrooms.sickness.breathless": "每吸一口氣都好費力。",
   "message.noclip_backrooms.sickness.lunge": "腳在你決定之前就動了。",
-  "message.noclip_backrooms.sickness.rinsed": "熱水加乾淨的杏仁水，癢消失了。"
+  "message.noclip_backrooms.sickness.rinsed": "熱水加乾淨的杏仁水，癢消失了。",
+  "resident.noclip_backrooms.l9_chief": "Site 9.3 站長",
+  "resident.noclip_backrooms.l9_recruiter": "M.E.G. 招募員",
+  "resident.noclip_backrooms.l9_medic": "Site 9.3 醫護",
+  "resident.noclip_backrooms.l9_instructor": "教官",
+  "resident.noclip_backrooms.l9_scavenger": "搜刮隊員",
+  "resident.noclip_backrooms.l9_lodger": "留宿的流浪者",
+  "graffiti.noclip_backrooms.exit.l9.outpost_board": "SITE 9.3 - M.E.G.\n在街上用走的，別跑。燈關掉。\n生病、受傷的進來找醫護。\n總部：後牆那扇鋼門。"
 }

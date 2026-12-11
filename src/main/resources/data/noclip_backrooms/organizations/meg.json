@@ -3,7 +3,7 @@
   "joinable": true,
   "enemies": ["uec", "followers_of_jerry", "masked_maidens"],
   "look": "meg_patrol",
-  "outposts": ["1", "3", "4"],
+  "outposts": ["1", "3", "4", "8", "9"],
   "license": "surveyor",
   "license_favor": 30,
   "sells": [
