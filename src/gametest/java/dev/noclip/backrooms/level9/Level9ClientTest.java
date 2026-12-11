@@ -65,6 +65,7 @@ public final class Level9ClientTest implements FabricClientGameTest {
 			b14(context, game);
 			b15(context, game);
 			b15b(context, game);
+			b16(context, game);
 			b10(context, game);
 
 			// Level 8's road end (plain cave floor) -> a cave mouth in the forest.
@@ -724,6 +725,50 @@ public final class Level9ClientTest implements FabricClientGameTest {
 	}
 
 	/** Looks at a spot of a settlement (lot coordinates and height above its floor). */
+	/** B16: behind the houses - the cocoon house, the clump's nest, the sunk house, the playground; its tube (→ 283), the greenhouse (→ 13); the black fog. */
+	private static void b16(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		long seed = server.computeOnServer(s -> Level9ChunkGenerator.planSeed(((ServerLevel) player(s).level()).getChunkSource().randomState()));
+		int[] from = server.computeOnServer(s -> new int[] {player(s).getBlockX(), player(s).getBlockZ()});
+		for (Level9Sites.Kind kind : new Level9Sites.Kind[] {Level9Sites.Kind.COCOON, Level9Sites.Kind.CLUMP, Level9Sites.Kind.SUNK, Level9Sites.Kind.PLAYGROUND}) {
+			BlockPos eye = Level9Back.find(seed, from[0], from[1], kind, Level9Back.DOOR_U, 0, 1500);
+			BlockPos at = Level9Back.find(seed, from[0], from[1], kind, Level9Back.DOOR_U, Level9Back.ROW0_D - 4, 1500);
+			if (eye == null || at == null) throw new IllegalStateException("No " + kind + " near " + from[0] + "," + from[1]);
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				ServerLevel level = (ServerLevel) p.level();
+				level.getChunk(at);
+				p.teleportTo(level, eye.getX() + 0.5, eye.getY() + 2, eye.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+				p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(at.above(1)));
+			});
+			game.getConnection().waitForChunksRender();
+			context.waitTicks(40);
+			shoot(context, game, "l9_b16_" + kind.name().toLowerCase(java.util.Locale.ROOT));
+		}
+		BlockPos tube = Level9Back.find(seed, from[0], from[1], Level9Sites.Kind.PLAYGROUND, Level9Back.TUBE_U0 + 3, Level9Back.TUBE_V, 1500);
+		BlockPos glass = Level9Back.find(seed, from[0], from[1], Level9Sites.Kind.GREENHOUSE, Level9Back.DOOR_U, 5, 1500);
+		if (glass == null) throw new IllegalStateException("No greenhouse near " + from[0] + "," + from[1]);
+		server.runOnServer(s -> player(s).setGameMode(GameType.SURVIVAL));
+		expectExit(context, game, "283", new int[] {tube.getX(), tube.getZ()}, tube.getY() + Level9Back.TUBE_DY, "l9_b16_tube", () -> { });
+		expectExit(context, game, "13", new int[] {glass.getX(), glass.getZ()}, glass.getY() + 1, "l9_b16_greenhouse", () -> { });
+		// the black fog rolls over: blind, the mind going; when it is gone a crater where it passed
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.setInvulnerable(false);
+			Level9Fog.onNow((ServerLevel) p.level(), p.position());
+		});
+		context.waitTicks(30);
+		shoot(context, game, "l9_b16_fog");
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			if (!p.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS)) throw new IllegalStateException("Not blind in the black fog");
+			BlockPos crater = Level9Fog.endNow((ServerLevel) p.level());
+			if (crater == null || !p.level().getBlockState(crater.above(2)).isAir()) throw new IllegalStateException("No crater: " + crater);
+			p.removeAllEffects();
+			p.setGameMode(GameType.CREATIVE);
+		});
+	}
+
 	private static void look(TestSingleplayerContext game, Level9Places.Place o, int u, int v, int dy) {
 		game.getServer().runOnServer(s -> {
 			ServerPlayer p = player(s);

@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
  * Each column has at most one; {@link #site} finds it once per column.
  */
 final class Level9Sites {
-	enum Kind { SIGN, AIRPORT, WIRE, CRACK, TRAIL, FIELD, SNOW, RUIN, PLACE }
+	enum Kind { SIGN, AIRPORT, WIRE, CRACK, TRAIL, FIELD, SNOW, RUIN, PLACE, COCOON, CLUMP, SUNK, PLAYGROUND, GREENHOUSE, OLD }
 
 	/**
 	 * A column's place: what it is, two numbers that place the column in it (the airport: offset and along; the wire:
@@ -107,6 +107,8 @@ final class Level9Sites {
 				if (dx * dx + dz * dz <= SNOW_R * SNOW_R) return new Site(Kind.SNOW, dx, dz, c.ground(), null);
 			}
 		}
+		Site back = Level9Back.site(seed, c);
+		if (back != null) return back;
 		int[] wire = Level9Highway.wire(seed, c.x(), c.z(), 0);
 		if (wire != null) {
 			int along = wire[1], p0 = Math.floorDiv(along, Level9Highway.POLE_EVERY) * Level9Highway.POLE_EVERY;
@@ -161,6 +163,7 @@ final class Level9Sites {
 			case FIELD -> y == g ? FARMLAND : y == g + 1 ? WHEAT : y > g ? Level9ChunkGenerator.AIR : null;
 			case SNOW -> snow(site, g, y);
 			case RUIN -> ruin(seed, c, site, g, y);
+			case COCOON, CLUMP, SUNK, PLAYGROUND, GREENHOUSE, OLD -> Level9Back.block(c, site, y - site.floor());
 			case PLACE -> Level9Places.at(Level9Places.of(seed, c.street()).kind(), c.street(), site.a(), site.b(), y - site.floor());
 		};
 	}

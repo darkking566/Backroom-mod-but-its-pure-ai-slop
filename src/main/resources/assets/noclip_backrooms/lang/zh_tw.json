@@ -4417,5 +4417,9 @@
   "message.noclip_backrooms.l9.cannibal.stayed": "「你待得夠久了。晚餐準備好了。」",
   "message.noclip_backrooms.l9.cannibal.held": "門打不開。有人從另一邊抵住了。",
   "graffiti.noclip_backrooms.exit.l9.cannibal_sign_meg": "M.E.G. 安全屋\n歡迎所有流浪者。\n免費食物，免費床位。",
-  "graffiti.noclip_backrooms.exit.l9.cannibal_sign_shelter": "鄰里庇護所\n進來躲開黑暗吧。\n歡迎每個人留下來。"
+  "graffiti.noclip_backrooms.exit.l9.cannibal_sign_shelter": "鄰里庇護所\n進來躲開黑暗吧。\n歡迎每個人留下來。",
+  "message.noclip_backrooms.l9.fog.rumble": "遠方傳來低沉的轟鳴，地面在震動。",
+  "graffiti.noclip_backrooms.exit.l9.clump_warning": "小心肢團\n不要進去，不要碰牆。",
+  "graffiti.noclip_backrooms.exit.l9.tube_white": "亮白光的那條才是路。\n不是房子上的窗戶。",
+  "graffiti.noclip_backrooms.exit.l9.greenhouse_warm": "裡面比較暖"
 }

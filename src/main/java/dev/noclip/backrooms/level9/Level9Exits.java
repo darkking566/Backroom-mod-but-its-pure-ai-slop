@@ -112,6 +112,12 @@ final class Level9Exits {
 				case SNOW -> {
 					if (site.a() == 0 && site.b() == 0 && feet.getY() <= site.floor() + 2) tryExit(player, "9.1", now);
 				}
+				case PLAYGROUND -> {
+					if (Level9Back.inTube(site, feet.getY() - site.floor())) tryExit(player, "283", now);
+				}
+				case GREENHOUSE -> {
+					if (Level9Back.inGreenhouse(site)) tryExit(player, "13", now);
+				}
 				case CRACK -> {
 					if (player.isCrouching() && level.getBlockState(feet.below()).is(Level9Blocks.CRACKED_ASPHALT)) {
 						crouched = CROUCHED.getOrDefault(id, 0) + 1;
@@ -182,6 +188,15 @@ final class Level9Exits {
 			}
 			case SNOW -> {
 				if (site.a() == 0 && site.b() == -1) out.add(ExitSigns.onWall("l9.snow_squeeze", new BlockPos(x, g + 3, z), Direction.NORTH, 60));
+			}
+			case CLUMP -> {
+				if (site.a() == Level9Back.DOOR_U - 3 && site.b() == 1) out.add(ExitSigns.onWall("l9.clump_warning", new BlockPos(x, site.floor() + 2, z), facingAcross(c), 70));
+			}
+			case PLAYGROUND -> {
+				if (site.a() == Level9Back.TUBE_U0 - 2 && site.b() == Level9Back.TUBE_V) out.add(ExitSigns.onFloor("l9.tube_white", new BlockPos(x, site.floor() + 1, z), facingAcross(c)));
+			}
+			case GREENHOUSE -> {
+				if (site.a() == Level9Back.DOOR_U - 3 && site.b() == 2) out.add(ExitSigns.onWall("l9.greenhouse_warm", new BlockPos(x, site.floor() + 2, z), facingAcross(c), 60));
 			}
 			case PLACE -> {
 				// Each settlement's words: Site 9.3's notice board, the medical center's and the shop's names on the front wall

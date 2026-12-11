@@ -4417,5 +4417,9 @@
   "message.noclip_backrooms.l9.cannibal.stayed": "\"You've been here long enough. Dinner's ready.\"",
   "message.noclip_backrooms.l9.cannibal.held": "The door won't open. Someone is holding it from the other side.",
   "graffiti.noclip_backrooms.exit.l9.cannibal_sign_meg": "M.E.G. SAFE HOUSE\nAll wanderers welcome.\nFree food. Free beds.",
-  "graffiti.noclip_backrooms.exit.l9.cannibal_sign_shelter": "NEIGHBOURHOOD SHELTER\nCome in out of the dark.\nEveryone is welcome to stay."
+  "graffiti.noclip_backrooms.exit.l9.cannibal_sign_shelter": "NEIGHBOURHOOD SHELTER\nCome in out of the dark.\nEveryone is welcome to stay.",
+  "message.noclip_backrooms.l9.fog.rumble": "A low rumble, far off. The ground trembles.",
+  "graffiti.noclip_backrooms.exit.l9.clump_warning": "BEWARE OF THE CLUMP\nDo not go in. Do not touch the walls.",
+  "graffiti.noclip_backrooms.exit.l9.tube_white": "the one with the WHITE light is the way.\nnot the windows on the houses.",
+  "graffiti.noclip_backrooms.exit.l9.greenhouse_warm": "it's warmer inside"
 }

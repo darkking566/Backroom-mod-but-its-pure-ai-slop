@@ -121,8 +121,9 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 		Column c = new Column(x, z, street, band, ground, half, paved, crossing, water, mouth, offset, along, trail, trees, null);
 		Level9Sites.Site site = Level9Sites.site(seed, c);
 		if (site == null) return c;
-		if (site.kind() == Level9Sites.Kind.AIRPORT || site.kind() == Level9Sites.Kind.PLACE) ground = site.floor();
-		if (site.kind() == Level9Sites.Kind.AIRPORT || site.kind() == Level9Sites.Kind.CRACK || site.kind() == Level9Sites.Kind.PLACE) water = Level9Layout.NO_LAKE;
+		if (site.kind() == Level9Sites.Kind.AIRPORT || site.kind() == Level9Sites.Kind.PLACE || Level9Back.is(site.kind())) ground = site.floor();
+		if (site.kind() == Level9Sites.Kind.AIRPORT || site.kind() == Level9Sites.Kind.CRACK || site.kind() == Level9Sites.Kind.PLACE
+				|| Level9Back.is(site.kind())) water = Level9Layout.NO_LAKE;
 		return new Column(x, z, street, band, ground, half, paved, crossing, water, mouth, offset, along, trail, trees, site);
 	}
 

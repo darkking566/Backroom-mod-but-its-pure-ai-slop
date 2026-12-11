@@ -1,0 +1,148 @@
+package dev.noclip.backrooms.level9;
+
+import dev.noclip.backrooms.core.PlayerTicks;
+import dev.noclip.backrooms.core.ServerState;
+import dev.noclip.backrooms.core.rpg.PlayerRpg;
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The black fog (四.4; Wikidot's crusher, Fandom's mutilator, which one is decision 10): now and then a far-off rumble,
+ * the ground trembling, and then a wall of black fog rolls through a neighbourhood. Inside it you see nothing (blindness
+ * and darkness) and your mind goes; when it has passed it leaves a crater with whatever stood there crushed in it. No
+ * entity (decision 9): see it, run the other way.
+ * <p>shortcut: one fog in the level at a time, in memory (a restart mid-fog ends it with no crater); the street lamps do
+ * not go out one by one ahead of it; the fog is drawn as the effects, not as a visible wall.
+ */
+final class Level9Fog {
+	/** The chance each minute that a fog starts for a player out on the streets (about once in forty minutes). */
+	static final double CHANCE = 1.0 / 40;
+	/** It starts this far off, warns for this long, then rolls this fast for this long; how wide it is; the crater it leaves. */
+	static final int START = 160, WARN_TICKS = 20 * 20, PASS_TICKS = 60 * 20, RADIUS = 24, CRATER = 7, CRATER_DEEP = 4;
+	static final double SPEED = 0.3;
+	/** What being inside it costs your mind, each second. */
+	static final float SANITY = 1.5F;
+
+	private static final class Fog {
+		Vec3 at;
+		final Vec3 dir;
+		final long start;
+		Vec3 nearest;
+		double nearestD = Double.MAX_VALUE;
+
+		Fog(Vec3 at, Vec3 dir, long start) {
+			this.at = at;
+			this.dir = dir;
+			this.start = start;
+			this.nearest = at;
+		}
+	}
+
+	private static final Map<ServerLevel, Fog> FOGS = ServerState.track(new WeakHashMap<>());
+
+	private Level9Fog() {
+	}
+
+	static void register() {
+		PlayerTicks.register(Level9Fog::tick);
+	}
+
+	private static void tick(ServerPlayer player) {
+		ServerLevel level = player.level();
+		if (!Level9.is(level) || level.players().getFirst() != player) return;
+		long now = level.getGameTime();
+		Fog fog = FOGS.get(level);
+		if (fog == null) {
+			if (now % 1200 != 0) return;
+			for (ServerPlayer p : level.players()) {
+				if (!p.isSpectator() && level.canSeeSky(p.blockPosition()) && level.getRandom().nextDouble() < CHANCE) {
+					start(level, p);
+					return;
+				}
+			}
+			return;
+		}
+		long t = now - fog.start;
+		if (t < WARN_TICKS) {
+			if (t % 80 == 0) {
+				for (ServerPlayer p : level.players()) {
+					if (p.position().distanceTo(fog.at) > START * 2) continue;
+					level.playSound(null, p.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.AMBIENT, 2.0F, 0.5F);
+					if (t == 0) p.sendOverlayMessage(Component.translatable("message.noclip_backrooms.l9.fog.rumble").withStyle(ChatFormatting.GRAY));
+				}
+			}
+			return;
+		}
+		if (t > WARN_TICKS + PASS_TICKS) {
+			crater(level, fog.nearest);
+			FOGS.remove(level);
+			return;
+		}
+		fog.at = fog.at.add(fog.dir.scale(SPEED));
+		for (ServerPlayer p : level.players()) {
+			if (p.isSpectator()) continue;
+			double d = p.position().subtract(fog.at).horizontalDistance();
+			if (d < fog.nearestD) {
+				fog.nearestD = d;
+				fog.nearest = fog.at;
+			}
+			if (d > RADIUS || p.isCreative()) continue;
+			p.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0, true, false, false));
+			p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0, true, false, false));
+			if (now % 20 == 0) PlayerRpg.drainSanity(p, SANITY);
+		}
+	}
+
+	/** Starts a fog off to one side of a player, rolling across past them. */
+	static void start(ServerLevel level, ServerPlayer player) {
+		double angle = level.getRandom().nextDouble() * Math.PI * 2;
+		Vec3 from = player.position().add(Math.cos(angle) * START, 0, Math.sin(angle) * START);
+		Vec3 dir = player.position().subtract(from).multiply(1, 0, 1).normalize();
+		FOGS.put(level, new Fog(from, dir, level.getGameTime()));
+	}
+
+	/** For tests: puts the fog right on a spot now, past its warning; or ends it now (the crater where it passed). */
+	static void onNow(ServerLevel level, Vec3 at) {
+		Fog fog = new Fog(at, new Vec3(1, 0, 0), level.getGameTime() - WARN_TICKS);
+		FOGS.put(level, fog);
+	}
+
+	static @Nullable BlockPos endNow(ServerLevel level) {
+		Fog fog = FOGS.remove(level);
+		if (fog == null) return null;
+		return crater(level, fog.nearest);
+	}
+
+	/** Digs the crater: a bowl of air with loose earth at its bottom, where the chunks are loaded. */
+	private static BlockPos crater(ServerLevel level, Vec3 where) {
+		int cx = (int) Math.floor(where.x), cz = (int) Math.floor(where.z);
+		if (!level.isLoaded(new BlockPos(cx, 0, cz))) return new BlockPos(cx, 0, cz);
+		int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz);
+		for (int dx = -CRATER; dx <= CRATER; dx++) {
+			for (int dz = -CRATER; dz <= CRATER; dz++) {
+				double r = Math.sqrt(dx * dx + dz * dz) / CRATER;
+				if (r > 1) continue;
+				BlockPos column = new BlockPos(cx + dx, 0, cz + dz);
+				if (!level.isLoaded(column)) continue;
+				int bottom = top - 1 - (int) Math.round(CRATER_DEEP * Math.sqrt(1 - r * r));
+				for (int y = top + 12; y > bottom; y--) level.setBlock(column.atY(y), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+				level.setBlock(column.atY(bottom), Blocks.COARSE_DIRT.defaultBlockState(), Block.UPDATE_ALL);
+			}
+		}
+		return new BlockPos(cx, top - 1 - CRATER_DEEP, cz);
+	}
+}
