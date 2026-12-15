@@ -1,6 +1,7 @@
 package dev.noclip.backrooms.level11;
 
 import dev.noclip.backrooms.level11.L11.Mat;
+import dev.noclip.backrooms.props.BigPropBlock;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -110,7 +111,8 @@ public final class Level11Blocks {
 					? registerNoItem(name, Properties.of().mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).noLootTable().sound(SoundType.METAL)
 							.noOcclusion().lightLevel(s -> 3), Level11ElevatorBlock::new)
 					: register(name, (fixed(m) ? stone : Properties.of().mapColor(MapColor.METAL).strength(2.0F)).sound(SoundType.METAL).noOcclusion()
-							.lightLevel(s -> m == Mat.TRAFFIC_LIGHT || m == Mat.BILLBOARD ? 7 : 0), p -> new Level11FacingBlock(p, facingShape(m), false));
+							.lightLevel(s -> m == Mat.TRAFFIC_LIGHT || m == Mat.BILLBOARD || m == Mat.BILLBOARD_ALT || m == Mat.BILLBOARD_GLITCH ? 7 : 0),
+							p -> new Level11FacingBlock(p, facingShape(m), false));
 			case LIGHT -> register(name, Properties.of().mapColor(MapColor.QUARTZ).strength(0.6F).sound(SoundType.GLASS).noOcclusion()
 					.lightLevel(s -> m == Mat.NEON ? 11 : m == Mat.LIGHT_PANEL_GLOW ? 0 : 15).emissiveRendering(s -> true),
 					m == Mat.LIGHT_PANEL || m == Mat.LIGHT_PANEL_GLOW ? p -> new Level11FacingBlock(p, Block.box(2, 15, 2, 14, 16, 14), true)
@@ -119,6 +121,8 @@ public final class Level11Blocks {
 					.noOcclusion(), p -> new Level11ExitBlock(p, m, exitShape(m)));
 			case BED -> register(name, Properties.of().mapColor(MapColor.WOOL).strength(0.8F).sound(m == Mat.BED_HOSPITAL ? SoundType.METAL : SoundType.WOOD)
 					.noOcclusion(), p -> new dev.noclip.backrooms.core.LongBedBlock(p, m == Mat.BED_HOSPITAL ? 10 : 9, false));
+			case CAR -> register(name, Properties.of().mapColor(MapColor.METAL).strength(4.0F, 6.0F).sound(SoundType.METAL).noOcclusion(),
+					p -> new Level11CarBlock(p, m == Mat.CAR_VAN));
 			default -> throw new IllegalStateException(m.toString());
 		};
 	}
@@ -147,7 +151,7 @@ public final class Level11Blocks {
 			case TRAFFIC_LIGHT -> Block.box(4, 0, 4, 12, 16, 12);
 			case RAIL_TRACK -> Block.box(0, 0, 0, 16, 2, 16);
 			case LADDER -> Block.box(0, 0, 13, 16, 16, 16);
-			case BILLBOARD -> Block.box(0, 0, 14, 16, 16, 16);
+			case BILLBOARD, BILLBOARD_ALT, BILLBOARD_GLITCH, PAINTING_1790 -> Block.box(0, 0, 14, 16, 16, 16);
 			default -> Block.box(0, 0, 0, 16, 16, 16);
 		};
 	}
@@ -186,6 +190,7 @@ public final class Level11Blocks {
 			case LEAVES -> s = s.setValue(BlockStateProperties.PERSISTENT, true);
 			case BED -> s = s.setValue(dev.noclip.backrooms.core.LongBedBlock.FACING, face)
 					.setValue(dev.noclip.backrooms.core.LongBedBlock.PART, L11.isTop(code) ? BedPart.FOOT : BedPart.HEAD);
+			case CAR -> s = s.setValue(BigPropBlock.FACING, face).setValue(BigPropBlock.PART, Math.min(11, L11.tint(code)));
 			default -> {
 			}
 		}

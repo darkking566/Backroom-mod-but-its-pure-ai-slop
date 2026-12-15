@@ -6,8 +6,8 @@ package dev.noclip.backrooms.level11;
  * generator, the spawn search and the tests all go through {@link #fill}.
  */
 public final class Level11Plan {
-	/** Columns this far outside the box are walked too, for what overhangs (tree crowns). */
-	static final int MARGIN = 2;
+	/** Columns this far outside the box are walked too, for what overhangs (tree crowns, 2x3 parked cars). */
+	static final int MARGIN = 3;
 
 	private Level11Plan() {
 	}

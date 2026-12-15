@@ -1,0 +1,47 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "body": "noclip_backrooms:block/level11/l11_car_van",
+    "wheel": "noclip_backrooms:block/level11/car_wheel",
+    "glass": "noclip_backrooms:block/level11/car_glass",
+    "particle": "noclip_backrooms:block/level11/l11_car_van"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        3,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#body",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#body",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#body",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#body"
+        }
+      }
+    }
+  ]
+}

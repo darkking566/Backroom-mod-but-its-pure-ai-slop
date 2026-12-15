@@ -146,6 +146,45 @@ public final class Level11Streets {
 			}
 		}
 		sink.set(x, GROUND, z, L11.of(m, face));
+		// parked cars along non-arterial hub/edge curb lanes (never on crossings, exit street, trails or bases)
+		if (ring != Ring.DEAD && !(s.inX() && s.inZ()) && half == 6 && across == -half + sw && !onExitStreetBox(x, z)
+				&& Level11Bases.around(x, z) == null) {
+			int seg = Math.floorMod(at, P);
+			boolean slot = along ? (seg == 12 || seg == 42) : (seg == 14 || seg == 44);
+			if (slot && unit(seed, x, z, 309) < 0.14) {
+				placeCar(sink, x, GROUND + 1, z, pickCar(seed, x, z), along ? L11.NORTH : L11.EAST);
+			}
+		}
+	}
+
+	private static boolean onExitStreetBox(int x, int z) {
+		int[] b = Level11Exits.streetBox();
+		return x >= b[0] - 2 && x <= b[2] + 2 && z >= b[1] - 4 && z <= b[3] + 4;
+	}
+
+	static Mat pickCar(long seed, int x, int z) {
+		int k = below(seed, x, z, 312, 5);
+		return k < 3 ? Mat.CAR_SEDAN : k == 3 ? Mat.CAR_TAXI : Mat.CAR_VAN;
+	}
+
+	/** Places a 2x3x2 vehicle (BigPropBlock parts 0..11) at {@code (ox, y, oz)} in a sink. */
+	public static void placeCar(L11.Sink sink, int ox, int y, int oz, Mat car, int facing) {
+		for (int p = 0; p < 12; p++) {
+			int px = p % 2, pz = (p / 2) % 3, py = p / 6;
+			int cx = switch (facing) {
+				case L11.EAST -> ox - pz;
+				case L11.SOUTH -> ox - px;
+				case L11.WEST -> ox + pz;
+				default -> ox + px;
+			};
+			int cz = switch (facing) {
+				case L11.EAST -> oz + px;
+				case L11.SOUTH -> oz - pz;
+				case L11.WEST -> oz - px;
+				default -> oz + pz;
+			};
+			sink.set(cx, y + py, cz, L11.of(car, facing, p));
+		}
 	}
 
 	static final String[] FURNITURE = {"fire_hydrant", "street_bin", "newspaper_box", "bus_stop_sign", "bus_shelter_bench", "mailbox",
@@ -241,10 +280,10 @@ public final class Level11Streets {
 		Ring ring = cell.ring();
 		switch (cell.use()) {
 			case PARK -> park(seed, x, z, cell, sink);
-			case PARKING -> parking(x, z, cell, sink);
+			case PARKING -> parking(seed, x, z, cell, sink);
 			case LOWRISE -> {
 				var b = cell.buildings().isEmpty() ? null : cell.buildings().getFirst();
-				if (b != null && b.arch() == Level11Layout.Arch.STRIP_MALL) parking(x, z, cell, sink);
+				if (b != null && b.arch() == Level11Layout.Arch.STRIP_MALL) parking(seed, x, z, cell, sink);
 				else if (b != null && (b.arch() == Level11Layout.Arch.HOUSE)) {
 					sink.set(x, GROUND, z, of(ring == Ring.DEAD ? Mat.DEAD_GRASS : Mat.GRASS));
 					if (unit(seed, x, z, 311) < 0.02) sink.set(x, GROUND + 1, z, of(Mat.TALL_GRASS));
@@ -292,9 +331,13 @@ public final class Level11Streets {
 		else if (r < 0.08) sink.set(x, GROUND + 1, z, of(dead ? Mat.DRY_SHRUB : Mat.SHRUB));
 	}
 
-	private static void parking(int x, int z, Cell cell, L11.Sink sink) {
-		int u = x - cell.x0();
-		boolean line = Math.floorMod(u, 3) == 0 && Math.floorMod(z - cell.z0(), 12) < 5 && Math.floorMod(z - cell.z0(), 12) > 0;
+	private static void parking(long seed, int x, int z, Cell cell, L11.Sink sink) {
+		int u = x - cell.x0(), v = z - cell.z0();
+		boolean line = Math.floorMod(u, 3) == 0 && Math.floorMod(v, 12) < 5 && Math.floorMod(v, 12) > 0;
 		sink.set(x, GROUND, z, of(line ? Mat.LANE_WHITE : Mat.ASPHALT));
+		if (Math.floorMod(u, 6) == 1 && Math.floorMod(v, 12) == 2 && x + 1 <= cell.x1() && z + 2 <= cell.z1()
+				&& cell.buildingAt(x, z) == null && cell.buildingAt(x + 1, z + 2) == null && unit(seed, x, z, 310) < 0.22) {
+			placeCar(sink, x, GROUND + 1, z, pickCar(seed, x, z), L11.NORTH);
+		}
 	}
 }

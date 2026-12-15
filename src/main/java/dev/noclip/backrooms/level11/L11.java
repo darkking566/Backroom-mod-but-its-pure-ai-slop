@@ -55,7 +55,10 @@ public final class L11 {
 		OUTPOST_DOOR(Shape.OUTPOST),
 		/** Things on the street that are ways out when used (Level11ExitBlock; the key: Level11Exits.clickKey). */
 		EXIT_BUTTON(Shape.EXIT), EXIT_ARCADE(Shape.EXIT), EXIT_POSTER(Shape.EXIT), EXIT_SIGN(Shape.EXIT), EXIT_TIMETABLE(Shape.EXIT),
-		EXIT_VALVE(Shape.EXIT), EXIT_BUS(Shape.EXIT);
+		EXIT_VALVE(Shape.EXIT), EXIT_BUS(Shape.EXIT),
+		/** B21 & B25: changing billboards, pushable multi-block cars (tint = part 0..11), and W10's painting. */
+		BILLBOARD_ALT(Shape.FACING), BILLBOARD_GLITCH(Shape.FACING), CAR_SEDAN(Shape.CAR), CAR_TAXI(Shape.CAR), CAR_VAN(Shape.CAR),
+		PAINTING_1790(Shape.FACING);
 
 		public final Shape shape;
 
@@ -70,7 +73,7 @@ public final class L11 {
 
 	/** How a {@link Mat} becomes a block (see {@link Level11Blocks}). */
 	public enum Shape {
-		AIR, CUBE, TINTED, PILLAR, GLASS, LEAVES, PLANT, WATER, STAIRS, RAIL, DOOR, FACING, LIGHT, BED, OUTPOST, EXIT
+		AIR, CUBE, TINTED, PILLAR, GLASS, LEAVES, PLANT, WATER, STAIRS, RAIL, DOOR, FACING, LIGHT, BED, OUTPOST, EXIT, CAR
 	}
 
 	public static int of(Mat mat) {

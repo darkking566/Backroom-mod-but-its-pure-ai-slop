@@ -57,5 +57,6 @@ public final class Level11 {
 		Level11Camp.register();
 		Level11ExitWatch.register();
 		Level11Monsters.register();
+		Level11StreetShift.register();
 	}
 }

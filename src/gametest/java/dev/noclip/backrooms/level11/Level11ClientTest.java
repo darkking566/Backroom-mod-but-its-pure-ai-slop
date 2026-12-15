@@ -42,6 +42,7 @@ public final class Level11ClientTest implements FabricClientGameTest {
 			if (TestFilter.section("night")) night(context, game);
 			if (TestFilter.section("perf")) perf(context, game);
 			if (TestFilter.section("monsters")) monsters(context, game);
+			if (TestFilter.section("streetshift")) streetshift(context, game);
 			if (TestFilter.section("exits")) exits(context, game);
 			// last: it ends at M.E.G.'s headquarters
 			if (TestFilter.section("bases")) bases(context, game);
@@ -701,5 +702,49 @@ public final class Level11ClientTest implements FabricClientGameTest {
 		});
 		server.waitFor(s -> !uecHound[0].isAlive(), 200);
 		server.runOnServer(s -> s.setDifficulty(diffBefore[0], true));
+	}
+
+	/** B21: pushing a 12-part car moves all 12 parts one block; streetscape shifts only when nobody looks. */
+	private static void streetshift(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		BlockPos origin = new BlockPos(-4, Level11Layout.GROUND + 1, 90);
+		server.runOnServer(s -> {
+			ServerLevel level = (ServerLevel) player(s).level();
+			put(s, -3.5, Level11Layout.GROUND + 1, 88.5, 0, 0);
+			Level11CarBlock car = (Level11CarBlock) Level11Blocks.block(L11.Mat.CAR_SEDAN);
+			for (int p = 0; p < car.parts(); p++) {
+				BlockPos at = car.cell(origin, net.minecraft.core.Direction.NORTH, p);
+				level.setBlock(at, car.defaultBlockState().setValue(Level11CarBlock.FACING, net.minecraft.core.Direction.NORTH)
+						.setValue(Level11CarBlock.PART, p), net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
+			}
+			// Sneak + push south (+Z)
+			if (!Level11CarBlock.tryPush(level, car, origin, net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.SOUTH)) {
+				throw new IllegalStateException("Car failed to push forward at " + origin);
+			}
+			for (int p = 0; p < car.parts(); p++) {
+				BlockPos moved = car.cell(origin.south(), net.minecraft.core.Direction.NORTH, p);
+				BlockState got = level.getBlockState(moved);
+				if (!got.is(car) || got.getValue(Level11CarBlock.PART) != p) {
+					throw new IllegalStateException("Car part " + p + " missing at " + moved + ": " + got);
+				}
+			}
+			if (!level.getBlockState(origin).isAir()) throw new IllegalStateException("Old car origin not cleared");
+		});
+		// Unseen shift: looking at a spot 30 blocks away refuses; turning away allows shifting
+		server.runOnServer(s -> {
+			ServerLevel level = (ServerLevel) player(s).level();
+			put(s, -8.5, Level11Layout.GROUND + 1.6, 120.5, 0, 0);
+			BlockPos target = new BlockPos(-8, Level11Layout.GROUND + 1, 150);
+			if (Level11StreetShift.nobodyLooking(level, target)) {
+				throw new IllegalStateException("Expected player to be looking at " + target);
+			}
+			put(s, -8.5, Level11Layout.GROUND + 1.6, 120.5, 180, 0);
+			if (!Level11StreetShift.nobodyLooking(level, target)) {
+				throw new IllegalStateException("Expected target behind player to be out of view");
+			}
+			if (!Level11StreetShift.tryShift(level, player(s), Level11StreetShift.ShiftKind.ROADWORK)) {
+				throw new IllegalStateException("Unseen roadwork shift failed near " + player(s).blockPosition());
+			}
+		});
 	}
 }

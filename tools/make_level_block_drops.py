@@ -60,6 +60,8 @@ KEEP = {
     "l9_market_shelf", "l9_eye_jar", "l9_bar_counter", "l9_bottle_rack",
     # Level 10 carryable farm furniture
     "l10_cart", "l10_milk_can", "l10_table", "l10_stove", "l10_oil_lamp", "l10_work_lamp", "l10_bedroll", "l10_scarecrow",
+    # Level 11 carryable items
+    "l11_painting_1790",
     # electrical appliances (user, 2026-11-28): carried home like furniture
     "fridge", "stove", "old_computer", "office_photocopier", "office_vending", "vending_machine",
     "office_water_cooler", "water_dispenser", "office_desk_phone", "executive_red_phone", "treadmill", "generator",
@@ -81,7 +83,8 @@ RULES = [
     (r"^l11_(drywall|wallpaper|ceiling_tile)$", [d("plaster_dust", 1, 1), d("damp_paper_scrap", 1, 1, 0.3)]),
     (r"^l11_(light_panel|light_tube_dark|street_lamp_head|neon)$", [d("glass_tube_shard", 1, 1), d("thin_wire", 1, 1, 0.5)]),
     (r"^l11_(spandrel|mullion|metal_panel|shutter|railing|fence_metal|scaffold|bollard|street_lamp_pole|traffic_pole|traffic_light"
-     r"|elevator_door|ac_unit|vent|ladder|rail_track|door_fire|billboard|manhole)$", [d("scrap_metal", 1, 2)]),
+     r"|elevator_door|ac_unit|vent|ladder|rail_track|door_fire|billboard|billboard_alt|billboard_glitch|manhole)$", [d("scrap_metal", 1, 2)]),
+    (r"^l11_car_\w+$", [d("scrap_metal", 2, 4), d("thin_wire", 1, 2)]),
     (r"^l11_", [d("concrete_rubble", 1, 1)]),
     # Skybreak scenic meadow & horizon pylons
     (r"sb_shadow_turf|sb_edge_turf|sb_sunlit_turf|sb_shadow_grass|sb_shadow_tall_grass|sb_edge_grass|sb_sunlit_grass", [d("plaster_dust", 1, 1)]),

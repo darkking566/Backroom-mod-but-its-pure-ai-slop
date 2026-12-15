@@ -551,6 +551,53 @@ def fields_for(name, seed):
             rgb = cols[bands] * (0.8 + n[..., None] * 0.3)
             fade = l7.streaks(seed + 3)
             return rgb * (1 - fade[..., None] * 0.3) + fade[..., None] * 40, 0.5, 0.3, 0.04, 0.3
+        case "billboard_alt":
+            n = pfbm(S, seed, 3, grids=(2, 4, 8))
+            diag = (((X + Y) // 24).astype(int)) % 3
+            cols = np.array([(46, 130, 128), (234, 192, 92), (44, 52, 74)], np.float32)
+            rgb = cols[diag] * (0.82 + n[..., None] * 0.25)
+            box = (X > 18) & (X < 110) & (Y > 24) & (Y < 104)
+            rgb = np.where(box[..., None], np.array((244, 238, 224), np.float32) * (0.85 + n[..., None] * 0.2), rgb)
+            stripe = box & (Y > 54) & (Y < 72)
+            return np.where(stripe[..., None], np.array((196, 62, 54), np.float32), rgb), 0.5, 0.35, 0.04, 0.2
+        case "billboard_glitch":
+            rng = np.random.default_rng(seed)
+            strips = rng.integers(0, 4, (S // 8, S // 16))
+            cols = np.array([(26, 26, 30), (190, 210, 200), (150, 40, 120), (60, 180, 170)], np.float32)
+            rgb = np.repeat(np.repeat(cols[strips], 8, axis=0), 16, axis=1)
+            rgb = rgb * (0.75 + pfbm(S, seed + 2, 3)[..., None] * 0.4)
+            return rgb, 0.5, 0.4, 0.04, 0.2
+        case "painting_1790":
+            # Original 18th-century sepia desert dunes, domes and minarets study inside a gilt frame
+            n = pfbm(S, seed, 4, grids=(4, 8, 16, 32))
+            sky = l7.tint((214, 188, 146), (176, 148, 110), Y / S)
+            dune = (Y > 82 + np.sin(X * 0.05) * 6)
+            dome = ((np.hypot(X - 54, Y - 70) < 16) & (Y < 76)) | ((np.hypot(X - 82, Y - 74) < 12) & (Y < 78))
+            tower = (np.abs(X - 32) < 4) & (Y > 40) & (Y < 86)
+            rgb = np.where(dune[..., None], l7.tint((152, 118, 80), (112, 82, 54), n), sky)
+            rgb = np.where((dome | tower)[..., None], l7.tint((178, 146, 106), (124, 96, 68), n), rgb)
+            frame = (X < 8) | (X >= S - 8) | (Y < 8) | (Y >= S - 8)
+            rgb = np.where(frame[..., None], np.array((136, 102, 46), np.float32) * (0.85 + n[..., None] * 0.3), rgb)
+            return rgb, np.where(frame, 0.8, 0.45), 0.25, 0.04, 0.4
+        case "car_sedan":
+            return painted(seed, (66, 86, 114), (48, 62, 84))
+        case "car_taxi":
+            rgb, h, sm, f0, por = painted(seed, (214, 168, 46), (172, 130, 32))
+            chk = (np.abs(Y - 64) < 8) & (((X // 8 + Y // 8) % 2) == 0)
+            return np.where(chk[..., None], np.array((24, 24, 26), np.float32), rgb), h, sm, f0, por
+        case "car_van":
+            return painted(seed, (212, 210, 202), (176, 174, 166))
+        case "car_wheel":
+            r = np.hypot(X - 64, Y - 64)
+            tire = (r < 54) & (r > 24)
+            rim = r <= 24
+            rgb = np.full((S, S, 3), 30.0, np.float32)
+            rgb = np.where(tire[..., None], np.array((24, 24, 26), np.float32), rgb)
+            rgb = np.where(rim[..., None], np.array((168, 170, 174), np.float32), rgb)
+            return rgb, 0.5, 0.3, 0.04, 0.2
+        case "car_glass":
+            n = pfbm(S, seed, 3)
+            return l7.tint((42, 54, 64), (24, 32, 40), n), 0.5, 0.92, 0.04, 0.0
         case "cobble":
             return tiles(seed, (130, 126, 118), (80, 78, 72), 21.33, "Rock030", 0.2, 0.25)
         case "unrendered":
@@ -733,6 +780,9 @@ SHAPES = {
     "rail_track": [([0, 0, 0], [16, 2, 16])],
     "ladder": [([1, 0, 14], [15, 16, 15.5])],
     "billboard": [([0, 0, 14], [16, 16, 16])],
+    "billboard_alt": [([0, 0, 14], [16, 16, 16])],
+    "billboard_glitch": [([0, 0, 14], [16, 16, 16])],
+    "painting_1790": [([0, 0, 14], [16, 16, 16])],
     "elevator_panel": [([4, 3, 15], [12, 13, 16])],
     "light_panel": [([2, 15, 2], [14, 16, 14])],
     "light_panel_glow": [([2, 15, 2], [14, 16, 14])],
@@ -772,8 +822,53 @@ def facing_cube(name, front=None):
     item(name)
 
 
+def car(name, van=False):
+    """2x3x2 BigPropBlock vehicle (12 parts, north-facing): wheels, chassis, glass cabin, hood/trunk."""
+    t = {"body": tex(name), "wheel": tex("car_wheel"), "glass": tex("car_glass"), "particle": tex(name)}
+    for p in range(12):
+        x = p % 2
+        z = (p // 2) % 3
+        y = p // 6
+        x0, x1 = (2, 16) if x == 0 else (0, 14)
+        z0 = 1 if z == 0 else 0
+        z1 = 15 if z == 2 else 16
+        els = []
+        if y == 0:
+            # wheel in outer corner of front (z=0) and rear (z=2)
+            if z in (0, 2):
+                wx0, wx1 = (1, 4) if x == 0 else (12, 15)
+                wz0, wz1 = (3, 13)
+                els.append(face_box([wx0, 0, wz0], [wx1, 7, wz1], "#wheel"))
+            els.append(face_box([x0, 3, z0], [x1, 16, z1], "#body"))
+        else:
+            if z == 1:
+                # cabin windows + roof
+                els.append(face_box([x0 + 1, 0, 0], [x1 - 1, 10, 16], "#glass"))
+                els.append(face_box([x0, 10, 0], [x1, 12, 16], "#body"))
+            elif van:
+                if z == 0:
+                    els.append(face_box([x0, 0, 2], [x1, 10, 16], "#glass"))
+                    els.append(face_box([x0, 10, 4], [x1, 12, 16], "#body"))
+                else:
+                    els.append(face_box([x0, 0, 0], [x1, 12, 15], "#body"))
+            else:
+                els.append(face_box([x0, 0, z0], [x1, 3, z1], "#body"))
+        model(f"{name}_p{p}", t, els)
+    variants = {}
+    for facing, rot in FACING_Y.items():
+        for p in range(12):
+            v = {"model": tex(f"{name}_p{p}")}
+            if rot:
+                v["y"] = rot
+            variants[f"facing={facing},part={p}"] = v
+    dump(STATES / f"{name}.json", {"variants": variants})
+    item(name, tex(f"{name}_p8"))
+
+
 def main():
     names = []
+    save("car_wheel", fields_for("car_wheel", 11901))
+    save("car_glass", fields_for("car_glass", 11902))
     for i, (mat, shape) in enumerate(mats()):
         n = mat.lower()
         if shape in ("AIR", "WATER", "BED", "OUTPOST") or n == "bedrock":
@@ -781,6 +876,11 @@ def main():
         name = "l11_" + n
         seed = 11000 + i * 17
         names.append(name)
+        if shape == "CAR":
+            save(name, fields_for(n, seed))
+            car(name, van=(n == "car_van"))
+            self_drop(name)
+            continue
         if shape == "DOOR":
             for half in ("bottom", "top"):
                 save(name + "_" + half, fields_for(f"{n}_{half}", seed + (half == "top")))
