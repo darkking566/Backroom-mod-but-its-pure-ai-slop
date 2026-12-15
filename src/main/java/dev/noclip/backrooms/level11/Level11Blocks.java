@@ -115,6 +115,8 @@ public final class Level11Blocks {
 					.lightLevel(s -> m == Mat.NEON ? 11 : m == Mat.LIGHT_PANEL_GLOW ? 0 : 15).emissiveRendering(s -> true),
 					m == Mat.LIGHT_PANEL || m == Mat.LIGHT_PANEL_GLOW ? p -> new Level11FacingBlock(p, Block.box(2, 15, 2, 14, 16, 14), true)
 							: p -> new Level11FacingBlock(p, Block.box(3, 8, 3, 13, 16, 13), false));
+			case EXIT -> registerNoItem(name, Properties.of().mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).noLootTable().sound(SoundType.METAL)
+					.noOcclusion(), p -> new Level11ExitBlock(p, m, exitShape(m)));
 			case BED -> register(name, Properties.of().mapColor(MapColor.WOOL).strength(0.8F).sound(m == Mat.BED_HOSPITAL ? SoundType.METAL : SoundType.WOOD)
 					.noOcclusion(), p -> new dev.noclip.backrooms.core.LongBedBlock(p, m == Mat.BED_HOSPITAL ? 10 : 9, false));
 			default -> throw new IllegalStateException(m.toString());
@@ -127,6 +129,16 @@ public final class Level11Blocks {
 			case SCAFFOLD -> Block.box(0, 0, 0, 16, 16, 16);
 			case BOLLARD -> Block.column(5, 0, 12);
 			default -> Block.column(4, 0, 16);
+		};
+	}
+
+	private static net.minecraft.world.phys.shapes.VoxelShape exitShape(Mat m) {
+		return switch (m) {
+			case EXIT_BUTTON, EXIT_SIGN, EXIT_BUS -> Block.box(4, 0, 5, 12, 16, 11);
+			case EXIT_ARCADE -> Block.box(2, 0, 3, 14, 16, 15);
+			case EXIT_POSTER -> Block.box(1, 0, 12, 15, 16, 16);
+			case EXIT_TIMETABLE -> Block.box(5, 0, 9, 11, 16, 14);
+			default -> Block.box(3, 0, 5, 13, 14, 11);
 		};
 	}
 
@@ -170,7 +182,7 @@ public final class Level11Blocks {
 			case TINTED -> s = s.setValue(Level11TintedBlock.TINT, L11.tint(code));
 			case STAIRS -> s = s.setValue(StairBlock.FACING, face).setValue(StairBlock.HALF, L11.isTop(code) ? Half.TOP : Half.BOTTOM);
 			case DOOR -> s = s.setValue(DoorBlock.FACING, face).setValue(DoorBlock.HALF, L11.isTop(code) ? DoubleBlockHalf.UPPER : DoubleBlockHalf.LOWER);
-			case RAIL, FACING, LIGHT -> s = s.setValue(Level11FacingBlock.FACING, face);
+			case RAIL, FACING, LIGHT, EXIT -> s = s.setValue(Level11FacingBlock.FACING, face);
 			case LEAVES -> s = s.setValue(BlockStateProperties.PERSISTENT, true);
 			case BED -> s = s.setValue(dev.noclip.backrooms.core.LongBedBlock.FACING, face)
 					.setValue(dev.noclip.backrooms.core.LongBedBlock.PART, L11.isTop(code) ? BedPart.FOOT : BedPart.HEAD);

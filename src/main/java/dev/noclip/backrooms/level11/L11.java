@@ -52,7 +52,10 @@ public final class L11 {
 		/** Two blocks long (core/LongBedBlock): the code's top bit marks the foot. */
 		BED_DOUBLE(Shape.BED), BED_SINGLE(Shape.BED), BED_HOTEL(Shape.BED), BED_HOSPITAL(Shape.BED),
 		/** An organization's headquarters door (headquarters/OutpostDoorBlock): the tint picks Level11Bases.DOOR_ORGS, the top bit the upper half. */
-		OUTPOST_DOOR(Shape.OUTPOST);
+		OUTPOST_DOOR(Shape.OUTPOST),
+		/** Things on the street that are ways out when used (Level11ExitBlock; the key: Level11Exits.clickKey). */
+		EXIT_BUTTON(Shape.EXIT), EXIT_ARCADE(Shape.EXIT), EXIT_POSTER(Shape.EXIT), EXIT_SIGN(Shape.EXIT), EXIT_TIMETABLE(Shape.EXIT),
+		EXIT_VALVE(Shape.EXIT), EXIT_BUS(Shape.EXIT);
 
 		public final Shape shape;
 
@@ -67,7 +70,7 @@ public final class L11 {
 
 	/** How a {@link Mat} becomes a block (see {@link Level11Blocks}). */
 	public enum Shape {
-		AIR, CUBE, TINTED, PILLAR, GLASS, LEAVES, PLANT, WATER, STAIRS, RAIL, DOOR, FACING, LIGHT, BED, OUTPOST
+		AIR, CUBE, TINTED, PILLAR, GLASS, LEAVES, PLANT, WATER, STAIRS, RAIL, DOOR, FACING, LIGHT, BED, OUTPOST, EXIT
 	}
 
 	public static int of(Mat mat) {

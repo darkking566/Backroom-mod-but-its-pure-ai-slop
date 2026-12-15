@@ -26,6 +26,7 @@ public final class Level11Plan {
 				if (cell.site() != null) cell.site().paint(seed, cell, sink);
 			}
 		}
+		Level11Exits.paintStreet(seed, sink);
 	}
 
 	/** One column of codes (spawn search, base heights, tests). */

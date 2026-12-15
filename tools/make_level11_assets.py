@@ -509,6 +509,41 @@ def fields_for(name, seed):
             tube = (np.abs((Y % 32) - 16) < 4).astype(np.float32)
             rgb = l7.tint((255, 90, 170), (255, 160, 210), n * 0.3) * tube[..., None] + (1 - tube[..., None]) * 30
             return rgb, 0.5, 0.8, 0.04, 0.0, tube
+        case "exit_button":
+            rgb, h, sm, f0, por = metal(seed, (150, 152, 150), (118, 120, 118), "Metal032", 0.6, 0.9)
+            btn = np.hypot(X - 64, Y - 32) < 12
+            return np.where(btn[..., None], np.array((220, 60, 50), np.float32), rgb), h, sm, f0, por
+        case "exit_arcade":
+            rgb, h, sm, f0, por = painted(seed, (40, 36, 60), (26, 24, 40))
+            screen = (X > 20) & (X < 108) & (Y > 16) & (Y < 70)
+            band = ((X // 16) % 2 == 0) & (Y > 96)
+            rgb = np.where(band[..., None], np.array((200, 60, 140), np.float32), rgb)
+            rgb = np.where(screen[..., None], np.array((90, 200, 170), np.float32), rgb)
+            return rgb, h, sm, f0, por, screen.astype(np.float32)
+        case "exit_poster":
+            n = pfbm(S, seed, 3)
+            rgb = l7.tint((222, 210, 180), (196, 184, 156), n)
+            band = (Y > 10) & (Y < 34)
+            star = np.hypot(X - 64, Y - 76) < 26
+            rgb = np.where(band[..., None], np.array((150, 40, 36), np.float32), rgb)
+            rgb = np.where(star[..., None], np.array((40, 56, 100), np.float32), rgb)
+            return rgb, 0.5, 0.2, 0.04, 0.5
+        case "exit_sign":
+            rgb, h, sm, f0, por = painted(seed, (40, 96, 62), (30, 72, 48))
+            arrow = (np.abs(Y - 64) < 10) & (X > 20) & (X < 90) | ((X >= 90) & (np.abs(Y - 64) < (118 - X)))
+            return np.where(arrow[..., None], np.array((236, 236, 226), np.float32), rgb), h, sm, f0, por
+        case "exit_timetable":
+            rgb, h, sm, f0, por = painted(seed, (220, 222, 218), (190, 192, 188))
+            grid = ((X % 21) < 2) | ((Y % 16) < 2)
+            marks = (((X % 21) - 11) ** 2 + ((Y % 16) - 9) ** 2) < 9
+            rgb = np.where(grid[..., None], rgb * 0.6, rgb)
+            return np.where(marks[..., None], np.array((40, 40, 44), np.float32), rgb), h, sm, f0, por
+        case "exit_valve":
+            return painted(seed, (176, 44, 36), (130, 30, 26))
+        case "exit_bus":
+            rgb, h, sm, f0, por = painted(seed, (36, 84, 160), (26, 62, 120))
+            bus = (X > 30) & (X < 98) & (Y > 40) & (Y < 80)
+            return np.where(bus[..., None], np.array((236, 236, 226), np.float32), rgb), h, sm, f0, por
         case "billboard":
             n = pfbm(S, seed, 3, grids=(2, 4, 8))
             bands = (Y // 32).astype(int) % 3
@@ -678,6 +713,14 @@ def door(name, render):
 
 # shapes of the facing/rail/light blocks, north-facing boxes: [(from, to)]
 SHAPES = {
+    # Level 11's exit things (Level11ExitBlock), drawn facing north
+    "exit_button": [([7, 0, 7], [9, 10, 9]), ([5, 10, 6], [11, 16, 10])],
+    "exit_arcade": [([2, 0, 3], [14, 16, 15]), ([3, 9, 2], [13, 15, 3])],
+    "exit_poster": [([1, 3, 13], [15, 16, 15]), ([2, 0, 13.5], [3, 3, 14.5]), ([13, 0, 13.5], [14, 3, 14.5])],
+    "exit_sign": [([7, 0, 7], [9, 16, 9]), ([2, 10, 6.5], [14, 15, 7])],
+    "exit_timetable": [([5, 0, 10], [11, 16, 13])],
+    "exit_valve": [([6, 0, 6], [10, 9, 10]), ([3, 9, 7], [13, 10, 9]), ([7.5, 5, 3], [8.5, 13, 7]), ([4, 8.5, 4], [12, 9.5, 5])],
+    "exit_bus": [([7, 0, 7], [9, 16, 9]), ([4, 11, 6.5], [12, 16, 7])],
     "railing": [([0, 0, 0], [2, 16, 2]), ([14, 0, 0], [16, 16, 2]), ([0, 14, 0], [16, 16, 2]), ([0, 7, 0.5], [16, 8, 1.5])],
     "fence_metal": [([0, 0, 0], [2, 16, 2]), ([14, 0, 0], [16, 16, 2]), ([2, 1, 0.75], [14, 15, 1.25])],
     "scaffold": [([0, 0, 0], [2, 16, 2]), ([14, 0, 0], [16, 16, 2]), ([0, 0, 14], [2, 16, 16]), ([14, 0, 14], [16, 16, 16]),
@@ -781,6 +824,11 @@ def main():
                 shaped(name, None, emissive=True)
             else:
                 facing_cube(name)
+        elif shape == "EXIT":
+            shaped(name, "minecraft:cutout")
+            (ITEMS / f"{name}.json").unlink(missing_ok=True)  # no item and no drop: part of the city
+            (LOOT / f"{name}.json").unlink(missing_ok=True)
+            continue
         elif shape == "FACING":
             if name in ROAD:
                 road_cube(name)

@@ -31,8 +31,11 @@ final class Level11Places {
 	static int @Nullable [] landing(long seed, @Nullable String from) {
 		if (from == null) return null;
 		return switch (from) {
-			// Level 3 Base Gamma's M.E.G. door: in front of Beta base's cell, on its street
-			case "3" -> street(BETA_I, BETA_J, L11.EAST);
+			// Level 3 Base Gamma's M.E.G. door: out of the same door in Beta base (M.E.G.'s own passage), into the yard
+			case "3" -> {
+				int[] d = Level11Bases.doorstep(seed, Level11Bases.Base.BETA);
+				yield new int[] {d[0], d[1], yaw(d[2])};
+			}
 			// Level 4's city door: the front door of an office tower, from the outside
 			case "4" -> {
 				Building b = find(seed, 4, -4, x -> (x.arch() == Arch.OFFICE || x.arch() == Arch.OFFICE_LOW) && !x.shell() && x.ring() == Ring.HUB);

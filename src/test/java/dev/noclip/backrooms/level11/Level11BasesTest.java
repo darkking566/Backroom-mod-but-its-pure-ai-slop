@@ -90,13 +90,50 @@ class Level11BasesTest {
 		}
 	}
 
+	/** 主檔第五節 1: Level 3's M.E.G. door comes out of the same door in Beta base, on open ground inside the fence. */
 	@Test
-	void levelThreeArrivesAtBetasGate() {
+	void levelThreeComesOutOfBetasDoor() {
 		for (long seed : Level11LayoutTest.SEEDS) {
 			int[] l = Level11Places.landing(seed, "3");
 			Frame f = Level11Bases.frame(seed, Base.BETA);
-			int gx = f.x(f.w() / 2, 0), gz = f.z(f.w() / 2, 0);
-			assertTrue(Math.abs(l[0] - gx) + Math.abs(l[1] - gz) <= 14, "Level 3's way in lands " + l[0] + "," + l[1] + ", Beta's gate is at " + gx + "," + gz);
+			int[] local = f.local(l[0], l[1]);
+			assertTrue(local[0] > 0 && local[1] > 0 && local[0] < f.w() - 1 && local[1] < f.d() - 1, "Level 3 lands outside Beta base: " + l[0] + "," + l[1]);
+			Level11LayoutTest.BoxSink box = plan(seed, Base.BETA);
+			int y = Level11Layout.GROUND + 1;
+			assertEquals(L11.AIR, box.at(l[0], y, l[1]), "feet");
+			assertEquals(L11.AIR, box.at(l[0], y + 1, l[1]), "head");
+			boolean door = false;
+			for (int dx = -3; dx <= 3; dx++) {
+				for (int dz = -3; dz <= 3; dz++) {
+					int c = box.at(l[0] + dx, y, l[1] + dz);
+					door |= c != L11.AIR && !L11.isProp(c) && L11.mat(c) == L11.Mat.OUTPOST_DOOR;
+				}
+			}
+			assertTrue(door, "no M.E.G. door within 3 blocks of where Level 3 lands");
+		}
+	}
+
+	/** B15: the walkway's deck is walkable from end to end, and both stairs come up onto it with room overhead. */
+	@Test
+	void walkwayStairsReachTheDeck() {
+		for (long seed : Level11LayoutTest.SEEDS) {
+			int[] w = Level11Bases.walkway(seed);
+			int x = w[0], za = w[1], zb = w[2], deck = w[3];
+			Level11LayoutTest.BoxSink box = new Level11LayoutTest.BoxSink(x - 4, za - 2, x + 10, zb + 2);
+			Level11Plan.fill(seed, box);
+			for (int z = za; z <= zb; z++) {
+				assertTrue(box.at(x, deck, z) != L11.AIR, "deck missing at z " + z + " (seed " + seed + ")");
+				assertEquals(L11.AIR, box.at(x, deck + 1, z), "deck blocked at z " + z);
+				assertEquals(L11.AIR, box.at(x, deck + 2, z), "no headroom on the deck at z " + z);
+			}
+			for (int z : new int[] {za, zb}) {
+				for (int s = 1; s <= 5; s++) {
+					int sx = x + 1 + s, sy = deck - s + 1;
+					assertEquals(L11.Mat.STAIRS_CONCRETE, L11.mat(box.at(sx, sy, z)), "stair " + s + " at z " + z);
+					assertEquals(L11.AIR, box.at(sx, sy + 1, z), "stair " + s + " blocked at z " + z + " (seed " + seed + ")");
+					assertEquals(L11.AIR, box.at(sx, sy + 2, z), "stair " + s + " has no headroom at z " + z + " (seed " + seed + ")");
+				}
+			}
 		}
 	}
 

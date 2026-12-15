@@ -55,5 +55,6 @@ public final class Level11 {
 		BackroomsDimensions.registerSpec(KEY, Level11ChunkGenerator::new);
 		LevelExits.open(KEY, Level11Travel::enter);
 		Level11Camp.register();
+		Level11ExitWatch.register();
 	}
 }

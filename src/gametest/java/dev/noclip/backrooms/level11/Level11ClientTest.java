@@ -41,6 +41,7 @@ public final class Level11ClientTest implements FabricClientGameTest {
 			if (TestFilter.section("interiors")) interiors(context, game);
 			if (TestFilter.section("night")) night(context, game);
 			if (TestFilter.section("perf")) perf(context, game);
+			if (TestFilter.section("exits")) exits(context, game);
 			// last: it ends at M.E.G.'s headquarters
 			if (TestFilter.section("bases")) bases(context, game);
 
@@ -367,6 +368,13 @@ public final class Level11ClientTest implements FabricClientGameTest {
 			if (n < 4 || n != roster) throw new IllegalStateException(base + " has " + n + " people of " + roster);
 			shoot(context, game, "l11_b14_base_" + base.name().toLowerCase());
 		}
+		// B15: on the walkway between Beta base and Amber Camp, looking along it toward the school
+		server.runOnServer(s -> {
+			int[] w = Level11Bases.walkway(seed((ServerLevel) player(s).level()));
+			put(s, w[0] + 0.5, w[3] + 1, w[2] - 2.5, 180, 10);
+		});
+		far(context);
+		shoot(context, game, "l11_b15_walkway");
 		// the capital's rations: once a day, with the handbook the first time
 		server.runOnServer(s -> {
 			ServerPlayer p = player(s);
@@ -434,5 +442,200 @@ public final class Level11ClientTest implements FabricClientGameTest {
 				throw new IllegalStateException("Came from " + p.getAttached(dev.noclip.backrooms.headquarters.Headquarters.CAME_FROM));
 			}
 		});
+	}
+
+	private static final java.util.Set<String> USED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+	private static boolean listening;
+
+	private static void expectUsed(MinecraftServer s, String key) {
+		if (!USED.contains(key)) throw new IllegalStateException("Level " + key + " was not tried; tried " + USED);
+	}
+
+	private static void survival(MinecraftServer s) {
+		ServerPlayer p = player(s);
+		p.setGameMode(GameType.SURVIVAL);
+		p.getAbilities().flying = false;
+		p.onUpdateAbilities();
+	}
+
+	/** Back to Level 11 and creative, after a way out really led somewhere. */
+	private static void back(ClientGameTestContext context, TestSingleplayerContext game) {
+		game.getServer().runOnServer(s -> player(s).setGameMode(GameType.CREATIVE));
+		go(context, game, "11", s -> Level11.is(player(s).level()));
+		game.getServer().runCommand("time set 6000");
+	}
+
+	/**
+	 * B19–B20: the exit street (barricades, memorial, words), a shop door on it, Beta base's Level 115 sign, a park's
+	 * thicket, a passive exit's warning called off by stepping away and then taking you, none in a base; and the two
+	 * ways out that lead somewhere built: the dead city's manhole to Level 2, the trail to Level 10.
+	 */
+	private static void exits(ClientGameTestContext context, TestSingleplayerContext game) {
+		if (!listening) {
+			listening = true;
+			LevelExits.onUse((player, level) -> USED.add(level));
+		}
+		var server = game.getServer();
+		// the exit street, from outside its north barricade
+		server.runOnServer(s -> {
+			int[] b = Level11Exits.streetBox();
+			put(s, Level11Exits.STREET_LINE * Level11Layout.P + 0.5, Level11Layout.GROUND + 3, b[1] - 8.5, 0, 12);
+		});
+		far(context);
+		context.waitTicks(40);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			var hints = p.level().getEntitiesOfClass(net.minecraft.world.entity.Display.TextDisplay.class, p.getBoundingBox().inflate(16),
+					e -> e.entityTags().contains(dev.noclip.backrooms.core.ExitSigns.TAG));
+			if (hints.size() < 2) throw new IllegalStateException("Only " + hints.size() + " words by the exit street at " + p.position());
+		});
+		shoot(context, game, "l11_b19_exit_street");
+
+		// a shop door on it
+		USED.clear();
+		String shop = server.computeOnServer(s -> {
+			ServerLevel level = (ServerLevel) player(s).level();
+			long seed = seed(level);
+			for (var b : Level11Layout.cell(seed, Level11Exits.STREET_LINE, Level11Exits.STREET_J0 + 1).buildings()) {
+				String key = Level11Exits.doorKey(seed, b);
+				if (key == null) continue;
+				int[] door = Level11Places.door(b);
+				int x = door[0] - L11.dx(b.front()) * 5, z = door[1] - L11.dz(b.front()) * 5;
+				if (!Level11Exits.inDoorway(b, x, Level11Layout.GROUND + 1, z)) throw new IllegalStateException("Not a doorway: " + x + "," + z + " of " + b);
+				put(s, x + 0.5, Level11Layout.GROUND + 1, z + 0.5, Level11Places.yaw(b.front()), 0);
+				survival(s);
+				return key;
+			}
+			throw new IllegalStateException("No exit shop on the exit street");
+		});
+		context.waitTicks(50);
+		server.runOnServer(s -> expectUsed(s, shop));
+
+		// Beta base's sign to Level 115
+		USED.clear();
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			Level11Bases.Frame f = Level11Bases.frame(seed(level), Level11Bases.Base.BETA);
+			for (int u = 0; u < f.w(); u++) {
+				BlockPos at = new BlockPos(f.x(u, 1), Level11Layout.GROUND + 1, f.z(u, 1));
+				level.getChunk(at);
+				BlockState st = level.getBlockState(at);
+				if (st.getBlock() instanceof Level11ExitBlock) {
+					put(s, f.x(u - 3, -4) + 0.5, Level11Layout.GROUND + 4, f.z(u - 3, -4) + 0.5, Level11Places.yaw(f.in()) + 25, 30);
+					st.useWithoutItem(level, p, new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at), net.minecraft.core.Direction.UP, at, false));
+					return;
+				}
+			}
+			throw new IllegalStateException("No exit sign in Beta base");
+		});
+		server.runOnServer(s -> expectUsed(s, "115"));
+		shoot(context, game, "l11_b19_sign_115");
+
+		// a park's thicket
+		USED.clear();
+		server.runOnServer(s -> {
+			ServerLevel level = (ServerLevel) player(s).level();
+			long seed = seed(level);
+			for (int i = -12; i <= 12; i++) {
+				for (int j = -12; j <= 12; j++) {
+					int[] t = Level11Exits.thicket(seed, Level11Layout.cell(seed, i, j));
+					if (t == null) continue;
+					put(s, t[0] + 0.5, Level11Layout.GROUND + 1, t[1] + 0.5, 0, 0);
+					survival(s);
+					return;
+				}
+			}
+			throw new IllegalStateException("No thicket");
+		});
+		context.waitTicks(20 * (Level11ExitWatch.ZONE_SECONDS + 2));
+		server.runOnServer(s -> expectUsed(s, "63"));
+
+		// passive (決策 4): indoors, a warning; stepping out calls it off; staying, it takes you; never in a base
+		USED.clear();
+		Level11ExitWatch.passiveScale = 1e7;
+		server.runOnServer(s -> {
+			ServerLevel level = (ServerLevel) player(s).level();
+			Level11Bases.Frame f = Level11Bases.frame(seed(level), Level11Bases.Base.BETA);
+			int u = f.w() / 2, v = f.d() - 6;
+			put(s, f.x(u, v) + 0.5, Level11Layout.GROUND + 1, f.z(u, v) + 0.5, 0, 0);
+			survival(s);
+		});
+		context.waitTicks(60);
+		server.runOnServer(s -> {
+			if (Level11ExitWatch.pending(player(s)) != null || !USED.isEmpty()) throw new IllegalStateException("A passive exit inside Beta base: " + USED);
+		});
+		int[] lobby = server.computeOnServer(s -> {
+			ServerLevel level = (ServerLevel) player(s).level();
+			long seed = seed(level);
+			for (int i = -6; i <= 6; i++) {
+				for (var b : Level11Layout.cell(seed, i, -2).buildings()) {
+					if (b.shell() || Level11Exits.doorKey(seed, b) != null) continue;
+					int[] door = Level11Places.door(b);
+					int x = door[0] - L11.dx(b.front()) * 7, z = door[1] - L11.dz(b.front()) * 7;
+					if (!b.contains(x, z) || !Level11Exits.passiveAllowed(x, z)) continue;
+					return new int[] {x, z, door[0] + L11.dx(b.front()) * 4, door[1] + L11.dz(b.front()) * 4};
+				}
+			}
+			throw new IllegalStateException("No lobby to wait in");
+		});
+		server.runOnServer(s -> put(s, lobby[0] + 0.5, Level11Layout.GROUND + 1, lobby[1] + 0.5, 0, 0));
+		server.runOnServer(Level11ClientTest::survival);
+		server.waitFor(s -> Level11ExitWatch.pending(player(s)) != null, 100);
+		// out of the building before the warning runs out: nothing happens
+		server.runOnServer(s -> put(s, lobby[2] + 0.5, Level11Layout.GROUND + 1, lobby[3] + 0.5, 0, 0));
+		server.runOnServer(Level11ClientTest::survival);
+		context.waitTicks(20 * (Level11Exits.WARNING_SECONDS + 2));
+		server.runOnServer(s -> {
+			if (USED.contains("178")) throw new IllegalStateException("Taken after stepping out: " + USED);
+		});
+		// back in, and staying
+		server.runOnServer(s -> put(s, lobby[0] + 0.5, Level11Layout.GROUND + 1, lobby[1] + 0.5, 0, 0));
+		server.runOnServer(Level11ClientTest::survival);
+		server.waitFor(s -> USED.contains("178"), 20 * (Level11Exits.WARNING_SECONDS + 6));
+		Level11ExitWatch.passiveScale = 1;
+		server.runOnServer(s -> player(s).setGameMode(GameType.CREATIVE));
+
+		// the dead city's open manhole, down to Level 2
+		server.runOnServer(s -> {
+			ServerLevel level = (ServerLevel) player(s).level();
+			long seed = seed(level);
+			for (int line = 0; line <= 70; line++) {
+				for (int k = 48; k <= 90; k++) {
+					int x = line * Level11Layout.P, z = k * Level11Layout.P + Level11Layout.P / 2;
+					if (!"2".equals(Level11Exits.manhole(seed, x, z))) continue;
+					put(s, x + 3.5, Level11Layout.GROUND + 2, z + 0.5, 90, 40);
+					return;
+				}
+			}
+			throw new IllegalStateException("No manhole to Level 2");
+		});
+		far(context);
+		shoot(context, game, "l11_b19_manhole");
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.teleportTo((ServerLevel) p.level(), p.getX() - 3, Level11Layout.GROUND - 3, p.getZ(), Set.of(), 0, 0, true);
+			survival(s);
+		});
+		server.waitFor(s -> dev.noclip.backrooms.core.BackroomsDimensions.is(player(s).level(), "2"), 200);
+		back(context, game);
+
+		// the trail to Level 10: most of it walked, the last steps on foot
+		server.runOnServer(s -> {
+			ServerLevel level = (ServerLevel) player(s).level();
+			Level11Exits.Trail t = Level11Exits.trailTo10(seed(level));
+			put(s, t.line() * Level11Layout.P + 0.5, Level11Layout.GROUND + 2, t.z0() + 20.5, 0, 10);
+		});
+		far(context);
+		shoot(context, game, "l11_b19_trail_mouth");
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			Level11Exits.Trail t = Level11Exits.trailTo10(seed((ServerLevel) p.level()));
+			Level11ExitWatch.setWalk(p, "10", new dev.noclip.backrooms.core.RoadWalk.Walk("10".hashCode(), t.length() * 0.3, t.length() - 3, 0));
+			put(s, t.line() * Level11Layout.P + 0.5, Level11Layout.GROUND + 1, t.z1() - 0.5, 0, 0);
+			survival(s);
+		});
+		server.waitFor(s -> dev.noclip.backrooms.core.BackroomsDimensions.is(player(s).level(), "10"), 200);
+		back(context, game);
 	}
 }

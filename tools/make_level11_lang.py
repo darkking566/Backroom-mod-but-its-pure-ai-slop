@@ -28,7 +28,7 @@ ZH = {
     "ceiling_tile": "天花板", "ceiling_raw": "裸露天花板", "core_wall": "核心筒牆", "partition_glass": "玻璃隔間", "column": "柱子",
     "stairs_concrete": "混凝土樓梯", "stair_landing": "樓梯平台", "railing": "欄杆", "door_office": "辦公室門", "door_apartment": "公寓門",
     "door_fire": "防火門", "door_glass": "玻璃門", "elevator_door": "電梯門", "elevator_panel": "電梯按鈕", "shaft": "電梯井",
-    "light_panel": "日光燈盤", "light_panel_glow": "日光燈盤（不照明）", "bed_double": "雙人床", "bed_single": "單人床", "bed_hotel": "飯店客房床", "bed_hospital": "病床", "light_tube_dark": "壞掉的燈盤", "street_lamp_pole": "路燈桿", "street_lamp_head": "路燈",
+    "light_panel": "日光燈盤", "light_panel_glow": "日光燈盤（不照明）", "exit_button": "電梯按鈕", "exit_arcade": "街機", "exit_poster": "徵兵海報", "exit_sign": "Level 115 路標", "exit_timetable": "時刻表", "exit_valve": "供水閥", "exit_bus": "147 路站牌", "bed_double": "雙人床", "bed_single": "單人床", "bed_hotel": "飯店客房床", "bed_hospital": "病床", "light_tube_dark": "壞掉的燈盤", "street_lamp_pole": "路燈桿", "street_lamp_head": "路燈",
     "traffic_pole": "號誌桿", "traffic_light": "紅綠燈", "bollard": "車阻", "fence_metal": "鐵絲網", "scaffold": "鷹架", "rail_track": "軌道",
     "roof_gravel": "屋頂碎石", "roof_tar": "屋頂瀝青", "water_tank": "水塔", "ac_unit": "冷氣室外機", "vent": "通風口", "manhole": "人孔蓋",
     "neon": "霓虹燈", "billboard": "廣告看板", "plaster_old": "斑駁灰泥", "cobble": "鵝卵石", "dead_log": "枯樹幹", "unrendered": "未渲染區塊",
@@ -134,7 +134,63 @@ def zh_name(name):
     raise KeyError(f"no Chinese name for l11_{name}")
 
 
+EN = {"exit_button": "Lift Button", "exit_arcade": "Arcade Machine", "exit_poster": "Recruitment Poster", "exit_sign": "Level 115 Sign",
+      "exit_timetable": "Timetable", "exit_valve": "Water Valve", "exit_bus": "Bus Stop 147"}
+
+# The words by Level 11's ways out (core.ExitSigns; 主檔第五節 2, rewritten): key -> (en, zh)
+HINTS = {
+    "10": ("The asphalt ends here.\nDirt road from here on.", "柏油到這裡就沒了。\n再往前是土路。"),
+    "690": ("(the road sign is painted over)\n— km", "（路牌被塗掉了）\n——公里"),
+    "2": ("It's pipes down there.", "下面是管子。"),
+    "34": ("WORKS IN PROGRESS\nKEEP AWAY", "施工中\n請勿靠近"),
+    "218": ("Don't look down.", "不要往下看。"),
+    "75": ("This bit isn't drawn yet.", "這裡還沒畫好。"),
+    "63": ("Don't get too close to the bushes.", "不要靠灌木太近。"),
+    "12": ("That window is watching you.", "那扇窗在看你。"),
+    "33": ("SHOPPING CENTRE\nexit inside", "購物中心\n出口在裡面"),
+    "122": ("MALL — OPEN\n(always)", "商場 營業中\n（一直都是）"),
+    "159": ("DEPARTMENT STORE\nentrance this way", "百貨公司\n請由此進入"),
+    "808": ("ARCADE\ntokens inside", "遊樂場\n代幣兌換處"),
+    "126": ("MR. HOLLOWAY'S GRAND EXHIBITION\nopen today", "Holloway 先生的盛大展覽\n今日開放"),
+    "20": ("ENTERTAINMENT ZONE", "娛樂區"),
+    "232": ("CASSIPIAN ANTIQUES", "卡西皮安古董行"),
+    "458": ("PEDRO PAPA'S PIZZERIA", "佩德羅帕帕披薩舖"),
+    "213": ("Today's special", "今日特餐"),
+    "214": ("Fresh flowers", "鮮花"),
+    "304": ("Baked this morning", "今天早上現烤"),
+    "370": ("BAR — open", "酒吧 營業中"),
+    "900": ("MATTRESS SALE", "床墊大特價"),
+    "55": ("FRIVOLOUS FRANK'S FABULOUS FROZEN FOODS", "Frivolous Frank 的絕佳冷凍食品"),
+    "179": ("Leave donations at the door", "捐贈物品請放門口"),
+    "603": ("Work stopped. Waiting on parts.", "停工待料"),
+    "713": ("UNSAFE BUILDING\nKEEP OUT", "危險建築\n禁止進入"),
+    "990": ("(ivy over the doorway)", "（門口長滿了藤蔓）"),
+    "901": ("MACHINERY RUNNING\nKEEP CLEAR", "機械運轉中\n請勿靠近"),
+    "740": ("DANGER: HIGH VOLTAGE", "高壓危險"),
+    "109": ("Something's wrong with this hospital.", "這間醫院不對勁。"),
+    "247": ("Automatic doors →", "自動門 →"),
+    "325": ("BUILDING SITE\nauthorised personnel only", "工地危險\n非工作人員勿入"),
+    "998": ("DON'T PRESS.", "不要按。"),
+    "25": ("Insert coin: just one", "投幣口：一枚就好"),
+    "49": ("YOUR CITY NEEDS YOU", "你的城市需要你"),
+    "115": ("Level 115 →\nM.E.G.", "Level 115 →\nM.E.G."),
+    "158": ("Next train: ??:??", "下一班：？？：？？"),
+    "119": ("Water valve\nstaff only", "供水閥\n非專業人員勿動"),
+    "147": ("Route 147", "147 路"),
+    "exit_street": ("EXIT ZONE\nDO NOT ENTER", "出口區\n勿入"),
+    "memorial": ("We remember.\n(a long list of names, some washed off by the rain)", "我們記得。\n（一長串名字，有些已經被雨水洗掉）"),
+}
+OMENS = {
+    "164": ("That building seems a little nearer than it was.", "那棟樓好像比剛才近了一點。"),
+    "178": ("The floor gives under you, just slightly.", "腳下的地板軟了一下。"),
+    "470": ("You've been in here too long. The walls aren't quite the colour they were.", "你在這裡待太久了。牆的顏色好像不太一樣了。"),
+    "402": ("The door handle is warm in your hand.", "門把手在你手裡是溫的。"),
+}
+
+
 def en_name(name):
+    if name in EN:
+        return EN[name]
     if name.endswith("_top"):
         name = name[:-4]
     return " ".join(w.capitalize() for w in name.split("_")).replace("Pc", "PC").replace("Tv", "TV").replace("Crt", "CRT").replace("Atm", "ATM")
@@ -152,6 +208,10 @@ def main():
             data[f"block.noclip_backrooms.l11_{n}"] = en_name(n) if pick == 0 else zh_name(n)
         for k, v in MESSAGES.items():
             data[k] = v[pick]
+        for k, v in HINTS.items():
+            data[f"graffiti.noclip_backrooms.exit.l11.{k}"] = v[pick]
+        for k, v in OMENS.items():
+            data[f"message.noclip_backrooms.l11.omen.{k}"] = v[pick]
         path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{len(names)} Level 11 names")
 

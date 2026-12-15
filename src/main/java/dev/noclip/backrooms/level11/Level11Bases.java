@@ -227,6 +227,8 @@ public final class Level11Bases {
 		if (base.org != null) hut(base, p, w - 9, yd - 8);
 		if (base == Base.BETA || base == Base.AMBER) walkway(seed, base, f, sink);
 		if (base == Base.BNTG) neon(p);
+		// M.E.G.'s way to Level 115 (原文): its sign just inside the fence, by the gate
+		if (base == Base.BETA) p.set(mid + GATE_HALF + 2, GROUND + 1, 1, of(Mat.EXIT_SIGN, f.out()));
 		if (base == Base.UEC) farm(p, 3, 12, yd - 9, yd - 3);
 	}
 
@@ -374,11 +376,9 @@ public final class Level11Bases {
 	 * down at both ends. Each cell writes only its own half (a chunk is filled from the cells it lies in).
 	 */
 	static void walkway(long seed, Base base, Frame f, L11.Sink sink) {
-		Frame beta = frame(seed, Base.BETA), amber = frame(seed, Base.AMBER);
 		// both have the gate on the west: u runs south. Amber is north of Beta; the deck runs north-south at v = 8
-		int x = beta.x(0, 8);
-		int za = amber.z(amber.w() - 3, 0), zb = beta.z(2, 0);
-		int deck = GROUND + 5;
+		int[] wk = walkway(seed);
+		int x = wk[0], za = wk[1], zb = wk[2], deck = wk[3];
 		int cj = base.j;
 		L11.Sink own = new L11.Sink() {
 			@Override
@@ -409,7 +409,8 @@ public final class Level11Bases {
 		for (int z = za; z <= zb; z++) {
 			for (int dx = -1; dx <= 1; dx++) own.set(x + dx, deck, z, of(Mat.SLAB_CONCRETE));
 			own.set(x - 2, deck + 1, z, of(Mat.RAILING, L11.EAST));
-			own.set(x + 2, deck + 1, z, of(Mat.RAILING, L11.WEST));
+			// not over the top step at either end (the stairs leave the deck eastward there)
+			if (z != za && z != zb) own.set(x + 2, deck + 1, z, of(Mat.RAILING, L11.WEST));
 			if ((z - za) % 8 == 0) for (int y = GROUND + 1; y < deck; y++) own.set(x, y, z, of(Mat.COLUMN));
 		}
 		// stairs down at each end, going east into the yard
@@ -423,6 +424,19 @@ public final class Level11Bases {
 	}
 
 	// --- people -----------------------------------------------------------------------------------------------------
+
+	/** The walkway: its x, its two ends' z (Amber's, Beta's) and the deck's y. */
+	public static int[] walkway(long seed) {
+		Frame beta = frame(seed, Base.BETA), amber = frame(seed, Base.AMBER);
+		return new int[] {beta.x(0, 8), amber.z(amber.w() - 3, 0), beta.z(2, 0), GROUND + 5};
+	}
+
+	/** Where someone coming through M.E.G.'s door from Level 3 stands: in front of the hut's door, facing out. */
+	public static int[] doorstep(long seed, Base base) {
+		Frame f = frame(seed, base);
+		int u = f.w() - 9 + 2, v = yard(f) - 8 - 2;
+		return new int[] {f.x(u, v), f.z(u, v), f.out()};
+	}
 
 	/** Everyone a base keeps, where they stand when it is first filled. */
 	public static List<Spot> spots(long seed, Base base) {

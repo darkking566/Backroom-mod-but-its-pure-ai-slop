@@ -45,12 +45,15 @@ public final class Level11Streets {
 	/** One column of ground, up to and including what stands on the street. */
 	public static void column(long seed, int x, int z, L11.Sink sink) {
 		Spot s = spot(x, z);
+		// an open manhole (Level11Exits): its shaft is left empty
+		String hole = s.street() && !s.canal() ? Level11Exits.manhole(seed, x, z) : null;
 		if (sink.touches(x, z, x, z)) {
 			// columns just outside the chunk are only walked for what overhangs (tree crowns)
 			sink.set(x, MIN_Y, z, of(Mat.BEDROCK));
-			int foundationTop = s.canal() ? CANAL_BED : GROUND - 1;
+			int foundationTop = s.canal() ? CANAL_BED : hole != null ? GROUND - Level11Exits.SHAFT - 1 : GROUND - 1;
 			for (int y = MIN_Y + 1; y <= foundationTop; y++) sink.set(x, y, z, of(Mat.FOUNDATION));
 		}
+		if (hole != null) return;
 		Ring ring = Level11Layout.ring(x, z);
 		if (s.canal()) {
 			canal(seed, x, z, s, ring, sink);
@@ -81,6 +84,21 @@ public final class Level11Streets {
 		int across = along ? s.dx() : s.dz(), half = along ? s.hx() : s.hz(), at = along ? z : x;
 		int sw = Level11Layout.sidewalk(half);
 		boolean walk = across < -half + sw || across >= half - sw;
+		// a road walked out of the level (Level11Exits): asphalt giving way to dirt, no lamps, nothing by the kerb
+		if (s.inX() && !s.inZ()) {
+			for (Level11Exits.Trail t : Level11Exits.trails(seed)) {
+				if (t.line() == s.lx() && t.covers(z)) {
+					sink.set(x, GROUND, z, of(Level11Exits.trailSurface(t, z, !walk)));
+					if (walk && unit(seed, x, z, 331) < 0.08) sink.set(x, GROUND + 1, z, of(Mat.DRY_SHRUB));
+					return;
+				}
+			}
+		}
+		// traffic cones round an open manhole (not in the dead city: nobody is left to put them out)
+		if (ring != Ring.DEAD && !(s.inX() && s.inZ()) && (Level11Exits.manhole(seed, x + 1, z) != null || Level11Exits.manhole(seed, x - 1, z) != null
+				|| Level11Exits.manhole(seed, x, z + 1) != null || Level11Exits.manhole(seed, x, z - 1) != null)) {
+			Level11Props.place(sink, x, GROUND + 1, z, "traffic_cone", L11.NORTH);
+		}
 		if (s.inX() && s.inZ()) {
 			// a crossing: sidewalk only where both streets' sidewalks meet (the corners)
 			int swx = Level11Layout.sidewalk(s.hx()), swz = Level11Layout.sidewalk(s.hz());
@@ -102,7 +120,9 @@ public final class Level11Streets {
 			if (!curb && sw >= 2 && across == beside && toCrossing(s, along) > 2) {
 				int face = along ? (across < 0 ? L11.EAST : L11.WEST) : across < 0 ? L11.SOUTH : L11.NORTH;
 				String what = furniture(seed, x, z, at, ring);
-				if (what != null) Level11Props.place(sink, x, GROUND + 1, z, what, face);
+				Mat exit = what == null ? null : Level11Exits.streetThing(seed, x, z, ring, what);
+				if (exit != null) sink.set(x, GROUND + 1, z, L11.of(exit, face));
+				else if (what != null) Level11Props.place(sink, x, GROUND + 1, z, what, face);
 			}
 			return;
 		}
@@ -197,6 +217,7 @@ public final class Level11Streets {
 			for (int y = CANAL_BED + 1; y < GROUND; y++) sink.set(x, y, z, of(Mat.FOUNDATION));
 			sink.set(x, GROUND, z, of(bridge ? Mat.ASPHALT : Mat.PAVERS));
 			if (!bridge && (a == -11 || a == 10) && Math.floorMod(z, LAMP_EVERY) == LAMP_EVERY / 2) lamp(x, z, sink);
+			if (!bridge && a == -9 && ring != Ring.DEAD && Level11Exits.canalValve(z)) sink.set(x, GROUND + 1, z, L11.of(Mat.EXIT_VALVE, L11.WEST));
 			return;
 		}
 		if (a == -8 || a == 7) {
@@ -235,7 +256,13 @@ public final class Level11Streets {
 				if (ring != Ring.DEAD && Math.floorMod(x, 9) == 4 && Math.floorMod(z, 9) == 4 && clear(cell, x, z, 2)) tree(seed, x, z, ring, sink);
 			}
 			case SITE -> sink.set(x, GROUND, z, of(Mat.PAVERS));
-			default -> sink.set(x, GROUND, z, of(ring == Ring.DEAD ? Mat.CONCRETE_RAW : Mat.PAVERS));
+			default -> {
+				if (Level11Exits.unrendered(seed, cell)) {
+					// Level 75: grey, untextured, and a few blocks standing up out of it
+					sink.set(x, GROUND, z, of(Mat.UNRENDERED));
+					if (unit(seed, x, z, 341) < 0.05) for (int y = 1; y <= 1 + below(seed, x, z, 342, 3); y++) sink.set(x, GROUND + y, z, of(Mat.UNRENDERED));
+				} else sink.set(x, GROUND, z, of(ring == Ring.DEAD ? Mat.CONCRETE_RAW : Mat.PAVERS));
+			}
 		}
 	}
 
@@ -253,6 +280,11 @@ public final class Level11Streets {
 		boolean dead = cell.ring() == Ring.DEAD;
 		sink.set(x, GROUND, z, of(path ? Mat.GRAVEL : dead ? Mat.DEAD_GRASS : Mat.GRASS));
 		if (path) return;
+		int[] thicket = Level11Exits.thicket(seed, cell);
+		if (thicket != null && Level11Exits.inThicket(thicket, x, z)) {
+			sink.set(x, GROUND + 1, z, of(Mat.SHRUB));
+			return;
+		}
 		double r = unit(seed, x, z, 321);
 		boolean edge = x - cell.x0() < 2 || cell.x1() - x < 2 || z - cell.z0() < 2 || cell.z1() - z < 2;
 		if (!edge && Math.floorMod(x - cell.x0(), 7) == 3 && Math.floorMod(z - cell.z0(), 7) == 3 && r < 0.7) tree(seed, x, z, cell.ring(), sink);
