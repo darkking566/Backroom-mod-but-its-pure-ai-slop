@@ -111,7 +111,8 @@ public final class Level11Blocks {
 					: register(name, (fixed(m) ? stone : Properties.of().mapColor(MapColor.METAL).strength(2.0F)).sound(SoundType.METAL).noOcclusion()
 							.lightLevel(s -> m == Mat.TRAFFIC_LIGHT || m == Mat.BILLBOARD ? 7 : 0), p -> new Level11FacingBlock(p, facingShape(m), false));
 			case LIGHT -> register(name, Properties.of().mapColor(MapColor.QUARTZ).strength(0.6F).sound(SoundType.GLASS).noOcclusion()
-					.lightLevel(s -> m == Mat.NEON ? 11 : 15), m == Mat.LIGHT_PANEL ? p -> new Level11FacingBlock(p, Block.box(2, 15, 2, 14, 16, 14), true)
+					.lightLevel(s -> m == Mat.NEON ? 11 : m == Mat.LIGHT_PANEL_GLOW ? 0 : 15).emissiveRendering(s -> true),
+					m == Mat.LIGHT_PANEL || m == Mat.LIGHT_PANEL_GLOW ? p -> new Level11FacingBlock(p, Block.box(2, 15, 2, 14, 16, 14), true)
 							: p -> new Level11FacingBlock(p, Block.box(3, 8, 3, 13, 16, 13), false));
 			default -> throw new IllegalStateException(m.toString());
 		};

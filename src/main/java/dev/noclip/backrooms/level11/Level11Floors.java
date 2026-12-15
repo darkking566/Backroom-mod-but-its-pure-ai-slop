@@ -552,7 +552,7 @@ public final class Level11Floors {
 	// --- lights --------------------------------------------------------------------------------------------------
 
 	static void lights(long seed, Building b, int floor, Plan p, boolean lit, int[] core) {
-		int on = of(Mat.LIGHT_PANEL), off = of(Mat.LIGHT_TUBE_DARK);
+		int on = of(Mat.LIGHT_PANEL), glow = of(Mat.LIGHT_PANEL_GLOW), off = of(Mat.LIGHT_TUBE_DARK);
 		for (Room r : p.rooms()) {
 			int step = r.kind() == Kind.CORRIDOR ? 4 : r.kind() == Kind.HALL || r.kind() == Kind.LOBBY ? 5 : 3;
 			for (int z = r.z0() + 1; z <= r.z1(); z += step) {
@@ -560,7 +560,9 @@ public final class Level11Floors {
 					if (p.at(3, x, z) != L11.AIR) continue;
 					if (core != null && x >= core[0] && x <= core[2] && z >= core[1] && z <= core[3]) continue;
 					boolean bad = !lit || unit(seed, x + floor * 61, z + (int) b.id(), 415) < 0.06;
-					p.put(3, x, z, bad ? off : on);
+					// one panel in four casts light (a checkerboard every other row); the rest only glow
+					boolean real = Math.floorMod((x - r.x0()) / step, 2) == 0 && Math.floorMod((z - r.z0()) / step, 2) == 0;
+					p.put(3, x, z, bad ? off : real ? on : glow);
 				}
 			}
 		}

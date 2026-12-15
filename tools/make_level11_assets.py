@@ -447,7 +447,7 @@ def fields_for(name, seed):
             return np.where(btn[..., None], np.array((240, 210, 120), np.float32), rgb), h, sm, f0, por
         case "shaft":
             return plain(seed, (96, 96, 94), (70, 70, 70), "Concrete034", 0.3, 0.1)
-        case "light_panel":
+        case "light_panel" | "light_panel_glow":
             return light_panel(seed, True)
         case "light_tube_dark":
             return light_panel(seed, False)
@@ -692,6 +692,7 @@ SHAPES = {
     "billboard": [([0, 0, 14], [16, 16, 16])],
     "elevator_panel": [([4, 3, 15], [12, 13, 16])],
     "light_panel": [([2, 15, 2], [14, 16, 14])],
+    "light_panel_glow": [([2, 15, 2], [14, 16, 14])],
 }
 
 
@@ -790,6 +791,7 @@ def main():
             if n == "elevator_panel":  # no item and no drop: it is part of the lift
                 (ITEMS / f"{name}.json").unlink(missing_ok=True)
                 (LOOT / f"{name}.json").unlink(missing_ok=True)
+                continue
         else:
             cube(name)
         self_drop(name)

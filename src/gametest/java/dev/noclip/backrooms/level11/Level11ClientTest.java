@@ -40,6 +40,7 @@ public final class Level11ClientTest implements FabricClientGameTest {
 			if (TestFilter.section("city")) city(context, game);
 			if (TestFilter.section("interiors")) interiors(context, game);
 			if (TestFilter.section("night")) night(context, game);
+			if (TestFilter.section("perf")) perf(context, game);
 
 			server.runOnServer(s -> player(s).setGameMode(GameType.SPECTATOR));
 			server.runOnServer(s -> LevelExits.fallInto(player(s), "0"));
@@ -237,6 +238,60 @@ public final class Level11ClientTest implements FabricClientGameTest {
 		far(context);
 		shoot(context, game, "l11_b03_night_overview");
 		server.runCommand("time set 6000");
+	}
+
+	/**
+	 * B04 (附件〈高樓內裝〉第三節): generating fresh towers on the server (full chunks, lit), what the client draws, block
+	 * entities, memory. Written to build/level11_perf.txt.
+	 */
+	private static void perf(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		StringBuilder out = new StringBuilder();
+		// a fresh 9x9 chunks of the hub's towers, generated in full one by one
+		String gen = server.computeOnServer(s -> {
+			ServerLevel level = (ServerLevel) player(s).level();
+			Runtime rt = Runtime.getRuntime();
+			System.gc();
+			long before = rt.totalMemory() - rt.freeMemory();
+			java.util.List<Double> ms = new java.util.ArrayList<>();
+			// warm up on other towers first (class loading, the JIT)
+			for (int cx = -60; cx < -54; cx++) for (int cz = 60; cz < 66; cz++) level.getChunk(cx, cz);
+			int bx = 40, bz = -40, entities = 0;
+			for (int cx = bx; cx < bx + 9; cx++) {
+				for (int cz = bz; cz < bz + 9; cz++) {
+					long t = System.nanoTime();
+					var chunk = level.getChunk(cx, cz);
+					ms.add((System.nanoTime() - t) / 1e6);
+					entities += chunk.getBlockEntitiesPos().size();
+				}
+			}
+			java.util.Collections.sort(ms);
+			double avg = ms.stream().mapToDouble(Double::doubleValue).average().orElse(0);
+			System.gc();
+			long after = rt.totalMemory() - rt.freeMemory();
+			return String.format("server: %d fresh tower chunks, %.1f ms average, %.1f ms p95 (full status, lit); %.1f block entities per chunk;"
+					+ " heap %+d MB", ms.size(), avg, ms.get(ms.size() * 95 / 100), entities / (double) ms.size(), (after - before) >> 20);
+		});
+		out.append(gen).append('\n');
+		// the client in the middle of them: frames over five seconds
+		server.runOnServer(s -> put(s, 40 * 16 + 72, Level11Layout.GROUND + 1.6, -40 * 16 + 72, 30, -5));
+		far(context);
+		game.getConnection().waitForChunksRender();
+		int[] fps = new int[5];
+		for (int k = 0; k < fps.length; k++) {
+			context.waitTicks(20);
+			fps[k] = context.computeOnClient(c -> c.getFps());
+		}
+		String client = context.computeOnClient(c -> "client: view distance " + c.options.getEffectiveRenderDistance() + " chunks, "
+				+ "fps " + java.util.Arrays.toString(fps) + " (frame limit " + c.options.framerateLimit().get() + ")");
+		out.append(client).append('\n');
+		System.out.println("[level11 perf] " + out.toString().replace('\n', ' '));
+		try {
+			java.nio.file.Files.writeString(java.nio.file.Path.of("level11_perf.txt"), out.toString());
+		} catch (java.io.IOException e) {
+			throw new IllegalStateException(e);
+		}
+		shoot(context, game, "l11_b04_perf");
 	}
 
 	static void go(ClientGameTestContext context, TestSingleplayerContext game, String key,

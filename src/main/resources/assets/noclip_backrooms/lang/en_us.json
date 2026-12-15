@@ -5632,5 +5632,6 @@
   "block.noclip_backrooms.l11_lab_bench_papers": "Lab Bench Papers",
   "block.noclip_backrooms.l11_lab_bench_papers_top": "Lab Bench Papers",
   "message.noclip_backrooms.level11.lift_top": "The lift goes no higher.",
-  "message.noclip_backrooms.level11.lift_bottom": "The lift goes no lower."
+  "message.noclip_backrooms.level11.lift_bottom": "The lift goes no lower.",
+  "block.noclip_backrooms.l11_light_panel_glow": "Light Panel Glow"
 }

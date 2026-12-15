@@ -189,7 +189,7 @@ final class Level11Furnish {
 	}
 
 	static boolean isLight(int code) {
-		return code != L11.AIR && !L11.isProp(code) && (L11.mat(code) == L11.Mat.LIGHT_PANEL || L11.mat(code) == L11.Mat.LIGHT_TUBE_DARK);
+		return code != L11.AIR && !L11.isProp(code) && (L11.mat(code) == L11.Mat.LIGHT_PANEL || L11.mat(code) == L11.Mat.LIGHT_PANEL_GLOW || L11.mat(code) == L11.Mat.LIGHT_TUBE_DARK);
 	}
 
 	static void furnish(long seed, Building b, int floor, Plan p) {

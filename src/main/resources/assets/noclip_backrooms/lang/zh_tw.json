@@ -5632,5 +5632,6 @@
   "block.noclip_backrooms.l11_lab_bench_papers": "實驗桌（文件）",
   "block.noclip_backrooms.l11_lab_bench_papers_top": "實驗桌（文件）",
   "message.noclip_backrooms.level11.lift_top": "電梯到頂了。",
-  "message.noclip_backrooms.level11.lift_bottom": "電梯到底了。"
+  "message.noclip_backrooms.level11.lift_bottom": "電梯到底了。",
+  "block.noclip_backrooms.l11_light_panel_glow": "日光燈盤（不照明）"
 }

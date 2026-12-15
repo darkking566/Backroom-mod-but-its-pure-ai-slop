@@ -46,7 +46,9 @@ public final class L11 {
 		BOLLARD(Shape.RAIL), FENCE_METAL(Shape.RAIL), SCAFFOLD(Shape.RAIL), RAIL_TRACK(Shape.FACING), ROOF_GRAVEL(Shape.CUBE),
 		ROOF_TAR(Shape.CUBE), WATER_TANK(Shape.CUBE), AC_UNIT(Shape.FACING), VENT(Shape.CUBE), MANHOLE(Shape.CUBE),
 		NEON(Shape.LIGHT), BILLBOARD(Shape.FACING), PLASTER_OLD(Shape.CUBE), COBBLE(Shape.CUBE), DEAD_LOG(Shape.PILLAR),
-		UNRENDERED(Shape.CUBE), LADDER(Shape.FACING), SAND(Shape.CUBE);
+		UNRENDERED(Shape.CUBE), LADDER(Shape.FACING), SAND(Shape.CUBE),
+		/** A ceiling panel that only looks lit (most of them: real light from every one would be too slow). */
+		LIGHT_PANEL_GLOW(Shape.LIGHT);
 
 		public final Shape shape;
 
