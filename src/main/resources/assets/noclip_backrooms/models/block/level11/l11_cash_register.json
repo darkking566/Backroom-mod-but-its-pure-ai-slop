@@ -1,0 +1,74 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "plastic_black": "noclip_backrooms:block/level11/props/plastic_black",
+    "screen": "noclip_backrooms:block/level11/props/screen",
+    "particle": "noclip_backrooms:block/level11/props/plastic_black"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        5
+      ],
+      "to": [
+        13,
+        4,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plastic_black"
+        },
+        "south": {
+          "texture": "#plastic_black"
+        },
+        "east": {
+          "texture": "#plastic_black"
+        },
+        "west": {
+          "texture": "#plastic_black"
+        },
+        "up": {
+          "texture": "#plastic_black"
+        },
+        "down": {
+          "texture": "#plastic_black"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        4,
+        9
+      ],
+      "to": [
+        12,
+        9,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#screen"
+        },
+        "south": {
+          "texture": "#screen"
+        },
+        "east": {
+          "texture": "#screen"
+        },
+        "west": {
+          "texture": "#screen"
+        },
+        "up": {
+          "texture": "#screen"
+        },
+        "down": {
+          "texture": "#screen"
+        }
+      }
+    }
+  ]
+}

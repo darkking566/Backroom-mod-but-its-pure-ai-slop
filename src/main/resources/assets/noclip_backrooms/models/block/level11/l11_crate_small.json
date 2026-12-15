@@ -1,0 +1,41 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "wood_light": "noclip_backrooms:block/level11/props/wood_light",
+    "particle": "noclip_backrooms:block/level11/props/wood_light"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        9,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood_light"
+        },
+        "south": {
+          "texture": "#wood_light"
+        },
+        "east": {
+          "texture": "#wood_light"
+        },
+        "west": {
+          "texture": "#wood_light"
+        },
+        "up": {
+          "texture": "#wood_light"
+        },
+        "down": {
+          "texture": "#wood_light"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noclip_backrooms:block/level11/l11_rail_track"
+    },
+    "facing=east": {
+      "model": "noclip_backrooms:block/level11/l11_rail_track",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "noclip_backrooms:block/level11/l11_rail_track",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noclip_backrooms:block/level11/l11_rail_track",
+      "y": 270
+    }
+  }
+}

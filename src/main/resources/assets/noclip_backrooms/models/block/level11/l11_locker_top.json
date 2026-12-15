@@ -1,0 +1,105 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "blue_paint": "noclip_backrooms:block/level11/props/blue_paint",
+    "particle": "noclip_backrooms:block/level11/props/blue_paint"
+  },
+  "elements": [
+    {
+      "from": [
+        0.5,
+        0,
+        3
+      ],
+      "to": [
+        15.5,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#blue_paint"
+        },
+        "south": {
+          "texture": "#blue_paint"
+        },
+        "east": {
+          "texture": "#blue_paint"
+        },
+        "west": {
+          "texture": "#blue_paint"
+        },
+        "up": {
+          "texture": "#blue_paint"
+        },
+        "down": {
+          "texture": "#blue_paint"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        2.5
+      ],
+      "to": [
+        7.5,
+        13,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#blue_paint"
+        },
+        "south": {
+          "texture": "#blue_paint"
+        },
+        "east": {
+          "texture": "#blue_paint"
+        },
+        "west": {
+          "texture": "#blue_paint"
+        },
+        "up": {
+          "texture": "#blue_paint"
+        },
+        "down": {
+          "texture": "#blue_paint"
+        }
+      }
+    },
+    {
+      "from": [
+        8.5,
+        0,
+        2.5
+      ],
+      "to": [
+        15,
+        13,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#blue_paint"
+        },
+        "south": {
+          "texture": "#blue_paint"
+        },
+        "east": {
+          "texture": "#blue_paint"
+        },
+        "west": {
+          "texture": "#blue_paint"
+        },
+        "up": {
+          "texture": "#blue_paint"
+        },
+        "down": {
+          "texture": "#blue_paint"
+        }
+      }
+    }
+  ]
+}

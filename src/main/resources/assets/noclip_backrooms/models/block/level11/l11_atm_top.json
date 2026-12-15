@@ -1,0 +1,75 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "metal_dark": "noclip_backrooms:block/level11/props/metal_dark",
+    "screen_on": "noclip_backrooms:block/level11/props/screen_on",
+    "particle": "noclip_backrooms:block/level11/props/metal_dark"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        4
+      ],
+      "to": [
+        15,
+        8,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal_dark"
+        },
+        "south": {
+          "texture": "#metal_dark"
+        },
+        "east": {
+          "texture": "#metal_dark"
+        },
+        "west": {
+          "texture": "#metal_dark"
+        },
+        "up": {
+          "texture": "#metal_dark"
+        },
+        "down": {
+          "texture": "#metal_dark"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0,
+        3.5
+      ],
+      "to": [
+        12,
+        4,
+        4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#screen_on"
+        },
+        "south": {
+          "texture": "#screen_on"
+        },
+        "east": {
+          "texture": "#screen_on"
+        },
+        "west": {
+          "texture": "#screen_on"
+        },
+        "up": {
+          "texture": "#screen_on"
+        },
+        "down": {
+          "texture": "#screen_on"
+        }
+      },
+      "light_emission": 15
+    }
+  ]
+}

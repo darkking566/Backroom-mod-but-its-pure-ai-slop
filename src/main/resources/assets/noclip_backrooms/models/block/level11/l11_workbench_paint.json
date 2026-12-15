@@ -1,0 +1,235 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "metal_dark": "noclip_backrooms:block/level11/props/metal_dark",
+    "plastic_white": "noclip_backrooms:block/level11/props/plastic_white",
+    "wood_mid": "noclip_backrooms:block/level11/props/wood_mid",
+    "particle": "noclip_backrooms:block/level11/props/metal_dark"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        12.5,
+        0
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood_mid"
+        },
+        "south": {
+          "texture": "#wood_mid"
+        },
+        "east": {
+          "texture": "#wood_mid"
+        },
+        "west": {
+          "texture": "#wood_mid"
+        },
+        "up": {
+          "texture": "#wood_mid"
+        },
+        "down": {
+          "texture": "#wood_mid"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        0,
+        0.5
+      ],
+      "to": [
+        2.0,
+        12.5,
+        2.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal_dark"
+        },
+        "south": {
+          "texture": "#metal_dark"
+        },
+        "east": {
+          "texture": "#metal_dark"
+        },
+        "west": {
+          "texture": "#metal_dark"
+        },
+        "up": {
+          "texture": "#metal_dark"
+        },
+        "down": {
+          "texture": "#metal_dark"
+        }
+      }
+    },
+    {
+      "from": [
+        14.0,
+        0,
+        0.5
+      ],
+      "to": [
+        15.5,
+        12.5,
+        2.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal_dark"
+        },
+        "south": {
+          "texture": "#metal_dark"
+        },
+        "east": {
+          "texture": "#metal_dark"
+        },
+        "west": {
+          "texture": "#metal_dark"
+        },
+        "up": {
+          "texture": "#metal_dark"
+        },
+        "down": {
+          "texture": "#metal_dark"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        0,
+        14.0
+      ],
+      "to": [
+        2.0,
+        12.5,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal_dark"
+        },
+        "south": {
+          "texture": "#metal_dark"
+        },
+        "east": {
+          "texture": "#metal_dark"
+        },
+        "west": {
+          "texture": "#metal_dark"
+        },
+        "up": {
+          "texture": "#metal_dark"
+        },
+        "down": {
+          "texture": "#metal_dark"
+        }
+      }
+    },
+    {
+      "from": [
+        14.0,
+        0,
+        14.0
+      ],
+      "to": [
+        15.5,
+        12.5,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal_dark"
+        },
+        "south": {
+          "texture": "#metal_dark"
+        },
+        "east": {
+          "texture": "#metal_dark"
+        },
+        "west": {
+          "texture": "#metal_dark"
+        },
+        "up": {
+          "texture": "#metal_dark"
+        },
+        "down": {
+          "texture": "#metal_dark"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        14,
+        2
+      ],
+      "to": [
+        8,
+        16,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plastic_white"
+        },
+        "south": {
+          "texture": "#plastic_white"
+        },
+        "east": {
+          "texture": "#plastic_white"
+        },
+        "west": {
+          "texture": "#plastic_white"
+        },
+        "up": {
+          "texture": "#plastic_white"
+        },
+        "down": {
+          "texture": "#plastic_white"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        14,
+        7
+      ],
+      "to": [
+        14,
+        16,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plastic_white"
+        },
+        "south": {
+          "texture": "#plastic_white"
+        },
+        "east": {
+          "texture": "#plastic_white"
+        },
+        "west": {
+          "texture": "#plastic_white"
+        },
+        "up": {
+          "texture": "#plastic_white"
+        },
+        "down": {
+          "texture": "#plastic_white"
+        }
+      }
+    }
+  ]
+}

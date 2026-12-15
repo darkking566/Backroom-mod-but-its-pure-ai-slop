@@ -1,0 +1,39 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "noclip_backrooms:block/level11/l11_hotel_counter_pc"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "noclip_backrooms:block/level11/l11_hotel_counter_pc",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "noclip_backrooms:block/level11/l11_hotel_counter_pc",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "noclip_backrooms:block/level11/l11_hotel_counter_pc",
+        "y": 270
+      }
+    }
+  ]
+}

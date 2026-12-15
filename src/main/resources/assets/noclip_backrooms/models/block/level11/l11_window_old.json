@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "noclip_backrooms:block/level11/l11_window_old"
+  },
+  "render_type": "minecraft:translucent"
+}

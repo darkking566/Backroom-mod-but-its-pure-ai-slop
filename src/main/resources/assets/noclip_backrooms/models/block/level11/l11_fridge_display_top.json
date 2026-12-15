@@ -1,0 +1,108 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "cans": "noclip_backrooms:block/level11/props/cans",
+    "glass": "noclip_backrooms:block/level11/props/glass",
+    "metal": "noclip_backrooms:block/level11/props/metal",
+    "particle": "noclip_backrooms:block/level11/props/cans"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        3
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "down": {
+          "texture": "#metal"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        0,
+        2.5
+      ],
+      "to": [
+        15.5,
+        13,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glass"
+        },
+        "south": {
+          "texture": "#glass"
+        },
+        "east": {
+          "texture": "#glass"
+        },
+        "west": {
+          "texture": "#glass"
+        },
+        "up": {
+          "texture": "#glass"
+        },
+        "down": {
+          "texture": "#glass"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        4
+      ],
+      "to": [
+        15,
+        12,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cans"
+        },
+        "south": {
+          "texture": "#cans"
+        },
+        "east": {
+          "texture": "#cans"
+        },
+        "west": {
+          "texture": "#cans"
+        },
+        "up": {
+          "texture": "#cans"
+        },
+        "down": {
+          "texture": "#cans"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:translucent"
+}

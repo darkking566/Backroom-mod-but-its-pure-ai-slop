@@ -327,6 +327,10 @@ public final class BackroomsDimensions {
 				.setMirrorOverworldGameRules(true)
 				.setMirrorOverworldDifficulty(true)
 				.setShouldTickTime(false);
+		// a level with a sky clock (Level 11's day and night) follows the overworld's; Fantasy's own clock would stay at dawn
+		boolean clocked = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DIMENSION_TYPE).get(spec.dimensionType())
+				.map(type -> type.value().defaultClock().isPresent()).orElse(false);
+		if (clocked) config.setMirrorOverworldClocks(true);
 		RuntimeLevelHandle handle = Fantasy.get(server).getOrOpenPersistentLevel(BackroomsMod.id(path), config);
 		ActiveInstance inst = new ActiveInstance(spec.key(), path, seed, handle);
 		ACTIVE.put(handle.getRegistryKey(), inst);

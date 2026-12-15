@@ -1,0 +1,139 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "laminate_white": "noclip_backrooms:block/level11/props/laminate_white",
+    "metal": "noclip_backrooms:block/level11/props/metal",
+    "plastic_black": "noclip_backrooms:block/level11/props/plastic_black",
+    "particle": "noclip_backrooms:block/level11/props/laminate_white"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        11.5,
+        0
+      ],
+      "to": [
+        16,
+        13,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#laminate_white"
+        },
+        "south": {
+          "texture": "#laminate_white"
+        },
+        "east": {
+          "texture": "#laminate_white"
+        },
+        "west": {
+          "texture": "#laminate_white"
+        },
+        "up": {
+          "texture": "#laminate_white"
+        },
+        "down": {
+          "texture": "#laminate_white"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        0,
+        0
+      ],
+      "to": [
+        8.5,
+        11.5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "down": {
+          "texture": "#metal"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        13,
+        8
+      ],
+      "to": [
+        12,
+        13.5,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plastic_black"
+        },
+        "south": {
+          "texture": "#plastic_black"
+        },
+        "east": {
+          "texture": "#plastic_black"
+        },
+        "west": {
+          "texture": "#plastic_black"
+        },
+        "up": {
+          "texture": "#plastic_black"
+        },
+        "down": {
+          "texture": "#plastic_black"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        13.5,
+        9
+      ],
+      "to": [
+        8.5,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plastic_black"
+        },
+        "south": {
+          "texture": "#plastic_black"
+        },
+        "east": {
+          "texture": "#plastic_black"
+        },
+        "west": {
+          "texture": "#plastic_black"
+        },
+        "up": {
+          "texture": "#plastic_black"
+        },
+        "down": {
+          "texture": "#plastic_black"
+        }
+      }
+    }
+  ]
+}

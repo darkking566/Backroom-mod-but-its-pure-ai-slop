@@ -83,6 +83,8 @@ public final class Look {
 				LEVEL_6_UPPER = new Mood(8, 34, 0.12F), LEVEL_6_MID = new Mood(2, 9, 0.35F),
 				LEVEL_6_LOWER = new Mood(2, 8, 0.38F), LEVEL_7 = new Mood(14, 72, 0.08F), LEVEL_9 = new Mood(4, 40, 0.13F),
 				LEVEL_10 = new Mood(36, 176, 0.05F),
+				/** Level 11: an ordinary sky over an endless city; vanilla's day and night fog colour, only a city haze. */
+				LEVEL_11 = new Mood(128, 360, 0.02F),
 				SKYBREAK = new Mood(52, 235, 0.03F),
 				DEFAULT = new Mood(9, 44, 0.11F);
 		static final Mood ZENITH = new Mood(24, 320, 0.11F);
@@ -99,6 +101,7 @@ public final class Look {
 				case "level_7" -> LEVEL_7;
 				case "level_9" -> LEVEL_9;
 				case "level_10" -> LEVEL_10;
+				case "level_11" -> LEVEL_11;
 				case "level_skybreak" -> SKYBREAK;
 				default -> DEFAULT;
 			};
@@ -300,6 +303,12 @@ public final class Look {
 			return;
 		}
 		Mood mood = mood(client);
+		if (mood == Mood.LEVEL_11) {
+			// day and night come from the sky; keep vanilla's fog colour, pull the haze in a little
+			fog.environmentalStart = Math.min(fog.environmentalStart, mood.start());
+			fog.environmentalEnd = Math.min(fog.environmentalEnd, mood.end());
+			return;
+		}
 		float darkStart = Math.min(fog.environmentalStart, mood.start());
 		float darkEnd = Math.min(fog.environmentalEnd, mood.end());
 		float r, g, b;

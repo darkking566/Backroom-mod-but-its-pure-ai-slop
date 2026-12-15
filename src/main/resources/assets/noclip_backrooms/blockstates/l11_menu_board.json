@@ -1,0 +1,39 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "noclip_backrooms:block/level11/l11_menu_board"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "noclip_backrooms:block/level11/l11_menu_board",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "noclip_backrooms:block/level11/l11_menu_board",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "noclip_backrooms:block/level11/l11_menu_board",
+        "y": 270
+      }
+    }
+  ]
+}

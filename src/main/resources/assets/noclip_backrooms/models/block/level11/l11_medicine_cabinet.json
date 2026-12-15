@@ -1,0 +1,140 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "chrome": "noclip_backrooms:block/level11/props/chrome",
+    "glass": "noclip_backrooms:block/level11/props/glass",
+    "laminate_white": "noclip_backrooms:block/level11/props/laminate_white",
+    "particle": "noclip_backrooms:block/level11/props/chrome"
+  },
+  "elements": [
+    {
+      "from": [
+        0.5,
+        0,
+        8
+      ],
+      "to": [
+        15.5,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#laminate_white"
+        },
+        "south": {
+          "texture": "#laminate_white"
+        },
+        "east": {
+          "texture": "#laminate_white"
+        },
+        "west": {
+          "texture": "#laminate_white"
+        },
+        "up": {
+          "texture": "#laminate_white"
+        },
+        "down": {
+          "texture": "#laminate_white"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        1,
+        7.5
+      ],
+      "to": [
+        15,
+        16,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glass"
+        },
+        "south": {
+          "texture": "#glass"
+        },
+        "east": {
+          "texture": "#glass"
+        },
+        "west": {
+          "texture": "#glass"
+        },
+        "up": {
+          "texture": "#glass"
+        },
+        "down": {
+          "texture": "#glass"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        13.0,
+        7
+      ],
+      "to": [
+        7.6,
+        15.0,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#chrome"
+        },
+        "south": {
+          "texture": "#chrome"
+        },
+        "east": {
+          "texture": "#chrome"
+        },
+        "west": {
+          "texture": "#chrome"
+        },
+        "up": {
+          "texture": "#chrome"
+        },
+        "down": {
+          "texture": "#chrome"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        13.0,
+        7
+      ],
+      "to": [
+        9.6,
+        15.0,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#chrome"
+        },
+        "south": {
+          "texture": "#chrome"
+        },
+        "east": {
+          "texture": "#chrome"
+        },
+        "west": {
+          "texture": "#chrome"
+        },
+        "up": {
+          "texture": "#chrome"
+        },
+        "down": {
+          "texture": "#chrome"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:translucent"
+}

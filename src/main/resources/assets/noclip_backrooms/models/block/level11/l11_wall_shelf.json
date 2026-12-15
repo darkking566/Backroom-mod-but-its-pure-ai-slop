@@ -1,0 +1,107 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "books": "noclip_backrooms:block/level11/props/books",
+    "ceramic": "noclip_backrooms:block/level11/props/ceramic",
+    "wood_mid": "noclip_backrooms:block/level11/props/wood_mid",
+    "particle": "noclip_backrooms:block/level11/props/books"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        10,
+        11
+      ],
+      "to": [
+        15,
+        11,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood_mid"
+        },
+        "south": {
+          "texture": "#wood_mid"
+        },
+        "east": {
+          "texture": "#wood_mid"
+        },
+        "west": {
+          "texture": "#wood_mid"
+        },
+        "up": {
+          "texture": "#wood_mid"
+        },
+        "down": {
+          "texture": "#wood_mid"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        11,
+        12
+      ],
+      "to": [
+        6,
+        15,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#books"
+        },
+        "south": {
+          "texture": "#books"
+        },
+        "east": {
+          "texture": "#books"
+        },
+        "west": {
+          "texture": "#books"
+        },
+        "up": {
+          "texture": "#books"
+        },
+        "down": {
+          "texture": "#books"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        11,
+        13
+      ],
+      "to": [
+        12,
+        13,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ceramic"
+        },
+        "south": {
+          "texture": "#ceramic"
+        },
+        "east": {
+          "texture": "#ceramic"
+        },
+        "west": {
+          "texture": "#ceramic"
+        },
+        "up": {
+          "texture": "#ceramic"
+        },
+        "down": {
+          "texture": "#ceramic"
+        }
+      }
+    }
+  ]
+}

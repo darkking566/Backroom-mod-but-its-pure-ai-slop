@@ -1,0 +1,74 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "blue_paint": "noclip_backrooms:block/level11/props/blue_paint",
+    "metal": "noclip_backrooms:block/level11/props/metal",
+    "particle": "noclip_backrooms:block/level11/props/blue_paint"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        9,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#blue_paint"
+        },
+        "south": {
+          "texture": "#blue_paint"
+        },
+        "east": {
+          "texture": "#blue_paint"
+        },
+        "west": {
+          "texture": "#blue_paint"
+        },
+        "up": {
+          "texture": "#blue_paint"
+        },
+        "down": {
+          "texture": "#blue_paint"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        3,
+        6
+      ],
+      "to": [
+        16,
+        6,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "down": {
+          "texture": "#metal"
+        }
+      }
+    }
+  ]
+}

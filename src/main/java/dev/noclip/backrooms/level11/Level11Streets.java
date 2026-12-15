@@ -1,0 +1,241 @@
+package dev.noclip.backrooms.level11;
+
+import static dev.noclip.backrooms.core.PlanNoise.unit;
+import static dev.noclip.backrooms.level11.L11.of;
+import static dev.noclip.backrooms.level11.Level11Layout.GROUND;
+import static dev.noclip.backrooms.level11.Level11Layout.MIN_Y;
+import static dev.noclip.backrooms.level11.Level11Layout.P;
+
+import dev.noclip.backrooms.level11.L11.Mat;
+import dev.noclip.backrooms.level11.Level11Layout.Cell;
+import dev.noclip.backrooms.level11.Level11Layout.Ring;
+
+/**
+ * Level 11's ground (主檔二.1, 三.2): under everything, foundation down to bedrock; on top, the streets (lanes and their
+ * paint, sidewalks with lamps and street trees, crosswalks, traffic lights on the corners), the canals with their
+ * walls, bridges and railings, and each cell's open ground (a plaza's pavers, a park's grass and trees, a car park).
+ * Buildings ({@link Level11Towers}) and sites write over this.
+ */
+public final class Level11Streets {
+	/** The canal's water surface and bed. */
+	public static final int CANAL_WATER = GROUND - 2, CANAL_BED = GROUND - 7;
+	/** Street lamps every this many blocks along a street; pole height. */
+	static final int LAMP_EVERY = 16, LAMP_H = 6;
+
+	private Level11Streets() {
+	}
+
+	/** Where a column sits: in a north-south street (x line), an east-west one (z line), both, or neither. */
+	public record Spot(boolean inX, boolean inZ, int lx, int lz, int dx, int dz, int hx, int hz, boolean canal) {
+		public boolean street() {
+			return inX || inZ;
+		}
+	}
+
+	public static Spot spot(int x, int z) {
+		int lx = Level11Layout.lineOf(x), lz = Level11Layout.lineOf(z);
+		int dx = x - lx * P, dz = z - lz * P;
+		int hx = Level11Layout.halfWidth(lx, true, z), hz = Level11Layout.halfWidth(lz, false, x);
+		boolean inX = dx >= -hx && dx < hx, inZ = dz >= -hz && dz < hz;
+		boolean canal = inX && hx == 11;
+		return new Spot(inX, inZ, lx, lz, dx, dz, hx, hz, canal);
+	}
+
+	/** One column of ground, up to and including what stands on the street. */
+	public static void column(long seed, int x, int z, L11.Sink sink) {
+		Spot s = spot(x, z);
+		if (sink.touches(x, z, x, z)) {
+			// columns just outside the chunk are only walked for what overhangs (tree crowns)
+			sink.set(x, MIN_Y, z, of(Mat.BEDROCK));
+			int foundationTop = s.canal() ? CANAL_BED : GROUND - 1;
+			for (int y = MIN_Y + 1; y <= foundationTop; y++) sink.set(x, y, z, of(Mat.FOUNDATION));
+		}
+		Ring ring = Level11Layout.ring(x, z);
+		if (s.canal()) {
+			canal(seed, x, z, s, ring, sink);
+			return;
+		}
+		if (s.street()) {
+			street(seed, x, z, s, ring, sink);
+			return;
+		}
+		Cell cell = Level11Layout.cellAt(seed, x, z);
+		if (cell.buildingAt(x, z) != null) {
+			sink.set(x, GROUND, z, of(Mat.FOUNDATION));
+			return;
+		}
+		open(seed, x, z, cell, sink);
+	}
+
+	// --- streets ---------------------------------------------------------------------------------------------------
+
+	private static boolean cracked(long seed, int x, int z, Ring ring) {
+		double r = unit(seed, x, z, 301);
+		return r < (ring == Ring.DEAD ? 0.28 : ring == Ring.EDGE ? 0.08 : 0.03);
+	}
+
+	private static void street(long seed, int x, int z, Spot s, Ring ring, L11.Sink sink) {
+		// across: offset in the street this column runs along; for a crossing, either
+		boolean along = s.inX(); // a north-south street: across is dx, along is z
+		int across = along ? s.dx() : s.dz(), half = along ? s.hx() : s.hz(), at = along ? z : x;
+		int sw = Level11Layout.sidewalk(half);
+		boolean walk = across < -half + sw || across >= half - sw;
+		if (s.inX() && s.inZ()) {
+			// a crossing: sidewalk only where both streets' sidewalks meet (the corners)
+			int swx = Level11Layout.sidewalk(s.hx()), swz = Level11Layout.sidewalk(s.hz());
+			boolean cx = s.dx() < -s.hx() + swx || s.dx() >= s.hx() - swx, cz = s.dz() < -s.hz() + swz || s.dz() >= s.hz() - swz;
+			if (cx && cz) {
+				sink.set(x, GROUND, z, of(Mat.SIDEWALK));
+				corner(seed, x, z, s, ring, sink);
+			} else sink.set(x, GROUND, z, of(cracked(seed, x, z, ring) ? Mat.ASPHALT_CRACKED : Mat.ASPHALT));
+			return;
+		}
+		if (walk) {
+			boolean curb = across == -half + sw - 1 || across == half - sw;
+			sink.set(x, GROUND, z, of(curb ? Mat.CURB : Mat.SIDEWALK));
+			if (curb && ring != Ring.DEAD && Math.floorMod(at, LAMP_EVERY) == LAMP_EVERY / 2) lamp(x, z, sink);
+			if (!curb && sw >= 3 && across == (across < 0 ? -half + 1 : half - 2) && ring != Ring.DEAD
+					&& Math.floorMod(at, LAMP_EVERY) == 0) tree(seed, x, z, ring, sink);
+			return;
+		}
+		// the roadway
+		int road = across + half - sw, width = 2 * (half - sw);
+		Mat m = cracked(seed, x, z, ring) ? Mat.ASPHALT_CRACKED : Mat.ASPHALT;
+		boolean faded = ring == Ring.DEAD && unit(seed, x, z, 302) < 0.6;
+		int toCross = crossDistance(s, along);
+		// paint is drawn running north-south; east-west streets turn it
+		int face = along ? L11.NORTH : L11.EAST;
+		if (!faded && toCross >= 1 && toCross <= 3 && Math.floorMod(road, 2) == 0) m = Mat.CROSSWALK;
+		else if (!faded && toCross > 3) {
+			if (width >= 12) {
+				if (road == width / 2) m = Mat.LANE_YELLOW;
+				else if ((road == width / 4 || road == width - 1 - width / 4) && Math.floorMod(at, 6) < 3) m = Mat.LANE_WHITE;
+			} else if (width >= 6 && road == width / 2 && Math.floorMod(at, 6) < 3) m = Mat.LANE_YELLOW;
+			if (toCross == 4 && m != Mat.LANE_YELLOW) {
+				// the stop line, across the road
+				m = Mat.LANE_WHITE;
+				face = L11.turn(face, 1);
+			}
+		}
+		sink.set(x, GROUND, z, L11.of(m, face));
+	}
+
+	/** How far a roadway column of a street is from the next crossing's edge (along the street). */
+	private static int crossDistance(Spot s, boolean along) {
+		// the nearest crossing street's band is [-h, h-1] around its line; 1 = the first block outside it
+		int d = along ? s.dz() : s.dx(), h = along ? s.hz() : s.hx();
+		return d >= h ? d - h + 1 : -h - d;
+	}
+
+	private static void lamp(int x, int z, L11.Sink sink) {
+		for (int y = 1; y <= LAMP_H; y++) sink.set(x, GROUND + y, z, of(Mat.STREET_LAMP_POLE));
+		sink.set(x, GROUND + LAMP_H + 1, z, of(Mat.STREET_LAMP_HEAD));
+	}
+
+	static void tree(long seed, int x, int z, Ring ring, L11.Sink sink) {
+		boolean dead = ring == Ring.DEAD;
+		int h = 3 + (int) (unit(seed, x, z, 303) * 2);
+		for (int y = 1; y <= h; y++) sink.set(x, GROUND + y, z, of(dead ? Mat.DEAD_LOG : Mat.TREE_LOG));
+		int leaves = of(dead ? Mat.DEAD_LEAVES : Mat.LEAVES);
+		for (int dy = 0; dy <= 2; dy++) {
+			int r = dy == 2 ? 0 : 1;
+			for (int ax = -r; ax <= r; ax++) {
+				for (int az = -r; az <= r; az++) {
+					if (ax == 0 && az == 0 && dy < 2) continue;
+					sink.set(x + ax, GROUND + h + dy, z + az, leaves);
+				}
+			}
+		}
+		sink.set(x, GROUND + h + 1, z, leaves);
+	}
+
+	/** On the sidewalk corner nearest a crossing: a traffic light facing the road (dead city's too; they blink there). */
+	private static void corner(long seed, int x, int z, Spot s, Ring ring, L11.Sink sink) {
+		int swx = Level11Layout.sidewalk(s.hx()), swz = Level11Layout.sidewalk(s.hz());
+		boolean innerX = s.dx() == -s.hx() + swx - 1 || s.dx() == s.hx() - swx;
+		boolean innerZ = s.dz() == -s.hz() + swz - 1 || s.dz() == s.hz() - swz;
+		if (!innerX || !innerZ || swx == 0) return;
+		int face = s.dz() < 0 ? (s.dx() < 0 ? L11.EAST : L11.SOUTH) : s.dx() < 0 ? L11.NORTH : L11.WEST;
+		for (int y = 1; y <= 4; y++) sink.set(x, GROUND + y, z, of(Mat.TRAFFIC_POLE));
+		sink.set(x, GROUND + 5, z, of(Mat.TRAFFIC_LIGHT, face));
+	}
+
+	// --- canals ----------------------------------------------------------------------------------------------------
+
+	private static void canal(long seed, int x, int z, Spot s, Ring ring, L11.Sink sink) {
+		int a = s.dx(); // -11 .. 10
+		boolean bridge = s.inZ();
+		if (a < -8 || a > 7) {
+			// the promenades
+			for (int y = CANAL_BED + 1; y < GROUND; y++) sink.set(x, y, z, of(Mat.FOUNDATION));
+			sink.set(x, GROUND, z, of(bridge ? Mat.ASPHALT : Mat.PAVERS));
+			if (!bridge && (a == -11 || a == 10) && Math.floorMod(z, LAMP_EVERY) == LAMP_EVERY / 2) lamp(x, z, sink);
+			return;
+		}
+		if (a == -8 || a == 7) {
+			for (int y = CANAL_BED + 1; y <= GROUND; y++) sink.set(x, y, z, of(Mat.CANAL_STONE));
+			if (!bridge) sink.set(x, GROUND + 1, z, of(Mat.RAILING, a < 0 ? L11.EAST : L11.WEST));
+			return;
+		}
+		sink.set(x, CANAL_BED, z, of(Mat.CANAL_STONE));
+		for (int y = CANAL_BED + 1; y <= CANAL_WATER; y++) sink.set(x, y, z, of(Mat.WATER));
+		if (bridge) {
+			sink.set(x, GROUND - 1, z, of(Mat.CONCRETE));
+			sink.set(x, GROUND, z, of(Mat.ASPHALT));
+			int dz = s.dz(), hz = s.hz();
+			if (dz == -hz || dz == hz - 1) sink.set(x, GROUND + 1, z, of(Mat.RAILING, dz < 0 ? L11.SOUTH : L11.NORTH));
+		}
+	}
+
+	// --- the cells' open ground -------------------------------------------------------------------------------------
+
+	private static void open(long seed, int x, int z, Cell cell, L11.Sink sink) {
+		Ring ring = cell.ring();
+		switch (cell.use()) {
+			case PARK -> park(seed, x, z, cell, sink);
+			case PARKING -> parking(x, z, cell, sink);
+			case LOWRISE -> {
+				var b = cell.buildings().isEmpty() ? null : cell.buildings().getFirst();
+				if (b != null && b.arch() == Level11Layout.Arch.STRIP_MALL) parking(x, z, cell, sink);
+				else if (b != null && (b.arch() == Level11Layout.Arch.HOUSE)) {
+					sink.set(x, GROUND, z, of(ring == Ring.DEAD ? Mat.DEAD_GRASS : Mat.GRASS));
+					if (unit(seed, x, z, 311) < 0.02) sink.set(x, GROUND + 1, z, of(Mat.TALL_GRASS));
+				} else sink.set(x, GROUND, z, of(Mat.PAVERS));
+			}
+			case MIDRISE -> {
+				// the yard behind the rows
+				sink.set(x, GROUND, z, of(ring == Ring.DEAD ? Mat.GRAVEL : Mat.GRASS));
+				if (ring != Ring.DEAD && Math.floorMod(x, 9) == 4 && Math.floorMod(z, 9) == 4 && clear(cell, x, z, 2)) tree(seed, x, z, ring, sink);
+			}
+			case SITE -> sink.set(x, GROUND, z, of(Mat.PAVERS));
+			default -> sink.set(x, GROUND, z, of(ring == Ring.DEAD ? Mat.CONCRETE_RAW : Mat.PAVERS));
+		}
+	}
+
+	/** No building within r blocks (so a crown never pokes into a room). */
+	static boolean clear(Cell cell, int x, int z, int r) {
+		for (var b : cell.buildings()) {
+			if (x >= b.x0() - r && x <= b.x1() + r && z >= b.z0() - r && z <= b.z1() + r) return false;
+		}
+		return true;
+	}
+
+	private static void park(long seed, int x, int z, Cell cell, L11.Sink sink) {
+		int cx = (cell.x0() + cell.x1()) / 2, cz = (cell.z0() + cell.z1()) / 2;
+		boolean path = Math.abs(x - cx) <= 1 || Math.abs(z - cz) <= 1;
+		boolean dead = cell.ring() == Ring.DEAD;
+		sink.set(x, GROUND, z, of(path ? Mat.GRAVEL : dead ? Mat.DEAD_GRASS : Mat.GRASS));
+		if (path) return;
+		double r = unit(seed, x, z, 321);
+		boolean edge = x - cell.x0() < 2 || cell.x1() - x < 2 || z - cell.z0() < 2 || cell.z1() - z < 2;
+		if (!edge && Math.floorMod(x - cell.x0(), 7) == 3 && Math.floorMod(z - cell.z0(), 7) == 3 && r < 0.7) tree(seed, x, z, cell.ring(), sink);
+		else if (r < 0.06) sink.set(x, GROUND + 1, z, of(dead ? Mat.DRY_SHRUB : Mat.TALL_GRASS));
+		else if (r < 0.08) sink.set(x, GROUND + 1, z, of(dead ? Mat.DRY_SHRUB : Mat.SHRUB));
+	}
+
+	private static void parking(int x, int z, Cell cell, L11.Sink sink) {
+		int u = x - cell.x0();
+		boolean line = Math.floorMod(u, 3) == 0 && Math.floorMod(z - cell.z0(), 12) < 5 && Math.floorMod(z - cell.z0(), 12) > 0;
+		sink.set(x, GROUND, z, of(line ? Mat.LANE_WHITE : Mat.ASPHALT));
+	}
+}

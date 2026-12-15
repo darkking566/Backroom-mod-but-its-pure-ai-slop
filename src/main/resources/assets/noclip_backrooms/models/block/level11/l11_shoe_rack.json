@@ -1,0 +1,74 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "leather_black": "noclip_backrooms:block/level11/props/leather_black",
+    "wood_mid": "noclip_backrooms:block/level11/props/wood_mid",
+    "particle": "noclip_backrooms:block/level11/props/leather_black"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        10
+      ],
+      "to": [
+        15,
+        6,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood_mid"
+        },
+        "south": {
+          "texture": "#wood_mid"
+        },
+        "east": {
+          "texture": "#wood_mid"
+        },
+        "west": {
+          "texture": "#wood_mid"
+        },
+        "up": {
+          "texture": "#wood_mid"
+        },
+        "down": {
+          "texture": "#wood_mid"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        6,
+        11
+      ],
+      "to": [
+        7,
+        8,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#leather_black"
+        },
+        "south": {
+          "texture": "#leather_black"
+        },
+        "east": {
+          "texture": "#leather_black"
+        },
+        "west": {
+          "texture": "#leather_black"
+        },
+        "up": {
+          "texture": "#leather_black"
+        },
+        "down": {
+          "texture": "#leather_black"
+        }
+      }
+    }
+  ]
+}

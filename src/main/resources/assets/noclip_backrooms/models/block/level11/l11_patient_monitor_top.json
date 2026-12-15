@@ -1,0 +1,108 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "chrome": "noclip_backrooms:block/level11/props/chrome",
+    "plastic_white": "noclip_backrooms:block/level11/props/plastic_white",
+    "screen_on": "noclip_backrooms:block/level11/props/screen_on",
+    "particle": "noclip_backrooms:block/level11/props/chrome"
+  },
+  "elements": [
+    {
+      "from": [
+        7.5,
+        0,
+        7.5
+      ],
+      "to": [
+        8.5,
+        4,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#chrome"
+        },
+        "south": {
+          "texture": "#chrome"
+        },
+        "east": {
+          "texture": "#chrome"
+        },
+        "west": {
+          "texture": "#chrome"
+        },
+        "up": {
+          "texture": "#chrome"
+        },
+        "down": {
+          "texture": "#chrome"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        4,
+        6
+      ],
+      "to": [
+        13,
+        11,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plastic_white"
+        },
+        "south": {
+          "texture": "#plastic_white"
+        },
+        "east": {
+          "texture": "#plastic_white"
+        },
+        "west": {
+          "texture": "#plastic_white"
+        },
+        "up": {
+          "texture": "#plastic_white"
+        },
+        "down": {
+          "texture": "#plastic_white"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        5,
+        5.8
+      ],
+      "to": [
+        12,
+        10,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#screen_on"
+        },
+        "south": {
+          "texture": "#screen_on"
+        },
+        "east": {
+          "texture": "#screen_on"
+        },
+        "west": {
+          "texture": "#screen_on"
+        },
+        "up": {
+          "texture": "#screen_on"
+        },
+        "down": {
+          "texture": "#screen_on"
+        }
+      },
+      "light_emission": 15
+    }
+  ]
+}

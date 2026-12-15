@@ -1,0 +1,74 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "chalkboard": "noclip_backrooms:block/level11/props/chalkboard",
+    "wood_mid": "noclip_backrooms:block/level11/props/wood_mid",
+    "particle": "noclip_backrooms:block/level11/props/chalkboard"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        6,
+        15
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#chalkboard"
+        },
+        "south": {
+          "texture": "#chalkboard"
+        },
+        "east": {
+          "texture": "#chalkboard"
+        },
+        "west": {
+          "texture": "#chalkboard"
+        },
+        "up": {
+          "texture": "#chalkboard"
+        },
+        "down": {
+          "texture": "#chalkboard"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        5.5,
+        14
+      ],
+      "to": [
+        16,
+        6,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood_mid"
+        },
+        "south": {
+          "texture": "#wood_mid"
+        },
+        "east": {
+          "texture": "#wood_mid"
+        },
+        "west": {
+          "texture": "#wood_mid"
+        },
+        "up": {
+          "texture": "#wood_mid"
+        },
+        "down": {
+          "texture": "#wood_mid"
+        }
+      }
+    }
+  ]
+}

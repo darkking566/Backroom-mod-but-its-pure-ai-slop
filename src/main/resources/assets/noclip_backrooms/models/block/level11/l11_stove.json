@@ -1,0 +1,108 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "glass": "noclip_backrooms:block/level11/props/glass",
+    "laminate_white": "noclip_backrooms:block/level11/props/laminate_white",
+    "metal_dark": "noclip_backrooms:block/level11/props/metal_dark",
+    "particle": "noclip_backrooms:block/level11/props/glass"
+  },
+  "elements": [
+    {
+      "from": [
+        0.5,
+        0,
+        3
+      ],
+      "to": [
+        15.5,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#laminate_white"
+        },
+        "south": {
+          "texture": "#laminate_white"
+        },
+        "east": {
+          "texture": "#laminate_white"
+        },
+        "west": {
+          "texture": "#laminate_white"
+        },
+        "up": {
+          "texture": "#laminate_white"
+        },
+        "down": {
+          "texture": "#laminate_white"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        14,
+        3.5
+      ],
+      "to": [
+        15,
+        15,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal_dark"
+        },
+        "south": {
+          "texture": "#metal_dark"
+        },
+        "east": {
+          "texture": "#metal_dark"
+        },
+        "west": {
+          "texture": "#metal_dark"
+        },
+        "up": {
+          "texture": "#metal_dark"
+        },
+        "down": {
+          "texture": "#metal_dark"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        4,
+        2.5
+      ],
+      "to": [
+        14,
+        11,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glass"
+        },
+        "south": {
+          "texture": "#glass"
+        },
+        "east": {
+          "texture": "#glass"
+        },
+        "west": {
+          "texture": "#glass"
+        },
+        "up": {
+          "texture": "#glass"
+        },
+        "down": {
+          "texture": "#glass"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:translucent"
+}

@@ -1,0 +1,47 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "fabric": "noclip_backrooms:block/level11/props/fabric",
+    "particle": "noclip_backrooms:block/level11/props/fabric"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7.5
+      ],
+      "to": [
+        16,
+        16,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fabric",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#fabric",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#fabric",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#fabric",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#fabric",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#fabric",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

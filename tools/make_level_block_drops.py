@@ -73,6 +73,16 @@ def d(item, lo=1, hi=1, chance=1.0):
 # Valuable parts (copper wire, circuit boards) come with a chance, so pulling down a corridor of lights is not a mint.
 GLASS_LIGHT = [d("glass_tube_shard", 1, 2), d("copper_wire", 1, 1, 0.3)]
 RULES = [
+    # Level 11: the city (its props write their own material tables in tools/make_level11_props.py)
+    (r"^l11_(grass|dead_grass|soil|gravel|sand|leaves|dead_leaves|shrub|dry_shrub|tall_grass|unrendered|floor_vinyl)$", []),
+    (r"^l11_(tree_log|dead_log|wall_wood|floor_wood|floor_dark_wood|water_tank|door_office|door_apartment)$", [d("rotten_wood_strip", 1, 2)]),
+    (r"^l11_(window|window_old|curtain_\w+|storefront|partition_glass|mirror|door_glass)$", [d("office_glass", 1, 1)]),
+    (r"^l11_(carpet|awning)$", [d("rags", 1, 1)]),
+    (r"^l11_(drywall|wallpaper|ceiling_tile)$", [d("plaster_dust", 1, 1), d("damp_paper_scrap", 1, 1, 0.3)]),
+    (r"^l11_(light_panel|light_tube_dark|street_lamp_head|neon)$", [d("glass_tube_shard", 1, 1), d("thin_wire", 1, 1, 0.5)]),
+    (r"^l11_(spandrel|mullion|metal_panel|shutter|railing|fence_metal|scaffold|bollard|street_lamp_pole|traffic_pole|traffic_light"
+     r"|elevator_door|ac_unit|vent|ladder|rail_track|door_fire|billboard|manhole)$", [d("scrap_metal", 1, 2)]),
+    (r"^l11_", [d("concrete_rubble", 1, 1)]),
     # Skybreak scenic meadow & horizon pylons
     (r"sb_shadow_turf|sb_edge_turf|sb_sunlit_turf|sb_shadow_grass|sb_shadow_tall_grass|sb_edge_grass|sb_sunlit_grass", [d("plaster_dust", 1, 1)]),
     (r"sb_pylon_lattice|sb_pylon_crossarm", [d("scrap_metal", 1, 2)]),
@@ -397,6 +407,22 @@ def registered(holder):
     return re.findall(r'register\w*\(\s*"([a-z0-9_]+)"', text)
 
 
+def level11():
+    """Level 11 registers its blocks from L11.Mat and the props catalogue: (all names, props kept whole)."""
+    src = (JAVA / "level11/L11.java").read_text(encoding="utf-8")
+    body = src[src.index("public enum Mat {"):src.index("public final Shape shape;")]
+    names = ["l11_" + m.lower() for m, shape in re.findall(r"([A-Z_0-9]+)\(Shape\.([A-Z]+)\)", body)
+             if shape not in ("AIR", "WATER") and m != "BEDROCK"]
+    props = DATA / "level11/props.json"
+    keep = set()
+    if props.exists():
+        for p in json.loads(props.read_text(encoding="utf-8")):
+            names.append("l11_" + p["name"])
+            if p.get("keep"):
+                keep.add("l11_" + p["name"])
+    return names, keep
+
+
 def drops_self(name):
     table = DATA / "loot_table/blocks" / f"{name}.json"
     return table.exists() and re.search(rf'"name"\s*:\s*"noclip_backrooms:{name}"', table.read_text(encoding="utf-8")) is not None
@@ -434,9 +460,10 @@ def loot_table(name, drops):
 
 def main():
     dry = "--dry-run" in sys.argv
-    names = sorted({n for h in HOLDERS for n in registered(h)})
+    l11_names, l11_keep = level11()
+    names = sorted({n for h in HOLDERS for n in registered(h)} | set(l11_names))
     # a block (it has a blockstate; the holders also register a few plain items such as Level 3's rubbings) with an item
-    level = [n for n in names if n not in KEEP and (ITEMS / f"{n}.json").exists() and (BLOCKSTATES / f"{n}.json").exists()]
+    level = [n for n in names if n not in KEEP and n not in l11_keep and (ITEMS / f"{n}.json").exists() and (BLOCKSTATES / f"{n}.json").exists()]
     rewrite, missing = [], []
     for name in level:
         if name in SALVAGE and (DATA / "loot_table/blocks" / f"{name}.json").exists():  # rusted_car cannot be broken

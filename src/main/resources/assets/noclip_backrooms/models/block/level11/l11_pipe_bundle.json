@@ -1,0 +1,107 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "green_paint": "noclip_backrooms:block/level11/props/green_paint",
+    "metal": "noclip_backrooms:block/level11/props/metal",
+    "rust": "noclip_backrooms:block/level11/props/rust",
+    "particle": "noclip_backrooms:block/level11/props/green_paint"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        4,
+        12
+      ],
+      "to": [
+        16,
+        7,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "down": {
+          "texture": "#metal"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        8,
+        12
+      ],
+      "to": [
+        16,
+        11,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rust"
+        },
+        "south": {
+          "texture": "#rust"
+        },
+        "east": {
+          "texture": "#rust"
+        },
+        "west": {
+          "texture": "#rust"
+        },
+        "up": {
+          "texture": "#rust"
+        },
+        "down": {
+          "texture": "#rust"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        12,
+        12
+      ],
+      "to": [
+        16,
+        15,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#green_paint"
+        },
+        "south": {
+          "texture": "#green_paint"
+        },
+        "east": {
+          "texture": "#green_paint"
+        },
+        "west": {
+          "texture": "#green_paint"
+        },
+        "up": {
+          "texture": "#green_paint"
+        },
+        "down": {
+          "texture": "#green_paint"
+        }
+      }
+    }
+  ]
+}

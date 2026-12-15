@@ -1,0 +1,204 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "laminate_grey": "noclip_backrooms:block/level11/props/laminate_grey",
+    "laminate_white": "noclip_backrooms:block/level11/props/laminate_white",
+    "metal_dark": "noclip_backrooms:block/level11/props/metal_dark",
+    "screen": "noclip_backrooms:block/level11/props/screen",
+    "particle": "noclip_backrooms:block/level11/props/laminate_grey"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        11.5,
+        2
+      ],
+      "to": [
+        16,
+        13,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#laminate_grey"
+        },
+        "south": {
+          "texture": "#laminate_grey"
+        },
+        "east": {
+          "texture": "#laminate_grey"
+        },
+        "west": {
+          "texture": "#laminate_grey"
+        },
+        "up": {
+          "texture": "#laminate_grey"
+        },
+        "down": {
+          "texture": "#laminate_grey"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        0,
+        3
+      ],
+      "to": [
+        5,
+        11.5,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal_dark"
+        },
+        "south": {
+          "texture": "#metal_dark"
+        },
+        "east": {
+          "texture": "#metal_dark"
+        },
+        "west": {
+          "texture": "#metal_dark"
+        },
+        "up": {
+          "texture": "#metal_dark"
+        },
+        "down": {
+          "texture": "#metal_dark"
+        }
+      }
+    },
+    {
+      "from": [
+        14.5,
+        0,
+        3
+      ],
+      "to": [
+        15.5,
+        11.5,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal_dark"
+        },
+        "south": {
+          "texture": "#metal_dark"
+        },
+        "east": {
+          "texture": "#metal_dark"
+        },
+        "west": {
+          "texture": "#metal_dark"
+        },
+        "up": {
+          "texture": "#metal_dark"
+        },
+        "down": {
+          "texture": "#metal_dark"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        4,
+        14.5
+      ],
+      "to": [
+        14.5,
+        11.5,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal_dark"
+        },
+        "south": {
+          "texture": "#metal_dark"
+        },
+        "east": {
+          "texture": "#metal_dark"
+        },
+        "west": {
+          "texture": "#metal_dark"
+        },
+        "up": {
+          "texture": "#metal_dark"
+        },
+        "down": {
+          "texture": "#metal_dark"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        13,
+        4
+      ],
+      "to": [
+        13,
+        16,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#laminate_white"
+        },
+        "south": {
+          "texture": "#laminate_white"
+        },
+        "east": {
+          "texture": "#laminate_white"
+        },
+        "west": {
+          "texture": "#laminate_white"
+        },
+        "up": {
+          "texture": "#laminate_white"
+        },
+        "down": {
+          "texture": "#laminate_white"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        14,
+        3.5
+      ],
+      "to": [
+        12,
+        16,
+        4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#screen"
+        },
+        "south": {
+          "texture": "#screen"
+        },
+        "east": {
+          "texture": "#screen"
+        },
+        "west": {
+          "texture": "#screen"
+        },
+        "up": {
+          "texture": "#screen"
+        },
+        "down": {
+          "texture": "#screen"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/door_top_right",
+  "textures": {
+    "bottom": "noclip_backrooms:block/level11/l11_door_glass_bottom",
+    "top": "noclip_backrooms:block/level11/l11_door_glass_top"
+  },
+  "render_type": "minecraft:translucent"
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "noclip_backrooms:block/level11/l11_shrub"
+  },
+  "render_type": "minecraft:cutout"
+}

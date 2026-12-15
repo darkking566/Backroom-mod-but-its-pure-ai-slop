@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "noclip_backrooms:block/level11/l11_tree_log",
+    "end": "noclip_backrooms:block/level11/l11_tree_log_end"
+  }
+}

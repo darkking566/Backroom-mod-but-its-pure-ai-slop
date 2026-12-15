@@ -1,0 +1,74 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "metal": "noclip_backrooms:block/level11/props/metal",
+    "whiteboard": "noclip_backrooms:block/level11/props/whiteboard",
+    "particle": "noclip_backrooms:block/level11/props/metal"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        4,
+        15
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#whiteboard"
+        },
+        "south": {
+          "texture": "#whiteboard"
+        },
+        "east": {
+          "texture": "#whiteboard"
+        },
+        "west": {
+          "texture": "#whiteboard"
+        },
+        "up": {
+          "texture": "#whiteboard"
+        },
+        "down": {
+          "texture": "#whiteboard"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        3.5,
+        14
+      ],
+      "to": [
+        16,
+        4,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "down": {
+          "texture": "#metal"
+        }
+      }
+    }
+  ]
+}

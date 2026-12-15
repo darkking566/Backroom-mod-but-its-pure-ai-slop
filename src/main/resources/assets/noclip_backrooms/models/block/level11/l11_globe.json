@@ -1,0 +1,107 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "blue_paint": "noclip_backrooms:block/level11/props/blue_paint",
+    "chrome": "noclip_backrooms:block/level11/props/chrome",
+    "wood_dark": "noclip_backrooms:block/level11/props/wood_dark",
+    "particle": "noclip_backrooms:block/level11/props/blue_paint"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        0,
+        6
+      ],
+      "to": [
+        10,
+        1,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood_dark"
+        },
+        "south": {
+          "texture": "#wood_dark"
+        },
+        "east": {
+          "texture": "#wood_dark"
+        },
+        "west": {
+          "texture": "#wood_dark"
+        },
+        "up": {
+          "texture": "#wood_dark"
+        },
+        "down": {
+          "texture": "#wood_dark"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        1,
+        7.5
+      ],
+      "to": [
+        8.5,
+        4,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#chrome"
+        },
+        "south": {
+          "texture": "#chrome"
+        },
+        "east": {
+          "texture": "#chrome"
+        },
+        "west": {
+          "texture": "#chrome"
+        },
+        "up": {
+          "texture": "#chrome"
+        },
+        "down": {
+          "texture": "#chrome"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        4,
+        4.5
+      ],
+      "to": [
+        11.5,
+        11,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#blue_paint"
+        },
+        "south": {
+          "texture": "#blue_paint"
+        },
+        "east": {
+          "texture": "#blue_paint"
+        },
+        "west": {
+          "texture": "#blue_paint"
+        },
+        "up": {
+          "texture": "#blue_paint"
+        },
+        "down": {
+          "texture": "#blue_paint"
+        }
+      }
+    }
+  ]
+}

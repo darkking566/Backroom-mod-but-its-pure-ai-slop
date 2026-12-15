@@ -1,0 +1,106 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "laminate_white": "noclip_backrooms:block/level11/props/laminate_white",
+    "leather_black": "noclip_backrooms:block/level11/props/leather_black",
+    "particle": "noclip_backrooms:block/level11/props/laminate_white"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        3
+      ],
+      "to": [
+        16,
+        9,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#laminate_white"
+        },
+        "south": {
+          "texture": "#laminate_white"
+        },
+        "east": {
+          "texture": "#laminate_white"
+        },
+        "west": {
+          "texture": "#laminate_white"
+        },
+        "up": {
+          "texture": "#laminate_white"
+        },
+        "down": {
+          "texture": "#laminate_white"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        9,
+        3
+      ],
+      "to": [
+        16,
+        11,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#leather_black"
+        },
+        "south": {
+          "texture": "#leather_black"
+        },
+        "east": {
+          "texture": "#leather_black"
+        },
+        "west": {
+          "texture": "#leather_black"
+        },
+        "up": {
+          "texture": "#leather_black"
+        },
+        "down": {
+          "texture": "#leather_black"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        11,
+        3
+      ],
+      "to": [
+        2,
+        14,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#leather_black"
+        },
+        "south": {
+          "texture": "#leather_black"
+        },
+        "east": {
+          "texture": "#leather_black"
+        },
+        "west": {
+          "texture": "#leather_black"
+        },
+        "up": {
+          "texture": "#leather_black"
+        },
+        "down": {
+          "texture": "#leather_black"
+        }
+      }
+    }
+  ]
+}

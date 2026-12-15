@@ -1,0 +1,264 @@
+package dev.noclip.backrooms.level11;
+
+import dev.noclip.backrooms.TestFilter;
+import dev.noclip.backrooms.core.LevelExits;
+import dev.noclip.backrooms.level11.Level11Layout.Building;
+import java.util.Set;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * Level 11 (docs/5-樓層/018-Level11-無盡城市.md): arriving on the capital's boulevard; the world matches the plan;
+ * the city from the street, a lobby, an office floor, a flat, the roof by day and by night, a canal. Sections: city,
+ * interiors, night.
+ */
+public final class Level11ClientTest implements FabricClientGameTest {
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		try (TestSingleplayerContext game = context.worldBuilder().create()) {
+			var server = game.getServer();
+			game.getConnection().waitForChunksRender();
+			server.runCommand("gamerule send_command_feedback false");
+			server.runCommand("gamerule noclip_backrooms:edge_shift false");
+			server.runOnServer(s -> {
+				if (!LevelExits.isOpen("11")) throw new IllegalStateException("Exit key 11 is not open");
+				player(s).setInvulnerable(true);
+				player(s).setGameMode(GameType.CREATIVE);
+			});
+			go(context, game, "11", s -> Level11.is(player(s).level()));
+			server.runCommand("time set 6000");
+			server.runCommand("gamerule advance_time false");
+			server.runOnServer(Level11ClientTest::expectBoulevard);
+			shoot(context, game, "l11_b02_arrival");
+			if (TestFilter.section("city")) city(context, game);
+			if (TestFilter.section("interiors")) interiors(context, game);
+			if (TestFilter.section("night")) night(context, game);
+
+			server.runOnServer(s -> player(s).setGameMode(GameType.SPECTATOR));
+			server.runOnServer(s -> LevelExits.fallInto(player(s), "0"));
+			server.waitFor(s -> Level11.active(s) == null, 600);
+		}
+	}
+
+	static long seed(ServerLevel level) {
+		return Level11ChunkGenerator.planSeed(level.getChunkSource().randomState());
+	}
+
+	/** B02: the arrival stands on the sidewalk on solid ground, the world as planned around it. */
+	private static void expectBoulevard(MinecraftServer s) {
+		ServerPlayer p = player(s);
+		ServerLevel level = (ServerLevel) p.level();
+		if (!level.noCollision(p) || level.noCollision(p, p.getBoundingBox().move(0, -0.2, 0))) {
+			throw new IllegalStateException("Arrival not standing on ground at " + p.position());
+		}
+		if (!Level11Streets.spot(p.getBlockX(), p.getBlockZ()).street()) throw new IllegalStateException("Arrived off the street at " + p.position());
+		matchesPlan(level, seed(level), p.blockPosition(), 40, Level11Layout.GROUND - 2, Level11Layout.GROUND + 40);
+	}
+
+	/** Every block of a box around a point is what the plan placed (nothing has touched it yet). */
+	static void matchesPlan(ServerLevel level, long seed, BlockPos at, int half, int y0, int y1) {
+		for (int x = at.getX() - half; x <= at.getX() + half; x += 3) {
+			for (int z = at.getZ() - half; z <= at.getZ() + half; z += 3) {
+				Level11Plan.ColumnSink c = Level11Plan.column(seed, x, z);
+				for (int y = y0; y <= y1; y++) {
+					int code = c.at(y);
+					BlockState got = level.getBlockState(new BlockPos(x, y, z));
+					// beds, props with block entities and doors' other halves may be completed on load; compare blocks only
+					if (code == L11.AIR) {
+						if (!got.isAir() && !(got.getBlock() instanceof net.minecraft.world.level.block.DoorBlock)) {
+							throw new IllegalStateException("At " + x + "," + y + "," + z + " the world has " + got + ", the plan air");
+						}
+						continue;
+					}
+					BlockState want = Level11Blocks.state(code);
+					if (got.getBlock() != want.getBlock()) {
+						throw new IllegalStateException("At " + x + "," + y + "," + z + " the world has " + got + ", the plan " + want);
+					}
+				}
+			}
+		}
+	}
+
+	/** The nearest building of an arch within a few cells, else any tower. */
+	static Building tower(long seed, int x, int z, int minFloors) {
+		Building best = null;
+		double bestD = Double.MAX_VALUE;
+		int ci = Level11Layout.cellOf(x), cj = Level11Layout.cellOf(z);
+		for (int i = ci - 4; i <= ci + 4; i++) {
+			for (int j = cj - 4; j <= cj + 4; j++) {
+				for (Building b : Level11Layout.cell(seed, i, j).buildings()) {
+					if (!b.arch().tower || b.floors() < minFloors || b.shell()) continue;
+					double d = Math.hypot(b.x0() - x, b.z0() - z);
+					if (d < bestD) {
+						bestD = d;
+						best = b;
+					}
+				}
+			}
+		}
+		if (best == null) throw new IllegalStateException("No tower of " + minFloors + "+ floors near " + x + "," + z);
+		return best;
+	}
+
+	static Building near(long seed, int x, int z, Level11Layout.Arch arch) {
+		int ci = Level11Layout.cellOf(x), cj = Level11Layout.cellOf(z);
+		for (int r = 0; r < 12; r++) {
+			for (int i = ci - r; i <= ci + r; i++) {
+				for (int j = cj - r; j <= cj + r; j++) {
+					if (Math.max(Math.abs(i - ci), Math.abs(j - cj)) != r) continue;
+					for (Building b : Level11Layout.cell(seed, i, j).buildings()) if (b.arch() == arch && !b.shell() && b.floors() > 4) return b;
+				}
+			}
+		}
+		throw new IllegalStateException("No " + arch + " near " + x + "," + z);
+	}
+
+	/** Puts the player at x,y,z looking yaw/pitch, the chunk loaded. */
+	static void put(MinecraftServer s, double x, double y, double z, float yaw, float pitch) {
+		ServerPlayer p = player(s);
+		ServerLevel level = (ServerLevel) p.level();
+		level.getChunk(BlockPos.containing(x, y, z));
+		p.getAbilities().flying = true;
+		p.onUpdateAbilities();
+		p.teleportTo(level, x, y, z, Set.of(), yaw, pitch, true);
+	}
+
+	/** B05–B07: down the boulevard; up at the towers; a crossing; a canal; over the roofs. */
+	private static void city(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		server.runOnServer(s -> put(s, -8.5, Level11Layout.GROUND + 2.6, 40.5, 180, -18));
+		shoot(context, game, "l11_b05_boulevard_up");
+		server.runOnServer(s -> put(s, 0.5, Level11Layout.GROUND + 1.6, 6.5, 0, 0));
+		shoot(context, game, "l11_b05_crossing");
+		server.runOnServer(s -> {
+			// a canal: the nearest x line with one, from the bridge rail looking along it
+			int line = Level11Layout.CANAL_AT;
+			put(s, line * Level11Layout.P + 0.5, Level11Layout.GROUND + 2.6, 12.5, 0, 12);
+		});
+		far(context);
+		shoot(context, game, "l11_b05_canal");
+		server.runOnServer(s -> {
+			ServerLevel level = (ServerLevel) player(s).level();
+			Building b = tower(seed(level), 0, 0, 24);
+			int x = b.x0() + 1, z = b.z0() + 1;
+			level.getChunk(new BlockPos(x, 0, z));
+			int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z);
+			put(s, x + 0.5, y + 0.2, z + 0.5, -45, 20);
+		});
+		far(context);
+		shoot(context, game, "l11_b07_rooftops");
+		server.runOnServer(s -> put(s, 0.5, Level11Layout.GROUND + 70, 0.5, -30, 22));
+		far(context);
+		shoot(context, game, "l11_b07_overview");
+	}
+
+	/** Gives the client time to receive and draw what is around a far teleport. */
+	static void far(ClientGameTestContext context) {
+		context.waitTicks(80);
+	}
+
+	/** Stands in a corner of the floor's biggest room of a kind (any if none), looking across it. */
+	static String room(MinecraftServer s, Building b, int floor) {
+		ServerLevel level = (ServerLevel) player(s).level();
+		Level11Floors.Plan plan = Level11Floors.plan(seed(level), b, floor);
+		Level11Floors.Room best = null;
+		for (Level11Floors.Room r : plan.rooms()) {
+			if (r.kind() == Level11Floors.Kind.CORRIDOR) continue;
+			if (best == null || r.w() * r.d() > best.w() * best.d()) best = r;
+		}
+		if (best == null) throw new IllegalStateException("No rooms on floor " + floor + " of " + b);
+		double x = b.x0() + best.x0() + 1.5, z = b.z0() + best.z0() + 1.5;
+		double tx = b.x0() + best.x1() + 0.5, tz = b.z0() + best.z1() + 0.5;
+		float yaw = (float) Math.toDegrees(Math.atan2(-(tx - x), tz - z));
+		put(s, x, b.floorY(floor) + 1, z, yaw, 18);
+		return best.kind().name().toLowerCase();
+	}
+	/** B08–B12: a lobby, an office floor, a flat, the stairwell. */
+	private static void interiors(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		Building[] t = new Building[1];
+		server.runOnServer(s -> {
+			ServerLevel level = (ServerLevel) player(s).level();
+			t[0] = tower(seed(level), 0, 0, 16);
+			Building b = t[0];
+			int[] core = Level11Floors.coreBox(b);
+			// the lobby, from just inside the entrance
+			put(s, b.x0() + b.w() / 2.0, b.floorY(0) + 1, b.z0() + 2.5, 0, 8);
+			matchesPlan(level, seed(level), player(s).blockPosition(), 9, b.floorY(0), b.floorY(3));
+		});
+		shoot(context, game, "l11_b08_lobby");
+		for (int floor : new int[] {3, 7, 12}) {
+			String kind = server.computeOnServer(s -> room(s, t[0], floor));
+			String use = server.computeOnServer(s -> Level11Floors.use(seed((ServerLevel) player(s).level()), t[0], floor)).name().toLowerCase();
+			shoot(context, game, "l11_b09_floor" + floor + "_" + use + "_" + kind);
+		}
+		// a flat and a hotel room, from the nearest buildings that have them
+		for (Level11Layout.Arch arch : new Level11Layout.Arch[] {Level11Layout.Arch.RESI_WEST, Level11Layout.Arch.HOTEL}) {
+			String kind = server.computeOnServer(s -> {
+				ServerLevel level = (ServerLevel) player(s).level();
+				Building b = near(seed(level), 0, 0, arch);
+				return room(s, b, 4);
+			});
+			far(context);
+			shoot(context, game, "l11_b10_" + arch.name().toLowerCase() + "_" + kind);
+		}
+		server.runOnServer(s -> {
+			Building b = t[0];
+			int[] core = Level11Floors.coreBox(b);
+			put(s, b.x0() + core[0] + 1.5, b.floorY(5) + 1, b.z0() + core[1] + 1.5, 0, -5);
+		});
+		shoot(context, game, "l11_b08_stairwell");
+	}
+
+	/** The city at night (決策 2): lit windows, street lamps. */
+	private static void night(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		server.runOnServer(s -> {
+			ServerLevel level = (ServerLevel) player(s).level();
+			var clock = level.dimensionType().defaultClock()
+					.orElseThrow(() -> new IllegalStateException("Level 11 has no clock: no day and night"));
+			s.clockManager().setTotalTicks(clock, 18000);
+		});
+		context.waitTicks(20);
+		// the sky follows the overworld's clock (Fantasy's own clock would stay at dawn)
+		float sky = context.computeOnClient(c -> c.level.environmentAttributes()
+				.getValue(net.minecraft.world.attribute.EnvironmentAttributes.SKY_LIGHT_FACTOR, c.player.position()));
+		if (sky > 0.5F) throw new IllegalStateException("Midnight in Level 11 but the sky is still light: " + sky);
+		server.runOnServer(s -> put(s, -8.5, Level11Layout.GROUND + 2.6, 40.5, 180, -12));
+		shoot(context, game, "l11_b03_night_street");
+		server.runOnServer(s -> put(s, 0.5, Level11Layout.GROUND + 70, 0.5, -30, 22));
+		far(context);
+		shoot(context, game, "l11_b03_night_overview");
+		server.runCommand("time set 6000");
+	}
+
+	static void go(ClientGameTestContext context, TestSingleplayerContext game, String key,
+			java.util.function.Predicate<MinecraftServer> arrived) {
+		game.getServer().runOnServer(s -> LevelExits.use(player(s), key));
+		game.getServer().waitFor(arrived, 200);
+		game.getConnection().waitForChunksRender();
+		context.waitTicks(10);
+	}
+
+	static void shoot(ClientGameTestContext context, TestSingleplayerContext game, String name) {
+		game.getConnection().waitForChunksRender();
+		context.waitTicks(6);
+		game.getServer().runCommand("effect give @a minecraft:night_vision 10 0 true");
+		context.waitTicks(6);
+		context.takeScreenshot(name + "_lit_audit");
+		game.getServer().runCommand("effect clear @a minecraft:night_vision");
+		context.waitTicks(6);
+		context.takeScreenshot(name + "_play");
+	}
+
+	static ServerPlayer player(MinecraftServer server) {
+		return server.getPlayerList().getPlayers().getFirst();
+	}
+}

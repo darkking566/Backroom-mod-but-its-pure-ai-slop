@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "noclip_backrooms:block/level11/l11_column"
+    },
+    "axis=z": {
+      "model": "noclip_backrooms:block/level11/l11_column_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "noclip_backrooms:block/level11/l11_column_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "cans": "noclip_backrooms:block/level11/props/cans",
+    "glass": "noclip_backrooms:block/level11/props/glass",
+    "plastic_black": "noclip_backrooms:block/level11/props/plastic_black",
+    "red": "noclip_backrooms:block/level11/props/red",
+    "particle": "noclip_backrooms:block/level11/props/cans"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        2
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#red"
+        },
+        "south": {
+          "texture": "#red"
+        },
+        "east": {
+          "texture": "#red"
+        },
+        "west": {
+          "texture": "#red"
+        },
+        "up": {
+          "texture": "#red"
+        },
+        "down": {
+          "texture": "#red"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        6,
+        1.5
+      ],
+      "to": [
+        12,
+        16,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glass"
+        },
+        "south": {
+          "texture": "#glass"
+        },
+        "east": {
+          "texture": "#glass"
+        },
+        "west": {
+          "texture": "#glass"
+        },
+        "up": {
+          "texture": "#glass"
+        },
+        "down": {
+          "texture": "#glass"
+        }
+      }
+    },
+    {
+      "from": [
+        1.5,
+        7,
+        2
+      ],
+      "to": [
+        11.5,
+        16,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cans"
+        },
+        "south": {
+          "texture": "#cans"
+        },
+        "east": {
+          "texture": "#cans"
+        },
+        "west": {
+          "texture": "#cans"
+        },
+        "up": {
+          "texture": "#cans"
+        },
+        "down": {
+          "texture": "#cans"
+        }
+      }
+    },
+    {
+      "from": [
+        12.5,
+        14,
+        1.5
+      ],
+      "to": [
+        15,
+        16,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plastic_black"
+        },
+        "south": {
+          "texture": "#plastic_black"
+        },
+        "east": {
+          "texture": "#plastic_black"
+        },
+        "west": {
+          "texture": "#plastic_black"
+        },
+        "up": {
+          "texture": "#plastic_black"
+        },
+        "down": {
+          "texture": "#plastic_black"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:translucent"
+}
