@@ -787,8 +787,9 @@ def main():
                 shaped(name, "minecraft:cutout")
             else:
                 facing_cube(name)
-            if n == "elevator_panel":  # no item: it is part of the lift
-                (ITEMS / f"{name}.json").unlink()
+            if n == "elevator_panel":  # no item and no drop: it is part of the lift
+                (ITEMS / f"{name}.json").unlink(missing_ok=True)
+                (LOOT / f"{name}.json").unlink(missing_ok=True)
         else:
             cube(name)
         self_drop(name)
