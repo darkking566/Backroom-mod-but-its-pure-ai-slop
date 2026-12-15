@@ -6,7 +6,7 @@
 
 - 開遊戲：雙擊 `play.bat`（等同 `.\gradlew.bat runClient`）；改貼圖、模型、文字後跑 `.\gradlew.bat processResources`，遊戲裡按 F3+T；改 Java 要重開遊戲；改維度設定（`data/`）至少退回主選單
 - 進後室：生存模式世界、允許指令；挖 1×1 深 3 格的坑站進去，對著坑壁頂端放兩次沙子埋住頭（創造模式不會觸發）
-- 直接傳送：`/backrooms tp <層號>`（如 `0`、`0.1`、`1`、`2`、`3`、`4`、`5`；舊寫法 `/execute in noclip_backrooms:level_0 run tp @s 3.5 33 3.5` 也會動態開啟）；查動態維度 `/backrooms dim list`、查樓層分包 `/backrooms packs`
+- 直接傳送：`/backrooms tp <層號>`（如 `0`、`0.1`、`1`、`2`、`3`、`4`、`5`、`6`、`7`、`skybreak`；舊寫法 `/execute in noclip_backrooms:level_0 run tp @s 3.5 33 3.5` 也會動態開啟）；查動態維度 `/backrooms dim list`、查樓層分包 `/backrooms packs`
 - 樓層進出：Level 0 → 1 待 1.5～3 分鐘後走進閃爍冒火花的牆；Level 1 → 2 往下的樓梯；Level 2 → 3 噴紅色「3」的門；各層說明在 `docs/5-樓層/<序號>-<層>.md`
 - 光影：Iris 1.11.4、Sodium 0.9.2、Complementary Unbound r5.10；光影設定的 Resource Pack Support（RP_MODE）要改 labPBR；推薦設定在 `docs/6-畫面規範/光影設定/`
 
