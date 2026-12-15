@@ -201,6 +201,7 @@ final class Level8Ancient {
 	}
 
 	static void snap(ServerLevel level, ServerPlayer player, BlockPos plank) {
+		level.playSound(null, plank, Level8Sounds.PLANK_SNAP, SoundSource.BLOCKS, 0.95F, 0.95F + level.getRandom().nextFloat() * 0.1F);
 		level.destroyBlock(plank, false);
 		player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.l8_bridge.snap"));
 	}

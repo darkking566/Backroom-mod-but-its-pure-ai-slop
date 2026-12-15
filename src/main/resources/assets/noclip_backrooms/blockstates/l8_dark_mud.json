@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level8/l8_dark_mud",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level8/l8_dark_mud_1",
+        "weight": 4
+      }
+    ]
+  }
+}

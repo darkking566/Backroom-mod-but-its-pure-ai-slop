@@ -19,7 +19,7 @@
         15.9
       ],
       "shade": false,
-      "light_emission": 4,
+      "light_emission": 7,
       "faces": {
         "north": {
           "uv": [

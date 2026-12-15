@@ -29,6 +29,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -203,7 +204,7 @@ final class Level8Danger {
 				level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, p[0] + 0.5, side.ground(p[0], p[1]) + 1.1, p[1] + 0.5, 1, p[2] * 0.4, 0, p[2] * 0.4, 0.01);
 			}
 		}
-		if (pit < 0 || !level.getBlockState(at.below()).is(Blocks.CONCRETE.black()) && !level.getBlockState(at).is(Blocks.CONCRETE.black())) {
+		if (pit < 0 || !isTar(level.getBlockState(at.below())) && !isTar(level.getBlockState(at))) {
 			s.sinking.remove(player.getUUID());
 			return;
 		}
@@ -222,6 +223,10 @@ final class Level8Danger {
 			s.sinking.remove(player.getUUID());
 			LevelExits.use(player, level.getRandom().nextBoolean() ? "41" : "91");
 		}
+	}
+
+	private static boolean isTar(BlockState state) {
+		return state.is(Level8Blocks.TAR_SURFACE) || state.is(Blocks.CONCRETE.black());
 	}
 
 	/** Tests. */

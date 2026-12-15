@@ -1,0 +1,145 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "bone": "noclip_backrooms:block/level8/l8_arm_bone",
+    "particle": "noclip_backrooms:block/level8/l8_arm_bone"
+  },
+  "elements": [
+    {
+      "from": [
+        2.5,
+        0.0,
+        2.5
+      ],
+      "to": [
+        13.5,
+        16.0,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.5,
+            0.0,
+            13.5,
+            16.0
+          ],
+          "texture": "#bone"
+        },
+        "south": {
+          "uv": [
+            2.5,
+            0.0,
+            13.5,
+            16.0
+          ],
+          "texture": "#bone"
+        },
+        "east": {
+          "uv": [
+            2.5,
+            0.0,
+            13.5,
+            16.0
+          ],
+          "texture": "#bone"
+        },
+        "west": {
+          "uv": [
+            2.5,
+            0.0,
+            13.5,
+            16.0
+          ],
+          "texture": "#bone"
+        },
+        "up": {
+          "uv": [
+            2.5,
+            2.5,
+            13.5,
+            13.5
+          ],
+          "texture": "#bone"
+        },
+        "down": {
+          "uv": [
+            2.5,
+            2.5,
+            13.5,
+            13.5
+          ],
+          "texture": "#bone"
+        }
+      }
+    },
+    {
+      "from": [
+        2.0,
+        0.0,
+        5.0
+      ],
+      "to": [
+        14.0,
+        16.0,
+        11.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.0,
+            0.0,
+            14.0,
+            16.0
+          ],
+          "texture": "#bone"
+        },
+        "south": {
+          "uv": [
+            2.0,
+            0.0,
+            14.0,
+            16.0
+          ],
+          "texture": "#bone"
+        },
+        "east": {
+          "uv": [
+            5.0,
+            0.0,
+            11.0,
+            16.0
+          ],
+          "texture": "#bone"
+        },
+        "west": {
+          "uv": [
+            5.0,
+            0.0,
+            11.0,
+            16.0
+          ],
+          "texture": "#bone"
+        },
+        "up": {
+          "uv": [
+            2.0,
+            5.0,
+            14.0,
+            11.0
+          ],
+          "texture": "#bone"
+        },
+        "down": {
+          "uv": [
+            2.0,
+            5.0,
+            14.0,
+            11.0
+          ],
+          "texture": "#bone"
+        }
+      }
+    }
+  ]
+}

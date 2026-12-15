@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,looted=false": {
+      "model": "noclip_backrooms:block/level8/l8_abandoned_pack"
+    },
+    "facing=north,looted=true": {
+      "model": "noclip_backrooms:block/level8/l8_abandoned_pack_looted"
+    },
+    "facing=east,looted=false": {
+      "model": "noclip_backrooms:block/level8/l8_abandoned_pack",
+      "y": 90
+    },
+    "facing=east,looted=true": {
+      "model": "noclip_backrooms:block/level8/l8_abandoned_pack_looted",
+      "y": 90
+    },
+    "facing=south,looted=false": {
+      "model": "noclip_backrooms:block/level8/l8_abandoned_pack",
+      "y": 180
+    },
+    "facing=south,looted=true": {
+      "model": "noclip_backrooms:block/level8/l8_abandoned_pack_looted",
+      "y": 180
+    },
+    "facing=west,looted=false": {
+      "model": "noclip_backrooms:block/level8/l8_abandoned_pack",
+      "y": 270
+    },
+    "facing=west,looted=true": {
+      "model": "noclip_backrooms:block/level8/l8_abandoned_pack_looted",
+      "y": 270
+    }
+  }
+}

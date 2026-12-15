@@ -33,18 +33,26 @@ public final class Level8Survival {
 
 	/** Hammotz's caving suit (B13): the cave's chill and its cap are this much of what they are without it. */
 	public static final double SUIT = 0.4;
+	/** Portable pocket heater warmth per second in dry air, and water chill factor while lit. */
+	public static final double HEATER_WARMTH = 2.0, HEATER_WATER = 0.7;
 
 	/** One second of cold. */
 	public static double nextCold(double cold, boolean inWater, boolean poolBand, boolean nearFire, Level8Caves.Air air) {
-		return nextCold(cold, inWater, poolBand, nearFire, air, false);
+		return nextCold(cold, inWater, poolBand, nearFire, air, false, false);
 	}
 
 	/** One second of cold, wearing the caving suit or not (it keeps water out too: half the chill). */
 	public static double nextCold(double cold, boolean inWater, boolean poolBand, boolean nearFire, Level8Caves.Air air, boolean suit) {
+		return nextCold(cold, inWater, poolBand, nearFire, air, suit, false);
+	}
+
+	/** One second of cold, factoring in caving suit and active pocket heater. */
+	public static double nextCold(double cold, boolean inWater, boolean poolBand, boolean nearFire, Level8Caves.Air air, boolean suit, boolean heater) {
 		if (nearFire) return Math.max(0.0, cold - FIRE_WARMTH);
 		// The cold pools at the bottom (寒潭) chill twice as fast as water higher up.
-		if (inWater) return Math.min(Cold.MAX, cold + WATER_CHILL * (poolBand ? 2 : 1) * (suit ? 0.5 : 1));
+		if (inWater) return Math.min(Cold.MAX, cold + WATER_CHILL * (poolBand ? 2 : 1) * (suit ? 0.5 : 1) * (heater ? HEATER_WATER : 1));
 		if (air == Level8Caves.Air.HOT) return Math.max(0.0, cold - HOT_WARMTH);
+		if (heater) return Math.max(0.0, cold - HEATER_WARMTH);
 		double cap = (poolBand ? POOL_BAND_CAP : CAVE_CAP) * (suit ? SUIT : 1);
 		if (cold > cap) return Math.max(cap, cold - DRYING); // the air alone never takes you past its cap
 		return Math.min(cap, cold + (poolBand ? POOL_BAND_CHILL : CAVE_CHILL) * (suit ? SUIT : 1));

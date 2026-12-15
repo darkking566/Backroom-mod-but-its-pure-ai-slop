@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level8/l8_steel_strut",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level8/l8_steel_strut_v1",
+        "weight": 4
+      },
+      {
+        "model": "noclip_backrooms:block/level8/l8_steel_strut_9",
+        "weight": 2
+      }
+    ]
+  }
+}

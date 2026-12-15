@@ -85,6 +85,28 @@ class Level8RichnessGuardTest {
 	}
 
 	@Test
+	void scatteredOldCampsPassTheRoomRule() {
+		long seed = 0x5EEDL;
+		for (Level8Scattered.Kind target : new Level8Scattered.Kind[] {
+				Level8Scattered.Kind.OLD_CAMP_BRIDGE,
+				Level8Scattered.Kind.OLD_CAMP_SURVEYOR,
+				Level8Scattered.Kind.OLD_CAMP_CACHE}) {
+			Level8Caves.Cell found = null;
+			for (int[] c : Level8CavesTest.reachable(seed, 2500)) {
+				Level8Caves.Cell cell = Level8Caves.cell(seed, c[0], c[1], c[2], 0);
+				if (Level8Scattered.kind(seed, cell) == target) {
+					found = cell;
+					break;
+				}
+			}
+			assertNotNull(found, "no scattered cave found for " + target);
+			final Level8Caves.Cell campCell = found;
+			auditRoom("scattered " + target, Level8Scattered.roomBox(campCell), 3,
+					(x, y, z) -> Level8ChunkGenerator.caveBlock(seed, campCell, x, y, z));
+		}
+	}
+
+	@Test
 	void caveAuditRejectsFlatOrBareCavesAndAcceptsARichOne() {
 		int[] box = {0, 15, 0, 20, 0, 15};
 		BlockState stone = Blocks.STONE.defaultBlockState();

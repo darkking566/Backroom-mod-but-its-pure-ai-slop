@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "flat=false": {
+      "model": "noclip_backrooms:block/level8/l8_blood_moss"
+    },
+    "flat=true": {
+      "model": "noclip_backrooms:block/level8/l8_blood_moss_flat"
+    }
+  }
+}

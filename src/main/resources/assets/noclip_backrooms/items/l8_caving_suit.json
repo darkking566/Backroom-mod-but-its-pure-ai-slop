@@ -1,12 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "minecraft:item/leather_chestplate",
-    "tints": [
-      {
-        "type": "minecraft:dye",
-        "default": -2068450
-      }
-    ]
+    "model": "noclip_backrooms:item/l8_caving_suit"
   }
 }

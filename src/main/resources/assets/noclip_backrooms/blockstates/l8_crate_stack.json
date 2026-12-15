@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level8/l8_crate_stack",
+        "weight": 5
+      },
+      {
+        "model": "noclip_backrooms:block/level8/l8_crate_stack_v1",
+        "weight": 5
+      },
+      {
+        "model": "noclip_backrooms:block/level8/l8_crate_stack_9",
+        "weight": 2
+      }
+    ]
+  }
+}

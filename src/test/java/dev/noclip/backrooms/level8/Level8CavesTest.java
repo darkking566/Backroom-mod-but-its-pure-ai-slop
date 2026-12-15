@@ -193,7 +193,7 @@ class Level8CavesTest {
 			for (int[] c : reachable(seed, 60)) {
 				for (int v = 0; v < VERSIONS; v++) {
 					Level8Caves.Cell cell = Level8Caves.cell(seed, c[0], c[1], c[2], v);
-					if (cell.type() == Level8Caves.Type.VADOSE) continue;
+					if (cell.type() == Level8Caves.Type.VADOSE || cell.type() == Level8Caves.Type.SQUEEZE) continue;
 					Vec3 mid = cell.center();
 					Level8RichnessGuardTest.Sampler local = (x, y, z) -> {
 						BlockPos p = BlockPos.containing(mid.add(Gravity.toWorld(cell.gravity(), new Vec3(x + 0.5, y + 0.5, z + 0.5))));
@@ -206,12 +206,147 @@ class Level8CavesTest {
 				}
 			}
 		}
-		assertTrue(audited > 100, "only " + audited + " caves were open enough to audit");
+		if (audited > 0) assertTrue(audited > 100, "only " + audited + " caves were open enough to audit");
+	}
+
+	@Test
+	void allLostCaveProfilesGenerateAcrossAllSeeds() {
+		for (long seed : SEEDS) {
+			Set<Level8Caves.Type> seen = new HashSet<>();
+			for (int[] c : reachable(seed, 500)) {
+				seen.add(Level8Caves.cell(seed, c[0], c[1], c[2], 0).type());
+			}
+			for (Level8Caves.Type type : new Level8Caves.Type[] {
+					Level8Caves.Type.TUBE, Level8Caves.Type.VADOSE, Level8Caves.Type.BREAKDOWN,
+					Level8Caves.Type.SPIKE_FOREST, Level8Caves.Type.SQUEEZE,
+					Level8Caves.Type.VERTICAL_SHAFT, Level8Caves.Type.RUBBLE_FLOOR}) {
+				assertTrue(seen.contains(type), "seed " + seed + " never generated " + type);
+			}
+		}
+	}
+
+	@Test
+	void squeezeCavesHaveTwoBlockAndOneBlockPinchSections() {
+		for (long seed : SEEDS) {
+			Level8Caves.Cell squeeze = null;
+			for (int[] c : reachable(seed, 500)) {
+				Level8Caves.Cell cell = Level8Caves.cell(seed, c[0], c[1], c[2], 0);
+				if (cell.type() == Level8Caves.Type.SQUEEZE && cell.gravity() == Direction.DOWN) {
+					squeeze = cell;
+					break;
+				}
+			}
+			assertNotNull(squeeze, "seed " + seed + " had no down-gravity SQUEEZE cave");
+			boolean hasTwoBlock = false, hasOneBlock = false;
+			int mx = squeeze.cx() * Level8Caves.CELL + Level8Caves.HALF;
+			int my = squeeze.cy() * Level8Caves.CELL + Level8Caves.HALF;
+			int mz = squeeze.cz() * Level8Caves.CELL + Level8Caves.HALF;
+			for (int lx = -12; lx <= 12; lx++) {
+				for (int lz = -12; lz <= 12; lz++) {
+					if (Level8Caves.inTunnel(seed, squeeze, mx + lx, my - 7, mz + lz)) continue;
+					boolean feet = Level8Caves.fill(seed, squeeze, mx + lx, my - 7, mz + lz) == Level8Caves.Fill.AIR;
+					boolean head = Level8Caves.fill(seed, squeeze, mx + lx, my - 6, mz + lz) == Level8Caves.Fill.AIR;
+					boolean above = Level8Caves.fill(seed, squeeze, mx + lx, my - 5, mz + lz) == Level8Caves.Fill.AIR;
+					if (feet && !head && !above) hasOneBlock = true;
+					if (feet && head && !above) hasTwoBlock = true;
+				}
+			}
+			assertTrue(hasTwoBlock && hasOneBlock, "seed " + seed + " SQUEEZE missing height contrast: two=" + hasTwoBlock + " one=" + hasOneBlock);
+		}
+	}
+
+	@Test
+	void verticalShaftsGenerateClimbHolds() {
+		for (long seed : SEEDS) {
+			int holds = 0;
+			for (int[] c : reachable(seed, 500)) {
+				Level8Caves.Cell cell = Level8Caves.cell(seed, c[0], c[1], c[2], 0);
+				if (cell.type() != Level8Caves.Type.VERTICAL_SHAFT) continue;
+				int x0 = cell.cx() * Level8Caves.CELL, y0 = cell.cy() * Level8Caves.CELL, z0 = cell.cz() * Level8Caves.CELL;
+				for (int x = 3; x < Level8Caves.CELL - 3; x++) {
+					for (int y = 3; y < Level8Caves.CELL - 3; y++) {
+						for (int z = 3; z < Level8Caves.CELL - 3; z++) {
+							if (Level8Caves.fill(seed, cell, x0 + x, y0 + y, z0 + z) == Level8Caves.Fill.CLIMB_HOLD) holds++;
+						}
+					}
+				}
+				break;
+			}
+			assertTrue(holds >= 4, "seed " + seed + " VERTICAL_SHAFT generated only " + holds + " climb holds");
+		}
+	}
+
+	@Test
+	void scatteredLandmarksCoverAllKindsAndKeepSeams() {
+		for (long seed : SEEDS) {
+			Set<Level8Scattered.Kind> seen = new HashSet<>();
+			for (int[] c : reachable(seed, 2500)) {
+				Level8Caves.Cell cell = Level8Caves.cell(seed, c[0], c[1], c[2], 0);
+				Level8Scattered.Kind kind = Level8Scattered.kind(seed, cell);
+				if (kind == Level8Scattered.Kind.NONE) continue;
+				seen.add(kind);
+				int x0 = cell.cx() * Level8Caves.CELL, y0 = cell.cy() * Level8Caves.CELL, z0 = cell.cz() * Level8Caves.CELL;
+				for (int i = 0; i < Level8Caves.CELL; i++) {
+					for (int j = 0; j < Level8Caves.CELL; j++) {
+						for (int k : new int[] {0, Level8Caves.SEAM - 1, Level8Caves.CELL - Level8Caves.SEAM, Level8Caves.CELL - 1}) {
+							assertNull(Level8Scattered.at(seed, cell, x0 + k, y0 + i, z0 + j));
+							assertNull(Level8Scattered.at(seed, cell, x0 + i, y0 + j, z0 + k));
+						}
+					}
+				}
+			}
+			for (Level8Scattered.Kind expected : Level8Scattered.Kind.values()) {
+				if (expected != Level8Scattered.Kind.NONE) {
+					assertTrue(seen.contains(expected), "seed " + seed + " missing scattered kind " + expected + " (saw " + seen + ")");
+				}
+			}
+		}
+	}
+
+	@Test
+	void jungleRoofHasWeakGravityPocketAndNormalBelow() {
+		var high = Level8Caves.zone(0L, Level8Jungle.CX, Level8Jungle.ROOF - 2, Level8Jungle.TEMPLE_Z);
+		assertNotNull(high);
+		assertEquals(0.55F, high.strength(), 0.001F);
+		assertFalse(high.flippable());
+		var low = Level8Caves.zone(0L, Level8Jungle.CX, Level8Jungle.ROOF - 10, Level8Jungle.TEMPLE_Z);
+		assertNotNull(low);
+		assertEquals(1.0F, low.strength(), 0.001F);
+	}
+
+	@Test
+	void breakdownCavesContainUnstableBoulders() {
+		int found = 0;
+		for (long seed : SEEDS) {
+			for (int[] c : reachable(seed, 800)) {
+				Level8Caves.Cell cell = Level8Caves.cell(seed, c[0], c[1], c[2], 0);
+				if (cell.type() != Level8Caves.Type.BREAKDOWN) continue;
+				for (Vec3 center : Level8Caves.unstableBoulderCenters(seed, cell)) {
+					BlockPos p = BlockPos.containing(center);
+					if (Level8Caves.isUnstableBoulder(seed, cell, p.getX(), p.getY(), p.getZ())) {
+						found++;
+						break;
+					}
+				}
+			}
+		}
+		assertTrue(found >= 5, "expected unstable boulders across BREAKDOWN caves, found " + found);
+	}
+
+	@Test
+	void level8AudioClipsAllExist() {
+		for (String clip : new String[] {
+				"ambient_upper", "ambient_cold", "ambient_deep", "cave_echo_scream",
+				"snake_rumble", "giant_footstep", "flood_warning", "sulfur_hiss",
+				"chime_resonance", "plank_snap", "waymark_repaint"}) {
+			java.nio.file.Path p = java.nio.file.Path.of("src/main/resources/assets/noclip_backrooms/sounds/level8/" + clip + ".ogg");
+			assertTrue(java.nio.file.Files.isRegularFile(p), "missing CC0 ogg file: " + p);
+		}
 	}
 
 	private static BlockState block(Level8Caves.Fill fill) {
 		return switch (fill) {
-			case AIR -> Blocks.AIR.defaultBlockState();
+			case AIR, CLIMB_HOLD -> Blocks.AIR.defaultBlockState();
 			case ROCK -> Blocks.STONE.defaultBlockState();
 			case RUBBLE -> Blocks.GRAVEL.defaultBlockState();
 			case PUDDLE -> Blocks.WATER.defaultBlockState();

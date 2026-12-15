@@ -217,7 +217,11 @@ public final class Level8SideCaves {
 	}
 
 	public static @Nullable Side at(BlockPos pos) {
-		for (Side s : SIDES) if (s.inside(pos.getX(), pos.getY(), pos.getZ())) return s;
+		return sideAt(pos.getX(), pos.getY(), pos.getZ());
+	}
+
+	static @Nullable Side sideAt(int x, int y, int z) {
+		for (Side s : SIDES) if (s.inside(x, y, z)) return s;
 		return null;
 	}
 
@@ -481,8 +485,11 @@ public final class Level8SideCaves {
 			if (h >= 1 && h <= 3 && wall && !(door && h <= 2)) return Blocks.STONE_BRICKS.defaultBlockState();
 			if (h == 4) return Blocks.STONE_BRICK_SLAB.defaultBlockState();
 			if (h == 1 && hx == 4 && hz == 4) return Blocks.BARREL.defaultBlockState();
+			if (h == 1 && hx == 2 && hz == 4) return Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState();
+			if (h == 1 && hx == 2 && hz == 2) return Blocks.OAK_SLAB.defaultBlockState();
 			return null;
 		}
+		if (h == 1 && Math.abs(a) == 4 && Math.floorMod(o, 11) == 5) return Blocks.IRON_BARS.defaultBlockState();
 		if (h == 1 && Math.abs(a) == 2 && Math.floorMod(o, 11) == 5) return Blocks.IRON_ORE.defaultBlockState();
 		if (h == 1 && Math.abs(a) == 3 && Math.floorMod(o, 11) == 5) return Blocks.RAW_IRON_BLOCK.defaultBlockState();
 		if (h == 2 && Math.abs(a) == 2 && Math.floorMod(o, 11) == 5) return Blocks.COAL_ORE.defaultBlockState();

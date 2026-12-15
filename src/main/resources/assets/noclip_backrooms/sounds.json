@@ -4658,49 +4658,200 @@
   "level9.forest_call": {
     "subtitle": "subtitles.noclip_backrooms.level9.forest_call",
     "sounds": [
-      { "name": "noclip_backrooms:level9/forest_call_1", "attenuation_distance": 36, "volume": 0.9 },
-      { "name": "noclip_backrooms:level9/forest_call_2", "attenuation_distance": 36, "volume": 0.9 }
+      {
+        "name": "noclip_backrooms:level9/forest_call_1",
+        "attenuation_distance": 36,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:level9/forest_call_2",
+        "attenuation_distance": 36,
+        "volume": 0.9
+      }
     ]
   },
   "level9.tv_static": {
     "subtitle": "subtitles.noclip_backrooms.level9.tv_static",
     "sounds": [
-      { "name": "noclip_backrooms:level9/tv_static_1", "attenuation_distance": 16, "volume": 0.75 },
-      { "name": "noclip_backrooms:level9/tv_static_2", "attenuation_distance": 16, "volume": 0.75 }
+      {
+        "name": "noclip_backrooms:level9/tv_static_1",
+        "attenuation_distance": 16,
+        "volume": 0.75
+      },
+      {
+        "name": "noclip_backrooms:level9/tv_static_2",
+        "attenuation_distance": 16,
+        "volume": 0.75
+      }
     ]
   },
   "level9.sodium_hum": {
     "subtitle": "subtitles.noclip_backrooms.level9.sodium_hum",
     "sounds": [
-      { "name": "noclip_backrooms:level9/sodium_hum", "attenuation_distance": 14, "volume": 0.55 }
+      {
+        "name": "noclip_backrooms:level9/sodium_hum",
+        "attenuation_distance": 14,
+        "volume": 0.55
+      }
     ]
   },
   "level9.lamp_snap_off": {
     "subtitle": "subtitles.noclip_backrooms.level9.lamp_snap_off",
     "sounds": [
-      { "name": "noclip_backrooms:level9/lamp_snap_off_1", "attenuation_distance": 28, "volume": 0.85 },
-      { "name": "noclip_backrooms:level9/lamp_snap_off_2", "attenuation_distance": 28, "volume": 0.85 }
+      {
+        "name": "noclip_backrooms:level9/lamp_snap_off_1",
+        "attenuation_distance": 28,
+        "volume": 0.85
+      },
+      {
+        "name": "noclip_backrooms:level9/lamp_snap_off_2",
+        "attenuation_distance": 28,
+        "volume": 0.85
+      }
     ]
   },
   "level9.suburb_wind": {
     "subtitle": "subtitles.noclip_backrooms.level9.suburb_wind",
     "sounds": [
-      { "name": "noclip_backrooms:level9/suburb_wind_1", "attenuation_distance": 18, "volume": 0.5 },
-      { "name": "noclip_backrooms:level9/suburb_wind_2", "attenuation_distance": 18, "volume": 0.5 }
+      {
+        "name": "noclip_backrooms:level9/suburb_wind_1",
+        "attenuation_distance": 18,
+        "volume": 0.5
+      },
+      {
+        "name": "noclip_backrooms:level9/suburb_wind_2",
+        "attenuation_distance": 18,
+        "volume": 0.5
+      }
     ]
   },
   "level9.house_creak": {
     "subtitle": "subtitles.noclip_backrooms.level9.house_creak",
     "sounds": [
-      { "name": "noclip_backrooms:level9/house_creak_1", "attenuation_distance": 16, "volume": 0.65 },
-      { "name": "noclip_backrooms:level9/house_creak_2", "attenuation_distance": 16, "volume": 0.65 }
+      {
+        "name": "noclip_backrooms:level9/house_creak_1",
+        "attenuation_distance": 16,
+        "volume": 0.65
+      },
+      {
+        "name": "noclip_backrooms:level9/house_creak_2",
+        "attenuation_distance": 16,
+        "volume": 0.65
+      }
     ]
   },
   "level9.dawn_party_muffled": {
     "subtitle": "subtitles.noclip_backrooms.level9.dawn_party_muffled",
     "sounds": [
-      { "name": "noclip_backrooms:level9/dawn_party_muffled_1", "attenuation_distance": 42, "volume": 0.8 },
-      { "name": "noclip_backrooms:level9/dawn_party_muffled_2", "attenuation_distance": 42, "volume": 0.8 }
+      {
+        "name": "noclip_backrooms:level9/dawn_party_muffled_1",
+        "attenuation_distance": 42,
+        "volume": 0.8
+      },
+      {
+        "name": "noclip_backrooms:level9/dawn_party_muffled_2",
+        "attenuation_distance": 42,
+        "volume": 0.8
+      }
+    ]
+  },
+  "l8_ambient_upper": {
+    "subtitle": "subtitles.noclip_backrooms.l8_ambient_upper",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level8/ambient_upper",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "l8_ambient_cold": {
+    "subtitle": "subtitles.noclip_backrooms.l8_ambient_cold",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level8/ambient_cold",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "l8_ambient_deep": {
+    "subtitle": "subtitles.noclip_backrooms.l8_ambient_deep",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level8/ambient_deep",
+        "attenuation_distance": 30
+      }
+    ]
+  },
+  "l8_cave_echo_scream": {
+    "subtitle": "subtitles.noclip_backrooms.l8_cave_echo_scream",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level8/cave_echo_scream",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "l8_snake_rumble": {
+    "subtitle": "subtitles.noclip_backrooms.l8_snake_rumble",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level8/snake_rumble",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "l8_giant_footstep": {
+    "subtitle": "subtitles.noclip_backrooms.l8_giant_footstep",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level8/giant_footstep",
+        "attenuation_distance": 36
+      }
+    ]
+  },
+  "l8_flood_warning": {
+    "subtitle": "subtitles.noclip_backrooms.l8_flood_warning",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level8/flood_warning",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "l8_sulfur_hiss": {
+    "subtitle": "subtitles.noclip_backrooms.l8_sulfur_hiss",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level8/sulfur_hiss",
+        "attenuation_distance": 22
+      }
+    ]
+  },
+  "l8_chime_resonance": {
+    "subtitle": "subtitles.noclip_backrooms.l8_chime_resonance",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level8/chime_resonance",
+        "attenuation_distance": 44
+      }
+    ]
+  },
+  "l8_plank_snap": {
+    "subtitle": "subtitles.noclip_backrooms.l8_plank_snap",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level8/plank_snap",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "l8_waymark_repaint": {
+    "subtitle": "subtitles.noclip_backrooms.l8_waymark_repaint",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level8/waymark_repaint",
+        "attenuation_distance": 18
+      }
     ]
   }
 }

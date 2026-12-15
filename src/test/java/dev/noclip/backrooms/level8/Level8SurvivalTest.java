@@ -99,4 +99,14 @@ class Level8SurvivalTest {
 		assertTrue(Level8Survival.nextCold(10, true, false, false, Air.NORMAL, true) < Level8Survival.nextCold(10, true, false, false, Air.NORMAL, false),
 				"the suit keeps some water out");
 	}
+
+	@Test
+	void pocketHeaterWarmsDryExplorersAndEasesWaterChill() {
+		double c = 60.0;
+		for (int s = 0; s < 20; s++) c = Level8Survival.nextCold(c, false, true, false, Air.NORMAL, false, true);
+		assertTrue(c < Level8Survival.SLEEP_DEADLY, "active pocket heater should bring cold below sleep-deadly threshold: " + c);
+		double waterPlain = Level8Survival.nextCold(10.0, true, false, false, Air.NORMAL, false, false);
+		double waterHeated = Level8Survival.nextCold(10.0, true, false, false, Air.NORMAL, false, true);
+		assertTrue(waterHeated < waterPlain, "active pocket heater should slow water chill: " + waterHeated + " vs " + waterPlain);
+	}
 }

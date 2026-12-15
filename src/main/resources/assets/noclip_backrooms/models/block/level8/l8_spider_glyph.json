@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "glyph": "noclip_backrooms:block/level8/l8_spider_glyph",
+    "particle": "noclip_backrooms:block/level8/l8_spider_glyph"
+  },
+  "elements": [
+    {
+      "from": [
+        1.0,
+        0.1,
+        1.0
+      ],
+      "to": [
+        15.0,
+        0.1,
+        15.0
+      ],
+      "shade": false,
+      "light_emission": 10,
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#glyph"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#glyph"
+        }
+      }
+    }
+  ]
+}

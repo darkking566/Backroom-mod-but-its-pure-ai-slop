@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "part=0": {
+      "model": "noclip_backrooms:block/level8/l8_welcome_sign_p0"
+    },
+    "part=1": {
+      "model": "noclip_backrooms:block/level8/l8_welcome_sign_p1"
+    },
+    "part=2": {
+      "model": "noclip_backrooms:block/level8/l8_welcome_sign_p2"
+    },
+    "part=3": {
+      "model": "noclip_backrooms:block/level8/l8_welcome_sign_p3"
+    },
+    "part=4": {
+      "model": "noclip_backrooms:block/level8/l8_welcome_sign_p4"
+    },
+    "part=5": {
+      "model": "noclip_backrooms:block/level8/l8_welcome_sign_p5"
+    }
+  }
+}

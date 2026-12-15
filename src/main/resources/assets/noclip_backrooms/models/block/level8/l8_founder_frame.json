@@ -1,0 +1,146 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "wood": "noclip_backrooms:block/level8/l8_founder_frame_wood",
+    "photo": "noclip_backrooms:block/level8/l8_founder_frame_photo",
+    "particle": "noclip_backrooms:block/level8/l8_founder_frame_wood"
+  },
+  "elements": [
+    {
+      "from": [
+        2.0,
+        2.0,
+        14.5
+      ],
+      "to": [
+        14.0,
+        14.0,
+        15.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.0,
+            2.0,
+            14.0,
+            14.0
+          ],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [
+            2.0,
+            2.0,
+            14.0,
+            14.0
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            14.5,
+            2.0,
+            15.6,
+            14.0
+          ],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [
+            14.5,
+            2.0,
+            15.6,
+            14.0
+          ],
+          "texture": "#wood"
+        },
+        "up": {
+          "uv": [
+            2.0,
+            14.5,
+            14.0,
+            15.6
+          ],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [
+            2.0,
+            14.5,
+            14.0,
+            15.6
+          ],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "from": [
+        3.2,
+        3.2,
+        14.2
+      ],
+      "to": [
+        12.8,
+        12.8,
+        14.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.2,
+            3.1999999999999993,
+            12.8,
+            12.8
+          ],
+          "texture": "#photo"
+        },
+        "south": {
+          "uv": [
+            3.2,
+            3.1999999999999993,
+            12.8,
+            12.8
+          ],
+          "texture": "#photo"
+        },
+        "east": {
+          "uv": [
+            14.2,
+            3.1999999999999993,
+            14.6,
+            12.8
+          ],
+          "texture": "#photo"
+        },
+        "west": {
+          "uv": [
+            14.2,
+            3.1999999999999993,
+            14.6,
+            12.8
+          ],
+          "texture": "#photo"
+        },
+        "up": {
+          "uv": [
+            3.2,
+            14.2,
+            12.8,
+            14.6
+          ],
+          "texture": "#photo"
+        },
+        "down": {
+          "uv": [
+            3.2,
+            14.2,
+            12.8,
+            14.6
+          ],
+          "texture": "#photo"
+        }
+      }
+    }
+  ]
+}

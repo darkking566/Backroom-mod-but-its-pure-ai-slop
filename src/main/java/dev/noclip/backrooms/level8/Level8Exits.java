@@ -11,9 +11,9 @@ import net.minecraft.world.phys.Vec3;
 /** Words in Level 8 (core.ExitSigns). B02: only the M.E.G. welcome sign by the entrance pool; B21 adds every exit. */
 final class Level8Exits {
 	/** Scratched-in words are pale against the dark limestone. */
-	private static final int CARVED = 0xC8C2B4;
-	/** The sign's paint (plan: M.E.G. sign yellow-green). */
-	static final int MEG_PAINT = 0xC9E05A;
+	private static final int CARVED = 0xE2DCCE;
+	/** The sign's paint (plan: M.E.G. sign yellow-green, high contrast under shaders). */
+	static final int MEG_PAINT = 0xDDF86B;
 	/** The spider nests' glyphs glow a sickly green. */
 	static final int GLYPH = 0x8CFFA0;
 

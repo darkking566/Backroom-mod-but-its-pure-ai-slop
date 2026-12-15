@@ -1,0 +1,350 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stone": "noclip_backrooms:block/level8/l8_stone_carved",
+    "hollow": "noclip_backrooms:block/level8/l8_stone_hollow",
+    "particle": "noclip_backrooms:block/level8/l8_stone_carved"
+  },
+  "elements": [
+    {
+      "from": [
+        5.0,
+        14.0,
+        5.0
+      ],
+      "to": [
+        11.0,
+        16.0,
+        11.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.0,
+            0.0,
+            11.0,
+            2.0
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            0.0,
+            11.0,
+            2.0
+          ],
+          "texture": "#stone"
+        },
+        "east": {
+          "uv": [
+            5.0,
+            0.0,
+            11.0,
+            2.0
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            5.0,
+            0.0,
+            11.0,
+            2.0
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            5.0,
+            5.0,
+            11.0,
+            11.0
+          ],
+          "texture": "#stone"
+        },
+        "down": {
+          "uv": [
+            5.0,
+            5.0,
+            11.0,
+            11.0
+          ],
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "from": [
+        4.2,
+        4.0,
+        7.0
+      ],
+      "to": [
+        5.8,
+        14.0,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.2,
+            2.0,
+            5.8,
+            12.0
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            4.2,
+            2.0,
+            5.8,
+            12.0
+          ],
+          "texture": "#stone"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            2.0,
+            8.6,
+            12.0
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            2.0,
+            8.6,
+            12.0
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            4.2,
+            7.0,
+            5.8,
+            8.6
+          ],
+          "texture": "#stone"
+        },
+        "down": {
+          "uv": [
+            4.2,
+            7.0,
+            5.8,
+            8.6
+          ],
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "from": [
+        6.8,
+        2.0,
+        5.2
+      ],
+      "to": [
+        8.4,
+        14.0,
+        6.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.8,
+            2.0,
+            8.4,
+            14.0
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            6.8,
+            2.0,
+            8.4,
+            14.0
+          ],
+          "texture": "#stone"
+        },
+        "east": {
+          "uv": [
+            5.2,
+            2.0,
+            6.8,
+            14.0
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            5.2,
+            2.0,
+            6.8,
+            14.0
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            6.8,
+            5.2,
+            8.4,
+            6.8
+          ],
+          "texture": "#stone"
+        },
+        "down": {
+          "uv": [
+            6.8,
+            5.2,
+            8.4,
+            6.8
+          ],
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "from": [
+        8.8,
+        5.0,
+        8.6
+      ],
+      "to": [
+        10.4,
+        14.0,
+        10.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.8,
+            2.0,
+            10.4,
+            11.0
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            8.8,
+            2.0,
+            10.4,
+            11.0
+          ],
+          "texture": "#stone"
+        },
+        "east": {
+          "uv": [
+            8.6,
+            2.0,
+            10.2,
+            11.0
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            8.6,
+            2.0,
+            10.2,
+            11.0
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            8.8,
+            8.6,
+            10.4,
+            10.2
+          ],
+          "texture": "#stone"
+        },
+        "down": {
+          "uv": [
+            8.8,
+            8.6,
+            10.4,
+            10.2
+          ],
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "from": [
+        10.5,
+        3.0,
+        5.8
+      ],
+      "to": [
+        11.8,
+        14.0,
+        7.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.5,
+            2.0,
+            11.8,
+            13.0
+          ],
+          "texture": "#hollow"
+        },
+        "south": {
+          "uv": [
+            10.5,
+            2.0,
+            11.8,
+            13.0
+          ],
+          "texture": "#hollow"
+        },
+        "east": {
+          "uv": [
+            5.8,
+            2.0,
+            7.2,
+            13.0
+          ],
+          "texture": "#hollow"
+        },
+        "west": {
+          "uv": [
+            5.8,
+            2.0,
+            7.2,
+            13.0
+          ],
+          "texture": "#hollow"
+        },
+        "up": {
+          "uv": [
+            10.5,
+            5.8,
+            11.8,
+            7.2
+          ],
+          "texture": "#hollow"
+        },
+        "down": {
+          "uv": [
+            10.5,
+            5.8,
+            11.8,
+            7.2
+          ],
+          "texture": "#hollow"
+        }
+      }
+    }
+  ]
+}

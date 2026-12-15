@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "hanging=true,lit=true": {
+      "model": "noclip_backrooms:block/level8/l8_work_lamp_hanging_on"
+    },
+    "hanging=true,lit=false": {
+      "model": "noclip_backrooms:block/level8/l8_work_lamp_hanging_off"
+    },
+    "hanging=false,lit=true": {
+      "model": "noclip_backrooms:block/level8/l8_work_lamp_standing_on"
+    },
+    "hanging=false,lit=false": {
+      "model": "noclip_backrooms:block/level8/l8_work_lamp_standing_off"
+    }
+  }
+}

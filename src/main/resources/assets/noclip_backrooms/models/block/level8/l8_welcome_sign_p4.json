@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "all": "noclip_backrooms:block/level8/l8_welcome_sign_p4",
+    "particle": "noclip_backrooms:block/level8/l8_welcome_sign_p4"
+  },
+  "elements": [
+    {
+      "from": [
+        0.0,
+        0.0,
+        11.0
+      ],
+      "to": [
+        16.0,
+        16.0,
+        15.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            11.0,
+            0.0,
+            15.0,
+            16.0
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            11.0,
+            0.0,
+            15.0,
+            16.0
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            11.0,
+            16.0,
+            15.0
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            11.0,
+            16.0,
+            15.0
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

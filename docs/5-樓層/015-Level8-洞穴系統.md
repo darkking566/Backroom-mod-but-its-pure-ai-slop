@@ -1,7 +1,7 @@
 # Level 8：洞穴系統（Cave System）
 
 - **分類**：主樓層（核心・地下洞穴求生、沿路逃離與迷途層）
-- **目前狀態**：企劃定案（2026-12-09 讀完兩版原文寫成，同日使用者拍板第一節；B02 骨架、B03 守門、B04 重力試做（選路線 B）、B05 重力正式版、B06 洞穴網路與洗牌、B07 基底材質、B08 寒冷與空氣完成 2026-12-09、B09 第九大道完成 2026-12-10、B10 黑暗與熵變完成 2026-12-10、B11 營地生活抽進 core 完成 2026-12-10、B12 空巢前哨站完成 2026-12-10、B13 哈莫茲主基地完成 2026-12-10、B14 營火社群完成 2026-12-10、B15 水與漲水完成 2026-12-10、B16 大道旁地標完成 2026-12-10、B17 羅特尼斯大叢林完成 2026-12-10、B18 中層危險帶地標完成 2026-12-10、B19 古層與底層完成 2026-12-10、B20 遊走的人完成 2026-12-10、B21 出入口與微小事件完成 2026-12-10、B22 分包與總驗收完成 2026-12-10，**待實機驗收**；實體另開工作）
+- **目前狀態**：企劃定案（2026-12-09 讀完兩版原文寫成，同日使用者拍板第一節；B01～B22 完成 2026-12-10；**寫實化與地標擴充 Phase 1–4 全數完成 2026-12-15**，雙模式 1080p 與純測／Atlas／重力過關，**待使用者親手實機試玩點頭**；實體另開工作）
 - **資料夾與 Java 套件**：`dev.noclip.backrooms.level8`（`src/main/java/dev/noclip/backrooms/level8/`）
 - **動態維度 ID**：`noclip_backrooms:level_8`（`BackroomsDimensions.registerSpec(...)` 動態建立，全員離開 5 秒自動刪除；**禁建靜態 `data/noclip_backrooms/dimension/level_8.json`**，只放 `dimension_type/level_8.json` 與 `worldgen/biome/level_8.json`）
 - **出口登記鍵（`LevelExits`）**：`"8"`。已經有兩處會呼叫它：Level 6 下層深淵岩隙（`Level6Events` 的 `LevelExits.use(sp, "8")`）、Level 7 海底山岩洞（`Level7Blocks.L8_CREVICE`，`l7_level8_crevice`）
@@ -471,6 +471,16 @@ Minecraft 本身只有往下的重力。要做到上面那些，得改玩家的�
 - **1080p 雙模式**：不開光影（`-Pfullres`，危險帶／古老帶／遊走的人／出入口共 22 處夜視＋原亮度）全部清楚、無紫黑格；開光影（`-Pfullres -Pshaders`，古老帶＋出入口）功能全過，但鎮、蜂巢、寒潭、路盡頭幾張在洞頂該有的地方畫出白天天空——同一處不開光影時洞頂與吊鏈都在，是開光影時區塊還沒建完就拍了（光影包不讀遊戲霧距離，沒畫出的地方就畫成主世界天空）；`shootPlace` 在有 Iris 時多等 5 秒再等一次區塊，重拍後八處都是暗的洞頂，天空消失。
 - **已知偶發**：整段 Level 8 跑完後關遊戲曾卡死一次（渲染執行緒在 `IntegratedServer.halt`、伺服器執行緒停在測試框架的 phaser），測試內容全過，原因未查明。
 - **驗證**：`gradlew build` 全過；`-Plevels=atlas -PwriteAtlas` 過；`-Plevels=8 -Pfullres -Psections=danger,ancient,wanderers,ways,perf` 全過；`-Pshaders -Psections=ancient,ways` 全過，加長等待後 `-Pshaders -Psections=ancient` 重拍確認。
+
+**寫實化與地標擴充 Phase 1–4 結果（2026-12-15）**：
+- **Phase 1（聚落與道具去原版化）**：重塑空巢、哈莫茲與營火社群空間配置（營火社群拆除方盒改進天然洞廳）；新增 17 顆 `l8_` 聚落／營地／澡桶／帳篷等專屬方塊並替換貧瘠區、四號營地與舊據點；補齊 `caving_suit`（含穿戴盔甲紋理）、`hot_soup`、`kazoo` 64px 貼圖與 `l8_pocket_heater`。
+- **Phase 2（地標建築與礦坑細節）**：新增 5 個自訂方塊類與 25 顆 `l8_` 地質／機械／神廟／建築方塊，涵蓋危險帶、古層、底層地標細節（`Level8Danger.isTar`、`Level8Landmarks` 人臉浮雕與石頭樂器／`l8_bongo`、`Level8SideCaves` 無生命小鎮細節）；修正 `l8_blood_moss` 發光強度為深紅微光。
+- **Phase 3（新洞型與迷途區小地標）**：實作 `SPIKE_FOREST`（#04 石釘林）、`SQUEEZE`（#05 坑道）、`VERTICAL_SHAFT`（#06 垂直岩道含 `l8_climb_hold`，納入 `minecraft:climbable`）與 `RUBBLE_FLOOR`（#07 碎石地，`Level8ScatteredEvents` 疾跑偶發打滑）；新增 `Level8Scattered` 零星小地標（舊營地破損木橋 `l8_old_plank_bridge`、小寒潭、小焦油池、次級小蛛巢含 labPBR 自發光 `l8_spider_glyph`、迷途探索遺跡含 `l8_field_note`／`l8_abandoned_pack`）。
+- **Phase 4（光影可視性、CC0 聲景與微交互細節）**：
+  - `l8_waymark` 與入口歡迎牌塗料改為高對比亮黃綠 `#D8F568`＋1px 深色底襯＋labPBR 1.3 `_s.png` Alpha 階層發光（248/196/132/68，搭配方塊發光 15/11/7/3），確保無光影與 Complementary Unbound 光影摸黑均清晰可辨且 `fade=3` 明顯暗淡磨損。
+  - 補齊 11 條 mono 44.1 kHz `.ogg` 環境與事件 CC0 1.0 音效（`Level8Sounds`＋`CREDITS.md`，重編現有本地快取零網路下載），接通上／中／下三帶環境音、尖叫、牧蛇震動、巨臂林地腳步、漲水預警、硫化氫嘶聲、風鈴共鳴、斷橋聲與重刷油漆聲。
+  - 新增 CO2 洞窟火把自動熄滅、`BREAKDOWN` 浮空岩石觸碰 1.5 秒預警崩塌（`Level8DetailEvents`）、可翻轉區突發翻轉防秒殺轉向與超 8 格落傷緩衝（`GravityZones.pickSafeFlip`，僅作用於 `flippable` 自然區）、羅特尼斯大叢林洞頂弱重力（`0.55F`），以及營地庫存連動工作燈與生活對話氣泡。
+- **總驗收（2026-12-15）**：`gradlew test`（`dev.noclip.backrooms.level8.*`、`ArchitectureGuardTest`、`LevelBlocksTest`、`LevelPacksTest`）、`runClientGameTest -Plevels=gravity`、`-Plevels=atlas`（`level_8`：`4096x4096`，`borrows 0 textures`）、無光影 1080p 全章節（`BUILD SUCCESSFUL in 10m 1s`，112 張截圖）與 Complementary Unbound 光影 1080p 全章節（`BUILD SUCCESSFUL in 16m 41s`）全數過關並完成關鍵截圖目檢；**待使用者親手實機試玩點頭**。
 
 ## 五、出入口完整接線表
 

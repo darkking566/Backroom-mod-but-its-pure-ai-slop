@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level8/l8_tar_surface",
+        "weight": 7
+      },
+      {
+        "model": "noclip_backrooms:block/level8/l8_tar_surface_1",
+        "weight": 4
+      }
+    ]
+  }
+}

@@ -1,17 +1,22 @@
 package dev.noclip.backrooms.level8;
 
 import dev.noclip.backrooms.core.PlayerTicks;
+import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.org.Orgs;
 import dev.noclip.backrooms.core.people.Camps;
 import dev.noclip.backrooms.core.people.Camps.Camp;
 import dev.noclip.backrooms.core.people.Newcomers;
 import dev.noclip.backrooms.core.people.People;
 import dev.noclip.backrooms.core.people.Person;
+import dev.noclip.backrooms.core.people.Stock;
 import dev.noclip.backrooms.core.people.Stock.Good;
 import dev.noclip.backrooms.items.BackroomsItems;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -22,6 +27,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -71,18 +77,18 @@ final class Level8Camp {
 					new String[] {"radio", "clerk"}, new String[] {"medic", "medic"}, new String[] {"surveyor", "technician"},
 					new String[] {"guard", "meg_patrol"}),
 			Set.of("commander"), Set.of("commander"),
-			new Camp(p -> p.entityTags().contains(ROLE + "crew"), s -> s.is(Blocks.BARREL), true), 1, "meg");
+			new Camp(p -> p.entityTags().contains(ROLE + "crew"), s -> s.is(Blocks.BARREL) || s.is(Level8Blocks.CRATE_STACK), true), 1, "meg");
 	static final Settlement HAMMOTZ = new Settlement("hammotz", Level8Outpost.HAMMOTZ, "noclip_backrooms_l8_hammotz",
 			List.of(new String[] {"leader", "elder"}, new String[] {"explorer", "drifter"}, new String[] {"explorer", "drifter"},
 					new String[] {"researcher", "technician"}, new String[] {"tailor", "colonist"}, new String[] {"guide", "wanderer"}),
 			Set.of("leader", "tailor", "guide"), Set.of("leader"),
-			new Camp(p -> p.entityTags().contains(ROLE + "explorer"), s -> s.is(Blocks.BARREL), true), 2, null);
+			new Camp(p -> p.entityTags().contains(ROLE + "explorer"), s -> s.is(Blocks.BARREL) || s.is(Level8Blocks.CRATE_STACK), true), 2, null);
 	static final Settlement BONFIRE = new Settlement("bonfire", Level8Outpost.BONFIRE, "noclip_backrooms_l8_bonfire",
 			List.of(new String[] {"keeper", "granny"}, new String[] {"cook", "colonist"}, new String[] {"fisher", "drifter"},
 					new String[] {"fisher", "drifter"}, new String[] {"carrier", "mechanic"}, new String[] {"caretaker", "student"},
 					new String[] {"mother", "maiden"}, new String[] {"kara", "girl"}),
 			Set.of("keeper", "mother", "kara"), Set.of("kara"),
-			new Camp(p -> p.entityTags().contains(ROLE + "carrier"), s -> s.is(Blocks.BARREL), true), 3, null);
+			new Camp(p -> p.entityTags().contains(ROLE + "carrier"), s -> s.is(Blocks.BARREL) || s.is(Level8Blocks.CRATE_STACK), true), 3, null);
 	static final List<Settlement> SETTLEMENTS = List.of(NEST, HAMMOTZ, BONFIRE);
 
 	/** The Empty Nest's roster and tag, kept by name (B12). */
@@ -91,6 +97,7 @@ final class Level8Camp {
 	/** Out of the halls: cold to the bone in four minutes. */
 	static final float CHILL = 100F / (4 * 60 * 20);
 	private static final double NEAR = 64;
+	private static final Map<UUID, Long> CHATTER_UNTIL = ServerState.track(new HashMap<>());
 
 	private static final Camps.Site SITE = new Camps.Site() {
 		@Override
@@ -139,13 +146,15 @@ final class Level8Camp {
 
 		@Override
 		public boolean work(BlockState block) {
-			return block.is(Blocks.CARTOGRAPHY_TABLE) || block.is(Blocks.NOTE_BLOCK) || block.is(Blocks.STRIPPED_SPRUCE_LOG)
+			return block.is(Level8Blocks.MAP_TABLE) || block.is(Level8Blocks.RADIO_DESK) || block.is(Level8Blocks.FIELD_DESK)
+					|| block.is(Level8Blocks.LAB_BENCH) || block.is(Level8Blocks.SOUP_CAULDRON) || block.is(Level8Blocks.GEAR_RACK)
+					|| block.is(Blocks.CARTOGRAPHY_TABLE) || block.is(Blocks.NOTE_BLOCK) || block.is(Blocks.STRIPPED_SPRUCE_LOG)
 					|| block.is(Blocks.LOOM) || block.is(Blocks.BREWING_STAND) || block.is(Blocks.SMOKER) || block.is(Blocks.CAULDRON);
 		}
 
 		@Override
 		public boolean warm(BlockState block) {
-			return block.is(Blocks.CAMPFIRE);
+			return block.is(Blocks.CAMPFIRE) || block.is(Level8Blocks.HOT_BATH_TUB) || block.is(Level8Blocks.SOUP_CAULDRON);
 		}
 
 		@Override
@@ -264,7 +273,11 @@ final class Level8Camp {
 		int now = level.getServer().getTickCount();
 		for (Settlement s : SETTLEMENTS) {
 			if (!watched(level, s)) continue;
-			if (now % 20 == 0) fill(level, s);
+			if (now % 20 == 0) {
+				fill(level, s);
+				ambientChatter(level, s, level.getGameTime());
+			}
+			if (now % 60 == 0) adjustLamps(level, s);
 			for (Person person : people(level, s)) {
 				if (s.posted().stream().anyMatch(role -> is(person, role))) {
 					if (!Level8Hammotz.guiding(person)) post(level, s, person);
@@ -286,6 +299,51 @@ final class Level8Camp {
 		ServerPlayer near = null;
 		for (ServerPlayer p : level.players()) if (!p.isSpectator() && p.distanceTo(person) < 6) near = p;
 		Camps.face(person, near != null ? near.position() : s.hall().doorway());
+	}
+
+	/** Emits subtle state-driven NPC chatter when two residents stand near each other and a player is close by. */
+	private static void ambientChatter(ServerLevel level, Settlement s, long gameTime) {
+		List<Person> list = people(level, s);
+		if (list.size() < 2) return;
+		boolean huddled = false;
+		for (int i = 0; i < list.size() && !huddled; i++) {
+			for (int j = i + 1; j < list.size(); j++) {
+				if (list.get(i).distanceToSqr(list.get(j)) <= 64.0) {
+					huddled = true;
+					break;
+				}
+			}
+		}
+		if (!huddled) return;
+		Vec3 mid = Vec3.atCenterOf(s.hall().middle());
+		Stock stock = Camps.stock(Level8.KEY, s.hall().middle());
+		boolean low = stock.count(Good.FOOD) < Stock.LOW || stock.count(Good.WATER) < Stock.LOW;
+		String awayRole = s == NEST ? "crew" : s == HAMMOTZ ? "explorer" : "carrier";
+		String kind = low ? "low" : away(level, s, awayRole) > 0 ? "away" : "idle";
+		Component line = Component.translatable("message.noclip_backrooms.l8_chatter." + kind + "." + s.name())
+				.withStyle(ChatFormatting.GRAY);
+		for (ServerPlayer sp : level.players()) {
+			if (sp.isSpectator() || sp.position().distanceToSqr(mid) > 24.0 * 24.0) continue;
+			if (gameTime < CHATTER_UNTIL.getOrDefault(sp.getUUID(), 0L)) continue;
+			CHATTER_UNTIL.put(sp.getUUID(), gameTime + 900 + sp.getRandom().nextInt(400));
+			sp.sendSystemMessage(line);
+		}
+	}
+
+	/** Dims half of a hall's work lamps when supplies run low, and restores all lamps when well-stocked. */
+	private static void adjustLamps(ServerLevel level, Settlement s) {
+		Stock stock = Camps.stock(Level8.KEY, s.hall().middle());
+		boolean low = stock.count(Good.FOOD) < Stock.LOW || stock.count(Good.WATER) < Stock.LOW;
+		Level8Outpost.Hall h = s.hall();
+		for (BlockPos pos : BlockPos.betweenClosed(h.minX(), h.minY(), h.minZ(), h.maxX(), h.maxY(), h.maxZ())) {
+			if (((pos.getX() + pos.getY() + pos.getZ()) & 1) == 0) continue;
+			BlockState st = level.getBlockState(pos);
+			if (!st.is(Level8Blocks.WORK_LAMP)) continue;
+			boolean want = !low;
+			if (st.getValue(Level8WorkLampBlock.LIT) != want) {
+				level.setBlock(pos, st.setValue(Level8WorkLampBlock.LIT, want), Block.UPDATE_CLIENTS);
+			}
+		}
 	}
 
 	/** How many of a role are out of the hall (away on a trip, guiding someone): they still hold their place. */

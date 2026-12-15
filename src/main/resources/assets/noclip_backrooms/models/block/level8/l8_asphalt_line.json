@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "noclip_backrooms:block/level8/l8_asphalt_line",
+    "side": "noclip_backrooms:block/level8/l8_asphalt_line"
+  }
+}

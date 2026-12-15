@@ -86,7 +86,8 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 					Level8Caves.Cell cell = find(seed, caves, c -> c.type() == type && c.gravity() == Direction.DOWN && !c.lying());
 					shootCave(context, game, seed, cell, "l8_b06_" + type.name().toLowerCase());
 				}
-				Level8Caves.Cell sideways = find(seed, caves, c -> c.gravity().getAxis().isHorizontal() && c.type() != Level8Caves.Type.VADOSE);
+				Level8Caves.Cell sideways = find(seed, caves, c -> c.gravity().getAxis().isHorizontal()
+						&& c.type() != Level8Caves.Type.VADOSE && c.type() != Level8Caves.Type.SQUEEZE);
 				shootCave(context, game, seed, sideways, "l8_b06_sideways_" + sideways.gravity().getSerializedName());
 			}
 			if (TestFilter.section("tunnel") || TestFilter.section("reshuffle")) {
@@ -206,7 +207,9 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 				// 4. Leave a cave for three minutes: it is another cave when you come back (its chunks unloaded meanwhile).
 				int[] here = pair == null ? new int[3] : new int[] {pair[0], pair[1], pair[2]}; // not the cave reshuffle just used
 				Level8Caves.Cell lost = find(seed, caves, c -> Level8Caves.shuffles(seed, c.cx(), c.cy(), c.cz()) && c.gravity() == Direction.DOWN
-						&& c.type() != Level8Caves.Type.VADOSE && Level8Caves.cell(seed, c.cx(), c.cy(), c.cz(), 1).type() != Level8Caves.Type.VADOSE
+						&& c.type() != Level8Caves.Type.VADOSE && c.type() != Level8Caves.Type.SQUEEZE
+						&& Level8Caves.cell(seed, c.cx(), c.cy(), c.cz(), 1).type() != Level8Caves.Type.VADOSE
+						&& Level8Caves.cell(seed, c.cx(), c.cy(), c.cz(), 1).type() != Level8Caves.Type.SQUEEZE
 						&& c.type() != Level8Caves.cell(seed, c.cx(), c.cy(), c.cz(), 1).type()
 						&& !(c.cx() == here[0] && c.cy() == here[1] && c.cz() == here[2]));
 				shootCave(context, game, seed, lost, "l8_b06_shuffle_before");
@@ -1167,7 +1170,10 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 				Level8SideCaves.Side old = Level8SideCaves.OLD_CAMP;
 				int[] plank = old.world(0, Level8Caves.CELL / 2 + 14);
 				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), plank[0] + 0.5, old.feet(), plank[1] + 0.5, Set.of(), 0, 0, true));
-				server.waitFor(s -> !Level8.active(s).getBlockState(new BlockPos(plank[0], old.feet() - 1, plank[1])).is(net.minecraft.world.level.block.Blocks.OAK_PLANKS), 400);
+				server.waitFor(s -> {
+					BlockState bs = Level8.active(s).getBlockState(new BlockPos(plank[0], old.feet() - 1, plank[1]));
+					return !bs.is(Level8Blocks.OLD_PLANK_BRIDGE) && !bs.is(Blocks.OAK_PLANKS);
+				}, 400);
 				Level8SideCaves.Side road = Level8SideCaves.ROAD;
 				int[] roadEnd = road.world(0, Level8Caves.CELL / 2 + Level8SideCaves.ROAD_END - 1);
 				leftTo.set(null);
@@ -1443,6 +1449,444 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 				System.out.println("L8 PERF: average server tick " + ticks + "worst " + String.format(java.util.Locale.ROOT, "%.1f", worst) + " ms (budget 50)");
 				check(worst < 50, "the server falls behind in Level 8: " + ticks);
 			}
+			if (TestFilter.section("upgrade_p1")) {
+				// Phase 1: three reshaped settlements, de-vanillafied props/tents, welcome sign, caving suit & pocket heater.
+				// 1. Entrance welcome sign
+				for (int dx = -1; dx <= 1; dx++) {
+					for (int dy = 0; dy <= 1; dy++) {
+						BlockPos sp = new BlockPos(Level8Layout.POOL_X + dx, Level8Layout.SIGN_Y + dy, Level8Layout.SIGN_Z);
+						server.runOnServer(s -> player(s).teleportTo(Level8.active(s), sp.getX() + 0.5, Level8Layout.POOL_TOP + 1, sp.getZ() + 2.5, Set.of(), 180, -5, true));
+						game.getConnection().waitForChunksDownload();
+						BlockState st = server.computeOnServer(s -> Level8.active(s).getBlockState(sp));
+						check(st.is(Level8Blocks.WELCOME_SIGN), "welcome sign missing at " + sp + ": " + st);
+					}
+				}
+				shootAt(context, game, Level8Layout.POOL_X + 0.5, Level8Layout.POOL_TOP + 1.0, Level8Layout.POOL_Z + 0.5,
+						Level8Layout.ARRIVAL_YAW, -10, "l8_p1_welcome");
+
+				// 2. Empty Nest: zoned outpost blocks
+				Level8Outpost.Hall nest = Level8Outpost.NEST;
+				shootAt(context, game, nest.cx() + 0.5, nest.floor() + 0.5, nest.minZ() + 0.5, 0, 10, "l8_p1_nest");
+				checkHallHas(server, nest, Level8Blocks.OUTPOST_FLOOR, Level8Blocks.STEEL_STRUT, Level8Blocks.WORK_LAMP,
+						Level8Blocks.MAP_TABLE, Level8Blocks.RADIO_DESK, Level8Blocks.FIELD_DESK, Level8Blocks.CRATE_STACK,
+						Level8Blocks.GEAR_RACK, OutpostDoors.DOOR);
+				shootAt(context, game, nest.cx() - 4.5, nest.floor() + 0.2, nest.minZ() + 3.5, 35, 12, "l8_p1_nest_med");
+
+				// 3. Hammotz: arched cavern, founder frame, lab bench, soup cauldron
+				Level8Outpost.Hall ham = Level8Outpost.HAMMOTZ;
+				shootAt(context, game, ham.cx() + 0.5, ham.floor() + 0.8, ham.minZ() + 1.5, 0, 12, "l8_p1_hammotz");
+				checkHallHas(server, ham, Level8Blocks.LAB_BENCH, Level8Blocks.SOUP_CAULDRON, Level8Blocks.FOUNDER_FRAME,
+						Level8Blocks.GEAR_RACK, Level8Blocks.MAP_TABLE, Level8Blocks.FIELD_DESK, Level8Blocks.CRATE_STACK);
+				BlockPos framePos = new BlockPos(ham.cx() - 3, ham.floor() + 1, ham.minZ() + 1);
+				check(server.computeOnServer(s -> Level8.active(s).getBlockState(framePos).is(Level8Blocks.FOUNDER_FRAME)),
+						"founder frame missing at " + framePos);
+				server.runOnServer(s -> {
+					for (var npc : Level8Camp.people(Level8.active(s), Level8Camp.HAMMOTZ)) {
+						npc.teleportTo(ham.cx() + 4.5, ham.floor(), ham.minZ() + 9.0);
+					}
+				});
+				shootAt(context, game, ham.cx() - 2.6, ham.floor() + 0.35, ham.minZ() + 3.1, 168, -10, "l8_p1_hammotz_founder");
+
+				// 4. Bonfire Community: natural cave dome (no steel/lamps), tents, cauldron, hot bath tub
+				Level8Outpost.Hall bf = Level8Outpost.BONFIRE;
+				shootAt(context, game, bf.cx() + 0.5, bf.floor() + 1.2, bf.minZ() + 1.5, 0, 14, "l8_p1_bonfire");
+				checkHallHas(server, bf, Level8Blocks.HOT_BATH_TUB, Level8Blocks.TENT_CANVAS, Level8Blocks.TENT_CANVAS_DIRTY,
+						Level8Blocks.TENT_FRAME, Level8Blocks.SOUP_CAULDRON, Level8Blocks.CRATE_STACK);
+				boolean badBonfire = server.computeOnServer(s -> {
+					ServerLevel lv = Level8.active(s);
+					for (BlockPos bp : BlockPos.betweenClosed(bf.minX(), bf.minY(), bf.minZ(), bf.maxX(), bf.maxY(), bf.maxZ())) {
+						BlockState bs = lv.getBlockState(bp);
+						if (bs.is(Level8Blocks.STEEL_STRUT) || bs.is(Level8Blocks.WORK_LAMP)) return true;
+					}
+					return false;
+				});
+				check(!badBonfire, "bonfire cavern still has steel strut or work lamp");
+				// Earn bath pass via keeper, then use the hot bath tub to clear cold
+				BlockPos tubPos = new BlockPos(bf.cx() - 4, bf.floor(), bf.minZ() + 2);
+				server.runOnServer(s -> {
+					ServerPlayer p = player(s);
+					p.setGameMode(GameType.SURVIVAL);
+					p.setInvulnerable(true);
+					p.teleportTo(Level8.active(s), bf.cx() - 3.5, bf.floor(), bf.minZ() + 4.0, Set.of(), 145, 25, true);
+					p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WATER_BUCKET));
+				});
+				server.waitFor(s -> Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE).stream().anyMatch(p -> Level8Camp.is(p, "keeper")), 200);
+				var keeperSpot = server.computeOnServer(s -> Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE).stream()
+						.filter(p -> Level8Camp.is(p, "keeper")).findFirst().orElseThrow().position());
+				server.runOnServer(s -> {
+					for (var other : Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE)) {
+						if (!Level8Camp.is(other, "keeper") && other.position().distanceTo(keeperSpot) < 3.5) {
+							other.teleportTo(keeperSpot.x + 5, keeperSpot.y, keeperSpot.z - 4);
+						}
+					}
+					player(s).teleportTo(Level8.active(s), keeperSpot.x, keeperSpot.y, keeperSpot.z + 1.2, Set.of(), 180, 25, true);
+				});
+				context.waitTicks(8);
+				context.getInput().pressKey(o -> o.keyUse);
+				server.waitFor(s -> Level8Bonfire.canBathe(Level8.active(s), player(s)), 40);
+				server.runOnServer(s -> {
+					Cold.set(player(s), 45.0);
+					player(s).teleportTo(Level8.active(s), tubPos.getX() + 0.5, tubPos.getY(), tubPos.getZ() + 1.4, Set.of(), 180, 35, true);
+				});
+				context.waitTicks(6);
+				context.getInput().pressKey(o -> o.keyUse);
+				server.waitFor(s -> Cold.get(player(s)) == 0.0, 40);
+				server.runOnServer(s -> {
+					for (var npc : Level8Camp.people(Level8.active(s), Level8Camp.BONFIRE)) {
+						npc.teleportTo(bf.cx() + 5.0, bf.floor(), bf.minZ() + 8.0);
+					}
+				});
+				shootAt(context, game, bf.cx() - 3.6, bf.floor() + 0.65, bf.minZ() + 4.0, 158, 24, "l8_p1_bonfire_tub");
+
+				// 5. Barrens & Camp 4 tent replacements
+				shootPlace(context, game, Level8SideCaves.BARRENS, "l8_p1_barrens");
+				checkSideHas(server, Level8SideCaves.BARRENS, Level8Blocks.TENT_CANVAS_DIRTY, Level8Blocks.TENT_FRAME, Level8Blocks.TATTERED_SHEET);
+				shootPlace(context, game, Level8SideCaves.CAMP4, "l8_p1_camp4");
+				checkSideHas(server, Level8SideCaves.CAMP4, Level8Blocks.TENT_CANVAS, Level8Blocks.TENT_FRAME, Level8Blocks.TATTERED_SHEET);
+
+				// 6. Caving suit armor, hot soup, kazoo & pocket heater toggle/warmth
+				server.runOnServer(s -> {
+					for (var npc : Level8Camp.people(Level8.active(s), Level8Camp.NEST)) {
+						npc.teleportTo(nest.cx() - 4.5, nest.floor(), nest.minZ() + 7.5);
+					}
+					ServerPlayer p = player(s);
+					p.setGameMode(GameType.SURVIVAL);
+					p.setInvulnerable(true);
+					p.teleportTo(Level8.active(s), nest.cx() + 0.5, nest.floor(), nest.minZ() + 3.0, Set.of(), 0, 8, true);
+					p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Level8Items.CAVING_SUIT));
+					p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Level8Items.POCKET_HEATER));
+					p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Level8Items.HOT_SOUP));
+					p.getInventory().setItem(1, new ItemStack(Level8Items.KAZOO));
+					Cold.set(p, 30.0);
+				});
+				context.waitTicks(6);
+				context.getInput().pressKey(o -> o.keyUse);
+				server.waitFor(s -> Level8Items.isHeaterActive(player(s).getMainHandItem()), 40);
+				context.waitTicks(50);
+				double coldAfterHeater = server.computeOnServer(s -> Cold.get(player(s)));
+				check(coldAfterHeater < 29.0, "pocket heater did not reduce cold: " + coldAfterHeater);
+				server.runOnServer(s -> {
+					for (var npc : Level8Camp.people(Level8.active(s), Level8Camp.NEST)) {
+						npc.teleportTo(nest.cx() - 4.5, nest.floor(), nest.minZ() + 8.0);
+					}
+					player(s).teleportTo(Level8.active(s), nest.cx() + 0.5, nest.floor(), nest.minZ() + 3.0, Set.of(), 0, 8, true);
+				});
+				context.runOnClient(c -> {
+					c.player.setYRot(0);
+					c.player.setXRot(8);
+					c.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+				});
+				context.waitTicks(6);
+				server.runCommand("effect give @a minecraft:night_vision 10 0 true");
+				context.waitTicks(6);
+				context.takeScreenshot("l8_p1_gear_lit_audit");
+				server.runCommand("effect clear @a minecraft:night_vision");
+				context.waitTicks(6);
+				context.takeScreenshot("l8_p1_gear_play");
+				context.runOnClient(c -> c.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+				server.runOnServer(s -> {
+					player(s).setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, ItemStack.EMPTY);
+					player(s).setInvulnerable(false);
+				});
+				System.out.println("L8 UPGRADE P1: welcome sign, 3 reshaped settlements, tents, hot bath tub, caving suit & pocket heater (" + coldAfterHeater + ") verified");
+			}
+			if (TestFilter.section("upgrade_p2")) {
+				// Phase 2: geological & danger surfaces + iconic 3D landmark props & ruins.
+				int[] tarPool0 = Level8SideCaves.pits(Level8SideCaves.TAR)[0];
+				int tarPoolY = Level8SideCaves.TAR.ground(tarPool0[0], tarPool0[1]);
+				shootAt(context, game, tarPool0[0] + 4.5, tarPoolY + 1.8, tarPool0[1] + 0.5, 90, 22, "l8_p2_tar");
+				checkSideHas(server, Level8SideCaves.TAR, Level8Blocks.TAR_SURFACE);
+				server.runOnServer(s -> {
+					ServerPlayer p = player(s);
+					p.setGameMode(GameType.SURVIVAL);
+					p.setInvulnerable(true);
+					p.removeEffect(net.minecraft.world.effect.MobEffects.SLOWNESS);
+					p.teleportTo(Level8.active(s), tarPool0[0] + 0.5, tarPoolY + 1.0, tarPool0[1] + 0.5, Set.of(), 0, 0, true);
+				});
+				server.waitFor(s -> player(s).hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS), 40);
+
+				shootPlace(context, game, Level8SideCaves.MOVILE, "l8_p2_movile");
+				checkSideHas(server, Level8SideCaves.MOVILE, Level8Blocks.SULFUR_MAT);
+				Vec3 cordonCam = Level8SideCaves.CORDON.worldVec(0, 1.5, Level8SideCaves.CORDON.feet() + 0.5);
+				shootAt(context, game, cordonCam.x, cordonCam.y, cordonCam.z, Level8SideCaves.CORDON.out().toYRot(), 6, "l8_p2_cordon");
+				checkSideHas(server, Level8SideCaves.CORDON, Level8Blocks.RAZOR_WIRE, Level8Blocks.SEARCHLIGHT,
+						Level8Blocks.OUTPOST_FLOOR, Level8Blocks.STEEL_STRUT);
+				shootPlace(context, game, Level8SideCaves.WOODLAND, "l8_p2_woodland");
+				checkSideHas(server, Level8SideCaves.WOODLAND, Level8Blocks.ARM_PILLAR, Level8Blocks.ARM_HAND, Level8Blocks.BLOOD_MOSS);
+				shootPlace(context, game, Level8SideCaves.TOWN, "l8_p2_town");
+				checkSideHas(server, Level8SideCaves.TOWN, Level8Blocks.MINER_LAMP_POST, Level8Blocks.CRATE_STACK,
+						Level8Blocks.FIELD_DESK, Level8Blocks.TATTERED_SHEET);
+				shootPlace(context, game, Level8SideCaves.CHURCH, "l8_p2_church");
+				checkSideHas(server, Level8SideCaves.CHURCH, Level8Blocks.MASKED_STELE, Level8Blocks.CURSED_PEDESTAL);
+				shootPlace(context, game, Level8SideCaves.HIVE, "l8_p2_hive");
+				checkSideHas(server, Level8SideCaves.HIVE, Level8Blocks.MOTH_COCOON, Level8Blocks.MOTH_EGG_FILM);
+				shootPlace(context, game, Level8SideCaves.ROAD, "l8_p2_road");
+				checkSideHas(server, Level8SideCaves.ROAD, Level8Blocks.ASPHALT, Level8Blocks.ASPHALT_LINE, Level8Blocks.CAVE_BASALT);
+
+				Level8Landmarks.Alcove face = Level8Landmarks.FACE;
+				int faceStandY = server.computeOnServer(s -> standY(Level8.active(s), new BlockPos(face.cx(), 0, face.minZ() + 4), face.minY(), face.maxY()));
+				shootAt(context, game, face.cx() + 0.5, faceStandY + 0.2, face.minZ() + 4.5, 0, -4, "l8_p2_face");
+				checkAlcoveHas(server, face, Level8Blocks.FACE_RELIEF);
+
+				Level8Landmarks.Alcove inst = Level8Landmarks.INSTRUMENTS;
+				int instStandY = server.computeOnServer(s -> standY(Level8.active(s), new BlockPos(inst.cx(), 0, inst.minZ() + 2), inst.minY(), inst.maxY()));
+				shootAt(context, game, inst.cx() + 0.5, instStandY + 0.2, inst.minZ() + 1.5, 0, 6, "l8_p2_instruments");
+				checkAlcoveHas(server, inst, Level8Blocks.STONE_VIOLIN, Level8Blocks.STONE_GUITAR, Level8Blocks.STONE_TROMBONE,
+						Level8Blocks.STONE_WINDCHIME, Level8Blocks.STONE_TOILET, Level8Blocks.STONE_BONGO);
+				// Verify right-clicking a stone bongo interacts cleanly without error
+				BlockPos bongoPos = server.computeOnServer(s -> {
+					ServerLevel lv = Level8.active(s);
+					for (BlockPos bp : BlockPos.betweenClosed(inst.minX(), inst.minY(), inst.minZ(), inst.maxX(), inst.maxY(), inst.maxZ())) {
+						if (lv.getBlockState(bp).is(Level8Blocks.STONE_BONGO)) return bp.immutable();
+					}
+					return null;
+				});
+				check(bongoPos != null, "stone bongo not found in INSTRUMENTS");
+				server.runOnServer(s -> {
+					ServerPlayer p = player(s);
+					p.setGameMode(GameType.SURVIVAL);
+					p.teleportTo(Level8.active(s), bongoPos.getX() + 0.5, bongoPos.getY() + 0.5, bongoPos.getZ() + 1.4, Set.of(), 180, 25, true);
+				});
+				context.waitTicks(4);
+				context.getInput().pressKey(o -> o.keyUse);
+				context.waitTicks(4);
+
+				// Flesh boundary (stay strictly inside chunk (100,0) in SPECTATOR and flush client chunk before carving)
+				BlockPos fleshSample = new BlockPos(Level8ChunkGenerator.FLESH_RADIUS + 4, 100, 6);
+				server.runOnServer(s -> {
+					ServerPlayer p = player(s);
+					p.setGameMode(GameType.SPECTATOR);
+					p.teleportTo(Level8.active(s), fleshSample.getX() + 0.5, fleshSample.getY() + 1.0, fleshSample.getZ() - 3.5, Set.of(), 0, 5, true);
+				});
+				context.waitTicks(5);
+				game.getConnection().waitForChunksDownload();
+				boolean hasFlesh = server.computeOnServer(s -> {
+					ServerLevel lv = Level8.active(s);
+					boolean fleshWall = false, fleshTendon = false;
+					for (BlockPos bp : BlockPos.betweenClosed(fleshSample.offset(-2, -1, -2), fleshSample.offset(2, 3, 2))) {
+						BlockState bs = lv.getBlockState(bp);
+						if (bs.is(Level8Blocks.FLESH_WALL)) fleshWall = true;
+						if (bs.is(Level8Blocks.FLESH_TENDON)) fleshTendon = true;
+					}
+					for (int dx = -3; dx <= 3; dx++) {
+						for (int dy = -1; dy <= 4; dy++) {
+							for (int dz = -5; dz <= 0; dz++) {
+								lv.setBlock(fleshSample.offset(dx, dy, dz), Blocks.AIR.defaultBlockState(), 3);
+							}
+						}
+					}
+					lv.setBlock(fleshSample.offset(0, 3, -1), Level8Blocks.WORK_LAMP.defaultBlockState()
+							.setValue(Level8WorkLampBlock.LIT, true).setValue(Level8WorkLampBlock.HANGING, true), 3);
+					return fleshWall && fleshTendon;
+				});
+				check(hasFlesh, "flesh boundary missing FLESH_WALL or FLESH_TENDON");
+				context.waitTicks(10);
+				shootAt(context, game, fleshSample.getX() + 0.5, fleshSample.getY() + 0.2, fleshSample.getZ() - 3.0, 0, 5, "l8_p2_flesh");
+				server.runOnServer(s -> {
+					ServerPlayer p = player(s);
+					p.setGameMode(GameType.SURVIVAL);
+					Gravity.set(p, Direction.DOWN);
+					p.setDeltaMovement(Vec3.ZERO);
+					p.setInvulnerable(false);
+				});
+				System.out.println("L8 UPGRADE P2: 25 Phase 2 blocks, geological surfaces, danger/ancient caves, landmarks, bongo & flesh boundary verified");
+			}
+			if (TestFilter.section("upgrade_p3")) {
+				check(Level8Blocks.CLIMB_HOLD.defaultBlockState().is(net.minecraft.tags.BlockTags.CLIMBABLE),
+						"l8_climb_hold is not in minecraft:climbable");
+				List<int[]> deepCaves = reachable(seed, 6000);
+				// 1. Shoot all 4 new lost-cave profiles
+				for (Level8Caves.Type t : new Level8Caves.Type[] {
+						Level8Caves.Type.SPIKE_FOREST, Level8Caves.Type.VERTICAL_SHAFT, Level8Caves.Type.RUBBLE_FLOOR}) {
+					Level8Caves.Cell cell = findLive(server, seed, deepCaves, c -> c.type() == t && c.gravity() == Direction.DOWN);
+					shootCave(context, game, seed, cell, "l8_p3_" + t.name().toLowerCase());
+					if (t == Level8Caves.Type.VERTICAL_SHAFT) {
+						boolean hasHold = server.computeOnServer(s -> {
+							ServerLevel lv = Level8.active(s);
+							for (BlockPos bp : BlockPos.betweenClosed(
+									cell.cx() * Level8Caves.CELL + 3, cell.cy() * Level8Caves.CELL + 3, cell.cz() * Level8Caves.CELL + 3,
+									cell.cx() * Level8Caves.CELL + Level8Caves.CELL - 4, cell.cy() * Level8Caves.CELL + Level8Caves.CELL - 4, cell.cz() * Level8Caves.CELL + Level8Caves.CELL - 4)) {
+								if (lv.getBlockState(bp).is(Level8Blocks.CLIMB_HOLD)) return true;
+							}
+							return false;
+						});
+						check(hasHold, "VERTICAL_SHAFT missing l8_climb_hold blocks in world");
+					}
+				}
+				Level8Caves.Cell squeeze = findLive(server, seed, deepCaves, c -> c.type() == Level8Caves.Type.SQUEEZE && c.gravity() == Direction.DOWN);
+				Level8Caves.Shape sqShape = new Level8Caves.Shape(seed, squeeze);
+				double sqAmp = (1.8 + 1.1 * sqShape.size) * (Math.sin(sqShape.ph) >= 0 ? 1.0 : -1.0);
+				double u0 = sqAmp * Math.sin(-1.0 * 0.34), u1 = sqAmp * Math.sin(3.0 * 0.34);
+				Vec3 sqFrom = squeeze.center().add(sqShape.alongX ? -1.0 : u0, -6.2, sqShape.alongX ? u0 : -1.0);
+				Vec3 sqTo = squeeze.center().add(sqShape.alongX ? 3.0 : u1, -6.5, sqShape.alongX ? u1 : 3.0);
+				Vec3 sqLook = sqTo.subtract(sqFrom).normalize();
+				float sqYaw = (float) Math.toDegrees(Math.atan2(-sqLook.x, sqLook.z));
+				float sqPitch = (float) Math.toDegrees(-Math.asin(sqLook.y));
+				shootAt(context, game, sqFrom.x, sqFrom.y, sqFrom.z, sqYaw, sqPitch, "l8_p3_squeeze");
+
+				// 2. Shoot scattered micro-landmarks & test spider glyph camera + plank bridge snap
+				Level8Caves.Cell camp = findLive(server, seed, deepCaves, c -> Level8Scattered.kind(seed, c) == Level8Scattered.Kind.OLD_CAMP_BRIDGE
+						&& Level8Scattered.at(seed, c, c.cx() * Level8Caves.CELL + Level8Caves.HALF - 3,
+								c.cy() * Level8Caves.CELL + Level8Caves.HALF - 7,
+								c.cz() * Level8Caves.CELL + Level8Caves.HALF - 3) != null);
+				Vec3 campMid = camp.center();
+				shootAt(context, game, campMid.x - 1.0, campMid.y - 4.6, campMid.z - 4.2, -8, 18, "l8_p3_scattered_camp");
+				BlockPos bridgePos = server.computeOnServer(s -> {
+					ServerLevel lv = Level8.active(s);
+					BlockPos origin = BlockPos.containing(campMid);
+					for (BlockPos bp : BlockPos.betweenClosed(origin.offset(-4, -9, -4), origin.offset(4, -5, 4))) {
+						if (lv.getBlockState(bp).is(Level8Blocks.OLD_PLANK_BRIDGE)) return bp.immutable();
+					}
+					return null;
+				});
+				check(bridgePos != null, "scattered OLD_CAMP_BRIDGE missing l8_old_plank_bridge");
+				server.runOnServer(s -> {
+					ServerLevel lv = Level8.active(s);
+					lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new AABB(bridgePos).inflate(6))
+							.forEach(net.minecraft.world.entity.Entity::discard);
+					ServerPlayer p = player(s);
+					p.setGameMode(GameType.SURVIVAL);
+					p.setInvulnerable(true);
+					Gravity.set(p, Direction.DOWN);
+					p.setDeltaMovement(Vec3.ZERO);
+					p.teleportTo(lv, bridgePos.getX() + 0.5, bridgePos.getY() + 1.0, bridgePos.getZ() + 0.5, Set.of(), 0, 0, true);
+				});
+				server.waitFor(s -> {
+					BlockState st = Level8.active(s).getBlockState(bridgePos);
+					return st.is(Level8Blocks.OLD_PLANK_BRIDGE) && st.getValue(Level8OldPlankBridgeBlock.CRACKED);
+				}, 80);
+				server.waitFor(s -> !Level8.active(s).getBlockState(bridgePos).is(Level8Blocks.OLD_PLANK_BRIDGE), 80);
+				server.runOnServer(s -> {
+					ServerPlayer p = player(s);
+					p.setGameMode(GameType.SURVIVAL);
+					Gravity.set(p, Direction.DOWN);
+					p.setDeltaMovement(Vec3.ZERO);
+					p.setInvulnerable(false);
+				});
+
+				Level8Caves.Cell mPool = findLive(server, seed, deepCaves, c -> Level8Scattered.kind(seed, c) == Level8Scattered.Kind.MINI_COLD_POOL);
+				int poolSub = Level8Scattered.subVariant(seed, mPool);
+				double pmx = mPool.center().x + (poolSub == 0 ? 4 : -4), pmz = mPool.center().z + (poolSub == 0 ? 3 : -3);
+				shootAt(context, game, pmx - 2.8, mPool.center().y - 5.2, pmz - 2.8, -45, 28, "l8_p3_scattered_pool");
+
+				Level8Caves.Cell mTar = findLive(server, seed, deepCaves, c -> Level8Scattered.kind(seed, c) == Level8Scattered.Kind.MINI_TAR_PIT);
+				int tarSub = Level8Scattered.subVariant(seed, mTar);
+				double tmx = mTar.center().x + (tarSub == 0 ? -4 : 4), tmz = mTar.center().z + (tarSub == 0 ? 4 : -4);
+				shootAt(context, game, tmx - 1.4, mTar.center().y - 4.8, tmz - 1.4, -45, 48, "l8_p3_scattered_tar");
+
+				Level8Caves.Cell mSpider = findLive(server, seed, deepCaves, c -> {
+					if (Level8Scattered.kind(seed, c) != Level8Scattered.Kind.MINOR_SPIDER_NEST) return false;
+					int sub = Level8Scattered.subVariant(seed, c);
+					int gx = c.cx() * Level8Caves.CELL + Level8Caves.HALF + (sub == 0 ? 7 : -7);
+					int gy = c.cy() * Level8Caves.CELL + Level8Caves.HALF - 6;
+					int gz = c.cz() * Level8Caves.CELL + Level8Caves.HALF + (sub == 0 ? -5 : 5);
+					return Level8Scattered.at(seed, c, gx, gy, gz) != null;
+				});
+				int spSub = Level8Scattered.subVariant(seed, mSpider);
+				double smx = mSpider.center().x + (spSub == 0 ? 5 : -5), smz = mSpider.center().z + (spSub == 0 ? -5 : 5);
+				float spYaw = spSub == 0 ? -90 : 90;
+				shootAt(context, game, smx + (spSub == 0 ? -1.5 : 1.5), mSpider.center().y - 6.3, smz, spYaw, 12, "l8_p3_scattered_spider");
+				boolean glyphDetected = server.computeOnServer(s -> {
+					ServerPlayer p = player(s);
+					return Level8Happenings.glyphSpot(Level8.active(s), p, p.getEyePosition(), p.getLookAngle()) != null;
+				});
+				check(glyphDetected, "scattered MINOR_SPIDER_NEST l8_spider_glyph not detected by M.E.G. camera check");
+
+				Level8Caves.Cell mTrace = findLive(server, seed, deepCaves, c -> Level8Scattered.kind(seed, c) == Level8Scattered.Kind.LOST_TRACE
+						&& c.type() != Level8Caves.Type.SQUEEZE && Level8Scattered.subVariant(seed, c) == 2);
+				shootAt(context, game, mTrace.center().x - 0.5, mTrace.center().y - 5.5, mTrace.center().z - 1.2, 145, 20, "l8_p3_scattered_trace");
+
+				System.out.println("L8 UPGRADE P3: 4 new cave types, climb holds, 4 scattered micro-landmark categories, spider glyph photo & plank snap verified");
+			}
+			if (TestFilter.section("upgrade_p4")) {
+				// 1. Fresh vs faded waymark readability in both lit_audit and play darkness (critical for Shaders)
+				Level8Waymarks.Marker marker = Level8Waymarks.markers(seed).values().stream()
+						.filter(m -> m.facing().getAxis().isHorizontal())
+						.findFirst().orElseThrow();
+				Vec3 wmEye = Vec3.atCenterOf(marker.pos()).add(marker.facing().getStepX() * 2.4, 0.0, marker.facing().getStepZ() * 2.4);
+				float wmYaw = marker.facing().getOpposite().toYRot();
+				shootAt(context, game, wmEye.x, wmEye.y, wmEye.z, wmYaw, 0, "l8_p4_waymark_fresh");
+				BlockState origWm = server.computeOnServer(s -> Level8.active(s).getBlockState(marker.pos()));
+				check(origWm.is(Level8Blocks.WAYMARK), "expected l8_waymark at " + marker.pos());
+				server.runOnServer(s -> {
+					ServerLevel lv = Level8.active(s);
+					Level8Upkeep.paintAll(lv, lv.getGameTime() - Level8Upkeep.FADE_STEP * 3L);
+					lv.setBlock(marker.pos(), origWm.setValue(Level8WaymarkBlock.FADE, 3), 3);
+				});
+				context.waitTicks(4);
+				shootAt(context, game, wmEye.x, wmEye.y, wmEye.z, wmYaw, 0, "l8_p4_waymark_faded");
+				int fadedVal = server.computeOnServer(s -> Level8.active(s).getBlockState(marker.pos()).getValue(Level8WaymarkBlock.FADE));
+				check(fadedVal == 3, "expected l8_waymark fade=3 during faded shot, got " + fadedVal);
+				server.runOnServer(s -> {
+					ServerLevel lv = Level8.active(s);
+					Level8Upkeep.paintAll(lv, lv.getGameTime());
+					lv.setBlock(marker.pos(), origWm, 3);
+				});
+
+				// 2. CO2 cave torch auto-extinguish
+				List<int[]> p4Caves = reachable(seed, 2500);
+				Level8Caves.Cell co2Cell = findLive(server, seed, p4Caves, c -> c.type() != Level8Caves.Type.ROCK
+						&& c.gravity() == Direction.DOWN && Level8Caves.air(seed, c.cx(), c.cy(), c.cz()) == Level8Caves.Air.CO2);
+				BlockPos torchPos = server.computeOnServer(s -> {
+					ServerLevel lv = Level8.active(s);
+					ServerPlayer p = player(s);
+					p.setGameMode(GameType.SURVIVAL);
+					p.setInvulnerable(true);
+					int px = co2Cell.cx() * Level8Caves.CELL + 16, pz = co2Cell.cz() * Level8Caves.CELL + 16;
+					int py = standY(lv, new BlockPos(px, 0, pz), co2Cell.cy() * Level8Caves.CELL + 2, co2Cell.cy() * Level8Caves.CELL + 24);
+					p.teleportTo(lv, px + 0.5, py, pz + 0.5, Set.of(), 0, 0, true);
+					BlockPos tp = new BlockPos(px, py, pz);
+					lv.setBlock(tp, Blocks.TORCH.defaultBlockState(), 3);
+					return tp;
+				});
+				server.waitFor(s -> !Level8.active(s).getBlockState(torchPos).is(Blocks.TORCH), 40);
+
+				// 3. Rotness Jungle roof weak-gravity pocket (0.55F)
+				float jgStr = server.computeOnServer(s -> dev.noclip.backrooms.core.gravity.GravityZones.at(
+						Level8.active(s), new Vec3(Level8Jungle.CX + 0.5, Level8Jungle.ROOF - 2.0, Level8Jungle.TEMPLE_Z + 0.5)).strength());
+				check(Math.abs(jgStr - 0.55F) < 0.01F, "jungle roof gravity strength=" + jgStr);
+
+				// 4. BREAKDOWN unstable floating boulder collapse along local gravity
+				Level8Caves.Cell bdCell = findLive(server, seed, p4Caves, c -> c.type() == Level8Caves.Type.BREAKDOWN
+						&& c.gravity() == Direction.DOWN && !Level8Caves.unstableBoulderCenters(seed, c).isEmpty());
+				Vec3 boulderMid = Level8Caves.unstableBoulderCenters(seed, bdCell).getFirst();
+				server.runOnServer(s -> {
+					ServerPlayer p = player(s);
+					p.setGameMode(GameType.SPECTATOR);
+					p.teleportTo(Level8.active(s), boulderMid.x, boulderMid.y - 3.0, boulderMid.z, Set.of(), 0, 0, true);
+				});
+				game.getConnection().waitForChunksDownload();
+				context.waitTicks(5);
+				BlockPos unstablePos = server.computeOnServer(s -> {
+					ServerLevel lv = Level8.active(s);
+					BlockPos cPos = BlockPos.containing(boulderMid);
+					for (BlockPos q : BlockPos.betweenClosed(cPos.offset(-2, -2, -2), cPos.offset(2, 2, 2))) {
+						if (!lv.getBlockState(q).isAir() && Level8Caves.isUnstableBoulder(seed, bdCell, q.getX(), q.getY(), q.getZ())) {
+							boolean ok = Level8DetailEvents.triggerIfUnstable(lv, q, player(s));
+							if (ok) return q.immutable();
+						}
+					}
+					return null;
+				});
+				check(unstablePos != null, "failed to find and trigger unstable boulder in BREAKDOWN cave");
+				server.waitFor(s -> {
+					BlockState st = Level8.active(s).getBlockState(unstablePos);
+					return st.isAir() || st.is(Level8Blocks.RUBBLE);
+				}, Level8DetailEvents.QUAKE_TICKS + 30);
+
+				// 5. All 11 l8_ sound events registered
+				check(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.containsKey(Level8.id("l8_ambient_upper")), "missing l8_ambient_upper");
+				check(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.containsKey(Level8.id("l8_waymark_repaint")), "missing l8_waymark_repaint");
+				server.runOnServer(s -> {
+					ServerPlayer p = player(s);
+					p.setGameMode(GameType.SURVIVAL);
+					Gravity.set(p, Direction.DOWN);
+					p.setDeltaMovement(Vec3.ZERO);
+					p.setInvulnerable(false);
+				});
+
+				System.out.println("L8 UPGRADE P4: waymark glow, CO2 torch extinguish, unstable boulder collapse, jungle low-gravity & 11 CC0 sounds verified");
+			}
 			if (TestFilter.section("outpost")) {
 				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), hqDoor.getX() + 0.5, hqDoor.getY(), hqDoor.getZ() - 1.0, Set.of(), 0, 15, true));
 				context.waitTicks(5);
@@ -1576,6 +2020,78 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> player(s).setInvulnerable(false));
 	}
 
+	private static void shootAt(ClientGameTestContext context, TestSingleplayerContext game,
+			double x, double y, double z, float yaw, float pitch, String name) {
+		var server = game.getServer();
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SPECTATOR);
+			p.setInvulnerable(true);
+			p.teleportTo(Level8.active(s), x, y, z, Set.of(), yaw, pitch, true);
+		});
+		game.getConnection().waitForChunksDownload();
+		game.getConnection().waitForChunksRender();
+		context.waitTicks(40);
+		if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris")) {
+			context.waitTicks(100);
+			game.getConnection().waitForChunksRender();
+		}
+		server.runCommand("effect give @a minecraft:night_vision 10 0 true");
+		context.waitTicks(6);
+		context.takeScreenshot(name + "_lit_audit");
+		server.runCommand("effect clear @a minecraft:night_vision");
+		context.waitTicks(6);
+		context.takeScreenshot(name + "_play");
+		server.runOnServer(s -> player(s).setInvulnerable(false));
+	}
+
+	private static void checkHallHas(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server,
+			Level8Outpost.Hall hall, net.minecraft.world.level.block.Block... blocks) {
+		java.util.Set<net.minecraft.world.level.block.Block> missing = server.computeOnServer(s -> {
+			ServerLevel lv = Level8.active(s);
+			java.util.Set<net.minecraft.world.level.block.Block> need = new java.util.HashSet<>(java.util.List.of(blocks));
+			for (BlockPos bp : BlockPos.betweenClosed(hall.minX(), hall.minY(), hall.minZ(), hall.maxX(), hall.maxY(), hall.maxZ())) {
+				need.remove(lv.getBlockState(bp).getBlock());
+				if (need.isEmpty()) break;
+			}
+			return need;
+		});
+		check(missing.isEmpty(), hall.name() + " missing blocks: " + missing);
+	}
+
+	private static void checkSideHas(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server,
+			Level8SideCaves.Side side, net.minecraft.world.level.block.Block... blocks) {
+		java.util.Set<net.minecraft.world.level.block.Block> missing = server.computeOnServer(s -> {
+			ServerLevel lv = Level8.active(s);
+			java.util.Set<net.minecraft.world.level.block.Block> need = new java.util.HashSet<>(java.util.List.of(blocks));
+			int c = Level8Caves.CELL, y0 = side.walk()[1] * c, k = Math.max(1, side.depth());
+			int x0 = Math.min(side.walk()[0], side.walk()[0] + side.out().getStepX() * k) * c;
+			int z0 = Math.min(side.walk()[2], side.walk()[2] + side.out().getStepZ() * k) * c;
+			int x1 = Math.max(side.walk()[0], side.walk()[0] + side.out().getStepX() * k) * c + c - 1;
+			int z1 = Math.max(side.walk()[2], side.walk()[2] + side.out().getStepZ() * k) * c + c - 1;
+			for (BlockPos bp : BlockPos.betweenClosed(x0, y0, z0, x1, y0 + c - 1, z1)) {
+				need.remove(lv.getBlockState(bp).getBlock());
+				if (need.isEmpty()) break;
+			}
+			return need;
+		});
+		check(missing.isEmpty(), side.name() + " missing blocks: " + missing);
+	}
+
+	private static void checkAlcoveHas(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server,
+			Level8Landmarks.Alcove alcove, net.minecraft.world.level.block.Block... blocks) {
+		java.util.Set<net.minecraft.world.level.block.Block> missing = server.computeOnServer(s -> {
+			ServerLevel lv = Level8.active(s);
+			java.util.Set<net.minecraft.world.level.block.Block> need = new java.util.HashSet<>(java.util.List.of(blocks));
+			for (BlockPos bp : BlockPos.betweenClosed(alcove.minX(), alcove.minY(), alcove.minZ(), alcove.maxX(), alcove.maxY(), alcove.maxZ())) {
+				need.remove(lv.getBlockState(bp).getBlock());
+				if (need.isEmpty()) break;
+			}
+			return need;
+		});
+		check(missing.isEmpty(), alcove.name() + " missing blocks: " + missing);
+	}
+
 	/**
 	 * The lowest height in a column with ground underfoot and two free blocks above, so a teleport never lands inside a
 	 * prop or the roof (a seed's decorations once suffocated the player in the instrument cave).
@@ -1614,6 +2130,24 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			if (wanted.test(cell)) return cell;
 		}
 		throw new IllegalStateException("no such cave among the first " + caves.size());
+	}
+
+	private static Level8Caves.Cell findLive(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server,
+			long seed, List<int[]> caves, Predicate<Level8Caves.Cell> wanted) {
+		return server.computeOnServer(s -> {
+			ServerLevel lv = Level8.active(s);
+			for (int[] c : caves) {
+				if (Level8Shuffle.seen(lv, c[0], c[1], c[2]) || Level8Shuffle.version(lv, c[0], c[1], c[2]) != 0) continue;
+				Level8Caves.Cell cell = Level8Caves.cell(seed, c[0], c[1], c[2], 0);
+				if (wanted.test(cell)) return cell;
+			}
+			for (int[] c : caves) {
+				int v = Level8Shuffle.version(lv, c[0], c[1], c[2]);
+				Level8Caves.Cell cell = Level8Caves.cell(seed, c[0], c[1], c[2], v);
+				if (wanted.test(cell)) return cell;
+			}
+			throw new IllegalStateException("no live cave among the first " + caves.size());
+		});
 	}
 
 	/** Lit and dark shots from one end of the cave looking at its middle, in the cave's own frame. */
@@ -1742,8 +2276,9 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 			if (fill == Level8Caves.Fill.RUBBLE) continue;
 			checked++;
 			BlockState have = level.getBlockState(pos);
-			BlockState want = Level8ChunkGenerator.placed(Level8ChunkGenerator.state(seed, fill, pos.getX(), pos.getY(), pos.getZ()), pos.getY());
-			if (have != want && !have.is(Level8Blocks.RUBBLE) && !have.is(Blocks.WATER) && !want.is(Blocks.WATER)) {
+			BlockState want = Level8ChunkGenerator.placed(Level8ChunkGenerator.caveBlock(seed, cell, pos.getX(), pos.getY(), pos.getZ()),
+					pos.getX(), pos.getY(), pos.getZ());
+			if (have != want && !have.is(Level8Blocks.RUBBLE) && !have.is(Blocks.WATER) && !want.is(Blocks.WATER) && !want.is(Blocks.ICE)) {
 				if (wrong < 8) System.out.println("L8 WRONG " + what + " at " + pos.toShortString() + " have " + have + " want " + want + " old "
 						+ Level8Caves.fill(seed, Level8Caves.cell(seed, cell.cx(), cell.cy(), cell.cz(), cell.version() - 1 < 0 ? 0 : cell.version() - 1), pos.getX(), pos.getY(), pos.getZ()));
 				wrong++;

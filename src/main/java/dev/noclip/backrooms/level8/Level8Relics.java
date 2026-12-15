@@ -38,16 +38,14 @@ import org.jspecify.annotations.Nullable;
  * What lives in the B16 landmarks (Level8Landmarks):
  * <ul>
  *   <li>The neat corpses (附件 #11): a seated body in the orange caving suit, a dented skull; once, his backpack (a
- *       flashlight and spare batteries) and his suit are yours to take, for 5 sanity.</li>
+ *       pocket heater, flashlight and spare batteries) and his suit are yours to take, for 5 sanity.</li>
  *   <li>The kazoo under the notched stalactite in the stone instrument cave (附件 #16), once per opening of the level.</li>
  *   <li>The stone wind chime (微小事件 5): brush against it and the cave rings for a long while; anything hostile near
  *       comes to see.</li>
  *   <li>The glimmer guide in the Multidimensional Path (附件 #12): a blue-green glow hovering in the next passage toward
  *       the way out.</li>
  * </ul>
- * <p>shortcut: the guide is particles, not a creature; the corpse's backpack holds no heater (there is no heater item
- * yet), only a flashlight and batteries; the state is in memory, so a rebuilt level (empty for a while) has its
- * corpses dressed and its kazoo back.
+ * <p>shortcut: the state is in memory, so a rebuilt level (empty for a while) has its corpses dressed and its kazoo back.
  */
 final class Level8Relics {
 	static final String CORPSE_TAG = "noclip_backrooms.l8_corpse";
@@ -115,7 +113,7 @@ final class Level8Relics {
 		if (now >= s.chimeUntil && Math.abs(me.x - chime.x) < 0.8 && Math.abs(me.z - chime.z) < 0.8 && Math.abs(me.y - chime.y) < 2.5) ring(level, s, now);
 		if (now < s.chimeUntil && (s.chimeUntil - now) % 15 == 0 && level.players().getFirst() == player) {
 			float fade = (s.chimeUntil - now) / (float) CHIME_TICKS;
-			level.playSound(null, chime.x, chime.y, chime.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 2.5F * fade + 0.3F, 0.5F + level.getRandom().nextFloat() * 0.4F);
+			level.playSound(null, chime.x, chime.y, chime.z, Level8Sounds.CHIME_RESONANCE, SoundSource.BLOCKS, 1.2F * fade + 0.2F, 0.9F + level.getRandom().nextFloat() * 0.2F);
 		}
 		// The glimmer guide (Entity 35): a real Light Guide hovers ahead and beckons toward the way out.
 		if (player.tickCount % 8 == 0) {
@@ -170,7 +168,7 @@ final class Level8Relics {
 	private static void ring(ServerLevel level, State s, long now) {
 		s.chimeUntil = now + CHIME_TICKS;
 		Vec3 c = chime();
-		level.playSound(null, c.x, c.y, c.z, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 3.0F, 0.6F);
+		level.playSound(null, c.x, c.y, c.z, Level8Sounds.CHIME_RESONANCE, SoundSource.BLOCKS, 1.6F, 0.95F);
 		for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(c, c).inflate(CHIME_REACH), m -> m instanceof Enemy)) {
 			mob.getNavigation().moveTo(c.x, c.y, c.z, 1.0);
 		}
@@ -213,6 +211,7 @@ final class Level8Relics {
 		}
 		stand.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
 		give(player, new ItemStack(Level8Items.CAVING_SUIT));
+		give(player, new ItemStack(Level8Items.POCKET_HEATER));
 		give(player, new ItemStack(BuiltInRegistries.ITEM.getValue(BackroomsMod.id("flashlight"))));
 		give(player, new ItemStack(BuiltInRegistries.ITEM.getValue(BackroomsMod.id("flashlight_battery_pack"))));
 		PlayerRpg.drainSanity(player, STRIP_SANITY);

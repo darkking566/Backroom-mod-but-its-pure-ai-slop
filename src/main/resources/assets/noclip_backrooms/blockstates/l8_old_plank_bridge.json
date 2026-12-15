@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,cracked=false": {
+      "model": "noclip_backrooms:block/level8/l8_old_plank_bridge"
+    },
+    "facing=north,cracked=true": {
+      "model": "noclip_backrooms:block/level8/l8_old_plank_bridge_cracked"
+    },
+    "facing=east,cracked=false": {
+      "model": "noclip_backrooms:block/level8/l8_old_plank_bridge",
+      "y": 90
+    },
+    "facing=east,cracked=true": {
+      "model": "noclip_backrooms:block/level8/l8_old_plank_bridge_cracked",
+      "y": 90
+    },
+    "facing=south,cracked=false": {
+      "model": "noclip_backrooms:block/level8/l8_old_plank_bridge",
+      "y": 180
+    },
+    "facing=south,cracked=true": {
+      "model": "noclip_backrooms:block/level8/l8_old_plank_bridge_cracked",
+      "y": 180
+    },
+    "facing=west,cracked=false": {
+      "model": "noclip_backrooms:block/level8/l8_old_plank_bridge",
+      "y": 270
+    },
+    "facing=west,cracked=true": {
+      "model": "noclip_backrooms:block/level8/l8_old_plank_bridge_cracked",
+      "y": 270
+    }
+  }
+}

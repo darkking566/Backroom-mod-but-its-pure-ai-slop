@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "variant=0": {
+      "model": "noclip_backrooms:block/level8/l8_sulfur_mat_0"
+    },
+    "variant=1": {
+      "model": "noclip_backrooms:block/level8/l8_sulfur_mat_1"
+    }
+  }
+}

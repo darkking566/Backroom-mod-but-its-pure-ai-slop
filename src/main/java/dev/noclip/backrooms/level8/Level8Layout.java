@@ -133,12 +133,13 @@ public final class Level8Layout {
 
 	/** Groups of real-size multi-block or 3D props in a room landmark (rule 4 wants at least 3). */
 	public static int propGroups(Landmark landmark) {
-		// The Empty Nest: three two-cell cots and the two-high headquarters door; Hammotz: three two-cell bunks.
+		// The Empty Nest: three two-cell cots, two-high headquarters door, and two-cell map table; Hammotz: three bunks,
+		// survey map table, and laboratory bench.
 		return switch (landmark) {
-			case EMPTY_NEST -> 4;
-			case HAMMOTZ_BASE -> 3;
-			// The bonfire community: four two-cell bunks.
-			case CAMPFIRE_COMMUNITY -> 4;
+			case EMPTY_NEST -> 5;
+			case HAMMOTZ_BASE -> 5;
+			// The bonfire community: four two-cell bunks, hot bath tub, and two canvas tent canopies.
+			case CAMPFIRE_COMMUNITY -> 7;
 			// The barrens: a dozen-odd tents; the mine: timber frames, a rail line, three machines; the cordon: the wire,
 			// two searchlight posts and the guards' booth.
 			case BARRENS -> 12;

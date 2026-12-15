@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "noclip_backrooms:l7_rope_ladder"
+    "noclip_backrooms:l7_rope_ladder",
+    "noclip_backrooms:l8_climb_hold"
   ]
 }

@@ -1,0 +1,351 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "pack": "noclip_backrooms:block/level8/l8_abandoned_pack",
+    "strap": "noclip_backrooms:block/level8/l8_abandoned_pack_strap",
+    "inside": "noclip_backrooms:block/level8/l8_abandoned_pack_inside",
+    "particle": "noclip_backrooms:block/level8/l8_abandoned_pack"
+  },
+  "elements": [
+    {
+      "from": [
+        3.0,
+        0.0,
+        4.2
+      ],
+      "to": [
+        13.0,
+        5.5,
+        12.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.0,
+            10.5,
+            13.0,
+            16.0
+          ],
+          "texture": "#pack"
+        },
+        "south": {
+          "uv": [
+            3.0,
+            10.5,
+            13.0,
+            16.0
+          ],
+          "texture": "#pack"
+        },
+        "east": {
+          "uv": [
+            4.2,
+            10.5,
+            12.0,
+            16.0
+          ],
+          "texture": "#pack"
+        },
+        "west": {
+          "uv": [
+            4.2,
+            10.5,
+            12.0,
+            16.0
+          ],
+          "texture": "#pack"
+        },
+        "up": {
+          "uv": [
+            3.0,
+            4.2,
+            13.0,
+            12.0
+          ],
+          "texture": "#pack"
+        },
+        "down": {
+          "uv": [
+            3.0,
+            4.2,
+            13.0,
+            12.0
+          ],
+          "texture": "#pack"
+        }
+      }
+    },
+    {
+      "from": [
+        4.2,
+        5.5,
+        5.2
+      ],
+      "to": [
+        11.8,
+        6.2,
+        10.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.2,
+            9.8,
+            11.8,
+            10.5
+          ],
+          "texture": "#inside"
+        },
+        "south": {
+          "uv": [
+            4.2,
+            9.8,
+            11.8,
+            10.5
+          ],
+          "texture": "#inside"
+        },
+        "east": {
+          "uv": [
+            5.2,
+            9.8,
+            10.8,
+            10.5
+          ],
+          "texture": "#inside"
+        },
+        "west": {
+          "uv": [
+            5.2,
+            9.8,
+            10.8,
+            10.5
+          ],
+          "texture": "#inside"
+        },
+        "up": {
+          "uv": [
+            4.2,
+            5.2,
+            11.8,
+            10.8
+          ],
+          "texture": "#inside"
+        },
+        "down": {
+          "uv": [
+            4.2,
+            5.2,
+            11.8,
+            10.8
+          ],
+          "texture": "#inside"
+        }
+      }
+    },
+    {
+      "from": [
+        3.8,
+        5.6,
+        10.8
+      ],
+      "to": [
+        12.2,
+        7.4,
+        14.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.8,
+            8.6,
+            12.2,
+            10.4
+          ],
+          "texture": "#strap"
+        },
+        "south": {
+          "uv": [
+            3.8,
+            8.6,
+            12.2,
+            10.4
+          ],
+          "texture": "#strap"
+        },
+        "east": {
+          "uv": [
+            10.8,
+            8.6,
+            14.2,
+            10.4
+          ],
+          "texture": "#strap"
+        },
+        "west": {
+          "uv": [
+            10.8,
+            8.6,
+            14.2,
+            10.4
+          ],
+          "texture": "#strap"
+        },
+        "up": {
+          "uv": [
+            3.8,
+            10.8,
+            12.2,
+            14.2
+          ],
+          "texture": "#strap"
+        },
+        "down": {
+          "uv": [
+            3.8,
+            10.8,
+            12.2,
+            14.2
+          ],
+          "texture": "#strap"
+        }
+      }
+    },
+    {
+      "from": [
+        2.0,
+        0.5,
+        5.5
+      ],
+      "to": [
+        3.2,
+        4.5,
+        9.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.0,
+            11.5,
+            3.2,
+            15.5
+          ],
+          "texture": "#pack"
+        },
+        "south": {
+          "uv": [
+            2.0,
+            11.5,
+            3.2,
+            15.5
+          ],
+          "texture": "#pack"
+        },
+        "east": {
+          "uv": [
+            5.5,
+            11.5,
+            9.8,
+            15.5
+          ],
+          "texture": "#pack"
+        },
+        "west": {
+          "uv": [
+            5.5,
+            11.5,
+            9.8,
+            15.5
+          ],
+          "texture": "#pack"
+        },
+        "up": {
+          "uv": [
+            2.0,
+            5.5,
+            3.2,
+            9.8
+          ],
+          "texture": "#pack"
+        },
+        "down": {
+          "uv": [
+            2.0,
+            5.5,
+            3.2,
+            9.8
+          ],
+          "texture": "#pack"
+        }
+      }
+    },
+    {
+      "from": [
+        12.8,
+        0.5,
+        5.5
+      ],
+      "to": [
+        14.0,
+        4.5,
+        9.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.8,
+            11.5,
+            14.0,
+            15.5
+          ],
+          "texture": "#pack"
+        },
+        "south": {
+          "uv": [
+            12.8,
+            11.5,
+            14.0,
+            15.5
+          ],
+          "texture": "#pack"
+        },
+        "east": {
+          "uv": [
+            5.5,
+            11.5,
+            9.8,
+            15.5
+          ],
+          "texture": "#pack"
+        },
+        "west": {
+          "uv": [
+            5.5,
+            11.5,
+            9.8,
+            15.5
+          ],
+          "texture": "#pack"
+        },
+        "up": {
+          "uv": [
+            12.8,
+            5.5,
+            14.0,
+            9.8
+          ],
+          "texture": "#pack"
+        },
+        "down": {
+          "uv": [
+            12.8,
+            5.5,
+            14.0,
+            9.8
+          ],
+          "texture": "#pack"
+        }
+      }
+    }
+  ]
+}

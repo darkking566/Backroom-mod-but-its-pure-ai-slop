@@ -1,0 +1,214 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "base": "noclip_backrooms:block/level8/l8_cursed_pedestal_base",
+    "rune": "noclip_backrooms:block/level8/l8_cursed_pedestal_rune",
+    "particle": "noclip_backrooms:block/level8/l8_cursed_pedestal_base"
+  },
+  "elements": [
+    {
+      "from": [
+        1.0,
+        0.0,
+        1.0
+      ],
+      "to": [
+        15.0,
+        3.0,
+        15.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.0,
+            13.0,
+            15.0,
+            16.0
+          ],
+          "texture": "#base"
+        },
+        "south": {
+          "uv": [
+            1.0,
+            13.0,
+            15.0,
+            16.0
+          ],
+          "texture": "#base"
+        },
+        "east": {
+          "uv": [
+            1.0,
+            13.0,
+            15.0,
+            16.0
+          ],
+          "texture": "#base"
+        },
+        "west": {
+          "uv": [
+            1.0,
+            13.0,
+            15.0,
+            16.0
+          ],
+          "texture": "#base"
+        },
+        "up": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#base"
+        },
+        "down": {
+          "uv": [
+            1.0,
+            1.0,
+            15.0,
+            15.0
+          ],
+          "texture": "#base"
+        }
+      }
+    },
+    {
+      "from": [
+        3.0,
+        3.0,
+        3.0
+      ],
+      "to": [
+        13.0,
+        12.0,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.0,
+            4.0,
+            13.0,
+            13.0
+          ],
+          "texture": "#rune"
+        },
+        "south": {
+          "uv": [
+            3.0,
+            4.0,
+            13.0,
+            13.0
+          ],
+          "texture": "#rune"
+        },
+        "east": {
+          "uv": [
+            3.0,
+            4.0,
+            13.0,
+            13.0
+          ],
+          "texture": "#rune"
+        },
+        "west": {
+          "uv": [
+            3.0,
+            4.0,
+            13.0,
+            13.0
+          ],
+          "texture": "#rune"
+        },
+        "up": {
+          "uv": [
+            3.0,
+            3.0,
+            13.0,
+            13.0
+          ],
+          "texture": "#rune"
+        },
+        "down": {
+          "uv": [
+            3.0,
+            3.0,
+            13.0,
+            13.0
+          ],
+          "texture": "#rune"
+        }
+      }
+    },
+    {
+      "from": [
+        1.5,
+        12.0,
+        1.5
+      ],
+      "to": [
+        14.5,
+        15.0,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.5,
+            1.0,
+            14.5,
+            4.0
+          ],
+          "texture": "#base"
+        },
+        "south": {
+          "uv": [
+            1.5,
+            1.0,
+            14.5,
+            4.0
+          ],
+          "texture": "#base"
+        },
+        "east": {
+          "uv": [
+            1.5,
+            1.0,
+            14.5,
+            4.0
+          ],
+          "texture": "#base"
+        },
+        "west": {
+          "uv": [
+            1.5,
+            1.0,
+            14.5,
+            4.0
+          ],
+          "texture": "#base"
+        },
+        "up": {
+          "uv": [
+            1.5,
+            1.5,
+            14.5,
+            14.5
+          ],
+          "texture": "#base"
+        },
+        "down": {
+          "uv": [
+            1.5,
+            1.5,
+            14.5,
+            14.5
+          ],
+          "texture": "#base"
+        }
+      }
+    }
+  ]
+}

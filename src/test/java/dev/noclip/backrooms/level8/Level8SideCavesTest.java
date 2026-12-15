@@ -112,7 +112,9 @@ class Level8SideCavesTest {
 		var woodland = count(Level8SideCaves.WOODLAND);
 		assertTrue(woodland.getOrDefault(Blocks.CALCITE, 0) > 60 && woodland.getOrDefault(Blocks.CRIMSON_NYLIUM, 0) > 20, "woodland " + woodland.get(Blocks.CALCITE));
 		var town = count(Level8SideCaves.TOWN);
-		assertTrue(town.getOrDefault(Blocks.STONE_BRICKS, 0) > 100 && town.getOrDefault(Blocks.COBBLESTONE_WALL, 0) > 10, "town " + town.get(Blocks.STONE_BRICKS));
+		assertTrue(town.getOrDefault(Blocks.STONE_BRICKS, 0) > 100 && town.getOrDefault(Blocks.COBBLESTONE_WALL, 0) > 10
+				&& town.getOrDefault(Blocks.STRIPPED_SPRUCE_LOG, 0) >= 8 && town.getOrDefault(Blocks.OAK_SLAB, 0) >= 8
+				&& town.getOrDefault(Blocks.IRON_BARS, 0) >= 4, "town " + town);
 		var church = count(Level8SideCaves.CHURCH);
 		assertTrue(church.getOrDefault(Blocks.STONE_BRICKS, 0) > 60 && church.getOrDefault(Blocks.IRON_BARS, 0) > 20, "church " + church);
 		var hive = count(Level8SideCaves.HIVE);

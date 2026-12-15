@@ -1,0 +1,145 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "paper": "noclip_backrooms:block/level8/l8_field_note_1",
+    "particle": "noclip_backrooms:block/level8/l8_field_note_1"
+  },
+  "elements": [
+    {
+      "from": [
+        2.2,
+        0.0,
+        2.5
+      ],
+      "to": [
+        13.5,
+        0.45,
+        13.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.2,
+            15.55,
+            13.5,
+            16.0
+          ],
+          "texture": "#paper"
+        },
+        "south": {
+          "uv": [
+            2.2,
+            15.55,
+            13.5,
+            16.0
+          ],
+          "texture": "#paper"
+        },
+        "east": {
+          "uv": [
+            2.5,
+            15.55,
+            13.8,
+            16.0
+          ],
+          "texture": "#paper"
+        },
+        "west": {
+          "uv": [
+            2.5,
+            15.55,
+            13.8,
+            16.0
+          ],
+          "texture": "#paper"
+        },
+        "up": {
+          "uv": [
+            2.2,
+            2.5,
+            13.5,
+            13.8
+          ],
+          "texture": "#paper"
+        },
+        "down": {
+          "uv": [
+            2.2,
+            2.5,
+            13.5,
+            13.8
+          ],
+          "texture": "#paper"
+        }
+      }
+    },
+    {
+      "from": [
+        3.0,
+        0.45,
+        4.0
+      ],
+      "to": [
+        12.5,
+        0.75,
+        12.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.0,
+            15.25,
+            12.5,
+            15.55
+          ],
+          "texture": "#paper"
+        },
+        "south": {
+          "uv": [
+            3.0,
+            15.25,
+            12.5,
+            15.55
+          ],
+          "texture": "#paper"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            15.25,
+            12.2,
+            15.55
+          ],
+          "texture": "#paper"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            15.25,
+            12.2,
+            15.55
+          ],
+          "texture": "#paper"
+        },
+        "up": {
+          "uv": [
+            3.0,
+            4.0,
+            12.5,
+            12.2
+          ],
+          "texture": "#paper"
+        },
+        "down": {
+          "uv": [
+            3.0,
+            4.0,
+            12.5,
+            12.2
+          ],
+          "texture": "#paper"
+        }
+      }
+    }
+  ]
+}

@@ -158,8 +158,14 @@ final class Level8Upkeep {
 			if (!level.isLoaded(pos) || level.players().stream().noneMatch(p -> pos.closerToCenterThan(p.position(), 96))) continue;
 			BlockState state = level.getBlockState(pos);
 			if (!state.is(Level8Blocks.WAYMARK)) continue;
+			int prevFade = state.getValue(Level8WaymarkBlock.FADE);
 			int fade = fade(s.painted[Math.min(s.painted.length - 1, stretchOf(m.mark().number()))], now);
-			if (state.getValue(Level8WaymarkBlock.FADE) != fade) level.setBlock(pos, state.setValue(Level8WaymarkBlock.FADE, fade), 2);
+			if (prevFade != fade) {
+				level.setBlock(pos, state.setValue(Level8WaymarkBlock.FADE, fade), 2);
+				if (prevFade > 0 && fade == 0) {
+					level.playSound(null, pos, Level8Sounds.WAYMARK_REPAINT, net.minecraft.sounds.SoundSource.BLOCKS, 0.65F, 1.0F);
+				}
+			}
 		}
 	}
 

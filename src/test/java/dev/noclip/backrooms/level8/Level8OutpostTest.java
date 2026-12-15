@@ -4,7 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.noclip.backrooms.props.BigPropBlock;
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Blocks;
@@ -154,5 +158,59 @@ class Level8OutpostTest {
 		}
 		assertTrue(Level8Bonfire.lostSpot().distanceTo(net.minecraft.world.phys.Vec3.atCenterOf(hall.middle())) > Level8Bonfire.ABOUT,
 				"from the lost girl's place one is still about the camp");
+	}
+
+	@Test
+	void bonfireIsANaturalCavernWithHotBathTubAndTents() {
+		var hall = Level8Outpost.BONFIRE;
+		Set<Integer> domeHeights = new HashSet<>();
+		int tubP0 = 0, tubP1 = 0, tents = 0;
+		for (int x = hall.minX(); x <= hall.maxX(); x++) {
+			for (int z = hall.minZ(); z <= hall.maxZ(); z++) {
+				int dx = x - hall.cx(), lz = z - hall.minZ();
+				if (Level8Outpost.bonfireOpen(dx, lz)) {
+					int ceiling = -1;
+					for (int y = hall.floor(); y <= hall.maxY(); y++) {
+						BlockState s = Level8ChunkGenerator.blockAt(0, x, y, z);
+						assertFalse(s.is(Blocks.IRON_BLOCK), "bonfire should have no steel shell at " + x + "," + y + "," + z);
+						assertFalse(s.is(Blocks.LANTERN), "bonfire should have no artificial lamps at " + x + "," + y + "," + z);
+						if (s.is(Blocks.STONE) && ceiling < 0) ceiling = y - hall.floor();
+						if (s.is(Blocks.GLAZED_TERRACOTTA.white())) tubP0++;
+						if (s.is(Blocks.GLAZED_TERRACOTTA.lightGray())) tubP1++;
+						if (s.is(Blocks.WOOL.orange()) || s.is(Blocks.WOOL.green())) tents++;
+					}
+					if (ceiling > 0) domeHeights.add(ceiling);
+				}
+			}
+		}
+		assertTrue(domeHeights.size() >= 3, "bonfire ceiling is still a flat box: heights " + domeHeights);
+		assertTrue(tubP0 == 1 && tubP1 == 1, "hot bath tub halves missing: " + tubP0 + "/" + tubP1);
+		assertTrue(tents >= 20, "bonfire tent canopies missing: " + tents);
+	}
+
+	@Test
+	void multiBlockPropStandInsMatchBigPropCellOffsets() {
+		// Map table in Empty Nest (facing NORTH: p0 at dx=-2, p1 at dx=-1, lz=5)
+		BlockPos nestMap0 = new BlockPos(Level8Outpost.NEST.cx() - 2, Level8Outpost.NEST.floor(), Level8Outpost.NEST.minZ() + 5);
+		BlockPos nestMap1 = BigPropBlock.cell(2, 1, nestMap0, Direction.NORTH, 1);
+		assertTrue(Level8ChunkGenerator.blockAt(0, nestMap0.getX(), nestMap0.getY(), nestMap0.getZ()).is(Blocks.CARTOGRAPHY_TABLE));
+		assertTrue(Level8ChunkGenerator.blockAt(0, nestMap1.getX(), nestMap1.getY(), nestMap1.getZ()).is(Blocks.FLETCHING_TABLE));
+
+		// Map table & lab bench in Hammotz (facing NORTH: p0 at dx=-4, p1 at dx=-3)
+		BlockPos hamMap0 = new BlockPos(Level8Outpost.HAMMOTZ.cx() - 4, Level8Outpost.HAMMOTZ.floor(), Level8Outpost.HAMMOTZ.minZ() + 2);
+		BlockPos hamMap1 = BigPropBlock.cell(2, 1, hamMap0, Direction.NORTH, 1);
+		assertTrue(Level8ChunkGenerator.blockAt(0, hamMap0.getX(), hamMap0.getY(), hamMap0.getZ()).is(Blocks.CARTOGRAPHY_TABLE));
+		assertTrue(Level8ChunkGenerator.blockAt(0, hamMap1.getX(), hamMap1.getY(), hamMap1.getZ()).is(Blocks.FLETCHING_TABLE));
+
+		BlockPos hamLab0 = new BlockPos(Level8Outpost.HAMMOTZ.cx() - 4, Level8Outpost.HAMMOTZ.floor(), Level8Outpost.HAMMOTZ.minZ() + 6);
+		BlockPos hamLab1 = BigPropBlock.cell(2, 1, hamLab0, Direction.NORTH, 1);
+		assertTrue(Level8ChunkGenerator.blockAt(0, hamLab0.getX(), hamLab0.getY(), hamLab0.getZ()).is(Blocks.BREWING_STAND));
+		assertTrue(Level8ChunkGenerator.blockAt(0, hamLab1.getX(), hamLab1.getY(), hamLab1.getZ()).is(Blocks.SMITHING_TABLE));
+
+		// Hot bath tub in Bonfire (facing SOUTH: p0 at dx=-4, p1 at dx=-5, lz=2)
+		BlockPos tub0 = new BlockPos(Level8Outpost.BONFIRE.cx() - 4, Level8Outpost.BONFIRE.floor(), Level8Outpost.BONFIRE.minZ() + 2);
+		BlockPos tub1 = BigPropBlock.cell(2, 1, tub0, Direction.SOUTH, 1);
+		assertTrue(Level8ChunkGenerator.blockAt(0, tub0.getX(), tub0.getY(), tub0.getZ()).is(Blocks.GLAZED_TERRACOTTA.white()));
+		assertTrue(Level8ChunkGenerator.blockAt(0, tub1.getX(), tub1.getY(), tub1.getZ()).is(Blocks.GLAZED_TERRACOTTA.lightGray()));
 	}
 }

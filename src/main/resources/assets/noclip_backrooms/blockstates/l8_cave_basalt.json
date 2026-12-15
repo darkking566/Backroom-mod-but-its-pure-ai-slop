@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level8/l8_cave_basalt",
+        "weight": 7
+      },
+      {
+        "model": "noclip_backrooms:block/level8/l8_cave_basalt_1",
+        "weight": 3
+      }
+    ]
+  }
+}

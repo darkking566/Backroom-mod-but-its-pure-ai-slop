@@ -71,6 +71,8 @@ final class Level8Bonfire {
 		long gifted;
 		/** Players who have done the work and not yet slept. */
 		final Set<UUID> lodged = new HashSet<>();
+		/** Players who have earned access to the hot wooden bath tub. */
+		final Set<UUID> bathPass = new HashSet<>();
 		final Map<UUID, Long> clicked = new HashMap<>();
 
 		State(long now) {
@@ -201,6 +203,7 @@ final class Level8Bonfire {
 			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BUCKET));
 			stock().add(Good.WATER, BUCKET);
 			s.lodged.add(player.getUUID());
+			s.bathPass.add(player.getUUID());
 			Cold.set(player, 0.0);
 			player.getInventory().add(new ItemStack(Level8Items.HOT_SOUP));
 			level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_SPLASH, SoundSource.PLAYERS, 0.5F, 1.2F);
@@ -214,6 +217,12 @@ final class Level8Bonfire {
 	/** Has done the work and may take a bunk (used up by sleeping). */
 	static boolean lodged(ServerLevel level, ServerPlayer player) {
 		return state(level).lodged.contains(player.getUUID());
+	}
+
+	/** May use the hot wooden bath tub (earned alongside lodging). */
+	static boolean canBathe(ServerLevel level, ServerPlayer player) {
+		State s = state(level);
+		return s.lodged.contains(player.getUUID()) || s.bathPass.contains(player.getUUID());
 	}
 
 	static void slept(ServerLevel level, ServerPlayer player) {

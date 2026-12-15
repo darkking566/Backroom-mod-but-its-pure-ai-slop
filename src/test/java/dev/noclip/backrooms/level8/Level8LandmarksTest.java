@@ -108,6 +108,17 @@ class Level8LandmarksTest {
 		var m = Level8Landmarks.faceMark();
 		assertTrue(Level8ChunkGenerator.blockAt(0, m.getX(), m.getY(), m.getZ()).is(Blocks.REDSTONE_WALL_TORCH), "no waymark over the face at " + m);
 		for (long seed : SEEDS) assertTrue(Level8Waymarks.faceNumber(seed) >= 1);
+		java.util.Set<Integer> parts = new java.util.HashSet<>();
+		Alcove f = Level8Landmarks.FACE;
+		for (int x = f.minX(); x <= f.maxX(); x++) {
+			for (int y = f.minY(); y <= f.maxY(); y++) {
+				for (int z = f.minZ(); z <= f.maxZ(); z++) {
+					int part = Level8Landmarks.facePart(x, y, z);
+					if (part >= 0) parts.add(part);
+				}
+			}
+		}
+		assertEquals(9, parts.size(), "expected all 9 face relief parts, got " + parts);
 	}
 
 	@Test

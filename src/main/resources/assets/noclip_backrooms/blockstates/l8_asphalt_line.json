@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "noclip_backrooms:block/level8/l8_asphalt_line"
+    },
+    "axis=z": {
+      "model": "noclip_backrooms:block/level8/l8_asphalt_line",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "noclip_backrooms:block/level8/l8_asphalt_line",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

@@ -256,6 +256,51 @@ public final class Level8Landmarks {
 		return new net.minecraft.core.BlockPos(FACE.cx(), FACE.floor() + ground(FACE, FACE.cx(), fz) - 1 + 5, fz);
 	}
 
+	/** Maps a solid rock block inside the Face bulge (Landmark #10) to its l8_face_relief part (0..8), or -1. */
+	static int facePart(int x, int y, int z) {
+		if (!FACE.contains(x, y, z)) return -1;
+		int fz = FACE.maxZ() - 2, dx = x - FACE.cx();
+		int h = y - (FACE.floor() + ground(FACE, x, z) - 1);
+		if (z == fz - 1 && dx == 0 && h == 2) return 4; // protruding nose relief
+		if (z != fz || Math.abs(dx) > 2 || h < 1 || h > 4) return -1;
+		if (h == 4) return dx < 0 ? 0 : dx == 0 ? 1 : 2;
+		if (h == 3 && dx == 0) return 1;
+		if (h == 2) return dx < 0 ? 3 : dx == 0 ? 4 : 5;
+		return dx < 0 ? 6 : dx == 0 ? 7 : 8;
+	}
+
+	/** Which Phase 2 carved prop replaces a stand-in inside the Stone Instrument Cave, or null to clear/keep. */
+	static @Nullable BlockState placedInstrument(BlockState plan, int x, int y, int z) {
+		if (!INSTRUMENTS.contains(x, y, z)) return null;
+		int dx = x - INSTRUMENTS.cx(), lz = z - INSTRUMENTS.minZ();
+		int h = y - (INSTRUMENTS.floor() + ground(INSTRUMENTS, x, z) - 1);
+		if (plan.is(Blocks.CALCITE)) {
+			if (dx == -5 && lz == 5) {
+				return h == 2 ? Level8Blocks.STONE_VIOLIN.defaultBlockState().setValue(Level8InstrumentBlock.FACING, Direction.EAST)
+						: AIR;
+			}
+			if (dx == 5 && (lz == 5 || lz == 4)) {
+				return lz == 5 && h == 2 ? Level8Blocks.STONE_GUITAR.defaultBlockState().setValue(Level8InstrumentBlock.FACING, Direction.WEST)
+						: AIR;
+			}
+			if (lz == INSTRUMENTS.depth() - 2 && Math.abs(dx) <= 3 && h == 2) {
+				return dx == 0 ? Level8Blocks.STONE_TROMBONE.defaultBlockState().setValue(Level8InstrumentBlock.FACING, Direction.NORTH)
+						: AIR;
+			}
+		}
+		if (plan.is(Blocks.POINTED_DRIPSTONE) && dx == 0 && lz == 4 && h == 3) {
+			return Level8Blocks.STONE_WINDCHIME.defaultBlockState().setValue(Level8InstrumentBlock.FACING, Direction.NORTH);
+		}
+		if (plan.is(Blocks.CAULDRON)) {
+			return Level8Blocks.STONE_TOILET.defaultBlockState().setValue(Level8PropBlock.FACING, Direction.NORTH);
+		}
+		if (plan.is(Blocks.NOTE_BLOCK)) {
+			Direction facing = Direction.from2DDataValue(Math.floorMod(dx + lz, 4));
+			return Level8Blocks.STONE_BONGO.defaultBlockState().setValue(Level8InstrumentBlock.FACING, facing);
+		}
+		return null;
+	}
+
 	private static @Nullable BlockState instruments(Alcove a, int x, int h, int z) {
 		int dx = x - a.cx(), lz = z - a.minZ();
 		// Against the west wall: a violin (body two high, neck two); against the east: a guitar; the trombone along the back.

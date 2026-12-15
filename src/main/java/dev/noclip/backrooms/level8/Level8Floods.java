@@ -106,7 +106,7 @@ final class Level8Floods {
 				}
 			}
 			if (t % 10 == 0) {
-				level.playSound(null, middle, SoundEvents.AMBIENT_CAVE.value(), SoundSource.AMBIENT, 2.0F, 0.5F);
+				level.playSound(null, middle, Level8Sounds.FLOOD_WARNING, SoundSource.AMBIENT, 1.4F, 0.95F);
 				level.sendParticles(ParticleTypes.DRIPPING_WATER, middle.getX(), y0 + Level8Caves.CELL - 2, middle.getZ(), 40, 10, 2, 10, 0);
 			}
 			return false;

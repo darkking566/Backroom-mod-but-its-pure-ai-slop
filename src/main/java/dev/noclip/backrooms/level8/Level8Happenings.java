@@ -173,8 +173,7 @@ final class Level8Happenings {
 	private static void rumble(ServerLevel level, ServerPlayer player) {
 		RandomSource random = player.getRandom();
 		Vec3 far = player.position().add(random.nextInt(41) - 20, -6, random.nextInt(41) - 20);
-		level.playSound(null, far.x, far.y, far.z, SoundEvents.RAVAGER_ROAR, SoundSource.AMBIENT, 3.0F, 0.4F);
-		level.playSound(null, far.x, far.y, far.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.AMBIENT, 2.0F, 0.5F);
+		level.playSound(null, far.x, far.y, far.z, Level8Sounds.SNAKE_RUMBLE, SoundSource.AMBIENT, 1.4F, 0.85F);
 		player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.l8_rumble"));
 		// What the snake left of whatever it ate: an arm, a little way off.
 		Vec3 drop = floorAhead(level, player, 4);
@@ -229,7 +228,7 @@ final class Level8Happenings {
 			Vec3 p = start.add(side.scale(i * 2));
 			player.connection.send(new net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket(ParticleTypes.CAMPFIRE_COSY_SMOKE,
 					true, false, p.x, p.y + 0.5, p.z, 0.6F, 0.4F, 0.6F, 0.01F, 3));
-			if (i % 3 == 0) level.playSound(null, p.x, p.y, p.z, SoundEvents.RAVAGER_STEP, SoundSource.AMBIENT, 2.0F, 0.5F);
+			if (i % 3 == 0) level.playSound(null, p.x, p.y, p.z, Level8Sounds.GIANT_FOOTSTEP, SoundSource.AMBIENT, 1.2F, 0.85F + (i % 2) * 0.1F);
 		}
 	}
 
@@ -237,19 +236,18 @@ final class Level8Happenings {
 		RandomSource random = player.getRandom();
 		double angle = random.nextDouble() * Math.PI * 2;
 		Vec3 far = player.position().add(Math.cos(angle) * 40, 0, Math.sin(angle) * 40);
-		level.playSound(null, far.x, far.y, far.z, SoundEvents.GHAST_SCREAM, SoundSource.AMBIENT, 4.0F, 0.6F);
+		level.playSound(null, far.x, far.y, far.z, Level8Sounds.CAVE_ECHO_SCREAM, SoundSource.AMBIENT, 1.8F, 0.9F);
 	}
 
 	private static void ambient(ServerLevel level, ServerPlayer player, RandomSource random) {
-		SoundEvent sound = switch (random.nextInt(3)) {
-			case 0 -> SoundEvents.AMBIENT_CAVE.value();
-			case 1 -> SoundEvents.POINTED_DRIPSTONE_DRIP_WATER;
-			default -> SoundEvents.DEEPSLATE_BREAK;
-		};
+		int y = player.blockPosition().getY();
+		SoundEvent sound = y < Level8Layout.ANCIENT_MIN_Y ? Level8Sounds.AMBIENT_COLD
+				: y < Level8Layout.SETTLEMENT_MIN_Y ? Level8Sounds.AMBIENT_DEEP
+				: Level8Sounds.AMBIENT_UPPER;
 		Vec3 at = player.position().add(random.nextInt(17) - 8, random.nextInt(5) - 2, random.nextInt(17) - 8);
 		player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
 				net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), SoundSource.AMBIENT, at.x, at.y, at.z,
-				sound == SoundEvents.DEEPSLATE_BREAK ? 0.4F : 0.8F, sound == SoundEvents.DEEPSLATE_BREAK ? 0.4F : 1.0F, random.nextLong()));
+				0.55F, 0.92F + random.nextFloat() * 0.16F, random.nextLong()));
 	}
 
 	/** Open floor {@code ahead} blocks in front (where the passage goes on), or null if it doesn't. */
@@ -267,16 +265,29 @@ final class Level8Happenings {
 		return null;
 	}
 
-	/** The glyphs by the spider nests' mouth, in frame within a dozen blocks with nothing in between. */
+	/** The glyphs by the spider nests' mouth or in scattered minor nests, in frame within a dozen blocks with nothing in between. */
 	static Evidence.@Nullable Spot glyphSpot(ServerLevel level, ServerPlayer player, Vec3 eye, Vec3 look) {
 		if (!Level8.is(level) || look.lengthSqr() < 1e-6) return null;
+		Vec3 dir = look.normalize();
 		Vec3 glyph = Level8Exits.glyph();
 		Vec3 to = glyph.subtract(eye);
 		double d = to.length();
-		if (d > 12 || to.normalize().dot(look.normalize()) < 0.94) return null;
-		var hit = level.clip(new ClipContext(eye, glyph, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player));
-		if (hit.getLocation().distanceTo(glyph) > 1.2) return null;
-		return new Evidence.Spot(GLYPH_SCENE, GLYPH_VALUE, d);
+		if (d <= 12 && to.normalize().dot(dir) >= 0.94) {
+			var hit = level.clip(new ClipContext(eye, glyph, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player));
+			if (hit.getLocation().distanceTo(glyph) <= 1.2) return new Evidence.Spot(GLYPH_SCENE, GLYPH_VALUE, d);
+		}
+		BlockPos center = BlockPos.containing(eye);
+		double bestDist = Double.MAX_VALUE;
+		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-12, -12, -12), center.offset(12, 12, 12))) {
+			if (!level.getBlockState(pos).is(Level8Blocks.SPIDER_GLYPH)) continue;
+			Vec3 target = Vec3.atCenterOf(pos);
+			Vec3 delta = target.subtract(eye);
+			double dist = delta.length();
+			if (dist > 12 || dist < 0.5 || delta.normalize().dot(dir) < 0.90) continue;
+			var hit = level.clip(new ClipContext(eye, target, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player));
+			if (hit.getLocation().distanceTo(target) <= 1.2 && dist < bestDist) bestDist = dist;
+		}
+		return bestDist < Double.MAX_VALUE ? new Evidence.Spot(GLYPH_SCENE, GLYPH_VALUE, bestDist) : null;
 	}
 
 	/** Hands every glyph photo the player carries to the Nest: M.E.G. favor for each (members only, as Orgs sees to). */

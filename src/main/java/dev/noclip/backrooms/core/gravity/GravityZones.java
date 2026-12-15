@@ -13,15 +13,19 @@ import java.util.function.ToLongFunction;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -206,7 +210,15 @@ public final class GravityZones {
 				Zone zone = e.getValue().zone();
 				if (now >= e.getValue().at()) {
 					it.remove();
-					put(level, zone.turned(e.getValue().to()));
+					Direction toDir = e.getValue().to();
+					put(level, zone.turned(toDir));
+					if (zone.flippable()) {
+						for (ServerPlayer sp : level.players()) {
+							if (zone.box().contains(sp.position()) && fallDistance(level, sp.position(), toDir, 12) > 8) {
+								sp.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 40, 0, true, false, true));
+							}
+						}
+					}
 				} else if (zone.box().contains(player.position()) && now % 4 == 0) {
 					warn(level, player, e.getValue().to());
 				}
@@ -214,13 +226,45 @@ public final class GravityZones {
 		}
 		Zone here = zoneAt(level, player.getBoundingBox().getCenter());
 		if (here != null && here.flippable() && !flipping(level, here.id()) && player.getRandom().nextInt(FLIP_ONE_IN) == 0) {
-			Direction to;
-			do {
-				to = Direction.getRandom(player.getRandom());
-				// Only ever onto a side wall: flipping onto the ceiling of a tall cave would be a fall nobody survives.
-			} while (to.getAxis() == here.direction().getAxis());
+			Direction rand = Direction.getRandom(player.getRandom());
+			Direction to = pickSafeFlip(level, player.position(), here, rand);
 			flip(level, here, to);
+			for (ServerPlayer sp : level.players()) {
+				if (here.box().contains(sp.position())) {
+					sp.sendOverlayMessage(Component.translatable("message.noclip_backrooms.l8_flip_warn"));
+				}
+			}
 		}
+	}
+
+	/** Picks a side-wall flip direction that avoids lethal >8-block plunges or open tunnel throats where possible. */
+	public static Direction pickSafeFlip(Level level, Vec3 pos, Zone here, Direction preferred) {
+		List<Direction> candidates = new ArrayList<>();
+		if (preferred.getAxis() != here.direction().getAxis()) candidates.add(preferred);
+		for (Direction d : Direction.values()) {
+			if (d.getAxis() != here.direction().getAxis() && !candidates.contains(d)) candidates.add(d);
+		}
+		Direction best = candidates.getFirst();
+		int bestFall = Integer.MAX_VALUE;
+		for (Direction d : candidates) {
+			int fall = fallDistance(level, pos, d, 16);
+			if (fall <= 8) return d;
+			if (fall < bestFall) {
+				bestFall = fall;
+				best = d;
+			}
+		}
+		return best;
+	}
+
+	/** Unobstructed blocks until solid ground along {@code dir}, up to {@code max}. */
+	public static int fallDistance(Level level, Vec3 pos, Direction dir, int max) {
+		BlockPos start = BlockPos.containing(pos);
+		for (int i = 1; i <= max; i++) {
+			BlockPos p = start.relative(dir, i);
+			if (level.getBlockState(p).blocksMotion()) return i - 1;
+		}
+		return max;
 	}
 
 	/** Rubble rolls and dust drifts the way the new floor will be. */
