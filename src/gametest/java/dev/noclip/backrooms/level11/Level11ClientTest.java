@@ -1020,12 +1020,23 @@ public final class Level11ClientTest implements FabricClientGameTest {
 	}
 
 	private static void shootScene(ClientGameTestContext context, TestSingleplayerContext game, String name) {
-		shoot(context, game, name);
+		// as F1: no hand or hotbar in a shot that is set beside a photo
+		context.runOnClient(c -> {
+			if (!c.gui.hud.isHidden()) c.gui.hud.toggle();
+		});
 		try {
+			shoot(context, game, name);
+		} finally {
+			context.runOnClient(c -> {
+				if (c.gui.hud.isHidden()) c.gui.hud.toggle();
+			});
+		}
+		try {
+			// the night-vision copy: a dark room can be meant (shaders darken), a shot of nothing cannot
 			var dir = java.nio.file.Path.of("screenshots");
 			java.nio.file.Path shot = null;
 			try (var stream = java.nio.file.Files.list(dir)) {
-				shot = stream.filter(p -> p.getFileName().toString().endsWith(name + "_play.png"))
+				shot = stream.filter(p -> p.getFileName().toString().endsWith(name + "_lit_audit.png"))
 						.max(java.util.Comparator.comparingLong(p -> p.toFile().lastModified())).orElse(null);
 			}
 			if (shot == null) return;

@@ -102,7 +102,7 @@ public final class Level11Scenes {
 		// Group 2 (B24): W07, W11..W15
 		add("W07", -4, -6, 6.0, 2.5, 6.0, -45, -10, 6000, 70, true, 2);
 		add("W11", 0, 0, 26.0, 2.2, 6.0, -35, -4, 6000, 72, false, 2);
-		add("W12", -6, -2, 32.0, 2.4, 50.0, 180, -4, 6000, 70, true, 2);
+		add("W12", -6, -2, 36.0, 4.2, 57.0, 170, 14, 6000, 70, true, 2);
 		add("W13", -9, 3, 8.0, 6.6, 4.0, 180, 6, 6000, 70, false, 2);
 		add("W14", 6, -3, 32.0, 2.6, 12.0, 0, -14, 18000, 75, false, 2);
 		add("W15", 12, 9, 58.0, 2.8, 32.0, 90, -4, 6000, 70, false, 2);
@@ -308,12 +308,25 @@ public final class Level11Scenes {
 				Level11Props.place(sink, midX, GROUND + 1, gz1 - 5, "coffee_table_glass", L11.NORTH);
 			}
 			case "W12" -> {
-				// Maltose Market flea plaza with brick apartments & airdrop stalls
-				for (int x = x0 + 18; x <= x1 - 4; x += 5) {
-					for (int z = z0 + 18; z <= z1 - 8; z += 6) {
-						Level11Props.place(sink, x, GROUND + 1, z, "dining_table", L11.SOUTH);
-						Level11Props.place(sink, x + 1, GROUND + 1, z, "crate_small", L11.SOUTH);
-						for (int dx = -1; dx <= 1; dx++) sink.set(x + dx, GROUND + 4, z, L11.tinted(Mat.AWNING, (x + z) & 15));
+				// a flea market (W12): rows of stalls, each on two posts under a striped awning, tables in front and goods behind
+				String[] wares = {"clothes_rack", "mannequin", "magazine_rack", "basket_stack", "toy_box", "picture_frame", "floor_lamp",
+						"moving_boxes", "crate", "crate_small", "bedside_lamp", "upright_piano", "shoe_rack", "fan_standing", "radiator"};
+				int n = 0;
+				for (int x = x0 + 19; x <= x1 - 5; x += 7) {
+					for (int z = z0 + 19; z <= z1 - 8; z += 7, n++) {
+						int tint = Math.floorMod(x * 7 + z * 3, 16);
+						for (int dx = -2; dx <= 2; dx++) {
+							for (int dz = -2; dz <= 1; dz++) sink.set(x + dx, GROUND + 3, z + dz, L11.tinted(Mat.AWNING, tint));
+						}
+						for (int dx : new int[] {-2, 2}) {
+							for (int y = GROUND + 1; y <= GROUND + 2; y++) sink.set(x + dx, y, z + 1, of(Mat.SCAFFOLD));
+						}
+						for (int dx = -1; dx <= 1; dx++) {
+							Level11Props.place(sink, x + dx, GROUND + 1, z, "dining_table", L11.SOUTH);
+							Level11Props.place(sink, x + dx, GROUND + 1, z - 1, wares[Math.floorMod(n * 3 + dx * 5 + x, wares.length)], L11.SOUTH);
+						}
+						if (n % 3 == 0) Level11Props.place(sink, x, GROUND + 1, z + 2, "rug", L11.SOUTH);
+						else if (n % 3 == 1) Level11Props.place(sink, x + 3, GROUND + 1, z, "shopping_cart", L11.WEST);
 					}
 				}
 			}
