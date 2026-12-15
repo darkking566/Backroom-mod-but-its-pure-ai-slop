@@ -736,6 +736,7 @@ public final class Level11ClientTest implements FabricClientGameTest {
 		// Unseen shift: looking at a spot 30 blocks away refuses; turning away allows shifting
 		server.runOnServer(s -> {
 			ServerLevel level = (ServerLevel) player(s).level();
+			for (int cx = -3; cx <= 3; cx++) for (int cz = -3; cz <= 3; cz++) level.getChunk((-8 >> 4) + cx, (120 >> 4) + cz);
 			put(s, -8.5, Level11Layout.GROUND + 1.6, 120.5, 0, 0);
 			BlockPos target = new BlockPos(-8, Level11Layout.GROUND + 1, 150);
 			if (Level11StreetShift.nobodyLooking(level, target)) {
@@ -769,14 +770,24 @@ public final class Level11ClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> {
 				ServerPlayer p = player(s);
 				ServerLevel level = (ServerLevel) p.level();
+				long seed = seed(level);
 				int sx = 61 * Level11Layout.P;
+				for (int ci = 61; ci < 75; ci++) {
+					int tx = ci * Level11Layout.P;
+					if (Level11DeadCity.gravityAt(seed, tx, Level11Layout.GROUND + 1, 0) == null) {
+						sx = tx;
+						break;
+					}
+				}
 				put(s, sx + 0.5, Level11Layout.GROUND + 1, 0.5, 0, 0);
 				survival(s);
 				sanityBefore[0] = dev.noclip.backrooms.core.rpg.PlayerRpg.get(p).sanity();
 				// Plant a dandelion on dirt right next to player on the open intersection
 				BlockPos ground = new BlockPos(sx + 1, Level11Layout.GROUND, 2);
+				level.getChunk(ground);
 				level.setBlock(ground, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 3);
 				plantPos[0] = ground.above();
+				level.setBlock(plantPos[0].above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
 				level.setBlock(plantPos[0], net.minecraft.world.level.block.Blocks.DANDELION.defaultBlockState(), 3);
 				// Try placing mapping beacon: must be blocked in deep dead city
 				p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(dev.noclip.backrooms.core.field.FieldKit.BEACON));
@@ -811,11 +822,14 @@ public final class Level11ClientTest implements FabricClientGameTest {
 				if (gz == null) throw new IllegalStateException("No gravity zone in dead city");
 				var pull = dev.noclip.backrooms.core.gravity.GravityZones.at(level, gz.box().getCenter());
 				if (pull.normal()) throw new IllegalStateException("Expected non-normal gravity in " + gz);
-				// Narrow gap exit 12
+				// Narrow gap exit 12: preload chunk while creative, verify standable, then test trigger
 				for (int x = 3200; x < 3500; x++) {
 					for (int z = 0; z < 200; z++) {
 						if (Level11DeadCity.isNarrowGap(seed, x, Level11Layout.GROUND + 1, z)) {
-							put(s, x + 0.5, Level11Layout.GROUND + 1, z + 0.5, 0, 0);
+							BlockPos gp = new BlockPos(x, Level11Layout.GROUND + 1, z);
+							level.getChunk(gp);
+							if (!level.getBlockState(gp.below()).blocksMotion() || !level.getBlockState(gp).isAir()) continue;
+							put(s, x + 0.5, Level11Layout.GROUND + 1.05, z + 0.5, 0, 0);
 							survival(s);
 							return;
 						}
@@ -823,7 +837,8 @@ public final class Level11ClientTest implements FabricClientGameTest {
 				}
 				throw new IllegalStateException("No narrow gap in dead city");
 			});
-			server.waitFor(s -> USED.contains("12"), 200);
+			far(context);
+			server.waitFor(s -> USED.contains("12"), 240);
 			server.runOnServer(s -> player(s).setGameMode(GameType.CREATIVE));
 		} finally {
 			Level11DeadCity.witherTicks = prevWither;

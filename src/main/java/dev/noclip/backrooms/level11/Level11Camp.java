@@ -185,7 +185,13 @@ public final class Level11Camp {
 
 			@Override
 			public boolean loaded(ServerLevel l) {
-				return spots.stream().allMatch(s -> l.isLoaded(new BlockPos(s.x(), s.y(), s.z())));
+				Level11Layout.Cell c = Level11Layout.cell(seed, base.i, base.j);
+				int y = Level11Layout.GROUND + 1;
+				return l.isPositionEntityTicking(new BlockPos(c.x0(), y, c.z0()))
+						&& l.isPositionEntityTicking(new BlockPos(c.x1(), y, c.z0()))
+						&& l.isPositionEntityTicking(new BlockPos(c.x0(), y, c.z1()))
+						&& l.isPositionEntityTicking(new BlockPos(c.x1(), y, c.z1()))
+						&& spots.stream().allMatch(s -> l.isPositionEntityTicking(new BlockPos(s.x(), s.y(), s.z())));
 			}
 
 			@Override

@@ -5,6 +5,7 @@ import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.level11.L11.Mat;
 import dev.noclip.backrooms.level11.Level11Layout.Ring;
 import dev.noclip.backrooms.props.BigPropBlock;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -185,13 +186,22 @@ public final class Level11StreetShift {
 		Block barrier = Level11Blocks.prop("construction_barrier");
 		Block cone = Level11Blocks.prop("traffic_cone");
 		BlockPos base = anchor.blockPosition();
-		for (int t = 0; t < 32; t++) {
-			int dx = rng.nextInt(80) - 40, dz = rng.nextInt(80) - 40;
-			if (dx * dx + dz * dz < 25 * 25) continue;
-			BlockPos pos = new BlockPos(base.getX() + dx, Level11Layout.GROUND + 1, base.getZ() + dz);
-			if (!level.isLoaded(pos) || !canShiftAt(seed, pos.getX(), pos.getZ()) || !nobodyLooking(level, pos)) continue;
-			Level11Streets.Spot s = Level11Streets.spot(pos.getX(), pos.getZ());
-			if (!s.street() || s.canal() || (s.inX() && s.inZ())) continue;
+		List<BlockPos> candidates = new ArrayList<>();
+		for (int dx = -40; dx <= 40; dx++) {
+			for (int dz = -40; dz <= 40; dz++) {
+				if (dx * dx + dz * dz < 25 * 25) continue;
+				int px = base.getX() + dx, pz = base.getZ() + dz;
+				if (!canShiftAt(seed, px, pz)) continue;
+				Level11Streets.Spot s = Level11Streets.spot(px, pz);
+				if (!s.street() || s.canal() || (s.inX() && s.inZ())) continue;
+				candidates.add(new BlockPos(px, Level11Layout.GROUND + 1, pz));
+			}
+		}
+		if (candidates.isEmpty()) return false;
+		int start = rng.nextInt(candidates.size());
+		for (int k = 0; k < candidates.size(); k++) {
+			BlockPos pos = candidates.get((start + k) % candidates.size());
+			if (!level.isLoaded(pos) || !nobodyLooking(level, pos)) continue;
 			if (!level.getBlockState(pos.below()).is(Level11Blocks.block(Mat.SIDEWALK))) continue;
 			BlockState cur = level.getBlockState(pos);
 			if (cur.is(barrier) && SHIFTED.get(pos) == ShiftKind.ROADWORK) {
@@ -201,6 +211,7 @@ public final class Level11StreetShift {
 				return true;
 			}
 			if (cur.isAir() && matchesPlan(seed, level, pos) && level.getBlockState(pos.east()).isAir()) {
+				Level11Streets.Spot s = Level11Streets.spot(pos.getX(), pos.getZ());
 				Direction dir = s.inX() ? Direction.EAST : Direction.SOUTH;
 				level.setBlock(pos, barrier.defaultBlockState().setValue(Level11PropBlock.FACING, dir), Block.UPDATE_CLIENTS);
 				level.setBlock(pos.east(), cone.defaultBlockState().setValue(Level11PropBlock.FACING, dir), Block.UPDATE_CLIENTS);
