@@ -78,6 +78,7 @@ final class Level3Events {
 		tickOverloads(level, now);
 		for (ServerPlayer player : level.players()) {
 			if (player.isSpectator()) continue;
+			Level3StationEvents.tickPlayer(level, player, seed, now);
 			if (now >= NEXT_CRACKLE.computeIfAbsent(player.getUUID(), k -> now + 100 + random.nextInt(200))) {
 				crackle(level, player, random);
 				NEXT_CRACKLE.put(player.getUUID(), now + 160 + random.nextInt(260));

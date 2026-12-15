@@ -1,0 +1,107 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "noclip_backrooms:block/level3/station_transformer_tank",
+    "tank": "noclip_backrooms:block/level3/station_transformer_tank",
+    "front": "noclip_backrooms:block/level3/station_transformer_front",
+    "fins": "noclip_backrooms:block/level3/station_transformer_fins"
+  },
+  "elements": [
+    {
+      "from": [
+        1.5,
+        0.0,
+        1.5
+      ],
+      "to": [
+        14.5,
+        16.0,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tank"
+        },
+        "south": {
+          "texture": "#front"
+        },
+        "east": {
+          "texture": "#tank"
+        },
+        "west": {
+          "texture": "#tank"
+        },
+        "up": {
+          "texture": "#tank"
+        },
+        "down": {
+          "texture": "#tank"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        2.0,
+        3.0
+      ],
+      "to": [
+        1.5,
+        14.0,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fins"
+        },
+        "south": {
+          "texture": "#fins"
+        },
+        "east": {
+          "texture": "#fins"
+        },
+        "west": {
+          "texture": "#fins"
+        },
+        "up": {
+          "texture": "#fins"
+        },
+        "down": {
+          "texture": "#fins"
+        }
+      }
+    },
+    {
+      "from": [
+        14.5,
+        2.0,
+        3.0
+      ],
+      "to": [
+        15.5,
+        14.0,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fins"
+        },
+        "south": {
+          "texture": "#fins"
+        },
+        "east": {
+          "texture": "#fins"
+        },
+        "west": {
+          "texture": "#fins"
+        },
+        "up": {
+          "texture": "#fins"
+        },
+        "down": {
+          "texture": "#fins"
+        }
+      }
+    }
+  ]
+}

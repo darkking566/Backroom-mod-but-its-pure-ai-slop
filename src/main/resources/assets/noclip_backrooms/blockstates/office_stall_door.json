@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=north,locked=false,open=false,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_closed_lower"
+    },
+    "facing=east,locked=false,open=false,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_closed_lower",
+      "y": 90
+    },
+    "facing=south,locked=false,open=false,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_closed_lower",
+      "y": 180
+    },
+    "facing=west,locked=false,open=false,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_closed_lower",
+      "y": 270
+    },
+    "facing=north,locked=true,open=false,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_closed_lower_locked"
+    },
+    "facing=east,locked=true,open=false,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_closed_lower_locked",
+      "y": 90
+    },
+    "facing=south,locked=true,open=false,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_closed_lower_locked",
+      "y": 180
+    },
+    "facing=west,locked=true,open=false,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_closed_lower_locked",
+      "y": 270
+    },
+    "facing=north,locked=false,open=false,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_closed_upper"
+    },
+    "facing=east,locked=false,open=false,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_closed_upper",
+      "y": 90
+    },
+    "facing=south,locked=false,open=false,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_closed_upper",
+      "y": 180
+    },
+    "facing=west,locked=false,open=false,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_closed_upper",
+      "y": 270
+    },
+    "facing=north,locked=true,open=false,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_closed_upper_locked"
+    },
+    "facing=east,locked=true,open=false,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_closed_upper_locked",
+      "y": 90
+    },
+    "facing=south,locked=true,open=false,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_closed_upper_locked",
+      "y": 180
+    },
+    "facing=west,locked=true,open=false,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_closed_upper_locked",
+      "y": 270
+    },
+    "facing=north,locked=false,open=true,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_open_lower"
+    },
+    "facing=east,locked=false,open=true,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_open_lower",
+      "y": 90
+    },
+    "facing=south,locked=false,open=true,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_open_lower",
+      "y": 180
+    },
+    "facing=west,locked=false,open=true,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_open_lower",
+      "y": 270
+    },
+    "facing=north,locked=true,open=true,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_open_lower_locked"
+    },
+    "facing=east,locked=true,open=true,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_open_lower_locked",
+      "y": 90
+    },
+    "facing=south,locked=true,open=true,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_open_lower_locked",
+      "y": 180
+    },
+    "facing=west,locked=true,open=true,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_open_lower_locked",
+      "y": 270
+    },
+    "facing=north,locked=false,open=true,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_open_upper"
+    },
+    "facing=east,locked=false,open=true,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_open_upper",
+      "y": 90
+    },
+    "facing=south,locked=false,open=true,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_open_upper",
+      "y": 180
+    },
+    "facing=west,locked=false,open=true,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_open_upper",
+      "y": 270
+    },
+    "facing=north,locked=true,open=true,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_open_upper_locked"
+    },
+    "facing=east,locked=true,open=true,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_open_upper_locked",
+      "y": 90
+    },
+    "facing=south,locked=true,open=true,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_open_upper_locked",
+      "y": 180
+    },
+    "facing=west,locked=true,open=true,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_stall_door_open_upper_locked",
+      "y": 270
+    }
+  }
+}

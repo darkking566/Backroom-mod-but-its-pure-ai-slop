@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noclip_backrooms:block/level9/l9_specimen_jar"
+    },
+    "facing=east": {
+      "model": "noclip_backrooms:block/level9/l9_specimen_jar",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "noclip_backrooms:block/level9/l9_specimen_jar",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noclip_backrooms:block/level9/l9_specimen_jar",
+      "y": 270
+    }
+  }
+}

@@ -4,6 +4,7 @@ import dev.noclip.backrooms.monsters.Tuning;
 import dev.noclip.backrooms.monsters.Retreat;
 import dev.noclip.backrooms.level1.Level1Items;
 import java.util.EnumSet;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -32,6 +33,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Wretch (悲屍): a dehydrated, scorched-crimson mutated wanderer with exposed ribs and crooked claws.
@@ -63,9 +65,17 @@ public class Wretch extends Monster {
 	private int recoilTicks;
 	private int holdDeterCooldown;
 	private int frenzyCalmTicks;
+	private @Nullable BlockPos territoryAnchor;
+	private int territoryRadius;
 
 	public Wretch(EntityType<? extends Wretch> type, Level level) {
 		super(type, level);
+	}
+
+	/** Level 9 territorial loyalty: guards around its transformation spot, drops pursuit once prey leaves. */
+	public void setTerritory(BlockPos anchor, int radius) {
+		this.territoryAnchor = anchor.immutable();
+		this.territoryRadius = radius;
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -200,6 +210,18 @@ public class Wretch extends Monster {
 		}
 
 		LivingEntity target = getTarget();
+		if (territoryAnchor != null && territoryRadius > 0) {
+			double r2 = (double) territoryRadius * territoryRadius;
+			if (target != null && target.blockPosition().distSqr(territoryAnchor) > r2) {
+				setTarget(null);
+				target = null;
+				frenzyCalmTicks = 0;
+				setAiState(STATE_SOBBING);
+			}
+			if (target == null && tickCount % 20 == 0 && blockPosition().distSqr(territoryAnchor) > 16.0) {
+				getNavigation().moveTo(territoryAnchor.getX() + 0.5, territoryAnchor.getY(), territoryAnchor.getZ() + 0.5, 0.75);
+			}
+		}
 		if (target != null && target.isAlive() && distanceToSqr(target) < 784.0) {
 			setAiState(STATE_FRENZY);
 			if (tickCount % 16 == 0) {
@@ -337,7 +359,8 @@ public class Wretch extends Monster {
 			}
 			if (--repath <= 0) {
 				repath = 6;
-				mob.getNavigation().moveTo(target, 1.48);
+				double speed = mob.territoryAnchor != null ? 0.85 : 1.48;
+				mob.getNavigation().moveTo(target, speed);
 			}
 		}
 	}

@@ -121,8 +121,11 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 		Column c = new Column(x, z, street, band, ground, half, paved, crossing, water, mouth, offset, along, trail, trees, null);
 		Level9Sites.Site site = Level9Sites.site(seed, c);
 		if (site == null) return c;
-		if (site.kind() == Level9Sites.Kind.AIRPORT || site.kind() == Level9Sites.Kind.PLACE || Level9Back.is(site.kind())) ground = site.floor();
+		if (site.kind() == Level9Sites.Kind.AIRPORT || site.kind() == Level9Sites.Kind.PLACE
+				|| site.kind() == Level9Sites.Kind.ABANDONED_POST || site.kind() == Level9Sites.Kind.HIGHWAY_CAMP
+				|| Level9Back.is(site.kind())) ground = site.floor();
 		if (site.kind() == Level9Sites.Kind.AIRPORT || site.kind() == Level9Sites.Kind.CRACK || site.kind() == Level9Sites.Kind.PLACE
+				|| site.kind() == Level9Sites.Kind.ABANDONED_POST || site.kind() == Level9Sites.Kind.HIGHWAY_CAMP
 				|| Level9Back.is(site.kind())) water = Level9Layout.NO_LAKE;
 		return new Column(x, z, street, band, ground, half, paved, crossing, water, mouth, offset, along, trail, trees, site);
 	}
@@ -149,6 +152,8 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 				BlockState above = Level9Streets.above(seed, c, y);
 				if (above != null) return above;
 			}
+			BlockState lamp = trailLamp(c, y);
+			if (lamp != null) return lamp;
 			if (y <= c.water()) return WATER;
 			for (Level9Forest.Tree t : c.trees()) {
 				BlockState wood = t.at(c.x(), y, c.z());
@@ -178,6 +183,23 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 			case LOTS, BACK -> GRASS;
 			case FOREST -> FOREST_FLOOR;
 		};
+	}
+
+	private static @Nullable BlockState trailLamp(Column c, int y) {
+		Mouth m = c.mouth();
+		if (m == null || c.along() != m.trailAlong() + 2) return null;
+		boolean first = c.offset() == Level9Layout.MOUTH_DEPTH - 13;
+		if (!first && c.offset() != 78) return null;
+		int dy = y - c.ground();
+		if (dy == 1) return Level9Streets.FOOT;
+		if (dy > 1 && dy <= Level9Streets.POST) return Level9Streets.POLE;
+		if (dy == Level9Streets.POST + 1) {
+			Direction facing = Level9Houses.along(m.street()).getOpposite();
+			return first ? Blocks.REDSTONE_WALL_TORCH.defaultBlockState().setValue(RedstoneWallTorchBlock.FACING, facing)
+					.setValue(RedstoneWallTorchBlock.LIT, true)
+					: Blocks.SOUL_WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, facing);
+		}
+		return null;
 	}
 
 	/**
@@ -215,6 +237,12 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 				plan.getValue(net.minecraft.world.level.block.DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER,
 				plan.getValue(net.minecraft.world.level.block.DoorBlock.FACING).getAxis());
 		if (plan.is(Blocks.BIRCH_DOOR)) return Level9Blocks.FRONT_DOOR.withPropertiesOf(plan).setValue(Level9DoorBlock.LOCKED, false);
+		if (plan.is(Blocks.GLAZED_TERRACOTTA.white())) return Level9Blocks.BATHTUB.withPropertiesOf(plan).setValue(dev.noclip.backrooms.props.BigPropBlock.PART, 0);
+		if (plan.is(Blocks.GLAZED_TERRACOTTA.lightGray())) return Level9Blocks.BATHTUB.withPropertiesOf(plan).setValue(dev.noclip.backrooms.props.BigPropBlock.PART, 1);
+		if (plan.is(Blocks.GLAZED_TERRACOTTA.cyan())) return Level9Blocks.BATH_SINK.withPropertiesOf(plan).setValue(dev.noclip.backrooms.props.BigPropBlock.PART, 0);
+		if (plan.is(Blocks.GLAZED_TERRACOTTA.lightBlue())) return Level9Blocks.BATH_SINK.withPropertiesOf(plan).setValue(dev.noclip.backrooms.props.BigPropBlock.PART, 1);
+		if (plan.is(Blocks.FURNACE)) return Level9Blocks.MEAT_FREEZER.withPropertiesOf(plan).setValue(dev.noclip.backrooms.props.BigPropBlock.PART, 0);
+		if (plan.is(Blocks.ENDER_CHEST)) return Level9Blocks.MEAT_FREEZER.withPropertiesOf(plan).setValue(dev.noclip.backrooms.props.BigPropBlock.PART, 1);
 		Block own = Own.MAP.get(plan.getBlock());
 		if (own == null) return plan;
 		BlockState state = own.withPropertiesOf(plan);
@@ -241,6 +269,8 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 			java.util.Map.entry(Blocks.DARK_OAK_LEAVES, Level9Blocks.NIGHTWOOD_LEAVES),
 			// B07: the houses (Level9Houses' stand-ins)
 			java.util.Map.entry(Blocks.WARPED_PLANKS, Level9Blocks.SIDING),
+			java.util.Map.entry(Blocks.CRIMSON_PLANKS, Level9Blocks.SIDING_SLATE_GRAY),
+			java.util.Map.entry(Blocks.MANGROVE_PLANKS, Level9Blocks.SIDING_PALE_SAGE),
 			java.util.Map.entry(Blocks.DEEPSLATE_TILES, Level9Blocks.SHINGLES),
 			java.util.Map.entry(Blocks.DEEPSLATE_TILE_STAIRS, Level9Blocks.SHINGLE_STAIRS),
 			java.util.Map.entry(Blocks.DEEPSLATE_TILE_SLAB, Level9Blocks.SHINGLE_SLAB),
@@ -258,13 +288,54 @@ final class Level9ChunkGenerator extends ChunkGenerator {
 			java.util.Map.entry(Blocks.CRACKED_STONE_BRICKS, Level9Blocks.CRACKED_ASPHALT),
 			java.util.Map.entry(Blocks.DARK_OAK_TRAPDOOR, Level9Blocks.CELLAR_DOOR),
 			java.util.Map.entry(Blocks.CHISELED_BOOKSHELF, Level9Blocks.CUPBOARD),
+			java.util.Map.entry(Blocks.GLAZED_TERRACOTTA.magenta(), Level9Blocks.TOILET),
+			java.util.Map.entry(Blocks.GLAZED_TERRACOTTA.brown(), Level9Blocks.KITCHEN_COUNTER),
+			java.util.Map.entry(Blocks.GLAZED_TERRACOTTA.gray(), Level9Blocks.STOVE_RANGE),
+			java.util.Map.entry(Blocks.GLAZED_TERRACOTTA.black(), Level9Blocks.OLD_PHOTO_FRAME),
+			java.util.Map.entry(Blocks.GLAZED_TERRACOTTA.lime(), Level9Blocks.SPECIMEN_JAR),
+			java.util.Map.entry(Blocks.GLAZED_TERRACOTTA.yellow(), Level9Blocks.STOPPED_CLOCK),
+			java.util.Map.entry(Blocks.GLAZED_TERRACOTTA.blue(), Level9Blocks.MAILBOX),
+			java.util.Map.entry(Blocks.GLAZED_TERRACOTTA.orange(), Level9Blocks.PORCH_BUCKET),
+			java.util.Map.entry(Blocks.GLAZED_TERRACOTTA.red(), Level9Blocks.BACKYARD_GRILL),
+			java.util.Map.entry(Blocks.GLAZED_TERRACOTTA.pink(), Level9Blocks.FIRE_HYDRANT),
+			java.util.Map.entry(Blocks.GLAZED_TERRACOTTA.purple(), Level9Blocks.LAWN_STATUE),
+			java.util.Map.entry(Blocks.BLAST_FURNACE, Level9Blocks.WRONG_ROAD_SIGN),
 			java.util.Map.entry(Blocks.BED.red(), Level9Blocks.BED),
 			java.util.Map.entry(Blocks.LOOM, BackroomsProps.PROP_SOFA),
 			java.util.Map.entry(Blocks.SMOKER, BackroomsProps.PROP_FRIDGE),
 			java.util.Map.entry(Blocks.STONECUTTER, BackroomsProps.PROP_FOLDING_TABLE),
 			java.util.Map.entry(Blocks.BEEHIVE, BackroomsProps.PROP_WOOD_CHAIR),
 			java.util.Map.entry(Blocks.CARTOGRAPHY_TABLE, BackroomsProps.PROP_CARDBOARD_PILE),
-			java.util.Map.entry(Blocks.BARRIER, BackroomsProps.PROP_PART));
+			java.util.Map.entry(Blocks.BARRIER, BackroomsProps.PROP_PART),
+			// Phase 2: settlements & treehouse bar
+			java.util.Map.entry(Blocks.OAK_FENCE_GATE, Level9Blocks.SERVICE_COUNTER),
+			java.util.Map.entry(Blocks.BIRCH_FENCE_GATE, Level9Blocks.RADIO_CONSOLE),
+			java.util.Map.entry(Blocks.JUNGLE_FENCE_GATE, Level9Blocks.CLINIC_BED_SIDE),
+			java.util.Map.entry(Blocks.ACACIA_FENCE_GATE, Level9Blocks.IV_STAND),
+			java.util.Map.entry(Blocks.CHERRY_FENCE_GATE, Level9Blocks.LAB_EQUIPMENT),
+			java.util.Map.entry(Blocks.BAMBOO_FENCE_GATE, Level9Blocks.MARKET_SHELF),
+			java.util.Map.entry(Blocks.MANGROVE_FENCE_GATE, Level9Blocks.SANDBAG),
+			java.util.Map.entry(Blocks.CRIMSON_FENCE_GATE, Level9Blocks.BAR_COUNTER),
+			java.util.Map.entry(Blocks.WARPED_FENCE_GATE, Level9Blocks.BOTTLE_RACK),
+			java.util.Map.entry(Blocks.PALE_OAK_FENCE_GATE, Level9Blocks.EYE_JAR),
+			java.util.Map.entry(Blocks.TUFF_BRICKS, Level9Blocks.OUTPOST_CONCRETE),
+			java.util.Map.entry(Blocks.RED_NETHER_BRICKS, Level9Blocks.AEG_PANEL),
+			java.util.Map.entry(Blocks.POLISHED_BLACKSTONE_BRICKS, Level9Blocks.GOTHIC_ARCH),
+			// Phase 3: back-band anomalies, old cottage & airport terminal
+			java.util.Map.entry(Blocks.HONEYCOMB_BLOCK, Level9Blocks.MOTH_COCOON),
+			java.util.Map.entry(Blocks.MUD_BRICKS, Level9Blocks.CORRODED_WOOD),
+			java.util.Map.entry(Blocks.PACKED_MUD, Level9Blocks.CLUMP_FLESH),
+			java.util.Map.entry(Blocks.NETHERRACK, Level9Blocks.CLUMP_FLESH),
+			java.util.Map.entry(Blocks.BONE_BLOCK, Level9Blocks.CLUMP_LIMB),
+			java.util.Map.entry(Blocks.QUARTZ_BLOCK, Level9Blocks.PLAY_TUBE),
+			java.util.Map.entry(Blocks.PEARLESCENT_FROGLIGHT, Level9Blocks.PLAY_TUBE_WINDOW),
+			java.util.Map.entry(Blocks.CONCRETE.yellow(), Level9Blocks.PLAY_METAL),
+			java.util.Map.entry(Blocks.CALCITE, Level9Blocks.TIMBER_DAUB),
+			java.util.Map.entry(Blocks.DRIED_KELP_BLOCK, Level9Blocks.THATCH_ROOF),
+			java.util.Map.entry(Blocks.STAINED_GLASS.gray(), Level9Blocks.TERMINAL_GLASS),
+			java.util.Map.entry(Blocks.POLISHED_TUFF, Level9Blocks.TERMINAL_PANEL),
+			java.util.Map.entry(Blocks.ACACIA_TRAPDOOR, Level9Blocks.DEPARTURE_BOARD),
+			java.util.Map.entry(Blocks.BIRCH_TRAPDOOR, Level9Blocks.RUNWAY_LIGHT));
 	}
 
 	private static BlockState lamp(Direction facing, Level9LampBlock.Mode mode) {

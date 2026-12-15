@@ -1,7 +1,10 @@
 package dev.noclip.backrooms.monsters.duller;
 
+import dev.noclip.backrooms.core.BackroomsDimensions;
+import dev.noclip.backrooms.core.rpg.PlayerRpg;
 import dev.noclip.backrooms.monsters.Tuning;
 import dev.noclip.backrooms.monsters.Retreat;
+import dev.noclip.backrooms.monsters.landshrimp.LandShrimp;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -10,6 +13,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -34,6 +38,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Duller: a smooth, featureless grey-white plaster humanoid that stalks along concrete walls and pillars.
@@ -59,6 +64,9 @@ public class Duller extends Monster {
 	private LivingEntity strikeTarget;
 	private int phaseCooldown;
 	private int retreatTicks;
+	private int gazeRetreatTicks;
+	private int stareTicks;
+	private @Nullable Vec3 fleeOrigin;
 	private float targetStoop;
 
 	public Duller(EntityType<? extends Duller> type, Level level) {
@@ -99,6 +107,8 @@ public class Duller extends Monster {
 		goalSelector.addGoal(7, new RandomLookAroundGoal(this));
 		targetSelector.addGoal(1, new HurtByTargetGoal(this));
 		targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+		// Entity 20 (Land Shrimp): Dullers also devour Land Shrimp on sight
+		targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LandShrimp.class, true));
 	}
 
 	void startStrike(LivingEntity target) {
@@ -112,11 +122,60 @@ public class Duller extends Monster {
 		return strikeTimer < 0 && tickCount >= strikeCooldown;
 	}
 
+	/** Makes the Duller recoil in terror from a predator (Neighborhood Watch or prolonged gaze). */
+	public void fleeFrom(Vec3 origin, int ticks) {
+		fleeOrigin = origin;
+		gazeRetreatTicks = Math.max(gazeRetreatTicks, ticks);
+		stareTicks = 0;
+		setTarget(null);
+	}
+
+	/** Pure check: whether a player looking along {@code lookVec} is staring directly at the Duller. */
+	public static boolean isPlayerStaring(Vec3 eyePos, Vec3 lookVec, Vec3 dullerCenter, double maxDist) {
+		Vec3 to = dullerCenter.subtract(eyePos);
+		double dist2 = to.lengthSqr();
+		if (dist2 < 0.25 || dist2 > maxDist * maxDist) return false;
+		if (lookVec.lengthSqr() < 1.0E-4) return false;
+		return to.normalize().dot(lookVec.normalize()) >= 0.88;
+	}
+
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
 		if (phaseCooldown > 0) phaseCooldown--;
 		if (retreatTicks > 0) retreatTicks--;
+		if (gazeRetreatTicks > 0) {
+			gazeRetreatTicks--;
+			if (fleeOrigin != null) {
+				Vec3 away = position().subtract(fleeOrigin).multiply(1, 0, 1);
+				if (away.lengthSqr() < 1.0E-4) away = new Vec3(1, 0, 0);
+				away = away.normalize();
+				getNavigation().moveTo(getX() + away.x * 8.0, getY(), getZ() + away.z * 8.0, 1.35);
+			}
+		}
+		if (BackroomsDimensions.is(level, "9")) {
+			// Hallucinogenic mist aura + gaze fear against Neighborhood Watch's predator silhouette
+			if (tickCount % 40 == 0) {
+				for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(7.0))) {
+					if (p.isCreative() || p.isSpectator()) continue;
+					p.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 60, 0, true, false, true));
+					PlayerRpg.drainSanity(p, 0.4F);
+				}
+				level.sendParticles(ParticleTypes.ASH, getX(), getY() + 1.5, getZ(), 4, 0.45, 0.5, 0.45, 0.01);
+			}
+			Player watcher = level.getNearestPlayer(this, 20.0);
+			if (watcher != null && !watcher.isCreative() && !watcher.isSpectator()
+					&& hasLineOfSight(watcher)
+					&& isPlayerStaring(watcher.getEyePosition(), watcher.getLookAngle(), getBoundingBox().getCenter(), 20.0)) {
+				stareTicks++;
+				if (stareTicks >= 35) {
+					fleeFrom(watcher.position(), 90);
+					playSound(SoundEvents.GRAVEL_BREAK, 0.9F, 1.4F);
+				}
+			} else if (stareTicks > 0) {
+				stareTicks = Math.max(0, stareTicks - 2);
+			}
+		}
 
 		// Dynamically measure ceiling clearance so the ~3.85-block Duller stoops smoothly under low ceilings
 		if (tickCount % 4 == 0) {
@@ -234,7 +293,7 @@ public class Duller extends Monster {
 		@Override
 		public boolean canUse() {
 			LivingEntity target = duller.getTarget();
-			return target != null && target.isAlive();
+			return duller.gazeRetreatTicks <= 0 && target != null && target.isAlive();
 		}
 
 		@Override
@@ -267,18 +326,21 @@ public class Duller extends Monster {
 				duller.getNavigation().stop();
 				duller.startStrike(target);
 			} else if (duller.strikeTimer < 0) {
-				duller.getNavigation().moveTo(target, 1.18);
+				// Level 9: slows down markedly when stared at
+				double speed = duller.stareTicks > 0 ? 0.62 : 1.18;
+				duller.getNavigation().moveTo(target, speed);
 			}
 		}
 
-		/** Phases through concrete to emerge next to a wall 2.5-3.5 blocks behind or beside the prey. */
+		/** Phases through concrete (or erupts from ground in Level 9) behind or beside the prey. */
 		private boolean tryPhaseNear(LivingEntity target) {
 			if (!(duller.level() instanceof ServerLevel level)) return false;
+			boolean inL9 = BackroomsDimensions.is(level, "9");
 			Vec3 look = target.getLookAngle().multiply(1, 0, 1);
 			if (look.lengthSqr() < 1.0E-4) look = new Vec3(0, 0, 1);
 			look = look.normalize();
 
-			// Prefer emerging behind the player near a solid wall
+			// Prefer emerging behind the player near a solid wall (or from solid earth in Level 9)
 			double[] angles = {Math.PI, Math.PI * 0.75, -Math.PI * 0.75, Math.PI * 0.5, -Math.PI * 0.5};
 			for (double ang : angles) {
 				double rx = look.x * Math.cos(ang) - look.z * Math.sin(ang);
@@ -290,14 +352,14 @@ public class Duller extends Monster {
 				if (!level.isLoaded(spot)) continue;
 				if (!level.getBlockState(spot.below()).isSolid()) continue;
 				if (!level.getBlockState(spot).isAir() || !level.getBlockState(spot.above()).isAir()) continue;
-				if (!duller.isNearSolidWall(spot)) continue;
+				if (!inL9 && !duller.isNearSolidWall(spot)) continue;
 
-				// Depart in a cloud of plaster dust & emerge from the wall!
+				// Depart in a cloud of plaster/soil dust & emerge behind the player
 				level.sendParticles(ParticleTypes.CLOUD, duller.getX(), duller.getY() + 1.1, duller.getZ(), 10, 0.3, 0.7, 0.3, 0.02);
 				duller.teleportTo(bx + 0.5, by, bz + 0.5);
-				level.sendParticles(ParticleTypes.CLOUD, duller.getX(), duller.getY() + 1.1, duller.getZ(), 12, 0.3, 0.7, 0.3, 0.02);
+				level.sendParticles(inL9 ? ParticleTypes.ASH : ParticleTypes.CLOUD, duller.getX(), duller.getY() + 1.1, duller.getZ(), 14, 0.35, 0.7, 0.35, 0.02);
 				level.broadcastEntityEvent(duller, EVENT_PHASE);
-				duller.playSound(SoundEvents.BASALT_BREAK, 1.0F, 0.5F);
+				duller.playSound(inL9 ? SoundEvents.GRAVEL_BREAK : SoundEvents.BASALT_BREAK, 1.0F, 0.5F);
 				return true;
 			}
 			return false;

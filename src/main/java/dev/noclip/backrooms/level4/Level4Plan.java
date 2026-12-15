@@ -17,7 +17,8 @@ final class Level4Plan {
 	static final int MARGIN = 2;
 	static final int NORTH = 0, EAST = 1, SOUTH = 2, WEST = 3;
 	static final int[] DX = {0, 1, 0, -1}, DZ = {-1, 0, 1, 0};
-	private static final int PLAN_SALT = 401, EDGE_SALT = 402, OMEGA_SALT = 409, ATRIUM_ZERO_SALT = 413;
+	private static final int PLAN_SALT = 401, EDGE_SALT = 402, OMEGA_SALT = 409, ATRIUM_ZERO_SALT = 413,
+			OFFICE_ROOMS_SALT = 417, OFFICE_PHASE2_SALT = 419, OFFICE_PHASE3_SALT = 423;
 	static final int OMEGA_SPREAD = 8;
 	static final int ATRIUM_ZERO_SPREAD = 12;
 	private static final ConcurrentHashMap<Key, Level4Plan> CACHE = new ConcurrentHashMap<>();
@@ -27,6 +28,24 @@ final class Level4Plan {
 		OPEN_OFFICE,
 		/** Partitioned offices, meeting rooms, breakrooms, and copy rooms. */
 		SUITE,
+		/** Enclosed conference / meeting room with whiteboard, table, and blinds. */
+		MEETING_ROOM,
+		/** Open-plan cubicle farm with thin fabric-and-glass partitions and workstation desks. */
+		CUBICLE_FARM,
+		/** Tiled public restroom with sink vanity bank, stalls, toilets, and urinals. */
+		RESTROOM,
+		/** Employee kitchenette & breakroom with coffee maker, sink, fridge, and seating. */
+		BREAKROOM,
+		/** Corporate reception lobby with wood-slat accent wall, reception desk, and lounge. */
+		RECEPTION_LOBBY,
+		/** Copy & records archive room with steel shelving, filing cabinets, and shredder. */
+		ARCHIVE_ROOM,
+		/** Enclosed executive/manager office with mahogany desk, bookshelves, and diplomas. */
+		MANAGER_OFFICE,
+		/** Enclosed data/wiring room with raised floor, glowing server racks, UPS, and overhead trays. */
+		SERVER_ROOM,
+		/** Utility/janitor supply closet with mop basin, supply cart, and galvanized shelving. */
+		JANITOR_CLOSET,
 		/** Double-height rainy atrium with a central Almond Water fountain. */
 		ATRIUM,
 		/** Ultra-rare full-tower hollow rainy megastructure ("Atrium Zero"). */
@@ -190,6 +209,8 @@ final class Level4Plan {
 			int w = 1 + rng.nextInt(2), h = 1 + rng.nextInt(2);
 			placeBox(rng, w, h, ZoneKind.SUITE, -1, -1);
 		}
+
+		placeOfficeRooms(seed, rx, rz);
 
 		buildEdges(rng, seed, rx, rz);
 		ensureConnected(rng);
@@ -434,6 +455,131 @@ final class Level4Plan {
 		return false;
 	}
 
+	private void placeOfficeRooms(long seed, int rx, int rz) {
+		SplittableRandom officeRng = new SplittableRandom(Level4Layout.hash(seed, rx, rz, OFFICE_ROOMS_SALT));
+		// 1. Public restroom (1 per region, strictly interior so it never touches exterior windows)
+		boolean horizRest = officeRng.nextBoolean();
+		if (!placeInteriorOnlyBox(officeRng, horizRest ? 2 : 1, horizRest ? 1 : 2, ZoneKind.RESTROOM, true)) {
+			if (!placeInteriorOnlyBox(officeRng, horizRest ? 1 : 2, horizRest ? 2 : 1, ZoneKind.RESTROOM, true)) {
+				if (!placeInteriorOnlyBox(officeRng, horizRest ? 2 : 1, horizRest ? 1 : 2, ZoneKind.RESTROOM, false)) {
+					placeInteriorOnlyBox(officeRng, horizRest ? 1 : 2, horizRest ? 2 : 1, ZoneKind.RESTROOM, false);
+				}
+			}
+		}
+
+		// 2. Conference / meeting rooms (1..2 per region)
+		boolean bigMeeting = officeRng.nextInt(100) < 42;
+		boolean m1Placed = bigMeeting && placeBox(officeRng, 2, 2, ZoneKind.MEETING_ROOM, -1, -1);
+		if (!m1Placed) {
+			boolean mh = officeRng.nextBoolean();
+			if (!placeBox(officeRng, mh ? 2 : 1, mh ? 1 : 2, ZoneKind.MEETING_ROOM, -1, -1)) {
+				if (!placeInteriorOnlyBox(officeRng, mh ? 2 : 1, mh ? 1 : 2, ZoneKind.MEETING_ROOM, false)) {
+					placeInteriorOnlyBox(officeRng, mh ? 1 : 2, mh ? 2 : 1, ZoneKind.MEETING_ROOM, false);
+				}
+			}
+		}
+		if (officeRng.nextInt(100) < 60) {
+			boolean mh2 = officeRng.nextBoolean();
+			if (!placeBox(officeRng, mh2 ? 2 : 1, mh2 ? 1 : 2, ZoneKind.MEETING_ROOM, -1, -1)) {
+				placeInteriorOnlyBox(officeRng, mh2 ? 2 : 1, mh2 ? 1 : 2, ZoneKind.MEETING_ROOM, false);
+			}
+		}
+
+		// 3. Cubicle farm (1 per region, 3x2 / 2x3 or fallback 2x2)
+		boolean ch = officeRng.nextBoolean();
+		if (!placeBox(officeRng, ch ? 3 : 2, ch ? 2 : 3, ZoneKind.CUBICLE_FARM, -1, -1)) {
+			if (!placeBox(officeRng, ch ? 2 : 3, ch ? 3 : 2, ZoneKind.CUBICLE_FARM, -1, -1)) {
+				if (!placeBox(officeRng, 2, 2, ZoneKind.CUBICLE_FARM, -1, -1)) {
+					placeInteriorOnlyBox(officeRng, 2, 2, ZoneKind.CUBICLE_FARM, false);
+				}
+			}
+		}
+
+		// Phase 2 spaces (dedicated RNG so Phase 1 placements stay identical)
+		SplittableRandom phase2Rng = new SplittableRandom(Level4Layout.hash(seed, rx, rz, OFFICE_PHASE2_SALT));
+		// 4. Reception lobby (2x2 preferred, fallback 2x1 / 1x2)
+		if (!placeBox(phase2Rng, 2, 2, ZoneKind.RECEPTION_LOBBY, -1, -1)) {
+			boolean lh = phase2Rng.nextBoolean();
+			if (!placeInteriorOnlyBox(phase2Rng, lh ? 2 : 1, lh ? 1 : 2, ZoneKind.RECEPTION_LOBBY, true)) {
+				if (!placeInteriorOnlyBox(phase2Rng, lh ? 1 : 2, lh ? 2 : 1, ZoneKind.RECEPTION_LOBBY, false)) {
+					placeInteriorOnlyBox(phase2Rng, lh ? 2 : 1, lh ? 1 : 2, ZoneKind.RECEPTION_LOBBY, false);
+				}
+			}
+		}
+		// 5. Employee breakroom (2x1 or 1x2, strictly interior)
+		boolean bh = phase2Rng.nextBoolean();
+		if (!placeInteriorOnlyBox(phase2Rng, bh ? 2 : 1, bh ? 1 : 2, ZoneKind.BREAKROOM, true)) {
+			if (!placeInteriorOnlyBox(phase2Rng, bh ? 1 : 2, bh ? 2 : 1, ZoneKind.BREAKROOM, true)) {
+				if (!placeInteriorOnlyBox(phase2Rng, bh ? 2 : 1, bh ? 1 : 2, ZoneKind.BREAKROOM, false)) {
+					placeInteriorOnlyBox(phase2Rng, bh ? 1 : 2, bh ? 2 : 1, ZoneKind.BREAKROOM, false);
+				}
+			}
+		}
+		// 6. Archive & copy room (2x1 or 1x2, strictly interior)
+		boolean ah = phase2Rng.nextBoolean();
+		if (!placeInteriorOnlyBox(phase2Rng, ah ? 2 : 1, ah ? 1 : 2, ZoneKind.ARCHIVE_ROOM, true)) {
+			if (!placeInteriorOnlyBox(phase2Rng, ah ? 1 : 2, ah ? 2 : 1, ZoneKind.ARCHIVE_ROOM, true)) {
+				if (!placeInteriorOnlyBox(phase2Rng, ah ? 2 : 1, ah ? 1 : 2, ZoneKind.ARCHIVE_ROOM, false)) {
+					placeInteriorOnlyBox(phase2Rng, ah ? 1 : 2, ah ? 2 : 1, ZoneKind.ARCHIVE_ROOM, false);
+				}
+			}
+		}
+
+		SplittableRandom phase3Rng = new SplittableRandom(Level4Layout.hash(seed, rx, rz, OFFICE_PHASE3_SALT));
+		// 7. Manager / executive office (2x1 or 1x2, strictly interior)
+		boolean mh = phase3Rng.nextBoolean();
+		if (!placeInteriorOnlyBox(phase3Rng, mh ? 2 : 1, mh ? 1 : 2, ZoneKind.MANAGER_OFFICE, true)) {
+			if (!placeInteriorOnlyBox(phase3Rng, mh ? 1 : 2, mh ? 2 : 1, ZoneKind.MANAGER_OFFICE, true)) {
+				if (!placeInteriorOnlyBox(phase3Rng, mh ? 2 : 1, mh ? 1 : 2, ZoneKind.MANAGER_OFFICE, false)) {
+					placeInteriorOnlyBox(phase3Rng, mh ? 1 : 2, mh ? 2 : 1, ZoneKind.MANAGER_OFFICE, false);
+				}
+			}
+		}
+
+		// 8. Server / wiring room (2x1 or 1x2, strictly interior)
+		boolean sh = phase3Rng.nextBoolean();
+		if (!placeInteriorOnlyBox(phase3Rng, sh ? 2 : 1, sh ? 1 : 2, ZoneKind.SERVER_ROOM, true)) {
+			if (!placeInteriorOnlyBox(phase3Rng, sh ? 1 : 2, sh ? 2 : 1, ZoneKind.SERVER_ROOM, true)) {
+				if (!placeInteriorOnlyBox(phase3Rng, sh ? 2 : 1, sh ? 1 : 2, ZoneKind.SERVER_ROOM, false)) {
+					placeInteriorOnlyBox(phase3Rng, sh ? 1 : 2, sh ? 2 : 1, ZoneKind.SERVER_ROOM, false);
+				}
+			}
+		}
+
+		// 9. Janitor / utility closet (1x1, strictly interior)
+		if (!placeInteriorOnlyBox(phase3Rng, 1, 1, ZoneKind.JANITOR_CLOSET, true)) {
+			placeInteriorOnlyBox(phase3Rng, 1, 1, ZoneKind.JANITOR_CLOSET, false);
+		}
+	}
+
+	private boolean placeInteriorOnlyBox(SplittableRandom rng, int w, int h, ZoneKind kind, boolean padded) {
+		int minI = MARGIN + 1, maxI = N - MARGIN - 1 - w;
+		int minJ = MARGIN + 1, maxJ = N - MARGIN - 1 - h;
+		if (maxI < minI || maxJ < minJ) return false;
+		int startI = minI + rng.nextInt(maxI - minI + 1);
+		int startJ = minJ + rng.nextInt(maxJ - minJ + 1);
+		int spanI = maxI - minI + 1, spanJ = maxJ - minJ + 1;
+		for (int di = 0; di < spanI; di++) {
+			for (int dj = 0; dj < spanJ; dj++) {
+				int i = minI + ((startI - minI + di) % spanI);
+				int j = minJ + ((startJ - minJ + dj) % spanJ);
+				boolean ok = padded ? free(i - 1, j - 1, w + 2, h + 2) : free(i, j, w, h);
+				if (!ok) continue;
+				int id = rooms.size();
+				rooms.add(new RoomBox(i, j, w, h, kind));
+				for (int a = i; a < i + w; a++) {
+					for (int b = j; b < j + h; b++) {
+						int c = cell(a, b);
+						zones[c] = kind;
+						roomId[c] = id;
+					}
+				}
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private boolean free(int i, int j, int w, int h) {
 		for (int a = i; a < i + w; a++) {
 			for (int b = j; b < j + h; b++) {
@@ -469,8 +615,24 @@ final class Level4Plan {
 				} else if (z == ZoneKind.SOLID_CORE || nz == ZoneKind.SOLID_CORE) {
 					setEdge(c, d, Edge.WALL);
 				} else if (roomId[c] != roomId[nc]) {
-					boolean glass = (z == ZoneKind.SUITE || nz == ZoneKind.SUITE) && rng.nextInt(100) < 45;
-					setEdge(c, d, glass ? Edge.GLASS_WALL : Edge.WALL);
+					if ((z == ZoneKind.CUBICLE_FARM && nz == ZoneKind.OPEN_OFFICE)
+							|| (nz == ZoneKind.CUBICLE_FARM && z == ZoneKind.OPEN_OFFICE)) {
+						setEdge(c, d, Edge.OPEN);
+					} else if (z == ZoneKind.RESTROOM || nz == ZoneKind.RESTROOM
+							|| z == ZoneKind.ARCHIVE_ROOM || nz == ZoneKind.ARCHIVE_ROOM
+							|| z == ZoneKind.SERVER_ROOM || nz == ZoneKind.SERVER_ROOM
+							|| z == ZoneKind.JANITOR_CLOSET || nz == ZoneKind.JANITOR_CLOSET) {
+						setEdge(c, d, Edge.WALL);
+					} else {
+						boolean glass = ((z == ZoneKind.SUITE || nz == ZoneKind.SUITE) && rng.nextInt(100) < 45)
+								|| ((z == ZoneKind.MEETING_ROOM || nz == ZoneKind.MEETING_ROOM) && rng.nextInt(100) < 55)
+								|| ((z == ZoneKind.MANAGER_OFFICE || nz == ZoneKind.MANAGER_OFFICE) && rng.nextInt(100) < 40)
+								|| ((z == ZoneKind.RECEPTION_LOBBY || nz == ZoneKind.RECEPTION_LOBBY) && rng.nextInt(100) < 45)
+								|| ((z == ZoneKind.BREAKROOM || nz == ZoneKind.BREAKROOM)
+										&& (z == ZoneKind.OPEN_OFFICE || nz == ZoneKind.OPEN_OFFICE)
+										&& rng.nextInt(100) < 35);
+						setEdge(c, d, glass ? Edge.GLASS_WALL : Edge.WALL);
+					}
 				} else if (z == ZoneKind.OPEN_OFFICE && !isSkybridgeCell(i, j) && !isSkybridgeCell(a, b) && rng.nextInt(100) < 6) {
 					// Occasional partial drywall/glass divider in open office
 					setEdge(c, d, rng.nextBoolean() ? Edge.GLASS_WALL : Edge.WALL);
@@ -535,22 +697,74 @@ final class Level4Plan {
 				if (walkable(room.i() + room.w(), room.j())) setEdge(cell(room.i() + room.w() - 1, room.j()), EAST, Edge.OPEN);
 				continue;
 			}
-			// Suites, Amor Camp, T.B.D. Room get 1..2 fire doors
+			if (room.kind() == ZoneKind.CUBICLE_FARM) {
+				continue;
+			}
+			// Suites, Meeting Rooms, Restrooms, Breakrooms, Reception Lobbies, Archives, Amor Camp, T.B.D. Room get 1..2 entrances
 			List<int[]> sides = new ArrayList<>();
 			for (int a = room.i(); a < room.i() + room.w(); a++) {
-				if (walkable(a, room.j() - 1)) sides.add(new int[] {cell(a, room.j()), NORTH});
-				if (walkable(a, room.j() + room.h())) sides.add(new int[] {cell(a, room.j() + room.h() - 1), SOUTH});
+				if (walkable(a, room.j() - 1) && isDoorNeighborAllowed(zones[cell(a, room.j() - 1)])) {
+					sides.add(new int[] {cell(a, room.j()), NORTH});
+				}
+				if (walkable(a, room.j() + room.h()) && isDoorNeighborAllowed(zones[cell(a, room.j() + room.h())])) {
+					sides.add(new int[] {cell(a, room.j() + room.h() - 1), SOUTH});
+				}
 			}
 			for (int b = room.j(); b < room.j() + room.h(); b++) {
-				if (walkable(room.i() - 1, b)) sides.add(new int[] {cell(room.i(), b), WEST});
-				if (walkable(room.i() + room.w(), b)) sides.add(new int[] {cell(room.i() + room.w() - 1, b), EAST});
+				if (walkable(room.i() - 1, b) && isDoorNeighborAllowed(zones[cell(room.i() - 1, b)])) {
+					sides.add(new int[] {cell(room.i(), b), WEST});
+				}
+				if (walkable(room.i() + room.w(), b) && isDoorNeighborAllowed(zones[cell(room.i() + room.w(), b)])) {
+					sides.add(new int[] {cell(room.i() + room.w() - 1, b), EAST});
+				}
 			}
-			int doors = (room.kind() == ZoneKind.SUITE && sides.size() > 1 && rng.nextBoolean()) ? 2 : 1;
+			if (room.kind() == ZoneKind.RECEPTION_LOBBY) {
+				int openings = (sides.size() > 1) ? 2 : 1;
+				for (int n = 0; n < openings && !sides.isEmpty(); n++) {
+					int[] pick = sides.remove(rng.nextInt(sides.size()));
+					setEdge(pick[0], pick[1], Edge.OPEN);
+				}
+				ensureSolidWall(room);
+				continue;
+			}
+			int doors = ((room.kind() == ZoneKind.SUITE || (room.kind() == ZoneKind.MEETING_ROOM && room.w() == 2 && room.h() == 2))
+					&& sides.size() > 1 && rng.nextBoolean()) ? 2 : 1;
 			for (int n = 0; n < doors && !sides.isEmpty(); n++) {
 				int[] pick = sides.remove(rng.nextInt(sides.size()));
 				setEdge(pick[0], pick[1], Edge.DOOR);
 			}
+			if (room.kind() == ZoneKind.MEETING_ROOM || room.kind() == ZoneKind.BREAKROOM
+					|| room.kind() == ZoneKind.MANAGER_OFFICE) {
+				ensureSolidWall(room);
+			}
 		}
+	}
+
+	private void ensureSolidWall(RoomBox room) {
+		int[] fallbackGlass = null;
+		for (int a = room.i(); a < room.i() + room.w(); a++) {
+			for (int b = room.j(); b < room.j() + room.h(); b++) {
+				int c = cell(a, b);
+				for (int d = 0; d < 4; d++) {
+					int ni = a + DX[d], nj = b + DZ[d];
+					if (!inside(ni, nj) || zones[cell(ni, nj)] == ZoneKind.OUTSIDE) continue;
+					if (roomId[cell(ni, nj)] == roomId[c]) continue;
+					Edge e = edge(c, d);
+					if (e == Edge.WALL) return;
+					if (e == Edge.GLASS_WALL && fallbackGlass == null) {
+						fallbackGlass = new int[] {c, d};
+					}
+				}
+			}
+		}
+		if (fallbackGlass != null) {
+			setEdge(fallbackGlass[0], fallbackGlass[1], Edge.WALL);
+		}
+	}
+
+	private static boolean isDoorNeighborAllowed(ZoneKind z) {
+		return z != ZoneKind.RESTROOM && z != ZoneKind.BREAKROOM && z != ZoneKind.ARCHIVE_ROOM
+				&& z != ZoneKind.MANAGER_OFFICE && z != ZoneKind.SERVER_ROOM && z != ZoneKind.JANITOR_CLOSET;
 	}
 
 	private static int[] edgeOpenings(long seed, int rx, int rz, int side) {

@@ -67,6 +67,7 @@ public final class Level2 {
 		Level2Monsters.register();
 		Level2Bases.register();
 		Level2Ambience.register();
+		Level2UtilityEvents.register();
 		Level2Wanders.register();
 		Level2ExitSigns.register();
 	}

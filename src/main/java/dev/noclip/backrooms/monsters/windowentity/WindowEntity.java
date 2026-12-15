@@ -42,6 +42,8 @@ public class WindowEntity extends Monster {
 			SynchedEntityData.defineId(WindowEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> DATA_WINDOW_BOUND =
 			SynchedEntityData.defineId(WindowEntity.class, EntityDataSerializers.BOOLEAN);
+	private static final EntityDataAccessor<Boolean> DATA_WARM_LURE =
+			SynchedEntityData.defineId(WindowEntity.class, EntityDataSerializers.BOOLEAN);
 
 	public final AnimationState lungeAnimation = new AnimationState();
 	public final AnimationState banishAnimation = new AnimationState();
@@ -69,6 +71,15 @@ public class WindowEntity extends Monster {
 		super.defineSynchedData(builder);
 		builder.define(DATA_BECKONING, false);
 		builder.define(DATA_WINDOW_BOUND, false);
+		builder.define(DATA_WARM_LURE, false);
+	}
+
+	public boolean isWarmLure() {
+		return entityData.get(DATA_WARM_LURE);
+	}
+
+	public void setWarmLure(boolean warmLure) {
+		entityData.set(DATA_WARM_LURE, warmLure);
 	}
 
 	public boolean isBeckoning() {
@@ -162,6 +173,22 @@ public class WindowEntity extends Monster {
 			double dist = distanceTo(nearest);
 			entityData.set(DATA_BECKONING, dist <= 10.0);
 			faceWindowClamped(nearest.getX(), nearest.getZ());
+			if (isWarmLure()) {
+				if (tickCount % 6 == 0) {
+					level.sendParticles(ParticleTypes.GLOW, getX(), getY() + 1.3, getZ(), 2, 0.25, 0.4, 0.25, 0.0);
+				}
+				if (dist <= 3.6 && attackCooldown <= 0 && !nearest.isCreative() && !nearest.isSpectator()) {
+					attackCooldown = 40;
+					triggerLunge();
+					Vec3 drag = position().subtract(nearest.position()).normalize();
+					nearest.push(drag.x * 0.55, 0.15, drag.z * 0.55);
+					nearest.hurtMarked = true;
+					nearest.hurtServer(level, level.damageSources().mobAttack(this),
+							(float) getAttributeValue(Attributes.ATTACK_DAMAGE));
+					nearest.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 80, 0, true, false, true));
+					playSound(SoundEvents.GLASS_BREAK, 0.9F, 0.7F);
+				}
+			}
 			return;
 		}
 

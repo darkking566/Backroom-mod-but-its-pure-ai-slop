@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "noclip_backrooms:block/level4/office_bathroom_mirror",
+    "tex": "noclip_backrooms:block/level4/office_bathroom_mirror",
+    "frame": "noclip_backrooms:block/level4/office_chrome"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        1,
+        15.1
+      ],
+      "to": [
+        16,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tex"
+        },
+        "south": {
+          "texture": "#frame"
+        },
+        "east": {
+          "texture": "#frame"
+        },
+        "west": {
+          "texture": "#frame"
+        },
+        "up": {
+          "texture": "#frame"
+        },
+        "down": {
+          "texture": "#frame"
+        }
+      }
+    }
+  ]
+}

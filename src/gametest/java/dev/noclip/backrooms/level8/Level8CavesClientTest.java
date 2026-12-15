@@ -16,6 +16,23 @@ import dev.noclip.backrooms.TestFilter;
 import dev.noclip.backrooms.core.LevelExits;
 import dev.noclip.backrooms.core.gravity.Gravity;
 import dev.noclip.backrooms.core.gravity.StillWaterBlock;
+import dev.noclip.backrooms.monsters.Monsters;
+import dev.noclip.backrooms.monsters.arachnid.CaveArachnidSwarm;
+import dev.noclip.backrooms.monsters.arachnid.GlyphScorpion;
+import dev.noclip.backrooms.monsters.camocrawler.CamoCrawler;
+import dev.noclip.backrooms.monsters.deathmoth.Deathmoth;
+import dev.noclip.backrooms.monsters.dunkling.Dunkling;
+import dev.noclip.backrooms.monsters.favoredbird.CurabiturGel;
+import dev.noclip.backrooms.monsters.favoredbird.FavoredBird;
+import dev.noclip.backrooms.monsters.landshrimp.LandShrimp;
+import dev.noclip.backrooms.monsters.lightguide.LightGuide;
+import dev.noclip.backrooms.monsters.streamlife.CaveNewt;
+import dev.noclip.backrooms.monsters.streamlife.CaveShrimp;
+import dev.noclip.backrooms.monsters.streamlife.CaveStreamCritter;
+import dev.noclip.backrooms.monsters.streamlife.EyelessFish;
+import dev.noclip.backrooms.monsters.tarhands.HandsOfTar;
+import dev.noclip.backrooms.monsters.troglosidae.Troglosidae;
+import dev.noclip.backrooms.monsters.troglosidae.TroglosidaeWebs;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -619,6 +636,166 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 					});
 					context.waitTicks(60);
 					context.takeScreenshot("l8_b16_" + alcove.name() + "_inside");
+					if (alcove == Level8Landmarks.PATH) {
+						int guides = server.computeOnServer(s -> Level8Relics.pathGuides(Level8.active(s)));
+						check(guides >= 1, "no Light Guide spawned in the Multidimensional Path");
+						int marbleBlocks = server.computeOnServer(s -> {
+							var level = Level8.active(s);
+							int count = 0;
+							for (int x = alcove.minX(); x <= alcove.maxX(); x++) {
+								for (int y = alcove.minY(); y <= alcove.maxY(); y++) {
+									for (int z = alcove.minZ(); z <= alcove.maxZ(); z++) {
+										if (level.getBlockState(new BlockPos(x, y, z)).is(Level8Blocks.XENON_MARBLE)) count++;
+									}
+								}
+							}
+							return count;
+						});
+						check(marbleBlocks > 2, "too few stream-bed l8_xenon_marble blocks: " + marbleBlocks);
+						// Face the nearest Light Guide so the 1080p screenshot captures it clearly.
+						server.runOnServer(s -> {
+							var level = Level8.active(s);
+							var sp = player(s);
+							var list = level.getEntitiesOfClass(LightGuide.class, sp.getBoundingBox().inflate(18));
+							if (!list.isEmpty()) {
+								Vec3 d = list.getFirst().getEyePosition().subtract(sp.getEyePosition());
+								float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+								float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
+								sp.teleportTo(level, sp.getX(), sp.getY(), sp.getZ(), Set.of(), yaw, pitch, true);
+							}
+						});
+						context.waitTicks(12);
+						context.takeScreenshot("l8_light_guide");
+						// Also verify throwing a Xenon Marble shatters and spawns Light Guides.
+						int beforeCount = server.computeOnServer(s -> Level8.active(s)
+								.getEntitiesOfClass(LightGuide.class, player(s).getBoundingBox().inflate(16)).size());
+						server.runOnServer(s -> {
+							var sp = player(s);
+							sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Monsters.XENON_MARBLE, 2));
+							sp.setXRot(60.0F);
+							Monsters.XENON_MARBLE.use(sp.level(), sp, InteractionHand.MAIN_HAND);
+						});
+						context.waitTicks(25);
+						int afterCount = server.computeOnServer(s -> Level8.active(s)
+								.getEntitiesOfClass(LightGuide.class, player(s).getBoundingBox().inflate(16)).size());
+						check(afterCount > beforeCount, "throwing xenon_marble did not release Light Guides");
+
+						// Verify Level 8 PATH stream life (Eyeless Fish, Cave Shrimp, Cave Newt) + screenshots.
+						context.waitTicks(35);
+						int streamCount = server.computeOnServer(s -> Level8StreamLife.pathCount(Level8.active(s)));
+						check(streamCount >= 6, "PATH stream life count too low: " + streamCount);
+						for (var spec : List.<Class<? extends CaveStreamCritter>>of(
+								EyelessFish.class, CaveShrimp.class, CaveNewt.class)) {
+							String shotName = spec == EyelessFish.class
+									? "l8_eyeless_fish_lit"
+									: (spec == CaveShrimp.class ? "l8_cave_shrimp_lit" : "l8_cave_newt_lit");
+							java.util.UUID[] targetId = new java.util.UUID[1];
+							BlockPos[] lightPos = new BlockPos[1];
+							net.minecraft.world.level.block.state.BlockState[] savedLight =
+									new net.minecraft.world.level.block.state.BlockState[1];
+							for (int pass = 0; pass < 2; pass++) {
+								final int stepPass = pass;
+								server.runOnServer(s -> {
+									var l8 = Level8.active(s);
+									var sp = player(s);
+									sp.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+									sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+											net.minecraft.world.effect.MobEffects.NIGHT_VISION, 200, 0, false, false));
+									CaveStreamCritter target = null;
+									if (targetId[0] != null) {
+										var e = l8.getEntity(targetId[0]);
+										if (e instanceof CaveStreamCritter c && c.isAlive()) target = c;
+									}
+									if (target == null) {
+										target = l8.getEntitiesOfClass(spec, Level8StreamLife.pathBounds(),
+												CaveStreamCritter::isAlive).stream().findFirst().orElse(null);
+									}
+									check(target != null, "Missing PATH critter of type " + spec.getSimpleName());
+									check(target.hurtTime == 0, spec.getSimpleName() + " taking hurt ticks at rest");
+									targetId[0] = target.getUUID();
+									if (stepPass == 0) {
+										BlockPos above1 = target.blockPosition().above(1);
+										BlockPos above2 = target.blockPosition().above(2);
+										BlockPos chosen = l8.getBlockState(above1).isAir()
+												? above1
+												: (l8.getBlockState(above2).isAir() ? above2 : null);
+										if (chosen != null) {
+											lightPos[0] = chosen;
+											savedLight[0] = l8.getBlockState(chosen);
+											l8.setBlock(chosen, net.minecraft.world.level.block.Blocks.LIGHT.defaultBlockState()
+													.setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 15), 3);
+										}
+									}
+									double tx = target.getX();
+									double ty = target.getY() + 0.14;
+									double tz = target.getZ();
+									double eyeY = ty + 0.78;
+									double camX = tx;
+									double camZ = tz;
+									boolean foundCardinal = false;
+									double[][] cardinals = {{0.95, 0.0}, {-0.95, 0.0}, {0.0, 0.95}, {0.0, -0.95}};
+									for (double[] off : cardinals) {
+										double ox = off[0];
+										double oz = off[1];
+										double cx = tx + ox;
+										double cz = tz + oz;
+										if (l8.getBlockState(BlockPos.containing(cx, eyeY, cz)).isAir()
+												&& l8.getBlockState(BlockPos.containing(tx + ox * 0.5, ty + 0.42, tz + oz * 0.5)).isAir()
+												&& !l8.getBlockState(BlockPos.containing(cx, ty + 0.05, cz)).isSolid()
+												&& !l8.getBlockState(BlockPos.containing(cx, target.getY(), cz)).isSolid()) {
+											camX = cx;
+											camZ = cz;
+											foundCardinal = true;
+											break;
+										}
+									}
+									if (!foundCardinal) {
+										eyeY = ty + 1.10;
+									}
+									double dx = tx - camX;
+									double dy = ty - eyeY;
+									double dz = tz - camZ;
+									double horiz = Math.hypot(dx, dz);
+									float yaw = horiz > 1.0E-4
+											? (float) (Math.atan2(-dx, dz) * (180.0 / Math.PI))
+											: 0.0F;
+									float pitch = (float) (Math.atan2(-dy, horiz) * (180.0 / Math.PI));
+									sp.teleportTo(l8, camX, eyeY - sp.getEyeHeight(), camZ, Set.of(), yaw, pitch, true);
+								});
+								context.waitTicks(pass == 0 ? 8 : 4);
+							}
+							context.takeScreenshot(shotName);
+							server.runOnServer(s -> {
+								if (lightPos[0] != null && savedLight[0] != null) {
+									Level8.active(s).setBlock(lightPos[0], savedLight[0], 3);
+								}
+							});
+						}
+
+						// Clear Night Vision, restore SURVIVAL, and verify organic debris feeding + Water Bucket capture.
+						server.runOnServer(s -> {
+							var l8 = Level8.active(s);
+							var sp = player(s);
+							sp.removeEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
+							sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+							EyelessFish fish = l8.getEntitiesOfClass(EyelessFish.class, Level8StreamLife.pathBounds(),
+									EyelessFish::isAlive).stream().findFirst().orElse(null);
+							check(fish != null, "Missing EyelessFish for feeding & bucket test");
+							check(CaveStreamCritter.isOrganicDebris(new ItemStack(Items.BROWN_MUSHROOM)),
+									"BROWN_MUSHROOM should count as organic debris");
+							check(!CaveStreamCritter.isOrganicDebris(new ItemStack(Items.COBBLESTONE)),
+									"COBBLESTONE must not count as organic debris");
+							var debris = new net.minecraft.world.entity.item.ItemEntity(
+									l8, fish.getX(), fish.getY(), fish.getZ(), new ItemStack(Items.BROWN_MUSHROOM, 1));
+							l8.addFreshEntity(debris);
+							check(fish.feedDebris(l8, debris), "EyelessFish did not consume organic debris");
+							sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WATER_BUCKET));
+							check(fish.captureIntoBucket(l8, sp, InteractionHand.MAIN_HAND),
+									"Failed to capture EyelessFish with water bucket");
+							check(sp.getMainHandItem().is(Monsters.EYELESS_FISH_BUCKET),
+									"Expected EYELESS_FISH_BUCKET after capture");
+						});
+					}
 					if (alcove != Level8Landmarks.INSTRUMENTS) continue;
 					boolean kazooLaid = server.computeOnServer(s -> !Level8.active(s).getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
 							new net.minecraft.world.phys.AABB(BlockPos.containing(Level8Landmarks.kazooSpot())).inflate(2), e -> e.getItem().is(Level8Items.KAZOO)).isEmpty());
@@ -687,6 +864,47 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 						Level8SideCaves.TAR, Level8SideCaves.MOVILE)) {
 					shootPlace(context, game, side, "l8_b18_" + side.name());
 				}
+				server.runOnServer(s -> {
+					ServerLevel level = Level8.active(s);
+					Vec3 spMid = Level8SideCaves.SPIDERS.middle();
+					int sy = standY(level, BlockPos.containing(spMid), Level8SideCaves.SPIDERS.feet() - 4, Level8SideCaves.SPIDERS.feet() + 6);
+					player(s).setGameMode(GameType.SURVIVAL);
+					player(s).setInvulnerable(true);
+					player(s).setHealth(player(s).getMaxHealth());
+					player(s).teleportTo(level, spMid.x, sy, spMid.z, Set.of(), 0, 0, true);
+				});
+				game.getConnection().waitForChunksDownload();
+				server.waitFor(s -> Level8Spiders.count(Level8.active(s)) >= 3
+						&& Level8Spiders.swarmsInNest(Level8.active(s)) >= 2
+						&& Level8Spiders.scorpionsInNest(Level8.active(s)) >= 1
+						&& Level8Spiders.websInNest(Level8.active(s)) > 35
+						&& TroglosidaeWebs.wovenCountIn(Level8.active(s), Level8Spiders.nestBounds()) >= 40, 120);
+				int spidersCount = server.computeOnServer(s -> Level8Spiders.count(Level8.active(s)));
+				int swarmsCount = server.computeOnServer(s -> Level8Spiders.swarmsInNest(Level8.active(s)));
+				int nestScorpions = server.computeOnServer(s -> Level8Spiders.scorpionsInNest(Level8.active(s)));
+				int nestWebs = server.computeOnServer(s -> Level8Spiders.websInNest(Level8.active(s)));
+				int spiderWoven = server.computeOnServer(s -> TroglosidaeWebs.wovenCountIn(Level8.active(s), Level8Spiders.nestBounds()));
+				boolean doorClear = server.computeOnServer(s -> !Level8.active(s).getBlockState(Level8Spiders.nestThreshold()).is(Blocks.COBWEB));
+				check(spidersCount >= 3 && spidersCount <= Level8Spiders.COLONY_SIZE,
+						"the spider nest had " + spidersCount + " Troglosidae (expected 3.." + Level8Spiders.COLONY_SIZE + ")");
+				check(swarmsCount >= 2 && swarmsCount <= Level8Spiders.SWARM_COLONY_SIZE,
+						"the spider nest had " + swarmsCount + " arachnid swarms (expected 2.." + Level8Spiders.SWARM_COLONY_SIZE + ")");
+				check(nestScorpions >= 1 && nestScorpions <= Level8Spiders.NEST_SCORPION_SIZE,
+						"the spider nest had " + nestScorpions + " glyph scorpions (expected 1.." + Level8Spiders.NEST_SCORPION_SIZE + ")");
+				check(nestWebs > 35, "the spider nest only had " + nestWebs + " cobwebs woven");
+				check(spiderWoven >= 40, "Troglosidae only wove " + spiderWoven + " new cobwebs on top of terrain");
+				check(doorClear, "cobwebs blocked the spider nest doorway at " + Level8Spiders.nestThreshold());
+				String targetStats = shootMobInCave(context, game, Level8SideCaves.SPIDERS, Troglosidae.class, m -> m.hurtTime == 0, "l8_troglosidae", true);
+				String swarmStats = shootMobInCave(context, game, Level8SideCaves.SPIDERS, CaveArachnidSwarm.class, m -> m.hurtTime == 0 && !m.isClinging(), "l8_arachnid_swarm", false);
+				String scorpionStats = shootMobInCave(context, game, Level8SideCaves.SPIDERS, GlyphScorpion.class, m -> m.hurtTime == 0, "l8_glyph_scorpion", true);
+				System.out.println("L8 SPIDERS: " + spidersCount + " Troglosidae, " + swarmsCount + " swarms (" + swarmStats + "), "
+						+ nestScorpions + " scorpions (" + scorpionStats + "), " + nestWebs + " total cobwebs (" + spiderWoven
+						+ " spider-woven), doorway clear=" + doorClear + ", " + targetStats);
+				server.runOnServer(s -> {
+					player(s).setGameMode(GameType.SURVIVAL);
+					player(s).setInvulnerable(false);
+					player(s).setHealth(player(s).getMaxHealth());
+				});
 				Vec3 barrensIn = Level8SideCaves.BARRENS.middle();
 				server.runOnServer(s -> player(s).teleportTo(Level8.active(s), barrensIn.x, Level8SideCaves.BARRENS.ground((int) Math.floor(barrensIn.x), (int) Math.floor(barrensIn.z)) + 1,
 						barrensIn.z, Set.of(), 0, 0, true));
@@ -713,6 +931,70 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 					player(s).setInvulnerable(false);
 					player(s).setHealth(player(s).getMaxHealth());
 				});
+				int[] rimPool = Level8SideCaves.pits(Level8SideCaves.TAR)[0];
+				server.runOnServer(s -> {
+					ServerLevel level = Level8.active(s);
+					int poolY = Level8SideCaves.TAR.ground(rimPool[0], rimPool[1]) + 1;
+					Vec3 target = new Vec3(rimPool[0] + 0.5, poolY + 0.9, rimPool[1] + 0.5);
+					double r = rimPool[2] + 1.4;
+					double camX = rimPool[0] + 0.5 + r, camZ = rimPool[1] + 0.5;
+					int camY = poolY;
+					for (double[] dir : new double[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+						double cx = rimPool[0] + 0.5 + dir[0] * r, cz = rimPool[1] + 0.5 + dir[1] * r;
+						int cy;
+						try {
+							cy = standY(level, BlockPos.containing(cx, poolY, cz), Level8SideCaves.TAR.feet() - 4, Level8SideCaves.TAR.feet() + 6);
+						} catch (IllegalStateException ignored) {
+							continue;
+						}
+						Vec3 eyeCand = new Vec3(cx, cy + player(s).getEyeHeight(), cz);
+						if (level.getBlockState(BlockPos.containing(cx, cy, cz)).isAir()
+								&& level.getBlockState(BlockPos.containing(eyeCand)).isAir()
+								&& level.getBlockState(BlockPos.containing(eyeCand.lerp(target, 0.5))).isAir()
+								&& Math.abs(cy - poolY) <= 3) {
+							camX = cx;
+							camZ = cz;
+							camY = cy;
+							break;
+						}
+					}
+					Vec3 eye = new Vec3(camX, camY + player(s).getEyeHeight(), camZ);
+					Vec3 look = target.subtract(eye).normalize();
+					float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
+					float pitch = (float) Math.toDegrees(-Math.asin(look.y));
+					player(s).setGameMode(GameType.SURVIVAL);
+					player(s).setInvulnerable(true);
+					player(s).teleportTo(level, camX, camY, camZ, Set.of(), yaw, pitch, true);
+				});
+				game.getConnection().waitForChunksDownload();
+				game.getConnection().waitForChunksRender();
+				server.waitFor(s -> Level8Danger.tarHands(Level8.active(s)) == 3, 100);
+				int handsCount = server.computeOnServer(s -> Level8Danger.tarHands(Level8.active(s)));
+				check(handsCount == 3, "expected 3 HandsOfTar in TAR pools, got " + handsCount);
+				server.waitFor(s -> {
+					var list = Level8.active(s).getEntitiesOfClass(HandsOfTar.class,
+							new AABB(rimPool[0] - 2, Level8SideCaves.TAR.feet() - 6, rimPool[1] - 2,
+									rimPool[0] + 3, Level8SideCaves.TAR.feet() + 10, rimPool[1] + 3));
+					return !list.isEmpty() && list.getFirst().tarState() != HandsOfTar.STATE_SUBMERGED;
+				}, 60);
+				int handState = server.computeOnServer(s -> {
+					var list = Level8.active(s).getEntitiesOfClass(HandsOfTar.class,
+							new AABB(rimPool[0] - 2, Level8SideCaves.TAR.feet() - 6, rimPool[1] - 2,
+									rimPool[0] + 3, Level8SideCaves.TAR.feet() + 10, rimPool[1] + 3));
+					return list.isEmpty() ? -1 : list.getFirst().tarState();
+				});
+				check(handState != HandsOfTar.STATE_SUBMERGED, "HandsOfTar stayed submerged while player stood near pool rim (" + handState + ")");
+				server.runCommand("effect give @a minecraft:night_vision 10 0 true");
+				context.waitTicks(6);
+				context.takeScreenshot("l8_hands_of_tar_lit");
+				server.runCommand("effect clear @a minecraft:night_vision");
+				context.waitTicks(6);
+				context.takeScreenshot("l8_hands_of_tar");
+				System.out.println("L8 TAR HANDS: count=" + handsCount + ", rimState=" + handState);
+				server.runOnServer(s -> {
+					player(s).setInvulnerable(false);
+					player(s).setHealth(player(s).getMaxHealth());
+				});
 				java.util.concurrent.atomic.AtomicReference<String> tarTo = new java.util.concurrent.atomic.AtomicReference<>();
 				dev.noclip.backrooms.core.LevelExits.onUse((p, to) -> tarTo.set(to));
 				int[] deep = Level8SideCaves.pits(Level8SideCaves.TAR)[2];
@@ -723,6 +1005,105 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 				context.waitTicks(Level8Danger.SINK_TICKS + 40);
 				check("41".equals(tarTo.get()) || "91".equals(tarTo.get()), "stood in the deep tar pool and it pulled toward " + tarTo.get());
 				System.out.println("L8 DANGER: six places walked into, " + exiles + " in the barrens and a pocket picked, the mine empty of monsters, warned then shot at " + shotsAt + " times at the cordon, the tar pulled toward Level " + tarTo.get());
+				// 13b. Neo Moville: floating Favored Birds (Entity 37), Deathmoth prey hunting (2B), and Curabitur Gel (3A)
+				Vec3 movileIn = Level8SideCaves.MOVILE.middle();
+				server.runOnServer(s -> {
+					ServerLevel level = Level8.active(s);
+					player(s).setGameMode(GameType.SURVIVAL);
+					player(s).setInvulnerable(true);
+					player(s).setHealth(player(s).getMaxHealth());
+					player(s).teleportTo(level, movileIn.x, standY(level, BlockPos.containing(movileIn), Level8SideCaves.MOVILE.feet() - 4, Level8SideCaves.MOVILE.feet() + 6),
+							movileIn.z, Set.of(), 0, 0, true);
+				});
+				game.getConnection().waitForChunksDownload();
+				server.waitFor(s -> Level8Movile.favoredBirds(Level8.active(s)) >= 3, 120);
+				int birdCount = server.computeOnServer(s -> Level8Movile.favoredBirds(Level8.active(s)));
+				String birdStats = server.computeOnServer(s -> {
+					ServerLevel level = Level8.active(s);
+					FavoredBird bird = level.getEntitiesOfClass(FavoredBird.class, Level8Movile.movileBounds()).stream()
+							.min(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(Level8SideCaves.MOVILE.middle())))
+							.orElseThrow();
+					bird.setDeltaMovement(Vec3.ZERO);
+					Vec3 c = bird.getBoundingBox().getCenter();
+					Vec3 eyeAt = c.add(0, 0.35, -3.5);
+					for (Vec3 off : List.of(new Vec3(0, 0.25, -3.5), new Vec3(3.5, 0.25, 0), new Vec3(-3.5, 0.25, 0), new Vec3(0, 0.25, 3.5))) {
+						Vec3 cand = c.add(off);
+						if (level.getBlockState(BlockPos.containing(cand)).isAir()
+								&& level.getBlockState(BlockPos.containing(cand.add(0, 1.5, 0))).isAir()
+								&& level.getBlockState(BlockPos.containing(cand.lerp(c, 0.5))).isAir()) {
+							eyeAt = cand;
+							break;
+						}
+					}
+					Vec3 look = c.subtract(eyeAt.add(0, player(s).getEyeHeight(), 0)).normalize();
+					float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
+					float pitch = (float) Math.toDegrees(-Math.asin(look.y));
+					player(s).setGameMode(GameType.SPECTATOR);
+					player(s).teleportTo(level, eyeAt.x, eyeAt.y, eyeAt.z, Set.of(), yaw, pitch, true);
+					return "targetHurtTime=" + bird.hurtTime + ", targetHp=" + bird.getHealth() + ", clearCam=true";
+				});
+				game.getConnection().waitForChunksDownload();
+				game.getConnection().waitForChunksRender();
+				// Re-aim directly onto the hovering bird after chunk render settles
+				server.runOnServer(s -> {
+					ServerLevel level = Level8.active(s);
+					FavoredBird bird = level.getEntitiesOfClass(FavoredBird.class, Level8Movile.movileBounds()).stream()
+							.min(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(player(s))))
+							.orElseThrow();
+					Vec3 c = bird.getBoundingBox().getCenter();
+					Vec3 look = c.subtract(player(s).getEyePosition()).normalize();
+					float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
+					float pitch = (float) Math.toDegrees(-Math.asin(look.y));
+					player(s).teleportTo(level, player(s).getX(), player(s).getY(), player(s).getZ(), Set.of(), yaw, pitch, true);
+				});
+				server.runCommand("effect give @a minecraft:night_vision 10 0 true");
+				context.waitTicks(6);
+				context.takeScreenshot("l8_favored_bird_lit");
+				server.runCommand("effect clear @a minecraft:night_vision");
+				context.waitTicks(6);
+				context.takeScreenshot("l8_favored_bird");
+				boolean movileOk = server.computeOnServer(s -> {
+					ServerLevel level = Level8.active(s);
+					AABB mbox = Level8Movile.movileBounds();
+					FavoredBird bird = level.getEntitiesOfClass(FavoredBird.class, mbox).getFirst();
+					player(s).setGameMode(GameType.SURVIVAL);
+					player(s).setInvulnerable(true);
+					player(s).teleportTo(level, bird.getX(), Math.max(Level8SideCaves.MOVILE.feet(), Math.floor(bird.getY()) - 1), bird.getZ(),
+							Set.of(), 0, 0, true);
+					player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GLASS_BOTTLE));
+					boolean harvested = bird.harvestGel(level, player(s), InteractionHand.MAIN_HAND)
+							&& bird.harvestCooldown() > 0
+							&& player(s).getInventory().countItem(Monsters.CURABITUR_GEL) >= 1;
+					player(s).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+					CurabiturGel.applyCoat(player(s));
+					boolean coated = CurabiturGel.isProtected(player(s));
+
+					Deathmoth moth = Monsters.DEATHMOTH.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+					boolean birdHuntsMoth = false;
+					boolean gelRepelsMoth = false;
+					if (moth != null) {
+						moth.snapTo(bird.getX() + 3.0, bird.getY() - 1.0, bird.getZ(), 0, 0);
+						level.addFreshEntity(moth);
+						moth.setTarget(player(s));
+						birdHuntsMoth = FavoredBird.isPreyTarget(moth);
+						gelRepelsMoth = CurabiturGel.isRepelledDistance(moth.distanceToSqr(player(s)));
+						bird.setTarget(moth);
+						birdHuntsMoth = birdHuntsMoth && bird.getTarget() == moth;
+						moth.discard();
+					}
+					if (!(harvested && coated && birdHuntsMoth && gelRepelsMoth)) {
+						System.out.println("L8 MOVILE FAIL DETAILS: harvested=" + harvested + ", coated=" + coated
+								+ ", birdHuntsMoth=" + birdHuntsMoth + ", gelRepelsMoth=" + gelRepelsMoth);
+					}
+					return harvested && coated && birdHuntsMoth && gelRepelsMoth;
+				});
+				check(movileOk, "Neo Moville Favored Bird / Curabitur Gel check failed");
+				server.runOnServer(s -> {
+					player(s).setGameMode(GameType.SURVIVAL);
+					player(s).setInvulnerable(false);
+					player(s).getInventory().clearOrCountMatchingItems(st -> st.is(Monsters.CURABITUR_GEL), 64, player(s).inventoryMenu.getCraftSlots());
+				});
+				System.out.println("L8 MOVILE BIRDS: count=" + birdCount + " (" + birdStats + "), harvest+coat+prey=ok");
 			}
 			if (TestFilter.section("ancient")) {
 				// 14. The ancient and bottom bands (B19): each place shot lit and dark; relics, camp 4's door, the pool, the bridge, the road.
@@ -742,6 +1123,11 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 				context.waitTicks(40);
 				int relics = server.computeOnServer(s -> Level8Ancient.relicsLying(Level8.active(s)));
 				check(relics == Level8Ancient.RELICS, relics + " cursed relics in the church ruins");
+				server.waitFor(s -> Level8Spiders.scorpionsInChurch(Level8.active(s)) >= 1, 80);
+				int churchScorpions = server.computeOnServer(s -> Level8Spiders.scorpionsInChurch(Level8.active(s)));
+				check(churchScorpions >= 1 && churchScorpions <= Level8Spiders.CHURCH_SCORPION_SIZE,
+						churchScorpions + " glyph scorpions at the church ruins");
+				System.out.println("L8 CHURCH SCORPIONS: " + churchScorpions);
 				float mindBefore = server.computeOnServer(s -> {
 					player(s).getInventory().setItem(21, Level8Ancient.relic());
 					return dev.noclip.backrooms.core.rpg.PlayerRpg.get(player(s)).sanity();
@@ -789,7 +1175,61 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 						standY(Level8.active(s), new BlockPos(roadEnd[0], 0, roadEnd[1]), road.feet() - 6, road.feet() + 6), roadEnd[1] + 0.5, Set.of(), road.out().toYRot(), 0, true));
 				context.waitTicks(10);
 				check("9".equals(leftTo.get()), "walked up to the light at the road's end and went toward " + leftTo.get());
-				server.runOnServer(s -> player(s).setInvulnerable(false));
+				// 14b. Arm Woodland fauna: Camo Crawler (Entity 31), Woodland Dunkling (Entity 12), Land Shrimp (Entity 20)
+				Vec3 woodsIn = Level8SideCaves.WOODLAND.middle();
+				server.runOnServer(s -> {
+					ServerLevel level = Level8.active(s);
+					player(s).setGameMode(GameType.SURVIVAL);
+					player(s).setInvulnerable(true);
+					player(s).teleportTo(level, woodsIn.x, standY(level, BlockPos.containing(woodsIn), Level8SideCaves.WOODLAND.feet() - 4, Level8SideCaves.WOODLAND.feet() + 6),
+							woodsIn.z, Set.of(), 0, 0, true);
+				});
+				game.getConnection().waitForChunksDownload();
+				server.waitFor(s -> Level8Woodland.camoCrawlers(Level8.active(s)) >= 2
+						&& Level8Woodland.dunklings(Level8.active(s)) >= 2
+						&& Level8Woodland.landShrimp(Level8.active(s)) >= 3, 120);
+				int crawlersCount = server.computeOnServer(s -> Level8Woodland.camoCrawlers(Level8.active(s)));
+				int dunklingsCount = server.computeOnServer(s -> Level8Woodland.dunklings(Level8.active(s)));
+				int shrimpCount = server.computeOnServer(s -> Level8Woodland.landShrimp(Level8.active(s)));
+				String crawlerStats = shootMobInCave(context, game, Level8SideCaves.WOODLAND, CamoCrawler.class, m -> m.hurtTime == 0, "l8_camo_crawler", true);
+				String dunklingStats = shootMobInCave(context, game, Level8SideCaves.WOODLAND, Dunkling.class, m -> m.hurtTime == 0, "l8_dunkling", false);
+				String shrimpStats = shootMobInCave(context, game, Level8SideCaves.WOODLAND, LandShrimp.class, m -> m.hurtTime == 0, "l8_land_shrimp", false);
+				boolean mechanicsOk = server.computeOnServer(s -> {
+					ServerLevel level = Level8.active(s);
+					AABB wbox = Level8Woodland.woodlandBounds();
+					CamoCrawler c = level.getEntitiesOfClass(CamoCrawler.class, wbox).getFirst();
+					c.attractToSound(woodsIn.add(6, 0, 6));
+					boolean decoyed = c.aiState() == CamoCrawler.STATE_INVESTIGATING;
+
+					Dunkling d = level.getEntitiesOfClass(Dunkling.class, wbox).getFirst();
+					d.tame(player(s));
+					boolean tamed = d.isTamed() && d.isOwnedBy(player(s));
+					var elder = dev.noclip.backrooms.core.people.People.type("elder").create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+					boolean refusedElder = false;
+					if (elder != null) {
+						elder.snapTo(d.getX() + 1.5, d.getY(), d.getZ(), 0, 0);
+						level.addFreshEntity(elder);
+						d.setTarget(elder);
+						refusedElder = d.getTarget() == null;
+						elder.discard();
+					}
+					int beforeClones = level.getEntitiesOfClass(Dunkling.class, wbox).size();
+					Dunkling clone = d.spawnClone(level);
+					boolean cloned = clone != null && clone.isBabyClone() && level.getEntitiesOfClass(Dunkling.class, wbox).size() >= beforeClones + 1;
+
+					int beforeShrimp = level.getEntitiesOfClass(LandShrimp.class, wbox).size();
+					LandShrimp shrimp = level.getEntitiesOfClass(LandShrimp.class, wbox).getFirst();
+					LandShrimp twin = shrimp.tryMitosis(level);
+					boolean split = twin != null && level.getEntitiesOfClass(LandShrimp.class, wbox).size() >= beforeShrimp + 1;
+					return decoyed && tamed && refusedElder && cloned && split;
+				});
+				check(mechanicsOk, "Woodland entity mechanics check failed (decoy/tame/elderRefusal/clone/mitosis)");
+				server.runOnServer(s -> {
+					player(s).setGameMode(GameType.SURVIVAL);
+					player(s).setInvulnerable(false);
+				});
+				System.out.println("L8 WOODLAND FAUNA: crawlers=" + crawlersCount + " (" + crawlerStats + "), dunklings=" + dunklingsCount
+						+ " (" + dunklingStats + "), shrimp=" + shrimpCount + " (" + shrimpStats + "), mechanics=ok");
 				System.out.println("L8 ANCIENT: eight places shot, " + relics + " relics (sanity " + mindBefore + " -> " + mindAfter + "), " + scouts
 						+ " scouts and the door to 203, the undertow drew a swimmer to " + drawn + ", the cracks gave way, a bridge plank snapped, the road ended");
 			}
@@ -1021,6 +1461,79 @@ public final class Level8CavesClientTest implements FabricClientGameTest {
 	}
 
 	/** A place walked into from its doorway: night-vision and plain shots (the plan's paired screenshots). */
+	private static <T extends net.minecraft.world.entity.LivingEntity> String shootMobInCave(
+			ClientGameTestContext context,
+			TestSingleplayerContext game,
+			Level8SideCaves.Side side,
+			Class<T> clazz,
+			Predicate<T> filter,
+			String name,
+			boolean takeDark) {
+		var server = game.getServer();
+		String stats = server.computeOnServer(s -> {
+			ServerLevel level = Level8.active(s);
+			var list = level.getEntitiesOfClass(clazz, new AABB(BlockPos.containing(side.middle())).inflate(28));
+			if (list.isEmpty()) return "none";
+			T target = list.stream()
+					.filter(filter)
+					.min(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(side.middle())))
+					.orElse(list.getFirst());
+			Vec3 center = target.getBoundingBox().getCenter();
+			Vec3 midDir = side.middle().subtract(center);
+			Vec3 horizMid = new Vec3(midDir.x, 0, midDir.z);
+			Vec3 fallbackOut = new Vec3(-side.out().getStepX(), 0, -side.out().getStepZ());
+			Vec3 primary = horizMid.lengthSqr() > 0.04 ? horizMid.normalize() : fallbackOut;
+			Vec3 perp = new Vec3(-primary.z, 0, primary.x);
+			Vec3 chosenCam = center.add(primary.scale(3.4));
+			int chosenY = side.feet();
+			boolean foundClear = false;
+			for (double dist : new double[] {3.4, 2.8, 4.0}) {
+				for (Vec3 dir : List.of(primary, fallbackOut, perp, perp.scale(-1), primary.scale(-1))) {
+					Vec3 cand = center.add(dir.scale(dist));
+					BlockPos col = BlockPos.containing(cand);
+					int cy;
+					try {
+						cy = standY(level, col, side.feet() - 4, side.feet() + 6);
+					} catch (IllegalStateException ignored) {
+						continue;
+					}
+					Vec3 eyeCand = new Vec3(cand.x, cy + player(s).getEyeHeight(), cand.z);
+					BlockPos feetPos = BlockPos.containing(cand.x, cy, cand.z);
+					BlockPos eyePos = BlockPos.containing(eyeCand);
+					BlockPos p33 = BlockPos.containing(eyeCand.lerp(center, 0.33));
+					BlockPos p66 = BlockPos.containing(eyeCand.lerp(center, 0.66));
+					if (level.getBlockState(feetPos).isAir() && level.getBlockState(eyePos).isAir()
+							&& level.getBlockState(p33).isAir() && level.getBlockState(p66).isAir()) {
+						chosenCam = cand;
+						chosenY = cy;
+						foundClear = true;
+						break;
+					}
+				}
+				if (foundClear) break;
+			}
+			Vec3 eye = new Vec3(chosenCam.x, chosenY + player(s).getEyeHeight(), chosenCam.z);
+			Vec3 look = center.subtract(eye).normalize();
+			float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
+			float pitch = (float) Math.toDegrees(-Math.asin(look.y));
+			player(s).setGameMode(GameType.SPECTATOR);
+			player(s).teleportTo(level, chosenCam.x, chosenY, chosenCam.z, Set.of(), yaw, pitch, true);
+			return "targetHurtTime=" + target.hurtTime + ", targetHp=" + target.getHealth() + ", clearCam=" + foundClear;
+		});
+		game.getConnection().waitForChunksDownload();
+		game.getConnection().waitForChunksRender();
+		context.waitTicks(10);
+		server.runCommand("effect give @a minecraft:night_vision 10 0 true");
+		context.waitTicks(6);
+		context.takeScreenshot(name + "_lit");
+		server.runCommand("effect clear @a minecraft:night_vision");
+		if (takeDark) {
+			context.waitTicks(6);
+			context.takeScreenshot(name);
+		}
+		return stats;
+	}
+
 	private static void shootPlace(ClientGameTestContext context, TestSingleplayerContext game, Level8SideCaves.Side side, String name) {
 		var server = game.getServer();
 		// Back from the middle, looking on in: the farthest spot (14 down to 4 back) with four blocks of clear air ahead at eye height.

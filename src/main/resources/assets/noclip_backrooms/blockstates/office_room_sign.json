@@ -1,0 +1,109 @@
+{
+  "variants": {
+    "facing=north,kind=meeting": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_meeting"
+    },
+    "facing=east,kind=meeting": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_meeting",
+      "y": 90
+    },
+    "facing=south,kind=meeting": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_meeting",
+      "y": 180
+    },
+    "facing=west,kind=meeting": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_meeting",
+      "y": 270
+    },
+    "facing=north,kind=restroom": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_restroom"
+    },
+    "facing=east,kind=restroom": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_restroom",
+      "y": 90
+    },
+    "facing=south,kind=restroom": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_restroom",
+      "y": 180
+    },
+    "facing=west,kind=restroom": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_restroom",
+      "y": 270
+    },
+    "facing=north,kind=breakroom": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_breakroom"
+    },
+    "facing=east,kind=breakroom": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_breakroom",
+      "y": 90
+    },
+    "facing=south,kind=breakroom": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_breakroom",
+      "y": 180
+    },
+    "facing=west,kind=breakroom": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_breakroom",
+      "y": 270
+    },
+    "facing=north,kind=archive": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_archive"
+    },
+    "facing=east,kind=archive": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_archive",
+      "y": 90
+    },
+    "facing=south,kind=archive": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_archive",
+      "y": 180
+    },
+    "facing=west,kind=archive": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_archive",
+      "y": 270
+    },
+    "facing=north,kind=office": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_office"
+    },
+    "facing=east,kind=office": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_office",
+      "y": 90
+    },
+    "facing=south,kind=office": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_office",
+      "y": 180
+    },
+    "facing=west,kind=office": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_office",
+      "y": 270
+    },
+    "facing=north,kind=server": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_server"
+    },
+    "facing=east,kind=server": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_server",
+      "y": 90
+    },
+    "facing=south,kind=server": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_server",
+      "y": 180
+    },
+    "facing=west,kind=server": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_server",
+      "y": 270
+    },
+    "facing=north,kind=janitor": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_janitor"
+    },
+    "facing=east,kind=janitor": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_janitor",
+      "y": 90
+    },
+    "facing=south,kind=janitor": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_janitor",
+      "y": 180
+    },
+    "facing=west,kind=janitor": {
+      "model": "noclip_backrooms:block/level4/office_room_sign_janitor",
+      "y": 270
+    }
+  }
+}

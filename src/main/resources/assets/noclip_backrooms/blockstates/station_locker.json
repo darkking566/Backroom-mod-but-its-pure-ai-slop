@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=south,open=false,upper=false": {
+      "model": "noclip_backrooms:block/level3/station_locker_lower_closed"
+    },
+    "facing=west,open=false,upper=false": {
+      "model": "noclip_backrooms:block/level3/station_locker_lower_closed",
+      "y": 90
+    },
+    "facing=north,open=false,upper=false": {
+      "model": "noclip_backrooms:block/level3/station_locker_lower_closed",
+      "y": 180
+    },
+    "facing=east,open=false,upper=false": {
+      "model": "noclip_backrooms:block/level3/station_locker_lower_closed",
+      "y": 270
+    },
+    "facing=south,open=true,upper=false": {
+      "model": "noclip_backrooms:block/level3/station_locker_lower_open"
+    },
+    "facing=west,open=true,upper=false": {
+      "model": "noclip_backrooms:block/level3/station_locker_lower_open",
+      "y": 90
+    },
+    "facing=north,open=true,upper=false": {
+      "model": "noclip_backrooms:block/level3/station_locker_lower_open",
+      "y": 180
+    },
+    "facing=east,open=true,upper=false": {
+      "model": "noclip_backrooms:block/level3/station_locker_lower_open",
+      "y": 270
+    },
+    "facing=south,open=false,upper=true": {
+      "model": "noclip_backrooms:block/level3/station_locker_upper_closed"
+    },
+    "facing=west,open=false,upper=true": {
+      "model": "noclip_backrooms:block/level3/station_locker_upper_closed",
+      "y": 90
+    },
+    "facing=north,open=false,upper=true": {
+      "model": "noclip_backrooms:block/level3/station_locker_upper_closed",
+      "y": 180
+    },
+    "facing=east,open=false,upper=true": {
+      "model": "noclip_backrooms:block/level3/station_locker_upper_closed",
+      "y": 270
+    },
+    "facing=south,open=true,upper=true": {
+      "model": "noclip_backrooms:block/level3/station_locker_upper_open"
+    },
+    "facing=west,open=true,upper=true": {
+      "model": "noclip_backrooms:block/level3/station_locker_upper_open",
+      "y": 90
+    },
+    "facing=north,open=true,upper=true": {
+      "model": "noclip_backrooms:block/level3/station_locker_upper_open",
+      "y": 180
+    },
+    "facing=east,open=true,upper=true": {
+      "model": "noclip_backrooms:block/level3/station_locker_upper_open",
+      "y": 270
+    }
+  }
+}

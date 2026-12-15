@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noclip_backrooms:block/level9/l9_clinic_bed_side"
+    },
+    "facing=east": {
+      "model": "noclip_backrooms:block/level9/l9_clinic_bed_side",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "noclip_backrooms:block/level9/l9_clinic_bed_side",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noclip_backrooms:block/level9/l9_clinic_bed_side",
+      "y": 270
+    }
+  }
+}

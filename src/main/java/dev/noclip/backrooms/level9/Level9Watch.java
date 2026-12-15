@@ -3,8 +3,14 @@ package dev.noclip.backrooms.level9;
 import com.mojang.serialization.Codec;
 import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
+import dev.noclip.backrooms.monsters.Monsters;
+import dev.noclip.backrooms.monsters.neighborhoodwatch.NeighborhoodWatch;
+import dev.noclip.backrooms.monsters.neighborhoodwatch.WatchStrider;
+import dev.noclip.backrooms.monsters.neighborhoodwatch.WatchWatcher;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -19,15 +25,20 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The neighbourhood watch's attention (四.2, Fandom; decision 8): every player has their own, 0..100. Noise raises it
@@ -66,6 +77,9 @@ public final class Level9Watch {
 	private static final Map<UUID, long[]> STATE = ServerState.track(new HashMap<>());
 	/** Places where nothing counts (B10's settlements add their grounds at start-up, so not cleared with the server). */
 	private static final List<BiPredicate<ServerLevel, BlockPos>> QUIET_ZONES = new java.util.concurrent.CopyOnWriteArrayList<>();
+	private record LampWave(ResourceKey<Level> dim, BlockPos pos, long atTick, int offTicks) {}
+	private static final List<LampWave> LAMP_WAVES = ServerState.track(new ArrayList<>());
+	private static final Map<ResourceKey<Level>, Long> LAST_WAVE_TICK = ServerState.track(new HashMap<>());
 
 	private Level9Watch() {
 	}
@@ -74,6 +88,13 @@ public final class Level9Watch {
 		java.util.Objects.requireNonNull(Data.SNOW); // the attachments register when Data loads, which must be at start-up
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, entity) -> {
 			if (player instanceof ServerPlayer sp && Level9.is(level)) noise(sp, broken(state) ? GLASS : BREAK);
+		});
+		NeighborhoodWatch.onInterference((sp, snowTicks) -> {
+			if (!Level9.is(sp.level())) return;
+			long now = sp.level().getGameTime();
+			long cur = sp.getAttachedOrElse(Data.SNOW, 0L);
+			if (cur < now + snowTicks) sp.setAttached(Data.SNOW, now + snowTicks);
+			sp.level().playSound(null, sp.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.AMBIENT, 0.35F, 1.8F);
 		});
 	}
 
@@ -123,8 +144,9 @@ public final class Level9Watch {
 		return STATE.computeIfAbsent(player.getUUID(), u -> new long[] {stage(get(player)), 0, 0, 0});
 	}
 
-	/** Every tick in Level 9: jumps, the dark's end. */
+	/** Every tick in Level 9: jumps, cascading lamp blackout waves, the dark's end. */
 	static void tick(ServerPlayer player, ServerLevel level) {
+		processWaves(level);
 		long[] s = state(player);
 		boolean ground = player.onGround();
 		if (s[3] == 1 && !ground && player.getDeltaMovement().y > 0.3) s[2]++;
@@ -132,6 +154,63 @@ public final class Level9Watch {
 		if (s[1] != 0 && level.getGameTime() >= s[1]) {
 			s[1] = 0;
 			escort(player, level);
+		}
+	}
+
+	/** Pure wave sorter (Phase 4.2): returns {x, y, z, cumulativeDelayTicks} stepping 4..8 ticks per lamp. */
+	static List<int[]> orderByWave(List<int[]> lamps, double ox, double oz, boolean inward) {
+		List<int[]> sorted = new ArrayList<>(lamps);
+		Comparator<int[]> cmp = Comparator.comparingDouble(p -> {
+			double dx = p[0] + 0.5 - ox, dz = p[2] + 0.5 - oz;
+			return dx * dx + dz * dz;
+		});
+		sorted.sort(inward ? cmp.reversed() : cmp);
+		List<int[]> out = new ArrayList<>(sorted.size());
+		int delay = 0;
+		for (int i = 0; i < sorted.size(); i++) {
+			int[] p = sorted.get(i);
+			if (i > 0) delay += 4 + (int) Math.floorMod(Level9Layout.hash(904L, p[0], p[2], 42), 5L);
+			out.add(new int[] {p[0], p[1], p[2], delay});
+		}
+		return out;
+	}
+
+	static int cascadeOut(ServerLevel level, Vec3 origin, int radius, int offTicks, boolean inward) {
+		BlockPos center = BlockPos.containing(origin);
+		List<BlockPos> found = find(level, center, radius, 12, st -> st.is(Level9Blocks.SODIUM_LAMP) && st.getValue(Level9LampBlock.LIT));
+		if (found.isEmpty()) return 0;
+		List<int[]> raw = new ArrayList<>(found.size());
+		for (BlockPos p : found) raw.add(new int[] {p.getX(), p.getY(), p.getZ()});
+		List<int[]> ordered = orderByWave(raw, origin.x, origin.z, inward);
+		ResourceKey<Level> dim = level.dimension();
+		long now = level.getGameTime();
+		int queued = 0;
+		for (int[] entry : ordered) {
+			BlockPos lp = new BlockPos(entry[0], entry[1], entry[2]);
+			boolean duplicate = LAMP_WAVES.stream().anyMatch(w -> w.dim().equals(dim) && w.pos().equals(lp));
+			if (duplicate) continue;
+			LAMP_WAVES.add(new LampWave(dim, lp, now + entry[3], offTicks));
+			queued++;
+		}
+		processWaves(level);
+		return queued;
+	}
+
+	private static void processWaves(ServerLevel level) {
+		long now = level.getGameTime();
+		ResourceKey<Level> dim = level.dimension();
+		Long last = LAST_WAVE_TICK.get(dim);
+		if (last != null && last == now) return;
+		LAST_WAVE_TICK.put(dim, now);
+		if (LAMP_WAVES.isEmpty()) return;
+		Iterator<LampWave> it = LAMP_WAVES.iterator();
+		while (it.hasNext()) {
+			LampWave w = it.next();
+			if (!w.dim().equals(dim) || w.atTick() > now) continue;
+			it.remove();
+			if (level.isLoaded(w.pos())) {
+				Level9LampBlock.watchOut(level, w.pos(), 0, w.offTicks());
+			}
 		}
 	}
 
@@ -169,12 +248,11 @@ public final class Level9Watch {
 		};
 	}
 
-	/** A lit flashlight in either hand (the watch is drawn to electronics, Fandom). */
+	/** A lit flashlight or active electronic device in either hand (the watch is drawn to electronics, Fandom). */
 	static boolean electronics(ServerPlayer player) {
+		if (NeighborhoodWatch.hasActiveElectronics(player)) return true;
 		for (InteractionHand hand : InteractionHand.values()) {
 			ItemStack stack = player.getItemInHand(hand);
-			// shortcut: any item whose id says flashlight and whose custom data says lit (level0.FlashlightItem's tag);
-			// a core API for "this item is a switched-on device" would let radios and camcorders count too.
 			if (!BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().contains("flashlight")) continue;
 			CustomData data = stack.get(DataComponents.CUSTOM_DATA);
 			if (data != null && data.copyTag().getBooleanOr("lit", false)) return true;
@@ -190,19 +268,18 @@ public final class Level9Watch {
 				for (int i = 0; i < Math.min(6, porches.size()); i++) Level9PorchLightBlock.wake(level, porches.get(i), 10 + i * 25);
 			}
 			case 2 -> {
-				List<BlockPos> lamps = find(level, at, 40, 10, st -> st.is(Level9Blocks.SODIUM_LAMP) && st.getValue(Level9LampBlock.LIT));
-				for (int i = 0; i < lamps.size(); i++) Level9LampBlock.watchOut(level, lamps.get(i), 5 + i * 8, 600);
+				cascadeOut(level, player.position(), 40, 600, true);
 				player.sendSystemMessage(Component.translatable("whisper.noclip_backrooms.level9.watching")
 						.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 			}
 			case 3 -> notice(player, level);
 			case 4 -> {
-				List<BlockPos> lamps = find(level, at, 56, 12, st -> st.is(Level9Blocks.SODIUM_LAMP) && st.getValue(Level9LampBlock.LIT));
-				for (BlockPos lamp : lamps) Level9LampBlock.watchOut(level, lamp, 1, DARK_TICKS + 40);
+				cascadeOut(level, player.position(), 56, DARK_TICKS + 40, true);
 				player.setAttached(Data.SNOW, level.getGameTime() + DARK_TICKS);
 				PlayerRpg.drainSanity(player, 20);
 				level.playSound(null, at, SoundEvents.BEACON_DEACTIVATE, SoundSource.AMBIENT, 1.0F, 0.5F);
 				STATE.get(player.getUUID())[1] = level.getGameTime() + DARK_TICKS;
+				summonWatchResponse(player, level);
 			}
 			default -> {
 			}
@@ -240,6 +317,38 @@ public final class Level9Watch {
 		BlockPos foot = lamp.below(Level9Streets.POST + 1).relative(level.getBlockState(lamp).getValue(Level9LampBlock.FACING).getOpposite());
 		player.teleportTo(level, foot.getX() + 0.5, foot.getY() + 1.0, foot.getZ() + 0.5, java.util.Set.of(), player.getYRot(), 0, true);
 		player.resetFallDistance();
+	}
+
+	/** Dispatches Neighborhood Watch units down the street when attention hits 100. */
+	private static void summonWatchResponse(ServerPlayer player, ServerLevel level) {
+		AABB nearBox = new AABB(player.blockPosition()).inflate(48.0);
+		boolean alreadyPresent = !level.getEntitiesOfClass(WatchStrider.class, nearBox).isEmpty()
+				|| !level.getEntitiesOfClass(WatchWatcher.class, nearBox).isEmpty();
+		if (alreadyPresent) return;
+
+		double angle = level.getRandom().nextDouble() * Math.PI * 2.0;
+		int sx = (int) Math.floor(player.getX() + Math.cos(angle) * 22.0);
+		int sz = (int) Math.floor(player.getZ() + Math.sin(angle) * 22.0);
+		int gy = Level9ChunkGenerator.column(Level9Events.seed(level), sx, sz, false).ground() + 1;
+		BlockPos spawnAt = new BlockPos(sx, gy, sz);
+		if (!level.isLoaded(spawnAt)) return;
+
+		WatchStrider strider = Monsters.WATCH_STRIDER.create(level, EntitySpawnReason.EVENT);
+		if (strider != null) {
+			strider.snapTo(sx + 0.5, gy, sz + 0.5, 0.0F, 0.0F);
+			strider.setTarget(player);
+			level.addFreshEntity(strider);
+			strider.addTag("noclip_backrooms_l9_watch");
+		}
+		if (electronics(player)) {
+			WatchWatcher watcher = Monsters.WATCH_WATCHER.create(level, EntitySpawnReason.EVENT);
+			if (watcher != null) {
+				watcher.snapTo(sx + 2.5, gy + 4.0, sz + 2.5, 0.0F, 0.0F);
+				watcher.setTarget(player);
+				level.addFreshEntity(watcher);
+				watcher.addTag("noclip_backrooms_l9_watch");
+			}
+		}
 	}
 
 	/** Blocks matching, within a radius (horizontal) and a height band, nearest first. */

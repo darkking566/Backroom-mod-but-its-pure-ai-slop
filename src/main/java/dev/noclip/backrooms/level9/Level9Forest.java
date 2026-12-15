@@ -26,19 +26,28 @@ final class Level9Forest {
 	static final BlockState FERN = Blocks.FERN.defaultBlockState();
 	static final BlockState DEAD_BUSH = Blocks.DEAD_BUSH.defaultBlockState();
 
-	record Tree(int x, int z, int base, int height, int radius, boolean dead) {
+	record Tree(int x, int z, int base, int height, int radius, boolean dead, long shape) {
 		@Nullable BlockState at(int x, int y, int z) {
 			if (x == this.x && z == this.z) {
 				if (y > base && y <= base + height) return dead ? DEAD_LOG : LOG;
-				// A dead tree's two bare branches near its top.
 				return null;
 			}
 			if (dead) {
-				int top = base + height - 1;
-				if (y == top && ((x == this.x + 1 && z == this.z) || (x == this.x - 1 && z == this.z))) {
-					return DEAD_LOG.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
+				// Asymmetric, crooked dead branches so silhouettes read as withered trees rather than uniform crosses.
+				int top = base + height;
+				Direction main = Direction.Plane.HORIZONTAL.getRandomDirection(net.minecraft.util.RandomSource.create(shape));
+				Direction side = ((shape & 4) == 0) ? main.getClockWise() : main.getCounterClockWise();
+				int h1 = top - 1 - (int) ((shape >>> 3) & 1);
+				int h2 = top - 2 - (int) ((shape >>> 4) & 1);
+				if (y == h1 && x == this.x + main.getStepX() && z == this.z + main.getStepZ()) {
+					return DEAD_LOG.setValue(RotatedPillarBlock.AXIS, main.getAxis());
 				}
-				if (y == top - 2 && z == this.z + 1 && x == this.x) return DEAD_LOG.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z);
+				if ((shape & 8) != 0 && y == h1 + 1 && x == this.x + main.getStepX() * 2 && z == this.z + main.getStepZ() * 2) {
+					return DEAD_LOG;
+				}
+				if (y == h2 && x == this.x + side.getStepX() && z == this.z + side.getStepZ()) {
+					return DEAD_LOG.setValue(RotatedPillarBlock.AXIS, side.getAxis());
+				}
 				return null;
 			}
 			int dy = y - (base + height);
@@ -52,7 +61,7 @@ final class Level9Forest {
 		}
 	}
 
-	private static final Tree NONE = new Tree(0, 0, 0, 0, 0, false);
+	private static final Tree NONE = new Tree(0, 0, 0, 0, 0, false, 0L);
 	private static final int CACHE = 16384;
 	private static final Map<Long, Tree> TREES = new LinkedHashMap<>(512, 0.75F, true) {
 		@Override
@@ -86,6 +95,7 @@ final class Level9Forest {
 		Level9ChunkGenerator.Column c = Level9ChunkGenerator.column(seed, x, z, false);
 		double roll = ((h >>> 20) & 0xFFFF) / 65536.0;
 		if (c.water() != Level9Layout.NO_LAKE || c.paved() >= 0 || c.trail()) return NONE;
+		if (c.mouth() != null && Math.abs(c.along() - c.mouth().trailAlong()) <= 3) return NONE;
 		boolean dead;
 		if (c.band() == Band.FOREST) {
 			double d = c.street() == null ? 400 : c.street().d();
@@ -98,7 +108,7 @@ final class Level9Forest {
 			return NONE;
 		}
 		int height = dead ? 4 + (int) ((h >>> 40) & 3) : 7 + (int) ((h >>> 40) & 7);
-		return new Tree(x, z, c.ground(), height, dead ? 0 : 2 + (int) ((h >>> 44) & 1), dead);
+		return new Tree(x, z, c.ground(), height, dead ? 0 : 2 + (int) ((h >>> 44) & 1), dead, h);
 	}
 
 	/** Every tree whose wood or leaves can reach this column. */

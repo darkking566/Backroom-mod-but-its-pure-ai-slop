@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "damaged=false": {
+      "model": "noclip_backrooms:block/level3/station_hv_bushing"
+    },
+    "damaged=true": {
+      "model": "noclip_backrooms:block/level3/station_hv_bushing_damaged"
+    }
+  }
+}

@@ -68,6 +68,10 @@ public final class Level8 {
 		Level8Relics.register();
 		Level8Temple.register();
 		Level8Danger.register();
+		Level8Spiders.register();
+		Level8Woodland.register();
+		Level8Movile.register();
+		Level8StreamLife.register();
 		Level8Ancient.register();
 		Level8Wanderers.register();
 		Level8Ways.register();

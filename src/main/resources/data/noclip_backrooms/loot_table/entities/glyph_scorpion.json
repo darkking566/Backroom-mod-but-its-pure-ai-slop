@@ -1,0 +1,45 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "noclip_backrooms:spiral_chitin",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": { "type": "minecraft:uniform", "min": 2, "max": 3 }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "noclip_backrooms:acid_sac",
+          "conditions": [
+            { "condition": "minecraft:random_chance", "chance": 0.75 }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "noclip_backrooms:rune_parchment",
+          "conditions": [
+            { "condition": "minecraft:random_chance", "chance": 0.55 }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "noclip_backrooms:entities/glyph_scorpion"
+}

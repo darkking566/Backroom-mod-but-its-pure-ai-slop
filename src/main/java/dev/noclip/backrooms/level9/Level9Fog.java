@@ -3,7 +3,10 @@ package dev.noclip.backrooms.level9;
 import dev.noclip.backrooms.core.PlayerTicks;
 import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
+import dev.noclip.backrooms.monsters.Monsters;
+import dev.noclip.backrooms.monsters.mangled.TheMangled;
 import java.util.Map;
+import java.util.UUID;
 import java.util.WeakHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -14,6 +17,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -42,6 +47,7 @@ final class Level9Fog {
 		final long start;
 		Vec3 nearest;
 		double nearestD = Double.MAX_VALUE;
+		@Nullable UUID mangledId;
 
 		Fog(Vec3 at, Vec3 dir, long start) {
 			this.at = at;
@@ -86,11 +92,16 @@ final class Level9Fog {
 			return;
 		}
 		if (t > WARN_TICKS + PASS_TICKS) {
+			discardMangled(level, fog);
 			crater(level, fog.nearest);
 			FOGS.remove(level);
 			return;
 		}
 		fog.at = fog.at.add(fog.dir.scale(SPEED));
+		syncMangled(level, fog);
+		if (now % 20 == 0) {
+			Level9Watch.cascadeOut(level, fog.at.add(fog.dir.scale(14.0)), 18, 240, false);
+		}
 		for (ServerPlayer p : level.players()) {
 			if (p.isSpectator()) continue;
 			double d = p.position().subtract(fog.at).horizontalDistance();
@@ -103,6 +114,12 @@ final class Level9Fog {
 			p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0, true, false, false));
 			if (now % 20 == 0) PlayerRpg.drainSanity(p, SANITY);
 		}
+	}
+
+	/** Current world position of an active black fog in {@code level}, or null. */
+	static @Nullable Vec3 activePos(ServerLevel level) {
+		Fog fog = FOGS.get(level);
+		return fog == null ? null : fog.at;
 	}
 
 	/** Starts a fog off to one side of a player, rolling across past them. */
@@ -122,12 +139,46 @@ final class Level9Fog {
 	static void onNow(ServerLevel level, Vec3 at) {
 		Fog fog = new Fog(at, new Vec3(1, 0, 0), level.getGameTime() - WARN_TICKS);
 		FOGS.put(level, fog);
+		syncMangled(level, fog);
 	}
 
 	static @Nullable BlockPos endNow(ServerLevel level) {
 		Fog fog = FOGS.remove(level);
 		if (fog == null) return null;
+		discardMangled(level, fog);
 		return crater(level, fog.nearest);
+	}
+
+	private static void syncMangled(ServerLevel level, Fog fog) {
+		if (fog.mangledId != null) {
+			Entity existing = level.getEntity(fog.mangledId);
+			if (existing instanceof TheMangled mangled && mangled.isAlive()) {
+				mangled.setFogTarget(fog.at);
+				return;
+			}
+			fog.mangledId = null;
+		}
+		Vec3 spawnPos = fog.at.add(fog.dir.scale(10.0));
+		int sx = (int) Math.floor(spawnPos.x), sz = (int) Math.floor(spawnPos.z);
+		BlockPos probe = new BlockPos(sx, 0, sz);
+		if (!level.isLoaded(probe)) return;
+		var col = Level9ChunkGenerator.column(Level9Events.seed(level), sx, sz, false);
+		if (place(col)) return;
+		TheMangled mangled = Monsters.THE_MANGLED.create(level, EntitySpawnReason.EVENT);
+		if (mangled == null) return;
+		mangled.snapTo(spawnPos.x, col.ground() + 1.0, spawnPos.z, 0.0F, 0.0F);
+		mangled.setFogBound(true);
+		mangled.setFogTarget(fog.at);
+		level.addFreshEntity(mangled);
+		mangled.addTag("noclip_backrooms_l9_fog_mangled");
+		fog.mangledId = mangled.getUUID();
+	}
+
+	private static void discardMangled(ServerLevel level, @Nullable Fog fog) {
+		if (fog == null || fog.mangledId == null) return;
+		Entity existing = level.getEntity(fog.mangledId);
+		if (existing != null) existing.discard();
+		fog.mangledId = null;
 	}
 
 	/**

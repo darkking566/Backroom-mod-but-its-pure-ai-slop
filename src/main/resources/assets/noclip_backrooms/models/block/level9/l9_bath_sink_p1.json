@@ -1,0 +1,146 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "mir": "noclip_backrooms:block/level9/l9_mirror_glass",
+    "w": "noclip_backrooms:block/level9/l9_cabinet_wood",
+    "particle": "noclip_backrooms:block/level9/l9_mirror_glass"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        1,
+        13.5
+      ],
+      "to": [
+        14,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.0,
+            2.0,
+            14.0,
+            15.0
+          ],
+          "texture": "#w"
+        },
+        "south": {
+          "uv": [
+            2.0,
+            2.0,
+            14.0,
+            15.0
+          ],
+          "texture": "#w"
+        },
+        "east": {
+          "uv": [
+            13.5,
+            2.0,
+            16.0,
+            15.0
+          ],
+          "texture": "#w"
+        },
+        "west": {
+          "uv": [
+            13.5,
+            2.0,
+            16.0,
+            15.0
+          ],
+          "texture": "#w"
+        },
+        "up": {
+          "uv": [
+            2.0,
+            13.5,
+            14.0,
+            16.0
+          ],
+          "texture": "#w"
+        },
+        "down": {
+          "uv": [
+            2.0,
+            13.5,
+            14.0,
+            16.0
+          ],
+          "texture": "#w"
+        }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        1.5,
+        13.3
+      ],
+      "to": [
+        13.5,
+        13.5,
+        13.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#mir"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#mir"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#mir"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#mir"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#mir"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#mir"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "noclip_backrooms:block/level4/office_diploma_frame",
+    "frame": "noclip_backrooms:block/level4/office_diploma_frame",
+    "back": "noclip_backrooms:block/level4/office_mahogany_wood"
+  },
+  "elements": [
+    {
+      "from": [
+        2.5,
+        3.5,
+        14.5
+      ],
+      "to": [
+        13.5,
+        13.5,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#frame"
+        },
+        "south": {
+          "texture": "#back"
+        },
+        "east": {
+          "texture": "#back"
+        },
+        "west": {
+          "texture": "#back"
+        },
+        "up": {
+          "texture": "#back"
+        },
+        "down": {
+          "texture": "#back"
+        }
+      }
+    }
+  ]
+}

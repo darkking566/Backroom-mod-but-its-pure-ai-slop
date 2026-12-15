@@ -1,0 +1,139 @@
+{
+  "variants": {
+    "facing=south,kind=control": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_control"
+    },
+    "facing=west,kind=control": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_control",
+      "y": 90
+    },
+    "facing=north,kind=control": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_control",
+      "y": 180
+    },
+    "facing=east,kind=control": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_control",
+      "y": 270
+    },
+    "facing=south,kind=hv": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_hv"
+    },
+    "facing=west,kind=hv": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_hv",
+      "y": 90
+    },
+    "facing=north,kind=hv": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_hv",
+      "y": 180
+    },
+    "facing=east,kind=hv": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_hv",
+      "y": 270
+    },
+    "facing=south,kind=pump": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_pump"
+    },
+    "facing=west,kind=pump": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_pump",
+      "y": 90
+    },
+    "facing=north,kind=pump": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_pump",
+      "y": 180
+    },
+    "facing=east,kind=pump": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_pump",
+      "y": 270
+    },
+    "facing=south,kind=gen": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_gen"
+    },
+    "facing=west,kind=gen": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_gen",
+      "y": 90
+    },
+    "facing=north,kind=gen": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_gen",
+      "y": 180
+    },
+    "facing=east,kind=gen": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_gen",
+      "y": 270
+    },
+    "facing=south,kind=boiler": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_boiler"
+    },
+    "facing=west,kind=boiler": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_boiler",
+      "y": 90
+    },
+    "facing=north,kind=boiler": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_boiler",
+      "y": 180
+    },
+    "facing=east,kind=boiler": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_boiler",
+      "y": 270
+    },
+    "facing=south,kind=assembly": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_assembly"
+    },
+    "facing=west,kind=assembly": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_assembly",
+      "y": 90
+    },
+    "facing=north,kind=assembly": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_assembly",
+      "y": 180
+    },
+    "facing=east,kind=assembly": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_assembly",
+      "y": 270
+    },
+    "facing=south,kind=workshop": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_workshop"
+    },
+    "facing=west,kind=workshop": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_workshop",
+      "y": 90
+    },
+    "facing=north,kind=workshop": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_workshop",
+      "y": 180
+    },
+    "facing=east,kind=workshop": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_workshop",
+      "y": 270
+    },
+    "facing=south,kind=lockers": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_lockers"
+    },
+    "facing=west,kind=lockers": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_lockers",
+      "y": 90
+    },
+    "facing=north,kind=lockers": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_lockers",
+      "y": 180
+    },
+    "facing=east,kind=lockers": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_lockers",
+      "y": 270
+    },
+    "facing=south,kind=battery": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_battery"
+    },
+    "facing=west,kind=battery": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_battery",
+      "y": 90
+    },
+    "facing=north,kind=battery": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_battery",
+      "y": 180
+    },
+    "facing=east,kind=battery": {
+      "model": "noclip_backrooms:block/level3/station_room_sign_battery",
+      "y": 270
+    }
+  }
+}

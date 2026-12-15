@@ -4,6 +4,8 @@ import dev.noclip.backrooms.BackroomsMod;
 import dev.noclip.backrooms.core.Home;
 import dev.noclip.backrooms.core.people.Person;
 import dev.noclip.backrooms.core.trip.Anomalies;
+import dev.noclip.backrooms.monsters.lumen.LumenOfDarkness;
+import dev.noclip.backrooms.monsters.predatorydoor.PredatoryDoor;
 import dev.noclip.backrooms.monsters.skinstealer.SkinStealer;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -298,6 +300,24 @@ public final class FieldKit {
 				stealer.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 2));
 				stealer.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 1));
 				server.sendParticles(ParticleTypes.ELECTRIC_SPARK, stealer.getX(), stealer.getY() + 1.0, stealer.getZ(), 18, 0.4, 0.7, 0.4, 0.08);
+				found++;
+			}
+
+			// 2b. Reveal light-absorbing Lumen of Darkness lurking nearby
+			List<LumenOfDarkness> lumens = server.getEntitiesOfClass(LumenOfDarkness.class, box,
+					LumenOfDarkness::isAlive);
+			for (LumenOfDarkness lumen : lumens) {
+				lumen.revealByScanner(200);
+				server.sendParticles(ParticleTypes.ELECTRIC_SPARK, lumen.getX(), lumen.getY() + 1.1, lumen.getZ(), 18, 0.4, 0.7, 0.4, 0.08);
+				found++;
+			}
+
+			// 2c. Expose disguised Predatory Doors before approaching thresholds
+			List<PredatoryDoor> doors = server.getEntitiesOfClass(PredatoryDoor.class, box,
+					PredatoryDoor::isAlive);
+			for (PredatoryDoor door : doors) {
+				door.revealByScanner();
+				server.sendParticles(ParticleTypes.ELECTRIC_SPARK, door.getX(), door.getY() + 1.0, door.getZ(), 16, 0.4, 0.7, 0.4, 0.08);
 				found++;
 			}
 

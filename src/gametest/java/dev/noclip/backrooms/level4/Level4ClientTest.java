@@ -23,6 +23,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -85,6 +86,7 @@ public final class Level4ClientTest implements FabricClientGameTest {
 			if (TestFilter.section("wanderers")) wanderers(context, game, seed, arrival);
 			if (TestFilter.section("extras")) extras(context, game, seed, arrival);
 			if (TestFilter.section("pois")) pois(context, game, seed, arrival);
+			if (TestFilter.section("office")) officeRooms(context, game, seed, arrival);
 			if (TestFilter.section("atriumzero")) atriumZero(context, game, seed, arrival);
 			if (TestFilter.section("blocks")) checkBlocks(game);
 		}
@@ -143,13 +145,19 @@ public final class Level4ClientTest implements FabricClientGameTest {
 		int[] cubicle = findKind(seed, from, Kind.CUBICLE_GLASS);
 		check(cubicle != null, "expected cubicle glass partition near arrival");
 		int[] cubicleStand = indoorStandNextTo(seed, cubicle[0], cubicle[1]);
-		if (cubicleStand != null) shoot(context, game, cubicleStand[0] + 0.5, STAND, cubicleStand[1] + 0.5, 45, 5, false, "level4_cubicles");
+		if (cubicleStand != null) {
+			float cubYaw = (float) (Math.toDegrees(Math.atan2((cubicle[1] + 0.5) - (cubicleStand[1] + 0.5),
+					(cubicle[0] + 0.5) - (cubicleStand[0] + 0.5))) - 90.0);
+			shoot(context, game, cubicleStand[0] + 0.5, STAND, cubicleStand[1] + 0.5, cubYaw, 10, false, "level4_cubicles");
+		}
 		game.getServer().runOnServer(s -> {
 			ServerLevel l4 = level4(s);
-			check(l4.getBlockState(new BlockPos(cubicle[0], Level4ChunkGenerator.FLOOR_Y + 1, cubicle[1])).is(Level4Blocks.OFFICE_DRYWALL),
-					"cubicle lower half should be drywall");
-			check(l4.getBlockState(new BlockPos(cubicle[0], Level4ChunkGenerator.FLOOR_Y + 2, cubicle[1])).is(Level4Blocks.OFFICE_GLASS_WALL),
-					"cubicle upper half should be glass wall");
+			var lower = l4.getBlockState(new BlockPos(cubicle[0], Level4ChunkGenerator.FLOOR_Y + 1, cubicle[1]));
+			var upper = l4.getBlockState(new BlockPos(cubicle[0], Level4ChunkGenerator.FLOOR_Y + 2, cubicle[1]));
+			check(lower.is(Level4Blocks.OFFICE_CUBICLE_PANEL) && !lower.getValue(Level4OfficeBlocks.UPPER),
+					"cubicle lower half should be thin cubicle panel (upper=false)");
+			check(upper.is(Level4Blocks.OFFICE_CUBICLE_PANEL) && upper.getValue(Level4OfficeBlocks.UPPER),
+					"cubicle upper half should be thin cubicle panel with frosted glass (upper=true)");
 			check(l4.getBlockState(new BlockPos(cubicle[0], Level4ChunkGenerator.FLOOR_Y + 3, cubicle[1])).isAir(),
 					"cubicle top clearance should remain open air");
 		});
@@ -1718,10 +1726,573 @@ public final class Level4ClientTest implements FabricClientGameTest {
 					"poi.frozen_enter", "poi.frozen_loot", "poi.frozen_empty", "poi.frozen_email",
 					"poi.mirror_well_loot", "poi.mirror_well_empty", "poi.exec_phone_wait",
 					"poi.exec_broadcast_landmark", "poi.exec_broadcast_omega",
-					"poi.exec_vault_loot", "poi.exec_vault_empty", "poi.exec_screen_static"}) {
+					"poi.exec_vault_loot", "poi.exec_vault_empty", "poi.exec_screen_static",
+					"office.whiteboard_blank", "office.whiteboard_kpi", "office.whiteboard_omega",
+					"office.whiteboard_notes", "office.whiteboard_warning", "office.projector_blank",
+					"office.blinds_open", "office.blinds_closed", "office.clock_1700",
+					"office.sink_wash", "office.sink_off", "office.mirror_gaze",
+					"office.toilet_flush", "office.toilet_refill", "office.stall_locked"}) {
 				check(lang.has("message.noclip_backrooms.level4." + msg), "missing wanderer message: " + msg);
 			}
 		});
+	}
+
+	private static void officeRooms(ClientGameTestContext context, TestSingleplayerContext game, long seed, BlockPos from) {
+		var server = game.getServer();
+		int[] meeting = findOfficeRoom(seed, from, ZoneKind.MEETING_ROOM);
+		check(meeting != null, "no MEETING_ROOM found near arrival");
+		shoot(context, game, meeting[0] + 0.5, STAND, meeting[1] + 0.5, meeting[2], 7, false, "level4_meeting_room");
+		server.runCommand("gamemode survival @a");
+		server.runOnServer(s -> {
+			ServerLevel l4 = level4(s);
+			ServerPlayer p = player(s);
+			BlockPos boardPos = findBlockInBox(l4, meeting[3], meeting[4], meeting[5], meeting[6], STAND + 1,
+					b -> b.is(Level4Blocks.OFFICE_WHITEBOARD) || b.is(Level4Blocks.OFFICE_PROJECTOR_SCREEN));
+			BlockPos tablePos = findBlockInBox(l4, meeting[3], meeting[4], meeting[5], meeting[6], STAND,
+					b -> b.is(Level4Blocks.OFFICE_CONFERENCE_TABLE));
+			check(boardPos != null, "expected whiteboard or projector screen in MEETING_ROOM");
+			check(tablePos != null, "expected conference table in MEETING_ROOM");
+			p.gameMode.useItemOn(p, l4, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+					new BlockHitResult(Vec3.atCenterOf(boardPos), Direction.NORTH, boardPos, false));
+			p.gameMode.useItemOn(p, l4, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+					new BlockHitResult(Vec3.atCenterOf(boardPos), Direction.NORTH, boardPos, false));
+			if (l4.getBlockState(boardPos).is(Level4Blocks.OFFICE_WHITEBOARD)
+					&& l4.getBlockState(boardPos).getValue(Level4OfficeBlocks.STYLE) <= 1) {
+				BlockPos shifted = Level4OfficeEvents.tryWhiteboardShift(l4, p, boardPos, 6, false);
+				check(shifted != null && l4.getBlockState(shifted).getValue(Level4OfficeBlocks.STYLE) >= 2,
+						"expected Level4OfficeEvents.tryWhiteboardShift to advance whiteboard style");
+			}
+			BlockPos clockPos = findBlockInBox(l4, meeting[3], meeting[4], meeting[5], meeting[6], STAND + 2,
+					b -> b.is(Level4Blocks.OFFICE_WALL_CLOCK));
+			if (clockPos != null) {
+				p.gameMode.useItemOn(p, l4, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+						new BlockHitResult(Vec3.atCenterOf(clockPos), Direction.NORTH, clockPos, false));
+				p.gameMode.useItemOn(p, l4, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+						new BlockHitResult(Vec3.atCenterOf(clockPos), Direction.NORTH, clockPos, false));
+			}
+			BlockPos blindPos = findBlockInBox(l4, meeting[3], meeting[4], meeting[5], meeting[6], STAND + 1,
+					b -> b.is(Level4Blocks.OFFICE_BLINDS));
+			if (blindPos != null) {
+				boolean before = l4.getBlockState(blindPos).getValue(Level4OfficeBlocks.OPEN);
+				p.gameMode.useItemOn(p, l4, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+						new BlockHitResult(Vec3.atCenterOf(blindPos), Direction.NORTH, blindPos, false));
+				check(l4.getBlockState(blindPos).getValue(Level4OfficeBlocks.OPEN) != before,
+						"expected OFFICE_BLINDS to toggle OPEN state on interact");
+			}
+			p.sendOverlayMessage(Component.empty());
+		});
+		server.runCommand("gamemode spectator @a");
+
+		int[] cubicleFarm = findOfficeRoom(seed, from, ZoneKind.CUBICLE_FARM);
+		check(cubicleFarm != null, "no CUBICLE_FARM found near arrival");
+		shoot(context, game, cubicleFarm[0] + 0.5, STAND, cubicleFarm[1] + 0.5, cubicleFarm[2], 11, false, "level4_cubicle_farm");
+		server.runOnServer(s -> {
+			ServerLevel l4 = level4(s);
+			BlockPos panelPos = findBlockInBox(l4, cubicleFarm[3], cubicleFarm[4], cubicleFarm[5], cubicleFarm[6], STAND,
+					b -> b.is(Level4Blocks.OFFICE_CUBICLE_PANEL));
+			BlockPos deskPos = findBlockInBox(l4, cubicleFarm[3], cubicleFarm[4], cubicleFarm[5], cubicleFarm[6], STAND,
+					b -> b.is(Level4Blocks.OFFICE_WORKSTATION_DESK));
+			BlockPos chairPos = findBlockInBox(l4, cubicleFarm[3], cubicleFarm[4], cubicleFarm[5], cubicleFarm[6], STAND,
+					b -> b.is(BackroomsProps.PROP_OFFICE_CHAIR));
+			check(panelPos != null, "expected thin OFFICE_CUBICLE_PANEL in CUBICLE_FARM");
+			check(deskPos != null, "expected OFFICE_WORKSTATION_DESK in CUBICLE_FARM");
+			check(chairPos != null, "expected 3D PROP_OFFICE_CHAIR in CUBICLE_FARM");
+		});
+
+		int[] restroom = findOfficeRoom(seed, from, ZoneKind.RESTROOM);
+		check(restroom != null, "no RESTROOM found near arrival");
+		shoot(context, game, restroom[0] + 0.5, STAND, restroom[1] + 0.5, restroom[2], 9, false, "level4_restroom");
+		server.runCommand("gamemode survival @a");
+		server.runOnServer(s -> {
+			ServerLevel l4 = level4(s);
+			ServerPlayer p = player(s);
+			BlockPos sinkPos = findBlockInBox(l4, restroom[3], restroom[4], restroom[5], restroom[6], STAND,
+					b -> b.is(Level4Blocks.OFFICE_SINK_VANITY));
+			BlockPos mirrorPos = findBlockInBox(l4, restroom[3], restroom[4], restroom[5], restroom[6], STAND + 1,
+					b -> b.is(Level4Blocks.OFFICE_BATHROOM_MIRROR));
+			BlockPos toiletPos = findBlockInBox(l4, restroom[3], restroom[4], restroom[5], restroom[6], STAND,
+					b -> b.is(Level4Blocks.OFFICE_TOILET));
+			BlockPos stallDoorPos = findBlockInBox(l4, restroom[3], restroom[4], restroom[5], restroom[6], STAND,
+					b -> b.is(Level4Blocks.OFFICE_STALL_DOOR) && !b.getValue(Level4OfficeBlocks.LOCKED));
+			check(sinkPos != null && mirrorPos != null && toiletPos != null && stallDoorPos != null,
+					"expected sink, mirror, toilet, and stall door in RESTROOM");
+			boolean runningBefore = l4.getBlockState(sinkPos).getValue(Level4OfficeBlocks.RUNNING);
+			p.gameMode.useItemOn(p, l4, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+					new BlockHitResult(Vec3.atCenterOf(sinkPos), Direction.NORTH, sinkPos, false));
+			check(l4.getBlockState(sinkPos).getValue(Level4OfficeBlocks.RUNNING) != runningBefore,
+					"expected sink faucet to toggle RUNNING state");
+			boolean doorOpenBefore = l4.getBlockState(stallDoorPos).getValue(Level4OfficeBlocks.OPEN);
+			p.gameMode.useItemOn(p, l4, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+					new BlockHitResult(Vec3.atCenterOf(stallDoorPos), Direction.NORTH, stallDoorPos, false));
+			check(l4.getBlockState(stallDoorPos).getValue(Level4OfficeBlocks.OPEN) != doorOpenBefore
+					&& l4.getBlockState(stallDoorPos.above()).getValue(Level4OfficeBlocks.OPEN) != doorOpenBefore,
+					"expected restroom stall door lower & upper halves to toggle together");
+			p.gameMode.useItemOn(p, l4, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+					new BlockHitResult(Vec3.atCenterOf(mirrorPos), Direction.NORTH, mirrorPos, false));
+			p.gameMode.useItemOn(p, l4, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+					new BlockHitResult(Vec3.atCenterOf(mirrorPos), Direction.NORTH, mirrorPos, false));
+			if (l4.getBlockState(sinkPos).getValue(Level4OfficeBlocks.RUNNING)) {
+				l4.setBlock(sinkPos, l4.getBlockState(sinkPos).setValue(Level4OfficeBlocks.RUNNING, false), 3);
+			}
+			BlockPos phantomSink = Level4OfficeEvents.tryPhantomFaucet(l4, p, sinkPos, 8);
+			check(phantomSink != null && l4.getBlockState(phantomSink).getValue(Level4OfficeBlocks.RUNNING),
+					"expected Level4OfficeEvents.tryPhantomFaucet to turn on a restroom sink");
+			p.sendOverlayMessage(Component.empty());
+		});
+		server.runCommand("gamemode spectator @a");
+
+		// Phase 2: Breakroom, Reception Lobby, Archive Room
+		int[] breakroom = findOfficeRoom(seed, from, ZoneKind.BREAKROOM);
+		check(breakroom != null, "no BREAKROOM found near arrival");
+		shoot(context, game, breakroom[0] + 0.5, STAND, breakroom[1] + 0.5, breakroom[2], 9, false, "level4_breakroom");
+		server.runCommand("gamemode survival @a");
+		server.runOnServer(s -> {
+			ServerLevel l4 = level4(s);
+			ServerPlayer p = player(s);
+			BlockPos counterPos = findBlockInBox(l4, breakroom[3], breakroom[4], breakroom[5], breakroom[6], STAND,
+					b -> b.is(Level4Blocks.OFFICE_KITCHEN_COUNTER));
+			BlockPos sinkPos = findBlockInBox(l4, breakroom[3], breakroom[4], breakroom[5], breakroom[6], STAND,
+					b -> b.is(Level4Blocks.OFFICE_KITCHEN_SINK));
+			BlockPos coffeePos = findBlockInBox(l4, breakroom[3], breakroom[4], breakroom[5], breakroom[6], STAND + 1,
+					b -> b.is(Level4Blocks.OFFICE_COFFEE_MAKER));
+			BlockPos fridgePos = findBlockInBox(l4, breakroom[3], breakroom[4], breakroom[5], breakroom[6], STAND,
+					b -> b.is(Level4Blocks.OFFICE_FRIDGE));
+			check(counterPos != null, "expected KITCHEN_COUNTER in BREAKROOM");
+			check(sinkPos != null, "expected KITCHEN_SINK in BREAKROOM");
+			check(coffeePos != null, "expected COFFEE_MAKER in BREAKROOM");
+			check(fridgePos != null, "expected FRIDGE in BREAKROOM");
+			boolean sinkBefore = l4.getBlockState(sinkPos).getValue(Level4OfficeBlocks.RUNNING);
+			p.gameMode.useItemOn(p, l4, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+					new BlockHitResult(Vec3.atCenterOf(sinkPos), Direction.NORTH, sinkPos, false));
+			check(l4.getBlockState(sinkPos).getValue(Level4OfficeBlocks.RUNNING) != sinkBefore,
+					"expected OFFICE_KITCHEN_SINK to toggle RUNNING state");
+			p.gameMode.useItemOn(p, l4, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+					new BlockHitResult(Vec3.atCenterOf(coffeePos), Direction.NORTH, coffeePos, false));
+			boolean fridgeBefore = l4.getBlockState(fridgePos).getValue(Level4OfficeBlocks.OPEN);
+			p.gameMode.useItemOn(p, l4, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+					new BlockHitResult(Vec3.atCenterOf(fridgePos), Direction.NORTH, fridgePos, false));
+			check(l4.getBlockState(fridgePos).getValue(Level4OfficeBlocks.OPEN) != fridgeBefore
+					&& l4.getBlockState(fridgePos.above()).getValue(Level4OfficeBlocks.OPEN) != fridgeBefore,
+					"expected OFFICE_FRIDGE lower & upper doors to toggle together");
+			p.sendOverlayMessage(Component.empty());
+		});
+		server.runCommand("gamemode spectator @a");
+
+		int[] reception = findOfficeRoom(seed, from, ZoneKind.RECEPTION_LOBBY);
+		check(reception != null, "no RECEPTION_LOBBY found near arrival");
+		shoot(context, game, reception[0] + 0.5, STAND, reception[1] + 0.5, reception[2], 7, false, "level4_reception_lobby");
+		server.runCommand("gamemode survival @a");
+		server.runOnServer(s -> {
+			ServerLevel l4 = level4(s);
+			ServerPlayer p = player(s);
+			BlockPos deskPos = findBlockInBox(l4, reception[3], reception[4], reception[5], reception[6], STAND,
+					b -> b.is(Level4Blocks.OFFICE_RECEPTION_DESK));
+			BlockPos sofaPos = findBlockInBox(l4, reception[3], reception[4], reception[5], reception[6], STAND,
+					b -> b.is(Level4Blocks.OFFICE_LOBBY_SOFA));
+			BlockPos logoPos = findBlockInBox(l4, reception[3], reception[4], reception[5], reception[6], STAND + 1,
+					b -> b.is(Level4Blocks.OFFICE_COMPANY_LOGO));
+			BlockPos dirPos = findBlockInBox(l4, reception[3], reception[4], reception[5], reception[6], STAND + 1,
+					b -> b.is(Level4Blocks.OFFICE_DIRECTORY_BOARD));
+			BlockPos woodWall = findBlockInBox(l4, reception[3], reception[4], reception[5], reception[6], STAND,
+					b -> b.is(Level4Blocks.OFFICE_WOOD_SLAT_WALL));
+			check(deskPos != null, "expected OFFICE_RECEPTION_DESK in RECEPTION_LOBBY");
+			check(sofaPos != null, "expected OFFICE_LOBBY_SOFA in RECEPTION_LOBBY");
+			check(logoPos != null, "expected OFFICE_COMPANY_LOGO in RECEPTION_LOBBY");
+			check(dirPos != null, "expected OFFICE_DIRECTORY_BOARD in RECEPTION_LOBBY");
+			check(woodWall != null, "expected OFFICE_WOOD_SLAT_WALL in RECEPTION_LOBBY");
+			p.gameMode.useItemOn(p, l4, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+					new BlockHitResult(Vec3.atCenterOf(dirPos), Direction.NORTH, dirPos, false));
+			p.sendOverlayMessage(Component.empty());
+		});
+		server.runCommand("gamemode spectator @a");
+
+		int[] archive = findOfficeRoom(seed, from, ZoneKind.ARCHIVE_ROOM);
+		check(archive != null, "no ARCHIVE_ROOM found near arrival");
+		shoot(context, game, archive[0] + 0.5, STAND, archive[1] + 0.5, archive[2], 9, false, "level4_archive_room");
+		server.runCommand("gamemode survival @a");
+		server.runOnServer(s -> {
+			ServerLevel l4 = level4(s);
+			ServerPlayer p = player(s);
+			BlockPos shelfPos = findBlockInBox(l4, archive[3], archive[4], archive[5], archive[6], STAND,
+					b -> b.is(Level4Blocks.OFFICE_ARCHIVE_SHELF));
+			BlockPos cabinetPos = findBlockInBox(l4, archive[3], archive[4], archive[5], archive[6], STAND,
+					b -> b.is(Level4Blocks.OFFICE_FILING_CABINET));
+			BlockPos shredderPos = findBlockInBox(l4, archive[3], archive[4], archive[5], archive[6], STAND,
+					b -> b.is(Level4Blocks.OFFICE_PAPER_SHREDDER));
+			check(shelfPos != null && cabinetPos != null && shredderPos != null,
+					"expected archive shelf, filing cabinet, and paper shredder in ARCHIVE_ROOM");
+			boolean openBefore = l4.getBlockState(cabinetPos).getValue(Level4OfficeBlocks.OPEN);
+			p.gameMode.useItemOn(p, l4, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+					new BlockHitResult(Vec3.atCenterOf(cabinetPos), Direction.NORTH, cabinetPos, false));
+			check(l4.getBlockState(cabinetPos).getValue(Level4OfficeBlocks.OPEN) != openBefore,
+					"expected OFFICE_FILING_CABINET drawer to toggle OPEN state");
+			p.gameMode.useItemOn(p, l4, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+					new BlockHitResult(Vec3.atCenterOf(shredderPos), Direction.NORTH, shredderPos, false));
+			check(Level4OfficeEvents.tryPhantomShredder(l4, p, shredderPos, 6) != null,
+					"expected Level4OfficeEvents.tryPhantomShredder to find shredder");
+			p.sendOverlayMessage(Component.empty());
+		});
+		server.runCommand("gamemode spectator @a");
+
+		// Phase 3: Manager Office, Server Room, Janitor Closet
+		int[] manager = findOfficeRoom(seed, from, ZoneKind.MANAGER_OFFICE);
+		check(manager != null, "no MANAGER_OFFICE found near arrival");
+		shoot(context, game, manager[0] + 0.5, STAND, manager[1] + 0.5, manager[2], 9, false, "level4_manager_office");
+		server.runCommand("gamemode survival @a");
+		server.runOnServer(s -> {
+			ServerLevel l4 = level4(s);
+			ServerPlayer p = player(s);
+			BlockPos deskPos = findBlockInBox(l4, manager[3], manager[4], manager[5], manager[6], STAND,
+					b -> b.is(Level4Blocks.OFFICE_EXECUTIVE_DESK));
+			BlockPos chairPos = findBlockInBox(l4, manager[3], manager[4], manager[5], manager[6], STAND,
+					b -> b.is(Level4Blocks.OFFICE_EXECUTIVE_CHAIR));
+			BlockPos lampPos = findBlockInBox(l4, manager[3], manager[4], manager[5], manager[6], STAND + 1,
+					b -> b.is(Level4Blocks.OFFICE_DESK_LAMP));
+			BlockPos diplomaPos = findBlockInBox(l4, manager[3], manager[4], manager[5], manager[6], STAND + 1,
+					b -> b.is(Level4Blocks.OFFICE_DIPLOMA_FRAME));
+			check(deskPos != null && chairPos != null && lampPos != null && diplomaPos != null,
+					"expected desk, chair, lamp, and diploma in MANAGER_OFFICE");
+			boolean litBefore = l4.getBlockState(lampPos).getValue(Level4OfficeBlocks.LIT);
+			p.gameMode.useItemOn(p, l4, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+					new BlockHitResult(Vec3.atCenterOf(lampPos), Direction.NORTH, lampPos, false));
+			check(l4.getBlockState(lampPos).getValue(Level4OfficeBlocks.LIT) != litBefore,
+					"expected OFFICE_DESK_LAMP to toggle LIT state");
+			p.gameMode.useItemOn(p, l4, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+					new BlockHitResult(Vec3.atCenterOf(diplomaPos), Direction.NORTH, diplomaPos, false));
+			BlockPos flickeredLamp = Level4OfficeEvents.tryExecutiveLampFlicker(l4, p, lampPos, 6);
+			check(flickeredLamp != null && l4.getBlockState(flickeredLamp).getValue(Level4OfficeBlocks.LIT) == litBefore,
+					"expected Level4OfficeEvents.tryExecutiveLampFlicker to toggle desk lamp");
+			p.sendOverlayMessage(Component.empty());
+		});
+		server.runCommand("gamemode spectator @a");
+
+		int[] srv = findOfficeRoom(seed, from, ZoneKind.SERVER_ROOM);
+		check(srv != null, "no SERVER_ROOM found near arrival");
+		shoot(context, game, srv[0] + 0.5, STAND, srv[1] + 0.5, srv[2], 7, false, "level4_server_room");
+		server.runCommand("gamemode survival @a");
+		server.runOnServer(s -> {
+			ServerLevel l4 = level4(s);
+			ServerPlayer p = player(s);
+			BlockPos rackPos = findBlockInBox(l4, srv[3], srv[4], srv[5], srv[6], STAND,
+					b -> b.is(Level4Blocks.OFFICE_SERVER_RACK));
+			BlockPos consolePos = findBlockInBox(l4, srv[3], srv[4], srv[5], srv[6], STAND,
+					b -> b.is(Level4Blocks.OFFICE_PATCH_CONSOLE));
+			BlockPos upsPos = findBlockInBox(l4, srv[3], srv[4], srv[5], srv[6], STAND,
+					b -> b.is(Level4Blocks.OFFICE_UPS_UNIT));
+			BlockPos trayPos = findBlockInBox(l4, srv[3], srv[4], srv[5], srv[6], STAND + 3,
+					b -> b.is(Level4Blocks.OFFICE_CABLE_TRAY));
+			check(rackPos != null && consolePos != null && upsPos != null && trayPos != null,
+					"expected server rack, patch console, UPS, and overhead cable tray in SERVER_ROOM");
+			p.gameMode.useItemOn(p, l4, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+					new BlockHitResult(Vec3.atCenterOf(rackPos), Direction.NORTH, rackPos, false));
+			p.gameMode.useItemOn(p, l4, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+					new BlockHitResult(Vec3.atCenterOf(consolePos), Direction.NORTH, consolePos, false));
+			p.gameMode.useItemOn(p, l4, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+					new BlockHitResult(Vec3.atCenterOf(consolePos), Direction.NORTH, consolePos, false));
+			p.sendOverlayMessage(Component.empty());
+		});
+		server.runCommand("gamemode spectator @a");
+
+		int[] janitor = findOfficeRoom(seed, from, ZoneKind.JANITOR_CLOSET);
+		check(janitor != null, "no JANITOR_CLOSET found near arrival");
+		shoot(context, game, janitor[0] + 0.5, STAND, janitor[1] + 0.5, janitor[2], 12, false, "level4_janitor_closet");
+		server.runCommand("gamemode survival @a");
+		server.runOnServer(s -> {
+			ServerLevel l4 = level4(s);
+			ServerPlayer p = player(s);
+			BlockPos mopPos = findBlockInBox(l4, janitor[3], janitor[4], janitor[5], janitor[6], STAND,
+					b -> b.is(Level4Blocks.OFFICE_MOP_SINK));
+			BlockPos cartPos = findBlockInBox(l4, janitor[3], janitor[4], janitor[5], janitor[6], STAND,
+					b -> b.is(Level4Blocks.OFFICE_JANITOR_CART));
+			BlockPos shelfPos = findBlockInBox(l4, janitor[3], janitor[4], janitor[5], janitor[6], STAND,
+					b -> b.is(Level4Blocks.OFFICE_UTILITY_SHELF));
+			check(mopPos != null && cartPos != null && shelfPos != null,
+					"expected mop sink, janitor cart, and utility shelf in JANITOR_CLOSET");
+			boolean runningBefore = l4.getBlockState(mopPos).getValue(Level4OfficeBlocks.RUNNING);
+			p.gameMode.useItemOn(p, l4, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+					new BlockHitResult(Vec3.atCenterOf(mopPos), Direction.NORTH, mopPos, false));
+			check(l4.getBlockState(mopPos).getValue(Level4OfficeBlocks.RUNNING) != runningBefore,
+					"expected OFFICE_MOP_SINK to toggle RUNNING state");
+			p.sendOverlayMessage(Component.empty());
+		});
+		server.runCommand("gamemode spectator @a");
+	}
+
+	private static BlockPos findBlockInBox(ServerLevel level, int x0, int z0, int x1, int z1, int y,
+			java.util.function.Predicate<net.minecraft.world.level.block.state.BlockState> pred) {
+		for (int x = x0; x <= x1; x++) {
+			for (int z = z0; z <= z1; z++) {
+				BlockPos p = new BlockPos(x, y, z);
+				if (pred.test(level.getBlockState(p))) return p;
+			}
+		}
+		return null;
+	}
+
+	private static int[] findOfficeRoom(long seed, BlockPos from, ZoneKind target) {
+		int rx0 = Math.floorDiv(from.getX(), Level4Plan.SIZE), rz0 = Math.floorDiv(from.getZ(), Level4Plan.SIZE);
+		for (int r = 0; r <= 5; r++) {
+			for (int dx = -r; dx <= r; dx++) {
+				for (int dz = -r; dz <= r; dz++) {
+					if (Math.abs(dx) != r && Math.abs(dz) != r) continue;
+					Level4Plan plan = Level4Plan.of(seed, rx0 + dx, rz0 + dz);
+					for (Level4Plan.RoomBox box : plan.rooms) {
+						if (box.kind() != target) continue;
+						int x0 = (rx0 + dx) * Level4Plan.SIZE + box.i() * Level4Plan.CELL;
+						int z0 = (rz0 + dz) * Level4Plan.SIZE + box.j() * Level4Plan.CELL;
+						int x1 = x0 + box.w() * Level4Plan.CELL;
+						int z1 = z0 + box.h() * Level4Plan.CELL;
+						return switch (target) {
+							case MEETING_ROOM -> pickMeetingCamera(seed, x0, z0, x1, z1);
+							case CUBICLE_FARM -> pickCubicleCamera(seed, x0, z0, x1, z1);
+							case RESTROOM -> pickRestroomCamera(seed, x0, z0, x1, z1);
+							case BREAKROOM -> pickBreakroomCamera(seed, x0, z0, x1, z1);
+							case RECEPTION_LOBBY -> pickReceptionCamera(seed, x0, z0, x1, z1);
+							case ARCHIVE_ROOM -> pickArchiveCamera(seed, x0, z0, x1, z1);
+							case MANAGER_OFFICE -> pickManagerCamera(seed, x0, z0, x1, z1);
+							case SERVER_ROOM -> pickServerCamera(seed, x0, z0, x1, z1);
+							case JANITOR_CLOSET -> pickJanitorCamera(seed, x0, z0, x1, z1);
+							default -> new int[] {x0 + 2, z0 + 2, 0, x0, z0, x1, z1};
+						};
+					}
+				}
+			}
+		}
+		return null;
+	}
+
+	private static boolean isOpenStandingAir(long seed, int x, int z) {
+		Tile tile = Level4Layout.tile(seed, x, z);
+		if (tile.kind() != Kind.AIR) return false;
+		var p1 = Level4OfficeRooms.placementAt(seed, x, STAND, z, tile);
+		var p2 = Level4OfficeRooms.placementAt(seed, x, STAND + 1, z, tile);
+		return (p1 == null || p1.piece() == Level4OfficeRooms.Piece.NONE)
+				&& (p2 == null || p2.piece() == Level4OfficeRooms.Piece.NONE);
+	}
+
+	private static boolean hasShoulderClearance(long seed, int sx, int sz) {
+		if (!isOpenStandingAir(seed, sx, sz)) return false;
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dz = -1; dz <= 1; dz++) {
+				if (dx == 0 && dz == 0) continue;
+				Tile nt = Level4Layout.tile(seed, sx + dx, sz + dz);
+				if (nt.kind() != Kind.AIR) return false;
+				var np = Level4OfficeRooms.placementAt(seed, sx + dx, STAND + 1, sz + dz, nt);
+				if (np != null && np.piece() != Level4OfficeRooms.Piece.NONE) return false;
+			}
+		}
+		return true;
+	}
+
+	private static boolean eyeLineClear(long seed, double sx, double sz, double tx, double tz) {
+		double dist = Math.hypot(tx - sx, tz - sz);
+		if (dist < 1.0) return false;
+		int steps = (int) Math.ceil(dist * 2.5);
+		for (int i = 1; i < steps; i++) {
+			double t = i / (double) steps;
+			if (t * dist > dist - 0.75) break;
+			int ix = (int) Math.floor(sx + (tx - sx) * t);
+			int iz = (int) Math.floor(sz + (tz - sz) * t);
+			Tile tile = Level4Layout.tile(seed, ix, iz);
+			if (tile.kind() != Kind.AIR) return false;
+			var p2 = Level4OfficeRooms.placementAt(seed, ix, STAND + 1, iz, tile);
+			if (p2 != null && p2.piece() != Level4OfficeRooms.Piece.NONE) return false;
+		}
+		return true;
+	}
+
+	private static int[] pickMeetingCamera(long seed, int x0, int z0, int x1, int z1) {
+		int bx = (x0 + x1) / 2, bz = (z0 + z1) / 2;
+		Direction bDir = Direction.SOUTH;
+		boolean foundBoard = false;
+		for (int x = x0 + 1; x < x1 && !foundBoard; x++) {
+			for (int z = z0 + 1; z < z1 && !foundBoard; z++) {
+				var p = Level4OfficeRooms.placementAt(seed, x, STAND + 1, z, Level4Layout.tile(seed, x, z));
+				if (p != null && (p.piece() == Level4OfficeRooms.Piece.WHITEBOARD
+						|| p.piece() == Level4OfficeRooms.Piece.PROJECTOR_SCREEN)) {
+					bx = x;
+					bz = z;
+					bDir = p.facing();
+					if (p.part() == Level4OfficeBlocks.OfficePart.MID) foundBoard = true;
+				}
+			}
+		}
+		int bestX = x0 + 2, bestZ = z0 + 2;
+		double bestScore = Double.NEGATIVE_INFINITY;
+		for (int pass = 0; pass < 2 && bestScore == Double.NEGATIVE_INFINITY; pass++) {
+			for (int x = x0 + 1; x < x1; x++) {
+				for (int z = z0 + 1; z < z1; z++) {
+					boolean ok = pass == 0 ? hasShoulderClearance(seed, x, z) : isOpenStandingAir(seed, x, z);
+					if (!ok || !eyeLineClear(seed, x + 0.5, z + 0.5, bx + 0.5, bz + 0.5)) continue;
+					double dist = Math.hypot(x - bx, z - bz);
+					if (dist < 2.5) continue;
+					double forwardDot = ((x - bx) * bDir.getStepX() + (z - bz) * bDir.getStepZ()) / dist;
+					if (forwardDot < 0.3) continue;
+					double sideOffset = Math.abs((x - bx) * bDir.getStepZ() - (z - bz) * bDir.getStepX()) / dist;
+					double score = dist * 2.0 + forwardDot * 3.0 + Math.min(sideOffset, 0.5) * 4.0;
+					if (score > bestScore) {
+						bestScore = score;
+						bestX = x;
+						bestZ = z;
+					}
+				}
+			}
+		}
+		int yaw = (int) Math.round(Math.toDegrees(Math.atan2((bz + 0.5) - (bestZ + 0.5), (bx + 0.5) - (bestX + 0.5))) - 90.0);
+		return new int[] {bestX, bestZ, yaw, x0, z0, x1, z1};
+	}
+
+	private static int[] pickCubicleCamera(long seed, int x0, int z0, int x1, int z1) {
+		int bestX = x0 + 2, bestZ = z0 + 2, bestYaw = 0;
+		double bestScore = Double.NEGATIVE_INFINITY;
+		for (int x = x0 + 1; x < x1; x++) {
+			for (int z = z0 + 1; z < z1; z++) {
+				if (!hasShoulderClearance(seed, x, z)) continue;
+				for (int deg = 0; deg < 360; deg += 15) {
+					double rad = Math.toRadians(deg);
+					double vx = -Math.sin(rad), vz = Math.cos(rad);
+					if (!eyeLineClear(seed, x + 0.5, z + 0.5, x + 0.5 + vx * 3.0, z + 0.5 + vz * 3.0)) continue;
+					int desks = 0, panels = 0;
+					for (int tx = x0 + 1; tx < x1; tx++) {
+						for (int tz = z0 + 1; tz < z1; tz++) {
+							double ddx = tx - x, ddz = tz - z;
+							double dist = Math.hypot(ddx, ddz);
+							if (dist < 2.2 || dist > 9.5) continue;
+							double cos = (ddx * vx + ddz * vz) / dist;
+							if (cos < 0.82) continue;
+							Tile t = Level4Layout.tile(seed, tx, tz);
+							var p = Level4OfficeRooms.placementAt(seed, tx, STAND, tz, t);
+							if (p == null) continue;
+							if (p.piece() == Level4OfficeRooms.Piece.WORKSTATION_DESK) desks++;
+							else if (p.piece() == Level4OfficeRooms.Piece.CUBICLE_PANEL) panels++;
+						}
+					}
+					double score = desks * 4.0 + panels * 2.0 + Math.min(desks, 4) * 3.0;
+					if (score > bestScore) {
+						bestScore = score;
+						bestX = x;
+						bestZ = z;
+						bestYaw = deg;
+					}
+				}
+			}
+		}
+		return new int[] {bestX, bestZ, bestYaw, x0, z0, x1, z1};
+	}
+
+	@FunctionalInterface
+	private interface PieceScorer {
+		void accumulate(Level4OfficeRooms.Piece p1, Level4OfficeRooms.Piece p2, int[] counts);
+	}
+
+	private static int[] scoreSightlineCamera(long seed, int x0, int z0, int x1, int z1,
+			boolean requireShoulder, double minEyeClear, double maxRange, double cosMin,
+			PieceScorer accum, java.util.function.ToDoubleFunction<int[]> scoreFn) {
+		int bestX = x0 + 2, bestZ = z0 + 3, bestYaw = 0;
+		double bestScore = Double.NEGATIVE_INFINITY;
+		for (int pass = requireShoulder ? 0 : 1; pass < 2 && bestScore == Double.NEGATIVE_INFINITY; pass++) {
+			for (int x = x0 + 1; x < x1; x++) {
+				for (int z = z0 + 1; z < z1; z++) {
+					if (!(pass == 0 ? hasShoulderClearance(seed, x, z) : isOpenStandingAir(seed, x, z))) continue;
+					for (int deg = 0; deg < 360; deg += 15) {
+						double rad = Math.toRadians(deg);
+						double vx = -Math.sin(rad), vz = Math.cos(rad);
+						if (!eyeLineClear(seed, x + 0.5, z + 0.5, x + 0.5 + vx * minEyeClear, z + 0.5 + vz * minEyeClear)) continue;
+						int[] counts = new int[6];
+						for (int tx = x0 + 1; tx < x1; tx++) {
+							for (int tz = z0 + 1; tz < z1; tz++) {
+								double ddx = tx - x, ddz = tz - z;
+								double dist = Math.hypot(ddx, ddz);
+								if (dist < 1.5 || dist > maxRange) continue;
+								if ((ddx * vx + ddz * vz) / dist < cosMin) continue;
+								Tile t = Level4Layout.tile(seed, tx, tz);
+								var p1 = Level4OfficeRooms.placementAt(seed, tx, STAND, tz, t);
+								var p2 = Level4OfficeRooms.placementAt(seed, tx, STAND + 1, tz, t);
+								accum.accumulate(p1 != null ? p1.piece() : null, p2 != null ? p2.piece() : null, counts);
+							}
+						}
+						double score = scoreFn.applyAsDouble(counts);
+						if (score > bestScore) {
+							bestScore = score;
+							bestX = x;
+							bestZ = z;
+							bestYaw = deg;
+						}
+					}
+				}
+			}
+		}
+		return new int[] {bestX, bestZ, bestYaw, x0, z0, x1, z1};
+	}
+
+	private static int[] pickRestroomCamera(long seed, int x0, int z0, int x1, int z1) {
+		return scoreSightlineCamera(seed, x0, z0, x1, z1, false, 5.0, 11.5, 0.72, (p1, p2, c) -> {
+			if (p1 == Level4OfficeRooms.Piece.SINK_VANITY) c[0]++;
+			else if (p1 == Level4OfficeRooms.Piece.STALL_DOOR) c[1]++;
+			else if (p1 == Level4OfficeRooms.Piece.TOILET || p1 == Level4OfficeRooms.Piece.URINAL) c[2]++;
+			else if (p1 == Level4OfficeRooms.Piece.WET_FLOOR_SIGN) c[3]++;
+			if (p2 == Level4OfficeRooms.Piece.BATHROOM_MIRROR) c[4]++;
+		}, c -> Math.min(c[0], 3) * 4.0 + Math.min(c[4], 3) * 2.0 + Math.min(c[1], 2) * 5.0
+				+ Math.min(c[2], 2) * 4.0 + Math.min(c[3], 1) * 5.0 + c[0] + c[1]);
+	}
+
+	private static int[] pickBreakroomCamera(long seed, int x0, int z0, int x1, int z1) {
+		return scoreSightlineCamera(seed, x0, z0, x1, z1, false, 4.5, 11.5, 0.72, (p1, p2, c) -> {
+			if (p1 == Level4OfficeRooms.Piece.KITCHEN_SINK || p1 == Level4OfficeRooms.Piece.KITCHEN_COUNTER) c[0]++;
+			else if (p1 == Level4OfficeRooms.Piece.FRIDGE) c[1]++;
+			else if (p1 == Level4OfficeRooms.Piece.BREAKROOM_TABLE || p1 == Level4OfficeRooms.Piece.LOBBY_SOFA) c[2]++;
+			else if (p1 == Level4OfficeRooms.Piece.VENDING || p1 == Level4OfficeRooms.Piece.WATER_COOLER) c[3]++;
+			if (p2 == Level4OfficeRooms.Piece.COFFEE_MAKER) c[4]++;
+		}, c -> Math.min(c[0], 3) * 4.0 + Math.min(c[1], 1) * 6.0 + Math.min(c[4], 1) * 6.0
+				+ Math.min(c[2], 2) * 4.0 + Math.min(c[3], 1) * 3.0 + c[0]);
+	}
+
+	private static int[] pickReceptionCamera(long seed, int x0, int z0, int x1, int z1) {
+		return scoreSightlineCamera(seed, x0, z0, x1, z1, true, 4.5, 13.0, 0.75, (p1, p2, c) -> {
+			if (p1 == Level4OfficeRooms.Piece.RECEPTION_DESK) c[0]++;
+			else if (p1 == Level4OfficeRooms.Piece.LOBBY_SOFA) c[1]++;
+			else if (p1 == Level4OfficeRooms.Piece.COFFEE_TABLE) c[2]++;
+			if (p2 == Level4OfficeRooms.Piece.COMPANY_LOGO) c[3]++;
+			else if (p2 == Level4OfficeRooms.Piece.DIRECTORY_BOARD) c[4]++;
+		}, c -> Math.min(c[3], 3) * 6.0 + Math.min(c[4], 1) * 6.0 + Math.min(c[0], 3) * 5.0
+				+ Math.min(c[1], 2) * 3.0 + Math.min(c[2], 1) * 2.0);
+	}
+
+	private static int[] pickArchiveCamera(long seed, int x0, int z0, int x1, int z1) {
+		return scoreSightlineCamera(seed, x0, z0, x1, z1, false, 4.5, 11.5, 0.72, (p1, p2, c) -> {
+			if (p1 == Level4OfficeRooms.Piece.ARCHIVE_SHELF) c[0]++;
+			else if (p1 == Level4OfficeRooms.Piece.FILING_CABINET) c[1]++;
+			else if (p1 == Level4OfficeRooms.Piece.PAPER_SHREDDER) c[2]++;
+			else if (p1 == Level4OfficeRooms.Piece.MAIL_CART || p1 == Level4OfficeRooms.Piece.PHOTOCOPIER) c[3]++;
+		}, c -> Math.min(c[0], 4) * 4.0 + Math.min(c[1], 3) * 5.0 + Math.min(c[2], 1) * 6.0
+				+ Math.min(c[3], 2) * 4.0 + c[0]);
+	}
+
+	private static int[] pickManagerCamera(long seed, int x0, int z0, int x1, int z1) {
+		return scoreSightlineCamera(seed, x0, z0, x1, z1, false, 4.0, 12.0, 0.72, (p1, p2, c) -> {
+			if (p1 == Level4OfficeRooms.Piece.EXECUTIVE_DESK) c[0]++;
+			else if (p1 == Level4OfficeRooms.Piece.EXECUTIVE_CHAIR) c[1]++;
+			else if (p1 == Level4OfficeRooms.Piece.BOOKSHELF) c[2]++;
+			else if (p1 == Level4OfficeRooms.Piece.LOBBY_SOFA || p1 == Level4OfficeRooms.Piece.STEEL_SAFE) c[3]++;
+			if (p2 == Level4OfficeRooms.Piece.DIPLOMA_FRAME || p2 == Level4OfficeRooms.Piece.DESK_LAMP) c[4]++;
+		}, c -> Math.min(c[0], 3) * 6.0 + Math.min(c[1], 1) * 5.0 + Math.min(c[2], 2) * 4.0
+				+ Math.min(c[4], 2) * 5.0 + Math.min(c[3], 2) * 2.0);
+	}
+
+	private static int[] pickServerCamera(long seed, int x0, int z0, int x1, int z1) {
+		return scoreSightlineCamera(seed, x0, z0, x1, z1, false, 5.0, 12.5, 0.72, (p1, p2, c) -> {
+			if (p1 == Level4OfficeRooms.Piece.SERVER_RACK) c[0]++;
+			else if (p1 == Level4OfficeRooms.Piece.PATCH_CONSOLE) c[1]++;
+			else if (p1 == Level4OfficeRooms.Piece.UPS_UNIT) c[2]++;
+		}, c -> Math.min(c[0], 6) * 4.5 + Math.min(c[1], 1) * 7.0 + Math.min(c[2], 2) * 4.0 + c[0]);
+	}
+
+	private static int[] pickJanitorCamera(long seed, int x0, int z0, int x1, int z1) {
+		return scoreSightlineCamera(seed, x0, z0, x1, z1, true, 2.2, 6.5, 0.65, (p1, p2, c) -> {
+			if (p1 == Level4OfficeRooms.Piece.MOP_SINK) c[0]++;
+			else if (p1 == Level4OfficeRooms.Piece.JANITOR_CART) c[1]++;
+			else if (p1 == Level4OfficeRooms.Piece.UTILITY_SHELF) c[2]++;
+		}, c -> Math.min(c[0], 1) * 10.0 + Math.min(c[1], 1) * 8.0 + Math.min(c[2], 2) * 4.0);
 	}
 
 	private static int[] findZone(long seed, BlockPos from, ZoneKind target) {
@@ -1778,7 +2349,9 @@ public final class Level4ClientTest implements FabricClientGameTest {
 					if (Math.abs(dx) != r && Math.abs(dz) != r) continue;
 					int x = from.getX() + dx, z = from.getZ() + dz;
 					Tile t = Level4Layout.tile(seed, x, z);
-					if (t.kind() != Kind.FIRE_DOOR || !t.exitSign() || Level4PoiPlan.atCell(seed, x, z) != null) continue;
+					if (t.kind() != Kind.FIRE_DOOR || !t.exitSign() || Level4PoiPlan.atCell(seed, x, z) != null
+							|| Level4ChunkGenerator.isSealedMeetingDoor(seed, x, z)
+							|| Level4ChunkGenerator.isPbxRoomEdge(seed, x, z)) continue;
 					int[][] sides = Math.floorMod(z, Level4Plan.CELL) == 0
 							? new int[][] {{0, 1, 180}, {0, -1, 0}}
 							: new int[][] {{1, 0, 90}, {-1, 0, 270}};
@@ -1831,7 +2404,11 @@ public final class Level4ClientTest implements FabricClientGameTest {
 		for (int dx = -14; dx <= 14; dx++) {
 			for (int dz = -14; dz <= 14; dz++) {
 				int x = from.getX() + dx, z = from.getZ() + dz;
-				if (Level4Layout.isLightwellShaft(seed, x, z)) return new int[] {x, z};
+				if (Level4Layout.isLightwellShaft(seed, x, z)
+						&& Math.floorMod(x, Level4Plan.CELL) == 3
+						&& Math.floorMod(z, Level4Plan.CELL) == 3) {
+					return new int[] {x, z};
+				}
 			}
 		}
 		return null;

@@ -114,6 +114,8 @@ final class Level4Props {
 			}
 		}
 
+		placed |= Level4OfficeRooms.populateProps(chunk, minX, minZ, seed);
+
 		// Very sparse abandoned office leftovers (~5% of chunks get 1 small prop or leftover desk)
 		if (roll < 5) {
 			Block prop = pickOfficeProp(h >>> 8);
@@ -239,7 +241,14 @@ final class Level4Props {
 	private static boolean tryPlaceOnDesk(LevelChunk chunk, int minX, int minZ, BlockPos pos, Block block, Direction facing) {
 		if (pos.getX() < minX || pos.getX() > minX + 15 || pos.getZ() < minZ || pos.getZ() > minZ + 15) return false;
 		if (!chunk.getBlockState(pos).isAir()) return false;
-		if (!chunk.getBlockState(pos.below()).is(Level1Blocks.OFFICE_DESK)) return false;
+		BlockState below = chunk.getBlockState(pos.below());
+		if (!below.is(Level1Blocks.OFFICE_DESK)
+				&& !below.is(Level4Blocks.OFFICE_WORKSTATION_DESK)
+				&& !below.is(Level4Blocks.OFFICE_CONFERENCE_TABLE)
+				&& !below.is(Level4Blocks.OFFICE_BREAKROOM_TABLE)
+				&& !below.is(Level4Blocks.OFFICE_RECEPTION_DESK)
+				&& !below.is(Level4Blocks.OFFICE_KITCHEN_COUNTER)
+				&& !below.is(Level4Blocks.OFFICE_EXECUTIVE_DESK)) return false;
 		place(chunk, pos, block, facing);
 		return true;
 	}
@@ -261,6 +270,12 @@ final class Level4Props {
 		return state.is(Level4Blocks.OFFICE_CARPET)
 				|| state.is(Level4Blocks.OFFICE_CARPET_DENT)
 				|| state.is(Level4Blocks.OFFICE_DAMP_CARPET)
+				|| state.is(Level4Blocks.OFFICE_TILE_FLOOR)
+				|| state.is(Level4Blocks.OFFICE_LOBBY_TILE)
+				|| state.is(Level4Blocks.OFFICE_LINOLEUM_FLOOR)
+				|| state.is(Level4Blocks.OFFICE_EXECUTIVE_CARPET)
+				|| state.is(Level4Blocks.OFFICE_RAISED_FLOOR)
+				|| state.is(Level4Blocks.OFFICE_UTILITY_FLOOR)
 				|| state.is(net.minecraft.world.level.block.Blocks.POLISHED_ANDESITE)
 				|| state.is(net.minecraft.world.level.block.Blocks.DARK_OAK_PLANKS);
 	}

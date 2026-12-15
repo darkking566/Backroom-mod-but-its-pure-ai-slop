@@ -4,6 +4,7 @@ import dev.noclip.backrooms.monsters.Monsters;
 import dev.noclip.backrooms.monsters.Retreat;
 import dev.noclip.backrooms.monsters.Tuning;
 import dev.noclip.backrooms.monsters.deathmoth.Deathmoth;
+import dev.noclip.backrooms.monsters.favoredbird.CurabiturGel;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -56,7 +57,7 @@ public class PraetorMoth extends BroodMoth {
 		goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.7));
 		targetSelector.addGoal(1, new HurtByTargetGoal(this));
 		targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
-				(entity, level) -> notices(entity, SIGHT)));
+				(entity, level) -> notices(entity, SIGHT) && (!(entity instanceof Player p) || !CurabiturGel.isProtected(p))));
 	}
 
 	@Override

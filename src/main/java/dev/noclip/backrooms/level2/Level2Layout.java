@@ -36,7 +36,9 @@ public final class Level2Layout {
 		/** Anywhere in the boiler's well that is not a walk on the main floor; not a PIT, which is a sump's. */
 		WELL,
 		/** Something a point of interest stands on the floor; {@link Level2PoiPlan#at} says what. */
-		POI;
+		POI,
+		/** Realistic utility room equipment placed by {@link Level2UtilityRooms}. */
+		UTILITY_PROP;
 
 		/** Whether a player can stand here. Doors count: they open. */
 		public boolean walkable() {
@@ -285,10 +287,18 @@ public final class Level2Layout {
 		}
 		if (dark) return Tile.VOID;
 		if (nearDoorway(plan, lx, lz)) return Tile.ROOM;
+		if (room.kind().utility()) {
+			int rx = Math.floorDiv(x, SIZE), rz = Math.floorDiv(z, SIZE);
+			return Level2UtilityRooms.tile(seed, plan, room, lx, lz, rx, rz);
+		}
 		// A room fitted out as a point of interest has its furniture instead of what its kind would put there.
 		if (Level2PoiPlan.site(seed, x, z) != null) {
 			Level2PoiPlan.Spot poi = Level2PoiPlan.at(seed, x, z);
 			return poi != null && poi.thing().solid() ? new Tile(Kind.POI, poi.facing(), null) : Tile.ROOM;
+		}
+		if (room.kind().renovated()) {
+			int rx = Math.floorDiv(x, SIZE), rz = Math.floorDiv(z, SIZE);
+			return Level2UtilityRooms.tile(seed, plan, room, lx, lz, rx, rz);
 		}
 		boolean byWall = lx == room.x0() + 1 || lx == room.x1() - 1 || lz == room.z0() + 1 || lz == room.z1() - 1;
 		int roll = (int) Math.floorMod(hash(seed, x, z, ROOM_PROPS), 100);
@@ -635,8 +645,18 @@ public final class Level2Layout {
 				cx = Level2Plan.cutAway(r, 11, 3) || Level2Plan.cutAway(r, 11, 11) ? r.x0() + 3 : r.x1() - 3;
 				cz = Level2Plan.cutAway(r, 3, 11) || Level2Plan.cutAway(r, 11, 11) ? r.z0() + 3 : r.z1() - 3;
 			}
+			if (r.kind().utility() && !r.lit() && Level2UtilityRooms.isVariant2EmergencyLightSpot(r, lx, lz)) {
+				if (Level2PoiPlan.deadBattery(seed, x, z) >= 0) return brick ? Light.DEAD_BULB : Light.DEAD;
+				return Light.VIOLET;
+			}
 			if (lx != cx || lz != cz || r.kind() == RoomKind.VOID) return Light.NONE;
-			if (!r.lit() || Level2PoiPlan.deadBattery(seed, x, z) >= 0) return brick ? Light.DEAD_BULB : Light.DEAD;
+			if (!r.lit()) {
+				if (r.kind().renovated() && Level2PoiPlan.site(seed, x, z) == null && Level2PoiPlan.deadBattery(seed, x, z) < 0) {
+					return Light.VIOLET;
+				}
+				return brick ? Light.DEAD_BULB : Light.DEAD;
+			}
+			if (Level2PoiPlan.deadBattery(seed, x, z) >= 0) return brick ? Light.DEAD_BULB : Light.DEAD;
 			return brick ? Light.BULB : Light.WHITE;
 		}
 		// No lamp inside the great machine.

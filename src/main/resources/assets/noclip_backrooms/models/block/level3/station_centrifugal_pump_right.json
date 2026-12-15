@@ -1,0 +1,106 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "noclip_backrooms:block/level3/station_centrifugal_pump",
+    "pump": "noclip_backrooms:block/level3/station_centrifugal_pump",
+    "skid": "noclip_backrooms:block/level3/station_pump_skid"
+  },
+  "elements": [
+    {
+      "from": [
+        0.0,
+        0.0,
+        2.0
+      ],
+      "to": [
+        15.0,
+        2.5,
+        14.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#skid"
+        },
+        "south": {
+          "texture": "#skid"
+        },
+        "east": {
+          "texture": "#skid"
+        },
+        "west": {
+          "texture": "#skid"
+        },
+        "up": {
+          "texture": "#skid"
+        },
+        "down": {
+          "texture": "#skid"
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        2.5,
+        3.0
+      ],
+      "to": [
+        13.5,
+        13.0,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pump"
+        },
+        "south": {
+          "texture": "#pump"
+        },
+        "east": {
+          "texture": "#pump"
+        },
+        "west": {
+          "texture": "#pump"
+        },
+        "up": {
+          "texture": "#pump"
+        },
+        "down": {
+          "texture": "#pump"
+        }
+      }
+    },
+    {
+      "from": [
+        4.0,
+        13.0,
+        5.0
+      ],
+      "to": [
+        10.0,
+        16.0,
+        11.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#skid"
+        },
+        "south": {
+          "texture": "#skid"
+        },
+        "east": {
+          "texture": "#skid"
+        },
+        "west": {
+          "texture": "#skid"
+        },
+        "up": {
+          "texture": "#skid"
+        },
+        "down": {
+          "texture": "#skid"
+        }
+      }
+    }
+  ]
+}

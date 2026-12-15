@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,style=0": {
+      "model": "noclip_backrooms:block/level2/parts_drawer_cabinet_s0"
+    },
+    "facing=east,style=0": {
+      "model": "noclip_backrooms:block/level2/parts_drawer_cabinet_s0",
+      "y": 90
+    },
+    "facing=south,style=0": {
+      "model": "noclip_backrooms:block/level2/parts_drawer_cabinet_s0",
+      "y": 180
+    },
+    "facing=west,style=0": {
+      "model": "noclip_backrooms:block/level2/parts_drawer_cabinet_s0",
+      "y": 270
+    },
+    "facing=north,style=1": {
+      "model": "noclip_backrooms:block/level2/parts_drawer_cabinet_s1"
+    },
+    "facing=east,style=1": {
+      "model": "noclip_backrooms:block/level2/parts_drawer_cabinet_s1",
+      "y": 90
+    },
+    "facing=south,style=1": {
+      "model": "noclip_backrooms:block/level2/parts_drawer_cabinet_s1",
+      "y": 180
+    },
+    "facing=west,style=1": {
+      "model": "noclip_backrooms:block/level2/parts_drawer_cabinet_s1",
+      "y": 270
+    },
+    "facing=north,style=2": {
+      "model": "noclip_backrooms:block/level2/parts_drawer_cabinet_s2"
+    },
+    "facing=east,style=2": {
+      "model": "noclip_backrooms:block/level2/parts_drawer_cabinet_s2",
+      "y": 90
+    },
+    "facing=south,style=2": {
+      "model": "noclip_backrooms:block/level2/parts_drawer_cabinet_s2",
+      "y": 180
+    },
+    "facing=west,style=2": {
+      "model": "noclip_backrooms:block/level2/parts_drawer_cabinet_s2",
+      "y": 270
+    }
+  }
+}

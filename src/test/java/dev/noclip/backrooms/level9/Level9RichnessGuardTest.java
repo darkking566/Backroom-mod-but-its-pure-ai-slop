@@ -137,13 +137,16 @@ class Level9RichnessGuardTest {
 				}
 			}
 		}
-		// a yard: open lawn at least four deep behind the house
+		// a yard: open lawn (aside from patio props, fence perimeter, grill, statue, and fallen leaves) at least four deep behind the house
 		boolean open = true;
 		for (int v = Level9Houses.V0 + Level9Houses.DEPTH + 1; v < Level9Houses.D; v++) {
 			for (int u = 2; u < Level9Houses.W - 2; u++) {
 				BlockState b = h.at(u, v, 1);
 				if (b != null && b != Level9Houses.AIR && !Level9Houses.SIZES.containsKey(b.getBlock().defaultBlockState())
-						&& b.getBlock() != Level9Houses.CHAIR.getBlock() && b != Level9Houses.PART) open = false;
+						&& b.getBlock() != Level9Houses.CHAIR.getBlock() && b != Level9Houses.PART
+						&& b.getBlock() != Level9Houses.POST.getBlock() && b.getBlock() != Level9Houses.LITTER.getBlock()
+						&& b.getBlock() != Level9Houses.BACKYARD_GRILL.getBlock()
+						&& b.getBlock() != Level9Houses.LAWN_STATUE.getBlock()) open = false;
 			}
 		}
 		if (open && Level9Houses.D - (Level9Houses.V0 + Level9Houses.DEPTH) >= 4) seen.add(HouseFeature.YARD);
@@ -156,7 +159,7 @@ class Level9RichnessGuardTest {
 		int props = 0;
 		for (int u = r.u0() - 1; u <= r.u1() + 1; u++) {
 			for (int v = r.v0() - 1; v <= r.v1() + 1; v++) {
-				for (int dy = 1; dy <= 5; dy++) {
+				for (int dy = r.y0(); dy <= r.y0() + 4; dy++) {
 					BlockState b = h.at(u, v, dy);
 					if (b == null || b.isAir()) continue;
 					kinds.add(b.getBlock());
@@ -229,7 +232,7 @@ class Level9RichnessGuardTest {
 						shells++;
 						// carpet, wallpaper, the dead light, and something left behind (boxes or leaves) in the house
 						Set<net.minecraft.world.level.block.Block> in = new java.util.HashSet<>();
-						for (var r : h.rooms()) for (int u = r.u0(); u <= r.u1(); u++) for (int v = r.v0(); v <= r.v1(); v++) for (int dy = 1; dy <= 4; dy++) {
+						for (var r : h.rooms()) for (int u = r.u0(); u <= r.u1(); u++) for (int v = r.v0(); v <= r.v1(); v++) for (int dy = r.y0(); dy <= r.y0() + 3; dy++) {
 							BlockState b = h.at(u, v, dy);
 							if (b != null) in.add(b.getBlock());
 						}
@@ -289,5 +292,50 @@ class Level9RichnessGuardTest {
 		var m = java.util.regex.Pattern.compile("register(?:NoItem)?\\(\"([a-z0-9_]+)\"").matcher(src);
 		while (m.find()) if (!m.group(1).startsWith("l9_")) bad.add(m.group(1));
 		assertTrue(bad.isEmpty(), "Level 9 block ids without l9_: " + bad);
+	}
+
+	@Test
+	void housesHaveTwoStoryVarietiesNewPropsAndInwardRoundabouts() {
+		int twoStory = 0, total = 0;
+		Set<net.minecraft.world.level.block.Block> sidings = new HashSet<>();
+		Set<net.minecraft.world.level.block.Block> fullProps = new HashSet<>();
+		Set<net.minecraft.world.level.block.Block> collProps = new HashSet<>();
+		for (long seed : Level9LayoutTest.SEEDS) {
+			for (var h : sampleHouses(seed, 160)) {
+				total++;
+				if (h.twoStory()) twoStory++;
+				BlockState wall = h.at(1, Level9Houses.V0, 2);
+				if (wall != null) sidings.add(wall.getBlock());
+				for (int i = 0; i < h.cells().length; i++) {
+					BlockState b = h.cells()[i];
+					if (b == null) continue;
+					if (h.kind() == Level9Houses.Kind.FULL) fullProps.add(b.getBlock());
+					if (h.kind() == Level9Houses.Kind.COLLECTION) collProps.add(b.getBlock());
+				}
+			}
+		}
+		assertTrue(twoStory > total * 0.25 && twoStory < total * 0.50, twoStory + " two-story of " + total);
+		assertTrue(sidings.contains(Level9Houses.SIDING.getBlock()) && sidings.contains(Level9Houses.SIDING_GRAY.getBlock())
+				&& sidings.contains(Level9Houses.SIDING_SAGE.getBlock()), "missing siding variants: " + sidings);
+		assertTrue(fullProps.contains(Level9Houses.TOILET.getBlock())
+				&& fullProps.contains(Level9Houses.BATH_SINK_P0.getBlock())
+				&& fullProps.contains(Level9Houses.BATHTUB_P0.getBlock())
+				&& fullProps.contains(Level9Houses.KITCHEN_COUNTER.getBlock())
+				&& fullProps.contains(Level9Houses.STOVE_RANGE.getBlock()), "missing bath/kitchen props: " + fullProps);
+		assertTrue(collProps.contains(Level9Houses.OLD_PHOTO_FRAME.getBlock())
+				&& collProps.contains(Level9Houses.SPECIMEN_JAR.getBlock())
+				&& collProps.contains(Level9Houses.STOPPED_CLOCK.getBlock()), "missing collection props: " + collProps);
+		int inward = 0;
+		for (long seed : Level9LayoutTest.SEEDS) {
+			for (int i = -12; i <= 12; i++) {
+				for (int j = -12; j <= 12; j++) {
+					if (Level9Streets.crossing(seed, i, j) == Level9Streets.Crossing.ROUNDABOUT
+							&& Level9Streets.islandKind(seed, i, j) == Level9Streets.IslandKind.INWARD_HOUSES) {
+						inward++;
+					}
+				}
+			}
+		}
+		assertTrue(inward > 0, "no INWARD_HOUSES roundabout island generated");
 	}
 }

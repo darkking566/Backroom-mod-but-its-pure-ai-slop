@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "noclip_backrooms:block/level4/office_room_sign_meeting",
+    "tex": "noclip_backrooms:block/level4/office_room_sign_meeting"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        5,
+        15.1
+      ],
+      "to": [
+        14,
+        11,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            4,
+            16,
+            12
+          ],
+          "texture": "#tex"
+        },
+        "south": {
+          "uv": [
+            16,
+            4,
+            0,
+            12
+          ],
+          "texture": "#tex"
+        },
+        "east": {
+          "uv": [
+            15,
+            4,
+            16,
+            12
+          ],
+          "texture": "#tex"
+        },
+        "west": {
+          "uv": [
+            0,
+            4,
+            1,
+            12
+          ],
+          "texture": "#tex"
+        },
+        "up": {
+          "uv": [
+            0,
+            4,
+            16,
+            5
+          ],
+          "texture": "#tex"
+        },
+        "down": {
+          "uv": [
+            0,
+            11,
+            16,
+            12
+          ],
+          "texture": "#tex"
+        }
+      }
+    }
+  ]
+}

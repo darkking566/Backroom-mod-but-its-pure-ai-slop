@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,exposed=false": {
+      "model": "noclip_backrooms:block/level2/pump_motor_housing_sealed"
+    },
+    "facing=east,exposed=false": {
+      "model": "noclip_backrooms:block/level2/pump_motor_housing_sealed",
+      "y": 90
+    },
+    "facing=south,exposed=false": {
+      "model": "noclip_backrooms:block/level2/pump_motor_housing_sealed",
+      "y": 180
+    },
+    "facing=west,exposed=false": {
+      "model": "noclip_backrooms:block/level2/pump_motor_housing_sealed",
+      "y": 270
+    },
+    "facing=north,exposed=true": {
+      "model": "noclip_backrooms:block/level2/pump_motor_housing_exposed"
+    },
+    "facing=east,exposed=true": {
+      "model": "noclip_backrooms:block/level2/pump_motor_housing_exposed",
+      "y": 90
+    },
+    "facing=south,exposed=true": {
+      "model": "noclip_backrooms:block/level2/pump_motor_housing_exposed",
+      "y": 180
+    },
+    "facing=west,exposed=true": {
+      "model": "noclip_backrooms:block/level2/pump_motor_housing_exposed",
+      "y": 270
+    }
+  }
+}

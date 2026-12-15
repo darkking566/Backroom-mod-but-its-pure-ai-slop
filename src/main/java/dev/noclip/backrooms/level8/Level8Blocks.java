@@ -41,6 +41,9 @@ public final class Level8Blocks {
 	/** A camp cot (Empty Nest sick bay, B12): two cells long; part of the outpost, so it cannot be broken or taken. */
 	public static final Block COT = registerNoItem("l8_cot", Properties.of().mapColor(MapColor.COLOR_GREEN)
 			.strength(-1.0F, 3600000.0F).noOcclusion().noLootTable().sound(SoundType.WOOL), Level8CotBlock::new);
+	/** B16/Entity 35 stream-bed Xenon Marble deposit (Multidimensional Path): glowing blue orb submerged in water. */
+	public static final Block XENON_MARBLE = registerNoItem("l8_xenon_marble", Properties.of().mapColor(MapColor.COLOR_CYAN)
+			.strength(0.2F).noOcclusion().lightLevel(s -> 9).sound(SoundType.GLASS), Level8XenonMarbleBlock::new);
 
 	private Level8Blocks() {
 	}

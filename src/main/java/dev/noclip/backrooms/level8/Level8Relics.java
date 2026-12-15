@@ -4,6 +4,8 @@ import dev.noclip.backrooms.BackroomsMod;
 import dev.noclip.backrooms.core.PlayerTicks;
 import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
+import dev.noclip.backrooms.monsters.Monsters;
+import dev.noclip.backrooms.monsters.lightguide.LightGuide;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -12,7 +14,6 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.Rotations;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -21,6 +22,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -30,6 +32,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * What lives in the B16 landmarks (Level8Landmarks):
@@ -48,16 +51,17 @@ import net.minecraft.world.phys.Vec3;
  */
 final class Level8Relics {
 	static final String CORPSE_TAG = "noclip_backrooms.l8_corpse";
+	static final String PATH_GUIDE_TAG = "noclip_backrooms.l8_path_guide";
 	static final float STRIP_SANITY = 5;
 	static final int CHIME_TICKS = 8 * 20, CHIME_REACH = 48;
 	/** How near a player must be for the corpses and the kazoo to be laid out. */
 	private static final double NEAR = 64;
-	private static final int GLOW = 0x3FE0C8;
 
 	private static final class State {
 		final Set<Integer> laid = new HashSet<>(), stripped = new HashSet<>();
 		boolean kazoo;
 		long chimeUntil;
+		@Nullable UUID pathGuideId;
 		final Map<UUID, Long> clicked = new HashMap<>();
 	}
 
@@ -113,16 +117,42 @@ final class Level8Relics {
 			float fade = (s.chimeUntil - now) / (float) CHIME_TICKS;
 			level.playSound(null, chime.x, chime.y, chime.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 2.5F * fade + 0.3F, 0.5F + level.getRandom().nextFloat() * 0.4F);
 		}
-		// The glimmer guide: a glow in the next passage toward the way out of the Multidimensional Path.
+		// The glimmer guide (Entity 35): a real Light Guide hovers ahead and beckons toward the way out.
 		if (player.tickCount % 8 == 0) {
 			int cell = Level8Landmarks.mazeCell(player.getBlockX(), player.getBlockZ());
 			if (cell >= 0 && Level8Landmarks.PATH.contains(player.getBlockX(), player.getBlockY(), player.getBlockZ())) {
 				int next = Level8Landmarks.TOWARD_EXIT[cell];
 				Vec3 at = next >= 0 ? Level8Landmarks.mazeMiddle(next) : doorway();
-				player.connection.send(new net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket(new DustParticleOptions(GLOW, 1.6F),
-						true, false, at.x + 0.5, at.y + 1.2, at.z + 0.5, 0.15F, 0.15F, 0.15F, 0, 6));
+				updatePathGuide(level, s, player, at);
 			}
 		}
+	}
+
+	private static void updatePathGuide(ServerLevel level, State s, ServerPlayer player, Vec3 waypoint) {
+		LightGuide guide = s.pathGuideId == null ? null
+				: (level.getEntity(s.pathGuideId) instanceof LightGuide g && g.isAlive() ? g : null);
+		if (guide == null) {
+			var a = Level8Landmarks.PATH;
+			AABB box = new AABB(a.minX(), a.minY(), a.minZ(), a.maxX() + 1.0, a.maxY() + 1.0, a.maxZ() + 1.0).inflate(4.0);
+			var existing = level.getEntitiesOfClass(LightGuide.class, box,
+					g -> g.isAlive() && g.entityTags().contains(PATH_GUIDE_TAG));
+			if (!existing.isEmpty()) {
+				guide = existing.getFirst();
+				s.pathGuideId = guide.getUUID();
+			}
+		}
+		if (guide == null) {
+			Vec3 spawnPos = new Vec3(waypoint.x + 0.5, waypoint.y + 1.15, waypoint.z + 0.5);
+			if (!level.isLoaded(net.minecraft.core.BlockPos.containing(spawnPos))) return;
+			guide = Monsters.LIGHT_GUIDE.create(level, EntitySpawnReason.NATURAL);
+			if (guide == null) return;
+			guide.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
+			guide.setPathAnchored(true);
+			level.addFreshEntity(guide);
+			guide.addTag(PATH_GUIDE_TAG);
+			s.pathGuideId = guide.getUUID();
+		}
+		guide.setGuidedWaypoint(new Vec3(waypoint.x + 0.5, waypoint.y, waypoint.z + 0.5), player.getUUID());
 	}
 
 	/** Where the guide waits once you are in the last passage: the way out onto the walkway. */
@@ -208,5 +238,11 @@ final class Level8Relics {
 
 	static boolean ringing(ServerLevel level) {
 		return level.getGameTime() < state(level).chimeUntil;
+	}
+
+	static int pathGuides(ServerLevel level) {
+		var a = Level8Landmarks.PATH;
+		AABB box = new AABB(a.minX(), a.minY(), a.minZ(), a.maxX() + 1.0, a.maxY() + 1.0, a.maxZ() + 1.0).inflate(6.0);
+		return level.getEntitiesOfClass(LightGuide.class, box, g -> g.isAlive() && g.entityTags().contains(PATH_GUIDE_TAG)).size();
 	}
 }

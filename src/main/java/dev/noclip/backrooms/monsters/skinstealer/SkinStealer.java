@@ -1,12 +1,16 @@
 package dev.noclip.backrooms.monsters.skinstealer;
 
+import dev.noclip.backrooms.core.BackroomsDimensions;
 import dev.noclip.backrooms.monsters.Tuning;
 import dev.noclip.backrooms.monsters.Retreat;
 import java.util.EnumSet;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
@@ -56,6 +60,8 @@ public class SkinStealer extends Monster {
 	private LivingEntity slashTarget;
 	private int watchTicks;
 	private int calmTicks;
+	private int pleadTicks;
+	private boolean pleaded;
 
 	public SkinStealer(EntityType<? extends SkinStealer> type, Level level) {
 		super(type, level);
@@ -119,6 +125,13 @@ public class SkinStealer extends Monster {
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
+		if (pleadTicks > 0) {
+			pleadTicks--;
+			if (pleadTicks == 0 && mode() == STATE_DISGUISED) {
+				Player near = level.getNearestPlayer(this, 4.0);
+				if (near != null && !near.isCreative() && !near.isSpectator()) beginReveal();
+			}
+		}
 		if (revealTimer >= 0) {
 			revealTimer++;
 			if (revealTimer >= REVEAL_TICKS) {
@@ -158,7 +171,19 @@ public class SkinStealer extends Monster {
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
 		boolean hurt = super.hurtServer(level, source, amount);
-		if (hurt && mode() == STATE_DISGUISED) beginReveal();
+		if (hurt && mode() == STATE_DISGUISED) {
+			if (BackroomsDimensions.is(level, "9") && !pleaded) {
+				pleaded = true;
+				pleadTicks = 70;
+				if (source.getEntity() instanceof ServerPlayer sp) {
+					sp.sendSystemMessage(Component.translatable("message.noclip_backrooms.l9.skinstealer.plead." + random.nextInt(3))
+							.withStyle(ChatFormatting.GRAY));
+				}
+				playSound(SoundEvents.VILLAGER_NO, 0.9F, 0.7F);
+			} else {
+				beginReveal();
+			}
+		}
 		return hurt;
 	}
 
@@ -210,6 +235,14 @@ public class SkinStealer extends Monster {
 				return;
 			}
 			if (m == STATE_DISGUISED) {
+				if (mob.pleadTicks > 0) {
+					var away = mob.position().subtract(target.position()).multiply(1, 0, 1);
+					if (away.lengthSqr() > 1.0E-4) {
+						away = away.normalize();
+						mob.getNavigation().moveTo(mob.getX() + away.x * 4.0, mob.getY(), mob.getZ() + away.z * 4.0, 0.8);
+					}
+					return;
+				}
 				// Slowly approach to 4.5 blocks like a curious wanderer, then stop and stare!
 				if (distSqr > 25.0) {
 					mob.getNavigation().moveTo(target, 0.72);
@@ -218,7 +251,16 @@ public class SkinStealer extends Monster {
 				}
 				// Trigger reveal if player gets too close (<2.8 blocks) or lingers nearby (~5.5s)
 				if (distSqr < 7.8) {
-					mob.beginReveal();
+					if (BackroomsDimensions.is(mob.level(), "9") && !mob.pleaded) {
+						mob.pleaded = true;
+						mob.pleadTicks = 70;
+						if (target instanceof ServerPlayer sp) {
+							sp.sendSystemMessage(Component.translatable("message.noclip_backrooms.l9.skinstealer.plead." + mob.getRandom().nextInt(3))
+									.withStyle(ChatFormatting.GRAY));
+						}
+					} else {
+						mob.beginReveal();
+					}
 				} else if (distSqr < 56.0) {
 					mob.watchTicks++;
 					if (mob.watchTicks >= 110) mob.beginReveal();

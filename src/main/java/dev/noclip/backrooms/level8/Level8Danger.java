@@ -7,6 +7,8 @@ import dev.noclip.backrooms.core.people.Camps;
 import dev.noclip.backrooms.core.people.People;
 import dev.noclip.backrooms.core.people.Person;
 import dev.noclip.backrooms.level8.Level8SideCaves.Side;
+import dev.noclip.backrooms.monsters.Monsters;
+import dev.noclip.backrooms.monsters.tarhands.HandsOfTar;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -20,10 +22,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -34,15 +38,17 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  *   <li>Barrens: three exiles who pick your pockets if you stand close, and the old man who suddenly strangles.</li>
  *   <li>U.E.C. cordon: two guards behind the wire; step up to it and they warn you once, step closer and they shoot.</li>
- *   <li>Tar pits: tar holds your feet; stay in the deepest pool and it takes you down, elsewhere (41 or 91).</li>
+ *   <li>Tar pits: tar holds your feet; Hands of Tar pull you into any pool (41 or 91) unless driven back by hits.</li>
  * </ul>
  * Neo Moville's sulfur air is Level8Caves.air (Level8Events hurts after three minutes).
- * No hostile mobs: the mine's hateful exiles and the nests' cave spiders are left out (user, 2026-12-11; first version spawns no monsters).
- * <p>shortcut: the sorrow-corpses' infection, the tar hands and the death moths are not creatures yet; people stand
+ * No hostile mobs in B18 first version: the mine's hateful exiles were left out; Troglosidae and arachnids later
+ * joined the spider nests (Level8Spiders) and Hands of Tar joined the tar pits here.
+ * <p>shortcut: the sorrow-corpses' infection and the death moths are not creatures yet; people stand
  * where they are put (no needs); state is in memory.
  */
 final class Level8Danger {
 	static final String TAG = "noclip_backrooms_l8_danger", ROLE = "noclip_backrooms_l8_danger_role.";
+	static final String TAR_HANDS_TAG = "noclip_backrooms_l8_tar_hands";
 	static final double STEAL_CHANCE = 0.12, STRANGLE_CHANCE = 0.15, NEAR = 48;
 	static final int WARN_TICKS = 5 * 60 * 20, SINK_TICKS = 3 * 20;
 
@@ -116,6 +122,24 @@ final class Level8Danger {
 			Camps.face(p, post.side().door());
 			s.people.put(key, p.getUUID());
 		}
+		if (level.getDifficulty() != Difficulty.PEACEFUL && near(level, Level8SideCaves.TAR.middle())) {
+			Side tarSide = Level8SideCaves.TAR;
+			for (int[] pool : Level8SideCaves.pits(tarSide)) {
+				int gy = tarSide.ground(pool[0], pool[1]);
+				BlockPos center = new BlockPos(pool[0], gy + 1, pool[1]);
+				if (!level.areEntitiesLoaded(ChunkPos.pack(center))) continue;
+				boolean exists = !level.getEntitiesOfClass(HandsOfTar.class, new AABB(center).inflate(3.0),
+						h -> h.isAlive() && h.entityTags().contains(TAR_HANDS_TAG)).isEmpty();
+				if (exists) continue;
+				HandsOfTar hands = Monsters.HANDS_OF_TAR.create(level, EntitySpawnReason.NATURAL);
+				if (hands == null) continue;
+				hands.snapTo(pool[0] + 0.5, gy + 1, pool[1] + 0.5, 0.0F, 0.0F);
+				hands.configurePool(pool[2]);
+				hands.setPersistenceRequired();
+				level.addFreshEntity(hands);
+				hands.addTag(TAR_HANDS_TAG);
+			}
+		}
 	}
 
 	private static boolean near(ServerLevel level, Vec3 at) {
@@ -168,13 +192,14 @@ final class Level8Danger {
 		}
 	}
 
-	/** Tar: it holds your feet; the deepest pool, given a few seconds, takes you down and out of the level. */
+	/** Tar: it holds your feet; all three pools pull you down and out of the level unless their hands are recoiling (1B + 2B). */
 	private static void tar(ServerLevel level, State s, ServerPlayer player, long now) {
 		Side side = Level8SideCaves.TAR;
 		BlockPos at = player.blockPosition();
+		int[][] pits = Level8SideCaves.pits(side);
 		int pit = Level8SideCaves.pit(side, at.getX(), at.getZ());
 		if (now % 10 == 0) {
-			for (int[] p : Level8SideCaves.pits(side)) {
+			for (int[] p : pits) {
 				level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, p[0] + 0.5, side.ground(p[0], p[1]) + 1.1, p[1] + 0.5, 1, p[2] * 0.4, 0, p[2] * 0.4, 0.01);
 			}
 		}
@@ -183,7 +208,14 @@ final class Level8Danger {
 			return;
 		}
 		player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 3, true, false, true));
-		if (pit != Level8SideCaves.pits(side).length - 1) return;
+		int[] pool = pits[pit];
+		BlockPos poolCenter = new BlockPos(pool[0], side.ground(pool[0], pool[1]) + 1, pool[1]);
+		boolean recoiling = level.getEntitiesOfClass(HandsOfTar.class, new AABB(poolCenter).inflate(pool[2] + 2.0),
+				h -> h.isAlive() && h.entityTags().contains(TAR_HANDS_TAG)).stream().anyMatch(HandsOfTar::isRecoiling);
+		if (recoiling) {
+			s.sinking.remove(player.getUUID());
+			return;
+		}
 		int held = s.sinking.merge(player.getUUID(), 1, Integer::sum);
 		if (held == 1) player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.l8_tar_pull"));
 		if (held >= SINK_TICKS) {
@@ -193,6 +225,12 @@ final class Level8Danger {
 	}
 
 	/** Tests. */
+	static int tarHands(ServerLevel level) {
+		Vec3 m = Level8SideCaves.TAR.middle();
+		return level.getEntitiesOfClass(HandsOfTar.class, new AABB(m, m).inflate(32),
+				h -> h.isAlive() && h.entityTags().contains(TAR_HANDS_TAG)).size();
+	}
+
 	static int shots(ServerLevel level) {
 		return state(level).shots;
 	}

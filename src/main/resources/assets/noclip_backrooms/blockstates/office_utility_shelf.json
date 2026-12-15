@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=north,style=0,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_lower_s0"
+    },
+    "facing=east,style=0,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_lower_s0",
+      "y": 90
+    },
+    "facing=south,style=0,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_lower_s0",
+      "y": 180
+    },
+    "facing=west,style=0,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_lower_s0",
+      "y": 270
+    },
+    "facing=north,style=0,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_upper_s0"
+    },
+    "facing=east,style=0,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_upper_s0",
+      "y": 90
+    },
+    "facing=south,style=0,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_upper_s0",
+      "y": 180
+    },
+    "facing=west,style=0,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_upper_s0",
+      "y": 270
+    },
+    "facing=north,style=1,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_lower_s1"
+    },
+    "facing=east,style=1,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_lower_s1",
+      "y": 90
+    },
+    "facing=south,style=1,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_lower_s1",
+      "y": 180
+    },
+    "facing=west,style=1,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_lower_s1",
+      "y": 270
+    },
+    "facing=north,style=1,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_upper_s1"
+    },
+    "facing=east,style=1,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_upper_s1",
+      "y": 90
+    },
+    "facing=south,style=1,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_upper_s1",
+      "y": 180
+    },
+    "facing=west,style=1,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_upper_s1",
+      "y": 270
+    },
+    "facing=north,style=2,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_lower_s2"
+    },
+    "facing=east,style=2,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_lower_s2",
+      "y": 90
+    },
+    "facing=south,style=2,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_lower_s2",
+      "y": 180
+    },
+    "facing=west,style=2,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_lower_s2",
+      "y": 270
+    },
+    "facing=north,style=2,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_upper_s2"
+    },
+    "facing=east,style=2,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_upper_s2",
+      "y": 90
+    },
+    "facing=south,style=2,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_upper_s2",
+      "y": 180
+    },
+    "facing=west,style=2,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_upper_s2",
+      "y": 270
+    },
+    "facing=north,style=3,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_lower_s2"
+    },
+    "facing=east,style=3,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_lower_s2",
+      "y": 90
+    },
+    "facing=south,style=3,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_lower_s2",
+      "y": 180
+    },
+    "facing=west,style=3,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_lower_s2",
+      "y": 270
+    },
+    "facing=north,style=3,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_upper_s2"
+    },
+    "facing=east,style=3,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_upper_s2",
+      "y": 90
+    },
+    "facing=south,style=3,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_upper_s2",
+      "y": 180
+    },
+    "facing=west,style=3,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_utility_shelf_upper_s2",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "noclip_backrooms:block/level4/office_cable_tray"
+    },
+    "axis=x": {
+      "model": "noclip_backrooms:block/level4/office_cable_tray",
+      "y": 90
+    }
+  }
+}

@@ -7,7 +7,9 @@ import dev.noclip.backrooms.core.people.Person;
 import dev.noclip.backrooms.level1.Level1;
 import dev.noclip.backrooms.level2.Level2Layout.Kind;
 import dev.noclip.backrooms.level2.Level2Layout.Tile;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -23,6 +25,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -32,6 +35,8 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Plays Level 2 in a real client: down Level 1's stairs into the tunnels, a look around, a room door and a locked
@@ -93,6 +98,10 @@ public final class Level2ClientTest implements FabricClientGameTest {
 				depths(context, game, now, here);
 			}
 			if (dev.noclip.backrooms.TestFilter.section("boiler")) boiler(context, game, now, here);
+			if (dev.noclip.backrooms.TestFilter.section("utility") || dev.noclip.backrooms.TestFilter.section("utility_p1")) utilityPhase1(context, game, now, here);
+			if (dev.noclip.backrooms.TestFilter.section("utility") || dev.noclip.backrooms.TestFilter.section("utility_p2")) utilityPhase2(context, game, now, here);
+			if (dev.noclip.backrooms.TestFilter.section("utility") || dev.noclip.backrooms.TestFilter.section("utility_p3")) utilityPhase3(context, game, now, here);
+			if (dev.noclip.backrooms.TestFilter.section("utility") || dev.noclip.backrooms.TestFilter.section("utility_p4")) utilityPhase4(context, game, now, here);
 			if (rest) {
 				pois(context, game, now, here);
 				checkBlocks(game);
@@ -489,6 +498,572 @@ public final class Level2ClientTest implements FabricClientGameTest {
 		server.runCommand("kill @e[tag=" + Level2Bases.STAFF_TAG + "]");
 		server.runCommand("kill @e[tag=" + Level2Bases.CART_TAG + "]");
 		server.runCommand("gamemode spectator @a");
+	}
+
+	/** Phase 1 realistic utility rooms (Booster Pump, Valve Control, Water Treatment x3 variants) + room signs + interactions. */
+	private static void utilityPhase1(ClientGameTestContext context, TestSingleplayerContext game, long ignoredSeed, BlockPos ignoredFrom) {
+		var server = game.getServer();
+		server.runCommand("gamemode spectator @a");
+		server.runCommand("execute as @a in noclip_backrooms:level_2 run tp @s 2.5 33 2.5");
+		game.getConnection().waitForChunksDownload();
+		context.waitTicks(10);
+		long seed = server.computeOnServer(s -> Level2ChunkGenerator.planSeed(level2(s).getChunkSource().randomState()));
+		BlockPos from = server.computeOnServer(s -> player(s).blockPosition());
+		checkBlocks(game);
+
+		record RoomTarget(Level2Plan.RoomKind kind, int variant, String shotName) {
+		}
+		List<RoomTarget> targets = List.of(
+				new RoomTarget(Level2Plan.RoomKind.BOOSTER_PUMP_ROOM, 0, "level2_utility_booster_pump_v0"),
+				new RoomTarget(Level2Plan.RoomKind.BOOSTER_PUMP_ROOM, 1, "level2_utility_booster_pump_v1"),
+				new RoomTarget(Level2Plan.RoomKind.BOOSTER_PUMP_ROOM, 2, "level2_utility_booster_pump_v2"),
+				new RoomTarget(Level2Plan.RoomKind.VALVE_CONTROL_ROOM, 0, "level2_utility_valve_control_v0"),
+				new RoomTarget(Level2Plan.RoomKind.VALVE_CONTROL_ROOM, 1, "level2_utility_valve_control_v1"),
+				new RoomTarget(Level2Plan.RoomKind.VALVE_CONTROL_ROOM, 2, "level2_utility_valve_control_v2"),
+				new RoomTarget(Level2Plan.RoomKind.WATER_TREATMENT_ROOM, 0, "level2_utility_water_treatment_v0"),
+				new RoomTarget(Level2Plan.RoomKind.WATER_TREATMENT_ROOM, 1, "level2_utility_water_treatment_v1"),
+				new RoomTarget(Level2Plan.RoomKind.WATER_TREATMENT_ROOM, 2, "level2_utility_water_treatment_v2"));
+
+		int hx = Math.floorDiv(from.getX(), Level2Plan.SIZE);
+		int hz = Math.floorDiv(from.getZ(), Level2Plan.SIZE);
+		List<int[]> visitedRooms = new ArrayList<>();
+
+		// Phase A: capture all 9 room screenshots + chunk/generator parity check BEFORE any interactions so actionbar stays clean.
+		for (RoomTarget target : targets) {
+			int[] found = findUtilityRoom(seed, hx, hz, target.kind(), target.variant());
+			check(found != null, "Could not find Phase 1 room " + target.kind() + " v" + target.variant());
+			int rx = found[0], rz = found[1], rIdx = found[2];
+			visitedRooms.add(new int[] {rx, rz, rIdx});
+			Level2Plan plan = Level2Plan.of(seed, rx, rz);
+			Level2Plan.Room room = plan.rooms.get(rIdx);
+			int baseX = rx * Level2Plan.SIZE, baseZ = rz * Level2Plan.SIZE;
+
+			double[] cam = pickUtilityCamera(seed, rx, rz, plan, room);
+			float pitch = target.kind() == Level2Plan.RoomKind.VALVE_CONTROL_ROOM ? 8.0F : 12.0F;
+			shoot(context, game, cam[0], STAND, cam[1], (float) cam[2], pitch, target.shotName());
+
+			int midX = baseX + (room.x0() + room.x1()) / 2;
+			int midZ = baseZ + (room.z0() + room.z1()) / 2;
+			server.runOnServer(s -> checkGenerated(level2(s), seed, new BlockPos(midX, STAND, midZ)));
+		}
+
+		// Shoot corridor utility_room_sign beside a Phase 1 steel door (still zero actionbar text).
+		int[] signSpot = findUtilitySignSpot(seed, hx, hz, 0, 2);
+		check(signSpot != null, "Could not find corridor utility_room_sign");
+		int sx = signSpot[0], sz = signSpot[1], sh = signSpot[2], sFacing = signSpot[3];
+		double camX = sx + 0.5 + Level2Plan.DX[sFacing] * 2.1;
+		double camZ = sz + 0.5 + Level2Plan.DZ[sFacing] * 2.1;
+		double targetX = sx + 0.5 - Level2Plan.DX[sFacing] * 0.45;
+		double targetZ = sz + 0.5 - Level2Plan.DZ[sFacing] * 0.45;
+		float signYaw = (float) Math.toDegrees(Math.atan2(-(targetX - camX), targetZ - camZ));
+		shoot(context, game, camX, STAND, camZ, signYaw, sh == 3 ? -12.0F : 4.0F, "level2_utility_room_sign");
+
+		// Phase B: verify sign + all live block interactions AFTER all screenshots are saved.
+		server.runOnServer(s -> {
+			ServerLevel l2 = level2(s);
+			BlockPos pos = new BlockPos(sx, Level2ChunkGenerator.FLOOR_Y + sh, sz);
+			BlockState signState = l2.getBlockState(pos);
+			check(signState.is(Level2Blocks.UTILITY_ROOM_SIGN), "Missing utility_room_sign at " + pos);
+			BlockPos behind = pos.offset(-Level2Plan.DX[sFacing], 0, -Level2Plan.DZ[sFacing]);
+			check(!l2.getBlockState(behind).isAir(), "utility_room_sign floating with air behind at " + behind);
+			InteractionResult res = signState.useWithoutItem(l2, player(s), new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+			check(res == InteractionResult.SUCCESS, "utility_room_sign interaction failed");
+		});
+
+		boolean verifiedHandwheel = false, verifiedConsole = false, verifiedBoard = false, verifiedSink = false;
+		for (int[] found : visitedRooms) {
+			if (verifiedHandwheel && verifiedConsole && verifiedBoard && verifiedSink) break;
+			int rx = found[0], rz = found[1], rIdx = found[2];
+			Level2Plan plan = Level2Plan.of(seed, rx, rz);
+			Level2Plan.Room room = plan.rooms.get(rIdx);
+			Level2Plan.RoomKind kind = room.kind();
+			boolean needed = (kind == Level2Plan.RoomKind.VALVE_CONTROL_ROOM && (!verifiedHandwheel || !verifiedConsole || !verifiedBoard))
+					|| (kind == Level2Plan.RoomKind.BOOSTER_PUMP_ROOM && !verifiedBoard)
+					|| (kind == Level2Plan.RoomKind.WATER_TREATMENT_ROOM && !verifiedSink);
+			if (!needed) continue;
+
+			int baseX = rx * Level2Plan.SIZE, baseZ = rz * Level2Plan.SIZE;
+			int midX = baseX + (room.x0() + room.x1()) / 2;
+			int midZ = baseZ + (room.z0() + room.z1()) / 2;
+			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_2 run tp @s %.1f %d %.1f", midX + 0.5, STAND, midZ + 0.5));
+			game.getConnection().waitForChunksDownload();
+			context.waitTicks(2);
+
+			boolean[] flags = server.computeOnServer(s -> {
+				ServerLevel l2 = level2(s);
+				ServerPlayer sp = player(s);
+				boolean hw = false, con = false, brd = false, snk = false;
+				for (int lx = room.x0() + 1; lx < room.x1(); lx++) {
+					for (int lz = room.z0() + 1; lz < room.z1(); lz++) {
+						for (int h = 1; h <= 2; h++) {
+							BlockPos p = new BlockPos(baseX + lx, Level2ChunkGenerator.FLOOR_Y + h, baseZ + lz);
+							BlockState st = l2.getBlockState(p);
+							if (st.is(Level2Blocks.HANDWHEEL_MANIFOLD)) {
+								boolean before = st.getValue(Level2UtilityBlocks.OPEN);
+								InteractionResult res = st.useWithoutItem(l2, sp, new BlockHitResult(Vec3.atCenterOf(p), Direction.UP, p, false));
+								check(res == InteractionResult.SUCCESS, "handwheel_manifold failed");
+								check(l2.getBlockState(p).getValue(Level2UtilityBlocks.OPEN) == !before, "handwheel_manifold OPEN did not toggle");
+								hw = true;
+							} else if (st.is(Level2Blocks.VALVE_CONTROL_CONSOLE)) {
+								InteractionResult res = st.useWithoutItem(l2, sp, new BlockHitResult(Vec3.atCenterOf(p), Direction.UP, p, false));
+								check(res == InteractionResult.SUCCESS, "valve_control_console failed");
+								con = true;
+							} else if (st.is(Level2Blocks.PIPE_SCHEMATIC_BOARD)) {
+								InteractionResult res = st.useWithoutItem(l2, sp, new BlockHitResult(Vec3.atCenterOf(p), Direction.UP, p, false));
+								check(res == InteractionResult.SUCCESS, "pipe_schematic_board failed");
+								brd = true;
+							} else if (st.is(Level2Blocks.SAMPLING_SINK)) {
+								boolean before = st.getValue(Level2UtilityBlocks.RUNNING);
+								InteractionResult res = st.useWithoutItem(l2, sp, new BlockHitResult(Vec3.atCenterOf(p), Direction.UP, p, false));
+								check(res == InteractionResult.SUCCESS, "sampling_sink failed");
+								check(l2.getBlockState(p).getValue(Level2UtilityBlocks.RUNNING) == !before, "sampling_sink RUNNING did not toggle");
+								snk = true;
+							}
+						}
+					}
+				}
+				return new boolean[] {hw, con, brd, snk};
+			});
+			verifiedHandwheel |= flags[0];
+			verifiedConsole |= flags[1];
+			verifiedBoard |= flags[2];
+			verifiedSink |= flags[3];
+		}
+
+		check(verifiedHandwheel, "Never interacted with handwheel_manifold");
+		check(verifiedConsole, "Never interacted with valve_control_console");
+		check(verifiedBoard, "Never interacted with pipe_schematic_board");
+		check(verifiedSink, "Never interacted with sampling_sink");
+	}
+
+	/** Phase 2 realistic utility rooms (Maintenance Shop, Crew Booth, Steam Manifold x3 variants) + double-locker sync + interactions. */
+	private static void utilityPhase2(ClientGameTestContext context, TestSingleplayerContext game, long ignoredSeed, BlockPos ignoredFrom) {
+		var server = game.getServer();
+		server.runCommand("gamemode spectator @a");
+		server.runCommand("execute as @a in noclip_backrooms:level_2 run tp @s 2.5 33 2.5");
+		game.getConnection().waitForChunksDownload();
+		context.waitTicks(10);
+		long seed = server.computeOnServer(s -> Level2ChunkGenerator.planSeed(level2(s).getChunkSource().randomState()));
+		BlockPos from = server.computeOnServer(s -> player(s).blockPosition());
+		checkBlocks(game);
+
+		record RoomTarget(Level2Plan.RoomKind kind, int variant, String shotName) {
+		}
+		List<RoomTarget> targets = List.of(
+				new RoomTarget(Level2Plan.RoomKind.MAINTENANCE_SHOP, 0, "level2_utility_maintenance_shop_v0"),
+				new RoomTarget(Level2Plan.RoomKind.MAINTENANCE_SHOP, 1, "level2_utility_maintenance_shop_v1"),
+				new RoomTarget(Level2Plan.RoomKind.MAINTENANCE_SHOP, 2, "level2_utility_maintenance_shop_v2"),
+				new RoomTarget(Level2Plan.RoomKind.CREW_BOOTH, 0, "level2_utility_crew_booth_v0"),
+				new RoomTarget(Level2Plan.RoomKind.CREW_BOOTH, 1, "level2_utility_crew_booth_v1"),
+				new RoomTarget(Level2Plan.RoomKind.CREW_BOOTH, 2, "level2_utility_crew_booth_v2"),
+				new RoomTarget(Level2Plan.RoomKind.STEAM_MANIFOLD_ROOM, 0, "level2_utility_steam_manifold_v0"),
+				new RoomTarget(Level2Plan.RoomKind.STEAM_MANIFOLD_ROOM, 1, "level2_utility_steam_manifold_v1"),
+				new RoomTarget(Level2Plan.RoomKind.STEAM_MANIFOLD_ROOM, 2, "level2_utility_steam_manifold_v2"));
+
+		int hx = Math.floorDiv(from.getX(), Level2Plan.SIZE);
+		int hz = Math.floorDiv(from.getZ(), Level2Plan.SIZE);
+		List<int[]> visitedRooms = new ArrayList<>();
+
+		// Phase A: capture all 9 room screenshots + generator parity check BEFORE any interactions.
+		for (RoomTarget target : targets) {
+			int[] found = findUtilityRoom(seed, hx, hz, target.kind(), target.variant());
+			check(found != null, "Could not find Phase 2 room " + target.kind() + " v" + target.variant());
+			int rx = found[0], rz = found[1], rIdx = found[2];
+			visitedRooms.add(new int[] {rx, rz, rIdx});
+			Level2Plan plan = Level2Plan.of(seed, rx, rz);
+			Level2Plan.Room room = plan.rooms.get(rIdx);
+			int baseX = rx * Level2Plan.SIZE, baseZ = rz * Level2Plan.SIZE;
+
+			double[] cam = pickUtilityCamera(seed, rx, rz, plan, room);
+			float pitch = target.kind() == Level2Plan.RoomKind.CREW_BOOTH ? 8.0F : 12.0F;
+			shoot(context, game, cam[0], STAND, cam[1], (float) cam[2], pitch, target.shotName());
+
+			int midX = baseX + (room.x0() + room.x1()) / 2;
+			int midZ = baseZ + (room.z0() + room.z1()) / 2;
+			server.runOnServer(s -> checkGenerated(level2(s), seed, new BlockPos(midX, STAND, midZ)));
+		}
+
+		// Shoot Phase 2 corridor utility_room_sign before triggering any interactions.
+		int[] signSpot = findUtilitySignSpot(seed, hx, hz, 3, 5);
+		check(signSpot != null, "Could not find Phase 2 corridor utility_room_sign");
+		int sx = signSpot[0], sz = signSpot[1], sh = signSpot[2], sFacing = signSpot[3];
+		double camX = sx + 0.5 + Level2Plan.DX[sFacing] * 2.1;
+		double camZ = sz + 0.5 + Level2Plan.DZ[sFacing] * 2.1;
+		double targetX = sx + 0.5 - Level2Plan.DX[sFacing] * 0.45;
+		double targetZ = sz + 0.5 - Level2Plan.DZ[sFacing] * 0.45;
+		float signYaw = (float) Math.toDegrees(Math.atan2(-(targetX - camX), targetZ - camZ));
+		shoot(context, game, camX, STAND, camZ, signYaw, sh == 3 ? -12.0F : 4.0F, "level2_utility_sign_p2");
+
+		// Phase B: verify sign + Phase 2 live interactions (workbench, double-locker sync, punch clock, log desk, steam trap, condensate tank).
+		server.runOnServer(s -> {
+			ServerLevel l2 = level2(s);
+			BlockPos pos = new BlockPos(sx, Level2ChunkGenerator.FLOOR_Y + sh, sz);
+			BlockState signState = l2.getBlockState(pos);
+			check(signState.is(Level2Blocks.UTILITY_ROOM_SIGN), "Missing Phase 2 utility_room_sign at " + pos);
+			BlockPos behind = pos.offset(-Level2Plan.DX[sFacing], 0, -Level2Plan.DZ[sFacing]);
+			check(!l2.getBlockState(behind).isAir(), "Phase 2 utility_room_sign floating with air behind at " + behind);
+			InteractionResult res = signState.useWithoutItem(l2, player(s), new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+			check(res == InteractionResult.SUCCESS, "Phase 2 utility_room_sign interaction failed");
+		});
+
+		boolean verifiedWorkbench = false, verifiedLocker = false, verifiedClock = false;
+		boolean verifiedDesk = false, verifiedTrap = false, verifiedCondensate = false;
+		for (int[] found : visitedRooms) {
+			if (verifiedWorkbench && verifiedLocker && verifiedClock && verifiedDesk && verifiedTrap && verifiedCondensate) break;
+			int rx = found[0], rz = found[1], rIdx = found[2];
+			Level2Plan plan = Level2Plan.of(seed, rx, rz);
+			Level2Plan.Room room = plan.rooms.get(rIdx);
+			Level2Plan.RoomKind kind = room.kind();
+			boolean needed = (kind == Level2Plan.RoomKind.MAINTENANCE_SHOP && !verifiedWorkbench)
+					|| (kind == Level2Plan.RoomKind.CREW_BOOTH && (!verifiedLocker || !verifiedClock || !verifiedDesk))
+					|| (kind == Level2Plan.RoomKind.STEAM_MANIFOLD_ROOM && (!verifiedTrap || !verifiedCondensate));
+			if (!needed) continue;
+
+			int baseX = rx * Level2Plan.SIZE, baseZ = rz * Level2Plan.SIZE;
+			int midX = baseX + (room.x0() + room.x1()) / 2;
+			int midZ = baseZ + (room.z0() + room.z1()) / 2;
+			server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_2 run tp @s %.1f %d %.1f", midX + 0.5, STAND, midZ + 0.5));
+			game.getConnection().waitForChunksDownload();
+			context.waitTicks(2);
+
+			boolean[] flags = server.computeOnServer(s -> {
+				ServerLevel l2 = level2(s);
+				ServerPlayer sp = player(s);
+				boolean wb = false, lck = false, clk = false, dsk = false, trp = false, cnd = false;
+				for (int lx = room.x0() + 1; lx < room.x1(); lx++) {
+					for (int lz = room.z0() + 1; lz < room.z1(); lz++) {
+						for (int h = 1; h <= 2; h++) {
+							BlockPos p = new BlockPos(baseX + lx, Level2ChunkGenerator.FLOOR_Y + h, baseZ + lz);
+							BlockState st = l2.getBlockState(p);
+							if (!wb && st.is(Level2Blocks.HEAVY_WORKBENCH)) {
+								check(st.useWithoutItem(l2, sp, new BlockHitResult(Vec3.atCenterOf(p), Direction.UP, p, false)) == InteractionResult.SUCCESS,
+										"heavy_workbench failed");
+								wb = true;
+							} else if (!lck && st.is(Level2Blocks.CREW_LOCKER_LOWER)) {
+								boolean before = st.getValue(Level2UtilityBlocks.OPEN);
+								check(l2.getBlockState(p.above()).is(Level2Blocks.CREW_LOCKER_UPPER), "crew_locker_lower missing upper partner");
+								check(l2.getBlockState(p.above()).getValue(Level2UtilityBlocks.OPEN) == before, "crew_locker halves out of sync before");
+								check(st.useWithoutItem(l2, sp, new BlockHitResult(Vec3.atCenterOf(p), Direction.UP, p, false)) == InteractionResult.SUCCESS,
+										"crew_locker_lower failed");
+								check(l2.getBlockState(p).getValue(Level2UtilityBlocks.OPEN) == !before, "crew_locker_lower OPEN did not toggle");
+								check(l2.getBlockState(p.above()).getValue(Level2UtilityBlocks.OPEN) == !before, "crew_locker_upper OPEN did not sync");
+								lck = true;
+							} else if (!clk && st.is(Level2Blocks.PUNCH_CLOCK_WALL)) {
+								check(st.useWithoutItem(l2, sp, new BlockHitResult(Vec3.atCenterOf(p), Direction.UP, p, false)) == InteractionResult.SUCCESS,
+										"punch_clock_wall failed");
+								clk = true;
+							} else if (!dsk && st.is(Level2Blocks.INSPECTION_LOG_DESK)) {
+								check(st.useWithoutItem(l2, sp, new BlockHitResult(Vec3.atCenterOf(p), Direction.UP, p, false)) == InteractionResult.SUCCESS,
+										"inspection_log_desk failed");
+								dsk = true;
+							} else if (!trp && st.is(Level2Blocks.STEAM_TRAP_UNIT)) {
+								check(st.useWithoutItem(l2, sp, new BlockHitResult(Vec3.atCenterOf(p), Direction.UP, p, false)) == InteractionResult.SUCCESS,
+										"steam_trap_unit failed");
+								trp = true;
+							} else if (!cnd && st.is(Level2Blocks.CONDENSATE_TANK)) {
+								check(st.useWithoutItem(l2, sp, new BlockHitResult(Vec3.atCenterOf(p), Direction.UP, p, false)) == InteractionResult.SUCCESS,
+										"condensate_tank failed");
+								cnd = true;
+							}
+						}
+					}
+				}
+				return new boolean[] {wb, lck, clk, dsk, trp, cnd};
+			});
+			verifiedWorkbench |= flags[0];
+			verifiedLocker |= flags[1];
+			verifiedClock |= flags[2];
+			verifiedDesk |= flags[3];
+			verifiedTrap |= flags[4];
+			verifiedCondensate |= flags[5];
+		}
+
+		check(verifiedWorkbench, "Never interacted with heavy_workbench");
+		check(verifiedLocker, "Never verified double crew_locker sync");
+		check(verifiedClock, "Never interacted with punch_clock_wall");
+		check(verifiedDesk, "Never interacted with inspection_log_desk");
+		check(verifiedTrap, "Never interacted with steam_trap_unit");
+		check(verifiedCondensate, "Never interacted with condensate_tank");
+	}
+
+	private static void utilityPhase3(ClientGameTestContext context, TestSingleplayerContext game, long seed, BlockPos from) {
+		var server = game.getServer();
+		record RoomTarget(Level2Plan.RoomKind kind, int variant, String shotName) {
+		}
+		List<RoomTarget> targets = List.of(
+				new RoomTarget(Level2Plan.RoomKind.STORAGE, 0, "level2_utility_storage_v0"),
+				new RoomTarget(Level2Plan.RoomKind.STORAGE, 1, "level2_utility_storage_v1"),
+				new RoomTarget(Level2Plan.RoomKind.STORAGE, 2, "level2_utility_storage_v2"),
+				new RoomTarget(Level2Plan.RoomKind.MACHINES, 0, "level2_utility_machines_v0"),
+				new RoomTarget(Level2Plan.RoomKind.MACHINES, 1, "level2_utility_machines_v1"),
+				new RoomTarget(Level2Plan.RoomKind.MACHINES, 2, "level2_utility_machines_v2"),
+				new RoomTarget(Level2Plan.RoomKind.L_ROOM, 0, "level2_utility_l_room_v0"),
+				new RoomTarget(Level2Plan.RoomKind.L_ROOM, 1, "level2_utility_l_room_v1"),
+				new RoomTarget(Level2Plan.RoomKind.L_ROOM, 2, "level2_utility_l_room_v2"));
+
+		int hx = Math.floorDiv(from.getX(), Level2Plan.SIZE);
+		int hz = Math.floorDiv(from.getZ(), Level2Plan.SIZE);
+
+		for (RoomTarget target : targets) {
+			int[] found = findUtilityRoom(seed, hx, hz, target.kind(), target.variant());
+			check(found != null, "Could not find Phase 3 room " + target.kind() + " v" + target.variant());
+			int rx = found[0], rz = found[1], rIdx = found[2];
+			Level2Plan plan = Level2Plan.of(seed, rx, rz);
+			Level2Plan.Room room = plan.rooms.get(rIdx);
+			double[] cam = pickUtilityCamera(seed, rx, rz, plan, room);
+			shoot(context, game, cam[0], STAND, cam[1], (float) cam[2], 12.0F, target.shotName());
+			BlockPos checkPos = new BlockPos((int) Math.floor(cam[0]), STAND, (int) Math.floor(cam[1]));
+			server.runOnServer(s -> checkGenerated(level2(s), seed, checkPos));
+		}
+
+		// Corridor sign for renovated room (signKind 6..8).
+		int[] signSpot = findUtilitySignSpot(seed, hx, hz, 6, 8);
+		check(signSpot != null, "Could not find Phase 3 utility_room_sign");
+		int sx = signSpot[0], sz = signSpot[1], sh = signSpot[2], sFacing = signSpot[3];
+		double camX = sx + 0.5 + Level2Plan.DX[sFacing] * 2.1;
+		double camZ = sz + 0.5 + Level2Plan.DZ[sFacing] * 2.1;
+		double targetX = sx + 0.5 - Level2Plan.DX[sFacing] * 0.45;
+		double targetZ = sz + 0.5 - Level2Plan.DZ[sFacing] * 0.45;
+		float signYaw = (float) Math.toDegrees(Math.atan2(-(targetX - camX), targetZ - camZ));
+		shoot(context, game, camX, STAND, camZ, signYaw, sh == 3 ? -12.0F : 4.0F, "level2_utility_sign_p3");
+
+		server.runOnServer(s -> {
+			ServerLevel l2 = level2(s);
+			BlockPos pos = new BlockPos(sx, Level2ChunkGenerator.FLOOR_Y + sh, sz);
+			BlockState signState = l2.getBlockState(pos);
+			check(signState.is(Level2Blocks.UTILITY_ROOM_SIGN), "Missing Phase 3 utility_room_sign at " + pos);
+			BlockPos behind = pos.offset(-Level2Plan.DX[sFacing], 0, -Level2Plan.DZ[sFacing]);
+			check(!l2.getBlockState(behind).isAir(), "Phase 3 utility_room_sign floating with air behind at " + behind);
+			InteractionResult res = signState.useWithoutItem(l2, player(s), new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+			check(res == InteractionResult.SUCCESS, "Phase 3 utility_room_sign interaction failed");
+
+			// Confirm at least one EMPTY room in nearby regions stayed untouched (no utility_room_sign outside its doors).
+			boolean checkedEmpty = false;
+			outer:
+			for (int dx = -4; dx <= 4; dx++) {
+				for (int dz = -4; dz <= 4; dz++) {
+					int rx = hx + dx, rz = hz + dz;
+					if (Level2Boiler.at(seed, rx, rz)) continue;
+					Level2Plan p = Level2Plan.of(seed, rx, rz);
+					int baseX = rx * Level2Plan.SIZE, baseZ = rz * Level2Plan.SIZE;
+					for (Level2Plan.Room r : p.rooms) {
+						if (r.kind() != Level2Plan.RoomKind.EMPTY) continue;
+						checkedEmpty = true;
+						for (int doorway : p.doorways) {
+							int wx = doorway % Level2Plan.SIZE, wz = doorway / Level2Plan.SIZE;
+							if (wx < r.x0() || wx > r.x1() || wz < r.z0() || wz > r.z1()) continue;
+							for (int ox = -2; ox <= 2; ox++) {
+								for (int oz = -2; oz <= 2; oz++) {
+									BlockPos checkSignPos = new BlockPos(baseX + wx + ox, Level2ChunkGenerator.FLOOR_Y + 2, baseZ + wz + oz);
+									if (l2.isLoaded(checkSignPos)) {
+										check(!l2.getBlockState(checkSignPos).is(Level2Blocks.UTILITY_ROOM_SIGN),
+												"EMPTY room wrongly received utility_room_sign at " + checkSignPos);
+									}
+								}
+							}
+						}
+						break outer;
+					}
+				}
+			}
+			check(checkedEmpty, "No EMPTY room found near spawn to verify isolation");
+		});
+	}
+
+	private static void utilityPhase4(ClientGameTestContext context, TestSingleplayerContext game, long seed, BlockPos from) {
+		var server = game.getServer();
+		int hx = Math.floorDiv(from.getX(), Level2Plan.SIZE);
+		int hz = Math.floorDiv(from.getZ(), Level2Plan.SIZE);
+
+		// 1) Crew locker phantom reopen across both lower & upper halves.
+		int[] crew = findUtilityRoom(seed, hx, hz, Level2Plan.RoomKind.CREW_BOOTH, 0);
+		check(crew != null, "Phase 4: missing CREW_BOOTH v0");
+		Level2Plan crewPlan = Level2Plan.of(seed, crew[0], crew[1]);
+		Level2Plan.Room crewRoom = crewPlan.rooms.get(crew[2]);
+		int cBaseX = crew[0] * Level2Plan.SIZE, cBaseZ = crew[1] * Level2Plan.SIZE;
+		int cMidX = cBaseX + (crewRoom.x0() + crewRoom.x1()) / 2;
+		int cMidZ = cBaseZ + (crewRoom.z0() + crewRoom.z1()) / 2;
+		server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_2 run tp @s %.1f %d %.1f", cMidX + 0.5, STAND, cMidZ + 0.5));
+		game.getConnection().waitForChunksDownload();
+		context.waitTicks(2);
+
+		server.runOnServer(s -> {
+			ServerLevel l2 = level2(s);
+			ServerPlayer sp = player(s);
+			BlockPos baseLocker = null;
+			for (int lx = crewRoom.x0() + 1; lx < crewRoom.x1() && baseLocker == null; lx++) {
+				for (int lz = crewRoom.z0() + 1; lz < crewRoom.z1() && baseLocker == null; lz++) {
+					BlockPos p = new BlockPos(cBaseX + lx, Level2ChunkGenerator.FLOOR_Y + 1, cBaseZ + lz);
+					if (l2.getBlockState(p).is(Level2Blocks.CREW_LOCKER_LOWER)) baseLocker = p;
+				}
+			}
+			check(baseLocker != null, "Phase 4: missing CREW_LOCKER_LOWER in CREW_BOOTH");
+			BlockState low = l2.getBlockState(baseLocker);
+			BlockState up = l2.getBlockState(baseLocker.above());
+			check(up.is(Level2Blocks.CREW_LOCKER_UPPER), "Phase 4: missing CREW_LOCKER_UPPER above lower");
+			if (low.getValue(Level2UtilityBlocks.OPEN)) {
+				l2.setBlock(baseLocker, low.setValue(Level2UtilityBlocks.OPEN, false), Block.UPDATE_ALL);
+			}
+			if (up.getValue(Level2UtilityBlocks.OPEN)) {
+				l2.setBlock(baseLocker.above(), up.setValue(Level2UtilityBlocks.OPEN, false), Block.UPDATE_ALL);
+			}
+			long nowTick = l2.getGameTime();
+			Level2UtilityEvents.recordLockerClosed(sp, baseLocker, nowTick);
+			check(Level2UtilityEvents.tryPhantomCrewLocker(l2, sp, nowTick + 60, true),
+					"Phase 4: tryPhantomCrewLocker did not trigger");
+			check(l2.getBlockState(baseLocker).getValue(Level2UtilityBlocks.OPEN), "Phase 4: lower locker stayed closed");
+			check(l2.getBlockState(baseLocker.above()).getValue(Level2UtilityBlocks.OPEN), "Phase 4: upper locker stayed closed");
+		});
+
+		// 2) Pipe knock in BOOSTER_PUMP_ROOM.
+		int[] pump = findUtilityRoom(seed, hx, hz, Level2Plan.RoomKind.BOOSTER_PUMP_ROOM, 0);
+		check(pump != null, "Phase 4: missing BOOSTER_PUMP_ROOM v0");
+		Level2Plan pumpPlan = Level2Plan.of(seed, pump[0], pump[1]);
+		Level2Plan.Room pumpRoom = pumpPlan.rooms.get(pump[2]);
+		int pMidX = pump[0] * Level2Plan.SIZE + (pumpRoom.x0() + pumpRoom.x1()) / 2;
+		int pMidZ = pump[1] * Level2Plan.SIZE + (pumpRoom.z0() + pumpRoom.z1()) / 2;
+		server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_2 run tp @s %.1f %d %.1f", pMidX + 0.5, STAND, pMidZ + 0.5));
+		game.getConnection().waitForChunksDownload();
+		context.waitTicks(2);
+		server.runOnServer(s -> {
+			ServerLevel l2 = level2(s);
+			check(Level2UtilityEvents.tryPhantomPipeKnock(l2, player(s), l2.getGameTime(), true),
+					"Phase 4: tryPhantomPipeKnock failed");
+		});
+
+		// 3 & 4) Valve hiss + telemetry gauge clue in VALVE_CONTROL_ROOM v0.
+		int[] valve = findUtilityRoom(seed, hx, hz, Level2Plan.RoomKind.VALVE_CONTROL_ROOM, 0);
+		check(valve != null, "Phase 4: missing VALVE_CONTROL_ROOM v0");
+		Level2Plan vPlan = Level2Plan.of(seed, valve[0], valve[1]);
+		Level2Plan.Room vRoom = vPlan.rooms.get(valve[2]);
+		int vBaseX = valve[0] * Level2Plan.SIZE, vBaseZ = valve[1] * Level2Plan.SIZE;
+		int vMidX = vBaseX + (vRoom.x0() + vRoom.x1()) / 2;
+		int vMidZ = vBaseZ + (vRoom.z0() + vRoom.z1()) / 2;
+		server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_2 run tp @s %.1f %d %.1f", vMidX + 0.5, STAND, vMidZ + 0.5));
+		game.getConnection().waitForChunksDownload();
+		context.waitTicks(2);
+		server.runOnServer(s -> {
+			ServerLevel l2 = level2(s);
+			ServerPlayer sp = player(s);
+			BlockPos hwPos = null, consolePos = null;
+			for (int lx = vRoom.x0() + 1; lx < vRoom.x1(); lx++) {
+				for (int lz = vRoom.z0() + 1; lz < vRoom.z1(); lz++) {
+					BlockPos p = new BlockPos(vBaseX + lx, Level2ChunkGenerator.FLOOR_Y + 1, vBaseZ + lz);
+					BlockState st = l2.getBlockState(p);
+					if (hwPos == null && st.is(Level2Blocks.HANDWHEEL_MANIFOLD)) hwPos = p;
+					if (consolePos == null && st.is(Level2Blocks.VALVE_CONTROL_CONSOLE)) consolePos = p;
+				}
+			}
+			check(hwPos != null && consolePos != null, "Phase 4: missing handwheel/console in VALVE_CONTROL_ROOM");
+			long nowTick = l2.getGameTime();
+			Level2UtilityEvents.recordValveTurn(sp, hwPos, nowTick);
+			check(Level2UtilityEvents.tryPhantomValveHiss(l2, sp, nowTick + 80, true),
+					"Phase 4: tryPhantomValveHiss failed");
+			Level2UtilityEvents.tryGaugeNeedleJump(l2, consolePos, sp, 0);
+		});
+	}
+
+	private static int[] findUtilityRoom(long seed, int hx, int hz, Level2Plan.RoomKind kind, int variant) {
+		for (int ring = 0; ring <= 14; ring++) {
+			for (int dx = -ring; dx <= ring; dx++) {
+				for (int dz = -ring; dz <= ring; dz++) {
+					if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) continue;
+					int rx = hx + dx, rz = hz + dz;
+					if (Level2Boiler.at(seed, rx, rz)) continue;
+					Level2Plan plan = Level2Plan.of(seed, rx, rz);
+					for (int r = 0; r < plan.rooms.size(); r++) {
+						Level2Plan.Room room = plan.rooms.get(r);
+						if (room.kind() != kind || Level2UtilityRooms.variant(seed, rx, rz, room) != variant) continue;
+						int probeX = rx * Level2Plan.SIZE + room.x0() + 2;
+						int probeZ = rz * Level2Plan.SIZE + room.z0() + 2;
+						if (room.kind().renovated() && Level2PoiPlan.site(seed, probeX, probeZ) != null) continue;
+						int midX = rx * Level2Plan.SIZE + (room.x0() + room.x1()) / 2;
+						int midZ = rz * Level2Plan.SIZE + (room.z0() + room.z1()) / 2;
+						if (room.kind().utility() && variant == 2 && Level2PoiPlan.deadBattery(seed, midX, midZ) >= 0) continue;
+						if (room.kind().renovated() && Level2PoiPlan.deadBattery(seed, probeX, probeZ) >= 0) continue;
+						return new int[] {rx, rz, r};
+					}
+				}
+			}
+		}
+		return null;
+	}
+
+	private static double[] pickUtilityCamera(long seed, int rx, int rz, Level2Plan plan, Level2Plan.Room room) {
+		int baseX = rx * Level2Plan.SIZE, baseZ = rz * Level2Plan.SIZE;
+		double bestScore = -1.0;
+		double bestX = baseX + room.x0() + 2.5, bestZ = baseZ + room.z0() + 2.5, bestYaw = 0.0;
+		for (int lx = room.x0() + 1; lx < room.x1(); lx++) {
+			for (int lz = room.z0() + 1; lz < room.z1(); lz++) {
+				if (Level2Layout.tile(seed, baseX + lx, baseZ + lz).kind() != Kind.ROOM) continue;
+				if (Level2UtilityRooms.pieceAt(seed, rx, rz, plan, room, lx, lz, 2) != null) continue;
+				for (int yawDeg = 0; yawDeg < 360; yawDeg += 30) {
+					double rad = Math.toRadians(yawDeg);
+					double fx = -Math.sin(rad), fz = Math.cos(rad);
+					double score = 0.0;
+					for (int tx = room.x0() + 1; tx < room.x1(); tx++) {
+						for (int tz = room.z0() + 1; tz < room.z1(); tz++) {
+							double dx = tx - lx, dz = tz - lz;
+							double dist = Math.hypot(dx, dz);
+							if (dist < 1.8 || dist > 8.5) continue;
+							double dot = (dx * fx + dz * fz) / dist;
+							if (dot < 0.62) continue;
+							for (int h = 1; h <= 2; h++) {
+								Level2UtilityRooms.Piece p = Level2UtilityRooms.pieceAt(seed, rx, rz, plan, room, tx, tz, h);
+								if (p == null) continue;
+								double frontFactor = ((lx - tx) * Level2Plan.DX[p.dir()] + (lz - tz) * Level2Plan.DZ[p.dir()]) > 0 ? 1.4 : 1.0;
+								score += frontFactor * dot * switch (p.prop()) {
+									case BOOSTER_PUMP_BODY, PIPE_SCHEMATIC_BOARD, VALVE_CONTROL_CONSOLE, FILTRATION_TANK_LOWER, FILTRATION_TANK_UPPER,
+											HEAVY_WORKBENCH, PEGBOARD_TOOL_RACK, CREW_LOCKER_LOWER, CREW_LOCKER_UPPER, INSPECTION_LOG_DESK,
+											STEAM_HEADER_TANK, STEAM_TRAP_UNIT, MACHINE_CABINET, MACHINE_PANEL, INSULATED_PIPE_ELBOW -> 6.0;
+									case PUMP_MOTOR_HOUSING, PUMP_STARTER_CABINET, HANDWHEEL_MANIFOLD, LOCKOUT_VALVE_TAG, CHEMICAL_DOSING_DRUM, SAMPLING_SINK,
+											PARTS_DRAWER_CABINET, GAS_CYLINDER_RACK, PUNCH_CLOCK_WALL, CREW_COFFEE_TABLE, CONDENSATE_TANK, LUMBER_STACK -> 4.0;
+									default -> 1.5;
+								};
+							}
+						}
+					}
+					int fxCell = (int) Math.round(lx + fx * 1.5), fzCell = (int) Math.round(lz + fz * 1.5);
+					if (fxCell > room.x0() && fxCell < room.x1() && fzCell > room.z0() && fzCell < room.z1()
+							&& Level2Layout.tile(seed, baseX + fxCell, baseZ + fzCell).kind() == Kind.ROOM) {
+						score += 2.5;
+					}
+					if (score > bestScore) {
+						bestScore = score;
+						bestX = baseX + lx + 0.5;
+						bestZ = baseZ + lz + 0.5;
+						bestYaw = yawDeg;
+					}
+				}
+			}
+		}
+		return new double[] {bestX, bestZ, bestYaw};
+	}
+
+	private static int[] findUtilitySignSpot(long seed, int hx, int hz, int minSignKind, int maxSignKind) {
+		for (int ring = 0; ring <= 8; ring++) {
+			for (int dx = -ring; dx <= ring; dx++) {
+				for (int dz = -ring; dz <= ring; dz++) {
+					if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) continue;
+					int rx = hx + dx, rz = hz + dz;
+					if (Level2Boiler.at(seed, rx, rz)) continue;
+					int baseX = rx * Level2Plan.SIZE, baseZ = rz * Level2Plan.SIZE;
+					for (int lx = 0; lx < Level2Plan.SIZE; lx++) {
+						for (int lz = 0; lz < Level2Plan.SIZE; lz++) {
+							int wx = baseX + lx, wz = baseZ + lz;
+							Level2UtilityRooms.SignSpot spot = Level2UtilityRooms.signAt(seed, wx, wz, 2);
+							if (spot == null || spot.signKind() < minSignKind || spot.signKind() > maxSignKind) continue;
+							int f = spot.facing();
+							if (Level2Layout.tile(seed, wx + Level2Plan.DX[f], wz + Level2Plan.DZ[f]).kind() == Kind.FLOOR
+									&& Level2Layout.tile(seed, wx + Level2Plan.DX[f] * 2, wz + Level2Plan.DZ[f] * 2).kind() == Kind.FLOOR) {
+								return new int[] {wx, wz, 2, f};
+							}
+						}
+					}
+				}
+			}
+		}
+		return null;
 	}
 
 	private static void checkBlocks(TestSingleplayerContext game) {

@@ -1,0 +1,146 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "j": "noclip_backrooms:block/level9/l9_specimen_jar",
+    "m": "noclip_backrooms:block/level9/l9_chrome_metal",
+    "particle": "noclip_backrooms:block/level9/l9_specimen_jar"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        9.5,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#j"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#j"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#j"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#j"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#j"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#j"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        9.5,
+        4.5
+      ],
+      "to": [
+        11.5,
+        11.5,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.5,
+            4.5,
+            11.5,
+            6.5
+          ],
+          "texture": "#m"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            4.5,
+            11.5,
+            6.5
+          ],
+          "texture": "#m"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            4.5,
+            11.5,
+            6.5
+          ],
+          "texture": "#m"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            4.5,
+            11.5,
+            6.5
+          ],
+          "texture": "#m"
+        },
+        "up": {
+          "uv": [
+            4.5,
+            4.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#m"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            4.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#m"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,5695 @@
+{
+  "entity_id": "noclip_backrooms:jovial",
+  "display_name_zh_tw": "歡愉者",
+  "display_name_en_us": "Jovial",
+  "texture_atlas": {
+    "file": "jovial.png",
+    "width": 256,
+    "height": 256,
+    "regions": {
+      "coat": {
+        "u": 0,
+        "v": 0,
+        "w": 64,
+        "h": 64
+      },
+      "trim": {
+        "u": 64,
+        "v": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mask": {
+        "u": 128,
+        "v": 0,
+        "w": 64,
+        "h": 64
+      },
+      "glow": {
+        "u": 192,
+        "v": 0,
+        "w": 64,
+        "h": 64
+      }
+    }
+  },
+  "parts": [
+    {
+      "name": "BodyRoot",
+      "parent": "root",
+      "pivot_mc": [
+        0.0,
+        4.5,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": []
+    },
+    {
+      "name": "Torso",
+      "parent": "BodyRoot",
+      "pivot_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -4.0,
+            -9.5,
+            -2.4
+          ],
+          "size_mc": [
+            8.0,
+            13.0,
+            4.8
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "RuffleCollar",
+      "parent": "Torso",
+      "pivot_mc": [
+        0.0,
+        -9.5,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -5.0,
+            -1.2,
+            -3.2
+          ],
+          "size_mc": [
+            10.0,
+            1.8,
+            6.4
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "LegL",
+      "parent": "BodyRoot",
+      "pivot_mc": [
+        -2.0,
+        3.5,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.4,
+            0.0,
+            -1.4
+          ],
+          "size_mc": [
+            2.8,
+            16.0,
+            2.8
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "LegR",
+      "parent": "BodyRoot",
+      "pivot_mc": [
+        2.0,
+        3.5,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.4,
+            0.0,
+            -1.4
+          ],
+          "size_mc": [
+            2.8,
+            16.0,
+            2.8
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "MaskHead",
+      "parent": "Torso",
+      "pivot_mc": [
+        0.0,
+        -10.5,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.1
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -4.2,
+            -8.5,
+            -4.2
+          ],
+          "size_mc": [
+            8.4,
+            8.5,
+            8.4
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -2.8,
+            -6.0,
+            -4.5
+          ],
+          "size_mc": [
+            1.8,
+            1.8,
+            0.5
+          ],
+          "uv_region": [
+            192,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            1.0,
+            -6.0,
+            -4.5
+          ],
+          "size_mc": [
+            1.8,
+            1.8,
+            0.5
+          ],
+          "uv_region": [
+            192,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -3.0,
+            -2.8,
+            -4.5
+          ],
+          "size_mc": [
+            6.0,
+            1.8,
+            0.5
+          ],
+          "uv_region": [
+            192,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PartyHat",
+      "parent": "MaskHead",
+      "pivot_mc": [
+        1.6,
+        -8.3,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.05,
+        0.0,
+        0.25
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -2.2,
+            -2.5,
+            -2.2
+          ],
+          "size_mc": [
+            4.4,
+            2.5,
+            4.4
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -1.3,
+            -5.0,
+            -1.3
+          ],
+          "size_mc": [
+            2.6,
+            2.5,
+            2.6
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -0.8,
+            -6.2,
+            -0.8
+          ],
+          "size_mc": [
+            1.6,
+            1.2,
+            1.6
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ArmL",
+      "parent": "Torso",
+      "pivot_mc": [
+        -4.8,
+        -8.5,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        -0.15,
+        0.0,
+        -0.18
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.2,
+            0.0,
+            -1.2
+          ],
+          "size_mc": [
+            2.4,
+            7.5,
+            2.4
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ForearmL",
+      "parent": "ArmL",
+      "pivot_mc": [
+        0.0,
+        7.2,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        -0.45,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.1,
+            0.0,
+            -1.1
+          ],
+          "size_mc": [
+            2.2,
+            6.8,
+            2.2
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ArmR",
+      "parent": "Torso",
+      "pivot_mc": [
+        4.8,
+        -8.5,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        -0.15,
+        0.0,
+        0.18
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.2,
+            0.0,
+            -1.2
+          ],
+          "size_mc": [
+            2.4,
+            7.5,
+            2.4
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ForearmR",
+      "parent": "ArmR",
+      "pivot_mc": [
+        0.0,
+        7.2,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        -0.45,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.1,
+            0.0,
+            -1.1
+          ],
+          "size_mc": [
+            2.2,
+            6.8,
+            2.2
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "animations": {
+    "manic_idle": {
+      "loop": true,
+      "keyframes": [
+        {
+          "time_sec": 0.0,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.27
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                -0.22
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.22
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.1286,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.9691,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                0.0625,
+                0.0781,
+                0.2551
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                -0.3138
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.3138
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.2571,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                5.085,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                0.078,
+                0.1407,
+                0.2135
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                -0.337
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.337
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.3857,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.7603,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                0.0347,
+                0.1755,
+                0.1534
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                -0.2721
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.2721
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.5143,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.2397,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.0347,
+                0.1755,
+                0.0866
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                -0.1679
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.1679
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.6429,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                3.915,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.078,
+                0.1407,
+                0.0265
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                -0.103
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.103
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.7714,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0309,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.0625,
+                0.0781,
+                -0.0151
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                -0.1262
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.1262
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.9,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                -0.03
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                -0.22
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.22
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.0286,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.9691,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                0.0625,
+                -0.0781,
+                -0.0151
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                -0.3138
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.3138
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.1571,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                5.085,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                0.078,
+                -0.1407,
+                0.0265
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                -0.337
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.337
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.2857,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.7603,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                0.0347,
+                -0.1755,
+                0.0866
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                -0.2721
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.2721
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.4143,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.2397,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.0347,
+                -0.1755,
+                0.1534
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                -0.1679
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.1679
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.5429,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                3.915,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.078,
+                -0.1407,
+                0.2135
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                -0.103
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.103
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.6714,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0309,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.0625,
+                -0.0781,
+                0.2551
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                -0.1262
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.1262
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.8,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.0,
+                -0.0,
+                0.27
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                -0.22
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.22
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "skip_chase": {
+      "loop": true,
+      "keyframes": [
+        {
+          "time_sec": 0.0,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.16,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.1,
+                -0.0,
+                0.18
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.55,
+                0.0,
+                -0.28
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.55,
+                0.0,
+                0.28
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.0607,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                3.0927,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.16,
+                0.0607,
+                0.0434
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.282,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                -0.282,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.1,
+                -0.0781,
+                0.1622
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.7886,
+                0.0,
+                -0.28
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.3114,
+                0.0,
+                0.28
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.1214,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                2.7451,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.16,
+                0.1095,
+                0.0782
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.5082,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                -0.5082,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.1,
+                -0.1407,
+                0.1122
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.98,
+                0.0,
+                -0.28
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.12,
+                0.0,
+                0.28
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.1821,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                3.719,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.16,
+                0.1365,
+                0.0975
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.6337,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                -0.6337,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.1,
+                -0.1755,
+                0.0401
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -1.0862,
+                0.0,
+                -0.28
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.0138,
+                0.0,
+                0.28
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.2429,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                3.719,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.16,
+                0.1365,
+                0.0975
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.6337,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                -0.6337,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.1,
+                -0.1755,
+                -0.0401
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -1.0862,
+                0.0,
+                -0.28
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.0138,
+                0.0,
+                0.28
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.3036,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                2.7451,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.16,
+                0.1095,
+                0.0782
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.5082,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                -0.5082,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.1,
+                -0.1407,
+                -0.1122
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.98,
+                0.0,
+                -0.28
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.12,
+                0.0,
+                0.28
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.3643,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                3.0927,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.16,
+                0.0607,
+                0.0434
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.282,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                -0.282,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.1,
+                -0.0781,
+                -0.1622
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.7886,
+                0.0,
+                -0.28
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.3114,
+                0.0,
+                0.28
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.425,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.16,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.1,
+                -0.0,
+                -0.18
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.55,
+                0.0,
+                -0.28
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.55,
+                0.0,
+                0.28
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.4857,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                3.0927,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.16,
+                -0.0607,
+                -0.0434
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                -0.282,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.282,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.1,
+                0.0781,
+                -0.1622
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.3114,
+                0.0,
+                -0.28
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.7886,
+                0.0,
+                0.28
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.5464,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                2.7451,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.16,
+                -0.1095,
+                -0.0782
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                -0.5082,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.5082,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.1,
+                0.1407,
+                -0.1122
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.12,
+                0.0,
+                -0.28
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.98,
+                0.0,
+                0.28
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.6071,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                3.719,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.16,
+                -0.1365,
+                -0.0975
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                -0.6337,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.6337,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.1,
+                0.1755,
+                -0.0401
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.0138,
+                0.0,
+                -0.28
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -1.0862,
+                0.0,
+                0.28
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.6679,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                3.719,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.16,
+                -0.1365,
+                -0.0975
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                -0.6337,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.6337,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.1,
+                0.1755,
+                0.0401
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.0138,
+                0.0,
+                -0.28
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -1.0862,
+                0.0,
+                0.28
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.7286,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                2.7451,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.16,
+                -0.1095,
+                -0.0782
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                -0.5082,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.5082,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.1,
+                0.1407,
+                0.1122
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.12,
+                0.0,
+                -0.28
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.98,
+                0.0,
+                0.28
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.7893,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                3.0927,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.16,
+                -0.0607,
+                -0.0434
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                -0.282,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.282,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.1,
+                0.0781,
+                0.1622
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.3114,
+                0.0,
+                -0.28
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.7886,
+                0.0,
+                0.28
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.85,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.16,
+                -0.0,
+                -0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.1,
+                0.0,
+                0.18
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.55,
+                0.0,
+                -0.28
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.55,
+                0.0,
+                0.28
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "confetti_rush": {
+      "loop": false,
+      "keyframes": [
+        {
+          "time_sec": 0.0,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.1
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                -0.42
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.42
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.0536,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.0101,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.1
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.0732,
+                0.0,
+                -0.42
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.0732,
+                0.0,
+                0.42
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.1071,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.0381,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.1
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.277,
+                0.0,
+                -0.42
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.277,
+                0.0,
+                0.42
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.1607,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.0797,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.1
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.58,
+                0.0,
+                -0.42
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.58,
+                0.0,
+                0.42
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.2143,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.1283,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.1
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.9333,
+                0.0,
+                -0.42
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.9333,
+                0.0,
+                0.42
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.2679,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.1745,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.1
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -1.269,
+                0.0,
+                -0.42
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -1.269,
+                0.0,
+                0.42
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.3214,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.2078,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.1
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -1.5114,
+                0.0,
+                -0.42
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -1.5114,
+                0.0,
+                0.42
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.375,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.1
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -1.6,
+                0.0,
+                -0.42
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -1.6,
+                0.0,
+                0.42
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.4286,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.2078,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.1
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -1.5114,
+                0.0,
+                -0.42
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -1.5114,
+                0.0,
+                0.42
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.4821,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.1745,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.1
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -1.269,
+                0.0,
+                -0.42
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -1.269,
+                0.0,
+                0.42
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.5357,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.1283,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.1
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.9333,
+                0.0,
+                -0.42
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.9333,
+                0.0,
+                0.42
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.5893,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.0797,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.1
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.58,
+                0.0,
+                -0.42
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.58,
+                0.0,
+                0.42
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.6429,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.0381,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.1
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.277,
+                0.0,
+                -0.42
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.277,
+                0.0,
+                0.42
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.6964,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.0101,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.1
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.0732,
+                0.0,
+                -0.42
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.0732,
+                0.0,
+                0.42
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.75,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.1
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                -0.42
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.42
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "giggle_stun": {
+      "loop": true,
+      "keyframes": [
+        {
+          "time_sec": 0.0,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                -0.18,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.28,
+                0.0,
+                -0.0
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                -0.18
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                0.18
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.0857,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                -0.063,
+                0.0,
+                0.156
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.1435,
+                0.0,
+                -0.234
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                -0.18
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                0.18
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.1714,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                -0.1279,
+                0.0,
+                0.0694
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.2193,
+                0.0,
+                -0.1041
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                -0.18
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                0.18
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.2571,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                -0.2738,
+                0.0,
+                -0.1251
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.3895,
+                0.0,
+                0.1876
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                -0.18
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                0.18
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.3429,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                -0.2738,
+                0.0,
+                -0.1251
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.3895,
+                0.0,
+                0.1876
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                -0.18
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                0.18
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.4286,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                -0.1279,
+                0.0,
+                0.0694
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.2193,
+                0.0,
+                -0.1041
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                -0.18
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                0.18
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.5143,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                -0.063,
+                0.0,
+                0.156
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.1435,
+                0.0,
+                -0.234
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                -0.18
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                0.18
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.6,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                -0.18,
+                0.0,
+                0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.28,
+                0.0,
+                -0.0
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                -0.18
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                0.18
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.6857,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                -0.297,
+                0.0,
+                -0.156
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.4165,
+                0.0,
+                0.234
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                -0.18
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                0.18
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.7714,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                -0.2321,
+                0.0,
+                -0.0694
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.3407,
+                0.0,
+                0.1041
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                -0.18
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                0.18
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.8571,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                -0.0862,
+                0.0,
+                0.1251
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.1705,
+                0.0,
+                -0.1876
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                -0.18
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                0.18
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.9429,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                -0.0862,
+                0.0,
+                0.1251
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.1705,
+                0.0,
+                -0.1876
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                -0.18
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                0.18
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.0286,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                -0.2321,
+                0.0,
+                -0.0694
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.3407,
+                0.0,
+                0.1041
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                -0.18
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                0.18
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.1143,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                -0.297,
+                0.0,
+                -0.156
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.4165,
+                0.0,
+                0.234
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                -0.18
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                0.18
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.2,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.5,
+                0.0
+              ]
+            },
+            "Torso": {
+              "rot_rad_mc": [
+                -0.18,
+                0.0,
+                -0.0
+              ]
+            },
+            "RuffleCollar": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "MaskHead": {
+              "rot_rad_mc": [
+                -0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "PartyHat": {
+              "rot_rad_mc": [
+                0.05,
+                0.0,
+                0.25
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                -0.18
+              ]
+            },
+            "ForearmL": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.15,
+                0.0,
+                0.18
+              ]
+            },
+            "ForearmR": {
+              "rot_rad_mc": [
+                -0.45,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "variants": {
+    "facing=south,shape=single,style=0": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s0_single"
+    },
+    "facing=west,shape=single,style=0": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s0_single",
+      "y": 90
+    },
+    "facing=north,shape=single,style=0": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s0_single",
+      "y": 180
+    },
+    "facing=east,shape=single,style=0": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s0_single",
+      "y": 270
+    },
+    "facing=south,shape=left,style=0": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s0_left"
+    },
+    "facing=west,shape=left,style=0": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s0_left",
+      "y": 90
+    },
+    "facing=north,shape=left,style=0": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s0_left",
+      "y": 180
+    },
+    "facing=east,shape=left,style=0": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s0_left",
+      "y": 270
+    },
+    "facing=south,shape=mid,style=0": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s0_mid"
+    },
+    "facing=west,shape=mid,style=0": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s0_mid",
+      "y": 90
+    },
+    "facing=north,shape=mid,style=0": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s0_mid",
+      "y": 180
+    },
+    "facing=east,shape=mid,style=0": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s0_mid",
+      "y": 270
+    },
+    "facing=south,shape=right,style=0": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s0_right"
+    },
+    "facing=west,shape=right,style=0": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s0_right",
+      "y": 90
+    },
+    "facing=north,shape=right,style=0": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s0_right",
+      "y": 180
+    },
+    "facing=east,shape=right,style=0": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s0_right",
+      "y": 270
+    },
+    "facing=south,shape=single,style=1": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s1_single"
+    },
+    "facing=west,shape=single,style=1": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s1_single",
+      "y": 90
+    },
+    "facing=north,shape=single,style=1": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s1_single",
+      "y": 180
+    },
+    "facing=east,shape=single,style=1": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s1_single",
+      "y": 270
+    },
+    "facing=south,shape=left,style=1": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s1_left"
+    },
+    "facing=west,shape=left,style=1": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s1_left",
+      "y": 90
+    },
+    "facing=north,shape=left,style=1": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s1_left",
+      "y": 180
+    },
+    "facing=east,shape=left,style=1": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s1_left",
+      "y": 270
+    },
+    "facing=south,shape=mid,style=1": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s1_mid"
+    },
+    "facing=west,shape=mid,style=1": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s1_mid",
+      "y": 90
+    },
+    "facing=north,shape=mid,style=1": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s1_mid",
+      "y": 180
+    },
+    "facing=east,shape=mid,style=1": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s1_mid",
+      "y": 270
+    },
+    "facing=south,shape=right,style=1": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s1_right"
+    },
+    "facing=west,shape=right,style=1": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s1_right",
+      "y": 90
+    },
+    "facing=north,shape=right,style=1": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s1_right",
+      "y": 180
+    },
+    "facing=east,shape=right,style=1": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s1_right",
+      "y": 270
+    },
+    "facing=south,shape=single,style=2": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s2_single"
+    },
+    "facing=west,shape=single,style=2": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s2_single",
+      "y": 90
+    },
+    "facing=north,shape=single,style=2": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s2_single",
+      "y": 180
+    },
+    "facing=east,shape=single,style=2": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s2_single",
+      "y": 270
+    },
+    "facing=south,shape=left,style=2": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s2_left"
+    },
+    "facing=west,shape=left,style=2": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s2_left",
+      "y": 90
+    },
+    "facing=north,shape=left,style=2": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s2_left",
+      "y": 180
+    },
+    "facing=east,shape=left,style=2": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s2_left",
+      "y": 270
+    },
+    "facing=south,shape=mid,style=2": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s2_mid"
+    },
+    "facing=west,shape=mid,style=2": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s2_mid",
+      "y": 90
+    },
+    "facing=north,shape=mid,style=2": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s2_mid",
+      "y": 180
+    },
+    "facing=east,shape=mid,style=2": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s2_mid",
+      "y": 270
+    },
+    "facing=south,shape=right,style=2": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s2_right"
+    },
+    "facing=west,shape=right,style=2": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s2_right",
+      "y": 90
+    },
+    "facing=north,shape=right,style=2": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s2_right",
+      "y": 180
+    },
+    "facing=east,shape=right,style=2": {
+      "model": "noclip_backrooms:block/level3/station_control_desk_s2_right",
+      "y": 270
+    }
+  }
+}

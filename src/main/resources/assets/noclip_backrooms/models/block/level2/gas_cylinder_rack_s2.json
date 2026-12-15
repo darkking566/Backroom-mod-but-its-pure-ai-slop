@@ -1,0 +1,235 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "noclip_backrooms:block/level2/gas_cylinder_green_s2",
+    "green": "noclip_backrooms:block/level2/gas_cylinder_green_s2",
+    "maroon": "noclip_backrooms:block/level2/gas_cylinder_maroon_s2",
+    "trim": "noclip_backrooms:block/level2/utility_metal_trim"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        5
+      ],
+      "to": [
+        14,
+        1.5,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#trim"
+        },
+        "south": {
+          "texture": "#trim"
+        },
+        "east": {
+          "texture": "#trim"
+        },
+        "west": {
+          "texture": "#trim"
+        },
+        "up": {
+          "texture": "#trim"
+        },
+        "down": {
+          "texture": "#trim"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        1.5,
+        13
+      ],
+      "to": [
+        14,
+        13,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#trim"
+        },
+        "south": {
+          "texture": "#trim"
+        },
+        "east": {
+          "texture": "#trim"
+        },
+        "west": {
+          "texture": "#trim"
+        },
+        "up": {
+          "texture": "#trim"
+        },
+        "down": {
+          "texture": "#trim"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        7.5,
+        4.5
+      ],
+      "to": [
+        14,
+        8.5,
+        5.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#trim"
+        },
+        "south": {
+          "texture": "#trim"
+        },
+        "east": {
+          "texture": "#trim"
+        },
+        "west": {
+          "texture": "#trim"
+        },
+        "up": {
+          "texture": "#trim"
+        },
+        "down": {
+          "texture": "#trim"
+        }
+      }
+    },
+    {
+      "from": [
+        3.2,
+        1.5,
+        6
+      ],
+      "to": [
+        7.2,
+        12.8,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#green"
+        },
+        "south": {
+          "texture": "#green"
+        },
+        "east": {
+          "texture": "#green"
+        },
+        "west": {
+          "texture": "#green"
+        },
+        "up": {
+          "texture": "#green"
+        },
+        "down": {
+          "texture": "#green"
+        }
+      }
+    },
+    {
+      "from": [
+        4.4,
+        12.8,
+        7.2
+      ],
+      "to": [
+        6.0,
+        15.2,
+        8.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#trim"
+        },
+        "south": {
+          "texture": "#trim"
+        },
+        "east": {
+          "texture": "#trim"
+        },
+        "west": {
+          "texture": "#trim"
+        },
+        "up": {
+          "texture": "#trim"
+        },
+        "down": {
+          "texture": "#trim"
+        }
+      }
+    },
+    {
+      "from": [
+        8.8,
+        1.5,
+        6
+      ],
+      "to": [
+        12.8,
+        12.2,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#maroon"
+        },
+        "south": {
+          "texture": "#maroon"
+        },
+        "east": {
+          "texture": "#maroon"
+        },
+        "west": {
+          "texture": "#maroon"
+        },
+        "up": {
+          "texture": "#maroon"
+        },
+        "down": {
+          "texture": "#maroon"
+        }
+      }
+    },
+    {
+      "from": [
+        10.0,
+        12.2,
+        7.2
+      ],
+      "to": [
+        11.6,
+        14.6,
+        8.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#trim"
+        },
+        "south": {
+          "texture": "#trim"
+        },
+        "east": {
+          "texture": "#trim"
+        },
+        "west": {
+          "texture": "#trim"
+        },
+        "up": {
+          "texture": "#trim"
+        },
+        "down": {
+          "texture": "#trim"
+        }
+      }
+    }
+  ]
+}

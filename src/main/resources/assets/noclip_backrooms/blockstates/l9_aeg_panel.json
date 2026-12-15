@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level9/l9_aeg_panel",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level9/l9_aeg_panel_v1",
+        "weight": 2
+      }
+    ]
+  }
+}

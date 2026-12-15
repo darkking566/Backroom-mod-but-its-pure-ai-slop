@@ -128,6 +128,7 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 					? Level2Blocks.EXITS.get(tile.exit()).defaultBlockState().setValue(Level2ExitBlock.PART, h - 1) : wall(seed, x, z);
 			case WINDOW -> h == 2 ? state(Level2Blocks.TUNNEL_WINDOW) : wall(seed, x, z);
 			case PIT, RIM, LADDER, HATCH, SHAFT, WELL -> roomAir(seed, x, z, h);
+			case UTILITY_PROP -> utilityRoomBlock(seed, x, z, h);
 			// Above what stands there: only the lamps, a room's or the tunnel's.
 			case POI -> h < 4 ? air() : Level2Layout.roomKindAt(seed, x, z) != null ? roomBlock(seed, x, z, h) : floorBlock(seed, x, z, h);
 		};
@@ -307,6 +308,10 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 			Level2Layout.Profile profile = Level2Layout.profile(seed, x, z);
 			if (profile == Level2Layout.Profile.LOW_PIPES) return lowPipes(seed, x, z, h);
 			if (profile == Level2Layout.Profile.CHAMFER && h == 4 && Level2Layout.besideWall(seed, x, z)) return wall(seed, x, z);
+			if (h == 3) {
+				BlockState sign = utilityRoomSign(seed, x, z, 3);
+				if (!sign.isAir()) return sign;
+			}
 		}
 		if (h == 4) {
 			BlockState fixture = light(seed, x, z);
@@ -325,6 +330,8 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 		if (h == 2) {
 			BlockState m = mark(seed, x, z);
 			if (!m.isAir()) return m;
+			BlockState sign = utilityRoomSign(seed, x, z, 2);
+			if (!sign.isAir()) return sign;
 			Level2Layout.WallDetail detail = Level2Layout.wallDetail(seed, x, z);
 			if (detail != null) {
 				Block block = switch (detail.prop()) {
@@ -355,6 +362,9 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 		int r = plan.roomOf[Level2Plan.cell(lx / Level2Plan.CELL, lz / Level2Plan.CELL)];
 		if (r < 0) return h == 4 ? light(seed, x, z) : air();
 		Room room = plan.rooms.get(r);
+		if (room.kind().utility() || room.kind().renovated() && Level2PoiPlan.site(seed, x, z) == null) {
+			return utilityRoomBlock(seed, x, z, h);
+		}
 		int cx = (room.x0() + room.x1()) / 2, cz = (room.z0() + room.z1()) / 2;
 		Direction face = Direction.from2DDataValue(Level2Layout.roomTurn(seed, x, z, room));
 		if (room.kind() == RoomKind.EL3A) {
@@ -393,9 +403,146 @@ final class Level2ChunkGenerator extends ChunkGenerator {
 		return h == 4 ? light(seed, x, z) : air();
 	}
 
+	private static BlockState utilityRoomSign(long seed, int x, int z, int h) {
+		Level2UtilityRooms.SignSpot spot = Level2UtilityRooms.signAt(seed, x, z, h);
+		if (spot == null) return air();
+		Level2UtilityBlocks.UtilitySignKind kind = switch (spot.signKind()) {
+			case Level2UtilityRooms.SIGN_VALVE -> Level2UtilityBlocks.UtilitySignKind.VALVE;
+			case Level2UtilityRooms.SIGN_WTP -> Level2UtilityBlocks.UtilitySignKind.WTP;
+			case Level2UtilityRooms.SIGN_SHOP -> Level2UtilityBlocks.UtilitySignKind.SHOP;
+			case Level2UtilityRooms.SIGN_CREW -> Level2UtilityBlocks.UtilitySignKind.CREW;
+			case Level2UtilityRooms.SIGN_STEAM -> Level2UtilityBlocks.UtilitySignKind.STEAM;
+			case Level2UtilityRooms.SIGN_STOR -> Level2UtilityBlocks.UtilitySignKind.STOR;
+			case Level2UtilityRooms.SIGN_ELEC -> Level2UtilityBlocks.UtilitySignKind.ELEC;
+			case Level2UtilityRooms.SIGN_CORN -> Level2UtilityBlocks.UtilitySignKind.CORN;
+			default -> Level2UtilityBlocks.UtilitySignKind.PUMP;
+		};
+		return Level2Blocks.UTILITY_ROOM_SIGN.defaultBlockState()
+				.setValue(Level2UtilityBlocks.FACING, toward(spot.facing()))
+				.setValue(Level2UtilityBlocks.SIGN_KIND, kind)
+				.setValue(Level2UtilityBlocks.CODE, spot.code());
+	}
+
+	private static BlockState utilityRoomBlock(long seed, int x, int z, int h) {
+		if (h == 4) {
+			BlockState lamp = light(seed, x, z);
+			if (!lamp.isAir()) return lamp;
+		}
+		int rx = Math.floorDiv(x, Level2Plan.SIZE), rz = Math.floorDiv(z, Level2Plan.SIZE);
+		int lx = Math.floorMod(x, Level2Plan.SIZE), lz = Math.floorMod(z, Level2Plan.SIZE);
+		Level2Plan plan = Level2Plan.of(seed, rx, rz);
+		int r = plan.roomOf[Level2Plan.cell(lx / Level2Plan.CELL, lz / Level2Plan.CELL)];
+		if (r < 0) return air();
+		Room room = plan.rooms.get(r);
+		Level2UtilityRooms.Piece piece = Level2UtilityRooms.pieceAt(seed, rx, rz, plan, room, lx, lz, h);
+		if (piece == null) return air();
+		Direction dir = toward(piece.dir());
+		Level2UtilityBlocks.UtilityPart part = switch (piece.part()) {
+			case Level2UtilityRooms.PART_LEFT -> Level2UtilityBlocks.UtilityPart.LEFT;
+			case Level2UtilityRooms.PART_MID -> Level2UtilityBlocks.UtilityPart.MID;
+			case Level2UtilityRooms.PART_RIGHT -> Level2UtilityBlocks.UtilityPart.RIGHT;
+			default -> Level2UtilityBlocks.UtilityPart.SINGLE;
+		};
+		return switch (piece.prop()) {
+			case BOOSTER_PUMP_BODY -> Level2Blocks.BOOSTER_PUMP_BODY.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir).setValue(Level2UtilityBlocks.STYLE, piece.style());
+			case PUMP_MOTOR_HOUSING -> Level2Blocks.PUMP_MOTOR_HOUSING.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir).setValue(Level2UtilityBlocks.EXPOSED, piece.flag());
+			case PUMP_STARTER_CABINET -> Level2Blocks.PUMP_STARTER_CABINET.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir).setValue(Level2UtilityBlocks.STYLE, piece.style());
+			case PIPE_SCHEMATIC_BOARD -> Level2Blocks.PIPE_SCHEMATIC_BOARD.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir)
+					.setValue(Level2UtilityBlocks.PART, part)
+					.setValue(Level2UtilityBlocks.STYLE, piece.style());
+			case VALVE_CONTROL_CONSOLE -> Level2Blocks.VALVE_CONTROL_CONSOLE.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir)
+					.setValue(Level2UtilityBlocks.PART, part)
+					.setValue(Level2UtilityBlocks.STYLE, piece.style());
+			case HANDWHEEL_MANIFOLD -> Level2Blocks.HANDWHEEL_MANIFOLD.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir)
+					.setValue(Level2UtilityBlocks.OPEN, piece.flag())
+					.setValue(Level2UtilityBlocks.STYLE, piece.style());
+			case LOCKOUT_VALVE_TAG -> Level2Blocks.LOCKOUT_VALVE_TAG.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir);
+			case FILTRATION_TANK_LOWER -> Level2Blocks.FILTRATION_TANK_LOWER.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir).setValue(Level2UtilityBlocks.STYLE, piece.style());
+			case FILTRATION_TANK_UPPER -> Level2Blocks.FILTRATION_TANK_UPPER.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir).setValue(Level2UtilityBlocks.STYLE, piece.style());
+			case CHEMICAL_DOSING_DRUM -> Level2Blocks.CHEMICAL_DOSING_DRUM.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir).setValue(Level2UtilityBlocks.STYLE, piece.style());
+			case SAMPLING_SINK -> Level2Blocks.SAMPLING_SINK.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir).setValue(Level2UtilityBlocks.RUNNING, piece.flag());
+			case PRESSURE_GAUGE -> Level2Blocks.PRESSURE_GAUGE.defaultBlockState()
+					.setValue(Level2WallDetailBlock.FACING, dir);
+			case HAZARD_SIGN -> Level2Blocks.HAZARD_SIGN.defaultBlockState()
+					.setValue(Level2WallDetailBlock.FACING, dir);
+			case OIL_DRUM -> state(Level2Blocks.OIL_DRUM);
+			case TOOLBOX -> state(Level2Blocks.TOOLBOX);
+			case SCRAP_HEAP -> state(Level2Blocks.SCRAP_HEAP);
+			case CABLE_REEL -> state(Level2Blocks.CABLE_REEL);
+			case WOODEN_CRATE -> state(Level2Blocks.WOODEN_CRATE);
+			case LUMBER_STACK -> state(Level2Blocks.LUMBER_STACK);
+			case MACHINE_CABINET -> facing(Level2Blocks.MACHINE_CABINET, piece.dir());
+			case MACHINE_PANEL -> facing(Level2Blocks.MACHINE_PANEL, piece.dir());
+			case OVERHEAD_PIPE -> Level2Blocks.OVERHEAD_PIPE_BRIDGE.defaultBlockState()
+					.setValue(Level2AxisBlock.AXIS, dir.getAxis());
+			case LEAKING_OVERHEAD_PIPE -> Level2Blocks.LEAKING_OVERHEAD_PIPE.defaultBlockState()
+					.setValue(Level2AxisBlock.AXIS, dir.getAxis());
+			case HEAVY_WORKBENCH -> Level2Blocks.HEAVY_WORKBENCH.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir).setValue(Level2UtilityBlocks.STYLE, piece.style());
+			case PEGBOARD_TOOL_RACK -> Level2Blocks.PEGBOARD_TOOL_RACK.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir).setValue(Level2UtilityBlocks.STYLE, piece.style());
+			case PARTS_DRAWER_CABINET -> Level2Blocks.PARTS_DRAWER_CABINET.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir).setValue(Level2UtilityBlocks.STYLE, piece.style());
+			case GAS_CYLINDER_RACK -> Level2Blocks.GAS_CYLINDER_RACK.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir).setValue(Level2UtilityBlocks.STYLE, piece.style());
+			case CREW_LOCKER_LOWER -> Level2Blocks.CREW_LOCKER_LOWER.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir)
+					.setValue(Level2UtilityBlocks.OPEN, piece.flag())
+					.setValue(Level2UtilityBlocks.STYLE, piece.style());
+			case CREW_LOCKER_UPPER -> Level2Blocks.CREW_LOCKER_UPPER.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir)
+					.setValue(Level2UtilityBlocks.OPEN, piece.flag())
+					.setValue(Level2UtilityBlocks.STYLE, piece.style());
+			case PUNCH_CLOCK_WALL -> Level2Blocks.PUNCH_CLOCK_WALL.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir).setValue(Level2UtilityBlocks.STYLE, piece.style());
+			case INSPECTION_LOG_DESK -> Level2Blocks.INSPECTION_LOG_DESK.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir).setValue(Level2UtilityBlocks.STYLE, piece.style());
+			case CREW_COFFEE_TABLE -> Level2Blocks.CREW_COFFEE_TABLE.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir).setValue(Level2UtilityBlocks.STYLE, piece.style());
+			case STEAM_HEADER_TANK -> Level2Blocks.STEAM_HEADER_TANK.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir)
+					.setValue(Level2UtilityBlocks.PART, part)
+					.setValue(Level2UtilityBlocks.STYLE, piece.style());
+			case STEAM_TRAP_UNIT -> Level2Blocks.STEAM_TRAP_UNIT.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir).setValue(Level2UtilityBlocks.STYLE, piece.style());
+			case CONDENSATE_TANK -> Level2Blocks.CONDENSATE_TANK.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir).setValue(Level2UtilityBlocks.STYLE, piece.style());
+			case HOT_SURFACE_SIGN -> Level2Blocks.HOT_SURFACE_SIGN.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir);
+			case INSULATED_PIPE_ELBOW -> Level2Blocks.INSULATED_PIPE_ELBOW.defaultBlockState()
+					.setValue(Level2UtilityBlocks.FACING, dir).setValue(Level2UtilityBlocks.STYLE, piece.style());
+			case NONE -> air();
+		};
+	}
+
 	private static BlockState floor(long seed, Tile tile, int x, int z) {
-		if (tile.kind() != Kind.FLOOR && tile.kind() != Kind.ROOM) return state(Level2Blocks.UTILITY_FLOOR);
+		if (tile.kind() != Kind.FLOOR && tile.kind() != Kind.ROOM && tile.kind() != Kind.UTILITY_PROP) return state(Level2Blocks.UTILITY_FLOOR);
 		RoomKind kind = Level2Layout.roomKindAt(seed, x, z);
+		if (kind != null && (kind.utility() || kind.renovated() && Level2PoiPlan.site(seed, x, z) == null)) {
+			int rx = Math.floorDiv(x, Level2Plan.SIZE), rz = Math.floorDiv(z, Level2Plan.SIZE);
+			int lx = Math.floorMod(x, Level2Plan.SIZE), lz = Math.floorMod(z, Level2Plan.SIZE);
+			Level2Plan plan = Level2Plan.of(seed, rx, rz);
+			int r = plan.roomOf[Level2Plan.cell(lx / Level2Plan.CELL, lz / Level2Plan.CELL)];
+			return switch (Level2UtilityRooms.floorKind(seed, rx, rz, plan, plan.rooms.get(r), lx, lz)) {
+				case Level2UtilityRooms.FLOOR_PLINTH -> state(Level2Blocks.CONCRETE_PLINTH);
+				case Level2UtilityRooms.FLOOR_DRAIN -> state(Level2Blocks.FLOOR_DRAIN_GRATE);
+				case Level2UtilityRooms.FLOOR_DAMP -> state(Level2Blocks.DAMP_UTILITY_FLOOR);
+				case Level2UtilityRooms.FLOOR_PUDDLED -> state(Level2Blocks.PUDDLED_UTILITY_FLOOR);
+				case Level2UtilityRooms.FLOOR_DEBRIS -> state(Level2Blocks.DEBRIS_UTILITY_FLOOR);
+				default -> state(Level2Blocks.UTILITY_FLOOR);
+			};
+		}
 		if (kind == RoomKind.EL3A) return state(Level2Blocks.UTILITY_FLOOR);
 		if (kind == RoomKind.MACCHINA) return state(Level2Blocks.BLACK_BRICK_WALL);
 		int flooded = Level2Layout.floodedStage(seed, x, z);

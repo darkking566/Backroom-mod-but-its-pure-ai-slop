@@ -75,4 +75,45 @@ class Level9WatchTest {
 		double share = notices / (double) posts;
 		assertTrue(share > 0.2 && share < 0.5, "share " + share);
 	}
+
+	@Test
+	void waveBlackoutSortsInwardAndOutwardWithStaggeredDelays() {
+		java.util.List<int[]> lamps = java.util.List.of(
+				new int[] {5, 70, 0},
+				new int[] {30, 70, 0},
+				new int[] {15, 70, 0}
+		);
+		java.util.List<int[]> inward = Level9Watch.orderByWave(lamps, 0, 0, true);
+		assertEquals(30, inward.get(0)[0]);
+		assertEquals(15, inward.get(1)[0]);
+		assertEquals(5, inward.get(2)[0]);
+		assertEquals(0, inward.get(0)[3]);
+		for (int i = 1; i < inward.size(); i++) {
+			int step = inward.get(i)[3] - inward.get(i - 1)[3];
+			assertTrue(step >= 4 && step <= 8, "step " + step);
+		}
+		java.util.List<int[]> outward = Level9Watch.orderByWave(lamps, 0, 0, false);
+		assertEquals(5, outward.get(0)[0]);
+		assertEquals(15, outward.get(1)[0]);
+		assertEquals(30, outward.get(2)[0]);
+	}
+
+	@Test
+	void bespokeLevel9AudioAssetsPresentAndVanillaSubstitutesRemoved() throws Exception {
+		java.nio.file.Path root = java.nio.file.Path.of("src/main/resources/assets/noclip_backrooms/sounds/level9");
+		for (String name : new String[] {
+				"forest_call_1.ogg", "forest_call_2.ogg",
+				"tv_static_1.ogg", "tv_static_2.ogg",
+				"sodium_hum.ogg",
+				"lamp_snap_off_1.ogg", "lamp_snap_off_2.ogg",
+				"suburb_wind_1.ogg", "suburb_wind_2.ogg",
+				"house_creak_1.ogg", "house_creak_2.ogg",
+				"dawn_party_muffled_1.ogg", "dawn_party_muffled_2.ogg"
+		}) {
+			assertTrue(java.nio.file.Files.size(root.resolve(name)) > 1000, "Missing or empty " + name);
+		}
+		String micro = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/java/dev/noclip/backrooms/level9/Level9Micro.java"));
+		assertTrue(!micro.contains("VILLAGER_HURT") && !micro.contains("AMETHYST_BLOCK_RESONATE") && !micro.contains("level5.sconce_hum"),
+				"Level9Micro still references replaced audio");
+	}
 }

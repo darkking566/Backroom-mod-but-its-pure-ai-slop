@@ -194,14 +194,18 @@ final class Level4Events {
 				}
 			}
 
-			// Subtle 60Hz HVAC hum indoors
+			// Subtle 60Hz HVAC hum indoors (stronger/deeper low rack drone in server rooms)
 			if (!frozenSilence && !inAtriumZero && now >= NEXT_HUM.computeIfAbsent(sp.getUUID(), k -> now + 50 + rng.nextInt(60))) {
-				NEXT_HUM.put(sp.getUUID(), now + 110 + rng.nextInt(80));
-				if (Level4Layout.tile(seed, sp.getBlockX(), sp.getBlockZ()).kind() != Kind.OUTSIDE_AIR) {
+				Level4Layout.Tile humTile = Level4Layout.tile(seed, sp.getBlockX(), sp.getBlockZ());
+				boolean serverRoom = humTile.zone() == Level4Plan.ZoneKind.SERVER_ROOM;
+				NEXT_HUM.put(sp.getUUID(), now + (serverRoom ? 65 + rng.nextInt(45) : 110 + rng.nextInt(80)));
+				if (humTile.kind() != Kind.OUTSIDE_AIR) {
 					double a = rng.nextDouble() * Math.PI * 2;
 					double d = 3 + rng.nextDouble() * 5;
+					float vol = serverRoom ? 0.52F : 0.30F;
+					float pitch = serverRoom ? 0.78F + rng.nextFloat() * 0.10F : 0.92F + rng.nextFloat() * 0.14F;
 					level.playSound(null, sp.getX() + Math.cos(a) * d, sp.getEyeY(), sp.getZ() + Math.sin(a) * d,
-							Level4Sounds.HUM, SoundSource.AMBIENT, 0.30F, 0.92F + rng.nextFloat() * 0.14F);
+							Level4Sounds.HUM, SoundSource.AMBIENT, vol, pitch);
 				}
 			}
 
@@ -226,6 +230,8 @@ final class Level4Events {
 					level.playSound(null, phone, Level4Sounds.PHONE_RING, SoundSource.BLOCKS, 0.75F, 1.0F);
 				}
 			}
+
+			Level4OfficeEvents.tickPlayer(level, sp, seed, now, inAtriumZero, frozenSilence);
 		}
 	}
 

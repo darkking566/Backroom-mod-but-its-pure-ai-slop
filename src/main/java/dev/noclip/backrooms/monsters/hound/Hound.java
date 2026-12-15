@@ -1,9 +1,15 @@
 package dev.noclip.backrooms.monsters.hound;
 
+import dev.noclip.backrooms.core.BackroomsDimensions;
+import dev.noclip.backrooms.core.sickness.Diseases;
+import dev.noclip.backrooms.core.sickness.Sickness;
 import dev.noclip.backrooms.monsters.Tuning;
 import dev.noclip.backrooms.monsters.Retreat;
 import dev.noclip.backrooms.monsters.Monsters;
+import dev.noclip.backrooms.monsters.smiler.Smiler;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -22,6 +28,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -63,7 +70,27 @@ public class Hound extends Monster {
 		goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 12));
 		goalSelector.addGoal(7, new RandomLookAroundGoal(this));
 		targetSelector.addGoal(1, new HurtByTargetGoal(this));
-		targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+		targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, (entity, lvl) -> {
+			if (!BackroomsDimensions.is(lvl, "9") || !(entity instanceof Player p)) return true;
+			double range = l9DetectRange(lvl.getBrightness(LightLayer.BLOCK, p.blockPosition()),
+					p.getHealth() / Math.max(1.0F, p.getMaxHealth()), p.isCrouching(), isHoldingLight(p));
+			return distanceTo(p) <= range;
+		}));
+	}
+
+	/** Level 9 phototaxis + bloodlust detection range (pure, for tests). */
+	public static double l9DetectRange(int blockLight, float hpRatio, boolean crouching, boolean holdingLight) {
+		if (!holdingLight && blockLight <= 3 && crouching && hpRatio >= 0.7F) return 6.5;
+		double range = blockLight >= 10 || holdingLight ? 36.0 : 18.0;
+		if (hpRatio < 0.7F) range += 10.0;
+		if (blockLight <= 3 && !holdingLight) range *= 0.65;
+		return Math.min(44.0, range);
+	}
+
+	private static boolean isHoldingLight(Player p) {
+		return Smiler.isLightItem(p.getMainHandItem()) || Smiler.isLightItem(p.getOffhandItem())
+				|| BuiltInRegistries.ITEM.getKey(p.getMainHandItem().getItem()).getPath().contains("flashlight")
+				|| BuiltInRegistries.ITEM.getKey(p.getOffhandItem().getItem()).getPath().contains("flashlight");
 	}
 
 	public boolean lunging() {
@@ -85,6 +112,32 @@ public class Hound extends Monster {
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
+		if (BackroomsDimensions.is(level, "9") && tickCount % 10 == 0) {
+			LivingEntity cur = getTarget();
+			if (cur instanceof Player p) {
+				int bl = level.getBrightness(LightLayer.BLOCK, p.blockPosition());
+				float ratio = p.getHealth() / Math.max(1.0F, p.getMaxHealth());
+				if (bl <= 3 && p.isCrouching() && !isHoldingLight(p) && ratio >= 0.7F && distanceTo(p) > 7.5) {
+					setTarget(null);
+				}
+			}
+			if (getTarget() == null) {
+				Player best = null;
+				double bestD = Double.MAX_VALUE;
+				for (Player p : level.players()) {
+					if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
+					int bl = level.getBrightness(LightLayer.BLOCK, p.blockPosition());
+					double range = l9DetectRange(bl, p.getHealth() / Math.max(1.0F, p.getMaxHealth()),
+							p.isCrouching(), isHoldingLight(p));
+					double d = distanceTo(p);
+					if (d <= range && d < bestD && (hasLineOfSight(p) || p.getHealth() / Math.max(1.0F, p.getMaxHealth()) < 0.7F)) {
+						best = p;
+						bestD = d;
+					}
+				}
+				if (best != null) setTarget(best);
+			}
+		}
 		if (lunge < 0) return;
 		lunge++;
 		if (prey != null && prey.isAlive()) {
@@ -98,7 +151,12 @@ public class Hound extends Monster {
 				setYHeadRot(yaw);
 				setDeltaMovement(to.x * 0.45, 0.2, to.z * 0.45);
 			}
-			if (lunge == BITE_AT && inReach(prey) && hasLineOfSight(prey)) doHurtTarget(level, prey);
+			if (lunge == BITE_AT && inReach(prey) && hasLineOfSight(prey)) {
+				if (doHurtTarget(level, prey) && BackroomsDimensions.is(level, "9") && prey instanceof ServerPlayer sp
+						&& Sickness.stage(sp, Diseases.CANINE) < 0 && random.nextDouble() < 0.35) {
+					Sickness.infect(sp, Diseases.CANINE);
+				}
+			}
 		}
 		if (lunge >= LUNGE_TICKS) {
 			lunge = -1;

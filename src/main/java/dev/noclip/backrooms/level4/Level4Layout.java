@@ -300,10 +300,10 @@ final class Level4Layout {
 			boolean outer = i == room.i() || j == room.j();
 			if (outer) return new Tile(Kind.OMEGA_WALL, zone, Level4Plan.NORTH, cornerCeil, null, false);
 		}
-		if (zone == ZoneKind.AUDITORIUM) {
+		if (zone == ZoneKind.AUDITORIUM || zone == ZoneKind.MEETING_ROOM || zone == ZoneKind.RECEPTION_LOBBY) {
 			RoomBox room = plan.rooms.get(plan.roomId[Level4Plan.cell(i, j)]);
 			if (i > room.i() && j > room.j()) {
-				return new Tile(Kind.AIR, zone, Level4Plan.NORTH, ATRIUM_HEIGHT, null, false);
+				return new Tile(Kind.AIR, zone, Level4Plan.NORTH, ceilH, null, false);
 			}
 		}
 		return new Tile(Kind.PILLAR, zone, Level4Plan.NORTH, cornerCeil, null, false);
@@ -332,7 +332,8 @@ final class Level4Layout {
 		}
 		if (e == Edge.DOOR) {
 			if (along == 3) {
-				return new Tile(Kind.FIRE_DOOR, zone, facingInto, edgeCeil, null, true);
+				boolean exitSign = !isOfficePlaqueZone(zone) && !isOfficePlaqueZone(neighbor);
+				return new Tile(Kind.FIRE_DOOR, zone, facingInto, edgeCeil, null, exitSign);
 			}
 			return new Tile(omegaWall ? Kind.OMEGA_WALL : Kind.DRYWALL, zone, facingInto, edgeCeil, null, false);
 		}
@@ -781,5 +782,12 @@ final class Level4Layout {
 	/** Returns whether (x, z) is inside M.E.G. Base Omega (used to block monster spawns). */
 	static boolean inOmegaBase(long seed, int x, int z) {
 		return tile(seed, x, z).zone() == ZoneKind.OMEGA_BASE;
+	}
+
+	private static boolean isOfficePlaqueZone(ZoneKind zone) {
+		return zone == ZoneKind.MEETING_ROOM || zone == ZoneKind.RESTROOM
+				|| zone == ZoneKind.BREAKROOM || zone == ZoneKind.ARCHIVE_ROOM
+				|| zone == ZoneKind.MANAGER_OFFICE || zone == ZoneKind.SERVER_ROOM
+				|| zone == ZoneKind.JANITOR_CLOSET;
 	}
 }

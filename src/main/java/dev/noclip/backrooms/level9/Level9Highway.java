@@ -41,6 +41,9 @@ final class Level9Highway {
 	static final double WIRE_WALK = 5000;
 	/** How far the line runs before it simply ends. */
 	static final int WIRE_LENGTH = 8000;
+	/** Mid-journey highway landmarks (Phase 3): bridge dips, A.E.G. Site 9.3 markers & hunter camps. */
+	static final int BRIDGE_MARGIN = 13, AEG_SIGN_EVERY = 2000, HUNTER_CAMP_EVERY = 3200;
+	static final double BRIDGE_DIP = Level9Layout.GROUND - 2.3;
 
 	private Level9Highway() {
 	}
@@ -155,5 +158,73 @@ final class Level9Highway {
 			if (along >= Level9Layout.LOT_NEAR && along <= WIRE_LENGTH) return new int[] {wz, along, i};
 		}
 		return null;
+	}
+
+	// --- highway concrete bridges, A.E.G. signs & roadside hunter camps -------------------------------------------
+
+	/** Whether a highway column crosses a sunken wet basin that needs concrete guardrails & flanking water. */
+	static boolean bridge(long seed, Level9ChunkGenerator.Column c) {
+		var s = c.street();
+		if (s == null || !s.vertical() || c.offset() < 7 || c.offset() > BRIDGE_MARGIN || c.crossing()) return false;
+		return bridgeAtZ(seed, s.line(), c.z());
+	}
+
+	static boolean bridgeLot(long seed, Level9Layout.Street s, int lot) {
+		if (!s.vertical()) return false;
+		int alongMid = Level9Layout.LOT_FROM + lot * Level9Layout.LOT_W + Level9Layout.LOT_W / 2;
+		for (int da = -7; da <= 7; da += 7) {
+			int[] w = s.world(7, alongMid + da);
+			if (bridgeAtZ(seed, s.line(), w[1])) return true;
+		}
+		return false;
+	}
+
+	private static boolean bridgeAtZ(long seed, int line, int z) {
+		Highway h = Level9Layout.highway(seed, line, z);
+		if (h == null) return false;
+		double p = h.progress(z);
+		if (p < 40 || p > h.length() - 40) return false;
+		return Level9Layout.baseGround(seed, line * Level9Layout.CELL, z) < BRIDGE_DIP;
+	}
+
+	/** An A.E.G. "To Site 9.3" signpost standing on the -x sidewalk every ~2,000 blocks along a highway. */
+	static @Nullable Highway aegSign(long seed, Level9ChunkGenerator.Column c) {
+		var s = c.street();
+		if (s == null || !s.vertical() || s.side() >= 0 || c.offset() != SIGN_OFFSET || c.crossing() || Level9Streets.lampAt(c)) return null;
+		Highway h = Level9Layout.highway(seed, s.line(), c.z());
+		if (h == null) return null;
+		double p = h.progress(c.z());
+		if (p < 500 || p > h.length() - 200 || Math.floorMod((long) Math.round(p), AEG_SIGN_EVERY) != 1000) return null;
+		return h;
+	}
+
+	/** Roadside hunter temporary camp: {offset from line, z-along from camp center, camp floor z}, or null. */
+	static int @Nullable [] camp(long seed, int x, int z) {
+		int i = (int) Math.floor((double) x / Level9Layout.CELL) + 1;
+		Highway h = Level9Layout.highway(seed, i, z);
+		if (h == null) return null;
+		int offset = i * Level9Layout.CELL - 1 - x;
+		if (offset < 8 || offset > 15) return null;
+		double p = h.progress(z);
+		if (p < 600 || p > h.length() - 300) return null;
+		long bucket = Math.floorDiv((long) Math.round(p), HUNTER_CAMP_EVERY);
+		int campP = (int) (bucket * HUNTER_CAMP_EVERY + HUNTER_CAMP_EVERY / 2);
+		int campZ = h.start() + h.dir() * campP;
+		int dz = z - campZ;
+		if (Math.abs(dz) > 3) return null;
+		if (airport(seed, x, z) != null || wire(seed, x, z, 12) != null) return null;
+		return new int[] {offset - 8, dz + 3, campZ};
+	}
+
+	static boolean campLot(long seed, Level9Layout.Street s, int lot) {
+		if (!s.vertical() || s.side() >= 0) return false;
+		int x = s.line() * Level9Layout.CELL - 1 - 10;
+		int a0 = Level9Layout.LOT_FROM + lot * Level9Layout.LOT_W;
+		for (int da = 0; da < Level9Layout.LOT_W; da += 3) {
+			int[] w = s.world(10, a0 + da);
+			if (camp(seed, x, w[1]) != null) return true;
+		}
+		int[] wEnd = s.world(10, a0 + Level9Layout.LOT_W - 1);
+		return camp(seed, x, wEnd[1]) != null;
 	}
 }

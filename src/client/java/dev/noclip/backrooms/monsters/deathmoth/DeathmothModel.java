@@ -31,6 +31,22 @@ public final class DeathmothModel extends EntityModel<DeathmothRenderer.State> {
 		float timeSec = state.ageInTicks / 20.0F;
 		float moveWeight = Mth.clamp(state.walkAnimationSpeed * 2.2F, 0.0F, 1.0F);
 
+		if (state.aiState == Deathmoth.STATE_FEIGNING) {
+			ModelPart thorax = joints.get("Thorax_Root");
+			if (thorax != null) {
+				thorax.y += 8.0F;
+				thorax.xRot = 0.22F;
+				thorax.zRot = 0.34F;
+			}
+			for (String wing : new String[] {"Wing_Fore_L", "Wing_Fore_R", "Wing_Hind_L", "Wing_Hind_R"}) {
+				ModelPart w = joints.get(wing);
+				if (w != null) {
+					w.xRot = -0.35F;
+					w.zRot = wing.endsWith("_L") ? -0.45F : 0.45F;
+				}
+			}
+			return;
+		}
 		hover.apply(joints, timeSec, 1.0F);
 		if (state.aiState == Deathmoth.STATE_FEEDING) {
 			feed.apply(joints, timeSec, 0.9F);

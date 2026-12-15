@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level9/l9_outpost_concrete",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level9/l9_outpost_concrete_v1",
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/level9/l9_outpost_concrete_3",
+        "weight": 2
+      }
+    ]
+  }
+}

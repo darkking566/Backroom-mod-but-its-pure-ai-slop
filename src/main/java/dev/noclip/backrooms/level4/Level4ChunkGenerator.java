@@ -273,11 +273,25 @@ final class Level4ChunkGenerator extends ChunkGenerator {
 				return darkMirrorWindowColumn(x, z, y - FLOOR_Y, dirFrom(tile.dir()));
 			}
 			if (y == FLOOR_Y + 3 && tile.kind() == Kind.AIR) {
+				BlockState roomSign = Level4OfficeRooms.roomSignAt(seed, x, z, tile);
+				if (roomSign != null) return roomSign;
 				Direction signDir = adjacentFireDoorSignDir(seed, x, z);
 				if (signDir != null) {
 					return Level4Blocks.OFFICE_EXIT_SIGN.defaultBlockState().setValue(Level4FacingBlock.FACING, signDir);
 				}
 			}
+			if (tile.kind() == Kind.DRYWALL
+					&& y >= FLOOR_Y + 1 && y <= FLOOR_Y + 4
+					&& Level4OfficeRooms.isLobbyAccentWall(seed, x, z)) {
+				return Level4Blocks.OFFICE_WOOD_SLAT_WALL.defaultBlockState();
+			}
+			if ((tile.kind() == Kind.DRYWALL || tile.kind() == Kind.PILLAR)
+					&& y >= FLOOR_Y + 1 && y <= FLOOR_Y + 4
+					&& Level4OfficeRooms.isRestroomWall(seed, x, z)) {
+				return Level4Blocks.OFFICE_TILE_WALL.defaultBlockState();
+			}
+			BlockState officeBlock = Level4OfficeRooms.blockAt(seed, x, y, z, tile);
+			if (officeBlock != null) return officeBlock;
 			return columnBlock(tile, y - FLOOR_Y);
 		}
 		if (poi != null && poi.kind() == PoiKind.INVERTED_MIRROR_LIGHTWELL && y >= FLOOR_Y + 11 && y <= FLOOR_Y + 21) {
@@ -870,6 +884,8 @@ final class Level4ChunkGenerator extends ChunkGenerator {
 		if (tile.kind() == Kind.EXIT_HATCH) {
 			return Level4Blocks.OFFICE_HATCH_2.defaultBlockState();
 		}
+		BlockState officeFloor = Level4OfficeRooms.floorBlock(seed, x, z, tile);
+		if (officeFloor != null) return officeFloor;
 		if (Level4Layout.isDampCarpet(seed, x, z, tile.zone())) {
 			return Level4Blocks.OFFICE_DAMP_CARPET.defaultBlockState();
 		}
@@ -894,6 +910,8 @@ final class Level4ChunkGenerator extends ChunkGenerator {
 		int lx = Math.floorMod(x, Level4Plan.CELL);
 		int lz = Math.floorMod(z, Level4Plan.CELL);
 		// Troffer strip lights centered in every cell (cx=3, cz=2..4)
+		BlockState officeCeil = Level4OfficeRooms.ceilingBlock(seed, x, z, tile);
+		if (officeCeil != null) return officeCeil;
 		if (lx == 3 && lz >= 2 && lz <= 4) {
 			return trofferState(seed, x, z, tile.zone()).setValue(Level4AxisBlock.AXIS, Direction.Axis.Z);
 		}
@@ -1199,7 +1217,7 @@ final class Level4ChunkGenerator extends ChunkGenerator {
 		};
 	}
 
-	private static boolean isSealedMeetingDoor(long seed, int x, int z) {
+	static boolean isSealedMeetingDoor(long seed, int x, int z) {
 		int rx = Math.floorDiv(x, Level4Plan.SIZE), rz = Math.floorDiv(z, Level4Plan.SIZE);
 		int lx = Math.floorMod(x, Level4Plan.SIZE), lz = Math.floorMod(z, Level4Plan.SIZE);
 		int i = lx / Level4Plan.CELL, j = lz / Level4Plan.CELL;
@@ -1212,7 +1230,7 @@ final class Level4ChunkGenerator extends ChunkGenerator {
 		return false;
 	}
 
-	private static boolean isPbxRoomEdge(long seed, int x, int z) {
+	static boolean isPbxRoomEdge(long seed, int x, int z) {
 		int rx = Math.floorDiv(x, Level4Plan.SIZE), rz = Math.floorDiv(z, Level4Plan.SIZE);
 		int lx = Math.floorMod(x, Level4Plan.SIZE), lz = Math.floorMod(z, Level4Plan.SIZE);
 		int i = lx / Level4Plan.CELL, j = lz / Level4Plan.CELL;

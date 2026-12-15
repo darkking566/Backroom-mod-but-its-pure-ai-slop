@@ -1,12 +1,16 @@
 package dev.noclip.backrooms.monsters.deathmoth;
 
+import dev.noclip.backrooms.core.BackroomsDimensions;
 import dev.noclip.backrooms.monsters.Tuning;
 import dev.noclip.backrooms.monsters.Retreat;
 import dev.noclip.backrooms.level1.Level1Items;
+import dev.noclip.backrooms.monsters.favoredbird.CurabiturGel;
+import dev.noclip.backrooms.monsters.landshrimp.LandShrimp;
 import dev.noclip.backrooms.monsters.smiler.Smiler;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -19,6 +23,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -36,6 +41,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -49,6 +55,7 @@ public class Deathmoth extends Monster {
 	public static final int STATE_CHASE = 1;
 	public static final int STATE_LIGHT_FRENZY = 2;
 	public static final int STATE_FEEDING = 3;
+	public static final int STATE_FEIGNING = 4;
 
 	private static final EntityDataAccessor<Integer> DATA_STATE =
 			SynchedEntityData.defineId(Deathmoth.class, EntityDataSerializers.INT);
@@ -60,6 +67,8 @@ public class Deathmoth extends Monster {
 	private int spitTimer = -1, spitCooldown;
 	private LivingEntity spitTarget;
 	private int pacifiedTicks;
+	private int feignTicks;
+	private boolean feignedOnce;
 
 	public Deathmoth(EntityType<? extends Deathmoth> type, Level level) {
 		super(type, level);
@@ -98,6 +107,9 @@ public class Deathmoth extends Monster {
 		goalSelector.addGoal(7, new RandomLookAroundGoal(this));
 		targetSelector.addGoal(1, new HurtByTargetGoal(this));
 		targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
+				(entity, level) -> pacifiedTicks <= 0 && (!(entity instanceof Player p) || !CurabiturGel.isProtected(p))));
+		// Entity 20 (Land Shrimp): Deathmoths actively hunt and devour Land Shrimp on sight
+		targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LandShrimp.class, 10, true, false,
 				(entity, level) -> pacifiedTicks <= 0));
 	}
 
@@ -110,10 +122,10 @@ public class Deathmoth extends Monster {
 	public void aiStep() {
 		super.aiStep();
 		Vec3 vel = getDeltaMovement();
-		if (!onGround() && vel.y < -0.12) {
+		if (aiState() != STATE_FEIGNING && !onGround() && vel.y < -0.12) {
 			setDeltaMovement(vel.x, vel.y * 0.65, vel.z);
 		}
-		if (level().isClientSide() && random.nextInt(5) == 0) {
+		if (level().isClientSide() && aiState() != STATE_FEIGNING && random.nextInt(5) == 0) {
 			level().addParticle(ParticleTypes.SPORE_BLOSSOM_AIR,
 					getX() + (random.nextDouble() - 0.5) * 0.9,
 					getY() + 0.5 + random.nextDouble() * 0.7,
@@ -155,8 +167,39 @@ public class Deathmoth extends Monster {
 		if (target.hurtServer(level, from.damageSources().mobAttack(from), damage)) {
 			target.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 0));
 			target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0));
+			if (BackroomsDimensions.is(level, "9")) {
+				// Level 9 scale neurotoxin: incapacitates movement briefly
+				target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1));
+				target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 30, 0));
+			}
 		}
 		from.playSound(SoundEvents.SLIME_SQUISH, 1.0F, 0.7F);
+	}
+
+	@Override
+	public boolean doHurtTarget(ServerLevel level, Entity target) {
+		boolean hit = super.doHurtTarget(level, target);
+		if (hit && BackroomsDimensions.is(level, "9") && target instanceof LivingEntity living) {
+			living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1));
+			living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 30, 0));
+		}
+		return hit;
+	}
+
+	private static boolean holdsFlashlight(Player p) {
+		return Smiler.isLightItem(p.getMainHandItem()) || Smiler.isLightItem(p.getOffhandItem())
+				|| BuiltInRegistries.ITEM.getKey(p.getMainHandItem().getItem()).getPath().contains("flashlight")
+				|| BuiltInRegistries.ITEM.getKey(p.getOffhandItem().getItem()).getPath().contains("flashlight");
+	}
+
+	private static boolean nearSodiumLamp(ServerLevel level, BlockPos at) {
+		if (level.getBrightness(LightLayer.BLOCK, at) < 11) return false;
+		for (BlockPos p : BlockPos.betweenClosed(at.offset(-6, -2, -6), at.offset(6, 5, 6))) {
+			if (BuiltInRegistries.BLOCK.getKey(level.getBlockState(p).getBlock()).getPath().contains("sodium_lamp")) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	void startSpit(LivingEntity target) {
@@ -178,11 +221,39 @@ public class Deathmoth extends Monster {
 			setAiState(pacifiedTicks > 130 ? STATE_FEEDING : STATE_HOVER);
 			return;
 		}
+		boolean inL9 = BackroomsDimensions.is(level, "9");
+		if (feignTicks > 0) {
+			feignTicks--;
+			setAiState(STATE_FEIGNING);
+			getNavigation().stop();
+			if (inL9) {
+				Player ambush = level.getNearestPlayer(this, 4.5);
+				if (ambush != null && !ambush.isCreative() && !ambush.isSpectator() && hasLineOfSight(ambush)) {
+					feignTicks = 0;
+					setTarget(ambush);
+					setAiState(STATE_LIGHT_FRENZY);
+					Vec3 leap = ambush.position().subtract(position()).normalize();
+					setDeltaMovement(leap.x * 0.65, 0.32, leap.z * 0.65);
+					playSound(SoundEvents.PHANTOM_FLAP, 1.3F, 1.4F);
+				}
+			}
+			return;
+		}
+
+		// Level 9: steer away from street sodium lamps when not chasing a flashlight
+		if (inL9 && tickCount % 12 == 0) {
+			LivingEntity tgt = getTarget();
+			boolean flashlightTarget = tgt instanceof Player p && holdsFlashlight(p);
+			if (!flashlightTarget && nearSodiumLamp(level, blockPosition())) {
+				if (tgt != null) setTarget(null);
+				Vec3 away = Vec3.atBottomCenterOf(blockPosition()).add(random.nextBoolean() ? 8 : -8, 0, random.nextBoolean() ? 8 : -8);
+				getNavigation().moveTo(away.x, away.y, away.z, 1.15);
+			}
+		}
 
 		LivingEntity target = getTarget();
 		if (target != null && target.isAlive()) {
-			boolean lit = target instanceof Player p
-					&& (Smiler.isLightItem(p.getMainHandItem()) || Smiler.isLightItem(p.getOffhandItem()));
+			boolean lit = target instanceof Player p && holdsFlashlight(p);
 			setAiState(lit ? STATE_LIGHT_FRENZY : STATE_CHASE);
 		} else {
 			setAiState(STATE_HOVER);
@@ -207,7 +278,16 @@ public class Deathmoth extends Monster {
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
 		boolean hurt = super.hurtServer(level, source, amount);
-		if (hurt) pacifiedTicks = 0;
+		if (hurt) {
+			pacifiedTicks = 0;
+			feignTicks = 0;
+			if (!feignedOnce && BackroomsDimensions.is(level, "9") && isAlive() && getHealth() <= getMaxHealth() * 0.65F) {
+				feignedOnce = true;
+				feignTicks = 90 + random.nextInt(40);
+				spitTimer = -1;
+				setAiState(STATE_FEIGNING);
+			}
+		}
 		return hurt;
 	}
 
@@ -247,7 +327,7 @@ public class Deathmoth extends Monster {
 		@Override
 		public boolean canUse() {
 			LivingEntity target = mob.getTarget();
-			return mob.pacifiedTicks <= 0 && target != null && target.isAlive();
+			return mob.pacifiedTicks <= 0 && mob.feignTicks <= 0 && target != null && target.isAlive();
 		}
 
 		@Override

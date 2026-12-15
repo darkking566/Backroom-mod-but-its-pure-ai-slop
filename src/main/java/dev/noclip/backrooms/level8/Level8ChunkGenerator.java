@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EndRodBlock;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.RedstoneWallTorchBlock;
+import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -142,6 +143,8 @@ final class Level8ChunkGenerator extends ChunkGenerator {
 		if (plan.is(Blocks.BED.red())) return Level8Blocks.COT.defaultBlockState().setValue(LongBedBlock.FACING, plan.getValue(BedBlock.FACING))
 				.setValue(LongBedBlock.PART, plan.getValue(BedBlock.PART));
 		if (plan == DROWNED) return Level8Blocks.STILL_WATER.defaultBlockState().setValue(StillWaterBlock.PULL, Direction.DOWN);
+		if (plan.is(Blocks.SEA_PICKLE)) return Level8Blocks.XENON_MARBLE.defaultBlockState()
+				.setValue(Level8XenonMarbleBlock.WATERLOGGED, plan.getValue(SeaPickleBlock.WATERLOGGED));
 		if (plan.is(Blocks.END_ROD)) return Level8Blocks.SPIKE.defaultBlockState().setValue(Level8SpikeBlock.FACING, plan.getValue(EndRodBlock.FACING));
 		return plan;
 	}

@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "noclip_backrooms:block/level4/office_cubicle_lower",
+    "panel": "noclip_backrooms:block/level4/office_cubicle_lower",
+    "post": "noclip_backrooms:block/level4/office_cubicle_post"
+  },
+  "elements": [
+    {
+      "from": [
+        6.6,
+        0,
+        0
+      ],
+      "to": [
+        9.4,
+        16,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#post"
+        },
+        "south": {
+          "texture": "#post"
+        },
+        "east": {
+          "texture": "#panel"
+        },
+        "west": {
+          "texture": "#panel"
+        },
+        "up": {
+          "texture": "#post"
+        },
+        "down": {
+          "texture": "#post"
+        }
+      }
+    }
+  ]
+}

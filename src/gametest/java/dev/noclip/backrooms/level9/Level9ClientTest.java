@@ -2,6 +2,7 @@ package dev.noclip.backrooms.level9;
 
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import dev.noclip.backrooms.TestFilter;
 import dev.noclip.backrooms.core.people.Camps;
 import dev.noclip.backrooms.core.LevelExits;
 import dev.noclip.backrooms.level7.Level7;
@@ -45,6 +46,30 @@ public final class Level9ClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> expect(s, Landing.PORCH, Band.LOTS));
 			shoot(context, game, "l9_b02_porch");
 
+			String only = System.getenv("NOCLIP_ONLY");
+			boolean all = only == null || only.isBlank();
+			if (!all) {
+				if (TestFilter.section("upgrade_p1")) {
+					b07(context, game);
+					upgradeP1(context, game);
+				}
+				if (TestFilter.section("upgrade_p2")) {
+					upgradeP2(context, game);
+					b12(context, game);
+					b15b(context, game);
+				}
+				if (TestFilter.section("upgrade_p3")) {
+					upgradeP3(context, game);
+				}
+				if (TestFilter.section("upgrade_p4")) {
+					upgradeP4(context, game);
+				}
+				server.runOnServer(s -> player(s).setGameMode(GameType.SPECTATOR));
+				go(context, game, "8", s -> Level8.is(player(s).level()));
+				server.waitFor(s -> Level9.active(s) == null, 400);
+				return;
+			}
+
 			// Level 8's crack: stood on its suspicious gravel -> a street.
 			go(context, game, "8", s -> Level8.is(player(s).level()));
 			server.runOnServer(s -> {
@@ -63,6 +88,10 @@ public final class Level9ClientTest implements FabricClientGameTest {
 			b12(context, game);
 			b13(context, game);
 			b14(context, game);
+			if (TestFilter.section("upgrade_p1")) upgradeP1(context, game);
+			if (TestFilter.section("upgrade_p2")) upgradeP2(context, game);
+			if (TestFilter.section("upgrade_p3")) upgradeP3(context, game);
+			if (TestFilter.section("upgrade_p4")) upgradeP4(context, game);
 			b15(context, game);
 			b15b(context, game);
 			b16(context, game);
@@ -505,9 +534,14 @@ public final class Level9ClientTest implements FabricClientGameTest {
 			p.setGameMode(GameType.SURVIVAL);
 			new net.minecraft.world.item.ItemStack(Level9Items.EXPIRED_ALMOND_WATER).finishUsingItem(p.level(), p);
 			if (dev.noclip.backrooms.core.sickness.Sickness.stage(p, mandela) != 0) throw new IllegalStateException("Expired almond water did not infect");
-			// dry, even where the walk ended by a puddle (a waterlogged campfire is out)
-			p.level().setBlockAndUpdate(p.blockPosition().east(2), net.minecraft.world.level.block.Blocks.CAMPFIRE.defaultBlockState()
-					.setValue(net.minecraft.world.level.block.CampfireBlock.WATERLOGGED, false));
+			// dry, even where the walk ended by a puddle or marsh water (a waterlogged campfire is out)
+			BlockPos firePos = p.blockPosition().east(2);
+			for (BlockPos q : BlockPos.betweenClosed(firePos.offset(-1, 0, -1), firePos.offset(1, 1, 1))) {
+				if (!p.level().getFluidState(q).isEmpty()) p.level().setBlockAndUpdate(q, Blocks.AIR.defaultBlockState());
+			}
+			p.level().setBlockAndUpdate(firePos, Blocks.CAMPFIRE.defaultBlockState()
+					.setValue(net.minecraft.world.level.block.CampfireBlock.WATERLOGGED, false)
+					.setValue(net.minecraft.world.level.block.CampfireBlock.LIT, true));
 		});
 		context.waitTicks(25);
 		server.runOnServer(s -> {
@@ -943,6 +977,473 @@ public final class Level9ClientTest implements FabricClientGameTest {
 		context.waitTicks(40);
 		int back = server.computeOnServer(s -> Level9Camp.people((ServerLevel) player(s).level(), o).size());
 		if (back != 0) throw new IllegalStateException(back + " moved back into a dispersed cannibals' place");
+	}
+
+	/** Phase 1 QA screenshots: two-story houses, new sidings/layouts/bath/kitchen/collection props, yard & street fixtures, roundabout cottages. */
+	private static void upgradeP1(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		long seed = server.computeOnServer(s -> Level9ChunkGenerator.planSeed(((ServerLevel) player(s).level()).getChunkSource().randomState()));
+		int[] origin = server.computeOnServer(s -> new int[] {player(s).getBlockX(), player(s).getBlockZ()});
+		int px = origin[0], pz = origin[1];
+
+		Level9Layout.Street twoSt = null, framesSt = null, jarsSt = null, clocksSt = null, statueSt = null;
+		int twoLot = -1, twoFloor = 0, twoW = 13;
+		int framesLot = -1, framesFloor = 0, jarsLot = -1, jarsFloor = 0, clocksLot = -1, clocksFloor = 0;
+		int statueLot = -1, statueFloor = 0, statueSu = 0, statueSv = 0;
+		for (int k = 0; k < 600 && (twoSt == null || framesSt == null || jarsSt == null || clocksSt == null || statueSt == null); k++) {
+			int[] seg = Level9Layout.nearestSegment(seed, px + (k % 24) * 160 - 1800, pz + (k / 24) * 160 - 1800);
+			for (int side = -1; side <= 1; side += 2) {
+				var st = new Level9Layout.Street(seg[0] == 1, seg[1], seg[2], 0, side, 0, true);
+				for (int lot = 0; lot < Level9Layout.LOTS; lot++) {
+					var h = Level9Houses.house(seed, st, lot);
+					if (h == null) continue;
+					if (twoSt == null && h.kind() == Level9Houses.Kind.FULL && h.twoStory()) {
+						twoSt = st;
+						twoLot = lot;
+						twoFloor = h.floor();
+						twoW = h.garage() ? 11 : 13;
+					}
+					if (statueSt == null) {
+						for (int u = 1; u < Level9Houses.W - 1 && statueSt == null; u++) {
+							for (int v : new int[] {1, Level9Houses.V0 + Level9Houses.DEPTH + 2}) {
+								BlockState b = h.at(u, v, 1);
+								if (b != null && b.getBlock() == Level9Houses.LAWN_STATUE.getBlock()) {
+									statueSt = st;
+									statueLot = lot;
+									statueFloor = h.floor();
+									statueSu = u;
+									statueSv = v;
+								}
+							}
+						}
+					}
+					if (h.kind() == Level9Houses.Kind.COLLECTION) {
+						for (int i = 0; i < h.cells().length; i++) {
+							BlockState b = h.cells()[i];
+							if (b == null) continue;
+							if (framesSt == null && b.getBlock() == Level9Houses.OLD_PHOTO_FRAME.getBlock()) {
+								framesSt = st;
+								framesLot = lot;
+								framesFloor = h.floor();
+								break;
+							}
+							if (jarsSt == null && b.getBlock() == Level9Houses.SPECIMEN_JAR.getBlock()) {
+								jarsSt = st;
+								jarsLot = lot;
+								jarsFloor = h.floor();
+								break;
+							}
+							if (clocksSt == null && b.getBlock() == Level9Houses.STOPPED_CLOCK.getBlock()) {
+								clocksSt = st;
+								clocksLot = lot;
+								clocksFloor = h.floor();
+								break;
+							}
+						}
+					}
+				}
+			}
+		}
+
+		if (twoSt != null) {
+			int lotAlong = Level9Layout.LOT_FROM + twoLot * Level9Layout.LOT_W;
+			int du = Level9Layout.DOOR_U, pv = Level9Houses.V0 + 6;
+			// Street overview with mixed heights, siding colors, mailboxes & buckets
+			int[] sc = twoSt.world(-2, lotAlong + 1);
+			int[] stgt = twoSt.world(Level9Layout.LOT_NEAR + Level9Houses.V0 + 2, lotAlong + 7);
+			snapP1(context, game, "l9_p1_street_twostory", new BlockPos(sc[0], twoFloor + 4, sc[1]),
+					new Vec3(stgt[0] + 0.5, twoFloor + 6.5, stgt[1] + 0.5), true);
+			// Interior 1F staircase
+			int[] lc = twoSt.world(Level9Layout.LOT_NEAR + Level9Houses.V0 + 3, lotAlong + du);
+			int[] lt = twoSt.world(Level9Layout.LOT_NEAR + Level9Houses.V0 + 5, lotAlong + 1 + twoW - 3);
+			snapP1(context, game, "l9_p1_two_story_stairs", new BlockPos(lc[0], twoFloor + 2, lc[1]),
+					new Vec3(lt[0] + 0.5, twoFloor + 4.0, lt[1] + 0.5), false);
+			// Interior 1F kitchen from living->kitchen doorway looking diagonally across fridge, stove, counter, table
+			int[] kc = twoSt.world(Level9Layout.LOT_NEAR + pv, lotAlong + 4);
+			int[] kt = twoSt.world(Level9Layout.LOT_NEAR + pv + 4, lotAlong + 3);
+			snapP1(context, game, "l9_p1_kitchen", new BlockPos(kc[0], twoFloor + 2, kc[1]),
+					new Vec3(kt[0] + 0.5, twoFloor + 2.6, kt[1] + 0.5), false);
+			// Interior 2F bathroom from master_bedroom->upstairs_bath doorway (y0 = 5 => floor + 6)
+			int[] bc = twoSt.world(Level9Layout.LOT_NEAR + pv - 1, lotAlong + 4);
+			int[] bt = twoSt.world(Level9Layout.LOT_NEAR + pv + 3, lotAlong + 4);
+			snapP1(context, game, "l9_p1_upstairs_bath", new BlockPos(bc[0], twoFloor + 6, bc[1]),
+					new Vec3(bt[0] + 0.5, twoFloor + 6.8, bt[1] + 0.5), false);
+			// Backyard with kettle grill
+			int[] yc = twoSt.world(Level9Layout.LOT_NEAR + Level9Houses.D + 2, lotAlong + 6);
+			int[] yt = twoSt.world(Level9Layout.LOT_NEAR + Level9Houses.V0 + Level9Houses.DEPTH + 2, lotAlong + 5);
+			snapP1(context, game, "l9_p1_yard_grill", new BlockPos(yc[0], twoFloor + 3, yc[1]),
+					new Vec3(yt[0] + 0.5, twoFloor + 1.5, yt[1] + 0.5), true);
+		}
+		if (statueSt != null) {
+			int lotAlong = Level9Layout.LOT_FROM + statueLot * Level9Layout.LOT_W;
+			int[] tgt = statueSt.world(Level9Layout.LOT_NEAR + statueSv, lotAlong + statueSu);
+			int[] cam = statueSt.world(Math.max(1, Level9Layout.LOT_NEAR + statueSv - 3), lotAlong + statueSu + 2);
+			snapP1(context, game, "l9_p1_lawn_statue", new BlockPos(cam[0], statueFloor + 2, cam[1]),
+					new Vec3(tgt[0] + 0.5, statueFloor + 1.8, tgt[1] + 0.5), false);
+		}
+		snapCollection(context, game, framesSt, framesLot, framesFloor, "l9_p1_collection_frames");
+		snapCollection(context, game, jarsSt, jarsLot, jarsFloor, "l9_p1_collection_jars");
+		snapCollection(context, game, clocksSt, clocksLot, clocksFloor, "l9_p1_collection_clocks");
+
+		// Street hydrant & wrong road sign
+		BlockPos hydrantCam = null, signCam = null;
+		Vec3 hydrantTgt = null, signTgt = null;
+		for (int k = 0; k < 200 && (hydrantCam == null || signCam == null); k++) {
+			int[] seg = Level9Layout.nearestSegment(seed, px + (k % 15) * 160 - 1100, pz + (k / 15) * 160 - 1100);
+			var st = new Level9Layout.Street(seg[0] == 1, seg[1], seg[2], 0, 1, 0, true);
+			for (int along = 25; along < Level9Layout.CELL - 25 && (hydrantCam == null || signCam == null); along++) {
+				if (hydrantCam == null) {
+					int[] hw = st.world(5, along);
+					var col = Level9ChunkGenerator.column(seed, hw[0], hw[1], false);
+					var stBlock = Level9ChunkGenerator.blockAt(seed, col, col.ground() + 1);
+					if (stBlock.getBlock() == Level9Streets.FIRE_HYDRANT.getBlock()) {
+						int[] cw = st.world(2, along + 2);
+						hydrantCam = new BlockPos(cw[0], col.ground() + 1, cw[1]);
+						hydrantTgt = new Vec3(hw[0] + 0.5, col.ground() + 1.6, hw[1] + 0.5);
+					}
+				}
+				if (signCam == null) {
+					int[] sw = st.world(6, along);
+					var col = Level9ChunkGenerator.column(seed, sw[0], sw[1], false);
+					var stBlock = Level9ChunkGenerator.blockAt(seed, col, col.ground() + 1);
+					if (stBlock.getBlock() == Level9Streets.WRONG_ROAD_SIGN.getBlock()) {
+						int[] cw = st.world(3, along + 2);
+						signCam = new BlockPos(cw[0], col.ground() + 1, cw[1]);
+						signTgt = new Vec3(sw[0] + 0.5, col.ground() + 1.9, sw[1] + 0.5);
+					}
+				}
+			}
+		}
+		if (hydrantCam != null) snapP1(context, game, "l9_p1_hydrant", hydrantCam, hydrantTgt, false);
+		if (signCam != null) snapP1(context, game, "l9_p1_wrong_sign", signCam, signTgt, false);
+
+		// Roundabout INWARD_HOUSES island
+		int ci = Math.floorDiv(px, Level9Layout.CELL), cj = Math.floorDiv(pz, Level9Layout.CELL);
+		for (int r = 0; r <= 12; r++) {
+			boolean found = false;
+			for (int di = -r; di <= r && !found; di++) {
+				for (int dj = -r; dj <= r && !found; dj++) {
+					if (Math.max(Math.abs(di), Math.abs(dj)) != r) continue;
+					if (Level9Streets.crossing(seed, ci + di, cj + dj) == Level9Streets.Crossing.ROUNDABOUT
+							&& Level9Streets.islandKind(seed, ci + di, cj + dj) == Level9Streets.IslandKind.INWARD_HOUSES) {
+						int cx = (ci + di) * Level9Layout.CELL, cz = (cj + dj) * Level9Layout.CELL;
+						int cg = Level9ChunkGenerator.column(seed, cx, cz, false).ground();
+						snapP1(context, game, "l9_p1_roundabout_houses", new BlockPos(cx - 10, cg + 8, cz - 10),
+								new Vec3(cx + 0.5, cg + 2.5, cz + 0.5), true);
+						found = true;
+					}
+				}
+			}
+			if (found) break;
+		}
+	}
+
+	private static void snapCollection(ClientGameTestContext context, TestSingleplayerContext game,
+			Level9Layout.Street st, int lot, int floor, String name) {
+		if (st == null) return;
+		int lotAlong = Level9Layout.LOT_FROM + lot * Level9Layout.LOT_W;
+		int[] cam = st.world(Level9Layout.LOT_NEAR + Level9Houses.V0 + 2, lotAlong + Level9Layout.DOOR_U);
+		int[] tgt = st.world(Level9Layout.LOT_NEAR + Level9Houses.V0 + 5, lotAlong + 8);
+		snapP1(context, game, name, new BlockPos(cam[0], floor + 2, cam[1]),
+				new Vec3(tgt[0] + 0.5, floor + 3.0, tgt[1] + 0.5), false);
+	}
+
+	private static void snapP1(ClientGameTestContext context, TestSingleplayerContext game, String name,
+			BlockPos cam, Vec3 lookAt, boolean fly) {
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			level.getChunk(cam);
+			p.setGameMode(GameType.CREATIVE);
+			p.getAbilities().mayfly = true;
+			p.getAbilities().flying = fly;
+			p.onUpdateAbilities();
+			p.teleportTo(level, cam.getX() + 0.5, cam.getY(), cam.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, lookAt);
+		});
+		game.getConnection().waitForChunksRender();
+		context.waitTicks(20);
+		shoot(context, game, name);
+	}
+
+	/** Phase 2 QA screenshots: upgraded architecture & interiors for all 9 settlements + treehouse bar. */
+	private static void upgradeP2(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		snapPlace(context, game, Level9Places.Kind.S93, Level9Places.DOORWAY, -4, 3, Level9Places.DOORWAY, Level9Places.BV0, 3, "l9_p2_s93_ext", false);
+		snapPlace(context, game, Level9Places.Kind.S93, 15, 11, 1, 15, 18, 2, "l9_p2_s93_int", false);
+		snapPlace(context, game, Level9Places.Kind.CLINIC, Level9Places.DOORWAY, -5, 4, Level9Places.DOORWAY, Level9Places.BV0, 4, "l9_p2_clinic_ext", true);
+		snapPlace(context, game, Level9Places.Kind.CLINIC, 15, 14, 1, Level9Places.BU1 - 2, Level9Places.BV0 + 1, 1, "l9_p2_clinic_int", false);
+		snapPlace(context, game, Level9Places.Kind.SHOP, 15, 11, 1, 15, 15, 2, "l9_p2_shop_int", false);
+		snapPlace(context, game, Level9Places.Kind.AEG, Level9Places.DOORWAY, -5, 4, Level9Places.DOORWAY, Level9Places.BV0, 3, "l9_p2_aeg_ext", true);
+		snapPlace(context, game, Level9Places.Kind.S94, 15, 15, -Level9Places.LAB_DEPTH + 1, 18, 16, -Level9Places.LAB_DEPTH + 2, "l9_p2_s94_lab", false);
+		snapPlace(context, game, Level9Places.Kind.CANNIBAL, Level9Places.FREEZER_U - 2, Level9Places.FREEZER_V - 3, 1,
+				Level9Places.FREEZER_U - 1, Level9Places.FREEZER_V, 2, "l9_p2_cannibal_kitchen", false);
+		snapPlace(context, game, Level9Places.Kind.TREEHOUSE, 12, 12, Level9Places.UP + 1, 12, 16, Level9Places.UP + 2, "l9_p2_treehouse_bar", false);
+		snapPlace(context, game, Level9Places.Kind.MEGCN, Level9Places.DOORWAY, -5, 6, Level9Places.DOORWAY, 4, 5, "l9_p2_megcn", true);
+		snapPlace(context, game, Level9Places.Kind.DAWN, Level9Places.DOORWAY, -5, 6, Level9Places.DOORWAY, 4, 6, "l9_p2_dawn", true);
+		server.runOnServer(s -> player(s).getAbilities().flying = false);
+	}
+
+	/** Phase 3 QA screenshots: back-band horrors, warped public halls, forest cottage, abandoned post, airport & highway landmarks. */
+	private static void upgradeP3(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		long seed = server.computeOnServer(s -> Level9ChunkGenerator.planSeed(((ServerLevel) player(s).level()).getChunkSource().randomState()));
+		int[] from = server.computeOnServer(s -> new int[] {player(s).getBlockX(), player(s).getBlockZ()});
+		int px = from[0], pz = from[1];
+
+		// 1. Back-band horrors (cocoon, clump, playground) + interlocked + 3 warped public variants
+		snapBackSite(context, game, seed, px, pz, Level9Sites.Kind.COCOON, Level9Back.DOOR_U, -4, 3, Level9Back.DOOR_U, Level9Back.ROW0_D / 2, 2, "l9_p3_cocoon", true);
+		snapBackSite(context, game, seed, px, pz, Level9Sites.Kind.CLUMP, Level9Back.DOOR_U, -4, 3, Level9Back.DOOR_U, Level9Back.ROW0_D / 2, 2, "l9_p3_clump", true);
+		snapBackSite(context, game, seed, px, pz, Level9Sites.Kind.PLAYGROUND, Level9Back.DOOR_U, -4, 3, Level9Back.TUBE_U0 + 4, Level9Back.TUBE_V, Level9Back.TUBE_DY, "l9_p3_playground", true);
+		snapBackSite(context, game, seed, px, pz, Level9Sites.Kind.INTERLOCKED, Level9Back.DOOR_U, -4, 3, Level9Back.DOOR_U, Level9Back.ROW0_D / 2, 3, "l9_p3_interlocked", true);
+		snapWarped(context, game, seed, px, pz, 0, "l9_p3_warped_market");
+		snapWarped(context, game, seed, px, pz, 1, "l9_p3_warped_gallery");
+		snapWarped(context, game, seed, px, pz, 2, "l9_p3_warped_hall");
+
+		// 2. Old 1600s forest cottage
+		BlockPos oldCam = Level9Back.find(seed, px, pz, Level9Sites.Kind.OLD, Level9Back.OLD_W / 2, -5, 3600);
+		if (oldCam != null) {
+			BlockPos oldTgt = Level9Back.find(seed, px, pz, Level9Sites.Kind.OLD, Level9Back.OLD_W / 2, Level9Back.OLD_D / 2, 3600);
+			snapP1(context, game, "l9_p3_old_cottage", oldCam.above(3), Vec3.atCenterOf(oldTgt.above(2)), true);
+		}
+
+		// 3. Abandoned forward post on residential lot
+		BlockPos postCam = null, postTgt = null;
+		for (int k = 0; k < 1600 && postCam == null; k++) {
+			int[] seg = Level9Layout.nearestSegment(seed, px + (k % 40) * 160 - 3200, pz + (k / 40) * 160 - 3200);
+			for (int side = -1; side <= 1 && postCam == null; side += 2) {
+				var st = new Level9Layout.Street(seg[0] == 1, seg[1], seg[2], 0, side, 0, true);
+				for (int lot = 0; lot < Level9Layout.LOTS && postCam == null; lot++) {
+					if (!Level9Sites.abandonedLot(seed, st, lot)) continue;
+					int along = Level9Layout.LOT_FROM + lot * Level9Layout.LOT_W + Level9Layout.DOOR_U;
+					int[] wTgt = st.world(Level9Layout.LOT_NEAR + 11, along);
+					var cTgt = Level9ChunkGenerator.column(seed, wTgt[0], wTgt[1], false);
+					if (cTgt.site() != null && cTgt.site().kind() == Level9Sites.Kind.ABANDONED_POST) {
+						int[] wCam = st.world(Level9Layout.LOT_NEAR + 1, along + 2);
+						postCam = new BlockPos(wCam[0], cTgt.site().floor() + 2, wCam[1]);
+						postTgt = new BlockPos(wTgt[0], cTgt.site().floor() + 2, wTgt[1]);
+					}
+				}
+			}
+		}
+		if (postCam != null) snapP1(context, game, "l9_p3_abandoned_post", postCam, Vec3.atCenterOf(postTgt), false);
+
+		// 4. Upgraded Airport + Highway Bridge + Highway Camp (and verify exits 283 / 36 when running solo section)
+		Level9Layout.Highway road = null;
+		for (int i = Math.floorDiv(px, Level9Layout.CELL) - 60; road == null; i++) {
+			if (Level9Layout.highwayLine(seed, i)) road = Level9Layout.section(seed, i, Math.floorDiv(pz, 40_000));
+		}
+		if (road != null) {
+			int az = Level9Highway.airportZ(seed, road);
+			int doorX = road.line() * Level9Layout.CELL - 1 - 12;
+			int lookX = road.line() * Level9Layout.CELL - 1 - (Level9Highway.TERMINAL_FAR - 3);
+			int airFloor = server.computeOnServer(s -> Level9ChunkGenerator.column(seed, doorX, az, false).site().floor());
+			snapP1(context, game, "l9_p3_airport", new BlockPos(doorX, airFloor + 2, az),
+					new Vec3(lookX + 0.5, airFloor + 3.0, az + 0.5), false);
+
+			int bx = road.line() * Level9Layout.CELL + 10;
+			BlockPos bridgeCam = null;
+			for (int p = 80; p < road.length() - 80 && bridgeCam == null; p += 16) {
+				int bz = road.start() + road.dir() * p;
+				var col = Level9ChunkGenerator.column(seed, bx, bz, false);
+				if (Level9Highway.bridge(seed, col)) {
+					bridgeCam = new BlockPos(bx + 2, col.ground() + 5, bz - road.dir() * 8);
+					snapP1(context, game, "l9_p3_highway_bridge", bridgeCam, new Vec3(bx - 5.0, col.ground() + 1.0, bz + 0.5), true);
+				}
+			}
+
+			int campX = road.line() * Level9Layout.CELL - 1 - 10;
+			for (int bucket = 0; bucket < 6; bucket++) {
+				int cz = road.start() + road.dir() * (bucket * Level9Highway.HUNTER_CAMP_EVERY + Level9Highway.HUNTER_CAMP_EVERY / 2);
+				int[] info = Level9Highway.camp(seed, campX, cz);
+				if (info != null) {
+					var col = Level9ChunkGenerator.column(seed, campX, cz, false);
+					if (col.site() != null && col.site().kind() == Level9Sites.Kind.HIGHWAY_CAMP) {
+						snapP1(context, game, "l9_p3_highway_camp", new BlockPos(campX + 5, col.site().floor() + 3, cz + 4),
+								new Vec3(campX - 1.0, col.site().floor() + 1.5, cz + 0.5), false);
+						break;
+					}
+				}
+			}
+
+			if (!TestFilter.section("b09")) {
+				if (!listening) {
+					listening = true;
+					dev.noclip.backrooms.core.LevelExits.onUse((player, level) -> USED.add(level));
+				}
+				int ax = road.line() * Level9Layout.CELL - 1 - 16;
+				BlockPos tube = Level9Back.find(seed, px, pz, Level9Sites.Kind.PLAYGROUND, Level9Back.TUBE_U0 + 3, Level9Back.TUBE_V, 2000);
+				server.runOnServer(s -> player(s).setGameMode(GameType.SURVIVAL));
+				if (tube != null) {
+					expectExit(context, game, "283", new int[] {tube.getX(), tube.getZ()}, tube.getY() + Level9Back.TUBE_DY, null, () -> { });
+				}
+				expectExit(context, game, "36", new int[] {ax, az}, airFloor + 1, null, () -> { });
+				server.runOnServer(s -> {
+					ServerPlayer p = player(s);
+					p.setGameMode(GameType.CREATIVE);
+					p.getAbilities().flying = false;
+					p.onUpdateAbilities();
+				});
+			}
+		}
+		server.runOnServer(s -> player(s).getAbilities().flying = false);
+	}
+
+	private static void snapBackSite(ClientGameTestContext context, TestSingleplayerContext game, long seed, int px, int pz,
+			Level9Sites.Kind kind, int cu, int cv, int cdy, int tu, int tv, int tdy, String name, boolean fly) {
+		BlockPos cam = Level9Back.find(seed, px, pz, kind, cu, cv, 3000);
+		BlockPos tgt = Level9Back.find(seed, px, pz, kind, tu, tv, 3000);
+		if (cam != null && tgt != null) {
+			snapP1(context, game, name, cam.above(cdy), Vec3.atCenterOf(tgt.above(tdy)), fly);
+		}
+	}
+
+	private static void snapWarped(ClientGameTestContext context, TestSingleplayerContext game, long seed, int px, int pz,
+			int variant, String name) {
+		BlockPos cam = Level9Back.findWarped(seed, px, pz, variant, Level9Back.DOOR_U, 3, 4800);
+		BlockPos tgt = Level9Back.findWarped(seed, px, pz, variant, 8, 11, 4800);
+		if (cam != null && tgt != null) {
+			snapP1(context, game, name, cam.above(1), Vec3.atCenterOf(tgt.above(2)), false);
+		}
+	}
+
+	/** Phase 4 QA: wave streetlight blackout, Site 9.3 short-handed notice & Chief/Recruiter, Shop Manager order, Any E. radar. */
+	private static void upgradeP4(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		// 1. Cascading wave streetlight blackout
+		int[] waveStats = new int[2];
+		BlockPos[] lampTarget = new BlockPos[1];
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			long seed = Level9ChunkGenerator.planSeed(level.getChunkSource().randomState());
+			BlockPos streetLamp = null;
+			for (int dx = -200; dx <= 200 && streetLamp == null; dx++) {
+				for (int dz = -200; dz <= 200 && streetLamp == null; dz++) {
+					var c = Level9ChunkGenerator.column(seed, p.getBlockX() + dx, p.getBlockZ() + dz);
+					if (Level9Streets.lampAt(c) && Level9Streets.mode(seed, c.x(), c.z()) == Level9Streets.LampMode.STEADY) {
+						streetLamp = new BlockPos(c.x(), c.ground() + 1, c.z());
+					}
+				}
+			}
+			if (streetLamp == null) throw new IllegalStateException("No steady lamp near player for wave blackout");
+			level.getChunk(streetLamp);
+			lampTarget[0] = streetLamp;
+			p.setGameMode(GameType.CREATIVE);
+			p.teleportTo(level, streetLamp.getX() + 3.0, streetLamp.getY() + 1.5, streetLamp.getZ() + 3.0, java.util.Set.of(), 135, 10, true);
+		});
+		game.getConnection().waitForChunksRender();
+		context.waitTicks(20);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			waveStats[0] = Level9Watch.find(level, p.blockPosition(), 40, 10,
+					st -> st.is(Level9Blocks.SODIUM_LAMP) && st.getValue(Level9LampBlock.LIT)).size();
+			waveStats[1] = Level9Watch.cascadeOut(level, p.position(), 40, 400, true);
+			if (waveStats[0] <= 0 || waveStats[1] <= 0) {
+				throw new IllegalStateException("Expected lit lamps near " + lampTarget[0] + ", got before=" + waveStats[0] + " queued=" + waveStats[1]);
+			}
+		});
+		context.waitTicks(80);
+		shoot(context, game, "l9_p4_wave_blackout");
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			int litAfter = Level9Watch.find((ServerLevel) p.level(), p.blockPosition(), 40, 10,
+					st -> st.is(Level9Blocks.SODIUM_LAMP) && st.getValue(Level9LampBlock.LIT)).size();
+			if (litAfter >= waveStats[0]) {
+				throw new IllegalStateException("Cascade wave did not turn off lamps (" + litAfter + " of " + waveStats[0] + ")");
+			}
+		});
+
+		// 2. Site 9.3 short-handed notice, Chief scavenge supply trade & Recruiter briefing
+		Level9Places.Place s93 = visit(context, game, Level9Places.Kind.S93, Level9Places.DOORWAY, -3, 1);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			Level9Camp.setShortHandedNow(level, s93, true);
+			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+					Vec3.atCenterOf(Level9Camp.pos(level, s93, Level9Places.DOORWAY - 2, 2).above(1)));
+			var notices = level.getEntitiesOfClass(net.minecraft.world.entity.Display.TextDisplay.class, Level9Camp.area(level, s93),
+					e -> e.entityTags().contains("l9_s93_short_notice"));
+			if (notices.isEmpty()) throw new IllegalStateException("Site 9.3 short-handed notice missing");
+		});
+		context.waitTicks(8);
+		shoot(context, game, "l9_p4_s93_short");
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			var people = Level9Camp.people(level, s93);
+			var chief = people.stream().filter(n -> Level9Camp.is(n, "chief")).findFirst().orElseThrow();
+			p.setGameMode(GameType.SURVIVAL);
+			p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 2));
+			dev.noclip.backrooms.core.rpg.PlayerRpg.set(p, dev.noclip.backrooms.core.rpg.PlayerRpg.get(p).addSanity(-30.0F));
+			float sanityBefore = dev.noclip.backrooms.core.rpg.PlayerRpg.get(p).sanity();
+			Level9Camp.interact(p, level, chief, net.minecraft.world.InteractionHand.MAIN_HAND);
+			if (dev.noclip.backrooms.core.rpg.PlayerRpg.get(p).sanity() <= sanityBefore) {
+				throw new IllegalStateException("Chief supply rest did not restore sanity");
+			}
+			p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+			Level9Camp.setShortHandedNow(level, s93, false);
+		});
+		context.waitTicks(12);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			var recruiter = Level9Camp.people(level, s93).stream().filter(n -> Level9Camp.is(n, "recruiter")).findFirst().orElseThrow();
+			Level9Camp.interact(p, level, recruiter, net.minecraft.world.InteractionHand.MAIN_HAND);
+			p.setGameMode(GameType.CREATIVE);
+		});
+
+		// 3. Village Shop manager rare supply pre-order & collection
+		Level9Places.Place shop = visit(context, game, Level9Places.Kind.SHOP, 15, 16, 1);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			var manager = Level9Camp.people(level, shop).stream().filter(n -> Level9Camp.is(n, "manager")).findFirst().orElseThrow();
+			dev.noclip.backrooms.core.economy.Economy.giveCoins(p, Level9Camp.ORDER_COINS);
+			Level9Camp.interact(p, level, manager, net.minecraft.world.InteractionHand.MAIN_HAND);
+			Level9Camp.readyOrderNow(p);
+		});
+		context.waitTicks(12);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			var manager = Level9Camp.people(level, shop).stream().filter(n -> Level9Camp.is(n, "manager")).findFirst().orElseThrow();
+			Level9Camp.interact(p, level, manager, net.minecraft.world.InteractionHand.MAIN_HAND);
+			boolean gotApple = p.getInventory().contains(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLDEN_APPLE));
+			if (!gotApple) throw new IllegalStateException("Manager pre-order did not deliver golden apple");
+		});
+
+		// 4. Treehouse Any E. live threat radar dialogue
+		Level9Places.Place tree = visit(context, game, Level9Places.Kind.TREEHOUSE, 12, 13, Level9Places.UP + 1);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			var anyE = Level9Camp.people(level, tree).stream().filter(n -> Level9Camp.is(n, "any_e")).findFirst().orElseThrow();
+			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, anyE.getEyePosition());
+			Level9Camp.interact(p, level, anyE, net.minecraft.world.InteractionHand.MAIN_HAND);
+		});
+		context.waitTicks(10);
+		shoot(context, game, "l9_p4_any_e");
+	}
+
+	private static void snapPlace(ClientGameTestContext context, TestSingleplayerContext game, Level9Places.Kind kind,
+			int cu, int cv, int cdy, int tu, int tv, int tdy, String name, boolean fly) {
+		Level9Places.Place o = visit(context, game, kind, cu, cv, cdy);
+		var server = game.getServer();
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.getAbilities().mayfly = true;
+			p.getAbilities().flying = fly;
+			p.onUpdateAbilities();
+			BlockPos cam = Level9Camp.pos((ServerLevel) p.level(), o, cu, cv).above(cdy);
+			p.teleportTo((ServerLevel) p.level(), cam.getX() + 0.5, cam.getY(), cam.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+			Vec3 tgt = Vec3.atCenterOf(Level9Camp.pos((ServerLevel) p.level(), o, tu, tv)).add(0, tdy, 0);
+			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, tgt);
+		});
+		game.getConnection().waitForChunksRender();
+		context.waitTicks(12);
+		shoot(context, game, name);
 	}
 
 	/** B10: Site 9.3 - its people fill in, the scavengers go out and come back (or not, and are replaced), its door leads to M.E.G. */

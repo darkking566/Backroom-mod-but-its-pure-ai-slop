@@ -18,7 +18,7 @@ final class Level3Plan {
 	static final int NORTH = 0, EAST = 1, SOUTH = 2, WEST = 3;
 	static final int[] DX = {0, 1, 0, -1}, DZ = {-1, 0, 1, 0};
 	private static final int EDGE_OPENINGS = 3;
-	private static final int PLAN = 301, EDGE = 302;
+	private static final int PLAN = 301, EDGE = 302, STATION_PHASE1_SALT = 317, STATION_PHASE2_SALT = 319;
 	private static final ConcurrentHashMap<Key, Level3Plan> CACHE = new ConcurrentHashMap<>();
 
 	enum HallKind {
@@ -41,7 +41,19 @@ final class Level3Plan {
 		/** U.E.C. Scylla Colony: dark, hostile research outpost with apparatus and locked crates. */
 		SCYLLA_COLONY,
 		/** Base Gamma itself: a whole walled town in the middle of its region, over every floor of the level (GammaLayout). */
-		GAMMA
+		GAMMA,
+		/** Central power-station control & dispatch room with wire-glass observation window. */
+		CONTROL_ROOM,
+		/** High-voltage transformer bay with cooling fins, ceramic bushings, copper busbars, and safety fence. */
+		TRANSFORMER_BAY,
+		/** Cooling water circulation pump room with centrifugal pumps, pressure gauges, and red gate valves. */
+		PUMP_ROOM,
+		/** Electrical/mechanical maintenance workshop with workbenches, pegboards, parts racks, and cable spools. */
+		WORKSHOP,
+		/** Shift technician locker & washroom with linked double-tall lockers, benches, utility sink, and timeclock. */
+		LOCKER_ROOM,
+		/** Emergency backup lead-acid battery room with acid-resistant tiles, battery racks, DC panel, and exhaust fans. */
+		BATTERY_ROOM
 	}
 
 	/** What joins a cell to the next one on one side. */
@@ -205,6 +217,50 @@ final class Level3Plan {
 			}
 			for (int attempt = 0; attempt < 40; attempt++) {
 				int i = 1 + random.nextInt(N - 1 - w), j = 1 + random.nextInt(N - 1 - h);
+				if (!free(i - 1, j - 1, w + 2, h + 2)) continue;
+				halls.add(new Hall(i, j, w, h, kind));
+				for (int a = i; a < i + w; a++) {
+					for (int b = j; b < j + h; b++) hallOf[cell(a, b)] = halls.size() - 1;
+				}
+				break;
+			}
+		}
+		// Place Phase 1 station halls with an independent RNG so existing bases and exits stay identical.
+		SplittableRandom phase1 = new SplittableRandom(Level3Layout.hash(seed, rx, rz, STATION_PHASE1_SALT));
+		HallKind[] phase1Pool = {HallKind.CONTROL_ROOM, HallKind.TRANSFORMER_BAY, HallKind.PUMP_ROOM};
+		for (int idx = phase1Pool.length - 1; idx > 0; idx--) {
+			int swap = phase1.nextInt(idx + 1);
+			HallKind tmp = phase1Pool[idx];
+			phase1Pool[idx] = phase1Pool[swap];
+			phase1Pool[swap] = tmp;
+		}
+		for (int n = 0; n < 2; n++) {
+			HallKind kind = phase1Pool[n];
+			int w = 2 + phase1.nextInt(2), h = 2;
+			for (int attempt = 0; attempt < 40; attempt++) {
+				int i = 1 + phase1.nextInt(N - 1 - w), j = 1 + phase1.nextInt(N - 1 - h);
+				if (!free(i - 1, j - 1, w + 2, h + 2)) continue;
+				halls.add(new Hall(i, j, w, h, kind));
+				for (int a = i; a < i + w; a++) {
+					for (int b = j; b < j + h; b++) hallOf[cell(a, b)] = halls.size() - 1;
+				}
+				break;
+			}
+		}
+		// Place Phase 2 logistics halls with an independent RNG as well.
+		SplittableRandom phase2 = new SplittableRandom(Level3Layout.hash(seed, rx, rz, STATION_PHASE2_SALT));
+		HallKind[] phase2Pool = {HallKind.WORKSHOP, HallKind.LOCKER_ROOM, HallKind.BATTERY_ROOM};
+		for (int idx = phase2Pool.length - 1; idx > 0; idx--) {
+			int swap = phase2.nextInt(idx + 1);
+			HallKind tmp = phase2Pool[idx];
+			phase2Pool[idx] = phase2Pool[swap];
+			phase2Pool[swap] = tmp;
+		}
+		for (int n = 0; n < 2; n++) {
+			HallKind kind = phase2Pool[n];
+			int w = 2, h = 2;
+			for (int attempt = 0; attempt < 40; attempt++) {
+				int i = 1 + phase2.nextInt(N - 1 - w), j = 1 + phase2.nextInt(N - 1 - h);
 				if (!free(i - 1, j - 1, w + 2, h + 2)) continue;
 				halls.add(new Hall(i, j, w, h, kind));
 				for (int a = i; a < i + w; a++) {

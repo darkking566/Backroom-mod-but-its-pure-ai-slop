@@ -81,6 +81,10 @@
 - EL3A 的儲物箱與貨運礦車打開有補給（`loot_table/chests/level2_supplies.json`，內容和停車場補給箱一樣）；EL3A 四角掛提燈；EL3A 與 Macchina 的箱子、講台、機櫃朝向每處不同
 - 寫實材質包的磚牆是長方形的順砌磚（以前用的 Bricks075A 照片其實是亂石牆）
 - 後加的貼圖補上 labPBR `_n`／`_s`（`tools/make_level2_polish.py`，要在其他 `make_level2*.py` 之後跑；重跑 `make_level2.py` 會蓋掉牆與地板的隨機轉向，要再跑一次這支）
+- **寫實機房擴充（Phase 1～4，2026-12-10 完成）**：
+  - 新增 6 種寫實機能機房（`BOOSTER_PUMP_ROOM` 加壓泵浦室、`VALVE_CONTROL_ROOM` 總閥調度室、`WATER_TREATMENT_ROOM` 軟水過濾藥劑間、`MAINTENANCE_SHOP` 機電維修工坊、`CREW_BOOTH` 維修班值勤休息室、`STEAM_MANIFOLD_ROOM` 蒸汽分汽缸站）並翻新既有 3 種舊房（`STORAGE`、`MACHINES`、`L_ROOM`，皆避開 `Level2PoiPlan` 與 Level 64 `EMPTY` 房間），**全 9 種房型各具 3 種差異化寫實變體（27 種組合）**，門口走廊牆面依朝向掛設 `utility_room_sign` 銘牌（共 9 類代碼）；
+  - 新增 28 種含基礎＋寫實雙套 64px 貼圖與 labPBR（`_n`／`_s`）的功能性機房方塊與地坪組件（含混凝土設備基座 `concrete_plinth`、排水溝蓋板 `floor_drain_grate`、雙聯手輪閥、遙測調度桌與流程背板、上下同步雙格更衣櫃、機械打卡鐘、巡檢值班桌、蒸汽分汽缸與疏水閥等，`Level2UtilityBlocks`）；由獨立腳本 `tools/make_level2_utility_phase1.py` / `phase2.py` / `phase3.py` 產生，不觸碰舊 `make_level2.py`；
+  - `Level2UtilityEvents` 復用 `Level2Sounds` 建立分區低調聲景，實作 4 項確定性微異常與跨空間聯動（孤身管內三連輕敲、手輪閥遠離後的對側洩壓嘶響、背對離開值勤室時雙格更衣櫃輕響虛掩、以及控制台依據真實 `Level2Heat` 氣候＋不爆座標數字的 `EL3A`／Level 3 出口八方位距離遙測線索）。
 
 ## 這一版還沒做
 

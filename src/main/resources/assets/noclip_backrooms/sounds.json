@@ -3109,6 +3109,292 @@
       }
     ]
   },
+  "light_guide.chime": {
+    "subtitle": "subtitles.noclip_backrooms.light_guide.chime",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 1.25,
+        "volume": 0.75
+      }
+    ]
+  },
+  "light_guide.dance": {
+    "subtitle": "subtitles.noclip_backrooms.light_guide.dance",
+    "sounds": [
+      {
+        "name": "minecraft:entity.allay.ambient_without_item",
+        "type": "event",
+        "pitch": 1.15,
+        "volume": 0.65
+      }
+    ]
+  },
+  "light_guide.warn": {
+    "subtitle": "subtitles.noclip_backrooms.light_guide.warn",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.resonate",
+        "type": "event",
+        "pitch": 1.45,
+        "volume": 0.85
+      }
+    ]
+  },
+  "light_guide.disturbed": {
+    "subtitle": "subtitles.noclip_backrooms.light_guide.disturbed",
+    "sounds": [
+      {
+        "name": "minecraft:entity.allay.hurt",
+        "type": "event",
+        "pitch": 1.25,
+        "volume": 0.75
+      }
+    ]
+  },
+  "xenon_marble.shatter": {
+    "subtitle": "subtitles.noclip_backrooms.xenon_marble.shatter",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 1.35,
+        "volume": 0.85
+      }
+    ]
+  },
+  "troglosidae.ambient": {
+    "subtitle": "subtitles.noclip_backrooms.troglosidae.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.spider.ambient",
+        "type": "event",
+        "pitch": 0.65,
+        "volume": 0.85
+      }
+    ]
+  },
+  "troglosidae.strike": {
+    "subtitle": "subtitles.noclip_backrooms.troglosidae.strike",
+    "sounds": [
+      {
+        "name": "minecraft:entity.spider.step",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 0.95
+      }
+    ]
+  },
+  "troglosidae.web": {
+    "subtitle": "subtitles.noclip_backrooms.troglosidae.web",
+    "sounds": [
+      {
+        "name": "minecraft:block.cobweb.place",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 0.85
+      }
+    ]
+  },
+  "troglosidae.water_recoil": {
+    "subtitle": "subtitles.noclip_backrooms.troglosidae.water_recoil",
+    "sounds": [
+      {
+        "name": "minecraft:entity.spider.hurt",
+        "type": "event",
+        "pitch": 1.45,
+        "volume": 0.9
+      }
+    ]
+  },
+  "troglosidae.hurt": {
+    "subtitle": "subtitles.noclip_backrooms.troglosidae.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.spider.hurt",
+        "type": "event",
+        "pitch": 0.68,
+        "volume": 0.9
+      }
+    ]
+  },
+  "troglosidae.death": {
+    "subtitle": "subtitles.noclip_backrooms.troglosidae.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.spider.death",
+        "type": "event",
+        "pitch": 0.62,
+        "volume": 0.95
+      }
+    ]
+  },
+  "cave_arachnid_swarm.ambient": {
+    "subtitle": "subtitles.noclip_backrooms.cave_arachnid_swarm.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.ambient",
+        "type": "event",
+        "pitch": 1.35,
+        "volume": 0.75
+      }
+    ]
+  },
+  "cave_arachnid_swarm.scuttle": {
+    "subtitle": "subtitles.noclip_backrooms.cave_arachnid_swarm.scuttle",
+    "sounds": [
+      {
+        "name": "minecraft:entity.spider.ambient",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "cave_arachnid_swarm.bite": {
+    "subtitle": "subtitles.noclip_backrooms.cave_arachnid_swarm.bite",
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.hurt",
+        "type": "event",
+        "pitch": 1.45,
+        "volume": 0.85
+      }
+    ]
+  },
+  "cave_arachnid_swarm.hurt": {
+    "subtitle": "subtitles.noclip_backrooms.cave_arachnid_swarm.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.endermite.hurt",
+        "type": "event",
+        "pitch": 1.25,
+        "volume": 0.85
+      }
+    ]
+  },
+  "cave_arachnid_swarm.death": {
+    "subtitle": "subtitles.noclip_backrooms.cave_arachnid_swarm.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.death",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 0.85
+      }
+    ]
+  },
+  "glyph_scorpion.ambient": {
+    "subtitle": "subtitles.noclip_backrooms.glyph_scorpion.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.spider.ambient",
+        "type": "event",
+        "pitch": 0.62,
+        "volume": 0.85
+      }
+    ]
+  },
+  "glyph_scorpion.pincer": {
+    "subtitle": "subtitles.noclip_backrooms.glyph_scorpion.pincer",
+    "sounds": [
+      {
+        "name": "minecraft:entity.shulker.hurt_closed",
+        "type": "event",
+        "pitch": 0.85,
+        "volume": 0.95
+      }
+    ]
+  },
+  "glyph_scorpion.sting": {
+    "subtitle": "subtitles.noclip_backrooms.glyph_scorpion.sting",
+    "sounds": [
+      {
+        "name": "minecraft:entity.bee.sting",
+        "type": "event",
+        "pitch": 0.65,
+        "volume": 1.0
+      }
+    ]
+  },
+  "glyph_scorpion.water_recoil": {
+    "subtitle": "subtitles.noclip_backrooms.glyph_scorpion.water_recoil",
+    "sounds": [
+      {
+        "name": "minecraft:entity.spider.hurt",
+        "type": "event",
+        "pitch": 1.35,
+        "volume": 0.95
+      }
+    ]
+  },
+  "glyph_scorpion.hurt": {
+    "subtitle": "subtitles.noclip_backrooms.glyph_scorpion.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.spider.hurt",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.95
+      }
+    ]
+  },
+  "glyph_scorpion.death": {
+    "subtitle": "subtitles.noclip_backrooms.glyph_scorpion.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.spider.death",
+        "type": "event",
+        "pitch": 0.52,
+        "volume": 1.0
+      }
+    ]
+  },
+  "hands_of_tar.ambient": {
+    "subtitle": "subtitles.noclip_backrooms.hands_of_tar.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:block.lava.pop",
+        "type": "event",
+        "pitch": 0.65,
+        "volume": 0.8
+      }
+    ]
+  },
+  "hands_of_tar.emerge": {
+    "subtitle": "subtitles.noclip_backrooms.hands_of_tar.emerge",
+    "sounds": [
+      {
+        "name": "minecraft:block.mud.break",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 1.0
+      }
+    ]
+  },
+  "hands_of_tar.grab": {
+    "subtitle": "subtitles.noclip_backrooms.hands_of_tar.grab",
+    "sounds": [
+      {
+        "name": "minecraft:block.honey_block.slide",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.95
+      }
+    ]
+  },
+  "hands_of_tar.recoil": {
+    "subtitle": "subtitles.noclip_backrooms.hands_of_tar.recoil",
+    "sounds": [
+      {
+        "name": "minecraft:block.mud.place",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      }
+    ]
+  },
   "l10_wind": {
     "subtitle": "subtitles.noclip_backrooms.level10.wind",
     "sounds": [
@@ -3172,6 +3458,1249 @@
         "attenuation_distance": 128,
         "volume": 1.0
       }
+    ]
+  },
+  "camo_crawler.ambient": {
+    "subtitle": "subtitles.noclip_backrooms.camo_crawler.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.ambient",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 0.65
+      }
+    ]
+  },
+  "camo_crawler.alert": {
+    "subtitle": "subtitles.noclip_backrooms.camo_crawler.alert",
+    "sounds": [
+      {
+        "name": "minecraft:entity.husk.ambient",
+        "type": "event",
+        "pitch": 1.35,
+        "volume": 0.9
+      }
+    ]
+  },
+  "camo_crawler.investigate": {
+    "subtitle": "subtitles.noclip_backrooms.camo_crawler.investigate",
+    "sounds": [
+      {
+        "name": "minecraft:block.calcite.step",
+        "type": "event",
+        "pitch": 0.75,
+        "volume": 0.8
+      }
+    ]
+  },
+  "camo_crawler.slash": {
+    "subtitle": "subtitles.noclip_backrooms.camo_crawler.slash",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.sweep",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.95
+      }
+    ]
+  },
+  "camo_crawler.hurt": {
+    "subtitle": "subtitles.noclip_backrooms.camo_crawler.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.husk.hurt",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.9
+      }
+    ]
+  },
+  "camo_crawler.death": {
+    "subtitle": "subtitles.noclip_backrooms.camo_crawler.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.husk.death",
+        "type": "event",
+        "pitch": 1.1,
+        "volume": 0.95
+      }
+    ]
+  },
+  "dunkling.ambient": {
+    "subtitle": "subtitles.noclip_backrooms.dunkling.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.sniffer.idle",
+        "type": "event",
+        "pitch": 1.35,
+        "volume": 0.65
+      }
+    ]
+  },
+  "dunkling.shy": {
+    "subtitle": "subtitles.noclip_backrooms.dunkling.shy",
+    "sounds": [
+      {
+        "name": "minecraft:entity.sniffer.scenting",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.75
+      }
+    ]
+  },
+  "dunkling.tame": {
+    "subtitle": "subtitles.noclip_backrooms.dunkling.tame",
+    "sounds": [
+      {
+        "name": "minecraft:entity.sniffer.happy",
+        "type": "event",
+        "pitch": 1.35,
+        "volume": 0.85
+      }
+    ]
+  },
+  "dunkling.ram": {
+    "subtitle": "subtitles.noclip_backrooms.dunkling.ram",
+    "sounds": [
+      {
+        "name": "minecraft:entity.goat.ram_impact",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 0.9
+      }
+    ]
+  },
+  "dunkling.hurt": {
+    "subtitle": "subtitles.noclip_backrooms.dunkling.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.sniffer.hurt",
+        "type": "event",
+        "pitch": 1.25,
+        "volume": 0.85
+      }
+    ]
+  },
+  "dunkling.death": {
+    "subtitle": "subtitles.noclip_backrooms.dunkling.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.sniffer.death",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.9
+      }
+    ]
+  },
+  "land_shrimp.ambient": {
+    "subtitle": "subtitles.noclip_backrooms.land_shrimp.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.axolotl.idle_water",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.5
+      }
+    ]
+  },
+  "land_shrimp.split": {
+    "subtitle": "subtitles.noclip_backrooms.land_shrimp.split",
+    "sounds": [
+      {
+        "name": "minecraft:entity.slime.squish_small",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 0.8
+      }
+    ]
+  },
+  "land_shrimp.hurt": {
+    "subtitle": "subtitles.noclip_backrooms.land_shrimp.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.axolotl.hurt",
+        "type": "event",
+        "pitch": 1.25,
+        "volume": 0.7
+      }
+    ]
+  },
+  "land_shrimp.death": {
+    "subtitle": "subtitles.noclip_backrooms.land_shrimp.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.axolotl.death",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.75
+      }
+    ]
+  },
+  "favored_bird.ambient": {
+    "subtitle": "subtitles.noclip_backrooms.favored_bird.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.allay.ambient_without_item",
+        "type": "event",
+        "pitch": 0.65,
+        "volume": 0.7
+      }
+    ]
+  },
+  "favored_bird.lure": {
+    "subtitle": "subtitles.noclip_backrooms.favored_bird.lure",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 1.35,
+        "volume": 0.85
+      }
+    ]
+  },
+  "favored_bird.strike": {
+    "subtitle": "subtitles.noclip_backrooms.favored_bird.strike",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.crit",
+        "type": "event",
+        "pitch": 1.25,
+        "volume": 0.9
+      }
+    ]
+  },
+  "favored_bird.hurt": {
+    "subtitle": "subtitles.noclip_backrooms.favored_bird.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.parrot.hurt",
+        "type": "event",
+        "pitch": 0.65,
+        "volume": 0.85
+      }
+    ]
+  },
+  "favored_bird.death": {
+    "subtitle": "subtitles.noclip_backrooms.favored_bird.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.parrot.death",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.9
+      }
+    ]
+  },
+  "eyeless_fish.ambient": {
+    "subtitle": "subtitles.noclip_backrooms.eyeless_fish.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.cod.flop",
+        "type": "event",
+        "pitch": 1.15,
+        "volume": 0.45
+      }
+    ]
+  },
+  "eyeless_fish.hurt": {
+    "subtitle": "subtitles.noclip_backrooms.eyeless_fish.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.cod.hurt",
+        "type": "event",
+        "pitch": 1.15,
+        "volume": 0.65
+      }
+    ]
+  },
+  "eyeless_fish.death": {
+    "subtitle": "subtitles.noclip_backrooms.eyeless_fish.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.cod.death",
+        "type": "event",
+        "pitch": 1.1,
+        "volume": 0.7
+      }
+    ]
+  },
+  "cave_shrimp.ambient": {
+    "subtitle": "subtitles.noclip_backrooms.cave_shrimp.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.step",
+        "type": "event",
+        "pitch": 1.65,
+        "volume": 0.3
+      }
+    ]
+  },
+  "cave_shrimp.hurt": {
+    "subtitle": "subtitles.noclip_backrooms.cave_shrimp.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.hurt",
+        "type": "event",
+        "pitch": 1.45,
+        "volume": 0.55
+      }
+    ]
+  },
+  "cave_shrimp.death": {
+    "subtitle": "subtitles.noclip_backrooms.cave_shrimp.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.death",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.6
+      }
+    ]
+  },
+  "cave_newt.ambient": {
+    "subtitle": "subtitles.noclip_backrooms.cave_newt.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.axolotl.idle_water",
+        "type": "event",
+        "pitch": 1.25,
+        "volume": 0.45
+      }
+    ]
+  },
+  "cave_newt.hurt": {
+    "subtitle": "subtitles.noclip_backrooms.cave_newt.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.axolotl.hurt",
+        "type": "event",
+        "pitch": 1.25,
+        "volume": 0.65
+      }
+    ]
+  },
+  "cave_newt.death": {
+    "subtitle": "subtitles.noclip_backrooms.cave_newt.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.axolotl.death",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.7
+      }
+    ]
+  },
+  "watch_watcher.ambient": {
+    "subtitle": "subtitles.noclip_backrooms.watch_watcher.ambient",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/watch_watcher/ambient_1",
+        "attenuation_distance": 24,
+        "volume": 0.65
+      },
+      {
+        "name": "noclip_backrooms:monsters/watch_watcher/ambient_2",
+        "attenuation_distance": 24,
+        "volume": 0.65
+      },
+      {
+        "name": "noclip_backrooms:monsters/watch_watcher/ambient_3",
+        "attenuation_distance": 24,
+        "volume": 0.65
+      }
+    ]
+  },
+  "watch_watcher.charge": {
+    "subtitle": "subtitles.noclip_backrooms.watch_watcher.charge",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/watch_watcher/charge_1",
+        "attenuation_distance": 32,
+        "volume": 1.1
+      },
+      {
+        "name": "noclip_backrooms:monsters/watch_watcher/charge_2",
+        "attenuation_distance": 32,
+        "volume": 1.1
+      },
+      {
+        "name": "noclip_backrooms:monsters/watch_watcher/charge_3",
+        "attenuation_distance": 32,
+        "volume": 1.1
+      }
+    ]
+  },
+  "watch_watcher.beam": {
+    "subtitle": "subtitles.noclip_backrooms.watch_watcher.beam",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/watch_watcher/beam_1",
+        "attenuation_distance": 36,
+        "volume": 1.0
+      },
+      {
+        "name": "noclip_backrooms:monsters/watch_watcher/beam_2",
+        "attenuation_distance": 36,
+        "volume": 1.0
+      },
+      {
+        "name": "noclip_backrooms:monsters/watch_watcher/beam_3",
+        "attenuation_distance": 36,
+        "volume": 1.0
+      }
+    ]
+  },
+  "watch_strider.ambient": {
+    "subtitle": "subtitles.noclip_backrooms.watch_strider.ambient",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/watch_strider/ambient_1",
+        "attenuation_distance": 26,
+        "volume": 0.85
+      },
+      {
+        "name": "noclip_backrooms:monsters/watch_strider/ambient_2",
+        "attenuation_distance": 26,
+        "volume": 0.85
+      },
+      {
+        "name": "noclip_backrooms:monsters/watch_strider/ambient_3",
+        "attenuation_distance": 26,
+        "volume": 0.85
+      }
+    ]
+  },
+  "watch_strider.grab": {
+    "subtitle": "subtitles.noclip_backrooms.watch_strider.grab",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/watch_strider/grab_1",
+        "attenuation_distance": 26,
+        "volume": 1.0
+      },
+      {
+        "name": "noclip_backrooms:monsters/watch_strider/grab_2",
+        "attenuation_distance": 26,
+        "volume": 1.0
+      },
+      {
+        "name": "noclip_backrooms:monsters/watch_strider/grab_3",
+        "attenuation_distance": 26,
+        "volume": 1.0
+      }
+    ]
+  },
+  "watch_strider.stun": {
+    "subtitle": "subtitles.noclip_backrooms.watch_strider.stun",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/watch_strider/stun_1",
+        "attenuation_distance": 24,
+        "volume": 0.95
+      },
+      {
+        "name": "noclip_backrooms:monsters/watch_strider/stun_2",
+        "attenuation_distance": 24,
+        "volume": 0.95
+      },
+      {
+        "name": "noclip_backrooms:monsters/watch_strider/stun_3",
+        "attenuation_distance": 24,
+        "volume": 0.95
+      }
+    ]
+  },
+  "watch_strider.hurt": {
+    "subtitle": "subtitles.noclip_backrooms.watch_strider.hurt",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/watch_strider/hurt_1",
+        "attenuation_distance": 24,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:monsters/watch_strider/hurt_2",
+        "attenuation_distance": 24,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:monsters/watch_strider/hurt_3",
+        "attenuation_distance": 24,
+        "volume": 0.9
+      }
+    ]
+  },
+  "watch_strider.death": {
+    "subtitle": "subtitles.noclip_backrooms.watch_strider.death",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/watch_strider/death_1",
+        "attenuation_distance": 28,
+        "volume": 0.95
+      },
+      {
+        "name": "noclip_backrooms:monsters/watch_strider/death_2",
+        "attenuation_distance": 28,
+        "volume": 0.95
+      }
+    ]
+  },
+  "watch_swimmer.ambient": {
+    "subtitle": "subtitles.noclip_backrooms.watch_swimmer.ambient",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/watch_swimmer/ambient_1",
+        "attenuation_distance": 22,
+        "volume": 0.85
+      },
+      {
+        "name": "noclip_backrooms:monsters/watch_swimmer/ambient_2",
+        "attenuation_distance": 22,
+        "volume": 0.85
+      },
+      {
+        "name": "noclip_backrooms:monsters/watch_swimmer/ambient_3",
+        "attenuation_distance": 22,
+        "volume": 0.85
+      }
+    ]
+  },
+  "watch_swimmer.drag": {
+    "subtitle": "subtitles.noclip_backrooms.watch_swimmer.drag",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/watch_swimmer/drag_1",
+        "attenuation_distance": 28,
+        "volume": 0.95
+      },
+      {
+        "name": "noclip_backrooms:monsters/watch_swimmer/drag_2",
+        "attenuation_distance": 28,
+        "volume": 0.95
+      },
+      {
+        "name": "noclip_backrooms:monsters/watch_swimmer/drag_3",
+        "attenuation_distance": 28,
+        "volume": 0.95
+      }
+    ]
+  },
+  "watch_swimmer.hurt": {
+    "subtitle": "subtitles.noclip_backrooms.watch_swimmer.hurt",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/watch_swimmer/hurt_1",
+        "attenuation_distance": 22,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:monsters/watch_swimmer/hurt_2",
+        "attenuation_distance": 22,
+        "volume": 0.9
+      }
+    ]
+  },
+  "watch_swimmer.death": {
+    "subtitle": "subtitles.noclip_backrooms.watch_swimmer.death",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/watch_swimmer/death_1",
+        "attenuation_distance": 24,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:monsters/watch_swimmer/death_2",
+        "attenuation_distance": 24,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.the_mangled.ambient": {
+    "subtitle": "subtitles.noclip_backrooms.entity.the_mangled.ambient",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/the_mangled/ambient_1",
+        "attenuation_distance": 26,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:monsters/the_mangled/ambient_2",
+        "attenuation_distance": 26,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:monsters/the_mangled/ambient_3",
+        "attenuation_distance": 26,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.the_mangled.groan": {
+    "subtitle": "subtitles.noclip_backrooms.entity.the_mangled.groan",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/the_mangled/groan_1",
+        "attenuation_distance": 32,
+        "volume": 1.1
+      },
+      {
+        "name": "noclip_backrooms:monsters/the_mangled/groan_2",
+        "attenuation_distance": 32,
+        "volume": 1.1
+      },
+      {
+        "name": "noclip_backrooms:monsters/the_mangled/groan_3",
+        "attenuation_distance": 32,
+        "volume": 1.1
+      }
+    ]
+  },
+  "entity.the_mangled.snatch": {
+    "subtitle": "subtitles.noclip_backrooms.entity.the_mangled.snatch",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/the_mangled/snatch_1",
+        "attenuation_distance": 28,
+        "volume": 1.1
+      },
+      {
+        "name": "noclip_backrooms:monsters/the_mangled/snatch_2",
+        "attenuation_distance": 28,
+        "volume": 1.1
+      },
+      {
+        "name": "noclip_backrooms:monsters/the_mangled/snatch_3",
+        "attenuation_distance": 28,
+        "volume": 1.1
+      }
+    ]
+  },
+  "entity.the_mangled.stomp": {
+    "subtitle": "subtitles.noclip_backrooms.entity.the_mangled.stomp",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/the_mangled/stomp_1",
+        "attenuation_distance": 28,
+        "volume": 1.1
+      },
+      {
+        "name": "noclip_backrooms:monsters/the_mangled/stomp_2",
+        "attenuation_distance": 28,
+        "volume": 1.1
+      },
+      {
+        "name": "noclip_backrooms:monsters/the_mangled/stomp_3",
+        "attenuation_distance": 28,
+        "volume": 1.1
+      }
+    ]
+  },
+  "entity.lumen_of_darkness.ambient": {
+    "subtitle": "subtitles.noclip_backrooms.entity.lumen_of_darkness.ambient",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/lumen_of_darkness/ambient_1",
+        "attenuation_distance": 24,
+        "volume": 0.75
+      },
+      {
+        "name": "noclip_backrooms:monsters/lumen_of_darkness/ambient_2",
+        "attenuation_distance": 24,
+        "volume": 0.75
+      },
+      {
+        "name": "noclip_backrooms:monsters/lumen_of_darkness/ambient_3",
+        "attenuation_distance": 24,
+        "volume": 0.75
+      }
+    ]
+  },
+  "entity.lumen_of_darkness.lure": {
+    "subtitle": "subtitles.noclip_backrooms.entity.lumen_of_darkness.lure",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/lumen_of_darkness/lure_1",
+        "attenuation_distance": 28,
+        "volume": 0.85
+      },
+      {
+        "name": "noclip_backrooms:monsters/lumen_of_darkness/lure_2",
+        "attenuation_distance": 28,
+        "volume": 0.85
+      },
+      {
+        "name": "noclip_backrooms:monsters/lumen_of_darkness/lure_3",
+        "attenuation_distance": 28,
+        "volume": 0.85
+      }
+    ]
+  },
+  "entity.lumen_of_darkness.pounce": {
+    "subtitle": "subtitles.noclip_backrooms.entity.lumen_of_darkness.pounce",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/lumen_of_darkness/pounce_1",
+        "attenuation_distance": 26,
+        "volume": 1.0
+      },
+      {
+        "name": "noclip_backrooms:monsters/lumen_of_darkness/pounce_2",
+        "attenuation_distance": 26,
+        "volume": 1.0
+      },
+      {
+        "name": "noclip_backrooms:monsters/lumen_of_darkness/pounce_3",
+        "attenuation_distance": 26,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.lumen_of_darkness.reveal": {
+    "subtitle": "subtitles.noclip_backrooms.entity.lumen_of_darkness.reveal",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/lumen_of_darkness/reveal_1",
+        "attenuation_distance": 28,
+        "volume": 0.95
+      },
+      {
+        "name": "noclip_backrooms:monsters/lumen_of_darkness/reveal_2",
+        "attenuation_distance": 28,
+        "volume": 0.95
+      }
+    ]
+  },
+  "entity.the_bystander.whisper": {
+    "subtitle": "subtitles.noclip_backrooms.entity.the_bystander.whisper",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/the_bystander/whisper_1",
+        "attenuation_distance": 26,
+        "volume": 0.65
+      },
+      {
+        "name": "noclip_backrooms:monsters/the_bystander/whisper_2",
+        "attenuation_distance": 26,
+        "volume": 0.65
+      },
+      {
+        "name": "noclip_backrooms:monsters/the_bystander/whisper_3",
+        "attenuation_distance": 26,
+        "volume": 0.65
+      }
+    ]
+  },
+  "entity.the_bystander.vanish": {
+    "subtitle": "subtitles.noclip_backrooms.entity.the_bystander.vanish",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/the_bystander/vanish_1",
+        "attenuation_distance": 24,
+        "volume": 0.65
+      },
+      {
+        "name": "noclip_backrooms:monsters/the_bystander/vanish_2",
+        "attenuation_distance": 24,
+        "volume": 0.65
+      },
+      {
+        "name": "noclip_backrooms:monsters/the_bystander/vanish_3",
+        "attenuation_distance": 24,
+        "volume": 0.65
+      }
+    ]
+  },
+  "entity.transporter.ambient": {
+    "subtitle": "subtitles.noclip_backrooms.entity.transporter.ambient",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/transporter/ambient_1",
+        "attenuation_distance": 22,
+        "volume": 0.7
+      },
+      {
+        "name": "noclip_backrooms:monsters/transporter/ambient_2",
+        "attenuation_distance": 22,
+        "volume": 0.7
+      },
+      {
+        "name": "noclip_backrooms:monsters/transporter/ambient_3",
+        "attenuation_distance": 22,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.transporter.lock": {
+    "subtitle": "subtitles.noclip_backrooms.entity.transporter.lock",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/transporter/lock_1",
+        "attenuation_distance": 26,
+        "volume": 0.85
+      },
+      {
+        "name": "noclip_backrooms:monsters/transporter/lock_2",
+        "attenuation_distance": 26,
+        "volume": 0.85
+      },
+      {
+        "name": "noclip_backrooms:monsters/transporter/lock_3",
+        "attenuation_distance": 26,
+        "volume": 0.85
+      }
+    ]
+  },
+  "entity.transporter.clip": {
+    "subtitle": "subtitles.noclip_backrooms.entity.transporter.clip",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/transporter/clip_1",
+        "attenuation_distance": 32,
+        "volume": 1.15
+      },
+      {
+        "name": "noclip_backrooms:monsters/transporter/clip_2",
+        "attenuation_distance": 32,
+        "volume": 1.15
+      },
+      {
+        "name": "noclip_backrooms:monsters/transporter/clip_3",
+        "attenuation_distance": 32,
+        "volume": 1.15
+      }
+    ]
+  },
+  "entity.transporter.hurt": {
+    "subtitle": "subtitles.noclip_backrooms.entity.transporter.hurt",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/transporter/hurt_1",
+        "attenuation_distance": 22,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:monsters/transporter/hurt_2",
+        "attenuation_distance": 22,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.warning_kite.cheer": {
+    "subtitle": "subtitles.noclip_backrooms.entity.warning_kite.cheer",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/warning_kite/cheer_1",
+        "attenuation_distance": 36,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:monsters/warning_kite/cheer_2",
+        "attenuation_distance": 36,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:monsters/warning_kite/cheer_3",
+        "attenuation_distance": 36,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:monsters/warning_kite/cheer_4",
+        "attenuation_distance": 36,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.warning_kite.flutter": {
+    "subtitle": "subtitles.noclip_backrooms.entity.warning_kite.flutter",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/warning_kite/flutter_1",
+        "attenuation_distance": 20,
+        "volume": 0.55
+      },
+      {
+        "name": "noclip_backrooms:monsters/warning_kite/flutter_2",
+        "attenuation_distance": 20,
+        "volume": 0.55
+      },
+      {
+        "name": "noclip_backrooms:monsters/warning_kite/flutter_3",
+        "attenuation_distance": 20,
+        "volume": 0.55
+      }
+    ]
+  },
+  "entity.warning_kite.pop": {
+    "subtitle": "subtitles.noclip_backrooms.entity.warning_kite.pop",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/warning_kite/pop_1",
+        "attenuation_distance": 28,
+        "volume": 0.95
+      },
+      {
+        "name": "noclip_backrooms:monsters/warning_kite/pop_2",
+        "attenuation_distance": 28,
+        "volume": 0.95
+      },
+      {
+        "name": "noclip_backrooms:monsters/warning_kite/pop_3",
+        "attenuation_distance": 28,
+        "volume": 0.95
+      }
+    ]
+  },
+  "entity.predatory_door.creak": {
+    "subtitle": "subtitles.noclip_backrooms.entity.predatory_door.creak",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/predatory_door/creak_1",
+        "attenuation_distance": 24,
+        "volume": 0.95
+      },
+      {
+        "name": "noclip_backrooms:monsters/predatory_door/creak_2",
+        "attenuation_distance": 24,
+        "volume": 0.95
+      },
+      {
+        "name": "noclip_backrooms:monsters/predatory_door/creak_3",
+        "attenuation_distance": 24,
+        "volume": 0.95
+      },
+      {
+        "name": "noclip_backrooms:monsters/predatory_door/creak_4",
+        "attenuation_distance": 24,
+        "volume": 0.95
+      }
+    ]
+  },
+  "entity.predatory_door.snap": {
+    "subtitle": "subtitles.noclip_backrooms.entity.predatory_door.snap",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/predatory_door/snap_1",
+        "attenuation_distance": 28,
+        "volume": 1.15
+      },
+      {
+        "name": "noclip_backrooms:monsters/predatory_door/snap_2",
+        "attenuation_distance": 28,
+        "volume": 1.15
+      },
+      {
+        "name": "noclip_backrooms:monsters/predatory_door/snap_3",
+        "attenuation_distance": 28,
+        "volume": 1.15
+      }
+    ]
+  },
+  "entity.predatory_door.hurt": {
+    "subtitle": "subtitles.noclip_backrooms.entity.predatory_door.hurt",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/predatory_door/hurt_1",
+        "attenuation_distance": 22,
+        "volume": 0.95
+      },
+      {
+        "name": "noclip_backrooms:monsters/predatory_door/hurt_2",
+        "attenuation_distance": 22,
+        "volume": 0.95
+      },
+      {
+        "name": "noclip_backrooms:monsters/predatory_door/hurt_3",
+        "attenuation_distance": 22,
+        "volume": 0.95
+      }
+    ]
+  },
+  "entity.franken_spider.ambient": {
+    "subtitle": "subtitles.noclip_backrooms.entity.franken_spider.ambient",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/franken_spider/ambient_1",
+        "attenuation_distance": 22,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:monsters/franken_spider/ambient_2",
+        "attenuation_distance": 22,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:monsters/franken_spider/ambient_3",
+        "attenuation_distance": 22,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.franken_spider.bite": {
+    "subtitle": "subtitles.noclip_backrooms.entity.franken_spider.bite",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/franken_spider/bite_1",
+        "attenuation_distance": 24,
+        "volume": 1.0
+      },
+      {
+        "name": "noclip_backrooms:monsters/franken_spider/bite_2",
+        "attenuation_distance": 24,
+        "volume": 1.0
+      },
+      {
+        "name": "noclip_backrooms:monsters/franken_spider/bite_3",
+        "attenuation_distance": 24,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.franken_spider.sizzle": {
+    "subtitle": "subtitles.noclip_backrooms.entity.franken_spider.sizzle",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/franken_spider/sizzle_1",
+        "attenuation_distance": 26,
+        "volume": 1.1
+      },
+      {
+        "name": "noclip_backrooms:monsters/franken_spider/sizzle_2",
+        "attenuation_distance": 26,
+        "volume": 1.1
+      },
+      {
+        "name": "noclip_backrooms:monsters/franken_spider/sizzle_3",
+        "attenuation_distance": 26,
+        "volume": 1.1
+      }
+    ]
+  },
+  "entity.franken_spider.hurt": {
+    "subtitle": "subtitles.noclip_backrooms.entity.franken_spider.hurt",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/franken_spider/hurt_1",
+        "attenuation_distance": 22,
+        "volume": 0.95
+      },
+      {
+        "name": "noclip_backrooms:monsters/franken_spider/hurt_2",
+        "attenuation_distance": 22,
+        "volume": 0.95
+      },
+      {
+        "name": "noclip_backrooms:monsters/franken_spider/hurt_3",
+        "attenuation_distance": 22,
+        "volume": 0.95
+      }
+    ]
+  },
+  "entity.jack_o_lantern.ambient": {
+    "subtitle": "subtitles.noclip_backrooms.entity.jack_o_lantern.ambient",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/jack_o_lantern/ambient_1",
+        "attenuation_distance": 22,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:monsters/jack_o_lantern/ambient_2",
+        "attenuation_distance": 22,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:monsters/jack_o_lantern/ambient_3",
+        "attenuation_distance": 22,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.jack_o_lantern.charge": {
+    "subtitle": "subtitles.noclip_backrooms.entity.jack_o_lantern.charge",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/jack_o_lantern/charge_1",
+        "attenuation_distance": 28,
+        "volume": 1.0
+      },
+      {
+        "name": "noclip_backrooms:monsters/jack_o_lantern/charge_2",
+        "attenuation_distance": 28,
+        "volume": 1.0
+      },
+      {
+        "name": "noclip_backrooms:monsters/jack_o_lantern/charge_3",
+        "attenuation_distance": 28,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.jack_o_lantern.burst": {
+    "subtitle": "subtitles.noclip_backrooms.entity.jack_o_lantern.burst",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/jack_o_lantern/burst_1",
+        "attenuation_distance": 30,
+        "volume": 1.1
+      },
+      {
+        "name": "noclip_backrooms:monsters/jack_o_lantern/burst_2",
+        "attenuation_distance": 30,
+        "volume": 1.1
+      },
+      {
+        "name": "noclip_backrooms:monsters/jack_o_lantern/burst_3",
+        "attenuation_distance": 30,
+        "volume": 1.1
+      }
+    ]
+  },
+  "entity.jack_o_lantern.hurt": {
+    "subtitle": "subtitles.noclip_backrooms.entity.jack_o_lantern.hurt",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/jack_o_lantern/hurt_1",
+        "attenuation_distance": 22,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:monsters/jack_o_lantern/hurt_2",
+        "attenuation_distance": 22,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:monsters/jack_o_lantern/hurt_3",
+        "attenuation_distance": 22,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.jovial.giggle": {
+    "subtitle": "subtitles.noclip_backrooms.entity.jovial.giggle",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/jovial/giggle_1",
+        "attenuation_distance": 28,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:monsters/jovial/giggle_2",
+        "attenuation_distance": 28,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:monsters/jovial/giggle_3",
+        "attenuation_distance": 28,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:monsters/jovial/giggle_4",
+        "attenuation_distance": 28,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.jovial.skip": {
+    "subtitle": "subtitles.noclip_backrooms.entity.jovial.skip",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/jovial/skip_1",
+        "attenuation_distance": 22,
+        "volume": 0.75
+      },
+      {
+        "name": "noclip_backrooms:monsters/jovial/skip_2",
+        "attenuation_distance": 22,
+        "volume": 0.75
+      },
+      {
+        "name": "noclip_backrooms:monsters/jovial/skip_3",
+        "attenuation_distance": 22,
+        "volume": 0.75
+      }
+    ]
+  },
+  "entity.jovial.strike": {
+    "subtitle": "subtitles.noclip_backrooms.entity.jovial.strike",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/jovial/strike_1",
+        "attenuation_distance": 26,
+        "volume": 0.95
+      },
+      {
+        "name": "noclip_backrooms:monsters/jovial/strike_2",
+        "attenuation_distance": 26,
+        "volume": 0.95
+      },
+      {
+        "name": "noclip_backrooms:monsters/jovial/strike_3",
+        "attenuation_distance": 26,
+        "volume": 0.95
+      }
+    ]
+  },
+  "entity.jovial.hurt": {
+    "subtitle": "subtitles.noclip_backrooms.entity.jovial.hurt",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:monsters/jovial/hurt_1",
+        "attenuation_distance": 24,
+        "volume": 0.9
+      },
+      {
+        "name": "noclip_backrooms:monsters/jovial/hurt_2",
+        "attenuation_distance": 24,
+        "volume": 0.9
+      }
+    ]
+  },
+  "level9.forest_call": {
+    "subtitle": "subtitles.noclip_backrooms.level9.forest_call",
+    "sounds": [
+      { "name": "noclip_backrooms:level9/forest_call_1", "attenuation_distance": 36, "volume": 0.9 },
+      { "name": "noclip_backrooms:level9/forest_call_2", "attenuation_distance": 36, "volume": 0.9 }
+    ]
+  },
+  "level9.tv_static": {
+    "subtitle": "subtitles.noclip_backrooms.level9.tv_static",
+    "sounds": [
+      { "name": "noclip_backrooms:level9/tv_static_1", "attenuation_distance": 16, "volume": 0.75 },
+      { "name": "noclip_backrooms:level9/tv_static_2", "attenuation_distance": 16, "volume": 0.75 }
+    ]
+  },
+  "level9.sodium_hum": {
+    "subtitle": "subtitles.noclip_backrooms.level9.sodium_hum",
+    "sounds": [
+      { "name": "noclip_backrooms:level9/sodium_hum", "attenuation_distance": 14, "volume": 0.55 }
+    ]
+  },
+  "level9.lamp_snap_off": {
+    "subtitle": "subtitles.noclip_backrooms.level9.lamp_snap_off",
+    "sounds": [
+      { "name": "noclip_backrooms:level9/lamp_snap_off_1", "attenuation_distance": 28, "volume": 0.85 },
+      { "name": "noclip_backrooms:level9/lamp_snap_off_2", "attenuation_distance": 28, "volume": 0.85 }
+    ]
+  },
+  "level9.suburb_wind": {
+    "subtitle": "subtitles.noclip_backrooms.level9.suburb_wind",
+    "sounds": [
+      { "name": "noclip_backrooms:level9/suburb_wind_1", "attenuation_distance": 18, "volume": 0.5 },
+      { "name": "noclip_backrooms:level9/suburb_wind_2", "attenuation_distance": 18, "volume": 0.5 }
+    ]
+  },
+  "level9.house_creak": {
+    "subtitle": "subtitles.noclip_backrooms.level9.house_creak",
+    "sounds": [
+      { "name": "noclip_backrooms:level9/house_creak_1", "attenuation_distance": 16, "volume": 0.65 },
+      { "name": "noclip_backrooms:level9/house_creak_2", "attenuation_distance": 16, "volume": 0.65 }
+    ]
+  },
+  "level9.dawn_party_muffled": {
+    "subtitle": "subtitles.noclip_backrooms.level9.dawn_party_muffled",
+    "sounds": [
+      { "name": "noclip_backrooms:level9/dawn_party_muffled_1", "attenuation_distance": 42, "volume": 0.8 },
+      { "name": "noclip_backrooms:level9/dawn_party_muffled_2", "attenuation_distance": 42, "volume": 0.8 }
     ]
   }
 }

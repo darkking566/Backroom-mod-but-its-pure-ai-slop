@@ -1,7 +1,9 @@
 package dev.noclip.backrooms.level9;
 
+import dev.noclip.backrooms.core.Cold;
 import dev.noclip.backrooms.core.PlayerTicks;
 import dev.noclip.backrooms.core.ServerState;
+import dev.noclip.backrooms.core.economy.Economy;
 import dev.noclip.backrooms.core.org.Orgs;
 import dev.noclip.backrooms.core.people.Camps;
 import dev.noclip.backrooms.core.people.Camps.Camp;
@@ -10,26 +12,38 @@ import dev.noclip.backrooms.core.people.People;
 import dev.noclip.backrooms.core.people.Person;
 import dev.noclip.backrooms.core.people.Stock.Good;
 import dev.noclip.backrooms.core.people.Trips;
+import dev.noclip.backrooms.core.rpg.PlayerRpg;
 import dev.noclip.backrooms.core.trade.ShopRole;
 import dev.noclip.backrooms.level9.Level9Places.Kind;
 import dev.noclip.backrooms.level9.Level9Places.Place;
 import java.util.ArrayDeque;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.WeakHashMap;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -153,6 +167,14 @@ final class Level9Camp {
 	/** Per player: when they came into a cannibals' place; when the host last fed them. */
 	private static final Map<java.util.UUID, Long> GUEST_SINCE = ServerState.track(new HashMap<>());
 	private static final Map<java.util.UUID, Long> FED = ServerState.track(new HashMap<>());
+	/** Phase 4.3: NPC interaction debounce, rare supply pre-orders, and Site 9.3 short-handed test toggle. */
+	private record SupplyOrder(long readyTick) {}
+	static final long ORDER_TICKS = 24_000L;
+	static final int ORDER_COINS = 15;
+	private static final String SHORT_NOTICE_TAG = "l9_s93_short_notice";
+	private static final Map<UUID, Long> TALK_COOLDOWN = ServerState.track(new HashMap<>());
+	private static final Map<UUID, SupplyOrder> ORDERS = ServerState.track(new HashMap<>());
+	private static final Set<String> FORCE_SHORT = ServerState.track(new HashSet<>());
 	/** What Demon's Dawn's guards do to someone on their lot, each second (they throw things; no fight to win). */
 	static final float DAWN_HIT = 3;
 	/** The A.E.G.'s day of gear (decision 6: lights only). */
@@ -215,7 +237,10 @@ final class Level9Camp {
 		@Override
 		public boolean work(BlockState block) {
 			return block.is(Blocks.BREWING_STAND) || block.is(Blocks.CRAFTING_TABLE) || block.is(Blocks.NOTE_BLOCK)
-					|| block.is(Blocks.TARGET) || block.is(Blocks.HAY_BLOCK) || block.is(Blocks.CAULDRON);
+					|| block.is(Blocks.TARGET) || block.is(Blocks.HAY_BLOCK) || block.is(Blocks.CAULDRON)
+					|| block.is(Level9Blocks.SERVICE_COUNTER) || block.is(Level9Blocks.RADIO_CONSOLE)
+					|| block.is(Level9Blocks.LAB_EQUIPMENT) || block.is(Level9Blocks.MARKET_SHELF)
+					|| block.is(Level9Blocks.BAR_COUNTER);
 		}
 
 		@Override
@@ -263,6 +288,127 @@ final class Level9Camp {
 		// The tree house: no attack, no fight, no harm inside its fence (Fandom: Any E.'s one rule).
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
 				!(entity.level() instanceof ServerLevel level && Level9.is(level) && peaceful(level, entity.blockPosition())));
+		// Phase 4.3: interactive non-shop roles (Site 9.3 chief/recruiter, Village Shop manager order, Any E. intel).
+		UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
+			if (world.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp)) {
+				return InteractionResult.PASS;
+			}
+			if (!(entity instanceof Person person) || !(world instanceof ServerLevel level) || !Level9.is(level)) {
+				return InteractionResult.PASS;
+			}
+			return interact(sp, level, person, hand);
+		});
+	}
+
+	static InteractionResult interact(ServerPlayer player, ServerLevel level, Person person, InteractionHand hand) {
+		if (!is(person, "chief") && !is(person, "recruiter") && !is(person, "manager") && !is(person, "any_e")) {
+			return InteractionResult.PASS;
+		}
+		long now = level.getGameTime();
+		if (now - TALK_COOLDOWN.getOrDefault(player.getUUID(), -20L) < 10) return InteractionResult.SUCCESS;
+		TALK_COOLDOWN.put(player.getUUID(), now);
+
+		if (is(person, "chief")) {
+			ItemStack held = player.getItemInHand(hand);
+			if (isScavengeSupply(held)) {
+				if (!player.isCreative()) held.shrink(1);
+				player.getFoodData().eat(8, 0.8F);
+				Cold.set(player, 0);
+				player.heal(6.0F);
+				PlayerRpg.set(player, PlayerRpg.get(player).addSanity(25.0F));
+				Orgs.reward(player, "meg", 1);
+				player.sendSystemMessage(line(person, "message.noclip_backrooms.l9.chief_thanks"));
+			} else {
+				Place o = place(level, person.blockPosition());
+				String key = o != null && shortHanded(level, o)
+						? "message.noclip_backrooms.l9.chief_need_short"
+						: "message.noclip_backrooms.l9.chief_need";
+				player.sendSystemMessage(line(person, key));
+			}
+			return InteractionResult.SUCCESS;
+		}
+		if (is(person, "recruiter")) {
+			int idx = (int) Math.floorMod(now / 100L, 3L);
+			player.sendSystemMessage(line(person, "message.noclip_backrooms.l9.recruiter_" + idx));
+			return InteractionResult.SUCCESS;
+		}
+		if (is(person, "manager")) {
+			SupplyOrder order = ORDERS.get(player.getUUID());
+			if (order == null) {
+				if (Economy.takeCoins(player.getInventory(), ORDER_COINS)) {
+					ORDERS.put(player.getUUID(), new SupplyOrder(now + ORDER_TICKS));
+					player.sendSystemMessage(line(person, "message.noclip_backrooms.l9.order_placed"));
+				} else {
+					player.sendSystemMessage(Component.translatable("message.noclip_backrooms.l9.said", person.getDisplayName(),
+							Component.translatable("message.noclip_backrooms.l9.order_need_funds", ORDER_COINS))
+							.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+				}
+			} else if (now < order.readyTick()) {
+				long mins = Math.max(1, (order.readyTick() - now + 1199) / 1200);
+				player.sendSystemMessage(Component.translatable("message.noclip_backrooms.l9.said", person.getDisplayName(),
+						Component.translatable("message.noclip_backrooms.l9.order_pending", mins))
+						.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+			} else {
+				ORDERS.remove(player.getUUID());
+				giveSupply(player, "noclip_backrooms:almond_water", 2);
+				giveStack(player, new ItemStack(Items.GOLDEN_APPLE, 1));
+				giveStack(player, new ItemStack(Items.ENDER_PEARL, 1));
+				player.sendSystemMessage(line(person, "message.noclip_backrooms.l9.order_ready"));
+			}
+			return InteractionResult.SUCCESS;
+		}
+		// Any E. at Treehouse Bar: live forest threat & black-fog radar (never leads player out of Level 9)
+		Vec3 fog = Level9Fog.activePos(level);
+		if (fog != null) {
+			double dx = fog.x - player.getX(), dz = fog.z - player.getZ();
+			int dist = (int) Math.round(Math.hypot(dx, dz));
+			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.l9.said", person.getDisplayName(),
+					Component.translatable("message.noclip_backrooms.l9.anye_fog",
+							Component.translatable(compassKey(dx, dz)), dist))
+					.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+			return InteractionResult.SUCCESS;
+		}
+		Monster threat = level.getEntitiesOfClass(Monster.class, person.getBoundingBox().inflate(96.0)).stream()
+				.min(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(person))).orElse(null);
+		if (threat != null) {
+			double dx = threat.getX() - player.getX(), dz = threat.getZ() - player.getZ();
+			int dist = (int) Math.round(Math.hypot(dx, dz));
+			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.l9.said", person.getDisplayName(),
+					Component.translatable("message.noclip_backrooms.l9.anye_threat",
+							threat.getDisplayName(), Component.translatable(compassKey(dx, dz)), dist))
+					.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+		} else {
+			player.sendSystemMessage(line(person, "message.noclip_backrooms.l9.anye_quiet"));
+		}
+		return InteractionResult.SUCCESS;
+	}
+
+	private static boolean isScavengeSupply(ItemStack held) {
+		if (held.isEmpty()) return false;
+		if (held.is(Items.IRON_INGOT) || held.is(Items.COAL) || held.is(Items.COPPER_INGOT)
+				|| held.is(Items.BREAD) || held.is(Items.TORCH) || held.is(ItemTags.PLANKS)) {
+			return true;
+		}
+		return BuiltInRegistries.ITEM.getKey(held.getItem()).getPath().equals("almond_water");
+	}
+
+	private static void giveSupply(ServerPlayer player, String itemId, int count) {
+		var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(itemId));
+		giveStack(player, new ItemStack(item, count));
+	}
+
+	private static void giveStack(ServerPlayer player, ItemStack stack) {
+		if (!player.getInventory().add(stack)) player.drop(stack, false);
+	}
+
+	private static String compassKey(double dx, double dz) {
+		double deg = (Math.toDegrees(Math.atan2(dx, -dz)) + 360.0) % 360.0;
+		String[] dirs = {"north", "ne", "east", "se", "south", "sw", "west", "nw"};
+		return "message.noclip_backrooms.l9.dir." + dirs[(int) Math.round(deg / 45.0) % 8];
+	}
+
+	static boolean shortHanded(ServerLevel level, Place o) {
+		return FORCE_SHORT.contains(o.name()) || people(level, o).size() < PLANS.get(o.kind()).roster().size() - 1;
 	}
 
 	/** A settlement that takes people in (its grounds are quiet, inside is a camp); not the ruin, the fortress or the party. */
@@ -361,6 +507,7 @@ final class Level9Camp {
 					remind(level, o);
 					talk(level, o);
 				} else guard(level, o);
+				if (o.kind() == Kind.S93) syncShortNotice(level, o);
 				if (o.kind() == Kind.TREEHOUSE && level.getRandom().nextDouble() < REGULAR_LEAVES) {
 					// the regulars change: one has moved on, and another will turn up in a while
 					people(level, o).stream().filter(p -> is(p, "regular")).findAny().ifPresent(Person::discard);
@@ -584,11 +731,30 @@ final class Level9Camp {
 		String role = PLANS.get(o.kind()).posted().stream().filter(r -> is(person, r)).findFirst().orElseThrow();
 		// the same role at several posts (the tree house's regulars): each keeps one, in the order of their ids
 		int index = (int) people(level, o).stream().filter(p -> is(p, role) && p.getUUID().compareTo(person.getUUID()) < 0).count();
-		BlockPos spot = spot(level, o, role, index);
+		boolean forestWalk = o.kind() == Kind.TREEHOUSE && role.equals("any_e") && (level.getGameTime() / 400L) % 4L == 0L;
+		BlockPos spot = forestWalk ? pos(level, o, 2, Level9Places.D - 2) : spot(level, o, role, index);
 		if (person.position().distanceTo(Vec3.atBottomCenterOf(spot)) > 0.3) person.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, person.getYRot(), 0);
 		ServerPlayer near = null;
 		for (ServerPlayer p : level.players()) if (!p.isSpectator() && p.distanceTo(person) < 6) near = p;
 		Camps.face(person, near != null ? near.position() : Vec3.atCenterOf(pos(level, o, Level9Places.DOORWAY, Level9Places.BV0)));
+	}
+
+	private static void syncShortNotice(ServerLevel level, Place o) {
+		List<Display.TextDisplay> existing = level.getEntitiesOfClass(Display.TextDisplay.class, area(level, o),
+				e -> e.entityTags().contains(SHORT_NOTICE_TAG));
+		if (!shortHanded(level, o)) {
+			existing.forEach(Display.TextDisplay::discard);
+			return;
+		}
+		if (!existing.isEmpty()) return;
+		BlockPos signAt = pos(level, o, Level9Places.DOORWAY - 2, 2).above(1);
+		Display.TextDisplay notice = new Display.TextDisplay(net.minecraft.world.entity.EntityTypes.TEXT_DISPLAY, level);
+		notice.setBillboardConstraints(Display.BillboardConstraints.VERTICAL);
+		notice.setBackgroundColor(0xD8E8DEC4);
+		notice.snapTo(signAt.getX() + 0.5, signAt.getY(), signAt.getZ() + 0.5, 0, 0);
+		notice.setText(Component.translatable("graffiti.noclip_backrooms.l9.s93_short_notice").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+		level.addFreshEntity(notice);
+		notice.addTag(SHORT_NOTICE_TAG);
 	}
 
 	/** Where each starts: the posted at their posts, the rest down the aisle toward the back. */
@@ -865,6 +1031,16 @@ final class Level9Camp {
 
 	static void forgetReminded(ServerPlayer player) {
 		REMINDED.remove(player.getUUID());
+	}
+
+	static void setShortHandedNow(ServerLevel level, Place o, boolean on) {
+		if (on) FORCE_SHORT.add(o.name());
+		else FORCE_SHORT.remove(o.name());
+		syncShortNotice(level, o);
+	}
+
+	static void readyOrderNow(ServerPlayer player) {
+		ORDERS.computeIfPresent(player.getUUID(), (u, o) -> new SupplyOrder(player.level().getGameTime() - 1));
 	}
 
 }

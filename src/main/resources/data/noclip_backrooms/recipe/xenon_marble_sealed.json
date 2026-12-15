@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "noclip_backrooms:xenon_marble",
+    "noclip_backrooms:almond_water"
+  ],
+  "result": {
+    "id": "noclip_backrooms:xenon_marble_sealed"
+  }
+}

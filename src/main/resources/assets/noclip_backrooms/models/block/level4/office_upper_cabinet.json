@@ -1,0 +1,41 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "noclip_backrooms:block/level4/office_kitchen_cabinet",
+    "cab": "noclip_backrooms:block/level4/office_kitchen_cabinet"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        2,
+        8
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cab"
+        },
+        "south": {
+          "texture": "#cab"
+        },
+        "east": {
+          "texture": "#cab"
+        },
+        "west": {
+          "texture": "#cab"
+        },
+        "up": {
+          "texture": "#cab"
+        },
+        "down": {
+          "texture": "#cab"
+        }
+      }
+    }
+  ]
+}

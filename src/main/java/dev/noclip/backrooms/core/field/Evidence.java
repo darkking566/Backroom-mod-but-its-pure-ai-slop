@@ -260,6 +260,9 @@ public final class Evidence {
 			ServerLevel server = player.level();
 			Level level = server;
 			ServerPlayer serverPlayer = player;
+			if (subject(player, zoom) instanceof dev.noclip.backrooms.monsters.bystander.TheBystander bystander) {
+				bystander.vanish(server, serverPlayer, true);
+			}
 			Shot shot = frame(player, zoom);
 			String id = shot.id();
 			int value = shot.value();

@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=south,style=0,upper=false": {
+      "model": "noclip_backrooms:block/level3/station_battery_rack_s0_lower"
+    },
+    "facing=west,style=0,upper=false": {
+      "model": "noclip_backrooms:block/level3/station_battery_rack_s0_lower",
+      "y": 90
+    },
+    "facing=north,style=0,upper=false": {
+      "model": "noclip_backrooms:block/level3/station_battery_rack_s0_lower",
+      "y": 180
+    },
+    "facing=east,style=0,upper=false": {
+      "model": "noclip_backrooms:block/level3/station_battery_rack_s0_lower",
+      "y": 270
+    },
+    "facing=south,style=0,upper=true": {
+      "model": "noclip_backrooms:block/level3/station_battery_rack_s0_upper"
+    },
+    "facing=west,style=0,upper=true": {
+      "model": "noclip_backrooms:block/level3/station_battery_rack_s0_upper",
+      "y": 90
+    },
+    "facing=north,style=0,upper=true": {
+      "model": "noclip_backrooms:block/level3/station_battery_rack_s0_upper",
+      "y": 180
+    },
+    "facing=east,style=0,upper=true": {
+      "model": "noclip_backrooms:block/level3/station_battery_rack_s0_upper",
+      "y": 270
+    },
+    "facing=south,style=1,upper=false": {
+      "model": "noclip_backrooms:block/level3/station_battery_rack_s1_lower"
+    },
+    "facing=west,style=1,upper=false": {
+      "model": "noclip_backrooms:block/level3/station_battery_rack_s1_lower",
+      "y": 90
+    },
+    "facing=north,style=1,upper=false": {
+      "model": "noclip_backrooms:block/level3/station_battery_rack_s1_lower",
+      "y": 180
+    },
+    "facing=east,style=1,upper=false": {
+      "model": "noclip_backrooms:block/level3/station_battery_rack_s1_lower",
+      "y": 270
+    },
+    "facing=south,style=1,upper=true": {
+      "model": "noclip_backrooms:block/level3/station_battery_rack_s1_upper"
+    },
+    "facing=west,style=1,upper=true": {
+      "model": "noclip_backrooms:block/level3/station_battery_rack_s1_upper",
+      "y": 90
+    },
+    "facing=north,style=1,upper=true": {
+      "model": "noclip_backrooms:block/level3/station_battery_rack_s1_upper",
+      "y": 180
+    },
+    "facing=east,style=1,upper=true": {
+      "model": "noclip_backrooms:block/level3/station_battery_rack_s1_upper",
+      "y": 270
+    },
+    "facing=south,style=2,upper=false": {
+      "model": "noclip_backrooms:block/level3/station_battery_rack_s2_lower"
+    },
+    "facing=west,style=2,upper=false": {
+      "model": "noclip_backrooms:block/level3/station_battery_rack_s2_lower",
+      "y": 90
+    },
+    "facing=north,style=2,upper=false": {
+      "model": "noclip_backrooms:block/level3/station_battery_rack_s2_lower",
+      "y": 180
+    },
+    "facing=east,style=2,upper=false": {
+      "model": "noclip_backrooms:block/level3/station_battery_rack_s2_lower",
+      "y": 270
+    },
+    "facing=south,style=2,upper=true": {
+      "model": "noclip_backrooms:block/level3/station_battery_rack_s2_upper"
+    },
+    "facing=west,style=2,upper=true": {
+      "model": "noclip_backrooms:block/level3/station_battery_rack_s2_upper",
+      "y": 90
+    },
+    "facing=north,style=2,upper=true": {
+      "model": "noclip_backrooms:block/level3/station_battery_rack_s2_upper",
+      "y": 180
+    },
+    "facing=east,style=2,upper=true": {
+      "model": "noclip_backrooms:block/level3/station_battery_rack_s2_upper",
+      "y": 270
+    }
+  }
+}

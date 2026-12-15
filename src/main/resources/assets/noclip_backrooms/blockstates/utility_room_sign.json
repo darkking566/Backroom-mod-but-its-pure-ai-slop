@@ -1,0 +1,409 @@
+{
+  "variants": {
+    "code=0,facing=north,kind=pump": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_pump_0"
+    },
+    "code=0,facing=east,kind=pump": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_pump_0",
+      "y": 90
+    },
+    "code=0,facing=south,kind=pump": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_pump_0",
+      "y": 180
+    },
+    "code=0,facing=west,kind=pump": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_pump_0",
+      "y": 270
+    },
+    "code=1,facing=north,kind=pump": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_pump_1"
+    },
+    "code=1,facing=east,kind=pump": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_pump_1",
+      "y": 90
+    },
+    "code=1,facing=south,kind=pump": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_pump_1",
+      "y": 180
+    },
+    "code=1,facing=west,kind=pump": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_pump_1",
+      "y": 270
+    },
+    "code=2,facing=north,kind=pump": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_pump_2"
+    },
+    "code=2,facing=east,kind=pump": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_pump_2",
+      "y": 90
+    },
+    "code=2,facing=south,kind=pump": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_pump_2",
+      "y": 180
+    },
+    "code=2,facing=west,kind=pump": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_pump_2",
+      "y": 270
+    },
+    "code=0,facing=north,kind=valve": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_valve_0"
+    },
+    "code=0,facing=east,kind=valve": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_valve_0",
+      "y": 90
+    },
+    "code=0,facing=south,kind=valve": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_valve_0",
+      "y": 180
+    },
+    "code=0,facing=west,kind=valve": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_valve_0",
+      "y": 270
+    },
+    "code=1,facing=north,kind=valve": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_valve_1"
+    },
+    "code=1,facing=east,kind=valve": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_valve_1",
+      "y": 90
+    },
+    "code=1,facing=south,kind=valve": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_valve_1",
+      "y": 180
+    },
+    "code=1,facing=west,kind=valve": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_valve_1",
+      "y": 270
+    },
+    "code=2,facing=north,kind=valve": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_valve_2"
+    },
+    "code=2,facing=east,kind=valve": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_valve_2",
+      "y": 90
+    },
+    "code=2,facing=south,kind=valve": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_valve_2",
+      "y": 180
+    },
+    "code=2,facing=west,kind=valve": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_valve_2",
+      "y": 270
+    },
+    "code=0,facing=north,kind=wtp": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_wtp_0"
+    },
+    "code=0,facing=east,kind=wtp": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_wtp_0",
+      "y": 90
+    },
+    "code=0,facing=south,kind=wtp": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_wtp_0",
+      "y": 180
+    },
+    "code=0,facing=west,kind=wtp": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_wtp_0",
+      "y": 270
+    },
+    "code=1,facing=north,kind=wtp": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_wtp_1"
+    },
+    "code=1,facing=east,kind=wtp": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_wtp_1",
+      "y": 90
+    },
+    "code=1,facing=south,kind=wtp": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_wtp_1",
+      "y": 180
+    },
+    "code=1,facing=west,kind=wtp": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_wtp_1",
+      "y": 270
+    },
+    "code=2,facing=north,kind=wtp": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_wtp_2"
+    },
+    "code=2,facing=east,kind=wtp": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_wtp_2",
+      "y": 90
+    },
+    "code=2,facing=south,kind=wtp": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_wtp_2",
+      "y": 180
+    },
+    "code=2,facing=west,kind=wtp": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_wtp_2",
+      "y": 270
+    },
+    "code=0,facing=north,kind=shop": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_shop_0"
+    },
+    "code=0,facing=east,kind=shop": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_shop_0",
+      "y": 90
+    },
+    "code=0,facing=south,kind=shop": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_shop_0",
+      "y": 180
+    },
+    "code=0,facing=west,kind=shop": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_shop_0",
+      "y": 270
+    },
+    "code=1,facing=north,kind=shop": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_shop_1"
+    },
+    "code=1,facing=east,kind=shop": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_shop_1",
+      "y": 90
+    },
+    "code=1,facing=south,kind=shop": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_shop_1",
+      "y": 180
+    },
+    "code=1,facing=west,kind=shop": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_shop_1",
+      "y": 270
+    },
+    "code=2,facing=north,kind=shop": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_shop_2"
+    },
+    "code=2,facing=east,kind=shop": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_shop_2",
+      "y": 90
+    },
+    "code=2,facing=south,kind=shop": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_shop_2",
+      "y": 180
+    },
+    "code=2,facing=west,kind=shop": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_shop_2",
+      "y": 270
+    },
+    "code=0,facing=north,kind=crew": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_crew_0"
+    },
+    "code=0,facing=east,kind=crew": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_crew_0",
+      "y": 90
+    },
+    "code=0,facing=south,kind=crew": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_crew_0",
+      "y": 180
+    },
+    "code=0,facing=west,kind=crew": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_crew_0",
+      "y": 270
+    },
+    "code=1,facing=north,kind=crew": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_crew_1"
+    },
+    "code=1,facing=east,kind=crew": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_crew_1",
+      "y": 90
+    },
+    "code=1,facing=south,kind=crew": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_crew_1",
+      "y": 180
+    },
+    "code=1,facing=west,kind=crew": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_crew_1",
+      "y": 270
+    },
+    "code=2,facing=north,kind=crew": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_crew_2"
+    },
+    "code=2,facing=east,kind=crew": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_crew_2",
+      "y": 90
+    },
+    "code=2,facing=south,kind=crew": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_crew_2",
+      "y": 180
+    },
+    "code=2,facing=west,kind=crew": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_crew_2",
+      "y": 270
+    },
+    "code=0,facing=north,kind=steam": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_steam_0"
+    },
+    "code=0,facing=east,kind=steam": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_steam_0",
+      "y": 90
+    },
+    "code=0,facing=south,kind=steam": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_steam_0",
+      "y": 180
+    },
+    "code=0,facing=west,kind=steam": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_steam_0",
+      "y": 270
+    },
+    "code=1,facing=north,kind=steam": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_steam_1"
+    },
+    "code=1,facing=east,kind=steam": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_steam_1",
+      "y": 90
+    },
+    "code=1,facing=south,kind=steam": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_steam_1",
+      "y": 180
+    },
+    "code=1,facing=west,kind=steam": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_steam_1",
+      "y": 270
+    },
+    "code=2,facing=north,kind=steam": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_steam_2"
+    },
+    "code=2,facing=east,kind=steam": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_steam_2",
+      "y": 90
+    },
+    "code=2,facing=south,kind=steam": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_steam_2",
+      "y": 180
+    },
+    "code=2,facing=west,kind=steam": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_steam_2",
+      "y": 270
+    },
+    "code=0,facing=north,kind=stor": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_stor_0"
+    },
+    "code=0,facing=east,kind=stor": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_stor_0",
+      "y": 90
+    },
+    "code=0,facing=south,kind=stor": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_stor_0",
+      "y": 180
+    },
+    "code=0,facing=west,kind=stor": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_stor_0",
+      "y": 270
+    },
+    "code=1,facing=north,kind=stor": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_stor_1"
+    },
+    "code=1,facing=east,kind=stor": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_stor_1",
+      "y": 90
+    },
+    "code=1,facing=south,kind=stor": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_stor_1",
+      "y": 180
+    },
+    "code=1,facing=west,kind=stor": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_stor_1",
+      "y": 270
+    },
+    "code=2,facing=north,kind=stor": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_stor_2"
+    },
+    "code=2,facing=east,kind=stor": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_stor_2",
+      "y": 90
+    },
+    "code=2,facing=south,kind=stor": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_stor_2",
+      "y": 180
+    },
+    "code=2,facing=west,kind=stor": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_stor_2",
+      "y": 270
+    },
+    "code=0,facing=north,kind=elec": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_elec_0"
+    },
+    "code=0,facing=east,kind=elec": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_elec_0",
+      "y": 90
+    },
+    "code=0,facing=south,kind=elec": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_elec_0",
+      "y": 180
+    },
+    "code=0,facing=west,kind=elec": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_elec_0",
+      "y": 270
+    },
+    "code=1,facing=north,kind=elec": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_elec_1"
+    },
+    "code=1,facing=east,kind=elec": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_elec_1",
+      "y": 90
+    },
+    "code=1,facing=south,kind=elec": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_elec_1",
+      "y": 180
+    },
+    "code=1,facing=west,kind=elec": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_elec_1",
+      "y": 270
+    },
+    "code=2,facing=north,kind=elec": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_elec_2"
+    },
+    "code=2,facing=east,kind=elec": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_elec_2",
+      "y": 90
+    },
+    "code=2,facing=south,kind=elec": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_elec_2",
+      "y": 180
+    },
+    "code=2,facing=west,kind=elec": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_elec_2",
+      "y": 270
+    },
+    "code=0,facing=north,kind=corn": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_corn_0"
+    },
+    "code=0,facing=east,kind=corn": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_corn_0",
+      "y": 90
+    },
+    "code=0,facing=south,kind=corn": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_corn_0",
+      "y": 180
+    },
+    "code=0,facing=west,kind=corn": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_corn_0",
+      "y": 270
+    },
+    "code=1,facing=north,kind=corn": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_corn_1"
+    },
+    "code=1,facing=east,kind=corn": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_corn_1",
+      "y": 90
+    },
+    "code=1,facing=south,kind=corn": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_corn_1",
+      "y": 180
+    },
+    "code=1,facing=west,kind=corn": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_corn_1",
+      "y": 270
+    },
+    "code=2,facing=north,kind=corn": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_corn_2"
+    },
+    "code=2,facing=east,kind=corn": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_corn_2",
+      "y": 90
+    },
+    "code=2,facing=south,kind=corn": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_corn_2",
+      "y": 180
+    },
+    "code=2,facing=west,kind=corn": {
+      "model": "noclip_backrooms:block/level2/utility_room_sign_corn_2",
+      "y": 270
+    }
+  }
+}

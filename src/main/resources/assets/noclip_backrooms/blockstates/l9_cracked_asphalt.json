@@ -1,7 +1,36 @@
 {
   "variants": {
-    "": {
-      "model": "noclip_backrooms:block/level9/l9_cracked_asphalt"
-    }
+    "": [
+      {
+        "model": "noclip_backrooms:block/level9/l9_cracked_asphalt"
+      },
+      {
+        "model": "noclip_backrooms:block/level9/l9_cracked_asphalt",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level9/l9_cracked_asphalt",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level9/l9_cracked_asphalt",
+        "y": 270
+      },
+      {
+        "model": "noclip_backrooms:block/level9/l9_cracked_asphalt_v1"
+      },
+      {
+        "model": "noclip_backrooms:block/level9/l9_cracked_asphalt_v1",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level9/l9_cracked_asphalt_v1",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level9/l9_cracked_asphalt_v1",
+        "y": 270
+      }
+    ]
   }
 }

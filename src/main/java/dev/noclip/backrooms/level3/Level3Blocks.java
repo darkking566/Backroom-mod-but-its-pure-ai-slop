@@ -17,6 +17,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -175,6 +176,98 @@ public final class Level3Blocks {
 	public static final Block BLUE_STATION_LIGHT = register("blue_station_light", fixture(9), p -> new Level3AxisBlock(p, FIXTURE));
 	public static final Block UEC_APPARATUS = register("uec_apparatus", machine().noOcclusion().lightLevel(s -> 3),
 			p -> new Level3FacingBlock(p, UEC_APPARATUS_SHAPE, Level3FacingBlock.Effect.WHIR));
+
+	// Phase 1 realistic power-station halls & signage
+	public static final Block STATION_CONTROL_FLOOR = register("station_control_floor",
+			Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.5F, 6.0F).sound(SoundType.METAL));
+	public static final Block STATION_GRATE_FLOOR = register("station_grate_floor",
+			Properties.of().mapColor(MapColor.METAL).strength(2.5F, 6.0F).sound(SoundType.METAL));
+	public static final Block STATION_HAZARD_FLOOR = register("station_hazard_floor",
+			Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(2.5F, 6.0F).sound(SoundType.STONE));
+	public static final Block STATION_WIRE_GLASS = register("station_wire_glass",
+			Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(1.5F, 6.0F).sound(SoundType.GLASS)
+					.noOcclusion().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false),
+			TransparentBlock::new);
+	public static final Block STATION_CONTROL_DESK = register("station_control_desk",
+			machine().noOcclusion().lightLevel(s -> s.getValue(Level3StationBlocks.STYLE) == 2 ? 0
+					: s.getValue(Level3StationBlocks.STYLE) == 1 ? 4 : 3),
+			Level3StationBlocks.ControlDeskBlock::new);
+	public static final Block STATION_GRID_BOARD = register("station_grid_board",
+			mounted().lightLevel(s -> s.getValue(Level3StationBlocks.STYLE) == 0 ? 5
+					: s.getValue(Level3StationBlocks.STYLE) == 1 ? 6 : 2),
+			Level3StationBlocks.GridBoardBlock::new);
+	public static final Block STATION_MONITOR_WALL = register("station_monitor_wall",
+			mounted().lightLevel(s -> s.getValue(Level3StationBlocks.STYLE) == 0 ? 4
+					: s.getValue(Level3StationBlocks.STYLE) == 1 ? 5 : 1),
+			Level3StationBlocks.MonitorWallBlock::new);
+	public static final Block STATION_EMERGENCY_PHONE = register("station_emergency_phone",
+			mounted().lightLevel(s -> 2), Level3StationBlocks.EmergencyPhoneBlock::new);
+	public static final Block STATION_TRANSFORMER_CORE = register("station_transformer_core",
+			machine().noOcclusion(), Level3StationBlocks.TransformerCoreBlock::new);
+	public static final Block STATION_HV_BUSHING = register("station_hv_bushing",
+			machine().noOcclusion().lightLevel(s -> s.getValue(Level3StationBlocks.DAMAGED) ? 3 : 0),
+			Level3StationBlocks.HvBushingBlock::new);
+	public static final Block STATION_COPPER_BUSBAR = register("station_copper_busbar",
+			fixture(0), p -> new Level3AxisBlock(p, Level3Shapes.axis(0, 10, 2, 16, 15, 14)));
+	public static final Block STATION_HV_FENCE = register("station_hv_fence",
+			Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(3.0F, 6.0F).sound(SoundType.METAL).noOcclusion(),
+			Level3StationBlocks.HvFenceBlock::new);
+	public static final Block STATION_CENTRIFUGAL_PUMP = register("station_centrifugal_pump",
+			machine().noOcclusion(), Level3StationBlocks.CentrifugalPumpBlock::new);
+	public static final Block STATION_PRESSURE_GAUGE = register("station_pressure_gauge",
+			mounted().lightLevel(s -> 1), Level3StationBlocks.PressureGaugeBlock::new);
+	public static final Block STATION_RED_VALVE = register("station_red_valve",
+			mounted(), Level3StationBlocks.RedValveBlock::new);
+	public static final Block STATION_ROOM_SIGN = register("station_room_sign",
+			sign().lightLevel(s -> 2), Level3StationBlocks.RoomSignBlock::new);
+
+	// Phase 2 logistics rooms: workshop, locker room, battery room
+	public static final Block STATION_ACID_TILE = register("station_acid_tile",
+			Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(2.5F, 6.0F).sound(SoundType.STONE));
+	public static final Block STATION_RUBBER_MAT = register("station_rubber_mat",
+			Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.5F, 4.0F).sound(SoundType.STONE));
+	public static final Block STATION_WORKBENCH = register("station_workbench",
+			machine().noOcclusion(), Level3StationBlocks.WorkbenchBlock::new);
+	public static final Block STATION_PEGBOARD_WALL = register("station_pegboard_wall",
+			mounted(), Level3StationBlocks.PegboardWallBlock::new);
+	public static final Block STATION_PARTS_RACK = register("station_parts_rack",
+			machine().noOcclusion(), Level3StationBlocks.PartsRackBlock::new);
+	public static final Block STATION_CABLE_SPOOL = register("station_cable_spool",
+			Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD).noOcclusion(),
+			Level3StationBlocks.CableSpoolBlock::new);
+	public static final Block STATION_LOCKER = register("station_locker",
+			machine().noOcclusion(), Level3StationBlocks.LockerBlock::new);
+	public static final Block STATION_LOCKER_BENCH = register("station_locker_bench",
+			Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD).noOcclusion(),
+			Level3StationBlocks.LockerBenchBlock::new);
+	public static final Block STATION_HARDHAT_RACK = register("station_hardhat_rack",
+			mounted(), Level3StationBlocks.HardhatRackBlock::new);
+	public static final Block STATION_UTILITY_SINK = register("station_utility_sink",
+			machine().noOcclusion(), Level3StationBlocks.UtilitySinkBlock::new);
+	public static final Block STATION_TIMECLOCK = register("station_timeclock",
+			mounted().lightLevel(s -> 1), Level3StationBlocks.TimeclockBlock::new);
+	public static final Block STATION_SAFETY_BOARD = register("station_safety_board",
+			mounted(), Level3StationBlocks.SafetyBoardBlock::new);
+	public static final Block STATION_BATTERY_RACK = register("station_battery_rack",
+			machine().noOcclusion().lightLevel(s -> s.getValue(Level3StationBlocks.STYLE) == 0 ? 3
+					: s.getValue(Level3StationBlocks.STYLE) == 1 ? 4 : 0),
+			Level3StationBlocks.BatteryRackBlock::new);
+	public static final Block STATION_DC_PANEL = register("station_dc_panel",
+			mounted().lightLevel(s -> 3), Level3StationBlocks.DcPanelBlock::new);
+	public static final Block STATION_EXHAUST_FAN = register("station_exhaust_fan",
+			mounted(), Level3StationBlocks.ExhaustFanBlock::new);
+
+	// Phase 3 corridor wall details
+	public static final Block STATION_ESTOP_BUTTON = register("station_estop_button",
+			mounted().lightLevel(s -> 2), Level3StationBlocks.EstopButtonBlock::new);
+	public static final Block STATION_EXTINGUISHER = register("station_extinguisher",
+			mounted(), Level3StationBlocks.ExtinguisherBlock::new);
+	public static final Block STATION_CONVEX_MIRROR = register("station_convex_mirror",
+			mounted(), Level3StationBlocks.ConvexMirrorBlock::new);
+	public static final Block STATION_BREAKER_CABINET = register("station_breaker_cabinet",
+			mounted(), Level3StationBlocks.BreakerCabinetBlock::new);
+	public static final Block STATION_WARNING_BEACON = register("station_warning_beacon",
+			mounted().lightLevel(s -> 4), Level3StationBlocks.WarningBeaconBlock::new);
 
 	// Collectible field records turned in to Base Gamma's Archivist (A5 & C3)
 	public static final Item SANCTUM_RUBBING = registerItem("sanctum_rubbing");

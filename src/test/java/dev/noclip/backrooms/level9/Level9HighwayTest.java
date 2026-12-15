@@ -124,6 +124,35 @@ class Level9HighwayTest {
 		seen.add(Level9Sites.Kind.WIRE);
 		seen.add(Level9Sites.Kind.SIGN);
 		seen.add(Level9Sites.Kind.AIRPORT);
+		// Verify Phase 3 highway landmarks & abandoned post across a single highway run
+		boolean bridge = false, aeg = false, camp = false;
+		for (int z = h.start(); Math.abs(z - h.start()) < Math.min(8000, h.length()); z += h.dir() * 4) {
+			if (!bridge && Level9ChunkGenerator.column(SEED, h.line() * Level9Layout.CELL + 7, z, false).site() instanceof Level9Sites.Site st
+					&& st.kind() == Level9Sites.Kind.HIGHWAY_BRIDGE) bridge = true;
+			if (!aeg && z == h.start() + h.dir() * 1000 && Level9ChunkGenerator.column(SEED, h.line() * Level9Layout.CELL - 1 - 5, z, false).site()
+					instanceof Level9Sites.Site st && st.kind() == Level9Sites.Kind.HIGHWAY_AEG_SIGN) aeg = true;
+			if (!camp && Math.abs(z - (h.start() + h.dir() * (Level9Highway.HUNTER_CAMP_EVERY / 2))) <= 4
+					&& Level9ChunkGenerator.column(SEED, h.line() * Level9Layout.CELL - 1 - 10, z, false).site()
+					instanceof Level9Sites.Site st && st.kind() == Level9Sites.Kind.HIGHWAY_CAMP) camp = true;
+		}
+		assertTrue(bridge && aeg && camp, "bridge=" + bridge + " aeg=" + aeg + " camp=" + camp);
+		seen.add(Level9Sites.Kind.HIGHWAY_BRIDGE);
+		seen.add(Level9Sites.Kind.HIGHWAY_AEG_SIGN);
+		seen.add(Level9Sites.Kind.HIGHWAY_CAMP);
 		assertEquals(EnumSet.allOf(Level9Sites.Kind.class), seen, "kinds found near the origin");
+	}
+
+	@Test
+	void highway5000BlockScanIsFast() {
+		Highway h = someHighway();
+		long t0 = System.nanoTime();
+		int x = h.line() * Level9Layout.CELL - 1 - 5;
+		for (int k = 0; k < 5000; k += 2) {
+			int z = h.start() + h.dir() * k;
+			var col = Level9ChunkGenerator.column(SEED, x, z, false);
+			Level9ChunkGenerator.blockAt(SEED, col, col.ground() + 1);
+		}
+		long ms = (System.nanoTime() - t0) / 1_000_000L;
+		assertTrue(ms < 1500, "5,000-block highway scan took " + ms + " ms");
 	}
 }

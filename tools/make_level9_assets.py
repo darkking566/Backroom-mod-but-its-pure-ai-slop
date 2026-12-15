@@ -233,18 +233,19 @@ def pillar(name, side, end):
     self_drop(name)
 
 
-def asphalt(seed, wet=None):
-    """Wet asphalt (濕柏油灰黑 #2B2D2F): coarse aggregate, fine cracks, a sheen where it holds water."""
+def asphalt(seed, wet=None, cracks=False):
+    """Wet asphalt (濕柏油灰黑 #2B2D2F): coarse aggregate, optional hairline cracks on weathered variant, and a sheen where wet."""
     g = l7.photo("Gravel022", seed)
     n = pfbm(S, seed + 1, 4, grids=(4, 8, 16, 32))
-    crack = np.clip(1.0 - np.abs(pfbm(S, seed + 2, 4, grids=(4, 8, 16, 32)) - 0.5) * 60.0, 0, 1) * (n > 0.55)
+    crack = (np.clip(1.0 - np.abs(pfbm(S, seed + 2, 4, grids=(4, 8, 16, 32)) - 0.5) * 55.0, 0, 1) * (n > 0.58)
+             if cracks else np.zeros((S, S), np.float32))
     rgb = l7.tint((50, 52, 54), (30, 31, 33), n) * (1.0 + g[..., None] * 0.55)
-    rgb = rgb * (1.0 - crack[..., None] * 0.6)
+    rgb = rgb * (1.0 - crack[..., None] * 0.55)
     smooth = 0.55 + np.clip(g, -0.5, 0) * 0.4
     if wet is not None:
         rgb = rgb * (1.0 - wet[..., None] * 0.3)
         smooth = smooth + wet * 0.35
-    return rgb, 0.5 + g * 0.5 - crack * 0.3, np.clip(smooth, 0, 0.95), 0.04, 0.15
+    return rgb, 0.5 + g * 0.5 - crack * 0.25, np.clip(smooth, 0, 0.95), 0.04, 0.15
 
 
 def road_paint(seed):
@@ -346,23 +347,38 @@ def nightwood_leaves(seed):
     return rgba, 0.4 + leaf * 0.4, 0.35, 0.04, 0.2
 
 
-def siding(seed, dirt=None):
-    """Lap siding painted slate green (石板綠 #5E6E62), its paint flaking to grey wood."""
-    old = h.PAINT
-    h.PAINT = (94, 110, 98)
-    try:
-        return h.boards(seed, dirt)
-    finally:
-        h.PAINT = old
+def siding(seed, dirt=None, peel=False):
+    """Lap siding painted slate green (石板綠 #5E6E62): clean horizontal clapboards by default, weathered peel only on damaged variant."""
+    g = l7.photo("Wood049", seed)
+    grain = np.sin(X * l7.TAU / S * 2 + pfbm(S, seed + 1, 3) * 6.0) * 0.5 + 0.5
+    yy = (Y + 8) % S
+    row = (yy // 16).astype(int)
+    rng = np.random.default_rng(seed)
+    plank_var = rng.uniform(-0.04, 0.04, 8).astype(np.float32)[row]
+    yin = yy % 16
+    lap = yin >= 14
+    rgb = l7.tint((98, 114, 102), (82, 96, 86), grain * 0.25) * (1.0 + g[..., None] * 0.12 + plank_var[..., None])
+    peel_mask = (np.clip((pfbm(S, seed + 2, 4, grids=(8, 16, 32, 64)) - 0.72) * 6.0, 0, 1)
+                 if peel else np.zeros((S, S), np.float32))
+    if peel:
+        wood = l7.tint((104, 96, 84), (74, 68, 58), grain)
+        rgb = rgb + (wood - rgb) * peel_mask[..., None]
+    rgb = np.where(lap[..., None], rgb * 0.58, rgb * (0.93 + yin[..., None] / 16 * 0.09))
+    hh = np.where(lap, 0.2, 0.45 + yin / 16 * 0.4) - peel_mask * 0.08 + g * 0.08
+    if dirt is not None:
+        rgb = rgb + (np.array((76, 82, 74), np.float32) - rgb) * (dirt[..., None] * 0.65)
+    return rgb, hh, 0.28 - peel_mask * 0.08, 0.04, 0.25
 
 
-def planks(seed):
+def planks(seed, dirt=None):
     """Porch boards: grey weathered planks running along x, 4 to a block."""
     g = l7.photo("Wood051", seed)
     grain = np.sin(X * l7.TAU / S * 3 + pfbm(S, seed + 1, 3) * 6.0) * 0.5 + 0.5
     seam = ((Y + 16) % 32) < 1.5
     rgb = l7.tint((112, 104, 92), (78, 72, 64), grain * 0.7) * (1.0 + g[..., None] * 0.35)
     rgb = np.where(seam[..., None], rgb * 0.35, rgb)
+    if dirt is not None:
+        rgb = rgb + (np.array((68, 64, 58), np.float32) - rgb) * (dirt[..., None] * 0.6)
     return rgb, np.where(seam, 0.1, 0.5 + g * 0.3), 0.25, 0.04, 0.4
 
 
@@ -388,16 +404,19 @@ def wallpaper(seed, dirt=None):
     return rgb, 0.5 + g * 0.1, 0.15, 0.04, 0.3
 
 
-def foundation(seed):
+def foundation(seed, dirt=None):
     g = l7.photo("Concrete034", seed)
     n = pfbm(S, seed + 1, 4)
     rgb = l7.tint((104, 104, 98), (76, 76, 72), n) * (1.0 + g[..., None] * 0.4)
+    if dirt is not None:
+        rgb = rgb + (np.array((62, 66, 58), np.float32) - rgb) * (dirt[..., None] * 0.6)
     return rgb, 0.5 + g * 0.4, 0.2, 0.04, 0.4
 
 
 def base():
     v = lambda seed, k: seed + 1000 * k  # noqa: E731
-    cube("l9_asphalt", [("", asphalt(921)), ("_v1", asphalt(v(921, 1))), ("_1", asphalt(v(921, 2), l7.stain(925)))])
+    cube("l9_asphalt", [("", asphalt(921)), ("_v1", asphalt(v(921, 1))),
+                        ("_1", asphalt(v(921, 2), l7.stain(925), cracks=True))])
     road = cube("l9_road_paint", [("", road_paint(931))])
     slab("l9_asphalt_slab", "l9_asphalt")
     slab("l9_road_paint_slab", road[0])
@@ -426,14 +445,19 @@ def base():
     dump(STATES / "l9_nightwood_leaves.json", {"variants": {"": {"model": tex("l9_nightwood_leaves")}}})
     item("l9_nightwood_leaves")
     self_drop("l9_nightwood_leaves")
-    sid = cube("l9_siding", [("", siding(1001)), ("_v1", siding(v(1001, 1))), ("_3", siding(v(1001, 2), l7.streaks(1005)))])
-    shing = cube("l9_shingles", [("", h.shingles(1011)), ("_v1", h.shingles(v(1011, 1)))])
+    sid = cube("l9_siding", [("", siding(1001)), ("_v1", siding(v(1001, 1))), ("_v2", siding(v(1001, 2))),
+                             ("_3", siding(v(1001, 3), l7.streaks(1005), peel=True)),
+                             ("_1", siding(v(1001, 4), l7.stain(1007)))])
+    shing = cube("l9_shingles", [("", h.shingles(1011)), ("_v1", h.shingles(v(1011, 1))),
+                                 ("_8", h.shingles(v(1011, 2), l7.spots(1015)))])
     stairs("l9_shingle_stairs", shing[0])
     slab("l9_shingle_slab", shing[0])
-    cube("l9_porch_planks", [("", planks(1021))])
+    cube("l9_porch_planks", [("", planks(1021)), ("_v1", planks(v(1021, 1))),
+                             ("_1", planks(v(1021, 2), l7.stain(1025)))])
     cube("l9_beige_carpet", [("", carpet(1031)), ("_v1", carpet(v(1031, 1))), ("_1", carpet(v(1031, 2), l7.stain(1035)))])
     cube("l9_wallpaper", [("", wallpaper(1041)), ("_v1", wallpaper(v(1041, 1))), ("_1", wallpaper(v(1041, 2), l7.stain(1045)))])
-    cube("l9_foundation", [("", foundation(1051))])
+    cube("l9_foundation", [("", foundation(1051)), ("_v1", foundation(v(1051, 1))),
+                           ("_1", foundation(v(1051, 2), l7.stain(1055)))])
 
 
 # ------------------------------------------------------------------ B07: the houses
@@ -617,15 +641,16 @@ def houses():
 # ------------------------------------------------------------------ B09: the ways out
 
 def arrow_plate(seed, left):
-    """Highway green with a white border and a fat white arrow pointing left (or right), the paint chalky and scratched."""
+    """Highway green with a white border and a fat white arrow in the lower half (leaving upper green clear for miles text)."""
     g = l7.photo("PaintedMetal004", seed)
     n = pfbm(S, seed + 1, 4)
     rgb = l7.tint((38, 96, 62), (26, 70, 46), n) * (1.0 + g[..., None] * 0.25)
     u = X if left else S - 1 - X
     border = (X < 6) | (X >= S - 6) | (Y < 22) | (Y >= S - 22)
     border &= ~((X < 2) | (X >= S - 2) | (Y < 18) | (Y >= S - 18))
-    head = (u >= 14) & (u < 54) & (np.abs(Y - S / 2) < (u - 14) * 0.9)
-    shaft = (u >= 50) & (u < 112) & (np.abs(Y - S / 2) < 9)
+    cy = 86.0
+    head = (u >= 16) & (u < 44) & (np.abs(Y - cy) < (u - 16) * 0.55)
+    shaft = (u >= 42) & (u < 110) & (np.abs(Y - cy) < 6.5)
     white = border | head | shaft
     scratch = np.clip((pfbm(S, seed + 2, 4, grids=(8, 16, 32, 64)) - 0.62) * 6, 0, 1)
     rgb = np.where(white[..., None], np.array((222, 222, 210), np.float32) * (1 - scratch[..., None] * 0.4), rgb)
@@ -635,15 +660,20 @@ def arrow_plate(seed, left):
 
 
 def cracked_asphalt(seed):
-    """Asphalt with a ring of deep cracks a block and a half across, as if something pushed up from below."""
+    """Asphalt split by irregular frost-heave/root fractures (organic branching lines rather than a geometric ring)."""
     rgb, hh, sm, f0, por = asphalt(seed)
-    r = np.hypot(X - S / 2, Y - S / 2)
-    ring = np.exp(-((r - 46) / 3.0) ** 2) + np.exp(-((r - 30) / 2.0) ** 2) * 0.6
-    ang = np.arctan2(Y - S / 2, X - S / 2)
-    spokes = np.clip(np.cos(ang * 7 + pfbm(S, seed + 5, 3) * 4) - 0.94, 0, 1) * 16 * (r < 60)
-    c = np.clip(ring + spokes, 0, 1)
-    rgb = rgb * (1 - c[..., None] * 0.8)
-    return rgb, np.asarray(hh) - c * 0.6, sm, f0, por
+    warp_x = pfbm(S, seed + 3, 3, grids=(4, 8, 16)) * 28.0 - 14.0
+    warp_y = pfbm(S, seed + 4, 3, grids=(4, 8, 16)) * 28.0 - 14.0
+    f1 = np.clip(1.0 - np.abs(pfbm(S, seed + 5, 4, grids=(2, 4, 8, 16)) - 0.50) * 42.0, 0, 1)
+    f2 = np.clip(1.0 - np.abs(pfbm(S, seed + 6, 4, grids=(4, 8, 16, 32)) - 0.48) * 38.0, 0, 1)
+    diag = np.clip(1.0 - np.abs((X + warp_x - (Y + warp_y) * 0.85) / S) * 14.0, 0, 1)
+    cross = np.clip(1.0 - np.abs(((S - 1 - X) + warp_y - Y * 0.6 - 24) / S) * 16.0, 0, 1) * 0.8
+    mask = np.clip((f1 * 0.9 + f2 * 0.6 + diag * 0.5 + cross * 0.4) - 0.22, 0, 1) * 1.4
+    c = np.clip(mask, 0, 1)
+    rubble = pfbm(S, seed + 7, 3, grids=(8, 16, 32)) > 0.55
+    crack_rgb = np.where(rubble[..., None], rgb * 0.42, rgb * 0.24)
+    rgb = rgb + (crack_rgb - rgb) * c[..., None]
+    return rgb, np.asarray(hh) - c * 0.55, sm * (1 - c * 0.5), f0, por
 
 
 def charred_boards(seed):
@@ -671,7 +701,11 @@ def exits():
     facing_states("l9_arrow_sign", "l9_arrow_sign")
     item("l9_arrow_sign")
     self_drop("l9_arrow_sign")
-    cube("l9_cracked_asphalt", [("", cracked_asphalt(1211))])
+    cracked = cube("l9_cracked_asphalt", [("", cracked_asphalt(1211)), ("_v1", cracked_asphalt(1212))])
+    dump(STATES / "l9_cracked_asphalt.json", {"variants": {"": [
+        {"model": tex(m), **({"y": rot} if rot else {})}
+        for m in cracked for rot in (0, 90, 180, 270)
+    ]}})
     l7.save_pbr("l9_cellar_door", *charred_boards(1221))
     small("l9_cellar_door")
     for part in ("bottom", "top", "open"):

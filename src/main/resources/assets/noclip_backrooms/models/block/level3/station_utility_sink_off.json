@@ -1,0 +1,202 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "noclip_backrooms:block/level3/station_utility_sink_metal",
+    "inox": "noclip_backrooms:block/level3/station_utility_sink_metal",
+    "water": "noclip_backrooms:block/level3/station_utility_sink_water"
+  },
+  "elements": [
+    {
+      "from": [
+        2.0,
+        0.0,
+        1.0
+      ],
+      "to": [
+        3.5,
+        9.0,
+        2.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#inox"
+        },
+        "south": {
+          "texture": "#inox"
+        },
+        "east": {
+          "texture": "#inox"
+        },
+        "west": {
+          "texture": "#inox"
+        },
+        "up": {
+          "texture": "#inox"
+        },
+        "down": {
+          "texture": "#inox"
+        }
+      }
+    },
+    {
+      "from": [
+        12.5,
+        0.0,
+        1.0
+      ],
+      "to": [
+        14.0,
+        9.0,
+        2.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#inox"
+        },
+        "south": {
+          "texture": "#inox"
+        },
+        "east": {
+          "texture": "#inox"
+        },
+        "west": {
+          "texture": "#inox"
+        },
+        "up": {
+          "texture": "#inox"
+        },
+        "down": {
+          "texture": "#inox"
+        }
+      }
+    },
+    {
+      "from": [
+        2.0,
+        0.0,
+        10.5
+      ],
+      "to": [
+        3.5,
+        9.0,
+        12.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#inox"
+        },
+        "south": {
+          "texture": "#inox"
+        },
+        "east": {
+          "texture": "#inox"
+        },
+        "west": {
+          "texture": "#inox"
+        },
+        "up": {
+          "texture": "#inox"
+        },
+        "down": {
+          "texture": "#inox"
+        }
+      }
+    },
+    {
+      "from": [
+        12.5,
+        0.0,
+        10.5
+      ],
+      "to": [
+        14.0,
+        9.0,
+        12.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#inox"
+        },
+        "south": {
+          "texture": "#inox"
+        },
+        "east": {
+          "texture": "#inox"
+        },
+        "west": {
+          "texture": "#inox"
+        },
+        "up": {
+          "texture": "#inox"
+        },
+        "down": {
+          "texture": "#inox"
+        }
+      }
+    },
+    {
+      "from": [
+        1.0,
+        9.0,
+        0.0
+      ],
+      "to": [
+        15.0,
+        13.0,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#inox"
+        },
+        "south": {
+          "texture": "#inox"
+        },
+        "east": {
+          "texture": "#inox"
+        },
+        "west": {
+          "texture": "#inox"
+        },
+        "up": {
+          "texture": "#inox"
+        },
+        "down": {
+          "texture": "#inox"
+        }
+      }
+    },
+    {
+      "from": [
+        7.2,
+        13.0,
+        0.5
+      ],
+      "to": [
+        8.8,
+        15.5,
+        4.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#inox"
+        },
+        "south": {
+          "texture": "#inox"
+        },
+        "east": {
+          "texture": "#inox"
+        },
+        "west": {
+          "texture": "#inox"
+        },
+        "up": {
+          "texture": "#inox"
+        },
+        "down": {
+          "texture": "#inox"
+        }
+      }
+    }
+  ]
+}

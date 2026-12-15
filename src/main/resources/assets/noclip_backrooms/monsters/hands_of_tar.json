@@ -1,0 +1,8484 @@
+{
+  "entity_id": "noclip_backrooms:hands_of_tar",
+  "display_name_zh_tw": "焦油之手",
+  "display_name_en_us": "Hands of Tar",
+  "texture_atlas": {
+    "file": "hands_of_tar.png",
+    "width": 256,
+    "height": 256,
+    "regions": {
+      "tar_skin": {
+        "u": 0,
+        "v": 0,
+        "w": 64,
+        "h": 64
+      },
+      "glossy_drip": {
+        "u": 64,
+        "v": 0,
+        "w": 64,
+        "h": 64
+      },
+      "knuckle_oil": {
+        "u": 128,
+        "v": 0,
+        "w": 64,
+        "h": 64
+      },
+      "pool_mound": {
+        "u": 192,
+        "v": 0,
+        "w": 64,
+        "h": 64
+      },
+      "heat_ember_crack": {
+        "u": 0,
+        "v": 64,
+        "w": 64,
+        "h": 64
+      },
+      "palm_dark": {
+        "u": 64,
+        "v": 64,
+        "w": 64,
+        "h": 64
+      }
+    }
+  },
+  "parts": [
+    {
+      "name": "TarBase",
+      "parent": "root",
+      "pivot_mc": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -9.5,
+            -1.2,
+            -9.5
+          ],
+          "size_mc": [
+            19.0,
+            1.2,
+            19.0
+          ],
+          "uv_region": [
+            192,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -6.8,
+            -2.1,
+            -6.8
+          ],
+          "size_mc": [
+            13.6,
+            1.1,
+            13.6
+          ],
+          "uv_region": [
+            192,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -5.2,
+            -2.25,
+            -2.5
+          ],
+          "size_mc": [
+            3.2,
+            0.3,
+            0.7
+          ],
+          "uv_region": [
+            0,
+            64
+          ]
+        },
+        {
+          "origin_mc": [
+            2.4,
+            -2.25,
+            -4.8
+          ],
+          "size_mc": [
+            0.8,
+            0.3,
+            3.0
+          ],
+          "uv_region": [
+            0,
+            64
+          ]
+        },
+        {
+          "origin_mc": [
+            -3.0,
+            -2.25,
+            4.2
+          ],
+          "size_mc": [
+            3.6,
+            0.3,
+            0.7
+          ],
+          "uv_region": [
+            0,
+            64
+          ]
+        },
+        {
+          "origin_mc": [
+            3.8,
+            -2.25,
+            2.1
+          ],
+          "size_mc": [
+            2.2,
+            0.3,
+            0.7
+          ],
+          "uv_region": [
+            0,
+            64
+          ]
+        }
+      ]
+    },
+    {
+      "name": "MainArm",
+      "parent": "TarBase",
+      "pivot_mc": [
+        0.0,
+        0.0,
+        0.5
+      ],
+      "rest_rot_rad_mc": [
+        0.12,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -2.4,
+            -12.5,
+            -2.2
+          ],
+          "size_mc": [
+            4.8,
+            13.5,
+            4.4
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -2.7,
+            -8.5,
+            1.6
+          ],
+          "size_mc": [
+            1.6,
+            5.5,
+            1.2
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            1.2,
+            -5.0,
+            -2.5
+          ],
+          "size_mc": [
+            1.4,
+            4.2,
+            1.1
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "MainHand",
+      "parent": "MainArm",
+      "pivot_mc": [
+        0.0,
+        -12.5,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.18,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -3.0,
+            -4.6,
+            -1.6
+          ],
+          "size_mc": [
+            6.0,
+            4.8,
+            3.2
+          ],
+          "uv_region": [
+            64,
+            64
+          ]
+        },
+        {
+          "origin_mc": [
+            -2.8,
+            -4.2,
+            1.3
+          ],
+          "size_mc": [
+            5.6,
+            1.2,
+            0.6
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -0.9,
+            -4.9,
+            -1.75
+          ],
+          "size_mc": [
+            1.8,
+            2.4,
+            0.35
+          ],
+          "uv_region": [
+            0,
+            64
+          ]
+        }
+      ]
+    },
+    {
+      "name": "MainFinger1",
+      "parent": "MainHand",
+      "pivot_mc": [
+        -2.3,
+        -4.5,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.32,
+        0.0,
+        -0.092
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.55,
+            -4.6,
+            -0.6
+          ],
+          "size_mc": [
+            1.1,
+            4.6,
+            1.2
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "MainTip1",
+      "parent": "MainFinger1",
+      "pivot_mc": [
+        0.0,
+        -4.4,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.46,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.42,
+            -3.2,
+            -0.48
+          ],
+          "size_mc": [
+            0.84,
+            3.2,
+            0.96
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "MainFinger2",
+      "parent": "MainHand",
+      "pivot_mc": [
+        -0.8,
+        -4.5,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.32,
+        0.0,
+        -0.032
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.55,
+            -5.4,
+            -0.6
+          ],
+          "size_mc": [
+            1.1,
+            5.4,
+            1.2
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "MainTip2",
+      "parent": "MainFinger2",
+      "pivot_mc": [
+        0.0,
+        -5.2,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.46,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.42,
+            -3.2,
+            -0.48
+          ],
+          "size_mc": [
+            0.84,
+            3.2,
+            0.96
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "MainFinger3",
+      "parent": "MainHand",
+      "pivot_mc": [
+        0.7,
+        -4.5,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.32,
+        0.0,
+        0.028
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.55,
+            -5.4,
+            -0.6
+          ],
+          "size_mc": [
+            1.1,
+            5.4,
+            1.2
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "MainTip3",
+      "parent": "MainFinger3",
+      "pivot_mc": [
+        0.0,
+        -5.2,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.46,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.42,
+            -3.2,
+            -0.48
+          ],
+          "size_mc": [
+            0.84,
+            3.2,
+            0.96
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "MainFinger4",
+      "parent": "MainHand",
+      "pivot_mc": [
+        2.1,
+        -4.5,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.32,
+        0.0,
+        0.084
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.55,
+            -4.6,
+            -0.6
+          ],
+          "size_mc": [
+            1.1,
+            4.6,
+            1.2
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "MainTip4",
+      "parent": "MainFinger4",
+      "pivot_mc": [
+        0.0,
+        -4.4,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.46,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.42,
+            -3.2,
+            -0.48
+          ],
+          "size_mc": [
+            0.84,
+            3.2,
+            0.96
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "MainThumb",
+      "parent": "MainHand",
+      "pivot_mc": [
+        -3.0,
+        -1.8,
+        -0.4
+      ],
+      "rest_rot_rad_mc": [
+        0.25,
+        0.45,
+        -0.58
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.55,
+            -4.4,
+            -0.55
+          ],
+          "size_mc": [
+            1.1,
+            4.4,
+            1.1
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HandFL",
+      "parent": "TarBase",
+      "pivot_mc": [
+        -5.4,
+        0.5,
+        -4.2
+      ],
+      "rest_rot_rad_mc": [
+        0.24,
+        0.38,
+        -0.22
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.479,
+            -10.71,
+            -1.479
+          ],
+          "size_mc": [
+            2.958,
+            12.71,
+            2.958
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -1.632,
+            -6.9615,
+            1.122
+          ],
+          "size_mc": [
+            1.224,
+            3.876,
+            0.816
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HandFL_Wrist",
+      "parent": "HandFL",
+      "pivot_mc": [
+        0.0,
+        -10.71,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.28,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.938,
+            -3.468,
+            -1.02
+          ],
+          "size_mc": [
+            3.876,
+            3.672,
+            2.04
+          ],
+          "uv_region": [
+            64,
+            64
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HandFL_Fingers",
+      "parent": "HandFL_Wrist",
+      "pivot_mc": [
+        0.0,
+        -3.366,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.42,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.7544,
+            -4.488,
+            -0.459
+          ],
+          "size_mc": [
+            0.8568,
+            4.488,
+            0.918
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -0.4284,
+            -4.488,
+            -0.459
+          ],
+          "size_mc": [
+            0.8568,
+            4.488,
+            0.918
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            0.8976,
+            -4.488,
+            -0.459
+          ],
+          "size_mc": [
+            0.8568,
+            4.488,
+            0.918
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HandFR",
+      "parent": "TarBase",
+      "pivot_mc": [
+        5.4,
+        0.5,
+        -4.0
+      ],
+      "rest_rot_rad_mc": [
+        0.22,
+        -0.4,
+        0.22
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.392,
+            -10.08,
+            -1.392
+          ],
+          "size_mc": [
+            2.784,
+            12.08,
+            2.784
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -1.536,
+            -6.552,
+            1.056
+          ],
+          "size_mc": [
+            1.152,
+            3.648,
+            0.768
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HandFR_Wrist",
+      "parent": "HandFR",
+      "pivot_mc": [
+        0.0,
+        -10.08,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.28,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.824,
+            -3.264,
+            -0.96
+          ],
+          "size_mc": [
+            3.648,
+            3.456,
+            1.92
+          ],
+          "uv_region": [
+            64,
+            64
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HandFR_Fingers",
+      "parent": "HandFR_Wrist",
+      "pivot_mc": [
+        0.0,
+        -3.168,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.42,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.6512,
+            -4.224,
+            -0.432
+          ],
+          "size_mc": [
+            0.8064,
+            4.224,
+            0.864
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -0.4032,
+            -4.224,
+            -0.432
+          ],
+          "size_mc": [
+            0.8064,
+            4.224,
+            0.864
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            0.8448,
+            -4.224,
+            -0.432
+          ],
+          "size_mc": [
+            0.8064,
+            4.224,
+            0.864
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HandBL",
+      "parent": "TarBase",
+      "pivot_mc": [
+        -5.0,
+        1.0,
+        4.4
+      ],
+      "rest_rot_rad_mc": [
+        0.3,
+        -0.45,
+        -0.25
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.334,
+            -9.66,
+            -1.334
+          ],
+          "size_mc": [
+            2.668,
+            11.66,
+            2.668
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -1.472,
+            -6.279,
+            1.012
+          ],
+          "size_mc": [
+            1.104,
+            3.496,
+            0.736
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HandBL_Wrist",
+      "parent": "HandBL",
+      "pivot_mc": [
+        0.0,
+        -9.66,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.28,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.748,
+            -3.128,
+            -0.92
+          ],
+          "size_mc": [
+            3.496,
+            3.312,
+            1.84
+          ],
+          "uv_region": [
+            64,
+            64
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HandBL_Fingers",
+      "parent": "HandBL_Wrist",
+      "pivot_mc": [
+        0.0,
+        -3.036,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.42,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.5824,
+            -4.048,
+            -0.414
+          ],
+          "size_mc": [
+            0.7728,
+            4.048,
+            0.828
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -0.3864,
+            -4.048,
+            -0.414
+          ],
+          "size_mc": [
+            0.7728,
+            4.048,
+            0.828
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            0.8096,
+            -4.048,
+            -0.414
+          ],
+          "size_mc": [
+            0.7728,
+            4.048,
+            0.828
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HandBR",
+      "parent": "TarBase",
+      "pivot_mc": [
+        5.2,
+        1.0,
+        4.2
+      ],
+      "rest_rot_rad_mc": [
+        0.28,
+        0.42,
+        0.26
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.421,
+            -10.29,
+            -1.421
+          ],
+          "size_mc": [
+            2.842,
+            12.29,
+            2.842
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -1.568,
+            -6.6885,
+            1.078
+          ],
+          "size_mc": [
+            1.176,
+            3.724,
+            0.784
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HandBR_Wrist",
+      "parent": "HandBR",
+      "pivot_mc": [
+        0.0,
+        -10.29,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.28,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.862,
+            -3.332,
+            -0.98
+          ],
+          "size_mc": [
+            3.724,
+            3.528,
+            1.96
+          ],
+          "uv_region": [
+            64,
+            64
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HandBR_Fingers",
+      "parent": "HandBR_Wrist",
+      "pivot_mc": [
+        0.0,
+        -3.234,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.42,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.6856,
+            -4.312,
+            -0.441
+          ],
+          "size_mc": [
+            0.8232,
+            4.312,
+            0.882
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -0.4116,
+            -4.312,
+            -0.441
+          ],
+          "size_mc": [
+            0.8232,
+            4.312,
+            0.882
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            0.8624,
+            -4.312,
+            -0.441
+          ],
+          "size_mc": [
+            0.8232,
+            4.312,
+            0.882
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "animations": {
+    "submerged": {
+      "loop": true,
+      "keyframes": [
+        {
+          "time_sec": 0.0,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                15.2,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.24,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                13.8,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.22,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                14.4898,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.5604,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.3,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                14.0345,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.5773,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.28,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                13.1899,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.3853,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.275,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                0.0424,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                15.6243,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.36,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.24,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                14.295,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.6,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.22,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                14.3719,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.4851,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.3,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                13.4994,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.246,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.28,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                13.1259,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.1025,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.55,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                0.06,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                15.8,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.24,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                14.5,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.22,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                13.919,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.1396,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.3,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                13.1404,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.1227,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.28,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                13.4568,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.3147,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.825,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                0.0424,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                15.6243,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.08,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.24,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                14.295,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.1,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.22,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                13.3964,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.2149,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.3,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                13.1678,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.454,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.28,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                13.9887,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.5975,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.1,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                15.2,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.24,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                13.8,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.22,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                13.1102,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.5604,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.3,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                13.5655,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.5773,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.28,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                14.4101,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.3853,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.375,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                -0.0424,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                14.7757,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.36,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.24,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                13.305,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.6,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.22,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                13.2281,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.4851,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.3,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                14.1006,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.246,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.28,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                14.4741,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.1025,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.65,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                -0.06,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                14.6,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.24,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                13.1,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.22,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                13.681,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.1396,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.3,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                14.4596,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.1227,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.28,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                14.1432,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.3147,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.925,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                -0.0424,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                14.7757,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.08,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.24,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                13.305,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.1,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.22,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                14.2036,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.2149,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.3,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                14.4322,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.454,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.28,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                13.6113,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.5975,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 2.2,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                15.2,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.24,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                13.8,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.22,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                14.4898,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.5604,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.3,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                14.0345,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.5773,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.28,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                13.1899,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.3853,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "emerge": {
+      "loop": true,
+      "keyframes": [
+        {
+          "time_sec": 0.0,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                0.16,
+                0.12,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                -0.5,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.24,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.71,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.71,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.71,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.71,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.24,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                -0.3,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.5,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.3596,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                0.5977,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.2956,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.6534,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.3198,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                0.327,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.0622,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.1267,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.1431,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                -0.6798,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.2336,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.555,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.225,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                0.2307,
+                0.0849,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                0.0657,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.6,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.6,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.6,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.6,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.339,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                0.3364,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.4356,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.6972,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.3257,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                0.3798,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.1358,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.3352,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.216,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                -0.3402,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.104,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.2493,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.1624,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                -0.5562,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.3993,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.7192,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.45,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                0.26,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                0.3,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.24,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.21,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.21,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.21,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.21,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.38,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                0.6,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.6321,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.2299,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                -0.2363,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.0606,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.1217,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.1614,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                -0.691,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.249,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.5826,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.2505,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                0.0103,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.4951,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.514,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.675,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                0.2307,
+                -0.0849,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                0.0657,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.06,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.339,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                0.3364,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.1244,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.3052,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.1283,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                -0.8898,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.1138,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.2765,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.188,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                -0.5198,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.4121,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.7151,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.3559,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                0.6879,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.4649,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.1927,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.9,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                0.16,
+                -0.12,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                -0.5,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.24,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.71,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.71,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.71,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.71,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.24,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                -0.3,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.06,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.12,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.0804,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                -1.1977,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.2644,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.6085,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.2802,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                0.073,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.4978,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.4832,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.4169,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                1.0798,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.3264,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.1521,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.125,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                0.0893,
+                -0.0849,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                -1.0657,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.6,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.6,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.6,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.6,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.141,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                -0.9364,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.1244,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.3052,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.1143,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                -0.9798,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.4242,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.7078,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.384,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                0.7402,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.456,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.1733,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.3976,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                0.9562,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.1607,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.4422,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.35,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                0.06,
+                -0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                -1.3,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.24,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.21,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.21,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.21,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.21,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.1,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                -1.2,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.6321,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.2101,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                -0.3637,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.4994,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.4518,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.4386,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                1.091,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.311,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.1679,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.3095,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                0.3897,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.0649,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.7049,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.575,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                0.0893,
+                0.0849,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                -1.0657,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.06,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.141,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                -0.9364,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.4356,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.6972,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.3117,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                0.2898,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.4462,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.1566,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.412,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                0.9198,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.1479,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.4738,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.2041,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                -0.2879,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.0951,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.6158,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.8,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                0.16,
+                0.12,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                -0.5,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.24,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.71,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.71,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.71,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.71,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.24,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                -0.3,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.5,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.3596,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                0.5977,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.2956,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.1866,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.3198,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                0.327,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.0622,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.7133,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.1431,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                -0.6798,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.2336,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.285,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "grab_pull": {
+      "loop": true,
+      "keyframes": [
+        {
+          "time_sec": 0.0,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                0.45,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                0.8,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.65,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.98,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                1.07,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.98,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                1.07,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.98,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                1.07,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.98,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                1.07,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.8,
+                0.45,
+                -0.75
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.6,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                0.5,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                1.15,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.7523,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                1.91,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                1.15,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.8742,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                2.7529,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                1.15,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.734,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                1.7693,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                1.15,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.1375,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                0.648,
+                0.1,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                2.4971,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.6061,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.8951,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.9938,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.8951,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.9938,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.8951,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.9938,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.8951,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.9938,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.7341,
+                0.45,
+                -0.75
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.7556,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                1.7728,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                1.0768,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.7986,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                2.2882,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                1.0768,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.7762,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                1.9503,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                1.0768,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.5658,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                0.3933,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                1.0768,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.275,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                0.73,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                3.2,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.5,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.69,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.81,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.69,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.81,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.69,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.81,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.69,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.81,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.575,
+                0.45,
+                -0.75
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.82,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                2.3,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.9,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.7168,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                1.6189,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.9,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.61,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                0.591,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.9,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.4411,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                -0.6273,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.9,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.4125,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                0.648,
+                -0.1,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                2.4971,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.3939,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.4849,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.6262,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.4849,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.6262,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.4849,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.6262,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.4849,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.6262,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.4159,
+                0.45,
+                -0.75
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.7556,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                1.7728,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.7232,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.5548,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                0.2942,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.7232,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.4732,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                -0.5287,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.7232,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.4329,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                -0.6947,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.7232,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.55,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                0.45,
+                -0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                0.8,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.4,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.55,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.4,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.55,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.4,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.55,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.4,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.55,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.35,
+                0.45,
+                -0.75
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.6,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                0.5,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.65,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.4077,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                -0.91,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.65,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.4458,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                -0.7529,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.65,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.546,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                0.2307,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.65,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.6875,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                0.252,
+                0.1,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                -0.8971,
+                -1.0556
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.3939,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.4849,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.6262,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.4849,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.6262,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.4849,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.6262,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.4849,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.6262,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.4159,
+                0.45,
+                -0.75
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.4444,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                -0.7728,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.7232,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.3614,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                -1.2882,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.7232,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.5438,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                0.0497,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.7232,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.7142,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                1.6067,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.7232,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.825,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                0.17,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                -1.6,
+                -1.7
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.5,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.69,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.81,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.69,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.81,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.69,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.81,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.69,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.81,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.575,
+                0.45,
+                -0.75
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.38,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                -1.3,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.9,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.4432,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                -0.6189,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.9,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.71,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                1.409,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.9,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.8389,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                2.6273,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.9,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.9625,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                0.252,
+                -0.1,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                -0.8971,
+                -1.0556
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.6061,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.8951,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.9938,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.8951,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.9938,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.8951,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.9938,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.8951,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.9938,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.7341,
+                0.45,
+                -0.75
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.4444,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                -0.7728,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                1.0768,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.6052,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                0.7058,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                1.0768,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.8468,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                2.5287,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                1.0768,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.8471,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                2.6947,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                1.0768,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.1,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                0.45,
+                -0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                0.8,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.65,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.98,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                1.07,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.98,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                1.07,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.98,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                1.07,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.98,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                1.07,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.8,
+                0.45,
+                -0.75
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                0.6,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                0.5,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                1.15,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                0.7523,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                1.91,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                1.15,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                0.8742,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                2.7529,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                1.15,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                0.734,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                1.7693,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                1.15,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "recoil": {
+      "loop": false,
+      "keyframes": [
+        {
+          "time_sec": 0.0,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                0.0,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.18,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                -0.0,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                0.5,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                -0.0,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                0.5,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                -0.0,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                1.0,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                -0.0,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                1.0,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.1062,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                -0.1339,
+                0.1339,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                5.7403,
+                1.074
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.18,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                -0.1148,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                5.6662,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                -0.1148,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                5.6662,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                -0.1148,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                6.1662,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                -0.1148,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                6.1662,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.2125,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                -0.2475,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                10.6066,
+                1.5607
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.18,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                -0.2121,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                10.0459,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                -0.2121,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                10.0459,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                -0.2121,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                10.5459,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                -0.2121,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                10.5459,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.3187,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                -0.3234,
+                -0.3234,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                13.8582,
+                1.8858
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.18,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                -0.2772,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                12.9724,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                -0.2772,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                12.9724,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                -0.2772,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                13.4724,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                -0.2772,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                13.4724,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.425,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                -0.35,
+                -0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                15.0,
+                2.0
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.18,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                -0.3,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                14.0,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                -0.3,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                14.0,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                -0.3,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                14.5,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                -0.3,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                14.5,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.5312,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                -0.3234,
+                0.3234,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                13.8582,
+                1.8858
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.18,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                -0.2772,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                12.9724,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                -0.2772,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                12.9724,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                -0.2772,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                13.4724,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                -0.2772,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                13.4724,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.6375,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                -0.2475,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                10.6066,
+                1.5607
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.18,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                -0.2121,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                10.0459,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                -0.2121,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                10.0459,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                -0.2121,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                10.5459,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                -0.2121,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                10.5459,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.7438,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                -0.1339,
+                -0.1339,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                5.7403,
+                1.074
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.18,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                -0.1148,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                5.6662,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                -0.1148,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                5.6662,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                -0.1148,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                6.1662,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                -0.1148,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                6.1662,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.85,
+          "joints": {
+            "TarBase": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                24.0,
+                0.0
+              ]
+            },
+            "MainArm": {
+              "rot_rad_mc": [
+                -0.0,
+                -0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                0.0,
+                0.5
+              ]
+            },
+            "MainHand": {
+              "rot_rad_mc": [
+                0.18,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger1": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.092
+              ]
+            },
+            "MainTip1": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger2": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                -0.032
+              ]
+            },
+            "MainTip2": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger3": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.027999999999999997
+              ]
+            },
+            "MainTip3": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainFinger4": {
+              "rot_rad_mc": [
+                0.32,
+                0.0,
+                0.084
+              ]
+            },
+            "MainTip4": {
+              "rot_rad_mc": [
+                0.46,
+                0.0,
+                0.0
+              ]
+            },
+            "MainThumb": {
+              "rot_rad_mc": [
+                0.25,
+                0.45,
+                -0.58
+              ]
+            },
+            "HandFL": {
+              "rot_rad_mc": [
+                -0.0,
+                0.38,
+                -0.22
+              ],
+              "pos_mc": [
+                -5.4,
+                0.5,
+                -4.2
+              ]
+            },
+            "HandFL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFL_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR": {
+              "rot_rad_mc": [
+                -0.0,
+                -0.4,
+                0.22
+              ],
+              "pos_mc": [
+                5.4,
+                0.5,
+                -4.0
+              ]
+            },
+            "HandFR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandFR_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL": {
+              "rot_rad_mc": [
+                -0.0,
+                -0.45,
+                -0.25
+              ],
+              "pos_mc": [
+                -5.0,
+                1.0,
+                4.4
+              ]
+            },
+            "HandBL_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBL_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR": {
+              "rot_rad_mc": [
+                -0.0,
+                0.42,
+                0.26
+              ],
+              "pos_mc": [
+                5.2,
+                1.0,
+                4.2
+              ]
+            },
+            "HandBR_Wrist": {
+              "rot_rad_mc": [
+                0.28,
+                0.0,
+                0.0
+              ]
+            },
+            "HandBR_Fingers": {
+              "rot_rad_mc": [
+                0.42,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

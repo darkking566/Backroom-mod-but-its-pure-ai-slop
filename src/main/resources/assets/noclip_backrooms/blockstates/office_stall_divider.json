@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "axis=z,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_stall_divider_lower"
+    },
+    "axis=x,upper=false": {
+      "model": "noclip_backrooms:block/level4/office_stall_divider_lower",
+      "y": 90
+    },
+    "axis=z,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_stall_divider_upper"
+    },
+    "axis=x,upper=true": {
+      "model": "noclip_backrooms:block/level4/office_stall_divider_upper",
+      "y": 90
+    }
+  }
+}

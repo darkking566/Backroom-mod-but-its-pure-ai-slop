@@ -77,6 +77,7 @@ public final class Level9Events {
 			player.setAttached(DAMP, damp);
 		}
 		Cold.hurt(level, player);
+		Level9Monsters.second(player, level);
 	}
 
 	static Level9Survival.Shelter shelter(ServerLevel level, ServerPlayer player) {

@@ -1,0 +1,146 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "f": "noclip_backrooms:block/level9/l9_departure_board_face",
+    "p": "noclip_backrooms:block/level9/l9_terminal_panel",
+    "particle": "noclip_backrooms:block/level9/l9_departure_board_face"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        1,
+        13
+      ],
+      "to": [
+        16,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            1.0,
+            16.0,
+            15.0
+          ],
+          "texture": "#p"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            1.0,
+            16.0,
+            15.0
+          ],
+          "texture": "#p"
+        },
+        "east": {
+          "uv": [
+            13.0,
+            1.0,
+            16.0,
+            15.0
+          ],
+          "texture": "#p"
+        },
+        "west": {
+          "uv": [
+            13.0,
+            1.0,
+            16.0,
+            15.0
+          ],
+          "texture": "#p"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            13.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#p"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            13.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#p"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        1.5,
+        12.2
+      ],
+      "to": [
+        15.5,
+        14.5,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#f"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#f"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#f"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#f"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#f"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#f"
+        }
+      }
+    }
+  ]
+}

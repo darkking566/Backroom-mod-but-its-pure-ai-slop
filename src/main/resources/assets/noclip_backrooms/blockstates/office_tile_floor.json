@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "wet=false": {
+      "model": "noclip_backrooms:block/level4/office_tile_floor"
+    },
+    "wet=true": {
+      "model": "noclip_backrooms:block/level4/office_tile_floor_wet"
+    }
+  }
+}

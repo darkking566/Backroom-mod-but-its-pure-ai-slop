@@ -1,0 +1,38 @@
+{
+  "variants": {
+    "waterlogged=true": [
+      {
+        "model": "noclip_backrooms:block/level8/l8_xenon_marble"
+      },
+      {
+        "model": "noclip_backrooms:block/level8/l8_xenon_marble",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level8/l8_xenon_marble",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level8/l8_xenon_marble",
+        "y": 270
+      }
+    ],
+    "waterlogged=false": [
+      {
+        "model": "noclip_backrooms:block/level8/l8_xenon_marble"
+      },
+      {
+        "model": "noclip_backrooms:block/level8/l8_xenon_marble",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/level8/l8_xenon_marble",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/level8/l8_xenon_marble",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 # Level 3：發電站（Electrical Station）
 
-- **狀態**：已實作（第一版骨架；已規劃完整升級藍圖，照 `latest:level-3` 分批補齊）
+- **狀態**：已實作（Batch 1～3 ＋ **寫實機房擴充 Phase 1～4 全數完成**；另保留 Batch 4～5 興趣點藍圖）
 - **程式**：`src/main/java/dev/noclip/backrooms/level3/`（入口是 `Level3.java`）
 - **維度**：`noclip_backrooms:level_3`；出口登記鍵 `"3"`（Level 2 噴了紅色「3」的門會接到這裡）
 - **貼圖與模型**：`textures/block/level3/`、`models/block/level3/`，由 `tools/make_level3.py` 產生；預覽在 `docs/5-樓層/圖片/Level3-發電站/textures.png`
@@ -90,8 +90,17 @@ Wiki 沒有寫從 Level 3 回 Level 2 的路，所以目前進來後只能往下
 - 在寬走道與大廳角落適度融入既有 3D 工業穿模家具（`BackroomsProps`），確保不影響原本迷宮連通性與避開出口緩衝區。
 - 驗收：`gradlew build` + `runClientGameTest -Plevels=3` 完整通過並更新 `docs/3-合成/各層收集.md` 與 `CLAUDE.md`。
 
+### 寫實機房擴充（Phase 1～4，**已完成**）
+依 [`寫實機房擴充指南`](008-Level3-%E7%99%BC%E9%9B%BB%E7%AB%99%EF%BC%88%E5%AF%AB%E5%AF%A6%E6%A9%9F%E6%88%BF%E6%93%B4%E5%85%85%E6%8C%87%E5%8D%97%EF%BC%89.md) 完成 4 個階段、共新增 **36 個專屬工業方塊**（全部附帶 128px／64px 寫實材質＋labPBR `_n`/`_s` 與雙語翻譯／掉落表）：
+- **Phase 1（電力核心機房 ×3 變體＋工業門牌）**：`CONTROL_ROOM`（發電機監控中控室、L 型操作台、電網調度板、CRT 螢幕牆、緊急電話、含迷宮寬走道窺視視窗的 `station_wire_glass`）、`TRANSFORMER_BAY`（高壓變壓器室＋瓷瓶套管＋銅匯流排＋防護圍欄）、`PUMP_ROOM`（冷卻泵房＋離心泵＋壓力錶＋開關紅色閘閥）與 9 態自發光入口 `station_room_sign`。
+- **Phase 2（後勤整備與備電室 ×3 變體）**：`WORKSHOP`（機工檢修間＋重型工作台＋洞洞板工具牆＋零件料架＋電纜捲軸＋絕緣橡膠墊）、`LOCKER_ROOM`（值班更衣室＋雙門上下連動鐵皮櫃＋木長椅＋安全帽掛架＋流水深水槽＋打卡鐘＋工安看版）、`BATTERY_ROOM`（耐酸地磚＋鉛酸蓄電池陣列架＋直流配電箱＋防爆排氣扇）。
+- **Phase 3（舊三大廳 3 變體升級＋走廊壁掛細節）**：升級 `GENERATOR`（雙機並聯／單機圍欄大修／過載斷線殘骸，完整保留既有過載核心座標）、`BOILER`（雙爐高壓／黑泥滲漏警戒磚圍邊／停爐檢修）、`ASSEMBLY`（滿載運作／卡料停線＋黃閃燈／廢棄垂鏈空線）；並於 `clearance >= 3` 且避開門框與中控視窗的走道牆面新增 `station_estop_button`、`station_extinguisher`、`station_convex_mirror`、`station_breaker_cabinet`（可開關門）與 `station_warning_beacon`。
+- **Phase 4（分區聲景、微異常聯動與跨空間線索）**：`Level3StationEvents`（全 stateful Map 走 `ServerState.track`）提供分區低頻 60Hz／水壓／繼電器環境聲與 4 項克制微異常（`tryControlNeedleSpike`、`tryPhantomValveRelease`、`tryPhantomLockerDoor`、`tryTimeclockPunch`）；強化 `station_grid_board`、`station_emergency_phone` 與 `station_safety_board` 動態羅盤方位／區段大廳摘要，並於打卡鐘連按時觸發超時紀錄與冷卻理智扣減。
+- **驗收**：`Level3StationRoomsTest` 驗證全部 **9 種機能／升級大廳 × 3 變體 = 27 種組合**、走廊淨空與 `nearGap` 規則；`LevelBlocksTest`／`ArchitectureGuardTest` 通過；`runClientGameTest -Plevels=atlas -PwriteAtlas` 重建（`level_3` 333 狀態／124 方塊／0 借圖）；原版 1080p 全區段（`halls,passages,gate,exits,hazards,paranoia,angel,blocks`）與 `ComplementaryUnbound_r5.10_Backrooms` 光影 1080p 實機＋截圖目檢全過。
+
 ## 測試
 
 - 單元測試 `Level3LayoutTest`：每一格都走得到（鐵柵門算可通過、鐵柵不算）、通道至少容得下一個人、三種出口都會出現且面對地板、鐵柵和柵門確實存在、熱點不會太多、落點不在窄道或熱點
-- 實機測試 `Level3ClientTest`：從 Level 2 進來、拍四種尺寸的走道和六種大廳、撬開柵門、三種出口都會拒絕、斷線觸電、黑泥燙傷與噁心、燈管爆裂、發電機過載爆炸、被窺視感、天使嚇走獵犬、獵犬成群出現
+- 單元測試 `Level3StationRoomsTest`：全部 9 種機能／升級大廳 × 3 變體共 27 種組合、入口 `nearGap` 淨空、門牌對應與 `clearance < 3` 走廊禁用規則
+- 實機測試 `Level3ClientTest`：從 Level 2 進來、拍四種尺寸走廊＋全部大廳（含 6 新房、3 升級大廳、門牌與走廊細節）、撬開柵門、三種出口都會拒絕、斷線觸電、黑泥燙傷與噁心、燈管爆裂、發電機過載爆炸、被窺視感、天使嚇走獵犬、獵犬成群出現，以及 Phase 1～4 方塊互動與 4 項微異常實機觸發
 - 畫俯視地圖：`LEVEL3_MAP=map.png ./gradlew test --tests dev.noclip.backrooms.level3.MapDump`

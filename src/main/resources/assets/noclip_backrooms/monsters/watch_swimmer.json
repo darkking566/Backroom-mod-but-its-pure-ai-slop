@@ -1,0 +1,7344 @@
+{
+  "entity_id": "noclip_backrooms:watch_swimmer",
+  "display_name_zh_tw": "鄰里守望・水泳者",
+  "display_name_en_us": "Neighborhood Watch (Swimmer)",
+  "texture_atlas": {
+    "file": "watch_swimmer.png",
+    "width": 256,
+    "height": 256,
+    "regions": {
+      "sclera": {
+        "u": 0,
+        "v": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mantle": {
+        "u": 64,
+        "v": 0,
+        "w": 64,
+        "h": 64
+      },
+      "tentacle": {
+        "u": 128,
+        "v": 0,
+        "w": 64,
+        "h": 64
+      },
+      "iris": {
+        "u": 192,
+        "v": 0,
+        "w": 64,
+        "h": 64
+      },
+      "pupil": {
+        "u": 0,
+        "v": 64,
+        "w": 64,
+        "h": 64
+      }
+    }
+  },
+  "parts": [
+    {
+      "name": "EyeBody",
+      "parent": "root",
+      "pivot_mc": [
+        0.0,
+        17.5,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -4.5,
+            -4.5,
+            -4.5
+          ],
+          "size_mc": [
+            9.0,
+            9.0,
+            9.0
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -5.3,
+            -3.5,
+            -3.5
+          ],
+          "size_mc": [
+            10.6,
+            7.0,
+            7.0
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -3.5,
+            -5.3,
+            -3.5
+          ],
+          "size_mc": [
+            7.0,
+            10.6,
+            7.0
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -3.5,
+            -3.5,
+            -5.4
+          ],
+          "size_mc": [
+            7.0,
+            7.0,
+            10.8
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -4.8,
+            2.2,
+            -4.8
+          ],
+          "size_mc": [
+            9.6,
+            2.4,
+            9.6
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "IrisRing",
+      "parent": "EyeBody",
+      "pivot_mc": [
+        0.0,
+        -0.3,
+        -5.3
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -3.0,
+            -3.0,
+            -0.6
+          ],
+          "size_mc": [
+            6.0,
+            1.2,
+            0.6
+          ],
+          "uv_region": [
+            192,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -3.0,
+            1.8,
+            -0.6
+          ],
+          "size_mc": [
+            6.0,
+            1.2,
+            0.6
+          ],
+          "uv_region": [
+            192,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -3.0,
+            -1.8,
+            -0.6
+          ],
+          "size_mc": [
+            1.2,
+            3.6,
+            0.6
+          ],
+          "uv_region": [
+            192,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            1.8,
+            -1.8,
+            -0.6
+          ],
+          "size_mc": [
+            1.2,
+            3.6,
+            0.6
+          ],
+          "uv_region": [
+            192,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PupilCore",
+      "parent": "IrisRing",
+      "pivot_mc": [
+        0.0,
+        0.0,
+        -0.4
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.9,
+            -1.9,
+            -0.4
+          ],
+          "size_mc": [
+            3.8,
+            3.8,
+            0.5
+          ],
+          "uv_region": [
+            0,
+            64
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tentacle_0_Base",
+      "parent": "EyeBody",
+      "pivot_mc": [
+        -1.6838,
+        3.6,
+        4.0651
+      ],
+      "rest_rot_rad_mc": [
+        -0.25,
+        2.7489,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.95,
+            -0.95,
+            -5.8
+          ],
+          "size_mc": [
+            1.9,
+            1.9,
+            5.8
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -0.6,
+            0.7,
+            -3.77
+          ],
+          "size_mc": [
+            1.2,
+            0.6,
+            1.4
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tentacle_0_Tip",
+      "parent": "Tentacle_0_Base",
+      "pivot_mc": [
+        0.0,
+        0.0,
+        -5.8
+      ],
+      "rest_rot_rad_mc": [
+        0.22,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.65,
+            -0.65,
+            -5.4
+          ],
+          "size_mc": [
+            1.3,
+            1.3,
+            5.4
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tentacle_1_Base",
+      "parent": "EyeBody",
+      "pivot_mc": [
+        -4.0651,
+        3.6,
+        1.6838
+      ],
+      "rest_rot_rad_mc": [
+        -0.25,
+        1.9635,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.95,
+            -0.95,
+            -5.8
+          ],
+          "size_mc": [
+            1.9,
+            1.9,
+            5.8
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -0.6,
+            0.7,
+            -3.77
+          ],
+          "size_mc": [
+            1.2,
+            0.6,
+            1.4
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tentacle_1_Tip",
+      "parent": "Tentacle_1_Base",
+      "pivot_mc": [
+        0.0,
+        0.0,
+        -5.8
+      ],
+      "rest_rot_rad_mc": [
+        0.22,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.65,
+            -0.65,
+            -5.4
+          ],
+          "size_mc": [
+            1.3,
+            1.3,
+            5.4
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tentacle_2_Base",
+      "parent": "EyeBody",
+      "pivot_mc": [
+        -4.0651,
+        3.6,
+        -1.6838
+      ],
+      "rest_rot_rad_mc": [
+        -0.25,
+        1.1781,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.95,
+            -0.95,
+            -6.8
+          ],
+          "size_mc": [
+            1.9,
+            1.9,
+            6.8
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -0.6,
+            0.7,
+            -4.42
+          ],
+          "size_mc": [
+            1.2,
+            0.6,
+            1.4
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tentacle_2_Tip",
+      "parent": "Tentacle_2_Base",
+      "pivot_mc": [
+        0.0,
+        0.0,
+        -6.8
+      ],
+      "rest_rot_rad_mc": [
+        0.22,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.65,
+            -0.65,
+            -6.4
+          ],
+          "size_mc": [
+            1.3,
+            1.3,
+            6.4
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tentacle_3_Base",
+      "parent": "EyeBody",
+      "pivot_mc": [
+        -1.6838,
+        3.6,
+        -4.0651
+      ],
+      "rest_rot_rad_mc": [
+        -0.25,
+        0.3927,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.95,
+            -0.95,
+            -6.8
+          ],
+          "size_mc": [
+            1.9,
+            1.9,
+            6.8
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -0.6,
+            0.7,
+            -4.42
+          ],
+          "size_mc": [
+            1.2,
+            0.6,
+            1.4
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tentacle_3_Tip",
+      "parent": "Tentacle_3_Base",
+      "pivot_mc": [
+        0.0,
+        0.0,
+        -6.8
+      ],
+      "rest_rot_rad_mc": [
+        0.22,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.65,
+            -0.65,
+            -6.4
+          ],
+          "size_mc": [
+            1.3,
+            1.3,
+            6.4
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tentacle_4_Base",
+      "parent": "EyeBody",
+      "pivot_mc": [
+        1.6838,
+        3.6,
+        -4.0651
+      ],
+      "rest_rot_rad_mc": [
+        -0.25,
+        -0.3927,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.95,
+            -0.95,
+            -6.8
+          ],
+          "size_mc": [
+            1.9,
+            1.9,
+            6.8
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -0.6,
+            0.7,
+            -4.42
+          ],
+          "size_mc": [
+            1.2,
+            0.6,
+            1.4
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tentacle_4_Tip",
+      "parent": "Tentacle_4_Base",
+      "pivot_mc": [
+        0.0,
+        0.0,
+        -6.8
+      ],
+      "rest_rot_rad_mc": [
+        0.22,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.65,
+            -0.65,
+            -6.4
+          ],
+          "size_mc": [
+            1.3,
+            1.3,
+            6.4
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tentacle_5_Base",
+      "parent": "EyeBody",
+      "pivot_mc": [
+        4.0651,
+        3.6,
+        -1.6838
+      ],
+      "rest_rot_rad_mc": [
+        -0.25,
+        -1.1781,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.95,
+            -0.95,
+            -6.8
+          ],
+          "size_mc": [
+            1.9,
+            1.9,
+            6.8
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -0.6,
+            0.7,
+            -4.42
+          ],
+          "size_mc": [
+            1.2,
+            0.6,
+            1.4
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tentacle_5_Tip",
+      "parent": "Tentacle_5_Base",
+      "pivot_mc": [
+        0.0,
+        0.0,
+        -6.8
+      ],
+      "rest_rot_rad_mc": [
+        0.22,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.65,
+            -0.65,
+            -6.4
+          ],
+          "size_mc": [
+            1.3,
+            1.3,
+            6.4
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tentacle_6_Base",
+      "parent": "EyeBody",
+      "pivot_mc": [
+        4.0651,
+        3.6,
+        1.6838
+      ],
+      "rest_rot_rad_mc": [
+        -0.25,
+        -1.9635,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.95,
+            -0.95,
+            -5.8
+          ],
+          "size_mc": [
+            1.9,
+            1.9,
+            5.8
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -0.6,
+            0.7,
+            -3.77
+          ],
+          "size_mc": [
+            1.2,
+            0.6,
+            1.4
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tentacle_6_Tip",
+      "parent": "Tentacle_6_Base",
+      "pivot_mc": [
+        0.0,
+        0.0,
+        -5.8
+      ],
+      "rest_rot_rad_mc": [
+        0.22,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.65,
+            -0.65,
+            -5.4
+          ],
+          "size_mc": [
+            1.3,
+            1.3,
+            5.4
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tentacle_7_Base",
+      "parent": "EyeBody",
+      "pivot_mc": [
+        1.6838,
+        3.6,
+        4.0651
+      ],
+      "rest_rot_rad_mc": [
+        -0.25,
+        -2.7489,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.95,
+            -0.95,
+            -5.8
+          ],
+          "size_mc": [
+            1.9,
+            1.9,
+            5.8
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -0.6,
+            0.7,
+            -3.77
+          ],
+          "size_mc": [
+            1.2,
+            0.6,
+            1.4
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tentacle_7_Tip",
+      "parent": "Tentacle_7_Base",
+      "pivot_mc": [
+        0.0,
+        0.0,
+        -5.8
+      ],
+      "rest_rot_rad_mc": [
+        0.22,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -0.65,
+            -0.65,
+            -5.4
+          ],
+          "size_mc": [
+            1.3,
+            1.3,
+            5.4
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "animations": {
+    "swim_idle": {
+      "loop": true,
+      "keyframes": [
+        {
+          "time_sec": 0.0,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.5,
+                0.0
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                -0.0463,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.0953,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.1793,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.03,
+                1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.4285,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.0919,
+                0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.5571,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.2452,
+                -0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.4908,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.4013,
+                -1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.268,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.4699,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.0174,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.4113,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                -0.1161,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.1571,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                0.026,
+                0.0267,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.7603,
+                0.0
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.1095,
+                0.0868
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.1545,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.0717,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.0427,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.3298,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.0508,
+                1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.5244,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.174,
+                0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.543,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.3412,
+                -0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.3748,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.4556,
+                -1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.1172,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.4512,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                -0.081,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.3305,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                -0.1052,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.3143,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                0.0469,
+                0.0521,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.9691,
+                0.0
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.1365,
+                0.1564
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.078,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.2192,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.0313,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.4585,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.111,
+                1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.56,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.2711,
+                0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.4648,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.419,
+                -0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.2282,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.4692,
+                -1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                -0.0132,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.3927,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                -0.1198,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.2336,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                -0.0299,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.4714,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                0.0585,
+                0.0748,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                18.085,
+                0.0
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0607,
+                0.195
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.0355,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.3668,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.0631,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.54,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.1987,
+                1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.5282,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.364,
+                0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.3382,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.4634,
+                -0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.0799,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.4394,
+                -1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                -0.0975,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.3059,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                -0.0913,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.1401,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.0949,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.6286,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                0.0585,
+                0.0938,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                18.085,
+                0.0
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                -0.0607,
+                0.195
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.0355,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.4853,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.1319,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.5581,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.2966,
+                1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.4355,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.4344,
+                0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.1882,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.4655,
+                -0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                -0.0407,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.372,
+                -1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                -0.1188,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.208,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                -0.0011,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.0683,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.2445,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.7857,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                0.0469,
+                0.1081,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.9691,
+                0.0
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                -0.1365,
+                0.1564
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.078,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.5513,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.2242,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.5093,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.3853,
+                1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.3,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.4682,
+                0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.0445,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.4249,
+                -0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                -0.1096,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.2805,
+                -1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                -0.0731,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.1185,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.1329,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.0325,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.3892,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.9429,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                0.026,
+                0.117,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.7603,
+                0.0
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                -0.1095,
+                0.0868
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.1545,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.5517,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.3215,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.4031,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.4472,
+                1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.1487,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.4588,
+                0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                -0.0645,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.3497,
+                -0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                -0.1132,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.183,
+                -1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.0307,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.055,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.2841,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.0397,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.5004,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.1,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                0.0,
+                0.12,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.5,
+                0.0
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                -0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.4863,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.4047,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.2607,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.47,
+                1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.0115,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.4081,
+                0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                -0.1171,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.2548,
+                -0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                -0.0508,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.0987,
+                -1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.172,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.0301,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.4226,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.0887,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.5561,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.2571,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.026,
+                0.117,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.2397,
+                0.0
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.1095,
+                -0.0868
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.3455,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.3683,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.4573,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.1102,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.4492,
+                1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                -0.0844,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.326,
+                0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                -0.103,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.1588,
+                -0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.0652,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.0444,
+                -1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.3228,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.0488,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.521,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.1695,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.5452,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.4143,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.0469,
+                0.1081,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.0309,
+                0.0
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.1365,
+                -0.1564
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.422,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.2208,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.4687,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                -0.0185,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.389,
+                1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                -0.12,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.2289,
+                0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                -0.0248,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.081,
+                -0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.2118,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.0308,
+                -1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.4532,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.1073,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.5598,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.2664,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.4699,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.5714,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.0585,
+                0.0938,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                16.915,
+                0.0
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0607,
+                -0.195
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.4645,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.0732,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.4369,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                -0.1,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.3013,
+                1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                -0.0882,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.136,
+                0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.1018,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.0366,
+                -0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.3601,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.0606,
+                -1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.5375,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.1941,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.5313,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.3599,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.3451,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.7286,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.0585,
+                0.0748,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                16.915,
+                0.0
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                -0.0607,
+                -0.195
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.4645,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                -0.0453,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.3681,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                -0.1181,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.2034,
+                1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.0045,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.0656,
+                0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.2518,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.0345,
+                -0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.4807,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.128,
+                -1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.5588,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.292,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.4411,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.4317,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.1955,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.8857,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.0469,
+                0.0521,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.0309,
+                0.0
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                -0.1365,
+                -0.1564
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.422,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                -0.1113,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.2758,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                -0.0693,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.1147,
+                1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.14,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.0318,
+                0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.3955,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.0751,
+                -0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.5496,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.2195,
+                -1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.5131,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.3815,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.3071,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.4675,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.0508,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 2.0429,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.026,
+                0.0267,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.2397,
+                0.0
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                -0.1095,
+                -0.0868
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.3455,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                -0.1117,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.1785,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.0369,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.0528,
+                1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.2913,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.0412,
+                0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.5045,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.1503,
+                -0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.5532,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.317,
+                -1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.4093,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.445,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.1559,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.4603,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                -0.0604,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 2.2,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.5,
+                0.0
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                -0.0,
+                -0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                -0.0463,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.0953,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.1793,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.03,
+                1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.4285,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.0919,
+                0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.5571,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.2452,
+                -0.3926990816987242,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.4908,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.4013,
+                -1.1780972450961724,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.268,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.4699,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.0174,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.4113,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                -0.1161,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "crawl_chase": {
+      "loop": true,
+      "keyframes": [
+        {
+          "time_sec": 0.0,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.1,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.5,
+                -0.0
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                2.9089,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.64,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                1.8035,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                -0.2,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                1.3381,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.64,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                0.2327,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                -0.2,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -0.2327,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.64,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -1.3381,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                -0.2,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -1.8035,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.64,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -2.9089,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                -0.2,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.0714,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.1,
+                0.0347,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.8037,
+                -0.3471
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.0938,
+                2.893,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.5984,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.4062,
+                1.8193,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                -0.1584,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.0938,
+                1.3223,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.5984,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.4062,
+                0.2485,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                -0.1584,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.0938,
+                -0.2485,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.5984,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.4062,
+                -1.3223,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                -0.1584,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.0938,
+                -1.8193,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.5984,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.4062,
+                -2.893,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                -0.1584,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.1429,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.1,
+                0.0625,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                18.0473,
+                -0.6255
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                0.0315,
+                2.8487,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.4819,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.5315,
+                1.8637,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                -0.0419,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                0.0315,
+                1.2779,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.4819,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.5315,
+                0.2929,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                -0.0419,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                0.0315,
+                -0.2929,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.4819,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.5315,
+                -1.2779,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                -0.0419,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                0.0315,
+                -1.8637,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.4819,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.5315,
+                -2.8487,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                -0.0419,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.2143,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.1,
+                0.078,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                18.1824,
+                -0.7799
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                0.101,
+                2.7845,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.3135,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.601,
+                1.9279,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.1265,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                0.101,
+                1.2137,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.3135,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.601,
+                0.3571,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.1265,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                0.101,
+                -0.3571,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.3135,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.601,
+                -1.2137,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.1265,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                0.101,
+                -1.9279,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.3135,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.601,
+                -2.7845,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.1265,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.2857,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.1,
+                0.078,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                18.1824,
+                -0.7799
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                0.101,
+                2.7133,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.1265,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.601,
+                1.9991,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.3135,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                0.101,
+                1.1425,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.1265,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.601,
+                0.4283,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.3135,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                0.101,
+                -0.4283,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.1265,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.601,
+                -1.1425,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.3135,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                0.101,
+                -1.9991,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.1265,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.601,
+                -2.7133,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.3135,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.3571,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.1,
+                0.0625,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                18.0473,
+                -0.6255
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                0.0315,
+                2.6491,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                -0.0419,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.5315,
+                2.0633,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.4819,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                0.0315,
+                1.0783,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                -0.0419,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.5315,
+                0.4925,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.4819,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                0.0315,
+                -0.4925,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                -0.0419,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.5315,
+                -1.0783,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.4819,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                0.0315,
+                -2.0633,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                -0.0419,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.5315,
+                -2.6491,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.4819,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.4286,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.1,
+                0.0347,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.8037,
+                -0.3471
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.0938,
+                2.6047,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                -0.1584,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.4062,
+                2.1077,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.5984,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.0938,
+                1.0339,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                -0.1584,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.4062,
+                0.5369,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.5984,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.0938,
+                -0.5369,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                -0.1584,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.4062,
+                -1.0339,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.5984,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.0938,
+                -2.1077,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                -0.1584,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.4062,
+                -2.6047,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.5984,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.5,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.1,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.5,
+                -0.0
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                2.5889,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                -0.2,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                2.1235,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.64,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                1.0181,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                -0.2,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                0.5527,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.64,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -0.5527,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                -0.2,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -1.0181,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.64,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -2.1235,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                -0.2,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -2.5889,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.64,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.5714,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.1,
+                -0.0347,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.8037,
+                0.3471
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.4062,
+                2.6047,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                -0.1584,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.0938,
+                2.1077,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.5984,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.4062,
+                1.0339,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                -0.1584,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.0938,
+                0.5369,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.5984,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.4062,
+                -0.5369,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                -0.1584,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.0938,
+                -1.0339,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.5984,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.4062,
+                -2.1077,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                -0.1584,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.0938,
+                -2.6047,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.5984,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.6429,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.1,
+                -0.0625,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                18.0473,
+                0.6255
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.5315,
+                2.6491,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                -0.0419,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                0.0315,
+                2.0633,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.4819,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.5315,
+                1.0783,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                -0.0419,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                0.0315,
+                0.4925,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.4819,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.5315,
+                -0.4925,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                -0.0419,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                0.0315,
+                -1.0783,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.4819,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.5315,
+                -2.0633,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                -0.0419,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                0.0315,
+                -2.6491,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.4819,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.7143,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.1,
+                -0.078,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                18.1824,
+                0.7799
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.601,
+                2.7133,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.1265,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                0.101,
+                1.9991,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.3135,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.601,
+                1.1425,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.1265,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                0.101,
+                0.4283,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.3135,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.601,
+                -0.4283,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.1265,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                0.101,
+                -1.1425,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.3135,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.601,
+                -1.9991,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.1265,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                0.101,
+                -2.7133,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.3135,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.7857,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.1,
+                -0.078,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                18.1824,
+                0.7799
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.601,
+                2.7845,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.3135,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                0.101,
+                1.9279,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.1265,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.601,
+                1.2137,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.3135,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                0.101,
+                0.3571,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.1265,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.601,
+                -0.3571,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.3135,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                0.101,
+                -1.2137,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.1265,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.601,
+                -1.9279,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.3135,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                0.101,
+                -2.7845,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.1265,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.8571,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.1,
+                -0.0625,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                18.0473,
+                0.6255
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.5315,
+                2.8487,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.4819,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                0.0315,
+                1.8637,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                -0.0419,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.5315,
+                1.2779,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.4819,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                0.0315,
+                0.2929,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                -0.0419,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.5315,
+                -0.2929,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.4819,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                0.0315,
+                -1.2779,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                -0.0419,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.5315,
+                -1.8637,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.4819,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                0.0315,
+                -2.8487,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                -0.0419,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.9286,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.1,
+                -0.0347,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.8037,
+                0.3471
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.4062,
+                2.893,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.5984,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.0938,
+                1.8193,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                -0.1584,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.4062,
+                1.3223,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.5984,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.0938,
+                0.2485,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                -0.1584,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.4062,
+                -0.2485,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.5984,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.0938,
+                -1.3223,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                -0.1584,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.4062,
+                -1.8193,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.5984,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.0938,
+                -2.893,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                -0.1584,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.0,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.1,
+                -0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.5,
+                0.0
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                2.9089,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.64,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                1.8035,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                -0.2,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                1.3381,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.64,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                0.2327,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                -0.2,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -0.2327,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.64,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -1.3381,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                -0.2,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -1.8035,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.64,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -2.9089,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                -0.2,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "drag_drown": {
+      "loop": false,
+      "keyframes": [
+        {
+          "time_sec": 0.0,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.5,
+                -0.0
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                1.1781,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                0.3927,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -0.3927,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -1.1781,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.0679,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.5,
+                -0.0
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                1.1781,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                0.3927,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -0.3927,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -1.1781,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.1357,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.5,
+                -0.0
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                1.1781,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                0.3927,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -0.3927,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -1.1781,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.2036,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.055,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.7446,
+                -0.6726
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.3264,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.3264,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.0818,
+                0.998,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.4187,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.0818,
+                0.3327,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.4187,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.0818,
+                -0.3327,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.4187,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.0818,
+                -0.998,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.4187,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.3264,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.3264,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.2714,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.1098,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.9879,
+                -1.3418
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.4025,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.4025,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                0.0854,
+                0.8188,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.6164,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                0.0854,
+                0.2729,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.6164,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                0.0854,
+                -0.2729,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.6164,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                0.0854,
+                -0.8188,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.6164,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.4025,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.4025,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.3393,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.1516,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                18.1737,
+                -1.8526
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.4605,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.4605,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                0.2132,
+                0.6821,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.7674,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                0.2132,
+                0.2274,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.7674,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                0.2132,
+                -0.2274,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.7674,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                0.2132,
+                -0.6821,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.7674,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.4605,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.4605,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.4071,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.1755,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                18.2799,
+                -2.1448
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.4937,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.4937,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                0.2862,
+                0.6038,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.8537,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                0.2862,
+                0.2013,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.8537,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                0.2862,
+                -0.2013,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.8537,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                0.2862,
+                -0.6038,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.8537,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.4937,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.4937,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.475,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.1787,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                18.2942,
+                -2.184
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.4982,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.4982,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                0.296,
+                0.5933,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.8653,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                0.296,
+                0.1978,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.8653,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                0.296,
+                -0.1978,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.8653,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                0.296,
+                -0.5933,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.8653,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.4982,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.4982,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.5429,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.1608,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                18.2147,
+                -1.9654
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.4733,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.4733,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                0.2413,
+                0.6519,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.8007,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                0.2413,
+                0.2173,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.8007,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                0.2413,
+                -0.2173,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.8007,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                0.2413,
+                -0.6519,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.8007,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.4733,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.4733,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.6107,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.1239,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                18.0509,
+                -1.5148
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.4221,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.4221,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                0.1287,
+                0.7725,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.6676,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                0.1287,
+                0.2575,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.6676,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                0.1287,
+                -0.2575,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.6676,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                0.1287,
+                -0.7725,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.6676,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.4221,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.4221,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.6786,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.0725,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.822,
+                -0.8856
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.3506,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.3506,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.0286,
+                0.941,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.4816,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.0286,
+                0.3137,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.4816,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.0286,
+                -0.3137,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.4816,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.0286,
+                -0.941,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.4816,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.3506,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.3506,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.7464,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.0124,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.5552,
+                -0.1518
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.2672,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.2672,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.2121,
+                1.1375,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.2648,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.2121,
+                0.3792,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.2648,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.2121,
+                -0.3792,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.2648,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.2121,
+                -1.1375,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.2648,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.2672,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.2672,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.8143,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.5,
+                -0.0
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                1.1781,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                0.3927,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -0.3927,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -1.1781,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.8821,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.5,
+                -0.0
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                1.1781,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                0.3927,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -0.3927,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -1.1781,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.95,
+          "joints": {
+            "EyeBody": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                17.5,
+                -0.0
+              ]
+            },
+            "IrisRing": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PupilCore": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_0_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_0_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_1_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_1_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_2_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                1.1781,
+                0.0
+              ]
+            },
+            "Tentacle_2_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_3_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                0.3927,
+                0.0
+              ]
+            },
+            "Tentacle_3_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_4_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -0.3927,
+                0.0
+              ]
+            },
+            "Tentacle_4_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_5_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -1.1781,
+                0.0
+              ]
+            },
+            "Tentacle_5_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_6_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -1.9634954084936207,
+                0.0
+              ]
+            },
+            "Tentacle_6_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            },
+            "Tentacle_7_Base": {
+              "rot_rad_mc": [
+                -0.25,
+                -2.748893571891069,
+                0.0
+              ]
+            },
+            "Tentacle_7_Tip": {
+              "rot_rad_mc": [
+                0.22,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

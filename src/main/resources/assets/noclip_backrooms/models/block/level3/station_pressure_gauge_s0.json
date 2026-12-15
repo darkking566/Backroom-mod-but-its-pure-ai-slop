@@ -1,0 +1,74 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "noclip_backrooms:block/level3/station_gauge_brass",
+    "brass": "noclip_backrooms:block/level3/station_gauge_brass",
+    "dial": "noclip_backrooms:block/level3/station_pressure_gauge_s0"
+  },
+  "elements": [
+    {
+      "from": [
+        7.0,
+        0.0,
+        1.0
+      ],
+      "to": [
+        9.0,
+        4.5,
+        3.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "down": {
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        4.5,
+        0.0
+      ],
+      "to": [
+        11.5,
+        11.5,
+        3.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#dial"
+        },
+        "east": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "down": {
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

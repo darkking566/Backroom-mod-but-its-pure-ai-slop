@@ -1,0 +1,139 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "noclip_backrooms:block/level4/office_mahogany_wood",
+    "top": "noclip_backrooms:block/level4/office_exec_blotter",
+    "wood": "noclip_backrooms:block/level4/office_mahogany_wood",
+    "drawers": "noclip_backrooms:block/level4/office_exec_drawers"
+  },
+  "elements": [
+    {
+      "from": [
+        0.0,
+        14.5,
+        1.0
+      ],
+      "to": [
+        16.0,
+        16.0,
+        15.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#top"
+        },
+        "south": {
+          "texture": "#top"
+        },
+        "east": {
+          "texture": "#top"
+        },
+        "west": {
+          "texture": "#top"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        2.0,
+        13.5
+      ],
+      "to": [
+        16.0,
+        14.5,
+        14.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "west": {
+          "texture": "#wood"
+        },
+        "up": {
+          "texture": "#wood"
+        },
+        "down": {
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        0.0,
+        1.5
+      ],
+      "to": [
+        5.5,
+        14.5,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#drawers"
+        },
+        "south": {
+          "texture": "#drawers"
+        },
+        "east": {
+          "texture": "#drawers"
+        },
+        "west": {
+          "texture": "#drawers"
+        },
+        "up": {
+          "texture": "#drawers"
+        },
+        "down": {
+          "texture": "#drawers"
+        }
+      }
+    },
+    {
+      "from": [
+        10.5,
+        0.0,
+        1.5
+      ],
+      "to": [
+        15.5,
+        14.5,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#drawers"
+        },
+        "south": {
+          "texture": "#drawers"
+        },
+        "east": {
+          "texture": "#drawers"
+        },
+        "west": {
+          "texture": "#drawers"
+        },
+        "up": {
+          "texture": "#drawers"
+        },
+        "down": {
+          "texture": "#drawers"
+        }
+      }
+    }
+  ]
+}

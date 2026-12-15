@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=south,upper=false": {
+      "model": "noclip_backrooms:block/level3/station_transformer_core_lower"
+    },
+    "facing=west,upper=false": {
+      "model": "noclip_backrooms:block/level3/station_transformer_core_lower",
+      "y": 90
+    },
+    "facing=north,upper=false": {
+      "model": "noclip_backrooms:block/level3/station_transformer_core_lower",
+      "y": 180
+    },
+    "facing=east,upper=false": {
+      "model": "noclip_backrooms:block/level3/station_transformer_core_lower",
+      "y": 270
+    },
+    "facing=south,upper=true": {
+      "model": "noclip_backrooms:block/level3/station_transformer_core_upper"
+    },
+    "facing=west,upper=true": {
+      "model": "noclip_backrooms:block/level3/station_transformer_core_upper",
+      "y": 90
+    },
+    "facing=north,upper=true": {
+      "model": "noclip_backrooms:block/level3/station_transformer_core_upper",
+      "y": 180
+    },
+    "facing=east,upper=true": {
+      "model": "noclip_backrooms:block/level3/station_transformer_core_upper",
+      "y": 270
+    }
+  }
+}

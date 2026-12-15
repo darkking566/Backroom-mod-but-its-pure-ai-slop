@@ -177,7 +177,25 @@ TEXTURES = [
     lambda: barnacle_tex("l7_prop_barnacle", 834),
     lambda: porthole_glass_tex("l7_prop_porthole_glass", 835),
     lambda: metal("l7_prop_chrome", 836, (158, 164, 170), rust_col=(62, 46, 38), rust=0.22, sm=0.76),
+    # Sideways rescue boat (matches l7_inflatable_raft palette)
+    lambda: boat_orange("l7_prop_boat_orange", 841),
+    lambda: fabric("l7_prop_boat_trim", 842, (32, 32, 34)),
 ]
+
+
+def boat_orange(name, seed):
+    """Faded rescue-orange inflatable rubber with seam lines and grey repair patches (matches l7_inflatable_raft)."""
+    yy, xx = np.mgrid[0:P, 0:P].astype(np.float32)
+    n = fbm(seed)
+    rgb = np.dstack([196 * (0.80 + 0.25 * n), 92 * (0.80 + 0.25 * n), 42 * (0.80 + 0.25 * n)])
+    seam = ((yy % 16) == 0) | ((yy % 16) == 15)
+    rgb[seam] *= 0.78
+    rng = np.random.default_rng(seed + 1)
+    for _ in range(5):
+        px, py = int(rng.integers(6, P - 10)), int(rng.integers(6, P - 8))
+        patch = (np.abs(xx - px) <= 4) & (np.abs(yy - py) <= 2)
+        rgb[patch] = (112, 112, 106)
+    save(name, rgb, 0.50 + 0.20 * n - 0.12 * seam, 0.35, 0.04)
 
 
 def barnacle_tex(name, seed):
@@ -697,40 +715,89 @@ def glitch_shard():
     write_json(ASSETS / "blockstates" / f"{name}.json", {"variants": {f"waterlogged={w}": pick for w in ("false", "true")}})
 
 
+def rbox(fr, to, tex, origin, axis, angle):
+    e = box(fr, to, tex)
+    e["rotation"] = {"origin": origin, "axis": axis, "angle": angle}
+    return e
+
+
 def sideways_boat():
-    """3x1x1: a rowing boat lying on its side against the water wall, keel to the wall, seats and oarlocks facing out."""
-    t = tx(hull="l7_prop_driftwood", dark="l7_prop_dark_wood", steel="l7_prop_bunk_steel")
+    """3x1x1: rescue-orange inflatable boat matching the player's l7_inflatable_raft, stuck sideways on the water wall."""
+    t = tx(hull="l7_prop_boat_orange", trim="l7_prop_boat_trim", wood="l7_prop_veneer",
+           dark="l7_prop_dark_wood", steel="l7_prop_bunk_steel")
+
     def cell(i):
-        bow = i == 0
-        stern = i == 2
-        e = [box([0 if not bow else 4, 2, 12], [16 if not stern else 13, 14, 16], "hull"),  # bottom planks against the wall
-             box([0 if not bow else 4, 1, 4], [16 if not stern else 13, 3, 16], "hull"),   # lower gunwale side
-             box([0 if not bow else 4, 13, 4], [16 if not stern else 13, 15, 16], "hull")]  # upper gunwale side
+        if i == 0:
+            return [
+                box([10, 0, 13], [16, 16, 16], "hull"),
+                box([10, 16, 7], [16, 18, 16], "hull"),
+                box([10, -2, 7], [16, 0, 16], "hull"),
+                box([8, 0, 7], [10, 16, 16], "hull"),
+                box([6.5, 2, 8], [8, 14, 15], "trim"),
+                box([9.5, 17.6, 9.5], [16, 18.5, 11.5], "trim"),
+                box([9.5, -2.5, 9.5], [16, -1.6, 11.5], "trim"),
+                box([12, 0, 10], [15, 16, 11.5], "dark"),
+            ]
         if i == 1:
-            e.append(box([6, 3, 7], [10, 13, 9], "dark"))  # thwart (a seat), now upright
-            e.append(box([7, 13.5, 3], [9, 15, 5], "steel"))
-        if bow:
-            e.append(box([1, 4, 10], [4, 12, 16], "hull"))
-        if stern:
-            e.append(box([13, 3, 8], [15, 13, 16], "dark"))
-        return e
+            return [
+                box([0, 0, 13], [16, 16, 16], "hull"),
+                box([1, 1, 12], [15, 15, 13], "trim"),
+                box([0, 16, 7], [16, 18, 16], "hull"),
+                box([0, -2, 7], [16, 0, 16], "hull"),
+                box([0, 17.6, 9.5], [16, 18.5, 11.5], "trim"),
+                box([0, -2.5, 9.5], [16, -1.6, 11.5], "trim"),
+                box([6, 0, 9.5], [10, 16, 11.5], "dark"),
+                box([6.5, 16.5, 6.0], [9.5, 19.0, 8.0], "steel"),
+                rbox([7.2, 13.0, 6.2], [8.8, 29.0, 7.8], "wood", [8.0, 17.5, 7.0], "z", 22.5),
+                rbox([6.2, 24.0, 6.5], [9.8, 31.0, 7.5], "wood", [8.0, 17.5, 7.0], "z", 22.5),
+                box([6.5, -3.0, 6.0], [9.5, -0.5, 8.0], "steel"),
+                rbox([7.2, -13.0, 6.2], [8.8, 3.0, 7.8], "wood", [8.0, -1.5, 7.0], "z", -22.5),
+                rbox([6.2, -15.0, 6.5], [9.8, -8.0, 7.5], "wood", [8.0, -1.5, 7.0], "z", -22.5),
+            ]
+        return [
+            box([0, 0, 13], [6, 16, 16], "hull"),
+            box([0, 16, 7], [6, 18, 16], "hull"),
+            box([0, -2, 7], [6, 0, 16], "hull"),
+            box([6, 0, 7], [8, 16, 16], "hull"),
+            box([8, 1, 8], [9, 15, 15], "trim"),
+            box([0, 17.6, 9.5], [6.5, 18.5, 11.5], "trim"),
+            box([0, -2.5, 9.5], [6.5, -1.6, 11.5], "trim"),
+        ]
+
     big_prop("l7_sideways_boat", [cell(0), cell(1), cell(2)], t, keep=False, size=(3, 1, 1))
 
 
 def broken_skiff():
-    """3x1x1 half-sunk rowing skiff, stove in at the middle, bow tipped up; it sits in the top water block."""
-    t = tx(hull="l7_prop_driftwood", dark="l7_prop_dark_wood")
-    def cell(i):
-        e = [box([0 if i else 3, 0, 2], [16 if i < 2 else 12, 2, 14], "hull"),
-             box([0 if i else 3, 2, 2], [16 if i < 2 else 12, 7 if i != 1 else 4, 3.5], "hull"),
-             box([0 if i else 3, 2, 12.5], [16 if i < 2 else 12, 7, 14], "hull")]
-        if i == 0:
-            e.append(box([1, 2, 4], [4, 8, 12], "hull"))
-        if i == 2:
-            e.append(box([5, 2, 4], [7, 6, 12], "dark"))
-        return e
-    big_prop("l7_broken_skiff", [cell(0), cell(1), cell(2)], t, keep=False, size=(3, 1, 1))
+    """3x1x1 stove-in wooden skiff matching vanilla 32x20x9 px boat hull proportions, with one loose oar inside."""
+    t = tx(hull="l7_prop_veneer", dark="l7_prop_dark_wood")
 
+    def cell(i):
+        if i == 0:
+            return [
+                box([10, 0, 0], [16, 3, 16], "hull"),
+                box([10, 3, 16], [16, 9, 18], "hull"),
+                box([10, 3, -2], [16, 9, 0], "hull"),
+                box([8, 1, 0], [10, 9, 16], "hull"),
+                box([6.5, 2, 2], [8, 8.5, 14], "dark"),
+                box([12, 3, 0], [15, 5, 16], "dark"),
+            ]
+        if i == 1:
+            return [
+                box([0, 0, 0], [16, 3, 16], "hull"),
+                box([0, 3, 16], [16, 9, 18], "hull"),
+                box([0, 3, -2], [16, 5.5, 0], "hull"),
+                box([6, 3, 0], [10, 5.5, 16], "dark"),
+                rbox([2.0, 5.6, 5.5], [14.0, 6.8, 7.0], "hull", [8.0, 6.2, 6.5], "y", 22.5),
+                rbox([10.5, 5.5, 4.5], [15.5, 6.9, 8.0], "dark", [8.0, 6.2, 6.5], "y", 22.5),
+            ]
+        return [
+            box([0, 0, 0], [6, 3, 16], "hull"),
+            box([0, 3, 16], [6, 9, 18], "hull"),
+            box([0, 3, -2], [6, 9, 0], "hull"),
+            box([6, 1, 0], [8, 9, 16], "dark"),
+        ]
+
+    big_prop("l7_broken_skiff", [cell(0), cell(1), cell(2)], t, keep=False, size=(3, 1, 1))
 
 def wreck_crate():
     """Swollen shipping crate, its lid nailed down; opened by using it (core.Treasure), so no self-drop."""

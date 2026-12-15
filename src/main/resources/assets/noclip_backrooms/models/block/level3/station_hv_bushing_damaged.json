@@ -1,0 +1,234 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "noclip_backrooms:block/level3/station_hv_bushing_damaged",
+    "cer": "noclip_backrooms:block/level3/station_hv_bushing_damaged",
+    "cop": "noclip_backrooms:block/level3/station_copper_busbar"
+  },
+  "elements": [
+    {
+      "from": [
+        4.0,
+        0.0,
+        4.0
+      ],
+      "to": [
+        12.0,
+        2.5,
+        12.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cop"
+        },
+        "south": {
+          "texture": "#cop"
+        },
+        "east": {
+          "texture": "#cop"
+        },
+        "west": {
+          "texture": "#cop"
+        },
+        "up": {
+          "texture": "#cop"
+        },
+        "down": {
+          "texture": "#cop"
+        }
+      }
+    },
+    {
+      "from": [
+        5.0,
+        2.5,
+        5.0
+      ],
+      "to": [
+        11.0,
+        5.5,
+        11.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cer"
+        },
+        "south": {
+          "texture": "#cer"
+        },
+        "east": {
+          "texture": "#cer"
+        },
+        "west": {
+          "texture": "#cer"
+        },
+        "up": {
+          "texture": "#cer"
+        },
+        "down": {
+          "texture": "#cer"
+        }
+      }
+    },
+    {
+      "from": [
+        4.2,
+        5.5,
+        4.2
+      ],
+      "to": [
+        11.8,
+        7.0,
+        11.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cer"
+        },
+        "south": {
+          "texture": "#cer"
+        },
+        "east": {
+          "texture": "#cer"
+        },
+        "west": {
+          "texture": "#cer"
+        },
+        "up": {
+          "texture": "#cer"
+        },
+        "down": {
+          "texture": "#cer"
+        }
+      }
+    },
+    {
+      "from": [
+        5.0,
+        7.0,
+        5.0
+      ],
+      "to": [
+        11.0,
+        10.0,
+        11.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cer"
+        },
+        "south": {
+          "texture": "#cer"
+        },
+        "east": {
+          "texture": "#cer"
+        },
+        "west": {
+          "texture": "#cer"
+        },
+        "up": {
+          "texture": "#cer"
+        },
+        "down": {
+          "texture": "#cer"
+        }
+      }
+    },
+    {
+      "from": [
+        4.2,
+        10.0,
+        4.2
+      ],
+      "to": [
+        11.8,
+        11.5,
+        11.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cer"
+        },
+        "south": {
+          "texture": "#cer"
+        },
+        "east": {
+          "texture": "#cer"
+        },
+        "west": {
+          "texture": "#cer"
+        },
+        "up": {
+          "texture": "#cer"
+        },
+        "down": {
+          "texture": "#cer"
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        11.5,
+        5.5
+      ],
+      "to": [
+        10.5,
+        14.0,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cer"
+        },
+        "south": {
+          "texture": "#cer"
+        },
+        "east": {
+          "texture": "#cer"
+        },
+        "west": {
+          "texture": "#cer"
+        },
+        "up": {
+          "texture": "#cer"
+        },
+        "down": {
+          "texture": "#cer"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        14.0,
+        6.5
+      ],
+      "to": [
+        9.5,
+        16.0,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cop"
+        },
+        "south": {
+          "texture": "#cop"
+        },
+        "east": {
+          "texture": "#cop"
+        },
+        "west": {
+          "texture": "#cop"
+        },
+        "up": {
+          "texture": "#cop"
+        },
+        "down": {
+          "texture": "#cop"
+        }
+      }
+    }
+  ]
+}

@@ -21,6 +21,8 @@ final class Level2Plan {
 	static final int GAS_RADIUS = 10;
 	private static final int EDGE_OPENINGS = 3;
 	private static final int PLAN = 201, EDGE = 202, HALLS = 212, DEEP = 213, LATE = 214, FOLD = 215;
+	static final int UTILITY_PHASE1_SALT = 217;
+	static final int UTILITY_PHASE2_SALT = 219;
 	private static final int MAX_HALLS = 2;
 	private static final ConcurrentHashMap<Key, Level2Plan> CACHE = new ConcurrentHashMap<>();
 
@@ -52,11 +54,35 @@ final class Level2Plan {
 		/** Open on every side: the roof up at 44, crossed catwalks half way, a ladder to each. */
 		CATWALK_HALL,
 		/** The Zero Boiler's well, the middle of its region; see {@link Level2Boiler}. */
-		BOILER_SHAFT;
+		BOILER_SHAFT,
+		/** Phase 1 realistic utility rooms: twin booster pumps, valve control dispatch, water treatment. */
+		BOOSTER_PUMP_ROOM,
+		VALVE_CONTROL_ROOM,
+		WATER_TREATMENT_ROOM,
+		/** Phase 2 realistic utility rooms: maintenance shop, crew duty booth, steam manifold station. */
+		MAINTENANCE_SHOP,
+		CREW_BOOTH,
+		STEAM_MANIFOLD_ROOM;
 
 		/** Halls are part of the tunnels: no doors, lamps like a tunnel's. */
 		boolean hall() {
 			return this == PIPE_HALL || this == TWIN_RUN || this == BOILER_LOOP || this == TRUNK || this == SUMP || this == CATWALK_HALL || this == BOILER_SHAFT;
+		}
+
+		boolean utilityPhase1() {
+			return this == BOOSTER_PUMP_ROOM || this == VALVE_CONTROL_ROOM || this == WATER_TREATMENT_ROOM;
+		}
+
+		boolean utilityPhase2() {
+			return this == MAINTENANCE_SHOP || this == CREW_BOOTH || this == STEAM_MANIFOLD_ROOM;
+		}
+
+		boolean utility() {
+			return utilityPhase1() || utilityPhase2();
+		}
+
+		boolean renovated() {
+			return this == STORAGE || this == MACHINES || this == L_ROOM;
 		}
 	}
 
@@ -146,6 +172,8 @@ final class Level2Plan {
 		// Halls draw from their own stream, so the rooms stay where they were without them.
 		SplittableRandom halls = new SplittableRandom(Level2Layout.hash(seed, rx, rz, HALLS));
 		placeHalls(halls);
+		placeUtilityPhase1Rooms(seed, rx, rz, new SplittableRandom(Level2Layout.hash(seed, rx, rz, UTILITY_PHASE1_SALT)));
+		placeUtilityPhase2Rooms(seed, rx, rz, new SplittableRandom(Level2Layout.hash(seed, rx, rz, UTILITY_PHASE2_SALT)));
 		carveMaze(random);
 		addLoops(random);
 		openEdges(seed, rx, rz);
@@ -313,6 +341,69 @@ final class Level2Plan {
 					for (int b = j; b < j + h; b++) roomOf[cell(a, b)] = rooms.size() - 1;
 				}
 				placed++;
+				break;
+			}
+		}
+	}
+
+	/** Inserts 2-4 Phase 1 realistic utility rooms from an independent RNG stream after halls and before maze carving. */
+	private void placeUtilityPhase1Rooms(long seed, int rx, int rz, SplittableRandom random) {
+		RoomKind[] kinds = {RoomKind.BOOSTER_PUMP_ROOM, RoomKind.VALVE_CONTROL_ROOM, RoomKind.WATER_TREATMENT_ROOM};
+		int wanted = 2 + random.nextInt(3);
+		int first = random.nextInt(kinds.length);
+		for (int slot = 0; slot < wanted; slot++) {
+			RoomKind kind = slot < kinds.length ? kinds[(first + slot) % kinds.length] : kinds[random.nextInt(kinds.length)];
+			int w = 2, h = 2;
+			if (kind == RoomKind.VALVE_CONTROL_ROOM) {
+				int shapeRoll = random.nextInt(100);
+				if (shapeRoll < 20) {
+					w = 2;
+					h = 1;
+				} else if (shapeRoll < 40) {
+					w = 1;
+					h = 2;
+				}
+			}
+			for (int attempt = 0; attempt < 40; attempt++) {
+				int i = 1 + random.nextInt(N - 1 - w), j = 1 + random.nextInt(N - 1 - h);
+				if (!free(i - 1, j - 1, w + 2, h + 2)) continue;
+				int variant = Level2UtilityRooms.variant(seed, rx, rz, i, j);
+				boolean lit = variant != 2;
+				rooms.add(new Room(i, j, w, h, kind, lit));
+				for (int a = i; a < i + w; a++) {
+					for (int b = j; b < j + h; b++) roomOf[cell(a, b)] = rooms.size() - 1;
+				}
+				break;
+			}
+		}
+	}
+
+	/** Inserts 2-3 Phase 2 realistic utility rooms from an independent RNG stream after Phase 1 and before maze carving. */
+	private void placeUtilityPhase2Rooms(long seed, int rx, int rz, SplittableRandom random) {
+		RoomKind[] kinds = {RoomKind.MAINTENANCE_SHOP, RoomKind.CREW_BOOTH, RoomKind.STEAM_MANIFOLD_ROOM};
+		int wanted = 2 + random.nextInt(2);
+		int first = random.nextInt(kinds.length);
+		for (int slot = 0; slot < wanted; slot++) {
+			RoomKind kind = slot < kinds.length ? kinds[(first + slot) % kinds.length] : kinds[random.nextInt(kinds.length)];
+			int w = 2, h = 2;
+			if (kind == RoomKind.CREW_BOOTH) {
+				if (random.nextBoolean()) {
+					w = 2;
+					h = 1;
+				} else {
+					w = 1;
+					h = 2;
+				}
+			}
+			for (int attempt = 0; attempt < 40; attempt++) {
+				int i = 1 + random.nextInt(N - 1 - w), j = 1 + random.nextInt(N - 1 - h);
+				if (!free(i - 1, j - 1, w + 2, h + 2)) continue;
+				int variant = Level2UtilityRooms.variant(seed, rx, rz, i, j);
+				boolean lit = variant != 2;
+				rooms.add(new Room(i, j, w, h, kind, lit));
+				for (int a = i; a < i + w; a++) {
+					for (int b = j; b < j + h; b++) roomOf[cell(a, b)] = rooms.size() - 1;
+				}
 				break;
 			}
 		}
@@ -499,7 +590,7 @@ final class Level2Plan {
 				int[] wall = walls.remove(random.nextInt(walls.size()));
 				int c = wall[0], d = wall[1];
 				if (features[c * 4 + d] != Feature.NONE) continue;
-				boolean unlocked = room.kind() == RoomKind.EL3A || room.kind() == RoomKind.MACCHINA || random.nextInt(100) < 55;
+				boolean unlocked = room.kind() == RoomKind.EL3A || room.kind() == RoomKind.MACCHINA || room.kind().utility() || random.nextInt(100) < 55;
 				features[c * 4 + d] = unlocked ? Feature.DOOR : Feature.LOCKED_DOOR;
 				int i = c % N, j = c / N;
 				// The middle of the cell's wall on side d, then one step on into the room's own wall.
@@ -605,6 +696,14 @@ final class Level2Plan {
 		Arrays.fill(markTo, (byte) -1);
 		int[] depth = new int[N * N];
 		Arrays.fill(depth, Integer.MAX_VALUE);
+		for (int c = 0; c < N * N; c++) {
+			for (int d = 0; d < 4; d++) {
+				Level2Exit exit = exits[c * 4 + d];
+				if (exit == Level2Exit.MARKED_1 || exit == Level2Exit.MARKED_3 || exit == Level2Exit.MARKED_4) {
+					depth[c] = 0;
+				}
+			}
+		}
 		int[] queue = new int[N * N];
 		for (int c = 0; c < N * N; c++) {
 			for (int d = 0; d < 4; d++) {

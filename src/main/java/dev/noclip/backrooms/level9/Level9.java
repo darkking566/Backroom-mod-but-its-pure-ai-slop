@@ -50,6 +50,7 @@ public final class Level9 {
 	}
 
 	public static void register() {
+		Level9Sounds.register();
 		Level9Blocks.register();
 		Level9Items.register();
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("level_9"), Level9ChunkGenerator.CODEC);

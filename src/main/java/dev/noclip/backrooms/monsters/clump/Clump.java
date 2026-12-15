@@ -3,6 +3,7 @@ package dev.noclip.backrooms.monsters.clump;
 import dev.noclip.backrooms.monsters.Tuning;
 import dev.noclip.backrooms.monsters.Retreat;
 import java.util.EnumSet;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -26,6 +27,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Clump: a blind knot of eight grasping human arms that scuttles at terrifying speed toward any noise.
@@ -47,9 +49,17 @@ public class Clump extends Monster {
 	private int grabTimer = -1, grabCooldown;
 	private Vec3 soundPos;
 	private int alertTicks;
+	private @Nullable BlockPos nestAnchor;
+	private int nestRadius;
 
 	public Clump(EntityType<? extends Clump> type, Level level) {
 		super(type, level);
+	}
+
+	/** Anchors this Clump to a nest (Level 9 Clump Nest House / forest nest): guards nest, does not chase afar. */
+	public void setNest(BlockPos anchor, int radius) {
+		this.nestAnchor = anchor.immutable();
+		this.nestRadius = radius;
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -115,13 +125,23 @@ public class Clump extends Monster {
 				for (Player p : level.getEntitiesOfClass(Player.class, reach)) {
 					if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
 					if (doHurtTarget(level, p)) {
-						p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 50, 1));
+						int amp = nestAnchor != null ? 2 : 1;
+						int dur = nestAnchor != null ? 80 : 50;
+						p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, dur, amp));
 					}
 				}
 			}
 			if (grabTimer >= GRAB_TICKS) {
 				grabTimer = -1;
 				grabCooldown = tickCount + 14;
+			}
+		}
+		if (nestAnchor != null && nestRadius > 0 && tickCount % 20 == 0) {
+			double d2 = blockPosition().distSqr(nestAnchor);
+			if (d2 > (double) (nestRadius + 2) * (nestRadius + 2)) {
+				soundPos = null;
+				alertTicks = 0;
+				getNavigation().moveTo(nestAnchor.getX() + 0.5, nestAnchor.getY(), nestAnchor.getZ() + 0.5, 1.0);
 			}
 		}
 	}
@@ -217,10 +237,12 @@ public class Clump extends Monster {
 
 		private void scanForSounds() {
 			Level level = clump.level();
+			double maxNest2 = clump.nestAnchor != null && clump.nestRadius > 0
+					? (double) clump.nestRadius * clump.nestRadius : Double.MAX_VALUE;
 			// 1. Freshly dropped/thrown item decoys (within 18 blocks)
 			AABB itemBox = clump.getBoundingBox().inflate(18.0, 5.0, 18.0);
 			for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, itemBox)) {
-				if (item.tickCount < 18) {
+				if (item.tickCount < 18 && (clump.nestAnchor == null || item.blockPosition().distSqr(clump.nestAnchor) <= maxNest2)) {
 					clump.hearNoise(item.position(), 85);
 					return;
 				}
@@ -229,6 +251,7 @@ public class Clump extends Monster {
 			AABB hearBox = clump.getBoundingBox().inflate(22.0, 6.0, 22.0);
 			for (Player p : level.getEntitiesOfClass(Player.class, hearBox)) {
 				if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
+				if (clump.nestAnchor != null && p.blockPosition().distSqr(clump.nestAnchor) > maxNest2) continue;
 				double dist = clump.distanceTo(p);
 				// Bumping right into the Clump (<1.6 blocks) always alerts it
 				if (dist < 1.6) {

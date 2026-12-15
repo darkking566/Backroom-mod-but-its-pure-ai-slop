@@ -207,8 +207,8 @@ final class Level9Exits {
 			case SIGN -> {
 				var h = site.highway();
 				double p = h.progress(z);
-				Vec3 at = new Vec3(x + 0.5 - 0.15, g + Level9Highway.SIGN_HEIGHT + 0.3, z + 0.5);
-				out.add(new ExitSigns.Hint("l9.highway_miles", at, Direction.WEST, false, 50, SIGN_PAINT,
+				Vec3 at = new Vec3(x + 0.5 - 0.08, g + Level9Highway.SIGN_HEIGHT + 0.62, z + 0.5);
+				out.add(new ExitSigns.Hint("l9.highway_miles", at, Direction.WEST, false, 60, SIGN_PAINT,
 						List.of(Level9Highway.milesLeft(seed, h, p))));
 				if (Math.round(p) == 0) out.add(ExitSigns.onFloor("l9.follow_arrows", new BlockPos(x - 1, g + 1, z), Direction.WEST));
 			}
@@ -272,6 +272,22 @@ final class Level9Exits {
 			case RUIN -> {
 				if (site.a() == Level9Sites.CELLAR_U + 1 && site.b() == Level9Sites.CELLAR_V) {
 					out.add(ExitSigns.onFloor("l9.not_a_cellar", new BlockPos(x, g + 1, z), facingAcross(c)));
+				}
+			}
+			case ABANDONED_POST -> {
+				if (site.a() == Level9Layout.DOOR_U && site.b() == 9) {
+					out.add(ExitSigns.onFloor("l9.abandoned_post_note", new BlockPos(x, site.floor() + 1, z), facingAcross(c)));
+				}
+			}
+			case HIGHWAY_AEG_SIGN -> {
+				Level9Places.Place s93 = Level9Places.nearest(seed, x, z, Level9Places.Kind.S93);
+				if (s93 != null) {
+					int[] m = s93.world(Level9Places.W / 2, Level9Places.D / 2);
+					int dx = m[0] - x, dz = m[1] - z;
+					String dir = Math.abs(dx) >= Math.abs(dz) ? (dx >= 0 ? "East" : "West") : (dz >= 0 ? "South" : "North");
+					int dist = (int) Math.round(Math.hypot(dx, dz) / 50.0) * 50;
+					out.add(withArgs(ExitSigns.onWall("l9.highway_aeg_s93", new BlockPos(x, g + 3, z), Direction.EAST, 65),
+							List.of(dir, dist)));
 				}
 			}
 			default -> {

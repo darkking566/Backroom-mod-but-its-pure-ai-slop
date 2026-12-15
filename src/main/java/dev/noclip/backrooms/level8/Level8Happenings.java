@@ -6,6 +6,7 @@ import dev.noclip.backrooms.core.field.Evidence;
 import dev.noclip.backrooms.core.field.FieldKit;
 import dev.noclip.backrooms.core.org.Orgs;
 import dev.noclip.backrooms.core.people.Person;
+import dev.noclip.backrooms.monsters.arachnid.CaveArachnidSwarm;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -25,6 +26,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -69,6 +71,7 @@ final class Level8Happenings {
 	private static final class State {
 		long legsUntil, nextWhisper, nextSound;
 		Vec3 legsFrom;
+		@Nullable UUID legsSwarm;
 	}
 
 	private static final Map<UUID, State> STATES = ServerState.track(new HashMap<>());
@@ -132,14 +135,32 @@ final class Level8Happenings {
 	}
 
 	private static void legs(ServerPlayer player, State s, long now) {
+		if (player.level().getDifficulty() != Difficulty.PEACEFUL) {
+			CaveArachnidSwarm swarm = CaveArachnidSwarm.attachFromHappening(player);
+			if (swarm != null) {
+				s.legsUntil = now + LEGS_TICKS;
+				s.legsFrom = player.position();
+				s.legsSwarm = swarm.getUUID();
+				return;
+			}
+		}
 		s.legsUntil = now + LEGS_TICKS;
 		s.legsFrom = player.position();
+		s.legsSwarm = null;
 		player.level().playSound(null, player.blockPosition(), SoundEvents.SPIDER_AMBIENT, SoundSource.HOSTILE, 0.6F, 1.6F);
 		player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.l8_legs"));
 	}
 
 	private static void legsEnd(ServerPlayer player, State s) {
 		s.legsUntil = 0;
+		if (s.legsSwarm != null) {
+			Entity entity = player.level().getEntity(s.legsSwarm);
+			s.legsSwarm = null;
+			if (entity instanceof CaveArachnidSwarm swarm) {
+				swarm.resolveHappeningTimeout(player);
+			}
+			return;
+		}
 		if (s.legsFrom != null && player.position().distanceTo(s.legsFrom) > 4) {
 			player.sendOverlayMessage(Component.translatable("message.noclip_backrooms.l8_legs.off"));
 		} else {

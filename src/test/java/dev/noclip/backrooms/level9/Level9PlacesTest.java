@@ -126,4 +126,32 @@ class Level9PlacesTest {
 		assertEquals(0, doors);
 		assertEquals(2 * (2 * Level9Places.SICKBEDS.length + 4), beds, "sickbeds and the staff's beds, two halves each");
 	}
+
+	@Test
+	void upgradedSettlementsPlaceSignatureArchitectureAndProps() {
+		java.util.Set<net.minecraft.world.level.block.Block> seen = new java.util.HashSet<>();
+		for (Level9Places.Kind kind : Level9Places.Kind.values()) {
+			Place o = Level9Places.nearest(SEED, 0, 0, kind);
+			assertNotNull(o, "no settlement of kind " + kind);
+			int floor = Level9Places.floor(SEED, o);
+			for (int u = 0; u < Level9Places.W; u++) {
+				for (int v = 0; v < Level9Places.D; v++) {
+					int[] w = o.world(u, v);
+					var c = Level9ChunkGenerator.column(SEED, w[0], w[1], false);
+					int minDy = kind == Level9Places.Kind.S94 ? -Level9Places.LAB_DEPTH : 0;
+					for (int dy = minDy; dy < Level9Places.H; dy++) {
+						seen.add(Level9ChunkGenerator.blockAt(SEED, c, floor + dy).getBlock());
+					}
+				}
+			}
+		}
+		for (var expected : java.util.List.of(
+				Level9Places.CONCRETE, Level9Places.AEG_PANEL, Level9Places.GOTHIC_ARCH,
+				Level9Places.DESK, Level9Places.RADIO, Level9Places.CURTAIN_STAND,
+				Level9Places.IV_STAND, Level9Places.LAB, Level9Places.SHELF,
+				Level9Places.SANDBAG, Level9Places.FREEZER, Level9Places.FREEZER_TOP,
+				Level9Places.JAR, Level9Places.BAR_COUNTER, Level9Places.BOTTLE_RACK)) {
+			assertTrue(seen.contains(expected.getBlock()), "missing upgraded settlement block: " + expected);
+		}
+	}
 }

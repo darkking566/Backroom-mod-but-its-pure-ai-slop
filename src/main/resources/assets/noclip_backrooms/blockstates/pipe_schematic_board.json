@@ -1,0 +1,184 @@
+{
+  "variants": {
+    "facing=north,part=single,style=0": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_single_s0"
+    },
+    "facing=east,part=single,style=0": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_single_s0",
+      "y": 90
+    },
+    "facing=south,part=single,style=0": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_single_s0",
+      "y": 180
+    },
+    "facing=west,part=single,style=0": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_single_s0",
+      "y": 270
+    },
+    "facing=north,part=single,style=1": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_single_s1"
+    },
+    "facing=east,part=single,style=1": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_single_s1",
+      "y": 90
+    },
+    "facing=south,part=single,style=1": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_single_s1",
+      "y": 180
+    },
+    "facing=west,part=single,style=1": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_single_s1",
+      "y": 270
+    },
+    "facing=north,part=single,style=2": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_single_s2"
+    },
+    "facing=east,part=single,style=2": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_single_s2",
+      "y": 90
+    },
+    "facing=south,part=single,style=2": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_single_s2",
+      "y": 180
+    },
+    "facing=west,part=single,style=2": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_single_s2",
+      "y": 270
+    },
+    "facing=north,part=left,style=0": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_left_s0"
+    },
+    "facing=east,part=left,style=0": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_left_s0",
+      "y": 90
+    },
+    "facing=south,part=left,style=0": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_left_s0",
+      "y": 180
+    },
+    "facing=west,part=left,style=0": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_left_s0",
+      "y": 270
+    },
+    "facing=north,part=left,style=1": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_left_s1"
+    },
+    "facing=east,part=left,style=1": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_left_s1",
+      "y": 90
+    },
+    "facing=south,part=left,style=1": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_left_s1",
+      "y": 180
+    },
+    "facing=west,part=left,style=1": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_left_s1",
+      "y": 270
+    },
+    "facing=north,part=left,style=2": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_left_s2"
+    },
+    "facing=east,part=left,style=2": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_left_s2",
+      "y": 90
+    },
+    "facing=south,part=left,style=2": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_left_s2",
+      "y": 180
+    },
+    "facing=west,part=left,style=2": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_left_s2",
+      "y": 270
+    },
+    "facing=north,part=mid,style=0": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_mid_s0"
+    },
+    "facing=east,part=mid,style=0": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_mid_s0",
+      "y": 90
+    },
+    "facing=south,part=mid,style=0": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_mid_s0",
+      "y": 180
+    },
+    "facing=west,part=mid,style=0": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_mid_s0",
+      "y": 270
+    },
+    "facing=north,part=mid,style=1": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_mid_s1"
+    },
+    "facing=east,part=mid,style=1": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_mid_s1",
+      "y": 90
+    },
+    "facing=south,part=mid,style=1": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_mid_s1",
+      "y": 180
+    },
+    "facing=west,part=mid,style=1": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_mid_s1",
+      "y": 270
+    },
+    "facing=north,part=mid,style=2": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_mid_s2"
+    },
+    "facing=east,part=mid,style=2": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_mid_s2",
+      "y": 90
+    },
+    "facing=south,part=mid,style=2": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_mid_s2",
+      "y": 180
+    },
+    "facing=west,part=mid,style=2": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_mid_s2",
+      "y": 270
+    },
+    "facing=north,part=right,style=0": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_right_s0"
+    },
+    "facing=east,part=right,style=0": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_right_s0",
+      "y": 90
+    },
+    "facing=south,part=right,style=0": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_right_s0",
+      "y": 180
+    },
+    "facing=west,part=right,style=0": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_right_s0",
+      "y": 270
+    },
+    "facing=north,part=right,style=1": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_right_s1"
+    },
+    "facing=east,part=right,style=1": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_right_s1",
+      "y": 90
+    },
+    "facing=south,part=right,style=1": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_right_s1",
+      "y": 180
+    },
+    "facing=west,part=right,style=1": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_right_s1",
+      "y": 270
+    },
+    "facing=north,part=right,style=2": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_right_s2"
+    },
+    "facing=east,part=right,style=2": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_right_s2",
+      "y": 90
+    },
+    "facing=south,part=right,style=2": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_right_s2",
+      "y": 180
+    },
+    "facing=west,part=right,style=2": {
+      "model": "noclip_backrooms:block/level2/pipe_schematic_board_right_s2",
+      "y": 270
+    }
+  }
+}

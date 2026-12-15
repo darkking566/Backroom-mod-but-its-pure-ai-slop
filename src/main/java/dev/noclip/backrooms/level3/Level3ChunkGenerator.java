@@ -100,13 +100,30 @@ final class Level3ChunkGenerator extends ChunkGenerator {
 				case EXIT -> exit(h);
 				case HALL -> hall(h);
 				case HALL_WALL -> hallWall(h);
-				case HALL_GAP -> h <= tile.clearance() || tile.clearance() == 1 && h == 2 ? gapFill(h) : hallWall(h);
+				case HALL_GAP -> {
+					if (tile.hall() != null && Level3StationRooms.signKind(tile.hall().kind()) >= 0 && h == 3) {
+						yield hallWall(h);
+					}
+					yield h <= tile.clearance() || tile.clearance() == 1 && h == 2 ? gapFill(h) : hallWall(h);
+				}
 			};
 		}
 
 		private BlockState floor() {
 			if (tile.kind() == Kind.HALL) {
-				return switch (tile.hall().kind()) {
+				Level3Plan.Hall hall = tile.hall();
+				if (Level3StationRooms.isStationRoom(hall.kind()) || hall.kind() == Level3Plan.HallKind.BOILER) {
+					int rx = Math.floorDiv(x, Level3Plan.SIZE), rz = Math.floorDiv(z, Level3Plan.SIZE);
+					return switch (Level3StationRooms.floorKind(seed, rx, rz, hall, tile.hx(), tile.hz())) {
+						case Level3StationRooms.FLOOR_CONTROL -> state(Level3Blocks.STATION_CONTROL_FLOOR);
+						case Level3StationRooms.FLOOR_GRATE -> state(Level3Blocks.STATION_GRATE_FLOOR);
+						case Level3StationRooms.FLOOR_HAZARD -> state(Level3Blocks.STATION_HAZARD_FLOOR);
+						case Level3StationRooms.FLOOR_ACID -> state(Level3Blocks.STATION_ACID_TILE);
+						case Level3StationRooms.FLOOR_RUBBER -> state(Level3Blocks.STATION_RUBBER_MAT);
+						default -> state(Level3Blocks.DUSTY_FLOOR);
+					};
+				}
+				return switch (hall.kind()) {
 					case BASE, BNTG_STORAGE -> state(Level3Blocks.MEG_WALL);
 					case SCYLLA_COLONY -> state(Level3Blocks.CINDER_BLOCK_WALL);
 					default -> state(Level3Blocks.DUSTY_FLOOR);
@@ -117,6 +134,7 @@ final class Level3ChunkGenerator extends ChunkGenerator {
 
 		private BlockState wall(int h) {
 			if (h == 1 && outletHere()) return state(Level3Blocks.SPARKING_OUTLET);
+			if ((h == 2 || h == 3) && Level3StationRooms.isControlWindowRecess(seed, x, z)) return air();
 			if (Level3Layout.purpified(seed, x, h, z)) return state(Level3Blocks.PURPIFIED_BRICK);
 			return switch (Level3Layout.finish(seed, x, z)) {
 				case RED_BRICK -> state(Level3Blocks.RED_BRICK_WALL);
@@ -161,10 +179,15 @@ final class Level3ChunkGenerator extends ChunkGenerator {
 			if (h == clearance) {
 				BlockState light = light();
 				if (light != null) return light;
-				if (against >= 0 && clearance >= 3) {
-					int roll = Level3Layout.roll(seed, x, h, z);
-					if (roll < 40) return mounted(roll < 6 ? Level3Blocks.LEAKING_SLUDGE_PIPE : roll < 16 ? Level3Blocks.SLUDGE_PIPE : Level3Blocks.WALL_CONDUIT);
-				}
+			}
+			if (h == 3 && clearance >= 3) {
+				BlockState roomSign = stationRoomSign();
+				if (roomSign != null) return roomSign;
+			}
+			if (h == clearance && against >= 0 && clearance >= 3
+					&& !Level3StationRooms.isFacingControlWindow(seed, x, z, against)) {
+				int roll = Level3Layout.roll(seed, x, h, z);
+				if (roll < 40) return mounted(roll < 6 ? Level3Blocks.LEAKING_SLUDGE_PIPE : roll < 16 ? Level3Blocks.SLUDGE_PIPE : Level3Blocks.WALL_CONDUIT);
 			}
 			if (h == 2) {
 				Level3Layout.Sign sign = Level3Layout.sign(seed, x, z);
@@ -175,12 +198,46 @@ final class Level3ChunkGenerator extends ChunkGenerator {
 				}
 			}
 			if (h == 3 && against >= 0 && clearance >= 3
-					&& GammaPlan.in(seed, Math.floorDiv(x, Level3Plan.SIZE), Math.floorDiv(z, Level3Plan.SIZE))
-					&& Level3Layout.roll(seed, x, 3, z) < 10) {
-				return mounted(Level3Blocks.SECURITY_CAMERA);
+					&& !Level3StationRooms.isFacingControlWindow(seed, x, z, against)) {
+				if (GammaPlan.in(seed, Math.floorDiv(x, Level3Plan.SIZE), Math.floorDiv(z, Level3Plan.SIZE))
+						&& Level3Layout.roll(seed, x, 3, z) < 10) {
+					return mounted(Level3Blocks.SECURITY_CAMERA);
+				}
+				if (!Level3StationRooms.isNearAnyHallGap(seed, x, z)) {
+					int prop = Level3StationRooms.corridorProp(seed, x, z, 3, clearance, against);
+					if (prop == Level3StationRooms.PROP_MIRROR) return mounted(Level3Blocks.STATION_CONVEX_MIRROR);
+					if (prop == Level3StationRooms.PROP_BEACON) return mounted(Level3Blocks.STATION_WARNING_BEACON);
+				}
 			}
-			if (h == 2 && against >= 0 && clearance >= 3 && Level3Layout.roll(seed, x, 2, z) < 5) return mounted(Level3Blocks.ELECTRICAL_BOX);
+			if (h == 2 && against >= 0 && clearance >= 3
+					&& !Level3StationRooms.isFacingControlWindow(seed, x, z, against)) {
+				if (Level3Layout.roll(seed, x, 2, z) < 5) return mounted(Level3Blocks.ELECTRICAL_BOX);
+				if (!Level3StationRooms.isNearAnyHallGap(seed, x, z)) {
+					int prop = Level3StationRooms.corridorProp(seed, x, z, 2, clearance, against);
+					if (prop == Level3StationRooms.PROP_BREAKER) return mounted(Level3Blocks.STATION_BREAKER_CABINET);
+					if (prop == Level3StationRooms.PROP_ESTOP) return mounted(Level3Blocks.STATION_ESTOP_BUTTON);
+					if (prop == Level3StationRooms.PROP_EXTINGUISHER) return mounted(Level3Blocks.STATION_EXTINGUISHER);
+				}
+			}
 			return air();
+		}
+
+		private BlockState stationRoomSign() {
+			for (int d = 0; d < 4; d++) {
+				Tile next = Level3Layout.tile(seed, x + Level3Plan.DX[d], z + Level3Plan.DZ[d]);
+				if (next.kind() != Kind.HALL_GAP || next.hall() == null) continue;
+				int kindIdx = Level3StationRooms.signKind(next.hall().kind());
+				if (kindIdx < 0) continue;
+				int along = (d == Level3Plan.NORTH || d == Level3Plan.SOUTH)
+						? Math.floorMod(x, Level3Plan.CELL)
+						: Math.floorMod(z, Level3Plan.CELL);
+				if (along != 2) continue;
+				Direction out = Direction.from2DDataValue(horizontal(Level3Plan.opposite(d)));
+				return Level3Blocks.STATION_ROOM_SIGN.defaultBlockState()
+						.setValue(Level3StationBlocks.FACING, out)
+						.setValue(Level3StationBlocks.SIGN_KIND, signKindEnum(kindIdx));
+			}
+			return null;
 		}
 
 		private BlockState mounted(Block block) {
@@ -236,7 +293,11 @@ final class Level3ChunkGenerator extends ChunkGenerator {
 				case BASE -> h == 3 && along() % 4 == 2 ? state(Level3Blocks.MEG_SIGN) : state(Level3Blocks.MEG_WALL);
 				case BNTG_STORAGE -> state(Level3Blocks.MEG_WALL);
 				case BLUE_SALVATION -> state(Level3Blocks.FOJ_WHITE_WALL);
-				case GENERATOR, BOILER, ASSEMBLY, SCYLLA_COLONY -> state(Level3Blocks.CINDER_BLOCK_WALL);
+				case GENERATOR, BOILER, ASSEMBLY, SCYLLA_COLONY, TRANSFORMER_BAY, PUMP_ROOM, WORKSHOP, BATTERY_ROOM ->
+						state(Level3Blocks.CINDER_BLOCK_WALL);
+				case LOCKER_ROOM -> state(h == 1 ? Level3Blocks.GLAZED_TILE_WAINSCOT : Level3Blocks.GLAZED_TILE_WALL);
+				case CONTROL_ROOM -> (h == 2 || h == 3) && Level3StationRooms.isControlWindowAt(seed, tile.hall(), x, z, tile.dir())
+						? state(Level3Blocks.STATION_WIRE_GLASS) : state(Level3Blocks.CINDER_BLOCK_WALL);
 				case CAR -> state(Level3Blocks.RED_BRICK_WALL);
 				case GAMMA -> state(Level3Blocks.MEG_WALL);
 			};
@@ -321,6 +382,7 @@ final class Level3ChunkGenerator extends ChunkGenerator {
 			return switch (piece.thing()) {
 				case AIR -> air();
 				case LIGHT -> axis(Level3Blocks.STATION_LIGHT);
+				case DIM_LIGHT -> axis(Level3Blocks.DIM_STATION_LIGHT);
 				case FLICKERING_LIGHT -> axis(Level3Blocks.FLICKERING_STATION_LIGHT);
 				case BULB -> axis(Level3Blocks.CAGE_BULB);
 				case BRIGHT_LIGHT -> axis(Level3Blocks.FLOODLIGHT);
@@ -357,6 +419,102 @@ final class Level3ChunkGenerator extends ChunkGenerator {
 				case VAULT_CHEST -> BackroomsProps.ANOMALY_VAULT_CHEST.defaultBlockState().trySetValue(BlockStateProperties.HORIZONTAL_FACING, facing);
 				case LECTERN -> Blocks.LECTERN.defaultBlockState().trySetValue(BlockStateProperties.HORIZONTAL_FACING, facing);
 				case BARS -> axis(Level3Blocks.WHITE_BARS);
+				case STATION_CONTROL_DESK -> Level3Blocks.STATION_CONTROL_DESK.defaultBlockState()
+						.setValue(Level3StationBlocks.FACING, facing)
+						.setValue(Level3StationBlocks.SHAPE, stationPart(piece.part() & 3))
+						.setValue(Level3StationBlocks.STYLE, Math.min(2, piece.part() >> 2));
+				case STATION_GRID_BOARD -> Level3Blocks.STATION_GRID_BOARD.defaultBlockState()
+						.setValue(Level3StationBlocks.FACING, facing)
+						.setValue(Level3StationBlocks.PART, stationPart(piece.part() & 3))
+						.setValue(Level3StationBlocks.STYLE, Math.min(2, piece.part() >> 2));
+				case STATION_MONITOR_WALL -> Level3Blocks.STATION_MONITOR_WALL.defaultBlockState()
+						.setValue(Level3StationBlocks.FACING, facing)
+						.setValue(Level3StationBlocks.STYLE, Math.min(2, piece.part()));
+				case STATION_EMERGENCY_PHONE -> Level3Blocks.STATION_EMERGENCY_PHONE.defaultBlockState()
+						.setValue(Level3StationBlocks.FACING, facing);
+				case STATION_TRANSFORMER_CORE -> Level3Blocks.STATION_TRANSFORMER_CORE.defaultBlockState()
+						.setValue(Level3StationBlocks.FACING, facing)
+						.setValue(Level3StationBlocks.UPPER, piece.part() > 0);
+				case STATION_HV_BUSHING -> Level3Blocks.STATION_HV_BUSHING.defaultBlockState()
+						.setValue(Level3StationBlocks.DAMAGED, piece.part() > 0);
+				case STATION_COPPER_BUSBAR -> axis(Level3Blocks.STATION_COPPER_BUSBAR);
+				case STATION_HV_FENCE -> Level3Blocks.STATION_HV_FENCE.defaultBlockState()
+						.setValue(Level3StationBlocks.HvFenceBlock.NORTH, (piece.part() & 1) != 0)
+						.setValue(Level3StationBlocks.HvFenceBlock.EAST, (piece.part() & 2) != 0)
+						.setValue(Level3StationBlocks.HvFenceBlock.SOUTH, (piece.part() & 4) != 0)
+						.setValue(Level3StationBlocks.HvFenceBlock.WEST, (piece.part() & 8) != 0);
+				case STATION_CENTRIFUGAL_PUMP -> Level3Blocks.STATION_CENTRIFUGAL_PUMP.defaultBlockState()
+						.setValue(Level3StationBlocks.FACING, facing)
+						.setValue(Level3StationBlocks.SHAPE, stationPart(piece.part() & 3));
+				case STATION_PRESSURE_GAUGE -> Level3Blocks.STATION_PRESSURE_GAUGE.defaultBlockState()
+						.setValue(Level3StationBlocks.FACING, facing)
+						.setValue(Level3StationBlocks.STYLE, Math.min(2, piece.part()));
+				case STATION_RED_VALVE -> Level3Blocks.STATION_RED_VALVE.defaultBlockState()
+						.setValue(Level3StationBlocks.FACING, facing)
+						.setValue(Level3StationBlocks.OPEN, piece.part() > 0);
+				case STATION_ROOM_SIGN -> Level3Blocks.STATION_ROOM_SIGN.defaultBlockState()
+						.setValue(Level3StationBlocks.FACING, facing)
+						.setValue(Level3StationBlocks.SIGN_KIND, signKindEnum(piece.part()));
+				case STATION_WORKBENCH -> Level3Blocks.STATION_WORKBENCH.defaultBlockState()
+						.setValue(Level3StationBlocks.FACING, facing)
+						.setValue(Level3StationBlocks.SHAPE, stationPart(piece.part() & 3));
+				case STATION_PEGBOARD_WALL -> Level3Blocks.STATION_PEGBOARD_WALL.defaultBlockState()
+						.setValue(Level3StationBlocks.FACING, facing);
+				case STATION_PARTS_RACK -> Level3Blocks.STATION_PARTS_RACK.defaultBlockState()
+						.setValue(Level3StationBlocks.FACING, facing)
+						.setValue(Level3StationBlocks.UPPER, (piece.part() & 1) != 0)
+						.setValue(Level3StationBlocks.STYLE, Math.min(2, piece.part() >> 1));
+				case STATION_CABLE_SPOOL -> Level3Blocks.STATION_CABLE_SPOOL.defaultBlockState()
+						.setValue(Level3StationBlocks.FACING, facing);
+				case STATION_LOCKER -> Level3Blocks.STATION_LOCKER.defaultBlockState()
+						.setValue(Level3StationBlocks.FACING, facing)
+						.setValue(Level3StationBlocks.UPPER, (piece.part() & 1) != 0)
+						.setValue(Level3StationBlocks.OPEN, (piece.part() & 2) != 0);
+				case STATION_LOCKER_BENCH -> Level3Blocks.STATION_LOCKER_BENCH.defaultBlockState()
+						.setValue(Level3StationBlocks.FACING, facing)
+						.setValue(Level3StationBlocks.SHAPE, stationPart(piece.part() & 3));
+				case STATION_HARDHAT_RACK -> Level3Blocks.STATION_HARDHAT_RACK.defaultBlockState()
+						.setValue(Level3StationBlocks.FACING, facing);
+				case STATION_UTILITY_SINK -> Level3Blocks.STATION_UTILITY_SINK.defaultBlockState()
+						.setValue(Level3StationBlocks.FACING, facing)
+						.setValue(Level3StationBlocks.RUNNING, piece.part() > 0);
+				case STATION_TIMECLOCK -> Level3Blocks.STATION_TIMECLOCK.defaultBlockState()
+						.setValue(Level3StationBlocks.FACING, facing);
+				case STATION_SAFETY_BOARD -> Level3Blocks.STATION_SAFETY_BOARD.defaultBlockState()
+						.setValue(Level3StationBlocks.FACING, facing);
+				case STATION_BATTERY_RACK -> Level3Blocks.STATION_BATTERY_RACK.defaultBlockState()
+						.setValue(Level3StationBlocks.FACING, facing)
+						.setValue(Level3StationBlocks.UPPER, (piece.part() & 1) != 0)
+						.setValue(Level3StationBlocks.STYLE, Math.min(2, piece.part() >> 1));
+				case STATION_DC_PANEL -> Level3Blocks.STATION_DC_PANEL.defaultBlockState()
+						.setValue(Level3StationBlocks.FACING, facing);
+				case STATION_EXHAUST_FAN -> Level3Blocks.STATION_EXHAUST_FAN.defaultBlockState()
+						.setValue(Level3StationBlocks.FACING, facing);
+				case STATION_WARNING_BEACON -> Level3Blocks.STATION_WARNING_BEACON.defaultBlockState()
+						.setValue(Level3StationBlocks.FACING, facing);
+			};
+		}
+
+		private static Level3StationBlocks.StationPart stationPart(int idx) {
+			return switch (idx) {
+				case 1 -> Level3StationBlocks.StationPart.LEFT;
+				case 2 -> Level3StationBlocks.StationPart.MID;
+				case 3 -> Level3StationBlocks.StationPart.RIGHT;
+				default -> Level3StationBlocks.StationPart.SINGLE;
+			};
+		}
+
+		private static Level3StationBlocks.StationSignKind signKindEnum(int idx) {
+			return switch (idx) {
+				case 0 -> Level3StationBlocks.StationSignKind.CONTROL;
+				case 1 -> Level3StationBlocks.StationSignKind.HV;
+				case 2 -> Level3StationBlocks.StationSignKind.PUMP;
+				case 3 -> Level3StationBlocks.StationSignKind.GEN;
+				case 4 -> Level3StationBlocks.StationSignKind.BOILER;
+				case 6 -> Level3StationBlocks.StationSignKind.WORKSHOP;
+				case 7 -> Level3StationBlocks.StationSignKind.LOCKERS;
+				case 8 -> Level3StationBlocks.StationSignKind.BATTERY;
+				default -> Level3StationBlocks.StationSignKind.ASSEMBLY;
 			};
 		}
 

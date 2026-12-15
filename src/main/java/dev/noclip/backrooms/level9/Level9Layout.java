@@ -378,10 +378,14 @@ public final class Level9Layout {
 		return ground(seed, m.x(), m.z(), m.street());
 	}
 
-	/** The level a lot's house stands at: the ground at the lot's middle. */
+	/** The level a lot's house stands at: the ground at the lot's middle, kept within a block of the street so yards do not end in a cliff. */
 	public static int lotFloor(long seed, Street street, int lot) {
-		int[] mid = street.world(LOT_NEAR + LOT_D / 2, LOT_FROM + lot * LOT_W + LOT_W / 2);
-		return ground(seed, mid[0], mid[1], new Street(street.vertical(), street.line(), street.seg(), LOT_NEAR + LOT_D / 2.0,
+		int along = LOT_FROM + lot * LOT_W + LOT_W / 2;
+		int[] mid = street.world(LOT_NEAR + LOT_D / 2, along);
+		int[] edge = street.world(0, along);
+		int g = ground(seed, mid[0], mid[1], new Street(street.vertical(), street.line(), street.seg(), LOT_NEAR + LOT_D / 2.0,
 				street.side(), 0, true));
+		int road = (int) Math.round(baseGround(seed, street.vertical() ? street.line() * CELL : edge[0], street.vertical() ? edge[1] : street.line() * CELL));
+		return Math.max(road - 1, Math.min(road + 1, g));
 	}
 }

@@ -39,12 +39,16 @@ final class Level9Streets {
 	static final BlockState BASIN = Blocks.STONE_BRICKS.defaultBlockState();
 	static final BlockState BASIN_RIM = Blocks.STONE_BRICK_SLAB.defaultBlockState();
 	static final BlockState LAWN = Level9ChunkGenerator.GRASS;
+	static final BlockState FIRE_HYDRANT = Blocks.GLAZED_TERRACOTTA.pink().defaultBlockState();
+	static final BlockState WRONG_ROAD_SIGN = Blocks.BLAST_FURNACE.defaultBlockState();
 	/** Roundabouts: the island and the ring round it; turning circles. */
 	static final double ISLAND = 6, RING = 16, CIRCLE = 12;
 
 	enum LampMode { STEADY, FLICKER, DEAD }
 
 	enum Crossing { NONE, PLAIN, ROUNDABOUT, TURNING }
+
+	enum IslandKind { FOUNTAIN, LAWN, INWARD_HOUSES }
 
 	private Level9Streets() {
 	}
@@ -76,9 +80,14 @@ final class Level9Streets {
 		return new double[] {i, j, Math.hypot(dx, dz)};
 	}
 
-	/** The island in the middle of a roundabout: lawn, or a dry fountain (Fandom). */
+	/** The island in the middle of a roundabout: dry fountain, plain lawn, or 4 tiny inward-facing houses (Fandom). */
+	static IslandKind islandKind(long seed, int i, int j) {
+		double u = Level9Layout.unit(seed, i, j, 53);
+		return u < 0.50 ? IslandKind.FOUNTAIN : u < 0.78 ? IslandKind.LAWN : IslandKind.INWARD_HOUSES;
+	}
+
 	static boolean fountain(long seed, int i, int j) {
-		return Level9Layout.unit(seed, i, j, 53) < 0.55;
+		return islandKind(seed, i, j) == IslandKind.FOUNTAIN;
 	}
 
 	/** A column's surface override at a roundabout or turning circle: {band code, halves}, or null. */
@@ -146,7 +155,7 @@ final class Level9Streets {
 	}
 
 	static boolean drain(Column c) {
-		return c.street() != null && c.offset() == 4 && !c.crossing() && Math.floorMod(c.along(), 32) == 8;
+		return c.street() != null && c.offset() == 4 && !c.crossing() && Math.floorMod(c.along(), 24) == 8;
 	}
 
 	static boolean puddle(long seed, Column c) {
@@ -188,13 +197,26 @@ final class Level9Streets {
 			if (y == g + POST + 1) return head(seed, c);
 			return null;
 		}
+		if (y == g + 1 && c.paved() == 0 && drain(c)) return null;
 		if (y == g + 1 && c.half()) {
 			if (c.paved() != 0) return c.paved() == 1 ? CURB : null;
-			if (drain(c)) return ASPHALT_HALF;
 			if (zebra(seed, c) || centreLine(seed, c)) return PAINT_HALF;
 			return puddle(seed, c) ? PUDDLE_HALF : ASPHALT_HALF;
 		}
 		if (c.paved() == 2) return island(seed, c, y);
+		if (y == g + 1 && c.paved() == 1 && !c.half() && !c.crossing() && c.site() == null && c.street() != null) {
+			Street s = c.street();
+			int along = c.along();
+			if (c.offset() == 5 && along > 22 && along < Level9Layout.CELL - 22
+					&& Math.floorMod(along - (s.side() > 0 ? 11 : 23), 48) == 0) {
+				return FIRE_HYDRANT.setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, towardRoad(s));
+			}
+			if (c.offset() == 6 && !lampAt(c) && along > 24 && along < Level9Layout.CELL - 24
+					&& Math.floorMod(along + (s.side() > 0 ? 7 : 19), 56) == 0
+					&& Level9Layout.unit(seed, c.x(), c.z(), 59) < 0.55) {
+				return WRONG_ROAD_SIGN.setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, towardRoad(s));
+			}
+		}
 		if (y == g + 1 && !c.half() && c.paved() == 0 && c.offset() >= 3 && leafy(seed, c.x(), c.z()) && !puddle(seed, c)) {
 			return LEAVES.setValue(LeafLitterBlock.AMOUNT, 1 + Math.floorMod(c.x() * 3 + c.z(), 4));
 		}
@@ -212,16 +234,46 @@ final class Level9Streets {
 		};
 	}
 
-	/** A roundabout's island: a dry stone fountain (basin ring, a dry spout in the middle) or a lawn. */
+	/** A roundabout's island: dry stone fountain, plain lawn, or four tiny inward-facing cottages round a courtyard. */
 	private static @Nullable BlockState island(long seed, Column c, int y) {
 		double[] near = nearCrossing(c.x(), c.z());
-		if (!fountain(seed, (int) near[0], (int) near[1])) return null;
-		double r = near[2];
+		IslandKind kind = islandKind(seed, (int) near[0], (int) near[1]);
+		if (kind == IslandKind.LAWN) return null;
 		int g = c.ground();
+		if (kind == IslandKind.INWARD_HOUSES) return inwardHouses(near, c.x(), c.z(), g, y);
+		double r = near[2];
 		if (r >= 2.2 && r < 3.4 && y == g + 1) return BASIN;
 		if (r >= 2.2 && r < 3.4 && y == g + 2) return BASIN_RIM;
 		if (r < 0.8 && y >= g + 1 && y <= g + 3) return BASIN;
 		if (r < 0.8 && y == g + 4) return BASIN_RIM;
 		return null;
+	}
+
+	private static @Nullable BlockState inwardHouses(double[] near, int x, int z, int g, int y) {
+		int dy = y - g;
+		if (dy <= 0 || dy > 5) return null;
+		double cx = (int) near[0] * Level9Layout.CELL, cz = (int) near[1] * Level9Layout.CELL;
+		double dx = x + 0.5 - cx, dz = z + 0.5 - cz;
+		double adx = Math.abs(dx), adz = Math.abs(dz);
+		// Glowing porch lights mounted inside the courtyard next to each doorway
+		if (dy == 3) {
+			if (dx == 0.5 && dz == 1.5) return Level9Houses.PORCH_LIGHT.setValue(net.minecraft.world.level.block.LeverBlock.FACING, Direction.NORTH).setValue(net.minecraft.world.level.block.LeverBlock.POWERED, true);
+			if (dx == -0.5 && dz == -1.5) return Level9Houses.PORCH_LIGHT.setValue(net.minecraft.world.level.block.LeverBlock.FACING, Direction.SOUTH).setValue(net.minecraft.world.level.block.LeverBlock.POWERED, true);
+			if (dx == 1.5 && dz == -0.5) return Level9Houses.PORCH_LIGHT.setValue(net.minecraft.world.level.block.LeverBlock.FACING, Direction.WEST).setValue(net.minecraft.world.level.block.LeverBlock.POWERED, true);
+			if (dx == -1.5 && dz == 0.5) return Level9Houses.PORCH_LIGHT.setValue(net.minecraft.world.level.block.LeverBlock.FACING, Direction.EAST).setValue(net.minecraft.world.level.block.LeverBlock.POWERED, true);
+		}
+		if (adx < 2.2 && adz < 2.2) return null;
+		boolean northSouth = adz >= 2.2 && adz < 5.3 && adx < 1.6;
+		boolean eastWest = adx >= 2.2 && adx < 5.3 && adz < 1.6;
+		if (!northSouth && !eastWest) return null;
+		double d = northSouth ? adz : adx, across = northSouth ? adx : adz;
+		if (dy == 5) return d >= 3.0 && d < 4.0 ? Level9Houses.SHINGLE_SLAB : null;
+		if (dy == 4) return d >= 3.0 && d < 4.0 ? Level9Houses.SHINGLES : Level9Houses.SHINGLE_SLAB;
+		boolean innerDoor = d < 3.0 && across < 0.6;
+		boolean wall = d < 3.0 || d >= 4.0 || across >= 0.6;
+		if (!wall) return Level9Houses.AIR;
+		if (innerDoor && dy <= 2) return Level9Houses.AIR;
+		if (d >= 4.0 && dy == 2 && across < 0.6) return Level9Houses.WINDOW;
+		return Level9Houses.SIDING;
 	}
 }

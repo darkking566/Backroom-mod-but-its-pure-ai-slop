@@ -1,0 +1,6147 @@
+{
+  "entity_id": "noclip_backrooms:jack_o_lantern",
+  "display_name_zh_tw": "傑克燈籠",
+  "display_name_en_us": "Jack-O-Lantern",
+  "texture_atlas": {
+    "file": "jack_o_lantern.png",
+    "width": 256,
+    "height": 256,
+    "regions": {
+      "cloak": {
+        "u": 0,
+        "v": 0,
+        "w": 64,
+        "h": 64
+      },
+      "pumpkin": {
+        "u": 64,
+        "v": 0,
+        "w": 64,
+        "h": 64
+      },
+      "vine": {
+        "u": 128,
+        "v": 0,
+        "w": 64,
+        "h": 64
+      },
+      "glow": {
+        "u": 192,
+        "v": 0,
+        "w": 64,
+        "h": 64
+      }
+    }
+  },
+  "parts": [
+    {
+      "name": "BodyRoot",
+      "parent": "root",
+      "pivot_mc": [
+        0.0,
+        4.0,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": []
+    },
+    {
+      "name": "CloakTorso",
+      "parent": "BodyRoot",
+      "pivot_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -4.0,
+            -10.5,
+            -2.5
+          ],
+          "size_mc": [
+            8.0,
+            14.0,
+            5.0
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -5.2,
+            -10.5,
+            -1.8
+          ],
+          "size_mc": [
+            2.0,
+            4.0,
+            4.0
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            3.2,
+            -10.5,
+            -1.8
+          ],
+          "size_mc": [
+            2.0,
+            4.0,
+            4.0
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CloakHem",
+      "parent": "CloakTorso",
+      "pivot_mc": [
+        0.0,
+        3.0,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -4.4,
+            0.0,
+            -2.8
+          ],
+          "size_mc": [
+            8.8,
+            10.5,
+            5.6
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "LegL",
+      "parent": "BodyRoot",
+      "pivot_mc": [
+        -2.0,
+        4.0,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.2,
+            0.0,
+            -1.2
+          ],
+          "size_mc": [
+            2.4,
+            16.0,
+            2.4
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "LegR",
+      "parent": "BodyRoot",
+      "pivot_mc": [
+        2.0,
+        4.0,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.2,
+            0.0,
+            -1.2
+          ],
+          "size_mc": [
+            2.4,
+            16.0,
+            2.4
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PumpkinHead",
+      "parent": "CloakTorso",
+      "pivot_mc": [
+        0.0,
+        -11.0,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        0.04,
+        0.0,
+        -0.06
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -5.0,
+            -9.5,
+            -5.0
+          ],
+          "size_mc": [
+            10.0,
+            9.5,
+            10.0
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -3.0,
+            -9.8,
+            -5.3
+          ],
+          "size_mc": [
+            6.0,
+            9.8,
+            10.6
+          ],
+          "uv_region": [
+            64,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stem",
+      "parent": "PumpkinHead",
+      "pivot_mc": [
+        0.0,
+        -9.6,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        -0.25,
+        0.0,
+        0.18
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.1,
+            -3.2,
+            -1.1
+          ],
+          "size_mc": [
+            2.2,
+            3.5,
+            2.2
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "FaceGlow",
+      "parent": "PumpkinHead",
+      "pivot_mc": [
+        0.0,
+        -4.5,
+        -5.1
+      ],
+      "rest_rot_rad_mc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -3.2,
+            -2.2,
+            -0.45
+          ],
+          "size_mc": [
+            2.0,
+            1.8,
+            0.5
+          ],
+          "uv_region": [
+            192,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            1.2,
+            -2.2,
+            -0.45
+          ],
+          "size_mc": [
+            2.0,
+            1.8,
+            0.5
+          ],
+          "uv_region": [
+            192,
+            0
+          ]
+        },
+        {
+          "origin_mc": [
+            -3.2,
+            1.0,
+            -0.45
+          ],
+          "size_mc": [
+            6.4,
+            1.6,
+            0.5
+          ],
+          "uv_region": [
+            192,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ArmL",
+      "parent": "CloakTorso",
+      "pivot_mc": [
+        -5.0,
+        -9.5,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        -0.22,
+        0.0,
+        -0.14
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.1,
+            0.0,
+            -1.1
+          ],
+          "size_mc": [
+            2.2,
+            9.5,
+            2.2
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HandL",
+      "parent": "ArmL",
+      "pivot_mc": [
+        0.0,
+        9.0,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        -0.35,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.0,
+            0.0,
+            -1.0
+          ],
+          "size_mc": [
+            2.0,
+            8.0,
+            2.0
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ArmR",
+      "parent": "CloakTorso",
+      "pivot_mc": [
+        5.0,
+        -9.5,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        -0.22,
+        0.0,
+        0.14
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.1,
+            0.0,
+            -1.1
+          ],
+          "size_mc": [
+            2.2,
+            9.5,
+            2.2
+          ],
+          "uv_region": [
+            128,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HandR",
+      "parent": "ArmR",
+      "pivot_mc": [
+        0.0,
+        9.0,
+        0.0
+      ],
+      "rest_rot_rad_mc": [
+        -0.35,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "origin_mc": [
+            -1.0,
+            0.0,
+            -1.0
+          ],
+          "size_mc": [
+            2.0,
+            8.0,
+            2.0
+          ],
+          "uv_region": [
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "animations": {
+    "lurk_sway": {
+      "loop": true,
+      "keyframes": [
+        {
+          "time_sec": 0.0,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.04
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.01
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.1571,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.0217,
+                0.0,
+                0.036
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.066,
+                0.0312,
+                -0.015
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.3143,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.0391,
+                0.0,
+                0.0249
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.0869,
+                0.0607,
+                -0.0288
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.4714,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.0487,
+                0.0,
+                0.0089
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.0985,
+                0.0873,
+                -0.0489
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.6286,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.0487,
+                0.0,
+                -0.0089
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.0985,
+                0.1095,
+                -0.0711
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.7857,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.0391,
+                0.0,
+                -0.0249
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.0869,
+                0.1261,
+                -0.0912
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.9429,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.0217,
+                0.0,
+                -0.036
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.066,
+                0.1365,
+                -0.105
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.1,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                -0.04
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.14,
+                -0.11
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.2571,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                -0.0217,
+                0.0,
+                -0.036
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.014,
+                0.1365,
+                -0.105
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.4143,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                -0.0391,
+                0.0,
+                -0.0249
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                -0.0069,
+                0.1261,
+                -0.0912
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.5714,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                -0.0487,
+                0.0,
+                -0.0089
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                -0.0185,
+                0.1095,
+                -0.0711
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.7286,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                -0.0487,
+                0.0,
+                0.0089
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                -0.0185,
+                0.0873,
+                -0.0489
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.8857,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                -0.0391,
+                0.0,
+                0.0249
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                -0.0069,
+                0.0607,
+                -0.0288
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 2.0429,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                -0.0217,
+                0.0,
+                0.036
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.014,
+                0.0312,
+                -0.015
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 2.2,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.04
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.01
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "stalk_walk": {
+      "loop": true,
+      "keyframes": [
+        {
+          "time_sec": 0.0,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.0714,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                3.6529,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.2083,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                -0.2083,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.3719,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.0681,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.1429,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                3.3745,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.3753,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                -0.3753,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.4936,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                0.0536,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.2143,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                3.2201,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.468,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                -0.468,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.5612,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                0.1212,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.2857,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                3.2201,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.468,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                -0.468,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.5612,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                0.1212,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.3571,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                3.3745,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.3753,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                -0.3753,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.4936,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                0.0536,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.4286,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                3.6529,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.2083,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                -0.2083,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.3719,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.0681,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.5,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.5714,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                3.6529,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                -0.2083,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.2083,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.0681,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.3719,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.6429,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                3.3745,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                -0.3753,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.3753,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                0.0536,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.4936,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.7143,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                3.2201,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                -0.468,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.468,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                0.1212,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.5612,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.7857,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                3.2201,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                -0.468,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.468,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                0.1212,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.5612,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.8571,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                3.3745,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                -0.3753,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.3753,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                0.0536,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.4936,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.9286,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                3.6529,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                -0.2083,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.2083,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.0681,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.3719,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.0,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "ember_burst": {
+      "loop": false,
+      "keyframes": [
+        {
+          "time_sec": 0.0,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.0786,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                -0.011,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                -0.016,
+                0.0,
+                0.0
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.0549,
+                0.0,
+                -0.1652
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.0549,
+                0.0,
+                0.1652
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.1571,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                -0.0416,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                -0.0606,
+                0.0,
+                0.0
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.2078,
+                0.0,
+                -0.2352
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.2078,
+                0.0,
+                0.2352
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.2357,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                -0.087,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                -0.1269,
+                0.0,
+                0.0
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.435,
+                0.0,
+                -0.3394
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.435,
+                0.0,
+                0.3394
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.3143,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                -0.14,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                -0.2042,
+                0.0,
+                0.0
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.7,
+                0.0,
+                -0.4608
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.7,
+                0.0,
+                0.4608
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.3929,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                -0.1903,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                -0.2776,
+                0.0,
+                0.0
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.9517,
+                0.0,
+                -0.5762
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.9517,
+                0.0,
+                0.5762
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.4714,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                -0.2267,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                -0.3306,
+                0.0,
+                0.0
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -1.1336,
+                0.0,
+                -0.6596
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -1.1336,
+                0.0,
+                0.6596
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.55,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                -0.24,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -1.2,
+                0.0,
+                -0.69
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -1.2,
+                0.0,
+                0.69
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.6286,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                -0.2267,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                -0.3306,
+                0.0,
+                0.0
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -1.1336,
+                0.0,
+                -0.6596
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -1.1336,
+                0.0,
+                0.6596
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.7071,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                -0.1903,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                -0.2776,
+                0.0,
+                0.0
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.9517,
+                0.0,
+                -0.5762
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.9517,
+                0.0,
+                0.5762
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.7857,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                -0.14,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                -0.2042,
+                0.0,
+                0.0
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.7,
+                0.0,
+                -0.4608
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.7,
+                0.0,
+                0.4608
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.8643,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                -0.087,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                -0.1269,
+                0.0,
+                0.0
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.435,
+                0.0,
+                -0.3394
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.435,
+                0.0,
+                0.3394
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.9429,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                -0.0416,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                -0.0606,
+                0.0,
+                0.0
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.2078,
+                0.0,
+                -0.2352
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.2078,
+                0.0,
+                0.2352
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.0214,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                -0.011,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                -0.016,
+                0.0,
+                0.0
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.0549,
+                0.0,
+                -0.1652
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.0549,
+                0.0,
+                0.1652
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 1.1,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.14
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "slash_swipe": {
+      "loop": false,
+      "keyframes": [
+        {
+          "time_sec": 0.0,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.0,
+                -0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.2
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.05,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.007324768858050896,
+                -0.0183,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.0641,
+                0.016,
+                0.2
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.0252,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.1,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.02770352693105875,
+                -0.0693,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.2424,
+                0.0606,
+                0.2
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.0952,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.15,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.057999570909524824,
+                -0.145,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.5075,
+                0.1269,
+                0.2
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.1994,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.2,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.09333287171842225,
+                -0.2333,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.8167,
+                0.2042,
+                0.2
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.3208,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.25,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.12689935357244986,
+                -0.3172,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -1.1104,
+                0.2776,
+                0.2
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.4362,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.3,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.15114194001143427,
+                -0.3779,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -1.3225,
+                0.3306,
+                0.2
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.5196,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.35,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.16,
+                -0.4,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -1.4,
+                0.35,
+                0.2
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.55,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.4,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.15114194001143433,
+                -0.3779,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -1.3225,
+                0.3306,
+                0.2
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.5196,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.45,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.12689935357244983,
+                -0.3172,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -1.1104,
+                0.2776,
+                0.2
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.4362,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.5,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.09333287171842225,
+                -0.2333,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.8167,
+                0.2042,
+                0.2
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.3208,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.55,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.057999570909524865,
+                -0.145,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.5075,
+                0.1269,
+                0.2
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.1994,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.6,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.02770352693105875,
+                -0.0693,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.2424,
+                0.0606,
+                0.2
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.0952,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.65,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                0.007324768858050906,
+                -0.0183,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.0641,
+                0.016,
+                0.2
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.0252,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        {
+          "time_sec": 0.7,
+          "joints": {
+            "BodyRoot": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pos_mc": [
+                0.0,
+                4.0,
+                0.0
+              ]
+            },
+            "CloakTorso": {
+              "rot_rad_mc": [
+                1.959434878635765e-17,
+                -0.0,
+                0.0
+              ]
+            },
+            "CloakHem": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegL": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "LegR": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "PumpkinHead": {
+              "rot_rad_mc": [
+                0.04,
+                0.0,
+                -0.06
+              ]
+            },
+            "Stem": {
+              "rot_rad_mc": [
+                -0.25,
+                0.0,
+                0.18
+              ]
+            },
+            "FaceGlow": {
+              "rot_rad_mc": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmL": {
+              "rot_rad_mc": [
+                -0.22,
+                0.0,
+                -0.14
+              ]
+            },
+            "HandL": {
+              "rot_rad_mc": [
+                -0.35,
+                0.0,
+                0.0
+              ]
+            },
+            "ArmR": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.2
+              ]
+            },
+            "HandR": {
+              "rot_rad_mc": [
+                -0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

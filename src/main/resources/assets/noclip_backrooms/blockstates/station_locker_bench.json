@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=south,shape=single": {
+      "model": "noclip_backrooms:block/level3/station_locker_bench_single"
+    },
+    "facing=west,shape=single": {
+      "model": "noclip_backrooms:block/level3/station_locker_bench_single",
+      "y": 90
+    },
+    "facing=north,shape=single": {
+      "model": "noclip_backrooms:block/level3/station_locker_bench_single",
+      "y": 180
+    },
+    "facing=east,shape=single": {
+      "model": "noclip_backrooms:block/level3/station_locker_bench_single",
+      "y": 270
+    },
+    "facing=south,shape=left": {
+      "model": "noclip_backrooms:block/level3/station_locker_bench_left"
+    },
+    "facing=west,shape=left": {
+      "model": "noclip_backrooms:block/level3/station_locker_bench_left",
+      "y": 90
+    },
+    "facing=north,shape=left": {
+      "model": "noclip_backrooms:block/level3/station_locker_bench_left",
+      "y": 180
+    },
+    "facing=east,shape=left": {
+      "model": "noclip_backrooms:block/level3/station_locker_bench_left",
+      "y": 270
+    },
+    "facing=south,shape=mid": {
+      "model": "noclip_backrooms:block/level3/station_locker_bench_mid"
+    },
+    "facing=west,shape=mid": {
+      "model": "noclip_backrooms:block/level3/station_locker_bench_mid",
+      "y": 90
+    },
+    "facing=north,shape=mid": {
+      "model": "noclip_backrooms:block/level3/station_locker_bench_mid",
+      "y": 180
+    },
+    "facing=east,shape=mid": {
+      "model": "noclip_backrooms:block/level3/station_locker_bench_mid",
+      "y": 270
+    },
+    "facing=south,shape=right": {
+      "model": "noclip_backrooms:block/level3/station_locker_bench_right"
+    },
+    "facing=west,shape=right": {
+      "model": "noclip_backrooms:block/level3/station_locker_bench_right",
+      "y": 90
+    },
+    "facing=north,shape=right": {
+      "model": "noclip_backrooms:block/level3/station_locker_bench_right",
+      "y": 180
+    },
+    "facing=east,shape=right": {
+      "model": "noclip_backrooms:block/level3/station_locker_bench_right",
+      "y": 270
+    }
+  }
+}

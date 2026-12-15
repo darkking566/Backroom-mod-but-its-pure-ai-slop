@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level9/l9_clump_flesh",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level9/l9_clump_flesh_v1",
+        "weight": 2
+      }
+    ]
+  }
+}

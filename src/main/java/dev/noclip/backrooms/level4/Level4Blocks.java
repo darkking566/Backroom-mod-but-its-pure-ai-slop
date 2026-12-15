@@ -223,6 +223,154 @@ public final class Level4Blocks {
 			unbreakable(MapColor.GOLD, SoundType.METAL).noOcclusion().lightLevel(s -> 3),
 			p -> new Level4FacingBlock(p, Level4FacingBlock.northBox(2, 0, 2, 14, 15, 14)));
 
+	// Phase 1 realistic office spaces (meeting rooms, cubicle farms, restrooms)
+	public static final Block OFFICE_WHITEBOARD = register("office_whiteboard",
+			Properties.of().mapColor(MapColor.SNOW).strength(1.5F).sound(SoundType.METAL).noOcclusion(),
+			Level4OfficeBlocks.WhiteboardBlock::new);
+	public static final Block OFFICE_CONFERENCE_TABLE = register("office_conference_table",
+			Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD).noOcclusion(),
+			Level4OfficeBlocks.DeskTableBlock::new);
+	public static final Block OFFICE_PROJECTOR_SCREEN = register("office_projector_screen",
+			Properties.of().mapColor(MapColor.SNOW).strength(1.2F).sound(SoundType.WOOL).noOcclusion(),
+			Level4OfficeBlocks.ProjectorScreenBlock::new);
+	public static final Block OFFICE_BLINDS = register("office_blinds",
+			Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(0.8F).sound(SoundType.METAL).noOcclusion(),
+			Level4OfficeBlocks.BlindsBlock::new);
+	public static final Block OFFICE_ROOM_SIGN = register("office_room_sign",
+			Properties.of().mapColor(MapColor.COLOR_BLUE).strength(0.6F).sound(SoundType.METAL).noOcclusion().noCollision(),
+			Level4OfficeBlocks.RoomSignBlock::new);
+	public static final Block OFFICE_CUBICLE_PANEL = register("office_cubicle_panel",
+			Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(1.2F).sound(SoundType.WOOL).noOcclusion(),
+			Level4OfficeBlocks.CubiclePanelBlock::new);
+	public static final Block OFFICE_WORKSTATION_DESK = register("office_workstation_desk",
+			Properties.of().mapColor(MapColor.QUARTZ).strength(1.8F).sound(SoundType.WOOD).noOcclusion(),
+			Level4OfficeBlocks.DeskTableBlock::new);
+	public static final Block OFFICE_WALL_CLOCK = register("office_wall_clock",
+			Properties.of().mapColor(MapColor.SNOW).strength(0.8F).sound(SoundType.GLASS).noOcclusion(),
+			Level4OfficeBlocks.WallClockBlock::new);
+	public static final Block OFFICE_TILE_FLOOR = register("office_tile_floor",
+			wall(MapColor.QUARTZ),
+			Level4OfficeBlocks.TileFloorBlock::new);
+	public static final Block OFFICE_TILE_WALL = register("office_tile_wall",
+			wall(MapColor.QUARTZ));
+	public static final Block OFFICE_SINK_VANITY = register("office_sink_vanity",
+			Properties.of().mapColor(MapColor.QUARTZ).strength(2.0F).sound(SoundType.STONE).noOcclusion(),
+			Level4OfficeBlocks.SinkVanityBlock::new);
+	public static final Block OFFICE_BATHROOM_MIRROR = register("office_bathroom_mirror",
+			Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(0.8F).sound(SoundType.GLASS).noOcclusion(),
+			Level4OfficeBlocks.BathroomMirrorBlock::new);
+	public static final Block OFFICE_TOILET = register("office_toilet",
+			Properties.of().mapColor(MapColor.SNOW).strength(1.8F).sound(SoundType.STONE).noOcclusion(),
+			Level4OfficeBlocks.ToiletBlock::new);
+	public static final Block OFFICE_URINAL = register("office_urinal",
+			Properties.of().mapColor(MapColor.SNOW).strength(1.5F).sound(SoundType.STONE).noOcclusion(),
+			p -> new Level4FacingBlock(p, Level4FacingBlock.northBox(3, 4, 10, 13, 16, 16)));
+	public static final Block OFFICE_STALL_DIVIDER = register("office_stall_divider",
+			Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(1.8F).sound(SoundType.METAL).noOcclusion(),
+			Level4OfficeBlocks.StallDividerBlock::new);
+	public static final Block OFFICE_STALL_DOOR = register("office_stall_door",
+			Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(1.8F).sound(SoundType.METAL).noOcclusion(),
+			Level4OfficeBlocks.StallDoorBlock::new);
+	public static final Block OFFICE_WET_FLOOR_SIGN = register("office_wet_floor_sign",
+			Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.6F).sound(SoundType.BAMBOO).noOcclusion(),
+			p -> new Level4FacingBlock(p, Level4FacingBlock.northBox(3, 0, 3, 13, 12, 13)));
+
+	// Phase 2 realistic office spaces (breakroom, reception lobby, archive/copy room)
+	public static final Block OFFICE_LOBBY_TILE = register("office_lobby_tile", wall(MapColor.QUARTZ));
+	public static final Block OFFICE_LINOLEUM_FLOOR = register("office_linoleum_floor", wall(MapColor.SAND));
+	public static final Block OFFICE_WOOD_SLAT_WALL = register("office_wood_slat_wall",
+			Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD));
+	public static final Block OFFICE_DIRECTORY_BOARD = register("office_directory_board",
+			Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.5F).sound(SoundType.METAL).noOcclusion(),
+			Level4OfficeBlocks.DirectoryBoardBlock::new);
+	public static final Block OFFICE_KITCHEN_COUNTER = register("office_kitchen_counter",
+			Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD).noOcclusion(),
+			p -> new Level4OfficeBlocks.FacingShapeBlock(p, Level4FacingBlock.northBox(0, 0, 1, 16, 16, 16)));
+	public static final Block OFFICE_KITCHEN_SINK = register("office_kitchen_sink",
+			Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(2.2F).sound(SoundType.METAL).noOcclusion(),
+			Level4OfficeBlocks.KitchenSinkBlock::new);
+	public static final Block OFFICE_UPPER_CABINET = register("office_upper_cabinet",
+			Properties.of().mapColor(MapColor.WOOD).strength(1.8F).sound(SoundType.WOOD).noOcclusion(),
+			p -> new Level4OfficeBlocks.FacingShapeBlock(p, Level4FacingBlock.northBox(0, 2, 8, 16, 16, 16)));
+	public static final Block OFFICE_COFFEE_MAKER = register("office_coffee_maker",
+			Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.0F).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 2),
+			Level4OfficeBlocks.CoffeeMakerBlock::new);
+	public static final Block OFFICE_BREAKROOM_TABLE = register("office_breakroom_table",
+			Properties.of().mapColor(MapColor.QUARTZ).strength(1.8F).sound(SoundType.WOOD).noOcclusion(),
+			Level4OfficeBlocks.DeskTableBlock::new);
+	public static final Block OFFICE_FRIDGE = register("office_fridge",
+			Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(2.8F).sound(SoundType.METAL).noOcclusion(),
+			Level4OfficeBlocks.FridgeBlock::new);
+	public static final Block OFFICE_RECEPTION_DESK = register("office_reception_desk",
+			Properties.of().mapColor(MapColor.WOOD).strength(2.4F).sound(SoundType.WOOD).noOcclusion(),
+			p -> new Level4OfficeBlocks.FacingShapeBlock(p, Level4FacingBlock.northBox(0, 0, 1, 16, 16, 15)));
+	public static final Block OFFICE_LOBBY_SOFA = register("office_lobby_sofa",
+			Properties.of().mapColor(MapColor.COLOR_BLUE).strength(1.4F).sound(SoundType.WOOL).noOcclusion(),
+			p -> new Level4OfficeBlocks.FacingShapeBlock(p, Level4FacingBlock.northBox(0, 0, 1, 16, 15, 16)));
+	public static final Block OFFICE_COFFEE_TABLE = register("office_coffee_table",
+			Properties.of().mapColor(MapColor.QUARTZ).strength(1.2F).sound(SoundType.GLASS).noOcclusion(),
+			p -> new Level4OfficeBlocks.FacingShapeBlock(p, Level4FacingBlock.northBox(0, 0, 2, 16, 8, 14)));
+	public static final Block OFFICE_COMPANY_LOGO = register("office_company_logo",
+			Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(1.0F).sound(SoundType.METAL).noOcclusion().noCollision(),
+			Level4OfficeBlocks.CompanyLogoBlock::new);
+	public static final Block OFFICE_FILING_CABINET = register("office_filing_cabinet",
+			Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(2.4F).sound(SoundType.METAL).noOcclusion(),
+			Level4OfficeBlocks.FilingCabinetBlock::new);
+	public static final Block OFFICE_ARCHIVE_SHELF = register("office_archive_shelf",
+			Properties.of().mapColor(MapColor.METAL).strength(2.6F).sound(SoundType.METAL).noOcclusion(),
+			Level4OfficeBlocks.ArchiveShelfBlock::new);
+	public static final Block OFFICE_PAPER_SHREDDER = register("office_paper_shredder",
+			Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.6F).sound(SoundType.METAL).noOcclusion(),
+			Level4OfficeBlocks.PaperShredderBlock::new);
+	public static final Block OFFICE_MAIL_CART = register("office_mail_cart",
+			Properties.of().mapColor(MapColor.METAL).strength(1.5F).sound(SoundType.METAL).noOcclusion(),
+			p -> new Level4FacingBlock(p, Level4FacingBlock.northBox(2, 0, 1, 14, 14, 15)));
+
+	// Phase 3: Manager office, Server room, and Janitor closet
+	public static final Block OFFICE_RAISED_FLOOR = register("office_raised_floor", wall(MapColor.COLOR_LIGHT_GRAY));
+	public static final Block OFFICE_UTILITY_FLOOR = register("office_utility_floor", wall(MapColor.COLOR_GRAY));
+	public static final Block OFFICE_EXECUTIVE_CARPET = register("office_executive_carpet", carpet(MapColor.COLOR_BROWN));
+	public static final Block OFFICE_EXECUTIVE_DESK = register("office_executive_desk",
+			Properties.of().mapColor(MapColor.WOOD).strength(2.4F).sound(SoundType.WOOD).noOcclusion(),
+			p -> new Level4OfficeBlocks.FacingShapeBlock(p, Level4FacingBlock.northBox(0, 0, 1, 16, 16, 15)));
+	public static final Block OFFICE_BOOKSHELF = register("office_bookshelf",
+			Properties.of().mapColor(MapColor.WOOD).strength(2.2F).sound(SoundType.WOOD).noOcclusion(),
+			Level4OfficeBlocks.ArchiveShelfBlock::new);
+	public static final Block OFFICE_EXECUTIVE_CHAIR = register("office_executive_chair",
+			Properties.of().mapColor(MapColor.COLOR_BROWN).strength(1.4F).sound(SoundType.WOOL).noOcclusion(),
+			p -> new Level4FacingBlock(p, Level4FacingBlock.northBox(2, 0, 2, 14, 16, 14)));
+	public static final Block OFFICE_DIPLOMA_FRAME = register("office_diploma_frame",
+			Properties.of().mapColor(MapColor.WOOD).strength(1.0F).sound(SoundType.WOOD).noOcclusion().noCollision(),
+			Level4OfficeBlocks.DiplomaFrameBlock::new);
+	public static final Block OFFICE_DESK_LAMP = register("office_desk_lamp",
+			Properties.of().mapColor(MapColor.GOLD).strength(1.0F).sound(SoundType.METAL).noOcclusion()
+					.lightLevel(s -> s.getValue(Level4OfficeBlocks.LIT) ? 8 : 0),
+			Level4OfficeBlocks.DeskLampBlock::new);
+	public static final Block OFFICE_SERVER_RACK = register("office_server_rack",
+			Properties.of().mapColor(MapColor.COLOR_BLACK).strength(3.0F).sound(SoundType.METAL).noOcclusion()
+					.lightLevel(s -> s.getValue(Level4OfficeBlocks.STYLE) == 0 ? 5
+							: (s.getValue(Level4OfficeBlocks.STYLE) == 1 ? 3 : 0)),
+			Level4OfficeBlocks.ServerRackBlock::new);
+	public static final Block OFFICE_CABLE_TRAY = register("office_cable_tray",
+			Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.6F).sound(SoundType.METAL).noOcclusion(),
+			p -> new Level4AxisBlock(p, Block.box(0, 13, 0, 16, 16, 16)));
+	public static final Block OFFICE_UPS_UNIT = register("office_ups_unit",
+			Properties.of().mapColor(MapColor.COLOR_BLACK).strength(2.8F).sound(SoundType.METAL).noOcclusion()
+					.lightLevel(s -> s.getValue(Level4OfficeBlocks.STYLE) == 0 ? 3 : 2),
+			Level4OfficeBlocks.UpsUnitBlock::new);
+	public static final Block OFFICE_PATCH_CONSOLE = register("office_patch_console",
+			Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.4F).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 4),
+			Level4OfficeBlocks.PatchConsoleBlock::new);
+	public static final Block OFFICE_MOP_SINK = register("office_mop_sink",
+			Properties.of().mapColor(MapColor.QUARTZ).strength(2.5F).sound(SoundType.STONE).noOcclusion(),
+			Level4OfficeBlocks.MopSinkBlock::new);
+	public static final Block OFFICE_JANITOR_CART = register("office_janitor_cart",
+			Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(1.5F).sound(SoundType.METAL).noOcclusion(),
+			p -> new Level4FacingBlock(p, Level4FacingBlock.northBox(2, 0, 1, 14, 15, 15)));
+	public static final Block OFFICE_UTILITY_SHELF = register("office_utility_shelf",
+			Properties.of().mapColor(MapColor.METAL).strength(2.2F).sound(SoundType.METAL).noOcclusion(),
+			Level4OfficeBlocks.ArchiveShelfBlock::new);
+
 	private Level4Blocks() {
 	}
 

@@ -1,16 +1,25 @@
 package dev.noclip.backrooms.monsters.smiler;
 
+import dev.noclip.backrooms.core.BackroomsDimensions;
+import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.monsters.Tuning;
 import dev.noclip.backrooms.monsters.Retreat;
 import dev.noclip.backrooms.monsters.Monsters;
+import java.util.ArrayDeque;
 import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -31,7 +40,11 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -48,13 +61,23 @@ import net.minecraft.world.phys.Vec3;
  */
 public class Smiler extends Monster {
 	public static final int BITE_AT = 11, BITE_TICKS = 20;
+	public static final long FIRE_MEMORY_TICKS = 24_000L;
+	public static final double FIRE_SCAR_RADIUS = 24.0;
+	private static final int MAX_SCARS_PER_DIM = 64;
 	private static final byte BITE_EVENT = 4;
 	private static final EntityDataAccessor<Boolean> DATA_ENRAGED = SynchedEntityData.defineId(Smiler.class, EntityDataSerializers.BOOLEAN);
+
+	public record FireScar(double x, double z, long expiresAt) {
+	}
+
+	private static final Map<ResourceKey<Level>, ArrayDeque<FireScar>> FIRE_SCARS = ServerState.track(new HashMap<>());
 
 	public final AnimationState biteAnimation = new AnimationState();
 	private int bite = -1, biteCooldown;
 	private LivingEntity biteTarget;
 	private int rageMemory;
+	private int fleeFireTicks;
+	private Vec3 fireOrigin = Vec3.ZERO;
 
 	public Smiler(EntityType<? extends Smiler> type, Level level) {
 		super(type, level);
@@ -120,10 +143,82 @@ public class Smiler extends Monster {
 		}
 	}
 
+	public static void recordFireScar(ServerLevel level, double x, double z) {
+		ArrayDeque<FireScar> q = FIRE_SCARS.computeIfAbsent(level.dimension(), k -> new ArrayDeque<>());
+		long now = level.getGameTime();
+		while (q.size() >= MAX_SCARS_PER_DIM) q.removeFirst();
+		q.addLast(new FireScar(x, z, now + FIRE_MEMORY_TICKS));
+	}
+
+	public static boolean isFireScarred(ServerLevel level, double x, double z) {
+		ArrayDeque<FireScar> q = FIRE_SCARS.get(level.dimension());
+		if (q == null || q.isEmpty()) return false;
+		long now = level.getGameTime();
+		q.removeIf(s -> s.expiresAt() <= now);
+		return isFireScarred(q, x, z, now);
+	}
+
+	/** Pure 24-hour collective fire memory check (for unit tests). */
+	public static boolean isFireScarred(Iterable<FireScar> scars, double x, double z, long now) {
+		double r2 = FIRE_SCAR_RADIUS * FIRE_SCAR_RADIUS;
+		for (FireScar s : scars) {
+			if (s.expiresAt() > now) {
+				double dx = x - s.x(), dz = z - s.z();
+				if (dx * dx + dz * dz <= r2) return true;
+			}
+		}
+		return false;
+	}
+
+	private static boolean isFireWeapon(ItemStack stack) {
+		if (stack.isEmpty()) return false;
+		if (stack.is(Items.TORCH) || stack.is(Items.SOUL_TORCH) || stack.is(Items.FLINT_AND_STEEL) || stack.is(Items.FIRE_CHARGE)) {
+			return true;
+		}
+		String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+		return path.contains("torch") || path.contains("flare") || path.contains("molotov");
+	}
+
+	private BlockPos findNearbyFire(ServerLevel level) {
+		BlockPos at = blockPosition();
+		for (BlockPos p : BlockPos.betweenClosed(at.offset(-5, -2, -5), at.offset(5, 3, 5))) {
+			BlockState st = level.getBlockState(p);
+			if (st.is(Blocks.FIRE) || st.is(Blocks.SOUL_FIRE)
+					|| (st.getBlock() instanceof CampfireBlock && st.getValue(CampfireBlock.LIT))) {
+				return p.immutable();
+			}
+		}
+		return null;
+	}
+
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
 		if (rageMemory > 0) rageMemory--;
+		if (fleeFireTicks > 0) {
+			fleeFireTicks--;
+			setEnraged(false);
+			setTarget(null);
+			Vec3 away = position().subtract(fireOrigin).multiply(1, 0, 1);
+			if (away.lengthSqr() < 1.0E-4) away = new Vec3(1, 0, 0);
+			away = away.normalize();
+			getNavigation().moveTo(getX() + away.x * 10.0, getY(), getZ() + away.z * 10.0, 1.48);
+			return;
+		}
+		if (BackroomsDimensions.is(level, "9") && tickCount % 10 == 0) {
+			BlockPos fire = findNearbyFire(level);
+			if (fire != null) {
+				recordFireScar(level, fire.getX() + 0.5, fire.getZ() + 0.5);
+				fleeFireTicks = 100;
+				fireOrigin = Vec3.atCenterOf(fire);
+				playSound(SoundEvents.ENDERMAN_SCREAM, 0.9F, 1.4F);
+				return;
+			}
+			if (getTarget() == null && isFireScarred(level, getX(), getZ())) {
+				Vec3 away = new Vec3(random.nextBoolean() ? 10 : -10, 0, random.nextBoolean() ? 10 : -10);
+				getNavigation().moveTo(getX() + away.x, getY(), getZ() + away.z, 1.15);
+			}
+		}
 		if (bite < 0) return;
 		bite++;
 		if (biteTarget != null && biteTarget.isAlive()) {
@@ -153,9 +248,23 @@ public class Smiler extends Monster {
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
 		boolean hurt = super.hurtServer(level, source, amount);
-		// Provoking it enrages it for 6 seconds; a fall or a wall is no one's doing
-		if (hurt && source.getEntity() != null) rageMemory = 120;
-		return hurt;
+		if (!hurt) return false;
+		if (BackroomsDimensions.is(level, "9")) {
+			boolean fireAttack = source.is(DamageTypeTags.IS_FIRE)
+					|| (source.getEntity() instanceof LivingEntity atk && isFireWeapon(atk.getMainHandItem()));
+			if (fireAttack) {
+				recordFireScar(level, getX(), getZ());
+				fleeFireTicks = 100;
+				fireOrigin = source.getEntity() != null ? source.getEntity().position() : position();
+				setTarget(null);
+				setEnraged(false);
+				level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 1.1, getZ(), 14, 0.35, 0.5, 0.35, 0.03);
+				playSound(SoundEvents.ENDERMAN_SCREAM, 1.0F, 1.45F);
+				return true;
+			}
+		}
+		if (source.getEntity() != null) rageMemory = 120;
+		return true;
 	}
 
 	@Override
@@ -203,7 +312,7 @@ public class Smiler extends Monster {
 		@Override
 		public boolean canUse() {
 			LivingEntity target = smiler.getTarget();
-			return target != null && target.isAlive();
+			return smiler.fleeFireTicks <= 0 && target != null && target.isAlive();
 		}
 
 		@Override

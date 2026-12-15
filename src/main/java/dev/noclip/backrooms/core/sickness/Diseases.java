@@ -7,6 +7,8 @@ import dev.noclip.backrooms.core.sickness.Sickness.Disease;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.BiConsumer;
+import org.jspecify.annotations.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -48,15 +50,21 @@ public final class Diseases {
 
 	/** Per player: almond water drunk so far (the use statistic), to notice a new drink. */
 	private static final Map<UUID, Integer> DRUNK = ServerState.track(new HashMap<>());
+	/** Decoupled hook invoked when canine syndrome turns lethal (monsters registers hound spawning here). */
+	private static @Nullable BiConsumer<ServerLevel, ServerPlayer> canineDeathHook;
 
 	private Diseases() {
+	}
+
+	public static void onCanineDeath(BiConsumer<ServerLevel, ServerPlayer> hook) {
+		canineDeathHook = hook;
 	}
 
 	static void register() {
 		long day = Sickness.DAY;
 		Sickness.define(new Disease(HYDROLYSIS, new long[] {day, day, day, Long.MAX_VALUE}, Diseases::hydrolysis, null));
 		Sickness.define(new Disease(MANDELA, new long[] {day, day, 12_000}, Diseases::mandela, Diseases::die));
-		Sickness.define(new Disease(CANINE, new long[] {day, day, day}, Diseases::canine, Diseases::die));
+		Sickness.define(new Disease(CANINE, new long[] {day, day, day}, Diseases::canine, Diseases::canineDie));
 	}
 
 	/** An effect only the sick player notices: no particles, no icon others could see. */
@@ -129,9 +137,21 @@ public final class Diseases {
 		}
 	}
 
-	/** The disease's end. shortcut: the hound virus's end should leave a hound where you fell; the entity work adds it. */
+	/** The disease's end. */
 	private static void die(ServerPlayer player, int stage, long inStage) {
 		if (player.level() instanceof ServerLevel level) player.hurtServer(level, level.damageSources().magic(), Float.MAX_VALUE);
+	}
+
+	/** Canine syndrome's end: fatal collapse, then spawns a Hound via the decoupled monsters hook. */
+	private static void canineDie(ServerPlayer player, int stage, long inStage) {
+		if (!(player.level() instanceof ServerLevel level)) return;
+		double x = player.getX(), y = player.getY(), z = player.getZ();
+		player.hurtServer(level, level.damageSources().magic(), Float.MAX_VALUE);
+		if (canineDeathHook != null) {
+			// Ensure player position is preserved even if death moved/dropped state
+			player.setPos(x, y, z);
+			canineDeathHook.accept(level, player);
+		}
 	}
 
 	/**

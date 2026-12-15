@@ -1,0 +1,244 @@
+{
+  "variants": {
+    "facing=north,part=single,style=0": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s0_single"
+    },
+    "facing=east,part=single,style=0": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s0_single",
+      "y": 90
+    },
+    "facing=south,part=single,style=0": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s0_single",
+      "y": 180
+    },
+    "facing=west,part=single,style=0": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s0_single",
+      "y": 270
+    },
+    "facing=north,part=left,style=0": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s0_left"
+    },
+    "facing=east,part=left,style=0": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s0_left",
+      "y": 90
+    },
+    "facing=south,part=left,style=0": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s0_left",
+      "y": 180
+    },
+    "facing=west,part=left,style=0": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s0_left",
+      "y": 270
+    },
+    "facing=north,part=mid,style=0": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s0_mid"
+    },
+    "facing=east,part=mid,style=0": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s0_mid",
+      "y": 90
+    },
+    "facing=south,part=mid,style=0": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s0_mid",
+      "y": 180
+    },
+    "facing=west,part=mid,style=0": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s0_mid",
+      "y": 270
+    },
+    "facing=north,part=right,style=0": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s0_right"
+    },
+    "facing=east,part=right,style=0": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s0_right",
+      "y": 90
+    },
+    "facing=south,part=right,style=0": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s0_right",
+      "y": 180
+    },
+    "facing=west,part=right,style=0": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s0_right",
+      "y": 270
+    },
+    "facing=north,part=single,style=1": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s1_single"
+    },
+    "facing=east,part=single,style=1": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s1_single",
+      "y": 90
+    },
+    "facing=south,part=single,style=1": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s1_single",
+      "y": 180
+    },
+    "facing=west,part=single,style=1": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s1_single",
+      "y": 270
+    },
+    "facing=north,part=left,style=1": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s1_left"
+    },
+    "facing=east,part=left,style=1": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s1_left",
+      "y": 90
+    },
+    "facing=south,part=left,style=1": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s1_left",
+      "y": 180
+    },
+    "facing=west,part=left,style=1": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s1_left",
+      "y": 270
+    },
+    "facing=north,part=mid,style=1": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s1_mid"
+    },
+    "facing=east,part=mid,style=1": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s1_mid",
+      "y": 90
+    },
+    "facing=south,part=mid,style=1": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s1_mid",
+      "y": 180
+    },
+    "facing=west,part=mid,style=1": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s1_mid",
+      "y": 270
+    },
+    "facing=north,part=right,style=1": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s1_right"
+    },
+    "facing=east,part=right,style=1": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s1_right",
+      "y": 90
+    },
+    "facing=south,part=right,style=1": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s1_right",
+      "y": 180
+    },
+    "facing=west,part=right,style=1": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s1_right",
+      "y": 270
+    },
+    "facing=north,part=single,style=2": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s2_single"
+    },
+    "facing=east,part=single,style=2": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s2_single",
+      "y": 90
+    },
+    "facing=south,part=single,style=2": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s2_single",
+      "y": 180
+    },
+    "facing=west,part=single,style=2": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s2_single",
+      "y": 270
+    },
+    "facing=north,part=left,style=2": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s2_left"
+    },
+    "facing=east,part=left,style=2": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s2_left",
+      "y": 90
+    },
+    "facing=south,part=left,style=2": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s2_left",
+      "y": 180
+    },
+    "facing=west,part=left,style=2": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s2_left",
+      "y": 270
+    },
+    "facing=north,part=mid,style=2": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s2_mid"
+    },
+    "facing=east,part=mid,style=2": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s2_mid",
+      "y": 90
+    },
+    "facing=south,part=mid,style=2": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s2_mid",
+      "y": 180
+    },
+    "facing=west,part=mid,style=2": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s2_mid",
+      "y": 270
+    },
+    "facing=north,part=right,style=2": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s2_right"
+    },
+    "facing=east,part=right,style=2": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s2_right",
+      "y": 90
+    },
+    "facing=south,part=right,style=2": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s2_right",
+      "y": 180
+    },
+    "facing=west,part=right,style=2": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s2_right",
+      "y": 270
+    },
+    "facing=north,part=single,style=3": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s3_single"
+    },
+    "facing=east,part=single,style=3": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s3_single",
+      "y": 90
+    },
+    "facing=south,part=single,style=3": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s3_single",
+      "y": 180
+    },
+    "facing=west,part=single,style=3": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s3_single",
+      "y": 270
+    },
+    "facing=north,part=left,style=3": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s3_left"
+    },
+    "facing=east,part=left,style=3": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s3_left",
+      "y": 90
+    },
+    "facing=south,part=left,style=3": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s3_left",
+      "y": 180
+    },
+    "facing=west,part=left,style=3": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s3_left",
+      "y": 270
+    },
+    "facing=north,part=mid,style=3": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s3_mid"
+    },
+    "facing=east,part=mid,style=3": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s3_mid",
+      "y": 90
+    },
+    "facing=south,part=mid,style=3": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s3_mid",
+      "y": 180
+    },
+    "facing=west,part=mid,style=3": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s3_mid",
+      "y": 270
+    },
+    "facing=north,part=right,style=3": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s3_right"
+    },
+    "facing=east,part=right,style=3": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s3_right",
+      "y": 90
+    },
+    "facing=south,part=right,style=3": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s3_right",
+      "y": 180
+    },
+    "facing=west,part=right,style=3": {
+      "model": "noclip_backrooms:block/level4/office_whiteboard_s3_right",
+      "y": 270
+    }
+  }
+}

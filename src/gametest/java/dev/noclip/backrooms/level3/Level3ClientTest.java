@@ -10,7 +10,9 @@ import dev.noclip.backrooms.level3.Level3Layout.Tile;
 import dev.noclip.backrooms.level3.Level3Plan.HallKind;
 import dev.noclip.backrooms.monsters.Monsters;
 import dev.noclip.backrooms.monsters.faceling.Faceling;
+import java.util.EnumSet;
 import java.util.Locale;
+import java.util.Set;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -121,7 +123,7 @@ public final class Level3ClientTest implements FabricClientGameTest {
 		shoot(context, game, bars[0] + 0.5 + Level3Plan.DX[back] * 2.5, STAND, bars[1] + 0.5 + Level3Plan.DZ[back] * 2.5, yaw(tile.dir()), 5, "level3_bars");
 	}
 
-	/** Every kind of hall, from a corner. */
+	/** Every kind of hall, with sightline cameras and Phase 1 station interactions. */
 	private static void halls(ClientGameTestContext context, TestSingleplayerContext game, long seed, BlockPos from) {
 		for (HallKind kind : HallKind.values()) {
 			// Gamma is far bigger than a hall; it has its own section.
@@ -129,10 +131,352 @@ public final class Level3ClientTest implements FabricClientGameTest {
 			int[] at = nearest(seed, from, t -> t.kind() == Kind.HALL && t.hall().kind() == kind && t.hx() == 1 && t.hz() == 1, (x, z) -> true);
 			Tile tile = Level3Layout.tile(seed, at[0], at[1]);
 			int w = Level3Halls.width(tile.hall()), d = Level3Halls.depth(tile.hall());
-			double cx = at[0] - 1 + w / 2.0, cz = at[1] - 1 + d / 2.0;
-			float yaw = (float) Math.toDegrees(Math.atan2(-(cx - at[0]), cz - at[1]));
-			shoot(context, game, at[0] + 0.5, STAND + 1.5, at[1] + 0.5, yaw, 15, "level3_hall_" + kind.name().toLowerCase(Locale.ROOT));
+			String shot = "level3_hall_" + kind.name().toLowerCase(Locale.ROOT);
+			if (kind == HallKind.CONTROL_ROOM) {
+				double[] cam = pickControlCamera(seed, tile.hall(), at[0] - 1, at[1] - 1, w, d);
+				shoot(context, game, cam[0], STAND + 1.2, cam[1], (float) cam[2], 11, shot);
+			} else if (kind == HallKind.TRANSFORMER_BAY) {
+				double[] cam = pickTransformerCamera(seed, tile.hall(), at[0] - 1, at[1] - 1, w, d);
+				shoot(context, game, cam[0], STAND + 1.4, cam[1], (float) cam[2], 12, shot);
+			} else if (kind == HallKind.PUMP_ROOM) {
+				double[] cam = pickPumpCamera(seed, tile.hall(), at[0] - 1, at[1] - 1, w, d);
+				shoot(context, game, cam[0], STAND + 1.2, cam[1], (float) cam[2], 12, shot);
+			} else if (kind == HallKind.WORKSHOP) {
+				double[] cam = pickWorkshopCamera(seed, tile.hall(), at[0] - 1, at[1] - 1, w, d);
+				shoot(context, game, cam[0], STAND + 1.2, cam[1], (float) cam[2], 12, shot);
+			} else if (kind == HallKind.LOCKER_ROOM) {
+				double[] cam = pickLockerCamera(seed, tile.hall(), at[0] - 1, at[1] - 1, w, d);
+				shoot(context, game, cam[0], STAND + 1.2, cam[1], (float) cam[2], 11, shot);
+			} else if (kind == HallKind.BATTERY_ROOM) {
+				double[] cam = pickBatteryCamera(seed, tile.hall(), at[0] - 1, at[1] - 1, w, d);
+				shoot(context, game, cam[0], STAND + 1.2, cam[1], (float) cam[2], 11, shot);
+			} else {
+				double cx = at[0] - 1 + w / 2.0, cz = at[1] - 1 + d / 2.0;
+				float yaw = (float) Math.toDegrees(Math.atan2(-(cx - at[0]), cz - at[1]));
+				shoot(context, game, at[0] + 0.5, STAND + 1.5, at[1] + 0.5, yaw, 15, shot);
+			}
 		}
+		shootStationRoomSign(context, game, seed, from);
+		shootCorridorDetails(context, game, seed, from);
+		verifyStationInteractionsAndEvents(context, game, seed, from);
+	}
+
+	private static double[] pickControlCamera(long seed, Level3Plan.Hall hall, int x0, int z0, int w, int d) {
+		return scoreStationCamera(seed, hall, x0, z0, w, d,
+				EnumSet.of(Level3Halls.Thing.STATION_CONTROL_DESK, Level3Halls.Thing.STATION_GRID_BOARD),
+				EnumSet.of(Level3Halls.Thing.STATION_MONITOR_WALL, Level3Halls.Thing.STATION_EMERGENCY_PHONE));
+	}
+
+	private static double[] pickTransformerCamera(long seed, Level3Plan.Hall hall, int x0, int z0, int w, int d) {
+		return scoreStationCamera(seed, hall, x0, z0, w, d,
+				EnumSet.of(Level3Halls.Thing.STATION_TRANSFORMER_CORE, Level3Halls.Thing.STATION_HV_BUSHING),
+				EnumSet.of(Level3Halls.Thing.STATION_HV_FENCE, Level3Halls.Thing.STATION_COPPER_BUSBAR));
+	}
+
+	private static double[] pickPumpCamera(long seed, Level3Plan.Hall hall, int x0, int z0, int w, int d) {
+		return scoreStationCamera(seed, hall, x0, z0, w, d,
+				EnumSet.of(Level3Halls.Thing.STATION_CENTRIFUGAL_PUMP, Level3Halls.Thing.STATION_RED_VALVE),
+				EnumSet.of(Level3Halls.Thing.STATION_PRESSURE_GAUGE));
+	}
+
+	private static double[] pickWorkshopCamera(long seed, Level3Plan.Hall hall, int x0, int z0, int w, int d) {
+		return scoreStationCamera(seed, hall, x0, z0, w, d,
+				EnumSet.of(Level3Halls.Thing.STATION_WORKBENCH, Level3Halls.Thing.STATION_PARTS_RACK),
+				EnumSet.of(Level3Halls.Thing.STATION_PEGBOARD_WALL, Level3Halls.Thing.STATION_CABLE_SPOOL));
+	}
+
+	private static double[] pickLockerCamera(long seed, Level3Plan.Hall hall, int x0, int z0, int w, int d) {
+		return scoreStationCamera(seed, hall, x0, z0, w, d,
+				EnumSet.of(Level3Halls.Thing.STATION_LOCKER, Level3Halls.Thing.STATION_UTILITY_SINK),
+				EnumSet.of(Level3Halls.Thing.STATION_TIMECLOCK, Level3Halls.Thing.STATION_SAFETY_BOARD));
+	}
+
+	private static double[] pickBatteryCamera(long seed, Level3Plan.Hall hall, int x0, int z0, int w, int d) {
+		return scoreStationCamera(seed, hall, x0, z0, w, d,
+				EnumSet.of(Level3Halls.Thing.STATION_BATTERY_RACK, Level3Halls.Thing.STATION_DC_PANEL),
+				EnumSet.of(Level3Halls.Thing.STATION_EXHAUST_FAN, Level3Halls.Thing.STATION_COPPER_BUSBAR));
+	}
+
+	private static double[] scoreStationCamera(long seed, Level3Plan.Hall hall, int x0, int z0, int w, int d,
+			Set<Level3Halls.Thing> primary, Set<Level3Halls.Thing> secondary) {
+		double bestScore = -1.0;
+		double bestX = x0 + 1.5, bestZ = z0 + 1.5, bestYaw = 0.0;
+		for (int su = 1; su < w - 1; su++) {
+			for (int sv = 1; sv < d - 1; sv++) {
+				int sx = x0 + su, sz = z0 + sv;
+				boolean gap = Level3Layout.nearGap(seed, hall, sx, sz);
+				if (Level3Halls.at(seed, hall, su, sv, 1, sx, sz, gap).thing() != Level3Halls.Thing.AIR
+						|| Level3Halls.at(seed, hall, su, sv, 2, sx, sz, gap).thing() != Level3Halls.Thing.AIR
+						|| Level3Halls.at(seed, hall, su, sv, 3, sx, sz, gap).thing() != Level3Halls.Thing.AIR) {
+					continue;
+				}
+				for (int yawDeg = 0; yawDeg < 360; yawDeg += 30) {
+					double rad = Math.toRadians(yawDeg);
+					double fx = -Math.sin(rad), fz = Math.cos(rad);
+					double score = 0.0;
+					for (int tu = 0; tu < w; tu++) {
+						for (int tv = 0; tv < d; tv++) {
+							double dx = tu - su, dz = tv - sv;
+							double dist = Math.hypot(dx, dz);
+							if (dist < 2.0 || dist > 11.0) continue;
+							double dot = (dx * fx + dz * fz) / dist;
+							if (dot < 0.62) continue;
+							int tx = x0 + tu, tz = z0 + tv;
+							boolean tGap = Level3Layout.nearGap(seed, hall, tx, tz);
+							for (int h = 1; h <= Level3Halls.HEIGHT; h++) {
+								var thing = Level3Halls.at(seed, hall, tu, tv, h, tx, tz, tGap).thing();
+								if (primary.contains(thing)) score += 6.0 * dot;
+								else if (secondary.contains(thing)) score += 3.0 * dot;
+							}
+						}
+					}
+					// Small bonus for open space right in front of the camera
+					int fu = (int) Math.round(su + fx * 1.5), fv = (int) Math.round(sv + fz * 1.5);
+					if (fu >= 0 && fu < w && fv >= 0 && fv < d
+							&& Level3Halls.at(seed, hall, fu, fv, 2, x0 + fu, z0 + fv, false).thing() == Level3Halls.Thing.AIR) {
+						score += 2.0;
+					}
+					if (score > bestScore) {
+						bestScore = score;
+						bestX = sx + 0.5;
+						bestZ = sz + 0.5;
+						bestYaw = yawDeg;
+					}
+				}
+			}
+		}
+		return new double[] {bestX, bestZ, bestYaw};
+	}
+
+	private static void shootStationRoomSign(ClientGameTestContext context, TestSingleplayerContext game, long seed, BlockPos from) {
+		int[] signCol = nearest(seed, from, t -> t.kind() == Kind.FLOOR && t.clearance() >= 3, (x, z) -> {
+			BlockState st = Level3ChunkGenerator.blockAt(seed, x, Level3ChunkGenerator.FLOOR_Y + 3, z);
+			if (!st.is(Level3Blocks.STATION_ROOM_SIGN)) return false;
+			var f = st.getValue(Level3StationBlocks.FACING);
+			Tile step2 = Level3Layout.tile(seed, x + f.getStepX() * 2, z + f.getStepZ() * 2);
+			return step2.kind() == Kind.FLOOR && step2.clearance() >= 3;
+		});
+		BlockState signState = Level3ChunkGenerator.blockAt(seed, signCol[0], Level3ChunkGenerator.FLOOR_Y + 3, signCol[1]);
+		var facing = signState.getValue(Level3StationBlocks.FACING);
+		// Verify solid lintel directly behind the sign
+		BlockPos behindPos = new BlockPos(signCol[0] - facing.getStepX(), Level3ChunkGenerator.FLOOR_Y + 3, signCol[1] - facing.getStepZ());
+		game.getServer().runOnServer(s -> check(!level3(s).getBlockState(behindPos).isAir(), "room sign floating with air behind at " + behindPos));
+		// Shift slightly toward the second doorway column (along==3) if open so side brick does not clip the plaque
+		int orthoX = facing.getAxis() == net.minecraft.core.Direction.Axis.Z ? 1 : 0;
+		int orthoZ = facing.getAxis() == net.minecraft.core.Direction.Axis.X ? 1 : 0;
+		boolean sideOpen = Level3Layout.tile(seed, signCol[0] + orthoX, signCol[1] + orthoZ).kind() == Kind.FLOOR;
+		double camX = signCol[0] + 0.5 + facing.getStepX() * 2.3 + (sideOpen ? orthoX * 0.38 : 0.0);
+		double camZ = signCol[1] + 0.5 + facing.getStepZ() * 2.3 + (sideOpen ? orthoZ * 0.38 : 0.0);
+		double targetX = signCol[0] + 0.5 - facing.getStepX() * 0.45;
+		double targetZ = signCol[1] + 0.5 - facing.getStepZ() * 0.45;
+		float signYaw = (float) Math.toDegrees(Math.atan2(-(targetX - camX), targetZ - camZ));
+		shoot(context, game, camX, STAND, camZ, signYaw, -16, "level3_station_room_sign");
+	}
+
+	private static void shootCorridorDetails(ClientGameTestContext context, TestSingleplayerContext game, long seed, BlockPos from) {
+		int[] propCol = nearest(seed, from, t -> t.kind() == Kind.FLOOR && t.clearance() >= 3, (x, z) -> {
+			BlockState st = Level3ChunkGenerator.blockAt(seed, x, Level3ChunkGenerator.FLOOR_Y + 2, z);
+			if (!st.is(Level3Blocks.STATION_BREAKER_CABINET) && !st.is(Level3Blocks.STATION_ESTOP_BUTTON)) return false;
+			var f = st.getValue(Level3StationBlocks.FACING);
+			Tile step2 = Level3Layout.tile(seed, x + f.getStepX() * 2, z + f.getStepZ() * 2);
+			return step2.kind() == Kind.FLOOR && step2.clearance() >= 3;
+		});
+		BlockState propState = Level3ChunkGenerator.blockAt(seed, propCol[0], Level3ChunkGenerator.FLOOR_Y + 2, propCol[1]);
+		var facing = propState.getValue(Level3StationBlocks.FACING);
+		double camX = propCol[0] + 0.5 + facing.getStepX() * 2.1;
+		double camZ = propCol[1] + 0.5 + facing.getStepZ() * 2.1;
+		float propYaw = (float) Math.toDegrees(Math.atan2(-(propCol[0] + 0.5 - camX), propCol[1] + 0.5 - camZ));
+		shoot(context, game, camX, STAND, camZ, propYaw, 4, "level3_corridor_details");
+
+		// Verify no Phase 3 corridor props are ever generated in narrow/low passages (clearance < 3)
+		for (int dx = -48; dx <= 48; dx++) {
+			for (int dz = -48; dz <= 48; dz++) {
+				int wx = from.getX() + dx, wz = from.getZ() + dz;
+				Tile t = Level3Layout.tile(seed, wx, wz);
+				if (t.kind() == Kind.FLOOR && t.clearance() < 3) {
+					for (int h = 2; h <= 3; h++) {
+						BlockState s = Level3ChunkGenerator.blockAt(seed, wx, Level3ChunkGenerator.FLOOR_Y + h, wz);
+						check(!s.is(Level3Blocks.STATION_BREAKER_CABINET)
+								&& !s.is(Level3Blocks.STATION_ESTOP_BUTTON)
+								&& !s.is(Level3Blocks.STATION_EXTINGUISHER)
+								&& !s.is(Level3Blocks.STATION_CONVEX_MIRROR)
+								&& !s.is(Level3Blocks.STATION_WARNING_BEACON),
+								"Phase 3 corridor prop spawned in clearance < 3 at (" + wx + "," + wz + ") h=" + h);
+					}
+				}
+			}
+		}
+
+		// Test breaker cabinet toggle & e-stop interaction right at propCol
+		var server = game.getServer();
+		server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_3 run tp @s %.1f %d %.1f", camX, STAND, camZ));
+		game.getConnection().waitForChunksDownload();
+		context.waitTicks(8);
+		server.runOnServer(s -> {
+			ServerLevel level = level3(s);
+			BlockPos target = new BlockPos(propCol[0], Level3ChunkGenerator.FLOOR_Y + 2, propCol[1]);
+			BlockState st = level.getBlockState(target);
+			if (st.is(Level3Blocks.STATION_BREAKER_CABINET)) {
+				boolean before = st.getValue(Level3StationBlocks.OPEN);
+				st.useWithoutItem(level, player(s), new net.minecraft.world.phys.BlockHitResult(
+						Vec3.atCenterOf(target), facing, target, false));
+				check(level.getBlockState(target).getValue(Level3StationBlocks.OPEN) == !before,
+						"station_breaker_cabinet did not toggle OPEN");
+			} else {
+				check(st.useWithoutItem(level, player(s), new net.minecraft.world.phys.BlockHitResult(
+						Vec3.atCenterOf(target), facing, target, false)) == net.minecraft.world.InteractionResult.SUCCESS,
+						"station_estop_button did not respond");
+			}
+		});
+	}
+
+	private static void verifyStationInteractionsAndEvents(ClientGameTestContext context, TestSingleplayerContext game, long seed, BlockPos from) {
+		var server = game.getServer();
+		int[] ctrl = nearest(seed, from, t -> t.kind() == Kind.HALL && t.hall().kind() == HallKind.CONTROL_ROOM && t.hx() == 1 && t.hz() == 1, (x, z) -> true);
+		int[] pump = nearest(seed, from, t -> t.kind() == Kind.HALL && t.hall().kind() == HallKind.PUMP_ROOM && t.hx() == 1 && t.hz() == 1, (x, z) -> true);
+		int[] locker = nearest(seed, from, t -> t.kind() == Kind.HALL && t.hall().kind() == HallKind.LOCKER_ROOM && t.hx() == 1 && t.hz() == 1, (x, z) -> true);
+		int[] battery = nearest(seed, from, t -> t.kind() == Kind.HALL && t.hall().kind() == HallKind.BATTERY_ROOM && t.hx() == 1 && t.hz() == 1, (x, z) -> true);
+
+		// Phase 1 CONTROL_ROOM interactions + Phase 4 tryControlNeedleSpike
+		server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_3 run tp @s %.1f %d %.1f", ctrl[0] + 2.5, STAND, ctrl[1] + 2.5));
+		game.getConnection().waitForChunksDownload();
+		context.waitTicks(10);
+		server.runOnServer(s -> {
+			ServerLevel level = level3(s);
+			BlockPos ctrlCenter = new BlockPos(ctrl[0], STAND, ctrl[1]);
+			boolean hasWireGlass = false, hasDesk = false, hasGrid = false, hasPhone = false;
+			for (BlockPos p : BlockPos.betweenClosed(ctrlCenter.offset(-3, 0, -3), ctrlCenter.offset(18, 4, 12))) {
+				BlockState st = level.getBlockState(p);
+				if (st.is(Level3Blocks.STATION_WIRE_GLASS)) hasWireGlass = true;
+				else if (!hasDesk && st.is(Level3Blocks.STATION_CONTROL_DESK)) {
+					hasDesk = true;
+					check(st.useWithoutItem(level, player(s), new net.minecraft.world.phys.BlockHitResult(
+							Vec3.atCenterOf(p), net.minecraft.core.Direction.UP, p, false)) == net.minecraft.world.InteractionResult.SUCCESS,
+							"control desk did not respond");
+				} else if (!hasGrid && st.is(Level3Blocks.STATION_GRID_BOARD)) {
+					hasGrid = true;
+					check(st.useWithoutItem(level, player(s), new net.minecraft.world.phys.BlockHitResult(
+							Vec3.atCenterOf(p), net.minecraft.core.Direction.UP, p, false)) == net.minecraft.world.InteractionResult.SUCCESS,
+							"grid board did not respond");
+				} else if (!hasPhone && st.is(Level3Blocks.STATION_EMERGENCY_PHONE)) {
+					hasPhone = true;
+					check(st.useWithoutItem(level, player(s), new net.minecraft.world.phys.BlockHitResult(
+							Vec3.atCenterOf(p), net.minecraft.core.Direction.UP, p, false)) == net.minecraft.world.InteractionResult.SUCCESS,
+							"emergency phone did not respond");
+				}
+			}
+			check(hasWireGlass, "CONTROL_ROOM missing blast-proof wire glass in live world");
+			check(hasDesk && hasGrid && hasPhone, "CONTROL_ROOM missing interactive props: desk=" + hasDesk + " grid=" + hasGrid + " phone=" + hasPhone);
+			check(Level3StationEvents.tryControlNeedleSpike(level, player(s)) != null, "tryControlNeedleSpike did not trigger in CONTROL_ROOM");
+		});
+
+		// Phase 1 PUMP_ROOM red_valve toggle + Phase 4 tryPhantomValveRelease
+		server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_3 run tp @s %.1f %d %.1f", pump[0] + 2.5, STAND, pump[1] + 2.5));
+		game.getConnection().waitForChunksDownload();
+		context.waitTicks(10);
+		server.runOnServer(s -> {
+			ServerLevel level = level3(s);
+			BlockPos pumpCenter = new BlockPos(pump[0], STAND, pump[1]);
+			BlockPos valvePos = null;
+			for (BlockPos p : BlockPos.betweenClosed(pumpCenter.offset(-3, 0, -3), pumpCenter.offset(18, 4, 12))) {
+				if (level.getBlockState(p).is(Level3Blocks.STATION_RED_VALVE)) {
+					valvePos = p.immutable();
+					break;
+				}
+			}
+			check(valvePos != null, "PUMP_ROOM missing station_red_valve");
+			boolean before = level.getBlockState(valvePos).getValue(Level3StationBlocks.OPEN);
+			level.getBlockState(valvePos).useWithoutItem(level, player(s),
+					new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(valvePos), net.minecraft.core.Direction.UP, valvePos, false));
+			boolean after = level.getBlockState(valvePos).getValue(Level3StationBlocks.OPEN);
+			check(after == !before, "station_red_valve did not toggle OPEN state");
+			// Ensure closed valve exists near player for phantom valve test
+			level.setBlock(valvePos, level.getBlockState(valvePos).setValue(Level3StationBlocks.OPEN, false), 3);
+			player(s).teleportTo(valvePos.getX() + 0.5, STAND, valvePos.getZ() + 0.5);
+			BlockPos anomalyValve = Level3StationEvents.tryPhantomValveRelease(level, player(s));
+			check(anomalyValve != null && level.getBlockState(anomalyValve).getValue(Level3StationBlocks.OPEN),
+					"tryPhantomValveRelease did not open closed red valve");
+		});
+
+		// Phase 2 LOCKER_ROOM (linked lockers, utility sink, safety board, timeclock) + Phase 4 phantom locker & timeclock
+		server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_3 run tp @s %.1f %d %.1f", locker[0] + 3.5, STAND, locker[1] + 3.5));
+		game.getConnection().waitForChunksDownload();
+		context.waitTicks(10);
+		server.runOnServer(s -> {
+			ServerLevel level = level3(s);
+			BlockPos center = new BlockPos(locker[0], STAND, locker[1]);
+			BlockPos lockerLower = null, sinkPos = null, clockPos = null, boardPos = null;
+			for (BlockPos p : BlockPos.betweenClosed(center.offset(-3, 0, -3), center.offset(12, 4, 12))) {
+				BlockState st = level.getBlockState(p);
+				if (lockerLower == null && st.is(Level3Blocks.STATION_LOCKER) && !st.getValue(Level3StationBlocks.UPPER)) {
+					lockerLower = p.immutable();
+				} else if (sinkPos == null && st.is(Level3Blocks.STATION_UTILITY_SINK)) {
+					sinkPos = p.immutable();
+				} else if (clockPos == null && st.is(Level3Blocks.STATION_TIMECLOCK)) {
+					clockPos = p.immutable();
+				} else if (boardPos == null && st.is(Level3Blocks.STATION_SAFETY_BOARD)) {
+					boardPos = p.immutable();
+				}
+			}
+			check(lockerLower != null && sinkPos != null && clockPos != null && boardPos != null,
+					"LOCKER_ROOM missing fixtures: locker=" + lockerLower + " sink=" + sinkPos + " clock=" + clockPos + " board=" + boardPos);
+			boolean lockerBefore = level.getBlockState(lockerLower).getValue(Level3StationBlocks.OPEN);
+			level.getBlockState(lockerLower).useWithoutItem(level, player(s),
+					new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(lockerLower), net.minecraft.core.Direction.UP, lockerLower, false));
+			check(level.getBlockState(lockerLower).getValue(Level3StationBlocks.OPEN) == !lockerBefore
+					&& level.getBlockState(lockerLower.above()).getValue(Level3StationBlocks.OPEN) == !lockerBefore,
+					"station_locker upper & lower halves did not toggle together");
+			// Ensure closed for tryPhantomLockerDoor
+			level.setBlock(lockerLower, level.getBlockState(lockerLower).setValue(Level3StationBlocks.OPEN, false), 3);
+			level.setBlock(lockerLower.above(), level.getBlockState(lockerLower.above()).setValue(Level3StationBlocks.OPEN, false), 3);
+			BlockPos openedLocker = Level3StationEvents.tryPhantomLockerDoor(level, player(s));
+			check(openedLocker != null
+					&& level.getBlockState(openedLocker).getValue(Level3StationBlocks.OPEN)
+					&& level.getBlockState(openedLocker.above()).getValue(Level3StationBlocks.OPEN),
+					"tryPhantomLockerDoor did not open both halves");
+
+			boolean sinkBefore = level.getBlockState(sinkPos).getValue(Level3StationBlocks.RUNNING);
+			level.getBlockState(sinkPos).useWithoutItem(level, player(s),
+					new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(sinkPos), net.minecraft.core.Direction.UP, sinkPos, false));
+			check(level.getBlockState(sinkPos).getValue(Level3StationBlocks.RUNNING) == !sinkBefore,
+					"station_utility_sink did not toggle RUNNING");
+
+			check(level.getBlockState(boardPos).useWithoutItem(level, player(s),
+					new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(boardPos), net.minecraft.core.Direction.UP, boardPos, false)) == net.minecraft.world.InteractionResult.SUCCESS,
+					"station_safety_board did not respond");
+			for (int tap = 0; tap < 2; tap++) {
+				check(level.getBlockState(clockPos).useWithoutItem(level, player(s),
+						new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(clockPos), net.minecraft.core.Direction.UP, clockPos, false)) == net.minecraft.world.InteractionResult.SUCCESS,
+						"station_timeclock tap " + (tap + 1) + " did not respond");
+			}
+			player(s).teleportTo(clockPos.getX() + 0.5, STAND, clockPos.getZ() + 0.5);
+			check(Level3StationEvents.tryTimeclockPunch(level, player(s)) != null, "tryTimeclockPunch did not trigger in LOCKER_ROOM");
+		});
+
+		// Phase 2 BATTERY_ROOM dc_panel & battery_rack
+		server.runCommand(String.format(Locale.ROOT, "execute as @a in noclip_backrooms:level_3 run tp @s %.1f %d %.1f", battery[0] + 3.5, STAND, battery[1] + 3.5));
+		game.getConnection().waitForChunksDownload();
+		context.waitTicks(10);
+		server.runOnServer(s -> {
+			ServerLevel level = level3(s);
+			BlockPos center = new BlockPos(battery[0], STAND, battery[1]);
+			boolean hasRack = false, hasDc = false;
+			for (BlockPos p : BlockPos.betweenClosed(center.offset(-3, 0, -3), center.offset(12, 4, 12))) {
+				BlockState st = level.getBlockState(p);
+				if (!hasRack && st.is(Level3Blocks.STATION_BATTERY_RACK)) {
+					hasRack = true;
+					check(st.useWithoutItem(level, player(s), new net.minecraft.world.phys.BlockHitResult(
+							Vec3.atCenterOf(p), net.minecraft.core.Direction.UP, p, false)) == net.minecraft.world.InteractionResult.SUCCESS,
+							"battery rack did not respond");
+				} else if (!hasDc && st.is(Level3Blocks.STATION_DC_PANEL)) {
+					hasDc = true;
+					check(st.useWithoutItem(level, player(s), new net.minecraft.world.phys.BlockHitResult(
+							Vec3.atCenterOf(p), net.minecraft.core.Direction.UP, p, false)) == net.minecraft.world.InteractionResult.SUCCESS,
+							"dc panel did not respond");
+				}
+			}
+			check(hasRack && hasDc, "BATTERY_ROOM missing props: rack=" + hasRack + " dc=" + hasDc);
+		});
 	}
 
 	/** A gate in the bars: keep picking at the lock and it gives. */

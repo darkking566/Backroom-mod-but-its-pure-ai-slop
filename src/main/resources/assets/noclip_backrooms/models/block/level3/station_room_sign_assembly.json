@@ -1,0 +1,48 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "noclip_backrooms:block/level3/station_room_sign_assembly",
+    "back": "noclip_backrooms:block/level3/station_room_sign_back",
+    "front": "noclip_backrooms:block/level3/station_room_sign_assembly"
+  },
+  "elements": [
+    {
+      "from": [
+        1.5,
+        5.0,
+        0.0
+      ],
+      "to": [
+        14.5,
+        11.0,
+        1.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#back"
+        },
+        "south": {
+          "texture": "#front",
+          "uv": [
+            0,
+            3,
+            16,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#back"
+        },
+        "west": {
+          "texture": "#back"
+        },
+        "up": {
+          "texture": "#back"
+        },
+        "down": {
+          "texture": "#back"
+        }
+      }
+    }
+  ]
+}

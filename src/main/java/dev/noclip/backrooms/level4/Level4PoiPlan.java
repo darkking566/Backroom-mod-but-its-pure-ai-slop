@@ -187,7 +187,10 @@ final class Level4PoiPlan {
 				int c = Level4Plan.cell(i, j);
 				ZoneKind z = plan.zones[c];
 				if (z == ZoneKind.OMEGA_BASE || z == ZoneKind.AMOR_CAMP || z == ZoneKind.TBD_ROOM
-						|| z == ZoneKind.SOLID_CORE || z == ZoneKind.OUTSIDE) {
+						|| z == ZoneKind.SOLID_CORE || z == ZoneKind.OUTSIDE
+						|| z == ZoneKind.MEETING_ROOM || z == ZoneKind.CUBICLE_FARM || z == ZoneKind.RESTROOM
+						|| z == ZoneKind.BREAKROOM || z == ZoneKind.RECEPTION_LOBBY || z == ZoneKind.ARCHIVE_ROOM
+						|| z == ZoneKind.MANAGER_OFFICE || z == ZoneKind.SERVER_ROOM || z == ZoneKind.JANITOR_CLOSET) {
 					usedCells.add(c);
 				}
 				if (plan.isTunnelCell(i, j)) {
@@ -463,8 +466,18 @@ final class Level4PoiPlan {
 					int ni = i + DX[d], nj = j + DZ[d];
 					if (!Level4Plan.inside(ni, nj)) continue;
 					ZoneKind nz = plan.zones[Level4Plan.cell(ni, nj)];
-					if (nz != ZoneKind.OUTSIDE && nz != ZoneKind.OMEGA_BASE && nz != ZoneKind.ELEVATOR_LOBBY) {
-						wallSpots.add(new int[] {i, j, Level4Plan.opposite(d), 0});
+					int nc = Level4Plan.cell(ni, nj);
+					int backDir = Level4Plan.opposite(d);
+					boolean hasExitOnWall = false;
+					for (PlacedExit e : plan.exits) {
+						if ((e.cell() == c && e.dir() == d) || (e.cell() == nc && e.dir() == backDir)) {
+							hasExitOnWall = true;
+							break;
+						}
+					}
+					if (!hasExitOnWall && nz != ZoneKind.OUTSIDE && nz != ZoneKind.OMEGA_BASE
+							&& nz != ZoneKind.ELEVATOR_LOBBY && nz != ZoneKind.RECEPTION_LOBBY) {
+						wallSpots.add(new int[] {i, j, backDir, 0});
 					}
 				}
 				// Open-office corner pillar option (backing pillar at cx=0, cz=0)

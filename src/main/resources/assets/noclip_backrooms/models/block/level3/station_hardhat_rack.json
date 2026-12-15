@@ -1,0 +1,106 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "noclip_backrooms:block/level3/station_hardhat_yellow",
+    "hat": "noclip_backrooms:block/level3/station_hardhat_yellow",
+    "steel": "noclip_backrooms:block/level3/station_locker_body"
+  },
+  "elements": [
+    {
+      "from": [
+        1.0,
+        5.0,
+        0.0
+      ],
+      "to": [
+        15.0,
+        8.0,
+        1.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        2.0,
+        6.0,
+        1.5
+      ],
+      "to": [
+        6.5,
+        11.0,
+        5.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hat"
+        },
+        "south": {
+          "texture": "#hat"
+        },
+        "east": {
+          "texture": "#hat"
+        },
+        "west": {
+          "texture": "#hat"
+        },
+        "up": {
+          "texture": "#hat"
+        },
+        "down": {
+          "texture": "#hat"
+        }
+      }
+    },
+    {
+      "from": [
+        9.5,
+        6.0,
+        1.5
+      ],
+      "to": [
+        14.0,
+        11.0,
+        5.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hat"
+        },
+        "south": {
+          "texture": "#hat"
+        },
+        "east": {
+          "texture": "#hat"
+        },
+        "west": {
+          "texture": "#hat"
+        },
+        "up": {
+          "texture": "#hat"
+        },
+        "down": {
+          "texture": "#hat"
+        }
+      }
+    }
+  ]
+}

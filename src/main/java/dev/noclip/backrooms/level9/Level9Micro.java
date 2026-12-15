@@ -4,6 +4,8 @@ import dev.noclip.backrooms.core.PlayerTicks;
 import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
 import dev.noclip.backrooms.level9.Level9Layout.Band;
+import dev.noclip.backrooms.monsters.Monsters;
+import dev.noclip.backrooms.monsters.lumen.LumenOfDarkness;
 import dev.noclip.backrooms.props.BackroomsProps;
 import java.util.HashMap;
 import java.util.List;
@@ -127,14 +129,28 @@ final class Level9Micro {
 			}
 			case CALL -> {
 				Vec3 from = player.position().add(new Vec3(random.nextDouble() - 0.5, 0, random.nextDouble() - 0.5).normalize().scale(28));
-				level.playSound(null, BlockPos.containing(from), SoundEvents.VILLAGER_HURT, SoundSource.AMBIENT, 1.4F, 0.7F);
+				level.playSound(null, BlockPos.containing(from), Level9Sounds.FOREST_CALL, SoundSource.AMBIENT, 1.4F, 0.85F);
 				String line = random.nextBoolean() ? "message.noclip_backrooms.l9.micro.help" : "message.noclip_backrooms.l9.micro.name";
 				player.sendSystemMessage(Component.translatable(line, player.getName()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 			}
 			case EYES -> {
 				Vec3 look = player.getLookAngle().multiply(1, 0, 1).normalize();
 				if (look.lengthSqr() < 0.5) look = new Vec3(1, 0, 0);
-				SHOWS.put(player.getUUID(), new Show(kind, player.position().add(look.scale(12)).add(0, 1.4, 0), now + SHOW_TICKS * 2));
+				Vec3 spot = player.position().add(look.scale(12)).add(0, 1.4, 0);
+				SHOWS.put(player.getUUID(), new Show(kind, spot, now + SHOW_TICKS * 2));
+				BlockPos eyePos = BlockPos.containing(spot);
+				Level9Places.Place camp = Level9Camp.place(level, eyePos);
+				boolean inSafeCamp = camp != null && Level9Camp.safe(camp.kind()) && camp.inside(eyePos.getX(), eyePos.getZ());
+				if (!inSafeCamp && level.isLoaded(eyePos)
+						&& level.getEntitiesOfClass(LumenOfDarkness.class, new net.minecraft.world.phys.AABB(eyePos).inflate(24.0)).isEmpty()) {
+					int gy = Level9ChunkGenerator.column(Level9Events.seed(level), eyePos.getX(), eyePos.getZ(), false).ground() + 1;
+					LumenOfDarkness lumen = Monsters.LUMEN_OF_DARKNESS.create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+					if (lumen != null) {
+						lumen.snapTo(eyePos.getX() + 0.5, gy, eyePos.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
+						level.addFreshEntity(lumen);
+						lumen.addTag(Level9Monsters.TAG);
+					}
+				}
 			}
 			case SOFA -> {
 				List<BlockPos> sofas = Level9Watch.find(level, at, 10, 3, st -> st.is(BackroomsProps.PROP_SOFA));
@@ -145,7 +161,7 @@ final class Level9Micro {
 			}
 			case SNOW -> {
 				player.setAttached(Level9Watch.Data.SNOW, now + 6);
-				level.playSound(null, at, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.AMBIENT, 0.5F, 0.5F);
+				level.playSound(null, at, Level9Sounds.TV_STATIC, SoundSource.AMBIENT, 0.55F, 0.9F);
 			}
 		}
 		return true;
@@ -199,19 +215,28 @@ final class Level9Micro {
 		Band band = Level9ChunkGenerator.column(seed, at.getX(), at.getZ(), false).band();
 		if (band == Band.ROAD || band == Band.SIDEWALK || band == Band.LOTS) {
 			Level9Watch.find(level, at, 12, 8, st -> st.is(Level9Blocks.SODIUM_LAMP)).stream().min(java.util.Comparator.comparingDouble(p -> p.distSqr(at)))
-					.ifPresent(p -> level.playSound(null, p, LAMP_HUM, SoundSource.AMBIENT, 0.3F, 0.8F));
+					.ifPresent(p -> level.playSound(null, p, LAMP_HUM, SoundSource.AMBIENT, 0.35F, 0.95F));
+			if (band == Band.LOTS && !level.canSeeSky(at)) {
+				level.playSound(null, at, HOUSE_CREAK, SoundSource.AMBIENT, 0.45F, 0.95F);
+			} else {
+				level.playSound(null, at, SUBURB_WIND, SoundSource.AMBIENT, 0.32F, 1.0F);
+			}
 		}
 		Level9Places.Place dawn = Level9Places.nearest(seed, at.getX(), at.getZ(), Level9Places.Kind.DAWN);
 		if (dawn != null) {
 			int[] m = dawn.world(Level9Places.W / 2, Level9Places.D / 2);
 			if (Math.hypot(m[0] - at.getX(), m[1] - at.getZ()) < PARTY_HEARD) {
-				level.playSound(null, new BlockPos(m[0], at.getY(), m[1]), PARTY, SoundSource.AMBIENT, 0.8F, 0.6F);
+				level.playSound(null, new BlockPos(m[0], at.getY(), m[1]), PARTY, SoundSource.AMBIENT, 0.85F, 0.95F);
 			}
 		}
 	}
 
-	/** Borrowed from Level 5 by id (CC0, in CREDITS.md): the sconce hum, the party, the moth wings. */
-	static final net.minecraft.sounds.SoundEvent LAMP_HUM = sound("level5.sconce_hum"), PARTY = sound("level5.party"), MOTH_WINGS = sound("level5.moth_wings");
+	/** Level 9 bespoke CC0 ambient sounds (with moth wings round distant lamps). */
+	static final net.minecraft.sounds.SoundEvent LAMP_HUM = Level9Sounds.SODIUM_HUM,
+			PARTY = Level9Sounds.DAWN_PARTY_MUFFLED,
+			SUBURB_WIND = Level9Sounds.SUBURB_WIND,
+			HOUSE_CREAK = Level9Sounds.HOUSE_CREAK,
+			MOTH_WINGS = sound("level5.moth_wings");
 	static final int PARTY_HEARD = 48;
 	/** An eye: a glint that lights itself (dust takes the world's light and goes grey in the dark). */
 	static final net.minecraft.core.particles.SimpleParticleType EYE = ParticleTypes.GLOW;

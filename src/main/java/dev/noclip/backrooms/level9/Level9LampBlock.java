@@ -4,7 +4,6 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
@@ -101,7 +100,7 @@ public class Level9LampBlock extends HorizontalDirectionalBlock {
 			if (level.getGameTime() < until) {
 				if (state.getValue(LIT)) {
 					level.setBlock(pos, state.setValue(LIT, false), Block.UPDATE_CLIENTS);
-					level.playSound(null, pos, SoundEvents.REDSTONE_TORCH_BURNOUT, SoundSource.BLOCKS, 0.3F, 0.8F);
+					level.playSound(null, pos, Level9Sounds.LAMP_SNAP_OFF, SoundSource.BLOCKS, 0.5F, 0.95F);
 				}
 				level.scheduleTick(pos, this, (int) Math.max(1, until - level.getGameTime()));
 				return;
@@ -121,7 +120,7 @@ public class Level9LampBlock extends HorizontalDirectionalBlock {
 		boolean lit = !state.getValue(LIT);
 		level.setBlock(pos, state.setValue(LIT, lit), Block.UPDATE_CLIENTS);
 		if (lit && random.nextInt(3) == 0) {
-			level.playSound(null, pos, SoundEvents.REDSTONE_TORCH_BURNOUT, SoundSource.BLOCKS, 0.15F, 1.6F + random.nextFloat() * 0.3F);
+			level.playSound(null, pos, Level9Sounds.LAMP_SNAP_OFF, SoundSource.BLOCKS, 0.25F, 1.3F + random.nextFloat() * 0.25F);
 		}
 		level.scheduleTick(pos, this, 1 + random.nextInt(lit ? 8 : 4));
 	}

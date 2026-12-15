@@ -294,6 +294,75 @@ public final class Level2Blocks {
 			Properties.of().mapColor(MapColor.COLOR_GRAY).strength(-1.0F, 3600000.0F).noCollision().noLootTable().sound(SoundType.STONE),
 			Level2NoclipWallBlock::new);
 
+	// Phase 1 realistic utility rooms (Booster Pump, Valve Control, Water Treatment + Signage)
+	public static final Block UTILITY_ROOM_SIGN = register("utility_room_sign",
+			wallDetail().lightLevel(state -> 2), Level2UtilityBlocks.UtilityRoomSignBlock::new);
+	public static final Block CONCRETE_PLINTH = register("concrete_plinth", concrete(MapColor.STONE));
+	public static final Block FLOOR_DRAIN_GRATE = register("floor_drain_grate",
+			Properties.of().mapColor(MapColor.METAL).strength(2.2F, 6.0F).sound(SoundType.METAL));
+	public static final Block BOOSTER_PUMP_BODY = register("booster_pump_body",
+			machine().noOcclusion(), Level2UtilityBlocks.BoosterPumpBodyBlock::new);
+	public static final Block PUMP_MOTOR_HOUSING = register("pump_motor_housing",
+			machine().noOcclusion(), Level2UtilityBlocks.PumpMotorHousingBlock::new);
+	public static final Block PUMP_STARTER_CABINET = register("pump_starter_cabinet",
+			machine().noOcclusion().lightLevel(state -> state.getValue(Level2UtilityBlocks.STYLE) == 2 ? 2 : 3),
+			Level2UtilityBlocks.PumpStarterCabinetBlock::new);
+	public static final Block PIPE_SCHEMATIC_BOARD = register("pipe_schematic_board",
+			wallDetail().lightLevel(state -> state.getValue(Level2UtilityBlocks.STYLE) == 2 ? 2
+					: state.getValue(Level2UtilityBlocks.STYLE) == 1 ? 5 : 4),
+			Level2UtilityBlocks.PipeSchematicBoardBlock::new);
+	public static final Block VALVE_CONTROL_CONSOLE = register("valve_control_console",
+			machine().noOcclusion().lightLevel(state -> state.getValue(Level2UtilityBlocks.STYLE) == 2 ? 2 : 3),
+			Level2UtilityBlocks.ValveControlConsoleBlock::new);
+	public static final Block HANDWHEEL_MANIFOLD = register("handwheel_manifold",
+			machine().noOcclusion(), Level2UtilityBlocks.HandwheelManifoldBlock::new);
+	public static final Block LOCKOUT_VALVE_TAG = register("lockout_valve_tag",
+			machine().noOcclusion().lightLevel(state -> 1), Level2UtilityBlocks.LockoutValveTagBlock::new);
+	public static final Block FILTRATION_TANK_LOWER = register("filtration_tank_lower",
+			machine().noOcclusion(), Level2UtilityBlocks.FiltrationTankLowerBlock::new);
+	public static final Block FILTRATION_TANK_UPPER = register("filtration_tank_upper",
+			machine().noOcclusion().lightLevel(state -> state.getValue(Level2UtilityBlocks.STYLE) == 2 ? 1 : 0),
+			Level2UtilityBlocks.FiltrationTankUpperBlock::new);
+	public static final Block CHEMICAL_DOSING_DRUM = register("chemical_dosing_drum",
+			Properties.of().mapColor(MapColor.COLOR_BLUE).strength(2.0F).sound(SoundType.METAL).noOcclusion(),
+			Level2UtilityBlocks.ChemicalDosingDrumBlock::new);
+	public static final Block SAMPLING_SINK = register("sampling_sink",
+			machine().noOcclusion(), Level2UtilityBlocks.SamplingSinkBlock::new);
+
+	// Phase 2 realistic utility rooms (Maintenance Shop, Crew Booth, Steam Manifold)
+	public static final Block HEAVY_WORKBENCH = register("heavy_workbench",
+			Properties.of().mapColor(MapColor.WOOD).strength(2.4F, 6.0F).sound(SoundType.WOOD).noOcclusion(),
+			Level2UtilityBlocks.HeavyWorkbenchBlock::new);
+	public static final Block PEGBOARD_TOOL_RACK = register("pegboard_tool_rack",
+			wallDetail(), Level2UtilityBlocks.PegboardToolRackBlock::new);
+	public static final Block PARTS_DRAWER_CABINET = register("parts_drawer_cabinet",
+			machine().noOcclusion(), Level2UtilityBlocks.PartsDrawerCabinetBlock::new);
+	public static final Block GAS_CYLINDER_RACK = register("gas_cylinder_rack",
+			machine().noOcclusion(), Level2UtilityBlocks.GasCylinderRackBlock::new);
+	public static final Block CREW_LOCKER_LOWER = register("crew_locker_lower",
+			machine().noOcclusion(), p -> new Level2UtilityBlocks.CrewLockerBlock(p, false));
+	public static final Block CREW_LOCKER_UPPER = register("crew_locker_upper",
+			machine().noOcclusion(), p -> new Level2UtilityBlocks.CrewLockerBlock(p, true));
+	public static final Block PUNCH_CLOCK_WALL = register("punch_clock_wall",
+			wallDetail().lightLevel(state -> state.getValue(Level2UtilityBlocks.STYLE) == 2 ? 1 : 2),
+			Level2UtilityBlocks.PunchClockWallBlock::new);
+	public static final Block INSPECTION_LOG_DESK = register("inspection_log_desk",
+			machine().noOcclusion(), Level2UtilityBlocks.InspectionLogDeskBlock::new);
+	public static final Block CREW_COFFEE_TABLE = register("crew_coffee_table",
+			Properties.of().mapColor(MapColor.WOOD).strength(1.6F, 4.0F).sound(SoundType.WOOD).noOcclusion(),
+			Level2UtilityBlocks.CrewCoffeeTableBlock::new);
+	public static final Block STEAM_HEADER_TANK = register("steam_header_tank",
+			machine().noOcclusion().lightLevel(state -> state.getValue(Level2UtilityBlocks.STYLE) == 2 ? 1 : 0),
+			Level2UtilityBlocks.SteamHeaderTankBlock::new);
+	public static final Block STEAM_TRAP_UNIT = register("steam_trap_unit",
+			machine().noOcclusion(), Level2UtilityBlocks.SteamTrapUnitBlock::new);
+	public static final Block CONDENSATE_TANK = register("condensate_tank",
+			machine().noOcclusion(), Level2UtilityBlocks.CondensateTankBlock::new);
+	public static final Block HOT_SURFACE_SIGN = register("hot_surface_sign",
+			wallDetail().lightLevel(state -> 1), Level2UtilityBlocks.HotSurfaceSignBlock::new);
+	public static final Block INSULATED_PIPE_ELBOW = register("insulated_pipe_elbow",
+			pipe(MapColor.METAL), Level2UtilityBlocks.InsulatedPipeElbowBlock::new);
+
 	private Level2Blocks() {
 	}
 

@@ -1,0 +1,74 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "noclip_backrooms:block/level4/office_granite_counter",
+    "cabinet": "noclip_backrooms:block/level4/office_kitchen_cabinet",
+    "granite": "noclip_backrooms:block/level4/office_granite_counter"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        2.5
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cabinet"
+        },
+        "south": {
+          "texture": "#cabinet"
+        },
+        "east": {
+          "texture": "#cabinet"
+        },
+        "west": {
+          "texture": "#cabinet"
+        },
+        "up": {
+          "texture": "#cabinet"
+        },
+        "down": {
+          "texture": "#cabinet"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        14,
+        1
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#granite"
+        },
+        "south": {
+          "texture": "#granite"
+        },
+        "east": {
+          "texture": "#granite"
+        },
+        "west": {
+          "texture": "#granite"
+        },
+        "up": {
+          "texture": "#granite"
+        },
+        "down": {
+          "texture": "#granite"
+        }
+      }
+    }
+  ]
+}

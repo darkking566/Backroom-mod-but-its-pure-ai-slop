@@ -94,6 +94,7 @@ public final class Level1Items {
 			ItemStack result = super.finishUsingItem(stack, level, entity);
 			if (entity instanceof ServerPlayer player) {
 				PlayerRpg.restoreSanity(player, 35.0F);
+				dev.noclip.backrooms.monsters.troglosidae.TroglosidaeVenom.cure(player);
 			}
 			return result;
 		}

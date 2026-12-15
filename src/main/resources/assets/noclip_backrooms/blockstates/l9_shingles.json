@@ -8,6 +8,10 @@
       {
         "model": "noclip_backrooms:block/level9/l9_shingles_v1",
         "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/level9/l9_shingles_8",
+        "weight": 2
       }
     ]
   }

@@ -1,0 +1,107 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "noclip_backrooms:block/level3/station_emergency_phone",
+    "box": "noclip_backrooms:block/level3/station_emergency_phone",
+    "hand": "noclip_backrooms:block/level3/station_emergency_handset",
+    "beacon": "noclip_backrooms:block/level3/station_emergency_beacon"
+  },
+  "elements": [
+    {
+      "from": [
+        4.0,
+        3.0,
+        0.0
+      ],
+      "to": [
+        12.0,
+        14.0,
+        3.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#box"
+        },
+        "south": {
+          "texture": "#box"
+        },
+        "east": {
+          "texture": "#box"
+        },
+        "west": {
+          "texture": "#box"
+        },
+        "up": {
+          "texture": "#box"
+        },
+        "down": {
+          "texture": "#box"
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        5.0,
+        3.8
+      ],
+      "to": [
+        8.2,
+        12.0,
+        4.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hand"
+        },
+        "south": {
+          "texture": "#hand"
+        },
+        "east": {
+          "texture": "#hand"
+        },
+        "west": {
+          "texture": "#hand"
+        },
+        "up": {
+          "texture": "#hand"
+        },
+        "down": {
+          "texture": "#hand"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        14.0,
+        1.0
+      ],
+      "to": [
+        9.5,
+        15.5,
+        3.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#beacon"
+        },
+        "south": {
+          "texture": "#beacon"
+        },
+        "east": {
+          "texture": "#beacon"
+        },
+        "west": {
+          "texture": "#beacon"
+        },
+        "up": {
+          "texture": "#beacon"
+        },
+        "down": {
+          "texture": "#beacon"
+        }
+      }
+    }
+  ]
+}

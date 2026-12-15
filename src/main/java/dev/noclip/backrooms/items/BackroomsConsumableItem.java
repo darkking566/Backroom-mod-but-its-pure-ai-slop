@@ -112,6 +112,7 @@ public final class BackroomsConsumableItem extends Item {
 				if (player instanceof ServerPlayer sp) {
 					PlayerRpg.restoreSanity(sp, 85.0F);
 					Pull.applyMinorRelief(sp, 25.0F, 12_000L);
+					dev.noclip.backrooms.monsters.troglosidae.TroglosidaeVenom.cure(sp);
 				}
 				server.sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.0, player.getZ(), 18, 0.5, 0.7, 0.5, 0.05);
 				server.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.HONEY_DRINK.value(), SoundSource.PLAYERS, 0.9F, 1.15F);
@@ -250,6 +251,7 @@ public final class BackroomsConsumableItem extends Item {
 				if (player instanceof ServerPlayer sp) {
 					PlayerRpg.restoreSanity(sp, 100.0F);
 					Pull.applyMinorRelief(sp, 45.0F, 24_000L);
+					dev.noclip.backrooms.monsters.troglosidae.TroglosidaeVenom.cure(sp);
 				}
 				server.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.1, player.getZ(), 24, 0.5, 0.7, 0.5, 0.06);
 				server.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.HONEY_DRINK.value(), SoundSource.PLAYERS, 1.0F, 1.25F);
