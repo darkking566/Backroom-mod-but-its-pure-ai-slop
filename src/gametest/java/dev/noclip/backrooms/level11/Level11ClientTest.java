@@ -43,6 +43,7 @@ public final class Level11ClientTest implements FabricClientGameTest {
 			if (TestFilter.section("perf")) perf(context, game);
 			if (TestFilter.section("monsters")) monsters(context, game);
 			if (TestFilter.section("streetshift")) streetshift(context, game);
+			if (TestFilter.section("deadcity")) deadcity(context, game);
 			if (TestFilter.section("exits")) exits(context, game);
 			// last: it ends at M.E.G.'s headquarters
 			if (TestFilter.section("bases")) bases(context, game);
@@ -746,5 +747,85 @@ public final class Level11ClientTest implements FabricClientGameTest {
 				throw new IllegalStateException("Unseen roadwork shift failed near " + player(s).blockPosition());
 			}
 		});
+	}
+
+	/** B22: Dead City gravity zone, beacon jamming, plant withering, pollution sanity drain, and narrow-gap exit 12. */
+	private static void deadcity(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		if (!listening) {
+			listening = true;
+			LevelExits.onUse((player, level) -> USED.add(level));
+		}
+		int prevWither = Level11DeadCity.witherTicks;
+		int prevPollute = Level11DeadCity.pollutionSeconds;
+		Level11DeadCity.witherTicks = 20;
+		Level11DeadCity.pollutionSeconds = 2;
+		try {
+			// 1. Deep dead city (> 3800 blocks): beacon jammed, plant withers, pollution drains sanity
+			BlockPos[] plantPos = new BlockPos[1];
+			float[] sanityBefore = new float[1];
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				ServerLevel level = (ServerLevel) p.level();
+				int sx = 61 * Level11Layout.P;
+				put(s, sx + 0.5, Level11Layout.GROUND + 1, 0.5, 0, 0);
+				survival(s);
+				sanityBefore[0] = dev.noclip.backrooms.core.rpg.PlayerRpg.get(p).sanity();
+				// Plant a dandelion on dirt right next to player on the open intersection
+				BlockPos ground = new BlockPos(sx + 1, Level11Layout.GROUND, 2);
+				level.setBlock(ground, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 3);
+				plantPos[0] = ground.above();
+				level.setBlock(plantPos[0], net.minecraft.world.level.block.Blocks.DANDELION.defaultBlockState(), 3);
+				// Try placing mapping beacon: must be blocked in deep dead city
+				p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(dev.noclip.backrooms.core.field.FieldKit.BEACON));
+				net.minecraft.world.InteractionResult res = p.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(
+						p, net.minecraft.world.InteractionHand.MAIN_HAND,
+						new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(ground), net.minecraft.core.Direction.UP, ground, false)));
+				if (res != net.minecraft.world.InteractionResult.FAIL) {
+					throw new IllegalStateException("Beacon should be jammed in deep dead city, got " + res);
+				}
+				p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+			});
+			far(context);
+			server.waitFor(s -> player(s).level().getBlockState(plantPos[0]).is(Level11Blocks.block(L11.Mat.DRY_SHRUB)), 200);
+			context.waitTicks(120);
+			server.runOnServer(s -> {
+				float after = dev.noclip.backrooms.core.rpg.PlayerRpg.get(player(s)).sanity();
+				if (after >= sanityBefore[0]) {
+					throw new IllegalStateException("Dead city pollution did not drain sanity: " + sanityBefore[0] + " -> " + after);
+				}
+			});
+			// 2. Gravity anomaly zone check + narrow gap exit 12
+			USED.clear();
+			server.runOnServer(s -> {
+				ServerLevel level = (ServerLevel) player(s).level();
+				long seed = seed(level);
+				dev.noclip.backrooms.core.gravity.GravityZones.Zone gz = null;
+				for (int i = 55; i < 85 && gz == null; i++) {
+					for (int j = 0; j < 25 && gz == null; j++) {
+						gz = Level11DeadCity.gravityAt(seed, i * Level11Layout.P + 32, Level11Layout.GROUND + 1, j * Level11Layout.P + 32);
+					}
+				}
+				if (gz == null) throw new IllegalStateException("No gravity zone in dead city");
+				var pull = dev.noclip.backrooms.core.gravity.GravityZones.at(level, gz.box().getCenter());
+				if (pull.normal()) throw new IllegalStateException("Expected non-normal gravity in " + gz);
+				// Narrow gap exit 12
+				for (int x = 3200; x < 3500; x++) {
+					for (int z = 0; z < 200; z++) {
+						if (Level11DeadCity.isNarrowGap(seed, x, Level11Layout.GROUND + 1, z)) {
+							put(s, x + 0.5, Level11Layout.GROUND + 1, z + 0.5, 0, 0);
+							survival(s);
+							return;
+						}
+					}
+				}
+				throw new IllegalStateException("No narrow gap in dead city");
+			});
+			server.waitFor(s -> USED.contains("12"), 200);
+			server.runOnServer(s -> player(s).setGameMode(GameType.CREATIVE));
+		} finally {
+			Level11DeadCity.witherTicks = prevWither;
+			Level11DeadCity.pollutionSeconds = prevPollute;
+		}
 	}
 }

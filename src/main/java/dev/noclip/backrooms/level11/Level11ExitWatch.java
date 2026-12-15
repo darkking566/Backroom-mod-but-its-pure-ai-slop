@@ -96,6 +96,7 @@ public final class Level11ExitWatch {
 		int[] thicket = Level11Exits.thicket(seed, cell);
 		count(player, "63", thicket != null && Level11Exits.inThicket(thicket, x, z) && y <= GROUND + 2, ZONE_SECONDS, now);
 		count(player, "75", Level11Exits.unrendered(seed, cell) && b == null && y <= GROUND + 3 && y >= GROUND, ZONE_SECONDS, now);
+		count(player, "12", Level11DeadCity.isNarrowGap(seed, x, y, z), ZONE_SECONDS + 1, now);
 		// staying
 		int floor = b == null ? -1 : Math.floorDiv(y - GROUND, Level11Layout.FLOOR_H);
 		count(player, "511", indoors && b.arch() == Arch.HOSPITAL && floor >= 1, Level11Exits.staySeconds("511"), now);

@@ -126,6 +126,7 @@ public final class Level11Floors {
 		}
 		if (a.tower && floor % 15 == 14) return Use.MECH;
 		if (a == Arch.UNFINISHED && floor >= built(b)) return Use.RAW;
+		if (b.dead() && floor > 0 && unit(seed, s, 93, 493) < 0.12) return Use.RAW;
 		if (b.dead() && unit(seed, s, 2, 402) < 0.3) return Use.VACANT;
 		if (unit(seed, s, 3, 403) < 0.07) return Use.VACANT;
 		return switch (a) {
@@ -193,6 +194,7 @@ public final class Level11Floors {
 			return p;
 		}
 		rooms(seed, b, floor, p, core, use, t, s);
+		if (b.dead() && floor > 0 && floor < b.floors()) deadCityTwist(seed, b, floor, p, core, s);
 		boolean lit = lit(seed, b, floor);
 		lights(seed, b, floor, p, lit, core);
 		Level11Furnish.furnish(seed, b, floor, p);
@@ -579,6 +581,36 @@ public final class Level11Floors {
 			}
 		}
 		p.rooms().add(new Room(1, 1, p.w() - 2, p.d() - 2, Kind.RAW, -1, -1, 0));
+	}
+
+	/**
+	 * Fandom dead-city interior twists (主檔第四節 8): stairs that suddenly snap off, and doors opening straight into
+	 * solid raw concrete walls, without removing the room's main corridor doorway.
+	 */
+	static void deadCityTwist(long seed, Building b, int floor, Plan p, int[] core, int s) {
+		if (core != null && unit(seed, s, 91, 491) < 0.15) {
+			// Cut off the upper flight of the stairwell and leave rubble on the landing
+			int sx = core[0] + 1, sz = core[1] + 1;
+			p.put(3, sx + 2, sz + 3, L11.AIR);
+			p.put(3, sx + 3, sz + 3, L11.AIR);
+			p.put(2, sx + 2, sz + 4, L11.AIR);
+			p.put(2, sx + 3, sz + 4, L11.AIR);
+			p.put(1, sx, sz, Level11Props.get("rubble_pile").code(L11.NORTH));
+		}
+		if (unit(seed, s, 92, 492) < 0.25) {
+			for (Room r : p.rooms()) {
+				if (r.kind() == Kind.CORRIDOR || r.w() < 4 || r.d() < 4) continue;
+				int fx = r.x0() + 1, fz = r.z0();
+				if (fx == r.doorX() && fz == r.doorZ()) continue;
+				// A fake interior door backed immediately by raw concrete
+				p.put(1, fx, fz, L11.of(Mat.DOOR_OFFICE, L11.SOUTH));
+				p.put(2, fx, fz, L11.top(L11.of(Mat.DOOR_OFFICE, L11.SOUTH)));
+				p.put(1, fx, fz + 1, of(Mat.CONCRETE_RAW));
+				p.put(2, fx, fz + 1, of(Mat.CONCRETE_RAW));
+				p.put(3, fx, fz + 1, of(Mat.CONCRETE_RAW));
+				break;
+			}
+		}
 	}
 
 	/** Wikidot's concrete cliff: a building with no way in, solid behind its windows. */
