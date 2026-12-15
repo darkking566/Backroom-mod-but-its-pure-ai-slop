@@ -149,6 +149,31 @@ final class Level11Furnish {
 			}
 		}
 
+		/** Every free cell of the room, in this room's own shuffled order. */
+		List<int[]> spots() {
+			List<int[]> out = new ArrayList<>();
+			for (int z = r.z0(); z <= r.z1(); z++) {
+				for (int x = r.x0(); x <= r.x1(); x++) if (open(x, z)) out.add(new int[] {x, z});
+			}
+			for (int i = out.size() - 1; i > 0; i--) {
+				int j = pick(i + 1);
+				int[] t = out.get(i);
+				out.set(i, out.get(j));
+				out.set(j, t);
+			}
+			return out;
+		}
+
+		/** Puts each of these on a free cell somewhere in the room. */
+		void scatter(String... names) {
+			List<int[]> free = spots();
+			int k = 0;
+			for (String n : names) {
+				while (k < free.size() && !put(free.get(k)[0], free.get(k)[1], n, pick(4))) k++;
+				k++;
+			}
+		}
+
 		/** A cell well inside the room: at least {@code margin} from its edges. */
 		int[] middle(int margin) {
 			int w = r.w() - 2 * margin, d = r.d() - 2 * margin;
@@ -190,6 +215,7 @@ final class Level11Furnish {
 				case RAW -> raw(c);
 				case VACANT -> vacant(c);
 				case CORRIDOR -> corridor(c);
+				case ROOFTOP -> rooftop(c);
 			}
 			state(c);
 		}
@@ -391,16 +417,24 @@ final class Level11Furnish {
 	}
 
 	static void raw(Room2 c) {
-		int n = c.r.w() * c.r.d() / 30;
-		for (int i = 0; i < n; i++) {
-			int[] m = c.middle(1);
-			if (m != null) c.put(m[0], m[1], c.any("cement_bags", "rebar_bundle", "plank_stack", "rubble_pile", "wheelbarrow", "paint_buckets",
-					"construction_barrier", "ladder_step", "pallet", "traffic_cone"), c.pick(4));
-		}
+		// W05 / F04: the builders' leftovers, and dust and paper over everything
+		int n = Math.max(3, c.r.w() * c.r.d() / 30);
+		String[] what = new String[n];
+		what[0] = "dust_pile";
+		what[1] = "debris_paper";
+		for (int i = 2; i < n; i++) what[i] = c.any("cement_bags", "rebar_bundle", "plank_stack", "rubble_pile", "wheelbarrow", "paint_buckets",
+				"construction_barrier", "ladder_step", "pallet", "traffic_cone", "dust_pile", "debris_paper");
+		c.scatter(what);
+	}
+
+	static void rooftop(Room2 c) {
+		if (c.rnd() < 0.4) c.alongWalls(1 + c.pick(2), "barrel", "crate_small", "plant_tall", "cable_reel", "pallet");
 	}
 
 	static void vacant(Room2 c) {
+		// moved out: boxes by the walls, and dust, paper and a chair left in the middle
 		c.alongWalls(1 + c.pick(3), "moving_boxes", "crate_small", "paint_buckets", "ladder_step", "broken_chair");
+		c.scatter("dust_pile", "debris_paper", c.any("broken_chair", "fallen_ceiling_tile", "debris_glass"));
 	}
 
 	static void corridor(Room2 c) {

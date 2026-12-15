@@ -47,7 +47,7 @@ public final class Level11Layout {
 	public enum Arch {
 		OFFICE(true, 14, 48), RESI_WEST(true, 12, 36), HOTEL(true, 12, 30), MIXED(true, 10, 26), DECO(true, 18, 52), SPIRE(true, 30, 60),
 		RESI_EAST(true, 22, 34), PANEL(true, 9, 14), UNFINISHED(true, 6, 16), HOSPITAL(true, 6, 14),
-		APARTMENT(false, 3, 8), OFFICE_LOW(false, 3, 8), SHOPS(false, 1, 3), STRIP_MALL(false, 1, 1), HOUSE(false, 2, 2),
+		APARTMENT(false, 3, 8), OFFICE_LOW(false, 3, 8), SHOPS(false, 1, 3), STRIP_MALL(false, 1, 1), HOUSE(false, 1, 2),
 		WAREHOUSE(false, 1, 2), FACTORY(false, 1, 3), SCHOOL(false, 2, 3), CHURCH_OLD(false, 2, 3);
 
 		public final boolean tower;

@@ -36,7 +36,7 @@ public final class Level11Floors {
 	/** What a room is; picks its floor, walls and furniture. */
 	public enum Kind {
 		CORRIDOR, LOBBY, OPEN_OFFICE, OFFICE, MEETING, BREAK, APARTMENT, HOTEL_ROOM, WARD, SHOP, HALL, CLASSROOM, MECH, STORAGE, RAW,
-		VACANT, RESTROOM
+		VACANT, RESTROOM, ROOFTOP
 	}
 
 	/** A room: its free cells {@code [x0,x1]×[z0,z1]} in plan coordinates, its kind, the door it opens from (-1: none). */
@@ -180,12 +180,16 @@ public final class Level11Floors {
 		int[] core = coreBox(b);
 		if (use == Use.ROOF) {
 			roof(seed, b, p, core);
+			Level11Furnish.furnish(seed, b, floor, p);
 			return p;
 		}
 		facade(seed, b, floor, p);
 		if (core != null) core(seed, b, floor, p, core);
 		if (use == Use.RAW) {
+			// W05: bare concrete, a few warm work lights, the builders' leftovers
 			raw(seed, b, p, core);
+			lights(seed, b, floor, p, lit(seed, b, floor), core);
+			Level11Furnish.furnish(seed, b, floor, p);
 			return p;
 		}
 		rooms(seed, b, floor, p, core, use, t, s);
@@ -604,6 +608,10 @@ public final class Level11Floors {
 
 	// --- the roof ------------------------------------------------------------------------------------------------
 
+	static boolean inCore(int[] core, int x, int z, int margin) {
+		return core != null && x >= core[0] - margin && x <= core[2] + margin && z >= core[1] - margin && z <= core[3] + margin;
+	}
+
 	static void roof(long seed, Building b, Plan p, int[] core) {
 		int w = p.w(), d = p.d();
 		int s = salt(b, b.floors());
@@ -637,11 +645,21 @@ public final class Level11Floors {
 			}
 		}
 		// rooftop gear: AC units, vents, a water tank on homes
-		int units = 2 + below(seed, s, 1, 417, 5);
-		for (int k = 0; k < units; k++) {
+		int units = 2 + below(seed, s, 1, 417, 5), placed = 0;
+		for (int k = 0; k < units * 4 && placed < units; k++) {
 			int x = 2 + below(seed, s, 10 + k, 418, Math.max(1, w - 4)), z = 2 + below(seed, s, 20 + k, 419, Math.max(1, d - 4));
-			if (p.at(1, x, z) != L11.AIR || p.at(0, x, z) != of(Mat.ROOF_GRAVEL)) continue;
-			p.put(1, x, z, k % 3 == 2 ? of(Mat.VENT) : of(Mat.AC_UNIT, below(seed, s, 30 + k, 420, 4)));
+			if (p.at(1, x, z) != L11.AIR || faceOf(b, x, z) >= 0 || inCore(core, x, z, 1)) continue;
+			// the first is always a vent and the second an AC unit, so every roof has both
+			p.put(1, x, z, placed == 0 || placed % 3 == 2 ? of(Mat.VENT) : of(Mat.AC_UNIT, below(seed, s, 30 + k, 420, 4)));
+			placed++;
+		}
+		// a small roof the dice missed: the first free gravel for a vent, the next for an AC unit
+		for (int z = 1; z < d - 1 && placed < 2; z++) {
+			for (int x = 1; x < w - 1 && placed < 2; x++) {
+				if (p.at(1, x, z) != L11.AIR || faceOf(b, x, z) >= 0 || inCore(core, x, z, 0)) continue;
+				p.put(1, x, z, placed == 0 ? of(Mat.VENT) : of(Mat.AC_UNIT, L11.SOUTH));
+				placed++;
+			}
 		}
 		if ((b.arch() == Arch.RESI_WEST || b.arch() == Arch.APARTMENT || b.arch() == Arch.RESI_EAST) && w > 8 && d > 8) {
 			int tx = 2, tz = 2;
@@ -657,6 +675,6 @@ public final class Level11Floors {
 				}
 			}
 		}
-		p.rooms().add(new Room(1, 1, w - 2, d - 2, Kind.RAW, -1, -1, 0));
+		p.rooms().add(new Room(1, 1, w - 2, d - 2, Kind.ROOFTOP, -1, -1, 0));
 	}
 }

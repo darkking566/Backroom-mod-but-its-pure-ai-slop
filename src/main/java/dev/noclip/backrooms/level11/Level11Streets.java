@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.level11;
 
+import static dev.noclip.backrooms.core.PlanNoise.below;
 import static dev.noclip.backrooms.core.PlanNoise.unit;
 import static dev.noclip.backrooms.level11.L11.of;
 import static dev.noclip.backrooms.level11.Level11Layout.GROUND;
@@ -96,6 +97,13 @@ public final class Level11Streets {
 			if (curb && ring != Ring.DEAD && Math.floorMod(at, LAMP_EVERY) == LAMP_EVERY / 2) lamp(x, z, sink);
 			if (!curb && sw >= 3 && across == (across < 0 ? -half + 1 : half - 2) && ring != Ring.DEAD
 					&& Math.floorMod(at, LAMP_EVERY) == 0) tree(seed, x, z, ring, sink);
+			// the street's furniture, on the sidewalk by the curb, facing the road
+			int beside = across < 0 ? -half + sw - 2 : half - sw + 1;
+			if (!curb && sw >= 2 && across == beside && toCrossing(s, along) > 2) {
+				int face = along ? (across < 0 ? L11.EAST : L11.WEST) : across < 0 ? L11.SOUTH : L11.NORTH;
+				String what = furniture(seed, x, z, at, ring);
+				if (what != null) Level11Props.place(sink, x, GROUND + 1, z, what, face);
+			}
 			return;
 		}
 		// the roadway
@@ -118,6 +126,25 @@ public final class Level11Streets {
 			}
 		}
 		sink.set(x, GROUND, z, L11.of(m, face));
+	}
+
+	static final String[] FURNITURE = {"fire_hydrant", "street_bin", "newspaper_box", "bus_stop_sign", "bus_shelter_bench", "mailbox",
+			"phone_booth", "planter", "bike_rack", "parking_meter", "utility_box", "street_sign", "park_bench"};
+
+	/** What stands by the curb here (every few blocks between the lamps; fewer and broken in the dead city). */
+	static String furniture(long seed, int x, int z, int at, Ring ring) {
+		int k = Math.floorMod(at, LAMP_EVERY);
+		if (k != 4 && k != 12) return null;
+		double r = unit(seed, x, z, 305);
+		if (ring == Ring.DEAD) return r < 0.25 ? "debris_paper" : r < 0.35 ? "rubble_pile" : null;
+		if (r < 0.12) return null;
+		return FURNITURE[below(seed, x, z, 306, FURNITURE.length)];
+	}
+
+	/** Along a street, how far from the next crossing's band (0 inside it). */
+	private static int toCrossing(Spot s, boolean along) {
+		int d = along ? s.dz() : s.dx(), h = along ? s.hz() : s.hx();
+		return d >= h ? d - h + 1 : d < -h ? -h - d : 0;
 	}
 
 	/** How far a roadway column of a street is from the next crossing's edge (along the street). */

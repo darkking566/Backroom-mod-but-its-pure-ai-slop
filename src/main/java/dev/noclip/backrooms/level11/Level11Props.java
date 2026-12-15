@@ -113,4 +113,11 @@ public final class Level11Props {
 			throw new UncheckedIOException(e);
 		}
 	}
+
+	/** Writes a prop (and its top piece above, if it is tall) into a sink. */
+	static void place(L11.Sink sink, int x, int y, int z, String name, int facing) {
+		Prop p = get(name);
+		sink.set(x, y, z, p.code(facing));
+		if (p.tall()) sink.set(x, y + 1, z, get(name + "_top").code(facing));
+	}
 }
