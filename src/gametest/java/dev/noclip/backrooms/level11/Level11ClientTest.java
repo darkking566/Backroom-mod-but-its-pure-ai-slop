@@ -862,6 +862,7 @@ public final class Level11ClientTest implements FabricClientGameTest {
 		String only = System.getenv("NOCLIP_SCENE");
 		for (Level11Scenes.Scene scene : Level11Scenes.all()) {
 			if (only != null && !only.isBlank() && !only.equalsIgnoreCase(scene.id())) continue;
+			context.runOnClient(c -> c.options.fov().set(Math.round(scene.fov())));
 			if (scene.id().equals("W07")) {
 				String[] names = {"w07_1921", "w07_1966", "w07_2011"};
 				for (int era = 0; era < 3; era++) {
@@ -889,6 +890,7 @@ public final class Level11ClientTest implements FabricClientGameTest {
 			far(context);
 			shootScene(context, game, "l11_scene_" + scene.id().toLowerCase(java.util.Locale.ROOT));
 		}
+		context.runOnClient(c -> c.options.fov().set(70));
 		server.runCommand("time set 6000");
 	}
 

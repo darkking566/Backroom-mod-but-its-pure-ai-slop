@@ -47,11 +47,32 @@ public final class Level11Scenes {
 				return new double[] {Level11Exits.STREET_LINE * P - 1.5, GROUND + 2.0, b[1] - 4.5};
 			}
 			if (id.equals("W10")) {
+				// up close to the one painting, so it fills the frame like the reference
 				Cell c = Level11Layout.cell(seed, i, j);
 				Building b = c.buildings().getFirst();
 				int midX = (b.x0() + b.x1()) / 2;
 				int gz1 = b.z1() - 2;
-				return new double[] {midX + 0.5, GROUND + 2.0, gz1 - 9.5};
+				return new double[] {midX + 0.5, GROUND + 1.0, gz1 - 1.6};
+			}
+			if (id.equals("W15")) {
+				// across the street from Thebes's wall, facing the barricade
+				Level11Bases.Frame f = Level11Bases.frame(seed, Level11Bases.Base.UEC);
+				int u = f.w() / 2 + 12;
+				return new double[] {f.x(u, -10) + 0.5, GROUND + 2.2, f.z(u, -10) + 0.5};
+			}
+			if (id.equals("W11")) {
+				Cell c = Level11Layout.cell(seed, i, j);
+				return new double[] {c.x0() + 2.5, GROUND + 2.2, c.z0() + 28.5};
+			}
+			if (id.equals("F04")) {
+				Cell c = Level11Layout.cell(seed, i, j);
+				Building b = c.buildings().getFirst();
+				return new double[] {b.x0() + 3.5, GROUND + 2 * FLOOR_H + 1.8, (b.z0() + b.z1()) / 2 + 0.5};
+			}
+			if (id.equals("F07")) {
+				// over the roofs, from above the tallest block
+				Building b = Level11Layout.cell(seed, i, j).buildings().getFirst();
+				return new double[] {b.x1() - 1.5, b.roofY() + 6.0, b.z1() - 1.5};
 			}
 			if (id.equals("W19")) {
 				Cell c = Level11Layout.cell(seed, i, j);
@@ -60,7 +81,7 @@ public final class Level11Scenes {
 			}
 			if (id.equals("W20")) {
 				Cell c = Level11Layout.cell(seed, i, j);
-				return new double[] {c.x0() + 2.5, GROUND + 2.2, c.z0() + 10.0};
+				return new double[] {c.x0() + 25.5, GROUND + 2.2, c.z0() + 2.5};
 			}
 			return new double[] {i * P + dx, GROUND + dy, j * P + dz};
 		}
@@ -91,29 +112,29 @@ public final class Level11Scenes {
 		add("W06", -5, 2, 32.0, 2.5, 52.0, 180, -8, 6000, 70, true, 1);
 		add("W08", 4, 1, 0.5, 2.5, 10.0, 0, 10, 6000, 70, false, 1);
 		add("W09", 4, 1, -1.5, 2.0, 14.0, -15, 14, 6000, 68, false, 1);
-		add("F01", 48, 2, 5.0, 3.0, 32.0, -90, -16, 4500, 75, true, 1);
+		add("F01", 48, 2, 6.0, 1.2, 32.0, -90, -24, 4500, 75, true, 1);
 		add("F02", 50, 5, 0.5, 2.5, 6.0, -145, -18, 5000, 72, true, 1);
 		add("F03", 54, -4, 12.0, 12 * FLOOR_H + 4.0, 12.0, -45, 28, 5000, 75, true, 1);
-		add("F04", 50, 8, 16.0, 2 * FLOOR_H + 1.8, 16.0, -40, 2, 5000, 75, true, 1);
-		add("F05", 48, 10, 58.0, 3.0, 32.0, 90, -16, 7000, 75, true, 1);
+		add("F04", 50, 8, 16.0, 2 * FLOOR_H + 1.8, 16.0, -90, 2, 5000, 75, true, 1);
+		add("F05", 48, 10, 58.0, 1.2, 32.0, 90, -30, 7000, 75, true, 1);
 		add("F06", 0, 52, 0.5, 2.4, 12.0, 0, 2, 6000, 72, true, 1);
-		add("F07", 56, 2, 4.0, 3.0, 52.0, -140, -14, 5500, 72, true, 1);
+		add("F07", 56, 2, 4.0, 3.0, 52.0, -45, 32, 5500, 72, true, 1);
 
 		// Group 2 (B24): W07, W11..W15
-		add("W07", -4, -6, 6.0, 2.5, 6.0, -45, -10, 6000, 70, true, 2);
-		add("W11", 0, 0, 26.0, 2.2, 6.0, -35, -4, 6000, 72, false, 2);
+		add("W07", -4, -6, 14.0, 2.2, 14.0, -45, -12, 6000, 70, true, 2);
+		add("W11", -1, 0, 0, 2.2, 0, -90, -4, 6000, 72, true, 2);
 		add("W12", -6, -2, 36.0, 4.2, 57.0, 170, 14, 6000, 70, true, 2);
 		add("W13", -9, 3, 8.0, 6.6, 4.0, 180, 6, 6000, 70, false, 2);
-		add("W14", 6, -3, 32.0, 2.6, 12.0, 0, -14, 18000, 75, false, 2);
-		add("W15", 12, 9, 58.0, 2.8, 32.0, 90, -4, 6000, 70, false, 2);
+		add("W14", 6, -3, 32.0, 2.2, 8.0, 0, -12, 6000, 75, false, 2);
+		add("W15", 12, 9, 58.0, 2.2, 32.0, 90, -4, 6000, 70, false, 2);
 
 		// Group 3 (B25): W10, W16..W20
-		add("W10", 1, 0, 32.0, 2.0, 40.0, 0, 2, 6000, 70, true, 3);
+		add("W10", 1, 0, 32.0, 2.0, 40.0, 0, 4, 6000, 40, true, 3);
 		add("W16", 3, -7, 6.0, 2.0, 6.0, -45, -42, 6000, 75, true, 3);
 		add("W17", -2, -8, 6.0, 2.0, 6.0, -45, -45, 6000, 75, true, 3);
 		add("W18", 8, -6, 6.0, 2.2, 48.0, -135, -10, 6000, 70, true, 3);
 		add("W19", -7, -7, 22.0, -9.8, 18.0, -12, 4, 6000, 72, true, 3);
-		add("W20", -11, -8, 2.5, 2.2, 10.0, -18, -6, 6000, 70, true, 3);
+		add("W20", -11, -8, 2.5, 2.2, 10.0, 6, -4, 10500, 70, true, 3);
 	}
 
 	private Level11Scenes() {
@@ -185,8 +206,22 @@ public final class Level11Scenes {
 					bld(seed, i, j, 0, Arch.UNFINISHED, ring, x0 + 3, z0 + 3, x1 - 3, z1 - 3, 12, L11.SOUTH, 2, 1));
 			case "W06" -> List.of(
 					bld(seed, i, j, 0, Arch.APARTMENT, ring, x0 + 4, z0 + 8, x1 - 4, z0 + 24, 6, L11.SOUTH, 6, 4));
+			// a 4-storey corner block seen from across the crossing, like the three photos
 			case "W07" -> List.of(
-					bld(seed, i, j, 0, Arch.DECO, ring, x0 + 3, z0 + 3, x1 - 5, z1 - 5, 7, L11.WEST, 2, 0));
+					bld(seed, i, j, 0, Arch.DECO, ring, x0 + 20, z0 + 20, x1 - 4, z1 - 4, 4, L11.WEST, 2, 0));
+			// W11: a long narrow street between two rows of old blocks, the market down its middle
+			case "W11" -> {
+				int[] floors = {12, 10, 14, 11, 13, 10};
+				int bw = (w - 6) / 3;
+				List<Building> list = new ArrayList<>();
+				for (int k = 0; k < 6; k++) {
+					int bx = x0 + 2 + (k % 3) * (bw + 1);
+					boolean north = k < 3;
+					list.add(bld(seed, i, j, k, Arch.MIXED, ring, bx, north ? z0 + 2 : z0 + 35, bx + bw - 1, north ? z0 + 21 : z1 - 2, floors[k],
+							north ? L11.SOUTH : L11.NORTH, k * 2 % 7, (k * 3) % 5));
+				}
+				yield list;
+			}
 			case "W10" -> List.of(
 					bld(seed, i, j, 0, Arch.OFFICE_LOW, ring, x0 + 4, z0 + 6, x1 - 4, z1 - 6, 3, L11.SOUTH, 6, 0));
 			case "W12" -> List.of(
@@ -200,32 +235,52 @@ public final class Level11Scenes {
 					bld(seed, i, j, 0, Arch.OFFICE_LOW, ring, x0 + 6, z0 + 6, x1 - 6, z1 - 12, 4, L11.SOUTH, 1, 4));
 			case "W19" -> List.of(
 					bld(seed, i, j, 0, Arch.SHOPS, ring, x0 + 4, z0 + 4, x0 + 16, z0 + 14, 1, L11.SOUTH, 6, 0));
+			// a lane down the middle: the signboard gable on the left as you look down it, old houses both sides
 			case "W20" -> List.of(
-					bld(seed, i, j, 0, Arch.CHURCH_OLD, ring, x0 + 4, z0 + 4, x0 + 20, z0 + 20, 2, L11.WEST, 4, 0),
-					bld(seed, i, j, 1, Arch.HOUSE, ring, x0 + 4, z0 + 24, x0 + 20, z1 - 4, 2, L11.WEST, 7, 1));
-			case "F01", "F05" -> List.of(
-					bld(seed, i, j, 0, Arch.RESI_EAST, Ring.DEAD, x0 + 2, z0 + 2, x0 + w / 2 - 2, z0 + d / 2 - 2, 28, L11.WEST, 0, 0),
-					bld(seed, i, j, 1, Arch.RESI_EAST, Ring.DEAD, x0 + 2, z0 + d / 2 + 2, x0 + w / 2 - 2, z1 - 2, 28, L11.WEST, 0, 0),
-					bld(seed, i, j, 2, Arch.RESI_EAST, Ring.DEAD, x0 + w / 2 + 2, z0 + 2, x1 - 2, z0 + d / 2 - 2, 28, L11.EAST, 0, 0),
-					bld(seed, i, j, 3, Arch.RESI_EAST, Ring.DEAD, x0 + w / 2 + 2, z0 + d / 2 + 2, x1 - 2, z1 - 2, 28, L11.EAST, 0, 0));
+					bld(seed, i, j, 0, Arch.HOUSE, ring, x0 + 32, z0 + 12, x1 - 3, z0 + 28, 2, L11.WEST, 7, 1),
+					bld(seed, i, j, 1, Arch.HOUSE, ring, x0 + 32, z0 + 31, x1 - 3, z1 - 3, 2, L11.WEST, 5, 4),
+					bld(seed, i, j, 2, Arch.HOUSE, ring, x0 + 3, z0 + 6, x0 + 18, z0 + 24, 2, L11.EAST, 6, 0),
+					bld(seed, i, j, 3, Arch.CHURCH_OLD, ring, x0 + 3, z0 + 27, x0 + 18, z1 - 3, 2, L11.EAST, 4, 0));
+			// the skyline: one row of identical towers along the far side, open ground in front to see them from
+			case "F01" -> row(seed, i, j, x1 - 11, x1 - 2, z0, z1, L11.WEST, 0);
+			case "F05" -> row(seed, i, j, x0 + 2, x0 + 11, z0, z1, L11.EAST, 12);
 			case "F02" -> List.of(
 					bld(seed, i, j, 0, Arch.RESI_EAST, Ring.DEAD, x0 + 2, z0 + 2, x0 + w / 2 - 2, z1 - 2, 30, L11.WEST, 2, 12),
 					bld(seed, i, j, 1, Arch.RESI_EAST, Ring.DEAD, x0 + w / 2 + 2, z0 + 2, x1 - 2, z1 - 2, 30, L11.EAST, 2, 12));
 			case "F03" -> List.of(
 					bld(seed, i, j, 0, Arch.PANEL, Ring.DEAD, x0 + 2, z0 + 4, x1 - 2, z0 + 18, 12, L11.SOUTH, 0, 1),
 					bld(seed, i, j, 1, Arch.PANEL, Ring.DEAD, x0 + 2, z1 - 18, x1 - 2, z1 - 4, 11, L11.NORTH, 0, 1));
+			// shallow, so daylight reaches the middle from both long sides
 			case "F04" -> List.of(
-					bld(seed, i, j, 0, Arch.UNFINISHED, Ring.DEAD, x0 + 3, z0 + 3, x1 - 3, z1 - 3, 8, L11.SOUTH, 0, 0));
+					bld(seed, i, j, 0, Arch.UNFINISHED, Ring.DEAD, x0 + 3, z0 + 22, x1 - 3, z0 + 36, 8, L11.SOUTH, 0, 0));
 			case "F06" -> List.of(
 					bld(seed, i, j, 0, Arch.RESI_EAST, Ring.DEAD, x0 + 10, z0 + 3, x1 - 2, z0 + d / 2 - 2, 26, L11.WEST, 0, 15),
 					bld(seed, i, j, 1, Arch.RESI_EAST, Ring.DEAD, x0 + 10, z0 + d / 2 + 2, x1 - 2, z1 - 3, 28, L11.WEST, 0, 15));
-			case "F07" -> List.of(
-					bld(seed, i, j, 0, Arch.UNFINISHED, Ring.DEAD, x0 + 2, z0 + 2, x0 + w / 2 - 1, z0 + d / 2 - 1, 7, L11.SOUTH, 3, 4),
-					bld(seed, i, j, 1, Arch.UNFINISHED, Ring.DEAD, x0 + w / 2 + 1, z0 + 2, x1 - 2, z0 + d / 2 - 1, 5, L11.SOUTH, 3, 4),
-					bld(seed, i, j, 2, Arch.UNFINISHED, Ring.DEAD, x0 + 2, z0 + d / 2 + 1, x0 + w / 2 - 1, z1 - 2, 9, L11.NORTH, 3, 4),
-					bld(seed, i, j, 3, Arch.UNFINISHED, Ring.DEAD, x0 + w / 2 + 1, z0 + d / 2 + 1, x1 - 2, z1 - 2, 6, L11.NORTH, 3, 4));
+			// a 3x3 block of unfinished brick, one gap between, all heights; the first (tallest) is where F07 is shot from
+			case "F07" -> {
+				int[] floors = {10, 6, 7, 5, 8, 4, 7, 9, 6};
+				int[] tints = {4, 1, 3, 1, 4, 3, 3, 4, 1};
+				int cw = (w - 2) / 3, cd = (d - 2) / 3;
+				List<Building> list = new ArrayList<>();
+				for (int k = 0; k < 9; k++) {
+					int bx = x0 + (k % 3) * (cw + 1), bz = z0 + (k / 3) * (cd + 1);
+					list.add(bld(seed, i, j, k, Arch.UNFINISHED, Ring.DEAD, bx, bz, bx + cw - 1, bz + cd - 1, floors[k], k / 3 == 2 ? L11.SOUTH : L11.NORTH, 3, tints[k]));
+				}
+				yield list;
+			}
 			default -> List.of();
 		};
+	}
+
+	/** Six identical towers side by side along z, one gap between (F01, F05). */
+	private static List<Building> row(long seed, int i, int j, int bx0, int bx1, int z0, int z1, int front, int tint) {
+		List<Building> list = new ArrayList<>();
+		int n = 6, bw = (z1 - z0 + 1 - (n - 1) * 2) / n;
+		for (int k = 0; k < n; k++) {
+			int bz = z0 + k * (bw + 2);
+			list.add(bld(seed, i, j, k, Arch.RESI_EAST, Ring.DEAD, bx0, bz, bx1, bz + bw - 1, 22, front, 0, tint));
+		}
+		return list;
 	}
 
 	private static void paintFor(Scene s, long seed, Cell cell, L11.Sink sink) {
@@ -298,11 +353,10 @@ public final class Level11Scenes {
 				for (int x = gx0; x <= gx1; x++) {
 					for (int dy = 1; dy <= 3; dy++) sink.set(x, GROUND + dy, gz1 + 1, of(Mat.STONE_BEIGE));
 				}
+				// one painting (each block is the whole picture in its frame), at eye height
 				int midX = (gx0 + gx1) / 2;
-				for (int dx = -1; dx <= 1; dx++) {
-					sink.set(midX + dx, GROUND + 2, gz1, of(Mat.PAINTING_1790, L11.NORTH));
-					sink.set(midX + dx, GROUND + 1, gz1, of(Mat.STONE_BEIGE));
-				}
+				sink.set(midX, GROUND + 2, gz1, of(Mat.PAINTING_1790, L11.NORTH));
+				sink.set(midX, GROUND + 1, gz1, of(Mat.STONE_BEIGE));
 				Level11Props.place(sink, midX - 4, GROUND + 1, gz1 - 4, "lobby_armchair", L11.SOUTH);
 				Level11Props.place(sink, midX + 4, GROUND + 1, gz1 - 4, "lobby_armchair", L11.SOUTH);
 				Level11Props.place(sink, midX, GROUND + 1, gz1 - 5, "coffee_table_glass", L11.NORTH);
@@ -327,6 +381,35 @@ public final class Level11Scenes {
 						}
 						if (n % 3 == 0) Level11Props.place(sink, x, GROUND + 1, z + 2, "rug", L11.SOUTH);
 						else if (n % 3 == 1) Level11Props.place(sink, x + 3, GROUND + 1, z, "shopping_cart", L11.WEST);
+					}
+				}
+			}
+			case "W11" -> {
+				// the market street (z0+22..z0+34): pavers, a row of stalls under awnings down each side, the middle left free
+				for (int x = x0; x <= x1; x++) {
+					for (int z = z0 + 22; z <= z0 + 34; z++) sink.set(x, GROUND, z, of(Mat.PAVERS));
+				}
+				String[] counters = {"checkout_counter", "bakery_case", "dining_table", "cafe_table", "checkout_register"};
+				String[] wares = {"clothes_rack", "crate", "basket_stack", "store_shelf_stocked", "magazine_rack", "fridge_display", "mannequin"};
+				int n = 0;
+				for (int x = x0 + 6; x <= x1 - 4; x += 5, n++) {
+					for (int side = 0; side < 2; side++) {
+						int zc = side == 0 ? z0 + 24 : z0 + 32, out = side == 0 ? L11.SOUTH : L11.NORTH, back = side == 0 ? -1 : 1;
+						int tint = Math.floorMod(n * 5 + side * 7, 16);
+						for (int dx = -1; dx <= 2; dx++) {
+							for (int dz = -1; dz <= 1; dz++) sink.set(x + dx, GROUND + 4, zc + dz, L11.tinted(Mat.AWNING, tint));
+						}
+						for (int dx : new int[] {-1, 2}) {
+							for (int y = GROUND + 1; y <= GROUND + 3; y++) sink.set(x + dx, y, zc - back, of(Mat.SCAFFOLD));
+						}
+						for (int dx = 0; dx <= 1; dx++) {
+							Level11Props.place(sink, x + dx, GROUND + 1, zc, counters[Math.floorMod(n + dx + side, counters.length)], out);
+							Level11Props.place(sink, x + dx, GROUND + 1, zc + back, wares[Math.floorMod(n * 3 + dx + side * 2, wares.length)], out);
+						}
+					}
+					if (n % 3 == 1) {
+						for (int y = 1; y <= 5; y++) sink.set(x + 3, GROUND + y, z0 + 22, of(Mat.TRAFFIC_POLE));
+						sink.set(x + 3, GROUND + 5, z0 + 22, of(Mat.TRAFFIC_LIGHT, L11.WEST));
 					}
 				}
 			}
@@ -405,22 +488,45 @@ public final class Level11Scenes {
 				}
 			}
 			case "W20" -> {
-				// New New Amsterdam cobblestone lane, overhead tram wires, aged plaster & wall signboard
+				// New New Amsterdam: a cobbled lane between the two rows, tram wires on poles over it, a big sign on the near gable
 				for (int z = z0; z <= z1; z++) {
-					for (int x = x0; x <= x0 + 3; x++) sink.set(x, GROUND, z, of(Mat.COBBLE));
-					sink.set(x0 + 2, GROUND + 5, z, of(Mat.RAILING, L11.EAST));
-					if (z % 12 == 0) for (int y = GROUND + 1; y <= GROUND + 5; y++) sink.set(x0 + 1, y, z, of(Mat.STREET_LAMP_POLE));
+					for (int x = x0 + 19; x <= x0 + 31; x++) sink.set(x, GROUND, z, of(Mat.COBBLE));
+					sink.set(x0 + 23, GROUND + 7, z, of(Mat.RAILING, L11.EAST));
+					sink.set(x0 + 27, GROUND + 7, z, of(Mat.RAILING, L11.EAST));
+					if (Math.floorMod(z - z0, 12) == 6) {
+						for (int y = GROUND + 1; y <= GROUND + 8; y++) sink.set(x0 + 20, y, z, of(Mat.STREET_LAMP_POLE));
+						for (int x = x0 + 21; x <= x0 + 28; x++) sink.set(x, GROUND + 8, z, of(Mat.RAILING, L11.NORTH));
+						sink.set(x0 + 20, GROUND + 9, z, of(Mat.STREET_LAMP_HEAD));
+					}
 				}
 				Building b = cell.buildings().getFirst();
-				sink.set(b.x0(), GROUND + 4, b.z0() + 4, of(Mat.BILLBOARD, L11.WEST));
+				for (int x = b.x0() + 3; x <= b.x0() + 9; x++) {
+					for (int y = GROUND + 3; y <= GROUND + 7; y++) sink.set(x, y, b.z0(), of(Mat.BILLBOARD_ALT, L11.NORTH));
+				}
 			}
 			case "F04" -> {
 				// Raw concrete grid floor with paper debris at floor 2 (F04)
 				int y = GROUND + 2 * FLOOR_H + 1;
-				for (int z = z0 + 5; z <= z1 - 5; z += 5) {
-					for (int x = x0 + 5; x <= x1 - 5; x += 5) {
+				Building b = cell.buildings().getFirst();
+				for (int z = b.z0() + 3; z <= b.z1() - 3; z += 4) {
+					for (int x = b.x0() + 5; x <= b.x1() - 5; x += 5) {
 						if ((x + z) % 2 == 0) Level11Props.place(sink, x, y, z, "debris_paper", L11.NORTH);
 					}
+				}
+			}
+			case "F07" -> {
+				// what sits on the roofs: a water tank, an AC box or two, sacks and planks left from building
+				String[] junk = {"cement_bags", "plank_stack", "barrel", "rebar_bundle", "pallet", "crate"};
+				int k = 0;
+				for (Building b : cell.buildings()) {
+					int y = b.roofY() + 1;
+					for (int dx = 0; dx <= 1; dx++) {
+						for (int dz = 0; dz <= 1; dz++) for (int dy = 0; dy <= 1; dy++) sink.set(b.x0() + 3 + dx, y + dy, b.z0() + 3 + dz, of(Mat.WATER_TANK));
+					}
+					sink.set(b.x1() - 3, y, b.z0() + 4, of(Mat.AC_UNIT, L11.SOUTH));
+					Level11Props.place(sink, b.x0() + 7, y, b.z1() - 4, junk[k % junk.length], L11.NORTH);
+					Level11Props.place(sink, b.x1() - 5, y, b.z1() - 3, junk[(k + 3) % junk.length], L11.WEST);
+					k++;
 				}
 			}
 			case "F06" -> {

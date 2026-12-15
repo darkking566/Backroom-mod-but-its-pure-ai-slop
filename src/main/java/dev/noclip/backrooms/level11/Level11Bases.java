@@ -9,6 +9,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 import static dev.noclip.backrooms.level11.L11.of;
+import static dev.noclip.backrooms.level11.Level11Layout.FLOOR_H;
 import static dev.noclip.backrooms.level11.Level11Layout.GROUND;
 
 /**
@@ -226,15 +227,15 @@ public final class Level11Bases {
 		p.prop(mid - 3, y, 2, "notice_board", f.out());
 		if (base.org != null) hut(base, p, w - 9, yd - 8);
 		if (base == Base.BETA || base == Base.AMBER) walkway(seed, base, f, sink);
-		if (base == Base.BNTG) neon(p);
+		if (base == Base.BNTG) {
+			neon(p);
+			billboards(building(seed, base, f), p);
+		}
 		// M.E.G.'s way to Level 115 (原文): its sign just inside the fence, by the gate
 		if (base == Base.BETA) p.set(mid + GATE_HALF + 2, GROUND + 1, 1, of(Mat.EXIT_SIGN, f.out()));
 		if (base == Base.UEC) {
 			farm(p, 3, 12, yd - 9, yd - 3);
-			// W15: outer rubble & barrier outside Thebes's gate
-			p.prop(mid - 5, GROUND + 1, -2, "rubble_pile", f.out());
-			p.prop(mid + 5, GROUND + 1, -2, "construction_barrier", f.out());
-			p.prop(mid - 4, GROUND + 1, -3, "broken_chair", f.out());
+			barricade(seed, p, mid);
 		}
 	}
 
@@ -365,6 +366,48 @@ public final class Level11Bases {
 			p.set(u, GROUND + 5, 0, of(Mat.NEON, f.out()));
 			p.set(u, GROUND + 3, f.d() - 1, of(Mat.NEON, f.in()));
 			p.set(u, GROUND + 4, f.d() - 1, of(u % 2 == 0 ? Mat.BILLBOARD_ALT : Mat.BILLBOARD, f.in()));
+		}
+	}
+
+	/** W14: the building's face above the doors is one wall of giant signs, each a 5x3 panel in a neon frame. */
+	static void billboards(Building b, Painter p) {
+		Frame f = p.f();
+		Mat[] ads = {Mat.BILLBOARD, Mat.BILLBOARD_ALT, Mat.BILLBOARD_GLITCH, Mat.BILLBOARD_ALT};
+		int[] a = f.local(b.x0(), b.z0()), c = f.local(b.x1(), b.z1());
+		int u0 = Math.min(a[0], c[0]) + 1, u1 = Math.max(a[0], c[0]) - 1, v = Math.min(a[1], c[1]) - 1;
+		int k = 0;
+		for (int u = u0; u + 4 <= u1; u += 6) {
+			for (int y = GROUND + FLOOR_H + 1, row = 0; y + 3 <= b.roofY(); y += 4, row++, k++) {
+				Mat ad = ads[(k + row) % ads.length];
+				for (int du = -1; du <= 5; du++) {
+					for (int dy = 0; dy <= 3; dy++) {
+						boolean frame = du == -1 || du == 5 || dy == 3;
+						if (u + du > u1 + 1) continue;
+						p.set(u + du, y + dy, v, frame ? of(Mat.NEON, f.out()) : of(ad, f.out()));
+					}
+				}
+			}
+		}
+	}
+
+	/** W15: the sidewalk outside Thebes's gate heaped into a barricade of broken concrete and junk (off the gateway), trees in it. */
+	static void barricade(long seed, Painter p, int mid) {
+		Frame f = p.f();
+		Mat[] heap = {Mat.CONCRETE_RAW, Mat.BRICK_RAW, Mat.GRAVEL, Mat.CONCRETE_DARK, Mat.METAL_PANEL};
+		String[] junk = {"rubble_pile", "construction_barrier", "broken_chair", "pallet", "plank_stack", "crate", "debris_glass",
+				"rebar_bundle", "wheelbarrow", "traffic_cone"};
+		for (int u = mid + GATE_HALF + 3, k = 0; u < f.w() - 2; u++, k++) {
+			if (k % 7 == 3) {
+				Level11Streets.tree(seed, f.x(u, -2), f.z(u, -2), Level11Layout.Ring.HUB, p.sink());
+				continue;
+			}
+			int h = 1 + Math.floorMod(u * 7 + k, 3);
+			for (int v = -1; v >= -2; v--) {
+				int top = v == -1 ? h : h - 1;
+				for (int y = 1; y <= top; y++) p.set(u, GROUND + y, v, of(heap[Math.floorMod(u * 3 + y + v, heap.length)]));
+				if (k % 2 == 0 || v == -2) p.prop(u, GROUND + 1 + top, v, junk[Math.floorMod(k * 3 + v, junk.length)], f.out());
+			}
+			if (k % 5 == 1) p.set(u, GROUND + h + 1, -1, of(Mat.FENCE_METAL, f.along()));
 		}
 	}
 
