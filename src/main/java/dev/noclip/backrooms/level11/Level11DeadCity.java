@@ -2,8 +2,8 @@ package dev.noclip.backrooms.level11;
 
 import dev.noclip.backrooms.core.PlanNoise;
 import dev.noclip.backrooms.core.PlayerTicks;
+import dev.noclip.backrooms.core.NavJam;
 import dev.noclip.backrooms.core.ServerState;
-import dev.noclip.backrooms.core.field.Evidence;
 import dev.noclip.backrooms.core.gravity.GravityZones;
 import dev.noclip.backrooms.core.rpg.PlayerRpg;
 import dev.noclip.backrooms.level11.L11.Mat;
@@ -60,7 +60,8 @@ public final class Level11DeadCity {
 
 	static void register() {
 		GravityZones.registerField(Level11.KEY, Level11DeadCity::gravityAt, Level11ExitWatch::seed);
-		Evidence.registerBeaconBlocker((level, pos) -> Level11.is(level) && isLost(pos.getX(), pos.getZ()));
+		// maps stop drawing and mapping beacons refuse (compasses already spin: the world's spawn is not in Level 11)
+		NavJam.register((level, pos) -> Level11.is(level) && isLost(pos.getX(), pos.getZ()));
 		PlayerTicks.register(Level11DeadCity::tick);
 	}
 

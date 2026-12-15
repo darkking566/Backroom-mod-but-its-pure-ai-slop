@@ -398,7 +398,7 @@ public final class Level11Micro {
 		float yaw = player.getYRot();
 		f.snapTo(spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, yaw, 0.0F);
 		f.setVariant(Faceling.VARIANT_CALM);
-		f.setPersistenceRequired();
+		// not persistent: it despawns like any monster once you walk away
 		// Add to world BEFORE tagging so ENTITY_LOAD cleanup does not drop it
 		level.addFreshEntity(f);
 		f.addTag(Level11Monsters.TAG);

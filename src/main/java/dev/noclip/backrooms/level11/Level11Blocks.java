@@ -129,7 +129,7 @@ public final class Level11Blocks {
 			case EXIT -> registerNoItem(name, Properties.of().mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).noLootTable().sound(SoundType.METAL)
 					.noOcclusion(), p -> new Level11ExitBlock(p, m, exitShape(m)));
 			case BED -> register(name, Properties.of().mapColor(MapColor.WOOL).strength(0.8F).sound(m == Mat.BED_HOSPITAL ? SoundType.METAL : SoundType.WOOD)
-					.noOcclusion(), p -> new dev.noclip.backrooms.core.LongBedBlock(p, m == Mat.BED_HOSPITAL ? 10 : 9, false));
+					.noOcclusion(), p -> new Level11BedBlock(p, m == Mat.BED_HOSPITAL ? 10 : 9, false));
 			case CAR -> register(name, Properties.of().mapColor(MapColor.METAL).strength(4.0F, 6.0F).sound(SoundType.METAL).noOcclusion(),
 					p -> new Level11CarBlock(p, m == Mat.CAR_VAN));
 			default -> throw new IllegalStateException(m.toString());

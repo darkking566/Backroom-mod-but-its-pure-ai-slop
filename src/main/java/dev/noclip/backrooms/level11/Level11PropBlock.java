@@ -4,12 +4,18 @@ import com.mojang.serialization.MapCodec;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -57,6 +63,17 @@ public class Level11PropBlock extends HorizontalDirectionalBlock {
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return shapes.get(state.getValue(FACING));
+	}
+
+	/** The capital's notice board opens its odd jobs and the missing list (B26); every other prop does nothing. */
+	@Override
+	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+		if (!(level instanceof ServerLevel sl) || !(player instanceof ServerPlayer sp) || !Level11.is(sl)
+				|| this != Level11Blocks.prop("notice_board") || Level11Bases.around(pos.getX(), pos.getZ()) != Level11Bases.Base.CAPITAL) {
+			return InteractionResult.PASS;
+		}
+		Level11Camp.openNoticeBoard(sl, sp, pos);
+		return InteractionResult.SUCCESS;
 	}
 
 	@Override

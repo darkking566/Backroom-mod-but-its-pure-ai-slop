@@ -447,20 +447,31 @@ public final class Level11Scenes {
 			case 1 -> Level11Blocks.block(Mat.WINDOW).defaultBlockState();
 			default -> Level11Blocks.block(Mat.CURTAIN_GREY).defaultBlockState();
 		};
+		java.util.Set<Block> eraBlocks = new java.util.HashSet<>();
+		for (Mat m : new Mat[] {Mat.STONE_GREY, Mat.DRYWALL, Mat.CONCRETE, Mat.WINDOW_OLD, Mat.WINDOW, Mat.CURTAIN_GREY}) eraBlocks.add(Level11Blocks.block(m));
 		for (int fl = 1; fl < b.floors(); fl++) {
 			int fy = b.floorY(fl);
 			for (int z = b.z0(); z <= b.z1(); z++) {
 				for (int x = b.x0(); x <= b.x1(); x++) {
 					if (x != b.x0() && x != b.x1() && z != b.z0() && z != b.z1()) continue;
-					boolean isWin = ((x + z) % 3 != 0);
+					boolean isWin = Math.floorMod(x + z, 3) != 0;
 					for (int dy = 1; dy <= 3; dy++) {
 						BlockPos at = new BlockPos(x, fy + dy, z);
 						if (!level.isLoaded(at)) continue;
+						// only the facade's own wall and window blocks: a hole someone broke or a block someone placed stays
+						Block now = level.getBlockState(at).getBlock();
+						if (!eraBlocks.contains(now) && !planned(seed, at, now)) continue;
 						level.setBlock(at, (dy >= 2 && isWin) ? win : wall, Block.UPDATE_CLIENTS);
 					}
 				}
 			}
 		}
+	}
+
+	/** Whether {@code now} is what the plan put at {@code at} (a facade block never touched since). */
+	private static boolean planned(long seed, BlockPos at, Block now) {
+		int code = Level11Plan.column(seed, at.getX(), at.getZ()).at(at.getY());
+		return code != L11.AIR && Level11Blocks.state(code).getBlock() == now;
 	}
 
 	public static int currentEra(ServerLevel level) {

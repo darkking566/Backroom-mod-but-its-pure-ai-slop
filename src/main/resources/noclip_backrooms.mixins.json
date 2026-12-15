@@ -17,6 +17,7 @@
 		"LivingEntityGravityPose",
 		"LivingEntityJumping",
 		"LivingEntityWeaponBalance",
+		"MapItemJammed",
 		"PlayerGravityPose",
 		"PlayerSprintExhaustionMixin",
 		"ProjectileGravity",

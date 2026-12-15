@@ -1,6 +1,5 @@
 package dev.noclip.backrooms.level11;
 
-import dev.noclip.backrooms.core.LongBedBlock;
 import dev.noclip.backrooms.core.PlayerTicks;
 import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.core.org.OrgStanding;
@@ -19,7 +18,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -62,24 +60,6 @@ public final class Level11Camp {
 	static void register() {
 		PlayerTicks.register(Level11Camp::tick);
 		Shops.action(ShopRole.L11_RATION, Level11Camp::ration);
-		UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
-			if (world.isClientSide() || hand != InteractionHand.MAIN_HAND
-					|| !(world instanceof ServerLevel level) || !Level11.is(level)
-					|| !(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
-			BlockPos pos = hit.getBlockPos();
-			BlockState state = level.getBlockState(pos);
-			if (Level11Bases.around(pos.getX(), pos.getZ()) == Base.CAPITAL) {
-				if (state.is(Level11Blocks.prop("notice_board"))) {
-					openNoticeBoard(level, sp, pos);
-					return InteractionResult.SUCCESS;
-				}
-				if (state.getBlock() instanceof LongBedBlock) {
-					restCapitalBed(level, sp);
-					return InteractionResult.SUCCESS;
-				}
-			}
-			return InteractionResult.PASS;
-		});
 		UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
 			if (world.isClientSide() || hand != InteractionHand.MAIN_HAND
 					|| !(world instanceof ServerLevel level) || !Level11.is(level)

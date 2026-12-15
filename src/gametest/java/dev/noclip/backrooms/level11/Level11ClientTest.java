@@ -283,30 +283,40 @@ public final class Level11ClientTest implements FabricClientGameTest {
 	private static void perf(ClientGameTestContext context, TestSingleplayerContext game) {
 		var server = game.getServer();
 		StringBuilder out = new StringBuilder();
-		// a fresh 9x9 chunks of the hub's towers, generated in full one by one
+		// three fresh 9x9 areas of the hub's towers, each generated in full one by one; wall-clock time on this machine swings
+		// about 2x from run to run (the client renders alongside), so the median area is the number (Level 11's own plan is
+		// about 0.5 ms of each chunk: the rest is Minecraft writing and lighting it)
 		String gen = server.computeOnServer(s -> {
 			ServerLevel level = (ServerLevel) player(s).level();
 			Runtime rt = Runtime.getRuntime();
 			System.gc();
 			long before = rt.totalMemory() - rt.freeMemory();
-			java.util.List<Double> ms = new java.util.ArrayList<>();
 			// warm up on other towers first (class loading, the JIT)
 			for (int cx = -60; cx < -54; cx++) for (int cz = 60; cz < 66; cz++) level.getChunk(cx, cz);
-			int bx = 40, bz = -40, entities = 0;
-			for (int cx = bx; cx < bx + 9; cx++) {
-				for (int cz = bz; cz < bz + 9; cz++) {
-					long t = System.nanoTime();
-					var chunk = level.getChunk(cx, cz);
-					ms.add((System.nanoTime() - t) / 1e6);
-					entities += chunk.getBlockEntitiesPos().size();
+			int[][] areas = {{40, -40}, {-30, -50}, {50, 20}};
+			double[][] stats = new double[areas.length][];
+			int entities = 0, chunks = 0;
+			for (int a = 0; a < areas.length; a++) {
+				java.util.List<Double> ms = new java.util.ArrayList<>();
+				for (int cx = areas[a][0]; cx < areas[a][0] + 9; cx++) {
+					for (int cz = areas[a][1]; cz < areas[a][1] + 9; cz++) {
+						long t = System.nanoTime();
+						var chunk = level.getChunk(cx, cz);
+						ms.add((System.nanoTime() - t) / 1e6);
+						entities += chunk.getBlockEntitiesPos().size();
+						chunks++;
+					}
 				}
+				java.util.Collections.sort(ms);
+				stats[a] = new double[] {ms.stream().mapToDouble(Double::doubleValue).average().orElse(0), ms.get(ms.size() * 95 / 100)};
 			}
-			java.util.Collections.sort(ms);
-			double avg = ms.stream().mapToDouble(Double::doubleValue).average().orElse(0);
+			java.util.Arrays.sort(stats, java.util.Comparator.comparingDouble(st -> st[0]));
 			System.gc();
 			long after = rt.totalMemory() - rt.freeMemory();
-			return String.format("server: %d fresh tower chunks, %.1f ms average, %.1f ms p95 (full status, lit); %.1f block entities per chunk;"
-					+ " heap %+d MB", ms.size(), avg, ms.get(ms.size() * 95 / 100), entities / (double) ms.size(), (after - before) >> 20);
+			StringBuilder each = new StringBuilder();
+			for (double[] st : stats) each.append(String.format(" %.1f/%.1f", st[0], st[1]));
+			return String.format("server: 3x81 fresh tower chunks, median area %.1f ms average, %.1f ms p95 (full status, lit; areas avg/p95:%s);"
+					+ " %.1f block entities per chunk; heap %+d MB", stats[1][0], stats[1][1], each, entities / (double) chunks, (after - before) >> 20);
 		});
 		out.append(gen).append('\n');
 		// the client in the middle of them: frames over five seconds

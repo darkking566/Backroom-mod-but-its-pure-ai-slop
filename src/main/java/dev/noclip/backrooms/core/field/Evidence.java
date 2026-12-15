@@ -93,13 +93,6 @@ public final class Evidence {
 		SCENE_SPOTS.add(spot);
 	}
 
-	private static final java.util.List<java.util.function.BiPredicate<ServerLevel, BlockPos>> BEACON_BLOCKERS =
-			new java.util.concurrent.CopyOnWriteArrayList<>();
-
-	/** Registers a predicate that jams mapping beacons at specific locations (e.g., deep dead-city navigation failure). */
-	public static void registerBeaconBlocker(java.util.function.BiPredicate<ServerLevel, BlockPos> blocker) {
-		BEACON_BLOCKERS.add(blocker);
-	}
 	static final int MIN_DISTANCE = 300, SCAN_TICKS = 400;
 	/** What a photo of each creature is worth; anything else hostile 25; a photo of nothing 5. */
 	static final Map<String, Integer> SUBJECTS = Map.ofEntries(Map.entry("smiler", 60), Map.entry("hound", 40), Map.entry("skin_stealer", 80),
@@ -498,7 +491,7 @@ public final class Evidence {
 			String refusal = null;
 			int distance = 0;
 			if (where == null) refusal = "message.noclip_backrooms.field.beacon_not_here";
-			else if (BEACON_BLOCKERS.stream().anyMatch(b -> b.test(level, at))) refusal = "message.noclip_backrooms.field.beacon_jammed";
+			else if (dev.noclip.backrooms.core.NavJam.jammed(level, at)) refusal = "message.noclip_backrooms.field.beacon_jammed";
 			else if (entry == null || !entry.dimension().equals(level.dimension().identifier().toString())) refusal = "message.noclip_backrooms.field.beacon_no_entry";
 			else {
 				// As walked: Level 0 is a torus and carries players round it (level0.Level0Space).

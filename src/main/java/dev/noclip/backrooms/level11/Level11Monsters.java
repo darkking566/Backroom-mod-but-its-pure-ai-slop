@@ -101,6 +101,7 @@ public final class Level11Monsters {
 		if (now % 20 == 0 && level.players().getFirst() == player) {
 			uecGuardsShoot(level, seed, now);
 		}
+		if (now % 600 == 0 && level.players().getFirst() == player) forgetGone(level);
 		if (now % 100 == 0 && !player.isSpectator()) {
 			maybeSpawn(level, player, seed);
 		}
@@ -151,6 +152,13 @@ public final class Level11Monsters {
 				mob.setTarget(null);
 			}
 		}
+	}
+
+	/** Drops the grudges, stares and guard cooldowns of entities no longer in the level (dead or despawned). */
+	static void forgetGone(ServerLevel level) {
+		GRUDGE.keySet().removeIf(id -> level.getEntity(id) == null);
+		STARE.keySet().removeIf(id -> level.getEntity(id) == null);
+		UEC_SHOT_CD.keySet().removeIf(id -> level.getEntity(id) == null);
 	}
 
 	static void provoke(Mob mob, ServerPlayer player) {
@@ -225,7 +233,7 @@ public final class Level11Monsters {
 					: Monsters.FACELING.create(level, EntitySpawnReason.NATURAL);
 			if (mob == null) return;
 			mob.snapTo(sx + 0.5, Level11Layout.GROUND + 1, sz + 0.5, level.getRandom().nextFloat() * 360.0F, 0);
-			mob.setPersistenceRequired();
+			// not persistent: like any monster they despawn once no player is near, so walking the city leaves none behind
 			// Add to world BEFORE tagging so ENTITY_LOAD cleanup does not remove it
 			level.addFreshEntity(mob);
 			mob.addTag(TAG);
