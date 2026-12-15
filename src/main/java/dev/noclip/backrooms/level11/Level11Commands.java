@@ -58,6 +58,23 @@ final class Level11Commands {
 											Level11Scenes.applyEra(level, Level11ExitWatch.seed(level), era);
 											ctx.getSource().sendSuccess(() -> Component.literal("Set W07 era to " + era), false);
 											return 1;
+										})))
+								.then(Commands.literal("micro")
+										.then(Commands.argument("kind", StringArgumentType.word()).executes(ctx -> {
+											ServerPlayer player = ctx.getSource().getPlayerOrException();
+											if (!(player.level() instanceof ServerLevel level) || !Level11.is(level)) {
+												ctx.getSource().sendFailure(Component.literal("Must be inside Level 11"));
+												return 0;
+											}
+											String raw = StringArgumentType.getString(ctx, "kind");
+											Level11Micro.Kind kind = Level11Micro.parseKind(raw);
+											if (kind == null) {
+												ctx.getSource().sendFailure(Component.literal("Unknown Level 11 micro-event: " + raw));
+												return 0;
+											}
+											boolean ok = Level11Micro.trigger(level, player, kind);
+											ctx.getSource().sendSuccess(() -> Component.literal("Level 11 micro " + kind.name() + ": " + ok), false);
+											return ok ? 1 : 0;
 										}))))));
 	}
 }

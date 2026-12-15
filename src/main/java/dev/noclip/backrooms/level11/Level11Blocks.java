@@ -39,6 +39,8 @@ import net.minecraft.world.level.material.PushReaction;
 public final class Level11Blocks {
 	private static final Map<Mat, Block> BLOCKS = new EnumMap<>(Mat.class);
 	private static Block[] props = new Block[0];
+	public static Item OUTPOST_RECEIPT;
+	public static Item STAMPED_COIN;
 	/** Code to state, filled as codes are met (codes are 17 bits). */
 	private static final BlockState[] STATES = new BlockState[1 << 17];
 	private static final BlockSetType OFFICE = BlockSetTypeBuilder.copyOf(BlockSetType.OAK).register(Level11.id("l11_office"));
@@ -69,6 +71,13 @@ public final class Level11Blocks {
 			if (p.light() > 0) props0 = props0.lightLevel(s -> p.light());
 			props[p.index()] = register(p.id(), props0, pr -> new Level11PropBlock(pr, Level11PropBlock.shape(p), p.solid()));
 		}
+		OUTPOST_RECEIPT = registerItem("l11_outpost_receipt");
+		STAMPED_COIN = registerItem("l11_stamped_coin");
+	}
+
+	private static Item registerItem(String name) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Level11.id(name));
+		return Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key)));
 	}
 
 	public static Block block(Mat m) {

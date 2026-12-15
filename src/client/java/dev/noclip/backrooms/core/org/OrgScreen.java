@@ -282,7 +282,7 @@ public final class OrgScreen extends Screen {
 	private void board(GuiGraphicsExtractor g, int mouseX, int mouseY) {
 		list(g);
 		int lx = left + LIST_X, ly = top + LIST_Y;
-		if (!view.member()) {
+		if (view.joinable() && !view.member()) {
 			g.text(font, Component.translatable("ui.noclip_backrooms.org.board_members"), lx + 6, ly + 8, MUTED, false);
 			return;
 		}
@@ -298,7 +298,9 @@ public final class OrgScreen extends Screen {
 				case "COOLDOWN" -> Component.translatable("ui.noclip_backrooms.org.job.cooldown", j.cooldownTicks() / 1200 + 1);
 				case "TAKEN" -> Component.translatable("ui.noclip_backrooms.org.job.on_the_way");
 				case "READY" -> Component.translatable("ui.noclip_backrooms.org.job.ready");
-				default -> Component.translatable("ui.noclip_backrooms.org.job.reward", dev.noclip.backrooms.core.org.Orgs.heartsNeeded(j.favor()), j.pay());
+				default -> j.favor() > 0
+						? Component.translatable("ui.noclip_backrooms.org.job.reward", dev.noclip.backrooms.core.org.Orgs.heartsNeeded(j.favor()), j.pay())
+						: Component.translatable("shop.noclip_backrooms.earn_coins", j.pay());
 			};
 			g.text(font, detail, lx + 4, ry + 13, locked || "COOLDOWN".equals(j.state()) ? RED : GREEN, false);
 			Button b = jobButton(j, lx + BUTTON_X, ry + 3);
@@ -373,7 +375,7 @@ public final class OrgScreen extends Screen {
 				}
 			}
 			case "board" -> {
-				if (!view.member()) break;
+				if (view.joinable() && !view.member()) break;
 				for (int row = 0; row < ROWS && scroll + row < view.jobs().size(); row++) {
 					OrgViewPayload.JobView j = view.jobs().get(scroll + row);
 					Button b = jobButton(j, lx + BUTTON_X, ly + row * ROW + 3);

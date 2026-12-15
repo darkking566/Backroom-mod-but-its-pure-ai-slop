@@ -5759,5 +5759,7 @@
   "book.noclip_backrooms.l11_maltose_note.page1": "給更不幸的人。有多餘的就分出去，小心那些出口。\n——麥芽糖市場",
   "message.noclip_backrooms.l11.micro.subway": "腳下的柏油微微震動，像是地底深處有列車經過。",
   "message.noclip_backrooms.l11.micro.disappear": "街那頭有個人走進一扇門裡，再也沒有出來。",
-  "message.noclip_backrooms.l11.micro.airdrop": "人行道上不知何時多了一箱物資，蓋子上貼著字條。"
+  "message.noclip_backrooms.l11.micro.airdrop": "人行道上不知何時多了一箱物資，蓋子上貼著字條。",
+  "org.noclip_backrooms.l11_capital.about": "掛在首都市場旁的布告欄，貼滿跑腿簽收與拍照懸賞的字條。",
+  "org.noclip_backrooms.l11_capital.specialty": "只發跑腿與拍照散工——不屬任何派系、不算好感度，直接付通用貨幣。"
 }

@@ -943,7 +943,40 @@ def main():
         else:
             cube(name)
         self_drop(name)
+    write_flat_items()
     print(f"{len(names)} Level 11 blocks written")
+
+
+def write_flat_items():
+    """64x64 procedural sprites, item models, and client item defs for B26 non-block items."""
+    from PIL import Image, ImageDraw
+    tex_dir = ASSETS / "textures/item"
+    model_dir = ASSETS / "models/item"
+    tex_dir.mkdir(parents=True, exist_ok=True)
+    model_dir.mkdir(parents=True, exist_ok=True)
+
+    # 1) l11_outpost_receipt: cream stamped slip with red stamp & blue lines
+    im = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rectangle([12, 8, 52, 56], fill=(238, 232, 212, 255), outline=(92, 84, 70, 255), width=2)
+    for y in (16, 22, 28, 34):
+        d.line([18, y, 46, y], fill=(70, 102, 148, 255), width=2)
+    d.ellipse([28, 36, 48, 52], outline=(182, 46, 46, 255), width=3)
+    d.line([31, 44, 45, 44], fill=(182, 46, 46, 255), width=2)
+    im.save(tex_dir / "l11_outpost_receipt.png")
+
+    # 2) l11_stamped_coin: yellow plastic token with notched rim & '11'
+    im2 = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    d2 = ImageDraw.Draw(im2)
+    d2.ellipse([10, 10, 54, 54], fill=(224, 178, 52, 255), outline=(140, 102, 22, 255), width=3)
+    d2.ellipse([16, 16, 48, 48], outline=(248, 216, 104, 255), width=2)
+    d2.rectangle([25, 22, 29, 42], fill=(116, 78, 16, 255))
+    d2.rectangle([35, 22, 39, 42], fill=(116, 78, 16, 255))
+    im2.save(tex_dir / "l11_stamped_coin.png")
+
+    for name in ("l11_outpost_receipt", "l11_stamped_coin"):
+        dump(model_dir / f"{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"noclip_backrooms:item/{name}"}})
+        dump(ITEMS / f"{name}.json", {"model": {"type": "minecraft:model", "model": f"noclip_backrooms:item/{name}"}})
 
 
 if __name__ == "__main__":

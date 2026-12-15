@@ -59,6 +59,7 @@ public final class Level11 {
 		Level11Monsters.register();
 		Level11StreetShift.register();
 		Level11DeadCity.register();
+		Level11Micro.register();
 		Level11Commands.register();
 	}
 }

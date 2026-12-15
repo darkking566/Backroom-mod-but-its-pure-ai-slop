@@ -120,6 +120,12 @@ class OrgStandingTest {
 		OrgStanding taken = s.addFavor(BOOK, "meg", 15).take(meg, DEEP, 4000);
 		assertEquals(1, taken.taken().size());
 		assertTrue(taken.leave(BOOK, "meg").taken().isEmpty());
+		// Non-joinable public boards expose favor-0 jobs directly to outsiders and do not grant favor.
+		Organization board = new Organization("board", false, List.of(), "colonist", List.of(), "", 30, List.of(), List.of(),
+				List.of(new Organization.Job("odd", Organization.JobType.DELIVER, "minecraft:paper", 1, 0, 5, 0, true, 20)), List.of());
+		OrgBook boardBook = new OrgBook(List.of(board));
+		assertEquals(OrgStanding.JobState.OPEN, outsider.jobState(board, board.jobs().getFirst(), 0));
+		assertEquals(0, outsider.complete(boardBook, board, board.jobs().getFirst(), 100).favor("board"));
 	}
 
 	// ---- The data files ----
@@ -155,7 +161,7 @@ class OrgStandingTest {
 			Set<String> jobIds = new HashSet<>();
 			for (Organization.Job j : o.jobs()) {
 				assertTrue(jobIds.add(j.id()), o.id() + ": job id twice: " + j.id());
-				assertTrue(j.favor() > 0, o.id() + "/" + j.id() + ": a job gives favor");
+				assertTrue(j.favor() > 0 || !o.joinable(), o.id() + "/" + j.id() + ": a joinable org's job gives favor");
 				if (j.type() == Organization.JobType.DELIVER) assertTrue(j.target().contains(":"), o.id() + "/" + j.id() + ": item id");
 			}
 			for (Organization.Intel i : o.intel()) {

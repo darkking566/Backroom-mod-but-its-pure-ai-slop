@@ -204,7 +204,7 @@ public record OrgStanding(Map<String, Relation> relations, List<Taken> taken, Ma
 	}
 
 	public JobState jobState(Organization org, Organization.Job job, long now) {
-		if (!member(org.id()) || favor(org.id()) < job.minFavor()) return JobState.LOCKED;
+		if ((org.joinable() && !member(org.id())) || favor(org.id()) < job.minFavor()) return JobState.LOCKED;
 		Taken t = takenJob(org.id(), job.id());
 		if (t != null) return t.reached() ? JobState.READY : JobState.TAKEN;
 		Long last = done.get(key(org.id(), job.id()));
@@ -256,6 +256,8 @@ public record OrgStanding(Map<String, Relation> relations, List<Taken> taken, Ma
 		List<Taken> nextTaken = taken.stream().filter(t -> !(t.org().equals(org.id()) && t.job().equals(job.id()))).toList();
 		Map<String, Long> nextDone = new HashMap<>(done);
 		nextDone.put(key(org.id(), job.id()), now);
-		return new OrgStanding(relations, nextTaken, nextDone, licenses, activeLicense).addFavor(book, org.id(), job.favor());
+		return org.joinable() && job.favor() > 0
+				? new OrgStanding(relations, nextTaken, nextDone, licenses, activeLicense).addFavor(book, org.id(), job.favor())
+				: new OrgStanding(relations, nextTaken, nextDone, licenses, activeLicense);
 	}
 }

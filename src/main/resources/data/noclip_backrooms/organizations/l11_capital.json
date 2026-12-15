@@ -1,0 +1,16 @@
+{
+  "_note": "Level 11 B26: Capital Notice Board (public non-faction odd jobs, coin pay only)",
+  "joinable": false,
+  "enemies": [],
+  "look": "colonist",
+  "outposts": [],
+  "license": "",
+  "license_favor": 30,
+  "sells": [],
+  "buys": [],
+  "jobs": [
+    {"id": "deliver_outpost", "type": "deliver", "target": "noclip_backrooms:l11_outpost_receipt", "count": 1, "favor": 0, "pay": 5, "repeat": true, "cooldown_minutes": 20},
+    {"id": "photo_exit", "type": "photo", "target": "l11_exit", "count": 1, "favor": 0, "pay": 6, "repeat": true, "cooldown_minutes": 20}
+  ],
+  "intel": []
+}

@@ -46,6 +46,7 @@ public final class Level11ClientTest implements FabricClientGameTest {
 			if (TestFilter.section("deadcity")) deadcity(context, game);
 			if (TestFilter.section("exits")) exits(context, game);
 			if (TestFilter.section("scenes")) scenes(context, game);
+			if (TestFilter.section("micro")) micro(context, game);
 			// last: it ends at M.E.G.'s headquarters
 			if (TestFilter.section("bases")) bases(context, game);
 
@@ -864,6 +865,133 @@ public final class Level11ClientTest implements FabricClientGameTest {
 			shootScene(context, game, "l11_scene_" + scene.id().toLowerCase(java.util.Locale.ROOT));
 		}
 		server.runCommand("time set 6000");
+	}
+
+	/** B26: capital board + bed + Amber tips + outpost receipt + stamped coin + scene spot + 8 micro-events. */
+	private static void micro(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		// 1) Capital: bed restores sanity without touching respawn; notice board opens l11_capital + missing list
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			BlockPos mid = Level11Camp.middle(seed(level), Level11Bases.Base.CAPITAL);
+			put(s, mid.getX() + 0.5, mid.getY(), mid.getZ() + 0.5, 0, 0);
+			var beforeRespawn = p.getRespawnConfig();
+			dev.noclip.backrooms.core.rpg.PlayerRpg.drainSanity(p, 25.0F);
+			float drained = dev.noclip.backrooms.core.rpg.PlayerRpg.get(p).sanity();
+			if (!Level11Camp.restCapitalBed(level, p)) throw new IllegalStateException("Capital bed rest failed");
+			float restored = dev.noclip.backrooms.core.rpg.PlayerRpg.get(p).sanity();
+			if (restored <= drained) throw new IllegalStateException("Sanity did not rise: " + drained + " -> " + restored);
+			if (Level11Camp.restCapitalBed(level, p)) throw new IllegalStateException("Capital bed cooldown ignored");
+			var afterRespawn = p.getRespawnConfig();
+			if (!java.util.Objects.equals(beforeRespawn, afterRespawn)) throw new IllegalStateException("Capital bed changed respawn!");
+
+			Level11Camp.openNoticeBoard(level, p, p.blockPosition());
+		});
+		context.waitTicks(20);
+		context.runOnClient(client -> {
+			var screen = client.gui.screen();
+			if (!(screen instanceof dev.noclip.backrooms.core.org.OrgScreen os) || !"l11_capital".equals(os.org())) {
+				throw new IllegalStateException("Expected l11_capital OrgScreen, got " + screen);
+			}
+			screen.onClose();
+		});
+		// 2) Amber Camp & Beta/BNTG: wait for people, talk to teacher, get outpost receipt + BNTG coin, check favor stays 0
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.getInventory().clearContent();
+			BlockPos amberMid = Level11Camp.middle(seed((ServerLevel) p.level()), Level11Bases.Base.AMBER);
+			put(s, amberMid.getX() + 0.5, amberMid.getY(), amberMid.getZ() + 0.5, 0, 0);
+		});
+		server.waitFor(s -> Level11Camp.people((ServerLevel) player(s).level(), seed((ServerLevel) player(s).level()), Level11Bases.Base.AMBER).size() >= 4, 400);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			var teacher = Level11Camp.people(level, seed(level), Level11Bases.Base.AMBER).stream()
+					.filter(npc -> Level11Camp.is(npc, "l11_amber_teacher")).findFirst()
+					.orElseThrow(() -> new IllegalStateException("No Amber teacher found"));
+			if (Level11Camp.interactPerson(level, p, teacher) != net.minecraft.world.InteractionResult.SUCCESS) {
+				throw new IllegalStateException("Amber teacher did not answer tip");
+			}
+			BlockPos bntgMid = Level11Camp.middle(seed(level), Level11Bases.Base.BNTG);
+			put(s, bntgMid.getX() + 0.5, bntgMid.getY(), bntgMid.getZ() + 0.5, 0, 0);
+		});
+		server.waitFor(s -> Level11Camp.people((ServerLevel) player(s).level(), seed((ServerLevel) player(s).level()), Level11Bases.Base.BNTG).size() >= 5, 400);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			var npc = Level11Camp.people(level, seed(level), Level11Bases.Base.BNTG).getFirst();
+			Level11Camp.interactPerson(level, p, npc);
+			if (!p.getInventory().contains(st -> st.is(Level11Blocks.OUTPOST_RECEIPT))) {
+				throw new IllegalStateException("Outpost NPC did not hand out outpost receipt");
+			}
+			if (!p.getInventory().contains(st -> st.is(Level11Blocks.STAMPED_COIN))) {
+				throw new IllegalStateException("BNTG NPC did not hand out stamped coin");
+			}
+			var cap = dev.noclip.backrooms.core.org.Orgs.get("l11_capital");
+			var before = dev.noclip.backrooms.core.org.Orgs.standing(p);
+			if (before.jobState(cap, cap.job("deliver_outpost"), level.getGameTime()) != dev.noclip.backrooms.core.org.OrgStanding.JobState.OPEN) {
+				throw new IllegalStateException("Capital deliver_outpost should be OPEN to outsiders");
+			}
+			var after = before.complete(dev.noclip.backrooms.core.org.Orgs.book(), cap, cap.job("deliver_outpost"), level.getGameTime());
+			if (after.favor("l11_capital") != 0) throw new IllegalStateException("Capital favor must stay 0");
+		});
+		// 3) Exit street scene spot for Polaroid camera + micro-events (missing list & 120-tick blackout restore)
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			int[] sb = Level11Exits.streetBox();
+			int midX = Level11Exits.STREET_LINE * Level11Layout.P;
+			put(s, midX + 0.5, Level11Layout.GROUND + 1, sb[1] + 1.5, 0, 40);
+			level.getChunk(BlockPos.containing(midX, Level11Layout.GROUND + 1, sb[1] + 3));
+		});
+		context.waitTicks(20);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			int[] sb = Level11Exits.streetBox();
+			int midX = Level11Exits.STREET_LINE * Level11Layout.P;
+			var target = new net.minecraft.world.phys.Vec3(midX + 0.5, Level11Layout.GROUND + 0.5, sb[1] + 3.5);
+			var eye = p.getEyePosition();
+			var spot = Level11Micro.sceneSpot(level, p, eye, target.subtract(eye));
+			if (spot == null || !"l11_exit".equals(spot.id())) {
+				throw new IllegalStateException("Expected l11_exit photo spot on exit street, got " + spot);
+			}
+			// Move back onto a bright hub boulevard so street lamps & panels are nearby for blackout test
+			int[] arr = Level11Places.street(0, 0, L11.NORTH);
+			put(s, arr[0] + 0.5, Level11Layout.GROUND + 1, arr[1] + 0.5, arr[2], 0);
+			level.getChunk(BlockPos.containing(arr[0], Level11Layout.GROUND + 1, arr[1]));
+		});
+		context.waitTicks(20);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			int beforeMissing = Level11Micro.missingList(level).size();
+			if (!Level11Micro.trigger(level, p, Level11Micro.Kind.DISAPPEARANCE)) {
+				throw new IllegalStateException("DISAPPEARANCE failed");
+			}
+			if (Level11Micro.missingList(level).size() <= beforeMissing) {
+				throw new IllegalStateException("Missing list did not grow");
+			}
+			if (!Level11Micro.trigger(level, p, Level11Micro.Kind.MALTOSE_AIRDROP)) {
+				throw new IllegalStateException("MALTOSE_AIRDROP failed");
+			}
+			if (!Level11Micro.trigger(level, p, Level11Micro.Kind.SUBWAY_RUMBLE)) {
+				throw new IllegalStateException("SUBWAY_RUMBLE failed");
+			}
+			if (!Level11Micro.trigger(level, p, Level11Micro.Kind.FOLLOWED_FACELING)) {
+				throw new IllegalStateException("FOLLOWED_FACELING failed");
+			}
+			if (!Level11Micro.trigger(level, p, Level11Micro.Kind.STREET_BLACKOUT) || Level11Micro.activeBlackoutCount() == 0) {
+				throw new IllegalStateException("STREET_BLACKOUT did not extinguish any lights");
+			}
+		});
+		context.waitTicks(Level11Micro.BLACKOUT_TICKS + 15);
+		server.runOnServer(s -> {
+			if (Level11Micro.activeBlackoutCount() != 0) {
+				throw new IllegalStateException("STREET_BLACKOUT lights still dark after timeout: " + Level11Micro.activeBlackoutCount());
+			}
+		});
 	}
 
 	private static void shootScene(ClientGameTestContext context, TestSingleplayerContext game, String name) {

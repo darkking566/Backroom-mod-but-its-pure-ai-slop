@@ -5759,5 +5759,7 @@
   "book.noclip_backrooms.l11_maltose_note.page1": "For whoever needs it more. Share what you can spare, and watch the exits.\n— M.M.",
   "message.noclip_backrooms.l11.micro.subway": "The pavement hums under your soles, like a train passing far below.",
   "message.noclip_backrooms.l11.micro.disappear": "Someone down the street stepped into a doorway—and never came back out.",
-  "message.noclip_backrooms.l11.micro.airdrop": "A crate sits neatly on the sidewalk with a note taped to the lid."
+  "message.noclip_backrooms.l11.micro.airdrop": "A crate sits neatly on the sidewalk with a note taped to the lid.",
+  "org.noclip_backrooms.l11_capital.about": "A corkboard near the capital market pinned with delivery slips and camera bounties.",
+  "org.noclip_backrooms.l11_capital.specialty": "Odd jobs only—no membership, no favor, paid straight in common currency."
 }
