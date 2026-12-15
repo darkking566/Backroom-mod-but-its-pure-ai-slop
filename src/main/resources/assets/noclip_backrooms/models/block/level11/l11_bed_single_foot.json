@@ -1,0 +1,163 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "blanket_rust": "noclip_backrooms:block/level11/props/blanket_rust",
+    "linen": "noclip_backrooms:block/level11/props/linen",
+    "mattress": "noclip_backrooms:block/level11/props/mattress",
+    "wood_mid": "noclip_backrooms:block/level11/props/wood_mid",
+    "particle": "noclip_backrooms:block/level11/props/blanket_rust"
+  },
+  "elements": [
+    {
+      "from": [
+        2.5,
+        2,
+        0
+      ],
+      "to": [
+        13.5,
+        4.5,
+        16.0
+      ],
+      "faces": {
+        "south": {
+          "texture": "#wood_mid"
+        },
+        "east": {
+          "texture": "#wood_mid"
+        },
+        "west": {
+          "texture": "#wood_mid"
+        },
+        "up": {
+          "texture": "#wood_mid"
+        },
+        "down": {
+          "texture": "#wood_mid"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        4.5,
+        0
+      ],
+      "to": [
+        13,
+        8,
+        15.0
+      ],
+      "faces": {
+        "south": {
+          "texture": "#mattress"
+        },
+        "east": {
+          "texture": "#mattress"
+        },
+        "west": {
+          "texture": "#mattress"
+        },
+        "up": {
+          "texture": "#mattress"
+        },
+        "down": {
+          "texture": "#mattress"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        8,
+        0
+      ],
+      "to": [
+        13,
+        9,
+        15.0
+      ],
+      "faces": {
+        "south": {
+          "texture": "#blanket_rust"
+        },
+        "east": {
+          "texture": "#blanket_rust"
+        },
+        "west": {
+          "texture": "#blanket_rust"
+        },
+        "up": {
+          "texture": "#blanket_rust"
+        },
+        "down": {
+          "texture": "#blanket_rust"
+        }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        0,
+        14.5
+      ],
+      "to": [
+        4,
+        2,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood_mid"
+        },
+        "south": {
+          "texture": "#wood_mid"
+        },
+        "east": {
+          "texture": "#wood_mid"
+        },
+        "west": {
+          "texture": "#wood_mid"
+        },
+        "up": {
+          "texture": "#wood_mid"
+        },
+        "down": {
+          "texture": "#wood_mid"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        0,
+        14.5
+      ],
+      "to": [
+        13.5,
+        2,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood_mid"
+        },
+        "south": {
+          "texture": "#wood_mid"
+        },
+        "east": {
+          "texture": "#wood_mid"
+        },
+        "west": {
+          "texture": "#wood_mid"
+        },
+        "up": {
+          "texture": "#wood_mid"
+        },
+        "down": {
+          "texture": "#wood_mid"
+        }
+      }
+    }
+  ]
+}

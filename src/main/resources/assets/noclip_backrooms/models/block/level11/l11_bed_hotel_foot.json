@@ -1,0 +1,131 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "blanket_rust": "noclip_backrooms:block/level11/props/blanket_rust",
+    "fabric_dark": "noclip_backrooms:block/level11/props/fabric_dark",
+    "linen": "noclip_backrooms:block/level11/props/linen",
+    "mattress": "noclip_backrooms:block/level11/props/mattress",
+    "particle": "noclip_backrooms:block/level11/props/blanket_rust"
+  },
+  "elements": [
+    {
+      "from": [
+        0.5,
+        0,
+        0
+      ],
+      "to": [
+        15.5,
+        5,
+        16.0
+      ],
+      "faces": {
+        "south": {
+          "texture": "#fabric_dark"
+        },
+        "east": {
+          "texture": "#fabric_dark"
+        },
+        "west": {
+          "texture": "#fabric_dark"
+        },
+        "up": {
+          "texture": "#fabric_dark"
+        },
+        "down": {
+          "texture": "#fabric_dark"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        5,
+        0
+      ],
+      "to": [
+        15,
+        9.5,
+        15.0
+      ],
+      "faces": {
+        "south": {
+          "texture": "#mattress"
+        },
+        "east": {
+          "texture": "#mattress"
+        },
+        "west": {
+          "texture": "#mattress"
+        },
+        "up": {
+          "texture": "#mattress"
+        },
+        "down": {
+          "texture": "#mattress"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        9.5,
+        0
+      ],
+      "to": [
+        15.5,
+        10.5,
+        16.0
+      ],
+      "faces": {
+        "south": {
+          "texture": "#linen"
+        },
+        "east": {
+          "texture": "#linen"
+        },
+        "west": {
+          "texture": "#linen"
+        },
+        "up": {
+          "texture": "#linen"
+        },
+        "down": {
+          "texture": "#linen"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        10.5,
+        10.0
+      ],
+      "to": [
+        15.5,
+        11,
+        14.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#blanket_rust"
+        },
+        "south": {
+          "texture": "#blanket_rust"
+        },
+        "east": {
+          "texture": "#blanket_rust"
+        },
+        "west": {
+          "texture": "#blanket_rust"
+        },
+        "up": {
+          "texture": "#blanket_rust"
+        },
+        "down": {
+          "texture": "#blanket_rust"
+        }
+      }
+    }
+  ]
+}

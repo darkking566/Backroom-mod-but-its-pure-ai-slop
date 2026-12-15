@@ -93,6 +93,21 @@ final class Level11Furnish {
 			return true;
 		}
 
+		/** A two-block bed: head against a wall, foot out into the room (core/LongBedBlock). */
+		boolean bed(L11.Mat mat) {
+			for (int[] w : walls()) {
+				int fx = w[0] + L11.dx(w[2]), fz = w[1] + L11.dz(w[2]);
+				if (!open(fx, fz) || doorway(p.at(1, fx, fz))) continue;
+				int code = L11.of(mat, L11.opposite(w[2]));
+				p.put(1, w[0], w[1], code);
+				p.put(1, fx, fz, L11.top(code));
+				taken[w[1] * p.w() + w[0]] = true;
+				taken[fz * p.w() + fx] = true;
+				return true;
+			}
+			return false;
+		}
+
 		/** Hangs a wall piece at head height (layer 2). */
 		boolean hang(int x, int z, String name, int facing) {
 			Level11Props.Prop prop = Level11Props.find(name);
@@ -128,7 +143,7 @@ final class Level11Furnish {
 			int c = p.at(1, x, z);
 			if (c == L11.AIR || L11.isProp(c)) return false;
 			L11.Shape s = L11.mat(c).shape;
-			return s != L11.Shape.DOOR && s != L11.Shape.PLANT;
+			return s != L11.Shape.DOOR && s != L11.Shape.PLANT && s != L11.Shape.BED;
 		}
 
 		/** Puts n pieces from the list against the walls. */
@@ -312,6 +327,9 @@ final class Level11Furnish {
 	}
 
 	static void apartment(Room2 c) {
+		// the bedroom end: a double bed, a single one in bigger flats, nightstands
+		c.bed(c.rnd() < 0.7 ? L11.Mat.BED_DOUBLE : L11.Mat.BED_SINGLE);
+		if (c.r.w() * c.r.d() > 60) c.bed(L11.Mat.BED_SINGLE);
 		// a kitchen run on one wall, a sofa facing a television, a dining table, storage, a bathroom corner
 		c.alongWalls(1, "fridge");
 		c.alongWalls(2 + c.pick(2), "kitchen_counter_full", "kitchen_counter_microwave", "kitchen_counter_kettle", "stove", "kitchen_sink");
@@ -347,6 +365,8 @@ final class Level11Furnish {
 	}
 
 	static void hotelRoom(Room2 c) {
+		c.bed(L11.Mat.BED_HOTEL);
+		if (c.r.w() * c.r.d() > 40 && c.rnd() < 0.4) c.bed(L11.Mat.BED_HOTEL);
 		c.alongWalls(1, "hotel_desk_lamp");
 		c.alongWalls(1, c.any("tv_stand_flat", "minibar"));
 		c.alongWalls(1, "nightstand_lamp");
@@ -357,6 +377,8 @@ final class Level11Furnish {
 	}
 
 	static void ward(Room2 c) {
+		int beds = 2 + c.pick(3);
+		for (int i = 0; i < beds; i++) c.bed(L11.Mat.BED_HOSPITAL);
 		c.alongWalls(2 + c.pick(3), "iv_stand", "patient_monitor", "medical_cart_papers", "hospital_curtain", "wheelchair");
 		c.alongWalls(1, "medicine_cabinet", "exam_table", "waiting_chairs");
 		c.alongWalls(1, "bathroom_sink", "trash_bin");

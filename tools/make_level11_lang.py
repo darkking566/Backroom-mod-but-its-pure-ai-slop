@@ -28,7 +28,7 @@ ZH = {
     "ceiling_tile": "天花板", "ceiling_raw": "裸露天花板", "core_wall": "核心筒牆", "partition_glass": "玻璃隔間", "column": "柱子",
     "stairs_concrete": "混凝土樓梯", "stair_landing": "樓梯平台", "railing": "欄杆", "door_office": "辦公室門", "door_apartment": "公寓門",
     "door_fire": "防火門", "door_glass": "玻璃門", "elevator_door": "電梯門", "elevator_panel": "電梯按鈕", "shaft": "電梯井",
-    "light_panel": "日光燈盤", "light_panel_glow": "日光燈盤（不照明）", "light_tube_dark": "壞掉的燈盤", "street_lamp_pole": "路燈桿", "street_lamp_head": "路燈",
+    "light_panel": "日光燈盤", "light_panel_glow": "日光燈盤（不照明）", "bed_double": "雙人床", "bed_single": "單人床", "bed_hotel": "飯店客房床", "bed_hospital": "病床", "light_tube_dark": "壞掉的燈盤", "street_lamp_pole": "路燈桿", "street_lamp_head": "路燈",
     "traffic_pole": "號誌桿", "traffic_light": "紅綠燈", "bollard": "車阻", "fence_metal": "鐵絲網", "scaffold": "鷹架", "rail_track": "軌道",
     "roof_gravel": "屋頂碎石", "roof_tar": "屋頂瀝青", "water_tank": "水塔", "ac_unit": "冷氣室外機", "vent": "通風口", "manhole": "人孔蓋",
     "neon": "霓虹燈", "billboard": "廣告看板", "plaster_old": "斑駁灰泥", "cobble": "鵝卵石", "dead_log": "枯樹幹", "unrendered": "未渲染區塊",

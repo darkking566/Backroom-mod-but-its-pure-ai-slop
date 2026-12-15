@@ -116,6 +116,8 @@ MATERIALS = {
     "leather_brown": (lambda s: flat(s, (110, 70, 44), (80, 50, 32), "Leather026", 0.5), False, "fabric"),
     "linen": (lambda s: flat(s, (236, 234, 226), (214, 212, 204), "Fabric028", 0.1), False, "fabric"),
     "mattress": (lambda s: flat(s, (222, 222, 230), (196, 196, 206), "Fabric028", 0.1), False, "fabric"),
+    "blanket_blue": (lambda s: flat(s, (84, 104, 140), (60, 76, 106), "Fabric030", 0.1), False, "fabric"),
+    "blanket_rust": (lambda s: flat(s, (150, 84, 62), (112, 60, 44), "Fabric030", 0.1), False, "fabric"),
     "screen": (lambda s: screen_off(s), False, "electronic"),
     "screen_on": (lambda s: glow(s, (120, 170, 220)), False, "electronic"),
     "books": (lambda s: books(s), False, "paper"),
@@ -637,6 +639,41 @@ def write_prop(p):
         a.dump(table, {"type": "minecraft:block", "pools": pools, "random_sequence": f"noclip_backrooms:blocks/{name}"})
 
 
+# After running this tool run  py -I tools/make_long_beds.py l11_bed_double l11_bed_single l11_bed_hotel l11_bed_hospital
+# (it remakes the beds' loot tables, which that tool then limits to the head).
+# Beds (blocks of L11.Mat BED_*, core/LongBedBlock): one-cell models facing north, head at z 0; tools/make_long_beds.py
+# stretches them to two cells. Not props: they have no tint and their own block class.
+BEDS = {
+    "bed_double": [(0, 0, 0, 16, 14, 2, "wood_dark"), (0.5, 2, 1, 15.5, 5, 16, "wood_dark"), (1, 5, 2, 15, 9, 15.5, "mattress"),
+                   (1, 9, 6, 15, 10, 15.5, "blanket_blue"), (2, 9, 2.5, 7.5, 11, 5.5, "linen"), (8.5, 9, 2.5, 14, 11, 5.5, "linen")]
+                  + [(0.5, 0, 15, 2, 2, 16, "wood_dark"), (14, 0, 15, 15.5, 2, 16, "wood_dark")],
+    "bed_single": [(2, 0, 0, 14, 12, 1.5, "wood_mid"), (2.5, 2, 1, 13.5, 4.5, 16, "wood_mid"), (3, 4.5, 1.5, 13, 8, 15.5, "mattress"),
+                   (3, 8, 6, 13, 9, 15.5, "blanket_rust"), (4.5, 8, 2, 11.5, 10, 5, "linen")]
+                  + [(2.5, 0, 14.5, 4, 2, 16, "wood_mid"), (12, 0, 14.5, 13.5, 2, 16, "wood_mid")],
+    "bed_hotel": [(0, 0, 0, 16, 16, 2, "fabric_dark"), (0.5, 0, 1.5, 15.5, 5, 16, "fabric_dark"), (1, 5, 2, 15, 9.5, 15.5, "mattress"),
+                  (0.5, 9.5, 5, 15.5, 10.5, 16, "linen"), (0.5, 10.5, 11, 15.5, 11, 15, "blanket_rust"),
+                  (1.5, 9.5, 2.5, 7.5, 12, 5.5, "linen"), (8.5, 9.5, 2.5, 14.5, 12, 5.5, "linen")],
+    "bed_hospital": [(1, 0, 1, 2.5, 7, 2.5, "metal"), (13.5, 0, 1, 15, 7, 2.5, "metal"), (1, 0, 14, 2.5, 7, 15.5, "metal"),
+                     (13.5, 0, 14, 15, 7, 15.5, "metal"), (1, 6, 1, 15, 7, 15.5, "metal"), (1.5, 7, 1.5, 14.5, 10, 15, "mattress"),
+                     (1.5, 10, 6, 14.5, 10.8, 15, "linen"), (3, 10, 2, 13, 11.5, 5, "linen"), (1, 7, 0, 15, 16, 1, "plastic_white"),
+                     (0, 9, 5, 1, 12, 12, "chrome"), (15, 9, 5, 16, 12, 12, "chrome")],
+}
+
+
+def write_beds():
+    for bed, boxes in BEDS.items():
+        name = "l11_" + bed
+        mats = sorted({b[6] for b in boxes})
+        textures = {m: ptex(m) for m in mats}
+        textures["particle"] = ptex(mats[0])
+        a.dump(a.MODELS / f"{name}.json", {"parent": "minecraft:block/block", "textures": textures, "elements": [element(b) for b in boxes]})
+        a.dump(a.ITEMS / f"{name}.json", {"model": {"type": "minecraft:model", "model": a.tex(name)}})
+        table = a.LOOT / f"{name}.json"
+        if table.exists():
+            table.unlink()  # remade fresh, then make_long_beds.py adds the head-only condition
+        a.self_drop(name)
+
+
 def main():
     catalogue()
     composites()
@@ -646,6 +683,7 @@ def main():
     write_materials()
     for p in props:
         write_prop(p)
+    write_beds()
     out = []
     for p in props:
         o = {"name": p["name"], "cat": p["cat"], "boxes": [[round(v, 2) if isinstance(v, float) else v for v in b[:6]] for b in p["boxes"]]}

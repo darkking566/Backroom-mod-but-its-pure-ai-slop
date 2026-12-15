@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -114,6 +115,8 @@ public final class Level11Blocks {
 					.lightLevel(s -> m == Mat.NEON ? 11 : m == Mat.LIGHT_PANEL_GLOW ? 0 : 15).emissiveRendering(s -> true),
 					m == Mat.LIGHT_PANEL || m == Mat.LIGHT_PANEL_GLOW ? p -> new Level11FacingBlock(p, Block.box(2, 15, 2, 14, 16, 14), true)
 							: p -> new Level11FacingBlock(p, Block.box(3, 8, 3, 13, 16, 13), false));
+			case BED -> register(name, Properties.of().mapColor(MapColor.WOOL).strength(0.8F).sound(m == Mat.BED_HOSPITAL ? SoundType.METAL : SoundType.WOOD)
+					.noOcclusion(), p -> new dev.noclip.backrooms.core.LongBedBlock(p, m == Mat.BED_HOSPITAL ? 10 : 9, false));
 			default -> throw new IllegalStateException(m.toString());
 		};
 	}
@@ -165,6 +168,8 @@ public final class Level11Blocks {
 			case DOOR -> s = s.setValue(DoorBlock.FACING, face).setValue(DoorBlock.HALF, L11.isTop(code) ? DoubleBlockHalf.UPPER : DoubleBlockHalf.LOWER);
 			case RAIL, FACING, LIGHT -> s = s.setValue(Level11FacingBlock.FACING, face);
 			case LEAVES -> s = s.setValue(BlockStateProperties.PERSISTENT, true);
+			case BED -> s = s.setValue(dev.noclip.backrooms.core.LongBedBlock.FACING, face)
+					.setValue(dev.noclip.backrooms.core.LongBedBlock.PART, L11.isTop(code) ? BedPart.FOOT : BedPart.HEAD);
 			default -> {
 			}
 		}

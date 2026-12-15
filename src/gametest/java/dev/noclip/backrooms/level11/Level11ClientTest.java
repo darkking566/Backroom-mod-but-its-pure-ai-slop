@@ -73,13 +73,14 @@ public final class Level11ClientTest implements FabricClientGameTest {
 					BlockState got = level.getBlockState(new BlockPos(x, y, z));
 					// beds, props with block entities and doors' other halves may be completed on load; compare blocks only
 					if (code == L11.AIR) {
-						if (!got.isAir() && !(got.getBlock() instanceof net.minecraft.world.level.block.DoorBlock)) {
+						if (!got.isAir() && !(got.getBlock() instanceof net.minecraft.world.level.block.DoorBlock)
+								&& !dev.noclip.backrooms.AfterBeds.differs(net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), got)) {
 							throw new IllegalStateException("At " + x + "," + y + "," + z + " the world has " + got + ", the plan air");
 						}
 						continue;
 					}
 					BlockState want = Level11Blocks.state(code);
-					if (got.getBlock() != want.getBlock()) {
+					if (got.getBlock() != want.getBlock() && !dev.noclip.backrooms.AfterBeds.differs(want, got)) {
 						throw new IllegalStateException("At " + x + "," + y + "," + z + " the world has " + got + ", the plan " + want);
 					}
 				}
@@ -210,6 +211,33 @@ public final class Level11ClientTest implements FabricClientGameTest {
 			far(context);
 			shoot(context, game, "l11_b10_" + arch.name().toLowerCase() + "_" + kind);
 		}
+		// B10: a hotel bed close up, from beside its foot: the headboard against the wall, both halves there
+		server.runOnServer(s -> {
+			ServerLevel level = (ServerLevel) player(s).level();
+			Building b = near(seed(level), 0, 0, Level11Layout.Arch.HOTEL);
+			Level11Floors.Plan p = Level11Floors.plan(seed(level), b, 4);
+			for (int z = 0; z < p.d(); z++) {
+				for (int x = 0; x < p.w(); x++) {
+					int c = p.at(1, x, z);
+					if (c == L11.AIR || L11.isProp(c) || L11.mat(c).shape != L11.Shape.BED || L11.isTop(c)) continue;
+					int foot = L11.opposite(L11.facing(c));
+					// two cells past the foot, a little to the side, looking back at the head
+					double ex = b.x0() + x + L11.dx(foot) * 3 + 0.5 + L11.dz(foot) * 0.8, ez = b.z0() + z + L11.dz(foot) * 3 + 0.5 + L11.dx(foot) * 0.8;
+					float yaw = (float) Math.toDegrees(Math.atan2(-(b.x0() + x + 0.5 - ex), b.z0() + z + 0.5 - ez));
+					BlockPos head = new BlockPos(b.x0() + x, b.floorY(4) + 1, b.z0() + z);
+					if (!(level.getBlockState(head).getBlock() instanceof dev.noclip.backrooms.core.LongBedBlock)) level.getChunk(head);
+					put(s, ex, b.floorY(4) + 1, ez, yaw, 35);
+					BlockState got = level.getBlockState(head), tail = level.getBlockState(head.offset(L11.dx(foot), 0, L11.dz(foot)));
+					if (!(got.getBlock() instanceof dev.noclip.backrooms.core.LongBedBlock) || tail.getBlock() != got.getBlock()
+							|| tail.getValue(dev.noclip.backrooms.core.LongBedBlock.PART) != net.minecraft.world.level.block.state.properties.BedPart.FOOT) {
+						throw new IllegalStateException("The hotel bed at " + head + " is " + got + " / " + tail);
+					}
+					return;
+				}
+			}
+			throw new IllegalStateException("No bed on floor 4 of " + b);
+		});
+		shoot(context, game, "l11_b10_bed_close");
 		server.runOnServer(s -> {
 			Building b = t[0];
 			int[] core = Level11Floors.coreBox(b);

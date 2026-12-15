@@ -56,4 +56,46 @@ class Level11InteriorTest {
 		assertTrue(same * 100 < pairs, same + " of " + pairs + " next-door floors are the same");
 		assertTrue(repeats * 100 < floors, repeats + " of " + floors + " floors repeat within their block");
 	}
+
+	/** B10: flats, hotel rooms and wards have beds, every head with its foot right behind it. */
+	@Test
+	void bedroomsHaveWholeBeds() {
+		int rooms = 0, withBed = 0;
+		for (long seed : Level11LayoutTest.SEEDS) {
+			for (Building b : Level11RichnessGuardTest.sample(seed, 200)) {
+				for (int f = 1; f < b.floors(); f += 2) {
+					Plan p = Level11Floors.plan(seed, b, f);
+					for (int z = 0; z < p.d(); z++) {
+						for (int x = 0; x < p.w(); x++) {
+							int c = p.at(1, x, z);
+							if (c == L11.AIR || L11.isProp(c) || L11.mat(c).shape != L11.Shape.BED || L11.isTop(c)) continue;
+							int foot = L11.opposite(L11.facing(c));
+							int fx = x + L11.dx(foot), fz = z + L11.dz(foot);
+							int other = fx < 0 || fz < 0 || fx >= p.w() || fz >= p.d() ? L11.AIR : p.at(1, fx, fz);
+							assertTrue(other == L11.top(c), "bed head without its foot in " + b + " floor " + f + " at " + x + "," + z);
+							// the head backs onto a real wall (not another bed, not open floor)
+							int hx = x + L11.dx(L11.facing(c)), hz = z + L11.dz(L11.facing(c));
+							int behind = hx < 0 || hz < 0 || hx >= p.w() || hz >= p.d() ? -1 : p.at(1, hx, hz);
+							assertTrue(behind == -1 || behind != L11.AIR && !L11.isProp(behind) && L11.mat(behind).shape != L11.Shape.BED,
+									"bed head not against a wall in " + b + " floor " + f + " at " + x + "," + z);
+						}
+					}
+					for (Room r : p.rooms()) {
+						if (r.kind() != Level11Floors.Kind.APARTMENT && r.kind() != Level11Floors.Kind.HOTEL_ROOM && r.kind() != Level11Floors.Kind.WARD) continue;
+						rooms++;
+						boolean found = false;
+						for (int z = r.z0(); z <= r.z1() && !found; z++) {
+							for (int x = r.x0(); x <= r.x1() && !found; x++) {
+								int c = p.at(1, x, z);
+								found = c != L11.AIR && !L11.isProp(c) && L11.mat(c).shape == L11.Shape.BED;
+							}
+						}
+						if (found) withBed++;
+					}
+				}
+			}
+		}
+		assertTrue(rooms > 50, "only " + rooms + " bedrooms sampled");
+		assertTrue(withBed * 100 >= rooms * 97, withBed + " of " + rooms + " bedrooms have a bed");
+	}
 }

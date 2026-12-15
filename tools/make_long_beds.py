@@ -1,7 +1,7 @@
 """Beds, cots and sleeping bags two cells long: stretches each one-cell model along its length, cuts it into head and
 foot models and writes the blockstates (class: core/LongBedBlock). Loot tables are made to drop from the head only.
 
-    py -I tools/make_long_beds.py
+    py -I tools/make_long_beds.py [bed ids...]   (no ids: every bed)
 
 The one-cell model stays as the item's model and as this tool's input, so the tool can be run again.
 """
@@ -19,6 +19,7 @@ BEDS = {
     "meg_cot": ("level3", 2), "omega_cot": ("level4", 2), "camp_sleeping_bag": ("level4", 2),
     "l7_metal_bunk_bed": ("level7", 2),
     "l9_bed": ("level9", 2),
+    "l11_bed_double": ("level11", 2), "l11_bed_single": ("level11", 2), "l11_bed_hotel": ("level11", 2), "l11_bed_hospital": ("level11", 2),
 }
 # Textures with a pillow or a mark drawn on them: (the half that keeps it, the plain patch the other half shows)
 ONCE = {
@@ -77,8 +78,10 @@ def write(path, data):
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
-def main():
+def main(only=()):
     for bed, (level, axis) in BEDS.items():
+        if only and bed not in only:
+            continue
         models = ASSETS / "models/block" / level
         model = json.loads((models / f"{bed}.json").read_text(encoding="utf-8"))
         for part, elements in halves(model, axis).items():
@@ -104,4 +107,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(set(sys.argv[1:]))
