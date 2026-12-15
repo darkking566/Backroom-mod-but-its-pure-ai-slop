@@ -3,7 +3,7 @@
   "joinable": true,
   "enemies": ["meg", "eyes_of_argos"],
   "look": "uec",
-  "outposts": ["3"],
+  "outposts": ["3", "11"],
   "license": "anomaly_engineer",
   "license_favor": 30,
   "sells": [

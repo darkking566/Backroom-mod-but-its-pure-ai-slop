@@ -412,7 +412,7 @@ def level11():
     src = (JAVA / "level11/L11.java").read_text(encoding="utf-8")
     body = src[src.index("public enum Mat {"):src.index("public final Shape shape;")]
     names = ["l11_" + m.lower() for m, shape in re.findall(r"([A-Z_0-9]+)\(Shape\.([A-Z]+)\)", body)
-             if shape not in ("AIR", "WATER") and m != "BEDROCK"]
+             if shape not in ("AIR", "WATER", "OUTPOST") and m != "BEDROCK"]
     props = DATA / "level11/props.json"
     keep = {n for n in names if n.startswith("l11_bed_")}
     if props.exists():

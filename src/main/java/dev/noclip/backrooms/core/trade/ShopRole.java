@@ -35,7 +35,12 @@ public enum ShopRole {
 	/** Level 9's A.E.G. outpost quartermaster: registers wanderers and hands out lights once a day (no shop). */
 	L9_AEG("l9_aeg", "mechanic"),
 	/** Level 9's cannibals' host, pretending to keep a shelter: free food and a bed (no shop). */
-	L9_HOST("l9_host", "colonist");
+	L9_HOST("l9_host", "colonist"),
+	/** Level 11's capital market: a food stall and a stall of everyday goods (B.N.T.G.'s square keeps one too). */
+	L11_FOOD("l11_food", "colonist"),
+	L11_GOODS("l11_goods", "trader"),
+	/** Level 11's capital: free basic food and clothes once a day (no shop). */
+	L11_RATION("l11_ration", "granny");
 
 	private final String id, look;
 

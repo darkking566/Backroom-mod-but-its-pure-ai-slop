@@ -3,7 +3,7 @@
   "joinable": true,
   "enemies": [],
   "look": "trader",
-  "outposts": ["1", "2"],
+  "outposts": ["1", "2", "11"],
   "license": "negotiator",
   "license_favor": 30,
   "sells": [

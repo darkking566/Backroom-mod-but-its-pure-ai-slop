@@ -50,7 +50,9 @@ public final class L11 {
 		/** A ceiling panel that only looks lit (most of them: real light from every one would be too slow). */
 		LIGHT_PANEL_GLOW(Shape.LIGHT),
 		/** Two blocks long (core/LongBedBlock): the code's top bit marks the foot. */
-		BED_DOUBLE(Shape.BED), BED_SINGLE(Shape.BED), BED_HOTEL(Shape.BED), BED_HOSPITAL(Shape.BED);
+		BED_DOUBLE(Shape.BED), BED_SINGLE(Shape.BED), BED_HOTEL(Shape.BED), BED_HOSPITAL(Shape.BED),
+		/** An organization's headquarters door (headquarters/OutpostDoorBlock): the tint picks Level11Bases.DOOR_ORGS, the top bit the upper half. */
+		OUTPOST_DOOR(Shape.OUTPOST);
 
 		public final Shape shape;
 
@@ -65,7 +67,7 @@ public final class L11 {
 
 	/** How a {@link Mat} becomes a block (see {@link Level11Blocks}). */
 	public enum Shape {
-		AIR, CUBE, TINTED, PILLAR, GLASS, LEAVES, PLANT, WATER, STAIRS, RAIL, DOOR, FACING, LIGHT, BED
+		AIR, CUBE, TINTED, PILLAR, GLASS, LEAVES, PLANT, WATER, STAIRS, RAIL, DOOR, FACING, LIGHT, BED, OUTPOST
 	}
 
 	public static int of(Mat mat) {

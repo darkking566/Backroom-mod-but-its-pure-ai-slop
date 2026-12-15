@@ -733,7 +733,7 @@ def main():
     names = []
     for i, (mat, shape) in enumerate(mats()):
         n = mat.lower()
-        if shape in ("AIR", "WATER", "BED") or n == "bedrock":
+        if shape in ("AIR", "WATER", "BED", "OUTPOST") or n == "bedrock":
             continue  # beds: tools/make_level11_props.py and tools/make_long_beds.py
         name = "l11_" + n
         seed = 11000 + i * 17

@@ -58,7 +58,7 @@ public final class Level11Blocks {
 	public static void register() {
 		if (!BLOCKS.isEmpty()) return;
 		for (Mat m : Mat.values()) {
-			if (m.shape == L11.Shape.AIR || m.shape == L11.Shape.WATER || m == Mat.BEDROCK) continue;
+			if (m.shape == L11.Shape.AIR || m.shape == L11.Shape.WATER || m.shape == L11.Shape.OUTPOST || m == Mat.BEDROCK) continue;
 			BLOCKS.put(m, make(m));
 		}
 		List<Level11Props.Prop> all = Level11Props.all();
@@ -161,6 +161,10 @@ public final class Level11Blocks {
 		if (m == Mat.AIR) return Blocks.AIR.defaultBlockState();
 		if (m == Mat.WATER) return Blocks.WATER.defaultBlockState();
 		if (m == Mat.BEDROCK) return Blocks.BEDROCK.defaultBlockState();
+		if (m == Mat.OUTPOST_DOOR) {
+			return dev.noclip.backrooms.headquarters.OutpostDoorBlock.of(Level11Bases.DOOR_ORGS.get(L11.tint(code)), L11.isTop(code),
+					face.getAxis() == Direction.Axis.Z ? Direction.Axis.X : Direction.Axis.Z);
+		}
 		BlockState s = BLOCKS.get(m).defaultBlockState();
 		switch (m.shape) {
 			case TINTED -> s = s.setValue(Level11TintedBlock.TINT, L11.tint(code));

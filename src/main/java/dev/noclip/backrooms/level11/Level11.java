@@ -54,5 +54,6 @@ public final class Level11 {
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("level_11"), Level11ChunkGenerator.CODEC);
 		BackroomsDimensions.registerSpec(KEY, Level11ChunkGenerator::new);
 		LevelExits.open(KEY, Level11Travel::enter);
+		Level11Camp.register();
 	}
 }

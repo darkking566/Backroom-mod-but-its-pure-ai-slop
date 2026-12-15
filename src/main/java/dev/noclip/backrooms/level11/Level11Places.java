@@ -19,8 +19,12 @@ final class Level11Places {
 	/** The cell of M.E.G. Beta base (B15), west of the capital. */
 	static final int BETA_I = -9, BETA_J = 3;
 
+	private static final Level11Sites.Site[] BASES = java.util.Arrays.stream(Level11Bases.Base.values()).map(Level11Bases::site)
+			.toArray(Level11Sites.Site[]::new);
+
 	static Level11Sites.@Nullable Site at(long seed, int i, int j) {
-		return null;
+		Level11Bases.Base base = Level11Bases.at(i, j);
+		return base == null ? null : BASES[base.ordinal()];
 	}
 
 	/** {x, z, yaw} for a player arriving from this level, or null for the default (the capital's boulevard). */

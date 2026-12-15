@@ -41,6 +41,8 @@ public final class Level11ClientTest implements FabricClientGameTest {
 			if (TestFilter.section("interiors")) interiors(context, game);
 			if (TestFilter.section("night")) night(context, game);
 			if (TestFilter.section("perf")) perf(context, game);
+			// last: it ends at M.E.G.'s headquarters
+			if (TestFilter.section("bases")) bases(context, game);
 
 			server.runOnServer(s -> player(s).setGameMode(GameType.SPECTATOR));
 			server.runOnServer(s -> LevelExits.fallInto(player(s), "0"));
@@ -343,5 +345,94 @@ public final class Level11ClientTest implements FabricClientGameTest {
 
 	static ServerPlayer player(MinecraftServer server) {
 		return server.getPlayerList().getPlayers().getFirst();
+	}
+
+	/**
+	 * B14–B17: each base filled with its people the first time someone comes (主檔第三節 5: four or more), seen from
+	 * outside its gate; U.E.C. walks an M.E.G. member back out; through Beta base's door to M.E.G.'s headquarters.
+	 */
+	private static void bases(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		for (Level11Bases.Base base : Level11Bases.Base.values()) {
+			server.runOnServer(s -> {
+				ServerLevel level = (ServerLevel) player(s).level();
+				Level11Bases.Frame f = Level11Bases.frame(seed(level), base);
+				int u = f.w() / 2, v = -6;
+				// outside the gate, up a little, looking in
+				put(s, f.x(u, v) + 0.5, Level11Layout.GROUND + 4, f.z(u, v) + 0.5, Level11Places.yaw(f.in()), 14);
+			});
+			int roster = server.computeOnServer(s -> Level11Bases.spots(seed((ServerLevel) player(s).level()), base).size());
+			server.waitFor(s -> Level11Camp.people((ServerLevel) player(s).level(), seed((ServerLevel) player(s).level()), base).size() >= roster, 400);
+			int n = server.computeOnServer(s -> Level11Camp.people((ServerLevel) player(s).level(), seed((ServerLevel) player(s).level()), base).size());
+			if (n < 4 || n != roster) throw new IllegalStateException(base + " has " + n + " people of " + roster);
+			shoot(context, game, "l11_b14_base_" + base.name().toLowerCase());
+		}
+		// the capital's rations: once a day, with the handbook the first time
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.getInventory().clearContent();
+			Level11Camp.ration(p);
+			int bread = p.getInventory().countItem(net.minecraft.world.item.Items.BREAD);
+			boolean book = p.getInventory().contains(st -> st.is(net.minecraft.world.item.Items.WRITTEN_BOOK));
+			Level11Camp.ration(p);
+			int again = p.getInventory().countItem(net.minecraft.world.item.Items.BREAD);
+			if (bread != 4 || !book || again != 4) throw new IllegalStateException("Rations: " + bread + " bread, handbook " + book + ", then " + again);
+		});
+		// U.E.C.'s gate: an M.E.G. member stepping inside is walked back out
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			dev.noclip.backrooms.core.org.Orgs.update(p, st -> st.join(dev.noclip.backrooms.core.org.Orgs.book(), "meg"));
+			p.setGameMode(GameType.SURVIVAL);
+			p.getAbilities().flying = false;
+			Level11Bases.Frame f = Level11Bases.frame(seed(level), Level11Bases.Base.UEC);
+			p.teleportTo(level, f.x(f.w() / 2, 6) + 0.5, Level11Layout.GROUND + 1, f.z(f.w() / 2, 6) + 0.5, Set.of(), 0, 0, true);
+		});
+		context.waitTicks(30);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			Level11Bases.Frame f = Level11Bases.frame(seed(level), Level11Bases.Base.UEC);
+			int[] local = f.local(p.getBlockX(), p.getBlockZ());
+			if (local[1] >= 0) throw new IllegalStateException("An M.E.G. member is still inside Thebes at " + p.blockPosition());
+			p.setGameMode(GameType.CREATIVE);
+		});
+		// Beta base's door: M.E.G.'s, and through it to the headquarters, remembering Level 11
+		BlockPos door = server.computeOnServer(s -> {
+			ServerLevel level = (ServerLevel) player(s).level();
+			long seed = seed(level);
+			Level11Bases.Frame f = Level11Bases.frame(seed, Level11Bases.Base.BETA);
+			for (int u = 0; u < f.w(); u++) {
+				for (int v = 0; v < f.d(); v++) {
+					BlockPos at = new BlockPos(f.x(u, v), Level11Layout.GROUND + 1, f.z(u, v));
+					level.getChunk(at);
+					BlockState st = level.getBlockState(at);
+					if (st.is(dev.noclip.backrooms.headquarters.OutpostDoors.DOOR)) {
+						if (!dev.noclip.backrooms.headquarters.OutpostDoorBlock.org(st).equals("meg")) throw new IllegalStateException("Not M.E.G.'s door: " + st);
+						return at;
+					}
+				}
+			}
+			throw new IllegalStateException("No headquarters door in Beta base");
+		});
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ServerLevel level = (ServerLevel) p.level();
+			Level11Bases.Frame f = Level11Bases.frame(seed(level), Level11Bases.Base.BETA);
+			int[] local = f.local(door.getX(), door.getZ());
+			put(s, f.x(local[0], local[1] - 3) + 0.5, door.getY(), f.z(local[0], local[1] - 3) + 0.5, Level11Places.yaw(f.in()), 5);
+		});
+		far(context);
+		shoot(context, game, "l11_b15_hq_door");
+		server.runOnServer(s -> player(s).level().getBlockState(door).useWithoutItem(player(s).level(), player(s),
+				new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(door), net.minecraft.core.Direction.UP, door, false)));
+		context.waitTicks(60);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			if (!dev.noclip.backrooms.headquarters.Headquarters.is(p.level())) throw new IllegalStateException("Not at the headquarters: " + p.level().dimension());
+			if (!Level11.KEY.equals(p.getAttached(dev.noclip.backrooms.headquarters.Headquarters.CAME_FROM))) {
+				throw new IllegalStateException("Came from " + p.getAttached(dev.noclip.backrooms.headquarters.Headquarters.CAME_FROM));
+			}
+		});
 	}
 }

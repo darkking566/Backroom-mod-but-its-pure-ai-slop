@@ -78,6 +78,45 @@ ON = {"pc": "電腦", "crt": "老電腦", "laptop": "筆電", "papers": "文件"
 MESSAGES = {
     "message.noclip_backrooms.level11.lift_top": ("The lift goes no higher.", "電梯到頂了。"),
     "message.noclip_backrooms.level11.lift_bottom": ("The lift goes no lower.", "電梯到底了。"),
+    # the bases (B14–B17): who works there, their stalls, the rations and U.E.C.'s gate
+    "resident.noclip_backrooms.l11_food": ("Food Stall Keeper", "熟食攤老闆"),
+    "resident.noclip_backrooms.l11_goods": ("Sundries Seller", "雜貨攤販"),
+    "resident.noclip_backrooms.l11_ration": ("Ration Clerk", "免費物資登記員"),
+    "resident.noclip_backrooms.l11_foreman": ("Remodeling Co. Foreman", "裝修公司工頭"),
+    "resident.noclip_backrooms.l11_resident": ("Capital Resident", "首都居民"),
+    "resident.noclip_backrooms.l11_meg_quartermaster": ("Beta Base Quartermaster", "Beta 基地軍需官"),
+    "resident.noclip_backrooms.l11_meg_guard": ("Beta Base Guard", "Beta 基地守衛"),
+    "resident.noclip_backrooms.l11_meg_sorter": ("Salvage Sorter", "物資分揀員"),
+    "resident.noclip_backrooms.l11_meg_medic": ("Beta Base Medic", "Beta 基地醫護"),
+    "resident.noclip_backrooms.l11_amber_teacher": ("Amber Camp Teacher", "琥珀營老師"),
+    "resident.noclip_backrooms.l11_amber_newcomer": ("New Arrival", "新來的人"),
+    "resident.noclip_backrooms.l11_amber_cook": ("Amber Camp Cook", "琥珀營廚工"),
+    "resident.noclip_backrooms.l11_bntg_guard": ("Square Gate Guard", "廣場入口守衛"),
+    "resident.noclip_backrooms.l11_bntg_stall": ("Square Stall Keeper", "廣場攤販"),
+    "resident.noclip_backrooms.l11_uec_guard": ("Thebes Gate Guard", "底比斯守衛"),
+    "resident.noclip_backrooms.l11_uec_farmer": ("Thebes Farmer", "底比斯農人"),
+    "resident.noclip_backrooms.l11_uec_smith": ("Thebes Smith", "底比斯工匠"),
+    "guild.noclip_backrooms.role.l11_food": ("Food Stall", "熟食攤"),
+    "guild.noclip_backrooms.role.l11_goods": ("Sundries Stall", "雜貨攤"),
+    "guild.noclip_backrooms.role.l11_ration": ("Free Rations", "免費物資點"),
+    "message.noclip_backrooms.npc_life.role.l11_food": ("[Food] Bread, potatoes, something hot. The city never runs out, nobody knows why. Right-click me.",
+                                                        "［熟食］麵包、馬鈴薯、熱的東西。這城市的吃的從來不會斷，沒人知道為什麼。右鍵找我。"),
+    "message.noclip_backrooms.npc_life.role.l11_goods": ("[Sundries] Torches, paper, string, batteries. Right-click me.",
+                                                         "［雜貨］火把、紙、繩子、電池。右鍵找我。"),
+    "message.noclip_backrooms.npc_life.role.l11_ration": ("[Free rations] Once a day, food for everyone, a shirt if you have none. Right-click me.",
+                                                          "［免費物資］每人每天一份吃的，沒衣服的給件衣服。右鍵找我。"),
+    "message.noclip_backrooms.l11.ration.given": ("The clerk writes your name down and hands over today's share. \"Same time tomorrow.\"",
+                                                  "登記員寫下你的名字，遞給你今天那份。「明天同一時間再來。」"),
+    "message.noclip_backrooms.l11.ration.again": ("\"You've had today's. Everyone gets one.\"", "「你今天領過了。每個人一份。」"),
+    "book.noclip_backrooms.l11_handbook.title": ("Living in the Capital", "首都生活須知"),
+    "book.noclip_backrooms.l11_handbook.page1": ("Welcome to the capital. The lights here stay on and the food never runs out. Come to the clerk at the market gate once a day for your free share.",
+                                                 "歡迎來到首都。這裡的燈不會熄，吃的不會斷。每天到市場入口找登記員，領一份免費的。"),
+    "book.noclip_backrooms.l11_handbook.page2": ("Work gets you a bed. The boards have jobs. Don't walk alone into blocks the lights don't reach after dark.",
+                                                 "有工作就有床睡。公告欄上有委託。天黑以後，不要一個人走進燈照不到的街區。"),
+    "book.noclip_backrooms.l11_handbook.page3": ("Footsteps behind you: don't turn round, walk to where the people are. The streets change when nobody looks. Learn your way back.",
+                                                 "聽到身後有腳步聲，別回頭，往人多的地方走。沒人看的時候，街會變。記住回來的路。"),
+    "message.noclip_backrooms.l11.uec.turned_away": ("The guards walk you back out of the gate. \"Not M.E.G. Not here.\"",
+                                                     "守衛把你架出大門。「M.E.G. 的人，這裡不收。」"),
 }
 
 
@@ -104,7 +143,7 @@ def en_name(name):
 def main():
     src = JAVA.read_text(encoding="utf-8")
     body = src[src.index("public enum Mat {"):src.index("public final Shape shape;")]
-    names = [m.lower() for m, shape in re.findall(r"([A-Z_0-9]+)\(Shape\.([A-Z]+)\)", body) if shape not in ("AIR", "WATER") and m != "BEDROCK"]
+    names = [m.lower() for m, shape in re.findall(r"([A-Z_0-9]+)\(Shape\.([A-Z]+)\)", body) if shape not in ("AIR", "WATER", "OUTPOST") and m != "BEDROCK"]
     names += [p["name"] for p in json.loads(PROPS.read_text(encoding="utf-8"))]
     for lang, pick in (("en_us", 0), ("zh_tw", 1)):
         path = LANG / f"{lang}.json"

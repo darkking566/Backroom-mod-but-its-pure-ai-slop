@@ -1,0 +1,9 @@
+{
+  "sells": [
+    {"item": "minecraft:torch", "count": 16, "price": 4},
+    {"item": "minecraft:paper", "count": 8, "price": 4},
+    {"item": "minecraft:string", "count": 8, "price": 5},
+    {"item": "noclip_backrooms:battery_cell", "count": 2, "price": 12},
+    {"item": "noclip_backrooms:bandage", "count": 2, "price": 18}
+  ]
+}
