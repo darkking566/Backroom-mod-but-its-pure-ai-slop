@@ -56,5 +56,6 @@ public final class Level11 {
 		LevelExits.open(KEY, Level11Travel::enter);
 		Level11Camp.register();
 		Level11ExitWatch.register();
+		Level11Monsters.register();
 	}
 }

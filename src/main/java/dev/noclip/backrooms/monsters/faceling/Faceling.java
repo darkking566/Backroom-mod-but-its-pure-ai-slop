@@ -1,5 +1,6 @@
 package dev.noclip.backrooms.monsters.faceling;
 
+import dev.noclip.backrooms.core.BackroomsDimensions;
 import dev.noclip.backrooms.monsters.Tuning;
 import dev.noclip.backrooms.level1.Level1Items;
 import net.minecraft.ChatFormatting;
@@ -95,6 +96,13 @@ public class Faceling extends PathfinderMob {
 		if (hostile) setAiState(STATE_AGGRO);
 	}
 
+	/** Provokes this Faceling against a single target for {@code ticks} ticks without turning it permanently hostile. */
+	public void provoke(LivingEntity target, int ticks) {
+		setTarget(target);
+		angerTicks = Math.max(angerTicks, ticks);
+		setAiState(STATE_AGGRO);
+	}
+
 	public static AttributeSupplier.Builder createAttributes() {
 		return Monster.createMonsterAttributes()
 				.add(Attributes.MAX_HEALTH, Tuning.hp(26))
@@ -125,7 +133,12 @@ public class Faceling extends PathfinderMob {
 		goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.72));
 		goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8));
 		goalSelector.addGoal(7, new RandomLookAroundGoal(this));
-		targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
+		targetSelector.addGoal(1, new HurtByTargetGoal(this) {
+			@Override
+			protected void alertOthers() {
+				if (!BackroomsDimensions.is(mob.level(), "11")) super.alertOthers();
+			}
+		}.setAlertOthers());
 		targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, (entity, level) -> hostile));
 	}
 

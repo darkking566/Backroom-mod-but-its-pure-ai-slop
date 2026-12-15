@@ -71,6 +71,7 @@ public class Hound extends Monster {
 		goalSelector.addGoal(7, new RandomLookAroundGoal(this));
 		targetSelector.addGoal(1, new HurtByTargetGoal(this));
 		targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, (entity, lvl) -> {
+			if (BackroomsDimensions.is(lvl, "11")) return false;
 			if (!BackroomsDimensions.is(lvl, "9") || !(entity instanceof Player p)) return true;
 			double range = l9DetectRange(lvl.getBrightness(LightLayer.BLOCK, p.blockPosition()),
 					p.getHealth() / Math.max(1.0F, p.getMaxHealth()), p.isCrouching(), isHoldingLight(p));

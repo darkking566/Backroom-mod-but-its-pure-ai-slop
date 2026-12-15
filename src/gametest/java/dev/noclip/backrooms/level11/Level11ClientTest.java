@@ -41,6 +41,7 @@ public final class Level11ClientTest implements FabricClientGameTest {
 			if (TestFilter.section("interiors")) interiors(context, game);
 			if (TestFilter.section("night")) night(context, game);
 			if (TestFilter.section("perf")) perf(context, game);
+			if (TestFilter.section("monsters")) monsters(context, game);
 			if (TestFilter.section("exits")) exits(context, game);
 			// last: it ends at M.E.G.'s headquarters
 			if (TestFilter.section("bases")) bases(context, game);
@@ -637,5 +638,68 @@ public final class Level11ClientTest implements FabricClientGameTest {
 		});
 		server.waitFor(s -> dev.noclip.backrooms.core.BackroomsDimensions.is(player(s).level(), "10"), 200);
 		back(context, game);
+	}
+
+	/** B18: Level 11 effect (calm until hurt; only that mob attacks) and U.E.C. guards shooting entities near Thebes. */
+	private static void monsters(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		var diffBefore = new net.minecraft.world.Difficulty[1];
+		var h1 = new dev.noclip.backrooms.monsters.hound.Hound[1];
+		var h2 = new dev.noclip.backrooms.monsters.hound.Hound[1];
+		server.runOnServer(s -> {
+			diffBefore[0] = s.getWorldData().getDifficulty();
+			s.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+			ServerLevel level = (ServerLevel) player(s).level();
+			put(s, -8.5, Level11Layout.GROUND + 1, 80.5, 0, 0);
+			survival(s);
+			player(s).setInvulnerable(false);
+			h1[0] = dev.noclip.backrooms.monsters.Monsters.HOUND.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+			h2[0] = dev.noclip.backrooms.monsters.Monsters.HOUND.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+			h1[0].snapTo(-8.5, Level11Layout.GROUND + 1, 86.5, 180, 0);
+			h2[0].snapTo(-6.5, Level11Layout.GROUND + 1, 86.5, 180, 0);
+			level.addFreshEntity(h1[0]);
+			level.addFreshEntity(h2[0]);
+			h1[0].addTag(Level11Monsters.TAG);
+			h2[0].addTag(Level11Monsters.TAG);
+		});
+		context.waitTicks(35);
+		server.runOnServer(s -> {
+			if (!h1[0].isAlive() || !h2[0].isAlive()) throw new IllegalStateException("Hounds missing before provoke");
+			if (h1[0].getTarget() != null || h2[0].getTarget() != null) {
+				throw new IllegalStateException("Unprovoked hound targeted player: " + h1[0].getTarget() + " / " + h2[0].getTarget());
+			}
+			// Provoking h1 makes only h1 attack; h2 keeps its own calm
+			h1[0].hurtServer((ServerLevel) h1[0].level(), player(s).damageSources().playerAttack(player(s)), 1.0F);
+		});
+		context.waitTicks(20);
+		server.runOnServer(s -> {
+			if (h1[0].getTarget() != player(s)) throw new IllegalStateException("Provoked hound did not target player: " + h1[0].getTarget());
+			if (h2[0].getTarget() != null) throw new IllegalStateException("Calm second hound joined the grudge");
+			h1[0].discard();
+			h2[0].discard();
+			player(s).setInvulnerable(true);
+		});
+		// U.E.C. guards shoot a hound spawned outside Thebes's wall
+		var uecHound = new dev.noclip.backrooms.monsters.hound.Hound[1];
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.CREATIVE);
+			Level11Bases.Frame f = Level11Bases.frame(seed((ServerLevel) p.level()), Level11Bases.Base.UEC);
+			int u = f.w() / 2;
+			put(s, f.x(u, -4) + 0.5, Level11Layout.GROUND + 4, f.z(u, -4) + 0.5, Level11Places.yaw(f.in()), 12);
+		});
+		far(context);
+		server.waitFor(s -> !Level11Camp.people((ServerLevel) player(s).level(), seed((ServerLevel) player(s).level()), Level11Bases.Base.UEC).isEmpty(), 400);
+		server.runOnServer(s -> {
+			ServerLevel level = (ServerLevel) player(s).level();
+			Level11Bases.Frame f = Level11Bases.frame(seed(level), Level11Bases.Base.UEC);
+			int u = f.w() / 2;
+			uecHound[0] = dev.noclip.backrooms.monsters.Monsters.HOUND.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+			uecHound[0].snapTo(f.x(u, -2) + 0.5, Level11Layout.GROUND + 1, f.z(u, -2) + 0.5, 0, 0);
+			level.addFreshEntity(uecHound[0]);
+			uecHound[0].addTag(Level11Monsters.TAG);
+		});
+		server.waitFor(s -> !uecHound[0].isAlive(), 200);
+		server.runOnServer(s -> s.setDifficulty(diffBefore[0], true));
 	}
 }
