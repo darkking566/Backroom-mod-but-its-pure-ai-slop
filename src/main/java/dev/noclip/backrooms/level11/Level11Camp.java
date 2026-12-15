@@ -130,6 +130,7 @@ public final class Level11Camp {
 					&& p.blockPosition().closerThan(middle, NEAR));
 			if (near) Newcomers.fill(level, place(level, seed, base));
 		}
+		Level11Crowd.tick(level, seed);
 	}
 
 	static BlockPos middle(long seed, Base base) {

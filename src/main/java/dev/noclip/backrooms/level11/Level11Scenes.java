@@ -515,6 +515,25 @@ public final class Level11Scenes {
 				}
 			}
 			case "F07" -> {
+				// bare brick infill bands above and below each row of openings: red brick, raw brick, render, by block
+				Mat[] skins = {Mat.BRICK_RED, Mat.BRICK_RAW, Mat.STUCCO};
+				int kb = 0;
+				for (Building b : cell.buildings()) {
+					int skin = of(skins[kb++ % skins.length]);
+					for (int fl = 1; fl < b.floors(); fl++) {
+						for (int dy : new int[] {1, 3}) {
+							int y = b.floorY(fl) + dy;
+							for (int x = b.x0(); x <= b.x1(); x++) {
+								sink.set(x, y, b.z0(), skin);
+								sink.set(x, y, b.z1(), skin);
+							}
+							for (int z = b.z0(); z <= b.z1(); z++) {
+								sink.set(b.x0(), y, z, skin);
+								sink.set(b.x1(), y, z, skin);
+							}
+						}
+					}
+				}
 				// what sits on the roofs: a water tank, an AC box or two, sacks and planks left from building
 				String[] junk = {"cement_bags", "plank_stack", "barrel", "rebar_bundle", "pallet", "crate"};
 				int k = 0;
