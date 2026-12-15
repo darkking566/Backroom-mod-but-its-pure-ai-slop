@@ -272,4 +272,29 @@ class Level11LayoutTest {
 		System.out.printf("Level 11 plan: %.2f ms average, %.2f ms p95 per chunk%n", avg, p95);
 		assertTrue(avg < 8 && p95 < 20, String.format("too slow: %.2f avg, %.2f p95", avg, p95));
 	}
+
+	/** B02: each way in lands on open ground outside every building, each somewhere of its own. */
+	@Test
+	void everyWayInLandsOnOpenGround() {
+		for (long seed : SEEDS) {
+			java.util.Set<String> seen = new java.util.HashSet<>();
+			for (String from : new String[] {null, "3", "4", "9", "10"}) {
+				int[] at = Level11Travel.spot(seed, from, 0, 0);
+				Level11Plan.ColumnSink c = Level11Plan.column(seed, at[0], at[1]);
+				int ground = c.at(Level11Layout.GROUND);
+				assertTrue(ground != L11.AIR && !L11.isProp(ground) && L11.mat(ground) != L11.Mat.WATER,
+						"from " + from + " lands on " + ground + " at " + at[0] + "," + at[1]);
+				for (int y = Level11Layout.GROUND + 1; y <= Level11Layout.GROUND + 2; y++) {
+					int code = c.at(y);
+					assertTrue(code == L11.AIR || L11.isProp(code) && !Level11Props.of(code).solid()
+							|| !L11.isProp(code) && L11.mat(code).shape == L11.Shape.PLANT,
+							"from " + from + " stands in " + code + " at " + at[0] + "," + y + "," + at[1]);
+				}
+				for (Building b : Level11Layout.cellAt(seed, at[0], at[1]).buildings()) {
+					assertFalse(b.contains(at[0], at[1]), "from " + from + " lands inside " + b);
+				}
+				assertTrue(seen.add(at[0] + "," + at[1]), "from " + from + " shares a landing");
+			}
+		}
+	}
 }
