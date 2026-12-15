@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Level11StreetShift {
 	public enum ShiftKind {
-		CAR, BILLBOARD, ROADWORK
+		CAR, BILLBOARD, ROADWORK, CORNER_ERA
 	}
 
 	static final double MIN_DIST = 24.0, FAR_DIST = 56.0, MAX_LOOK_DOT = 0.25;
@@ -113,7 +113,17 @@ public final class Level11StreetShift {
 			case CAR -> shiftCar(level, anchor, seed, rng);
 			case BILLBOARD -> shiftBillboard(level, anchor, seed, rng);
 			case ROADWORK -> shiftRoadwork(level, anchor, seed, rng);
+			case CORNER_ERA -> shiftCornerEra(level, seed);
 		};
+	}
+
+	private static boolean shiftCornerEra(ServerLevel level, long seed) {
+		Level11Scenes.Scene w07 = Level11Scenes.standard("W07");
+		if (w07 == null) return false;
+		BlockPos mid = new BlockPos(w07.i() * Level11Layout.P + 32, Level11Layout.GROUND + 4, w07.j() * Level11Layout.P + 32);
+		if (!level.isLoaded(mid) || !nobodyLooking(level, mid)) return false;
+		Level11Scenes.applyEra(level, seed, Level11Scenes.currentEra(level) + 1);
+		return true;
 	}
 
 	private static boolean matchesPlan(long seed, ServerLevel level, BlockPos pos) {

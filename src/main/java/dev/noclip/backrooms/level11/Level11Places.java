@@ -24,7 +24,8 @@ final class Level11Places {
 
 	static Level11Sites.@Nullable Site at(long seed, int i, int j) {
 		Level11Bases.Base base = Level11Bases.at(i, j);
-		return base == null ? null : BASES[base.ordinal()];
+		if (base != null) return BASES[base.ordinal()];
+		return Level11Scenes.siteAt(i, j);
 	}
 
 	/** {x, z, yaw} for a player arriving from this level, or null for the default (the capital's boulevard). */

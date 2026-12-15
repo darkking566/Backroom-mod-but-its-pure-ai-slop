@@ -125,7 +125,10 @@ public final class Level11Floors {
 			};
 		}
 		if (a.tower && floor % 15 == 14) return Use.MECH;
-		if (a == Arch.UNFINISHED && floor >= built(b)) return Use.RAW;
+		if (a == Arch.UNFINISHED && (floor >= built(b) || (b.dead() && floor == 2)
+				|| (!b.dead() && floor == 4 && Level11Scenes.isSceneCell(Level11Layout.cellOf(b.x0()), Level11Layout.cellOf(b.z0()))))) {
+			return Use.RAW;
+		}
 		if (b.dead() && floor > 0 && unit(seed, s, 93, 493) < 0.12) return Use.RAW;
 		if (b.dead() && unit(seed, s, 2, 402) < 0.3) return Use.VACANT;
 		if (unit(seed, s, 3, 403) < 0.07) return Use.VACANT;

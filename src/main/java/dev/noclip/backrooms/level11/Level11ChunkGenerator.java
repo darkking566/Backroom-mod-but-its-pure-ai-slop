@@ -60,6 +60,14 @@ final class Level11ChunkGenerator extends ChunkGenerator {
 		}
 
 		@Override
+		public void clear(int x, int y, int z) {
+			if (x < minX || x > minX + 15 || z < minZ || z > minZ + 15 || y < Level11Layout.MIN_Y || y > Level11Layout.MAX_Y) return;
+			LevelChunkSection section = chunk.getSection(chunk.getSectionIndex(y));
+			if (section.hasOnlyAir()) return;
+			section.setBlockState(x & 15, y & 15, z & 15, Blocks.AIR.defaultBlockState(), false);
+		}
+
+		@Override
 		public int minX() {
 			return minX;
 		}

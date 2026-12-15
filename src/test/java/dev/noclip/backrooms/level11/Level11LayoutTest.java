@@ -44,6 +44,12 @@ class Level11LayoutTest {
 			codes[index(x, y, z)] = code;
 		}
 
+		@Override
+		public void clear(int x, int y, int z) {
+			if (x < x0 || x > x1 || z < z0 || z > z1 || y < Level11Layout.MIN_Y || y > Level11Layout.MAX_Y) return;
+			codes[index(x, y, z)] = L11.AIR;
+		}
+
 		int at(int x, int y, int z) {
 			if (x < x0 || x > x1 || z < z0 || z > z1 || y < Level11Layout.MIN_Y || y > Level11Layout.MAX_Y) return L11.AIR;
 			return codes[index(x, y, z)];

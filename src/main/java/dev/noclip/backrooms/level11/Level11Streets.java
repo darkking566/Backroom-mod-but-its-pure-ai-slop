@@ -146,9 +146,10 @@ public final class Level11Streets {
 			}
 		}
 		sink.set(x, GROUND, z, L11.of(m, face));
-		// parked cars along non-arterial hub/edge curb lanes (never on crossings, exit street, trails or bases)
+		// parked cars along non-arterial hub/edge curb lanes (never on crossings, exit street, trails, scenes or bases)
 		if (ring != Ring.DEAD && !(s.inX() && s.inZ()) && half == 6 && across == -half + sw && !onExitStreetBox(x, z)
-				&& Level11Bases.around(x, z) == null) {
+				&& Level11Bases.around(x, z) == null && !Level11Scenes.isSceneCell(s.lx(), s.lz())
+				&& !Level11Scenes.isSceneCell(s.lx() - 1, s.lz() - 1)) {
 			int seg = Math.floorMod(at, P);
 			boolean slot = along ? (seg == 12 || seg == 42) : (seg == 14 || seg == 44);
 			if (slot && unit(seed, x, z, 309) < 0.14) {

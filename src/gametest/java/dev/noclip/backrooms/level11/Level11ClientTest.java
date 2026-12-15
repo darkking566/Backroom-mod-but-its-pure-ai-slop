@@ -45,6 +45,7 @@ public final class Level11ClientTest implements FabricClientGameTest {
 			if (TestFilter.section("streetshift")) streetshift(context, game);
 			if (TestFilter.section("deadcity")) deadcity(context, game);
 			if (TestFilter.section("exits")) exits(context, game);
+			if (TestFilter.section("scenes")) scenes(context, game);
 			// last: it ends at M.E.G.'s headquarters
 			if (TestFilter.section("bases")) bases(context, game);
 
@@ -826,6 +827,73 @@ public final class Level11ClientTest implements FabricClientGameTest {
 		} finally {
 			Level11DeadCity.witherTicks = prevWither;
 			Level11DeadCity.pollutionSeconds = prevPollute;
+		}
+	}
+
+	/** B23–B25: shoots every selected reference scene (or -Pscene=W01) and checks no shot is all black or all sky. */
+	private static void scenes(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		String only = System.getenv("NOCLIP_SCENE");
+		for (Level11Scenes.Scene scene : Level11Scenes.all()) {
+			if (only != null && !only.isBlank() && !only.equalsIgnoreCase(scene.id())) continue;
+			if (scene.id().equals("W07")) {
+				String[] names = {"w07_1921", "w07_1966", "w07_2011"};
+				for (int era = 0; era < 3; era++) {
+					int e = era;
+					server.runOnServer(s -> {
+						ServerLevel level = (ServerLevel) player(s).level();
+						long seed = seed(level);
+						double[] cam = scene.camera(seed);
+						put(s, cam[0], cam[1], cam[2], scene.yaw(), scene.pitch());
+						Level11Scenes.applyEra(level, seed, e);
+						level.dimensionType().defaultClock().ifPresent(c -> s.clockManager().setTotalTicks(c, scene.time()));
+					});
+					far(context);
+					shootScene(context, game, "l11_scene_" + names[era]);
+				}
+				continue;
+			}
+			server.runOnServer(s -> {
+				ServerLevel level = (ServerLevel) player(s).level();
+				long seed = seed(level);
+				double[] cam = scene.camera(seed);
+				put(s, cam[0], cam[1], cam[2], scene.yaw(), scene.pitch());
+				level.dimensionType().defaultClock().ifPresent(c -> s.clockManager().setTotalTicks(c, scene.time()));
+			});
+			far(context);
+			shootScene(context, game, "l11_scene_" + scene.id().toLowerCase(java.util.Locale.ROOT));
+		}
+		server.runCommand("time set 6000");
+	}
+
+	private static void shootScene(ClientGameTestContext context, TestSingleplayerContext game, String name) {
+		shoot(context, game, name);
+		try {
+			var dir = java.nio.file.Path.of("screenshots");
+			java.nio.file.Path shot = null;
+			try (var stream = java.nio.file.Files.list(dir)) {
+				shot = stream.filter(p -> p.getFileName().toString().endsWith(name + "_play.png"))
+						.max(java.util.Comparator.comparingLong(p -> p.toFile().lastModified())).orElse(null);
+			}
+			if (shot == null) return;
+			var img = javax.imageio.ImageIO.read(shot.toFile());
+			if (img == null) return;
+			double sum = 0;
+			int sky = 0, total = 0;
+			for (int y = 0; y < img.getHeight(); y += 8) {
+				for (int x = 0; x < img.getWidth(); x += 8) {
+					int rgb = img.getRGB(x, y);
+					int r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255;
+					sum += 0.299 * r + 0.587 * g + 0.114 * b;
+					if (b > r + 15 && b > 140) sky++;
+					total++;
+				}
+			}
+			double mean = sum / Math.max(1, total);
+			if (mean < 6.0) throw new IllegalStateException(name + " screenshot is near-black (mean=" + mean + ")");
+			if (sky > total * 0.96) throw new IllegalStateException(name + " screenshot is all sky (" + sky + "/" + total + ")");
+		} catch (java.io.IOException e) {
+			throw new IllegalStateException(e);
 		}
 	}
 }

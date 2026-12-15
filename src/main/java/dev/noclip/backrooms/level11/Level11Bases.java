@@ -229,7 +229,13 @@ public final class Level11Bases {
 		if (base == Base.BNTG) neon(p);
 		// M.E.G.'s way to Level 115 (原文): its sign just inside the fence, by the gate
 		if (base == Base.BETA) p.set(mid + GATE_HALF + 2, GROUND + 1, 1, of(Mat.EXIT_SIGN, f.out()));
-		if (base == Base.UEC) farm(p, 3, 12, yd - 9, yd - 3);
+		if (base == Base.UEC) {
+			farm(p, 3, 12, yd - 9, yd - 3);
+			// W15: outer rubble & barrier outside Thebes's gate
+			p.prop(mid - 5, GROUND + 1, -2, "rubble_pile", f.out());
+			p.prop(mid + 5, GROUND + 1, -2, "construction_barrier", f.out());
+			p.prop(mid - 4, GROUND + 1, -3, "broken_chair", f.out());
+		}
 	}
 
 	/** Writes in the base's own frame. */
@@ -349,15 +355,16 @@ public final class Level11Bases {
 		p.set(u0 + 2, GROUND + 3, v0, of(Mat.BILLBOARD, f.out()));
 	}
 
-	/** Neon signs on the fence (B.N.T.G.: a square ringed by neon). */
+	/** Neon signs on the fence (B.N.T.G.: a square ringed by neon, W14). */
 	static void neon(Painter p) {
 		Frame f = p.f();
-		for (int u = 4; u < f.w() - 4; u += 6) {
+		for (int u = 4; u < f.w() - 4; u += 5) {
 			if (Math.abs(u - gateU(f)) <= GATE_HALF + 1) continue;
 			p.set(u, GROUND + 3, 0, of(Mat.NEON, f.out()));
-			p.set(u, GROUND + 4, 0, of(Mat.BILLBOARD, f.out()));
+			p.set(u, GROUND + 4, 0, of(u % 2 == 0 ? Mat.BILLBOARD : Mat.BILLBOARD_ALT, f.out()));
+			p.set(u, GROUND + 5, 0, of(Mat.NEON, f.out()));
 			p.set(u, GROUND + 3, f.d() - 1, of(Mat.NEON, f.in()));
-			p.set(u, GROUND + 4, f.d() - 1, of(Mat.BILLBOARD, f.in()));
+			p.set(u, GROUND + 4, f.d() - 1, of(u % 2 == 0 ? Mat.BILLBOARD_ALT : Mat.BILLBOARD, f.in()));
 		}
 	}
 
@@ -387,6 +394,11 @@ public final class Level11Bases {
 			}
 
 			@Override
+			public void clear(int px, int py, int pz) {
+				if (Level11Layout.cellOf(pz) == cj) sink.clear(px, py, pz);
+			}
+
+			@Override
 			public int minX() {
 				return sink.minX();
 			}
@@ -411,6 +423,9 @@ public final class Level11Bases {
 			own.set(x - 2, deck + 1, z, of(Mat.RAILING, L11.EAST));
 			// not over the top step at either end (the stairs leave the deck eastward there)
 			if (z != za && z != zb) own.set(x + 2, deck + 1, z, of(Mat.RAILING, L11.WEST));
+			if (Math.floorMod(z - za, 6) == 3 && z > za + 1 && z < zb - 1) {
+				Level11Props.place(own, x - 1, deck + 1, z, "planter", L11.EAST);
+			}
 			if ((z - za) % 8 == 0) for (int y = GROUND + 1; y < deck; y++) own.set(x, y, z, of(Mat.COLUMN));
 		}
 		// stairs down at each end, going east into the yard

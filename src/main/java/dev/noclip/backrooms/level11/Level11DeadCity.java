@@ -78,7 +78,7 @@ public final class Level11DeadCity {
 	public static GravityZones.@Nullable Zone gravityAt(long seed, int x, int y, int z) {
 		if (!isDead(x, z)) return null;
 		Cell cell = Level11Layout.cellAt(seed, x, z);
-		if (cell.i() == 0 && cell.j() >= 48) return null;
+		if ((cell.i() == 0 && cell.j() >= 48) || Level11Scenes.isSceneCell(cell.i(), cell.j())) return null;
 		if (PlanNoise.unit(seed, cell.i(), cell.j(), 951) >= 0.08) return null;
 		int pick = PlanNoise.below(seed, cell.i(), cell.j(), 952, 4);
 		Direction dir = switch (pick) {

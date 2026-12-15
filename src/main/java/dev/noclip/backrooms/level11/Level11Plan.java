@@ -46,6 +46,12 @@ public final class Level11Plan {
 		}
 
 		@Override
+		public void clear(int x, int y, int z) {
+			if (x != this.x || z != this.z || y < Level11Layout.MIN_Y || y > Level11Layout.MAX_Y) return;
+			codes[y - Level11Layout.MIN_Y] = L11.AIR;
+		}
+
+		@Override
 		public int minX() {
 			return x;
 		}

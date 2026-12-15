@@ -143,8 +143,12 @@ public final class L11 {
 
 	/** Where a plan writes its blocks: a chunk's sections, a test's box, a single column. */
 	public interface Sink {
-		/** Writes a block; outside the sink's box it is dropped. {@link #AIR} is never written (sinks start empty). */
+		/** Writes a block; outside the sink's box it is dropped. {@link #AIR} is skipped (sinks start empty). */
 		void set(int x, int y, int z, int code);
+
+		/** Explicitly clears a previously written block back to {@link #AIR} (for late room/underground carving). */
+		default void clear(int x, int y, int z) {
+		}
 
 		int minX();
 

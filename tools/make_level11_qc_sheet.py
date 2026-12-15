@@ -27,6 +27,8 @@ H = 360
 
 def find_shot(folder, scene):
     hits = sorted(glob.glob(str(folder / f"*l11_scene_{scene.lower()}_play.png")))
+    if not hits and scene.upper() == "W07":
+        hits = sorted(glob.glob(str(folder / "*l11_scene_w07_1966_play.png")))
     return Path(hits[-1]) if hits else None
 
 
