@@ -102,9 +102,17 @@ public final class Level11Scenes {
 				int[] b = box(this);
 				return new double[] {b[0] + 60.5, GROUND + dy, b[3] - 4.5};
 			}
+			if (id.equals("W03")) {
+				int[] b = box(this);
+				return new double[] {b[0] + 12.5, GROUND + dy, b[3] - W03_D + 28.5};
+			}
+			if (id.equals("W12")) {
+				int[] b = box(this);
+				return new double[] {b[0] + 60.5, GROUND + dy, b[3] - 6.5};
+			}
 			if (id.equals("W02")) {
 				int[] b = box(this);
-				return new double[] {b[0] + 3.5, GROUND + dy, (b[1] + b[3]) / 2 + 0.5};
+				return new double[] {b[0] + 3.5, GROUND + dy, (b[1] + b[3] - P) / 2 + 0.5};
 			}
 			if (id.equals("W04")) {
 				int[] b = box(this);
@@ -209,9 +217,12 @@ public final class Level11Scenes {
 		// Group 1 (B23): W01..W06, W08, W09, F01..F07
 		add("W01", 0, 1, 3.5, 2.2, 40.0, 180, -2, 6000, 50, true, 1);
 		// from a rail platform far across a car park: one free-standing classical block, low brick, an avenue off right
-		add("W02", 2, -5, 0, 6.0, 0, -90, -2, 6000, 50, true, 1, 2, 1, 12);
+		// the row of cells south too (the camera's right), left low, so no towers stand along the avenue (the centre line
+		// stays on the first two rows: hence the - P)
+		add("W02", 2, -5, 0, 6.0, 0, -90, -8, 6000, 50, true, 1, 2, 2, 12);
 		// 12 in front of a strip of one-storey shops, a stone-clad block at left, a mast behind
-		add("W03", 10, 4, 22.0, 2.2, 40.0, 205, -3, 6000, 55, true, 1);
+		// spans the cells north and east too, left open, so only sky and the mast stand behind the shops as in the photo
+		add("W03", 10, 2, 0, 2.2, 0, 205, -3, 6000, 55, true, 1, 1, 2, 12);
 		// on a bridge over the canal, widened east to ~30 of water, glass towers along it
 		add("W04", 7, -4, 0, 6.0, 0, 175, 4, 6000, 60, true, 1, 1, 2, 16);
 		// along the north windows of a raw floor, looking west: window wall right, a column left, the ladder ahead
@@ -236,7 +247,8 @@ public final class Level11Scenes {
 		// from across a crossroads, the 4-storey corner block square on; its era changes between shots
 		add("W07", -4, -6, 0, 2.2, 0, 135, -4, 6000, 50, true, 2, 1, 1, 12);
 		add("W11", -1, 0, 0, 2.2, 0, -90, -6, 6000, 50, true, 2);
-		add("W12", -6, -2, 36.0, 2.2, 57.0, 172, -2, 6000, 50, true, 2);
+		// a court two cells deep and wide: the blocks round it stand 55..95 off, as far as the photo's roof angles put them
+		add("W12", -7, -3, 0, 2.2, 0, 172, -2, 6000, 50, true, 2, 1, 1, 12);
 		// on a raised park walkway bending right, a crowd ahead, four tall blocks rising behind it (their feet hidden by the deck)
 		add("W13", -14, 4, 0, 0, 0, 180, -7, 6000, 50, true, 2, 2, 3, 14);
 		add("W14", 6, -3, 32.0, 2.2, 8.0, 0, -7, 6000, 62, false, 2);
@@ -326,17 +338,22 @@ public final class Level11Scenes {
 					bld(seed, i, j, 1, Arch.OFFICE, ring, x0 + w / 2 + 2, z0 + 2, x1 - 2, z1 - 2, 26, L11.EAST, 6, 1));
 			case "W02" -> {
 				// camera frame: forward +x from the platform, right +z; the avenue runs off at right 12..26
-				int cx = x0 + 3, cz = (z0 + z1) / 2;
-				yield List.of(bld(seed, i, j, 0, Arch.DECO, ring, cx + 62, cz - 44, cx + 94, cz - 12, 16, L11.WEST, 6, 0),
-						bld(seed, i, j, 1, Arch.APARTMENT, ring, cx + 24, cz - 4, cx + 36, cz + 10, 1, L11.WEST, 1, 4),
+				int cx = x0 + 3, cz = (z0 + z1 - P) / 2;
+				// the block 88 off, whole in the frame with its top just under the edge as in the photo; the brick shop 30 off
+				yield List.of(bld(seed, i, j, 0, Arch.DECO, ring, cx + 88, cz - 56, cx + 118, cz - 16, 16, L11.WEST, 6, 0),
+						bld(seed, i, j, 1, Arch.APARTMENT, ring, cx + 30, cz - 4, cx + 42, cz + 8, 1, L11.WEST, 1, 4),
 						bld(seed, i, j, 2, Arch.APARTMENT, ring, cx + 120, cz - 12, cx + 140, cz + 8, 6, L11.WEST, 1, 12),
 						bld(seed, i, j, 3, Arch.APARTMENT, ring, cx + 90, cz + 30, cx + 110, cz + 46, 4, L11.WEST, 1, 4),
 						bld(seed, i, j, 4, Arch.APARTMENT, ring, cx + 125, cz + 30, cx + 150, cz + 50, 3, L11.WEST, 1, 8),
 						bld(seed, i, j, 5, Arch.APARTMENT, ring, cx + 150, cz - 40, cx + 170, cz - 16, 7, L11.WEST, 1, 0));
 			}
-			case "W03" -> List.of(
-					bld(seed, i, j, 0, Arch.STRIP_MALL, ring, x0 + 14, z0 + 3, x1 - 2, z0 + 16, 1, L11.SOUTH, 4, 2),
-					bld(seed, i, j, 1, Arch.APARTMENT, ring, x0 + 1, z0 + 6, x0 + 12, z0 + 24, 2, L11.EAST, 4, 0));
+			case "W03" -> {
+				int oz = z1 - W03_D;
+				// the shops, a lower one set back at their left end, the blank side of a block at the far left
+				yield List.of(bld(seed, i, j, 0, Arch.STRIP_MALL, ring, x0 + 16, oz + 3, x0 + 51, oz + 16, 1, L11.SOUTH, 4, 2),
+						bld(seed, i, j, 1, Arch.APARTMENT, ring, x0 + 1, oz + 4, x0 + 10, oz + 16, 2, L11.EAST, 4, 0),
+						bld(seed, i, j, 2, Arch.SHOPS, ring, x0 + 11, oz + 3, x0 + 15, oz + 12, 1, L11.SOUTH, 6, 0));
+			}
 			case "W04" -> {
 				// along the widened canal's east promenade: a white block with blue bays near, glass towers beyond
 				int bx = i * P + 34;
@@ -373,11 +390,18 @@ public final class Level11Scenes {
 			}
 			case "W10" -> List.of(
 					bld(seed, i, j, 0, Arch.OFFICE_LOW, ring, x0 + 4, z0 + 6, x1 - 4, z1 - 6, 3, L11.SOUTH, 6, 0));
-			case "W12" -> List.of(
-					bld(seed, i, j, 0, Arch.APARTMENT, ring, x0 + 2, z0 + 2, x0 + 24, z0 + 14, 7, L11.SOUTH, 1, 4),
-					bld(seed, i, j, 2, Arch.APARTMENT, ring, x0 + 26, z0 + 2, x1 - 2, z0 + 14, 6, L11.SOUTH, 3, 4),
-					bld(seed, i, j, 1, Arch.APARTMENT, ring, x0 + 2, z0 + 16, x0 + 14, z1 - 4, 7, L11.EAST, 1, 4),
-					bld(seed, i, j, 3, Arch.APARTMENT, ring, x1 - 10, z0 + 16, x1 - 2, z1 - 20, 8, L11.WEST, 1, 4));
+			case "W12" -> {
+				// from the camera ({left, right, back, front} forward of it, read off the photo's angles): the brick block at
+				// left, the grey one behind it, the long brick one right of centre, and a nearer brick one at the right edge
+				int cx = x0 + 60, cz = z1 - 7;
+				int[][] t = {{-52, -29, 69, 55}, {-37, -5, 84, 70}, {-6, 28, 97, 85}, {20, 34, 74, 60}};
+				int[] style = {1, 7, 1, 4};
+				List<Building> list = new ArrayList<>();
+				for (int k = 0; k < t.length; k++) {
+					list.add(bld(seed, i, j, k, Arch.APARTMENT, ring, cx + t[k][0], cz - t[k][2], cx + t[k][1], cz - t[k][3], 7, L11.SOUTH, style[k], 4));
+				}
+				yield list;
+			}
 			case "W16" -> {
 				// the tower's 20-floor shaft at the back, a row of 4-floor dark blocks 30 in front of it
 				int mx = (x0 + x1) / 2;
@@ -519,6 +543,9 @@ public final class Level11Scenes {
 	private static final int[][] W13_BLD = {{-46, -7, 134, 110, 15}, {-14, 14, 196, 172, 25}, {6, 46, 140, 116, 12}, {20, 48, 100, 78, 7},
 			{-38, -10, 76, 62, 3}};
 
+	/** W03: the old cell's depth, the shops placed from the span's south edge back. */
+	private static final int W03_D = 54;
+
 	/** W13's walkway: {path centre x, camera z, z where the bend starts, bend radius, deck y}. */
 	static int[] w13(int[] box) {
 		return new int[] {box[0] + 84, box[3] - 14, box[3] - 30, 26, GROUND + 9};
@@ -648,7 +675,7 @@ public final class Level11Scenes {
 		switch (s.id()) {
 			case "W02" -> {
 				// a car park to the far side, the avenue off at right, and the platform the camera stands on
-				int cx = x0 + 3, cz = (z0 + z1) / 2;
+				int cx = x0 + 3, cz = (z0 + z1 - P) / 2;
 				int ax0 = Math.max(x0, sink.minX() - 1), ax1 = Math.min(x1, sink.maxX() + 1);
 				int az0 = Math.max(z0, sink.minZ() - 1), az1 = Math.min(z1, sink.maxZ() + 1);
 				for (int z = az0; z <= az1; z++) {
@@ -717,11 +744,12 @@ public final class Level11Scenes {
 			}
 			case "W03" -> {
 				// a cobbled forecourt, a railed ramp along the left, the radio mast standing up behind the shops
+				int oz = z1 - W03_D;
 				for (int x = x0; x <= x1; x++) {
-					for (int z = z0 + 17; z <= z1; z++) sink.set(x, GROUND, z, of(z < z0 + 20 ? Mat.PAVERS : Mat.COBBLE));
+					for (int z = oz + 17; z <= z1; z++) sink.set(x, GROUND, z, of(z < oz + 20 ? Mat.PAVERS : Mat.COBBLE));
 				}
-				for (int x = x0 + 14; x <= x0 + 22; x++) sink.set(x, GROUND + 1, z0 + 21, of(Mat.RAILING, L11.SOUTH));
-				int mx = x0 + 42, mz = z0 + 6;
+				for (int x = x0 + 14; x <= x0 + 22; x++) sink.set(x, GROUND + 1, oz + 21, of(Mat.RAILING, L11.SOUTH));
+				int mx = x0 + 42, mz = oz + 6;
 				for (int y = GROUND + 6; y <= GROUND + 60; y++) sink.set(mx, y, mz, of(y % 3 == 0 ? Mat.COLUMN : Mat.SCAFFOLD));
 			}
 			case "W05" -> {
@@ -794,8 +822,9 @@ public final class Level11Scenes {
 			}
 			case "W12" -> {
 				// a flea market (W12) on a green court: tables of goods, white tents behind
-				for (int x = x0 + 15; x <= x1 - 11; x++) {
-					for (int z = z0 + 15; z <= z1; z++) {
+				int cx = x0 + 60, cz = z1 - 7;
+				for (int x = cx - 40; x <= cx + 40; x++) {
+					for (int z = cz - 50; z <= z1; z++) {
 						boolean line = Math.floorMod(x - x0, 14) == 0 || Math.floorMod(z - z0, 16) == 0;
 						sink.set(x, GROUND, z, line ? of(Mat.LANE_WHITE) : L11.tinted(Mat.PANEL_COLOUR, 7));
 					}
@@ -803,10 +832,10 @@ public final class Level11Scenes {
 				String[] wares = {"clothes_rack", "mannequin", "magazine_rack", "basket_stack", "toy_box", "picture_frame", "floor_lamp",
 						"moving_boxes", "crate", "crate_small", "bedside_lamp", "upright_piano", "shoe_rack", "fan_standing", "radiator"};
 				int n = 0;
-				for (int x = x0 + 19; x <= x1 - 5; x += 7) {
-					for (int z = z0 + 19; z <= z1 - 8; z += 7, n++) {
+				for (int x = cx - 34; x <= cx + 34; x += 7) {
+					for (int z = cz - 46; z <= cz - 6; z += 7, n++) {
 						// the far rows under white tents, the near ones open tables
-						if (z < z0 + 30) {
+						if (z < cz - 28) {
 							for (int dx = -2; dx <= 2; dx++) {
 								for (int dz = -2; dz <= 1; dz++) sink.set(x + dx, GROUND + 3, z + dz, L11.tinted(Mat.AWNING, 15));
 							}
