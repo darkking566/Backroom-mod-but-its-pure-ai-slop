@@ -295,6 +295,8 @@ public final class Level11Floors {
 	static void facade(long seed, Building b, int floor, Plan p) {
 		int w = p.w(), d = p.d();
 		Skin skin = skin(b);
+		// a glass tower stands on a stone podium: its two lowest storeys are stone with big windows
+		if (skin == Skin.CURTAIN && b.arch().tower && b.floors() >= 10 && floor <= 1) skin = Skin.STONE;
 		Mat wall = wallMat(b, skin), glass = skin == Skin.CURTAIN ? glass(b) : b.dead() ? Mat.WINDOW_OLD : Mat.WINDOW;
 		boolean ground = floor == 0;
 		Use use = p.use();
@@ -406,6 +408,71 @@ public final class Level11Floors {
 				}
 			}
 		}
+	}
+
+	/**
+	 * The top of a tall tower above its roof storey (drawn straight into the world, like {@link #outside}): stepped
+	 * stone tiers and a mast on Art Deco, a glass taper on spires, one set-back storey on hotels. Kept under the sky limit.
+	 */
+	static void crown(Building b, L11.Sink sink) {
+		if (b.shell() || !b.arch().tower || b.floors() < 12) return;
+		int base = b.roofY() + 5, room = Level11Layout.MAX_Y - base;
+		int first = b.arch() == Arch.SPIRE ? 2 : 3;
+		// the crown in the building's own stone (a glass hotel gets beige)
+		Mat stone = skin(b) == Skin.CURTAIN ? Mat.STONE_BEIGE : wallMat(b, skin(b));
+		if (b.arch() == Arch.DECO || b.arch() == Arch.SPIRE || b.arch() == Arch.HOTEL) {
+			// a drum from the roof deck up to the crown, round the stair house, with a doorway on the north side
+			int x0 = b.x0() + first, x1 = b.x1() - first, z0 = b.z0() + first, z1 = b.z1() - first, mid = (x0 + x1) / 2;
+			if (x1 - x0 < 4 || z1 - z0 < 4) return;
+			Mat wall = b.arch() == Arch.SPIRE ? Mat.CURTAIN_GREY : stone;
+			for (int z = z0; z <= z1; z++) {
+				for (int x = x0; x <= x1; x++) {
+					if (x != x0 && x != x1 && z != z0 && z != z1) continue;
+					for (int y = b.roofY() + 1; y < base; y++) {
+						if (z == z0 && Math.abs(x - mid) <= 1 && y <= b.roofY() + 2) continue;
+						sink.set(x, y, z, of(wall));
+					}
+				}
+			}
+		}
+		switch (b.arch()) {
+			case DECO -> {
+				int y = base;
+				for (int tier = 1; tier <= 2 && room - (y - base) >= 6; tier++) {
+					int in = tier * 3;
+					if (b.w() - 2 * in < 5 || b.d() - 2 * in < 5) break;
+					y = block(b, sink, in, y, 4, stone, Mat.WINDOW);
+				}
+				int mx = (b.x0() + b.x1()) / 2, mz = (b.z0() + b.z1()) / 2;
+				for (int k = 0; k < 10 && y + k <= Level11Layout.MAX_Y; k++) sink.set(mx, y + k, mz, of(Mat.COLUMN));
+			}
+			case SPIRE -> {
+				int y = base;
+				for (int in = 2; b.w() - 2 * in >= 3 && b.d() - 2 * in >= 3 && y + 2 <= Level11Layout.MAX_Y; in += 2) {
+					y = block(b, sink, in, y, 2, Mat.CURTAIN_BLUE, Mat.CURTAIN_GREY);
+				}
+			}
+			case HOTEL -> {
+				if (room >= 6 && b.w() > 10 && b.d() > 10) block(b, sink, 3, base, 4, stone, Mat.WINDOW);
+			}
+			default -> {
+			}
+		}
+	}
+
+	/** One storey-like box inset {@code in} from the walls, {@code h} high, its sides wall with a row of {@code band}, roofed. */
+	private static int block(Building b, L11.Sink sink, int in, int y, int h, Mat wall, Mat band) {
+		int x0 = b.x0() + in, x1 = b.x1() - in, z0 = b.z0() + in, z1 = b.z1() - in;
+		for (int z = z0; z <= z1; z++) {
+			for (int x = x0; x <= x1; x++) {
+				boolean edge = x == x0 || x == x1 || z == z0 || z == z1;
+				for (int dy = 0; dy < h; dy++) {
+					if (edge) sink.set(x, y + dy, z, of(dy == h / 2 && (x + z) % 3 != 0 ? band : wall));
+				}
+				sink.set(x, y + h, z, of(edge ? Mat.CORNICE : Mat.ROOF_TAR));
+			}
+		}
+		return y + h + 1;
 	}
 
 	// --- the core ------------------------------------------------------------------------------------------------
@@ -714,6 +781,11 @@ public final class Level11Floors {
 				if (faceOf(b, x, z) >= 0) {
 					p.put(0, x, z, of(Mat.CORNICE));
 					p.put(1, x, z, of(Mat.PARAPET));
+					// a glass tower's skin carries on up past the roof as a screen round the plant
+					if (skin(b) == Skin.CURTAIN && b.arch().tower) {
+						int along = x == 0 || x == w - 1 ? z : x;
+						for (int l = 1; l <= 3; l++) p.put(l, x, z, of(along % 3 == 0 ? Mat.MULLION : glass(b)));
+					}
 				}
 			}
 		}

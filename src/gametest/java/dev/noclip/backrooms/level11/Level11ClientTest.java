@@ -167,6 +167,30 @@ public final class Level11ClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> put(s, 0.5, Level11Layout.GROUND + 70, 0.5, -30, 22));
 		far(context);
 		shoot(context, game, "l11_b07_overview");
+		// step 3 (silhouettes): the nearest Art Deco or spire tower with a crown, from beside it looking up at its top
+		server.runOnServer(s -> {
+			ServerLevel level = (ServerLevel) player(s).level();
+			long seed = seed(level);
+			Building best = null;
+			for (int r = 0; r <= 12 && best == null; r++) {
+				for (int i = -r; i <= r && best == null; i++) {
+					for (int j = -r; j <= r && best == null; j++) {
+						if (Math.max(Math.abs(i), Math.abs(j)) != r) continue;
+						Level11Layout.Cell c = Level11Layout.cell(seed, i, j);
+						if (c.site() != null) continue;
+						for (Building b : c.buildings()) {
+							if ((b.arch() == Level11Layout.Arch.DECO || b.arch() == Level11Layout.Arch.SPIRE) && b.floors() >= 12 && !b.shell()) best = b;
+						}
+					}
+				}
+			}
+			if (best == null) throw new IllegalStateException("no crowned tower within 12 cells");
+			double cx = (best.x0() + best.x1()) / 2.0, cz = (best.z0() + best.z1()) / 2.0;
+			put(s, best.x0() - 18.5, best.roofY() - 6, best.z0() - 18.5, -45, -22);
+			level.getChunk(BlockPos.containing(cx, 0, cz));
+		});
+		far(context);
+		shoot(context, game, "l11_b07_crown");
 	}
 
 	/** Gives the client time to receive and draw what is around a far teleport. */

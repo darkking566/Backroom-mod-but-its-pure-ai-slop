@@ -20,7 +20,10 @@ public final class Level11Buildings {
 				Cell cell = Level11Layout.cell(seed, i, j);
 				for (Building b : cell.buildings()) {
 					// one wider: what stands out from the walls (Level11Floors.outside)
-					if (sink.touches(b.x0() - 1, b.z0() - 1, b.x1() + 1, b.z1() + 1)) draw(seed, b, sink);
+					if (!sink.touches(b.x0() - 1, b.z0() - 1, b.x1() + 1, b.z1() + 1)) continue;
+					draw(seed, b, sink);
+					// scene cells draw their own tops (W16, W17)
+					if (cell.site() == null) Level11Floors.crown(b, sink);
 				}
 			}
 		}
