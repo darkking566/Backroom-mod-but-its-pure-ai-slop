@@ -19,7 +19,8 @@ public final class Level11Buildings {
 			for (int j = j0; j <= j1; j++) {
 				Cell cell = Level11Layout.cell(seed, i, j);
 				for (Building b : cell.buildings()) {
-					if (sink.touches(b.x0(), b.z0(), b.x1(), b.z1())) draw(seed, b, sink);
+					// one wider: what stands out from the walls (Level11Floors.outside)
+					if (sink.touches(b.x0() - 1, b.z0() - 1, b.x1() + 1, b.z1() + 1)) draw(seed, b, sink);
 				}
 			}
 		}
@@ -42,6 +43,7 @@ public final class Level11Buildings {
 				}
 			}
 		}
+		Level11Floors.outside(seed, b, sink);
 		// the stair house's and machine room's roof
 		int[] core = Level11Floors.coreBox(b);
 		if (core != null && !b.shell()) {

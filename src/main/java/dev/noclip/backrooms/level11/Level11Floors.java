@@ -15,6 +15,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.jspecify.annotations.Nullable;
 
 /**
  * One storey of a Level 11 building (附件〈高樓內裝〉第二、三節): the facade around it, the stair and lift core in the
@@ -266,6 +267,21 @@ public final class Level11Floors {
 		};
 	}
 
+	/** The trim a facade is picked out in (string courses, corners), or null for skins that have none. */
+	static @Nullable Mat trim(Skin skin, Mat wall) {
+		return switch (skin) {
+			case STONE -> Mat.CORNICE;
+			case BRICK -> Mat.STONE_BEIGE;
+			case PUNCHED -> wall == Mat.CONCRETE ? Mat.STONE_BEIGE : Mat.CONCRETE;
+			default -> null;
+		};
+	}
+
+	/** Whether this storey's slab edge is a string course (brick and render every floor, stone every third). */
+	static boolean course(Skin skin, int floor) {
+		return floor > 0 && (skin == Skin.STONE ? floor % 3 == 0 : skin == Skin.BRICK || skin == Skin.PUNCHED);
+	}
+
 	/** Where along a face a cell is, and whether it is on the entrance side. */
 	static int faceOf(Building b, int x, int z) {
 		int w = b.w(), d = b.d();
@@ -283,6 +299,10 @@ public final class Level11Floors {
 		boolean ground = floor == 0;
 		Use use = p.use();
 		boolean rawAbove = skin == Skin.RAW && floor >= built(b);
+		Mat trim = trim(skin, wall);
+		// a darker plinth round the ground floor, a frieze under the roof
+		Mat plinth = wall == Mat.STONE_GREY || wall == Mat.PANEL_GREY ? Mat.CONCRETE_DARK : Mat.STONE_GREY;
+		boolean top = floor > 0 && floor == b.floors() - 1;
 		for (int z = 0; z < d; z++) {
 			for (int x = 0; x < w; x++) {
 				int face = faceOf(b, x, z);
@@ -296,9 +316,11 @@ public final class Level11Floors {
 					else if (unit(seed, x + floor * 131, z, 409) < 0.3) p.put(1, x, z, of(Mat.SCAFFOLD));
 					continue;
 				}
-				p.put(0, x, z, of(skin == Skin.CURTAIN ? Mat.SPANDREL : wall));
+				p.put(0, x, z, of(skin == Skin.CURTAIN ? Mat.SPANDREL : trim != null && course(skin, floor) ? trim : wall));
 				if (corner) {
-					for (int l = 1; l <= 3; l++) p.put(l, x, z, of(skin == Skin.CURTAIN ? Mat.MULLION : wall));
+					// quoins: the corner in the trim stone on brick and render
+					Mat c = skin == Skin.CURTAIN ? Mat.MULLION : trim != null && skin != Skin.STONE ? trim : wall;
+					for (int l = 1; l <= 3; l++) p.put(l, x, z, of(ground && l == 1 && skin != Skin.CURTAIN ? plinth : c));
 					continue;
 				}
 				boolean front = face == b.front();
@@ -345,7 +367,42 @@ public final class Level11Floors {
 						p.put(1, x, z, of(wall));
 						p.put(2, x, z, win ? of(glass) : of(wall));
 						p.put(3, x, z, win && skin != Skin.STONE ? of(glass) : of(wall));
+						if (top && trim != null) p.put(3, x, z, of(Mat.CORNICE));
 					}
+				}
+				if (ground && skin != Skin.CURTAIN && skin != Skin.RAW && p.at(1, x, z) == of(wall)) p.put(1, x, z, of(plinth));
+			}
+		}
+	}
+
+	/**
+	 * What stands out from the walls (outside the footprint, so drawn straight into the world): fire escapes down the
+	 * front of brick and render blocks of five storeys or more, and window AC boxes hung under some windows.
+	 */
+	static void outside(long seed, Building b, L11.Sink sink) {
+		Skin skin = skin(b);
+		if (b.shell() || (skin != Skin.BRICK && skin != Skin.PUNCHED) || b.arch() == Arch.HOUSE || b.arch() == Arch.CHURCH_OLD) return;
+		int w = b.w(), d = b.d();
+		for (int face : new int[] {L11.NORTH, L11.EAST, L11.SOUTH, L11.WEST}) {
+			boolean ns = face == L11.NORTH || face == L11.SOUTH;
+			int span = ns ? w : d;
+			if (span < 9) continue;
+			boolean escape = face == b.front() && b.floors() >= 5;
+			int e0 = span / 4 - 1, e1 = e0 + 3;
+			for (int along = 1; along < span - 1; along++) {
+				int x = ns ? b.x0() + along : face == L11.WEST ? b.x0() - 1 : b.x1() + 1;
+				int z = ns ? (face == L11.NORTH ? b.z0() - 1 : b.z1() + 1) : b.z0() + along;
+				boolean win = along % 3 != 0;
+				for (int floor = 1; floor < b.floors(); floor++) {
+					int y = b.floorY(floor);
+					if (escape && along >= e0 && along <= e1) {
+						// a landing of grating with a rail round it at each floor, a ladder down at one end
+						sink.set(x, y, z, of(Mat.METAL_PANEL));
+						sink.set(x, y + 1, z, along == e0 ? of(Mat.LADDER, face) : of(Mat.RAILING, face));
+						if (along == e0) for (int l = 2; l <= 3; l++) sink.set(x, y + l, z, of(Mat.LADDER, face));
+						continue;
+					}
+					if (win && unit(seed, (int) b.id() + along * 31, floor * 17 + face, 431) < 0.07) sink.set(x, y + 1, z, of(Mat.AC_UNIT, face));
 				}
 			}
 		}
