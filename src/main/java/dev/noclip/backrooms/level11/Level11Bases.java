@@ -470,6 +470,17 @@ public final class Level11Bases {
 				Level11Props.place(own, x - 1, deck + 1, z, "planter", L11.EAST);
 			}
 			if ((z - za) % 8 == 0) for (int y = GROUND + 1; y < deck; y++) own.set(x, y, z, of(Mat.COLUMN));
+			// a planted bed outside the west rail (W13): grass and plants on a ledge of the deck, a metal fence on its edge
+			if (z > za + 2 && z < zb - 2) {
+				for (int dx = -4; dx <= -3; dx++) {
+					own.set(x + dx, deck, z, of(Mat.SLAB_CONCRETE));
+					own.set(x + dx, deck + 1, z, of(Math.floorMod(z * 7 + dx, 5) == 0 ? Mat.DEAD_GRASS : Mat.GRASS));
+				}
+				own.set(x - 5, deck + 1, z, of(Mat.FENCE_METAL, L11.EAST));
+				own.set(x - 5, deck + 2, z, of(Mat.FENCE_METAL, L11.EAST));
+				String plant = Math.floorMod(z * 5, 7) < 3 ? "plant_tall" : Math.floorMod(z, 3) == 0 ? "plant_small" : null;
+				if (plant != null) Level11Props.place(own, x - 3 - Math.floorMod(z, 2), deck + 2, z, plant, L11.EAST);
+			}
 		}
 		// stairs down at each end, going east into the yard
 		for (int[] end : new int[][] {{za, 1}, {zb, -1}}) {

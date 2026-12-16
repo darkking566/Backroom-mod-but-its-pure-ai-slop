@@ -49,7 +49,7 @@ public final class Level11Scenes {
 			}
 			if (id.equals("W09")) {
 				int[] b = Level11Exits.streetBox();
-				return new double[] {Level11Exits.STREET_LINE * P - 1.5, GROUND + 2.0, b[1] - 4.5};
+				return new double[] {Level11Exits.STREET_LINE * P - 1.5, GROUND + 2.5, b[1] - 1.5};
 			}
 			if (id.equals("W10")) {
 				// up close to the one painting, so it fills the frame like the reference
@@ -66,10 +66,11 @@ public final class Level11Scenes {
 				return new double[] {(b.x0() + b.x1()) / 2 + 0.5, GROUND + 1.6, b.z0() - 9.5};
 			}
 			if (id.equals("W15")) {
-				// across the street from Thebes's wall, facing the barricade
+				// in the street by Thebes's gate, looking up along the barricade so it runs across and away, trees standing in it
+				// (U.E.C.'s gate faces east: +u is north, in is west, hence the scene's yaw 135)
 				Level11Bases.Frame f = Level11Bases.frame(seed, Level11Bases.Base.UEC);
-				int u = f.w() / 2 + 12;
-				return new double[] {f.x(u, -10) + 0.5, GROUND + 2.2, f.z(u, -10) + 0.5};
+				int u = f.w() / 2 + 1;
+				return new double[] {f.x(u, -9) + 0.5, GROUND + 1.8, f.z(u, -9) + 0.5};
 			}
 			if (id.equals("W11")) {
 				Cell c = Level11Layout.cell(seed, i, j);
@@ -237,7 +238,7 @@ public final class Level11Scenes {
 		add("W12", -6, -2, 36.0, 2.2, 57.0, 172, -2, 6000, 50, true, 2);
 		add("W13", -9, 3, 8.0, 6.6, 4.0, 180, 6, 6000, 70, false, 2);
 		add("W14", 6, -3, 32.0, 2.2, 8.0, 0, -7, 6000, 62, false, 2);
-		add("W15", 12, 9, 58.0, 2.2, 32.0, 90, 2, 6000, 60, false, 2);
+		add("W15", 12, 9, 58.0, 2.2, 32.0, 140, 2, 6000, 60, false, 2);
 
 		// Group 3 (B25): W10, W16..W20
 		add("W10", 1, 0, 32.0, 2.0, 40.0, 0, 3, 6000, 30, true, 3);
@@ -629,7 +630,16 @@ public final class Level11Scenes {
 				// Bare columns and A-frame ladder on floor 4 (W05 unfinished office)
 				int y = GROUND + 4 * FLOOR_H + 1;
 				Building b = cell.buildings().getFirst();
-				Level11Props.place(sink, b.x1() - 11, y, b.z0() + 3, "ladder_step", L11.EAST);
+				// a tall A-frame ladder in the right foreground (two ladder faces back to back), the north edge glazed
+				for (int dy = 0; dy < 4; dy++) {
+					sink.set(b.x1() - 9, y + dy, b.z0() + 2, of(Mat.LADDER, L11.NORTH));
+					sink.set(b.x1() - 9, y + dy, b.z0() + 3, of(Mat.LADDER, L11.SOUTH));
+				}
+				for (int x = b.x0() + 1; x < b.x1(); x++) {
+					if (Math.floorMod(x - b.x0(), 6) == 0) continue;
+					for (int dy = 0; dy < 3; dy++) sink.set(x, y + dy, b.z0(), of(dy == 0 ? Mat.CONCRETE_RAW : Mat.WINDOW));
+				}
+				Level11Props.place(sink, b.x1() - 12, y, b.z0() + 3, "ladder_step", L11.EAST);
 				Level11Props.place(sink, b.x1() - 16, y, b.z0() + 6, "cement_bags", L11.EAST);
 				Level11Props.place(sink, b.x1() - 9, y, b.z0() + 6, "paint_buckets", L11.NORTH);
 				for (int gx = x0 + 6; gx <= x1 - 6; gx += 6) {
@@ -849,9 +859,12 @@ public final class Level11Scenes {
 					Level11Props.place(sink, rx0 + 2, hy0 + 1, z, z % 2 == 0 ? "desk_dark_pc" : "desk_dark", L11.EAST);
 					if (z % 2 == 0) Level11Props.place(sink, rx0 + 3, hy0 + 1, z, "office_chair", L11.WEST);
 				}
-				for (int z = rz0 + 10; z <= rz1 - 4; z += 5) {
-					for (int y = hy1 - 3; y < hy1; y++) sink.set(rx0 + 6, y, z, of(Mat.RAILING, L11.NORTH));
-					sink.set(rx0 + 6, hy1 - 4, z, of(Mat.LIGHT_PANEL));
+				// the room is 9 high: ceiling panels alone leave the floor near dark, so lamps hang to 5 above the desks, two lines
+				for (int z = rz0 + 9; z <= rz1 - 3; z += 3) {
+					for (int lx : new int[] {rx0 + 4, rx0 + 9}) {
+						for (int y = hy1 - 3; y < hy1; y++) sink.set(lx, y, z, of(Mat.RAILING, L11.NORTH));
+						sink.set(lx, hy1 - 4, z, of(Mat.LIGHT_PANEL));
+					}
 				}
 			}
 			case "W20" -> {

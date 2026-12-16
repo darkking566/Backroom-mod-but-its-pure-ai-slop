@@ -99,9 +99,12 @@ public final class Level11Exits {
 		}
 		// behind the north barricade, two more rows heaped with pallets and boards (W09)
 		String[] heap = {"pallet", "plank_stack", "pallet", "crate", "pallet", "debris_glass", "plank_stack", "pallet"};
-		for (int z = b[1] + 1; z <= b[1] + 2; z++) {
+		for (int z = b[1] + 1; z <= b[1] + 3; z++) {
 			for (int x = b[0]; x <= b[2]; x++) {
-				Level11Props.place(sink, x, GROUND + 1, z, heap[Math.floorMod(x * 5 + z * 3, heap.length)], L11.NORTH);
+				// a mound: stacked boards (wood blocks) one or two high, loose pallets and planks on top, a white board here and there
+				int h = Math.floorMod(x * 7 + z * 11, 5) < 2 ? 2 : Math.floorMod(x * 3 + z, 3) == 0 ? 0 : 1;
+				for (int y = 1; y <= h; y++) sink.set(x, GROUND + y, z, L11.of(Math.floorMod(x + z * 5, 9) == 0 ? Mat.METAL_PANEL : Mat.WALL_WOOD));
+				Level11Props.place(sink, x, GROUND + 1 + h, z, heap[Math.floorMod(x * 5 + z * 3, heap.length)], L11.NORTH);
 			}
 		}
 		// the memorial, on the west pavement just outside the north barricade
