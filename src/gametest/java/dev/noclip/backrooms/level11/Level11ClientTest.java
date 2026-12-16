@@ -374,6 +374,11 @@ public final class Level11ClientTest implements FabricClientGameTest {
 
 	static void shoot(ClientGameTestContext context, TestSingleplayerContext game, String name) {
 		game.getConnection().waitForChunksRender();
+		shootNow(context, game, name);
+	}
+
+	/** {@link #shoot} without waiting for every chunk in view to be drawn (the caller has waited). */
+	static void shootNow(ClientGameTestContext context, TestSingleplayerContext game, String name) {
 		context.waitTicks(6);
 		game.getServer().runCommand("effect give @a minecraft:night_vision 10 0 true");
 		context.waitTicks(6);
@@ -884,9 +889,19 @@ public final class Level11ClientTest implements FabricClientGameTest {
 	private static void scenes(ClientGameTestContext context, TestSingleplayerContext game) {
 		var server = game.getServer();
 		String only = System.getenv("NOCLIP_SCENE");
+		int view = context.computeOnClient(c -> c.options.renderDistance().get());
 		for (Level11Scenes.Scene scene : Level11Scenes.all()) {
-			if (only != null && !only.isBlank() && !only.equalsIgnoreCase(scene.id())) continue;
-			context.runOnClient(c -> c.options.fov().set(Math.round(scene.fov())));
+			if (only != null && !only.isBlank() && !java.util.Arrays.asList(only.toUpperCase(java.util.Locale.ROOT).split(",")).contains(scene.id())) continue;
+			context.runOnClient(c -> {
+				c.options.fov().set(Math.round(scene.fov()));
+				c.options.renderDistance().set(scene.view());
+				// the server sends as far as the client asks for (its client information), not just its own distance
+				c.options.broadcastOptions();
+			});
+			server.runOnServer(s -> {
+				s.getPlayerList().setViewDistance(scene.view());
+				((ServerLevel) player(s).level()).getChunkSource().setViewDistance(scene.view());
+			});
 			if (scene.id().equals("W07")) {
 				String[] names = {"w07_1921", "w07_1966", "w07_2011"};
 				for (int era = 0; era < 3; era++) {
@@ -912,9 +927,39 @@ public final class Level11ClientTest implements FabricClientGameTest {
 				level.dimensionType().defaultClock().ifPresent(c -> s.clockManager().setTotalTicks(c, scene.time()));
 			});
 			far(context);
-			shootScene(context, game, "l11_scene_" + scene.id().toLowerCase(java.util.Locale.ROOT));
+			// waitForChunksRender never settles once the view distance has been changed (the ring at the edge keeps
+			// loading): wait for the chunks under the scene's buildings instead, then a fixed while to draw them
+			{
+				// every building of the scene has reached the client, then a while to draw them
+				java.util.List<long[]> spots = new java.util.ArrayList<>();
+				server.runOnServer(s -> {
+					long seed = seed((ServerLevel) player(s).level());
+					for (int i = scene.i(); i <= scene.i() + scene.spanI(); i++) {
+						for (int j = scene.j(); j <= scene.j() + scene.spanJ(); j++) {
+							for (Building b : Level11Layout.cell(seed, i, j).buildings()) {
+								for (int x = b.x0(); x <= b.x1() + 15; x += 16) {
+									for (int z = b.z0(); z <= b.z1() + 15; z += 16) spots.add(new long[] {Math.min(x, b.x1()) >> 4, Math.min(z, b.z1()) >> 4});
+								}
+							}
+						}
+					}
+				});
+				// only what the round view reaches
+				context.waitFor(c -> c.level != null && spots.stream().filter(p -> Math.hypot(p[0] - (c.player.getBlockX() >> 4), p[1] - (c.player.getBlockZ() >> 4))
+						< scene.view() - 1).allMatch(p -> c.level.getChunkSource().getChunk((int) p[0], (int) p[1],
+						net.minecraft.world.level.chunk.status.ChunkStatus.FULL, false) instanceof net.minecraft.world.level.chunk.LevelChunk lc
+						&& !(lc instanceof net.minecraft.world.level.chunk.EmptyLevelChunk)), 6000);
+				context.waitTicks(scene.view() > 12 ? 200 : 60);
+			}
+			shootScene(context, game, "l11_scene_" + scene.id().toLowerCase(java.util.Locale.ROOT), false);
 		}
-		context.runOnClient(c -> c.options.fov().set(70));
+		int view0 = view;
+		context.runOnClient(c -> {
+			c.options.fov().set(70);
+			c.options.renderDistance().set(view0);
+			c.options.broadcastOptions();
+		});
+		server.runOnServer(s -> s.getPlayerList().setViewDistance(view0));
 		server.runCommand("time set 6000");
 	}
 
@@ -1046,12 +1091,17 @@ public final class Level11ClientTest implements FabricClientGameTest {
 	}
 
 	private static void shootScene(ClientGameTestContext context, TestSingleplayerContext game, String name) {
+		shootScene(context, game, name, true);
+	}
+
+	private static void shootScene(ClientGameTestContext context, TestSingleplayerContext game, String name, boolean waitChunks) {
 		// as F1: no hand or hotbar in a shot that is set beside a photo
 		context.runOnClient(c -> {
 			if (!c.gui.hud.isHidden()) c.gui.hud.toggle();
 		});
 		try {
-			shoot(context, game, name);
+			if (waitChunks) shoot(context, game, name);
+			else shootNow(context, game, name);
 		} finally {
 			context.runOnClient(c -> {
 				if (c.gui.hud.isHidden()) c.gui.hud.toggle();

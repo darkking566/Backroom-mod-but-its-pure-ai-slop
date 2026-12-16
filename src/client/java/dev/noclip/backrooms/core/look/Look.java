@@ -84,7 +84,7 @@ public final class Look {
 				LEVEL_6_LOWER = new Mood(2, 8, 0.38F), LEVEL_7 = new Mood(14, 72, 0.08F), LEVEL_9 = new Mood(4, 40, 0.13F),
 				LEVEL_10 = new Mood(36, 176, 0.05F),
 				/** Level 11: an ordinary sky over an endless city; vanilla's day and night fog colour, only a city haze. */
-				LEVEL_11 = new Mood(128, 360, 0.02F),
+				LEVEL_11 = new Mood(288, 640, 0.02F),
 				SKYBREAK = new Mood(52, 235, 0.03F),
 				DEFAULT = new Mood(9, 44, 0.11F);
 		static final Mood ZENITH = new Mood(24, 320, 0.11F);

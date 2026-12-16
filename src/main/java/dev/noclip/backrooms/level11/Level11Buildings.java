@@ -21,9 +21,12 @@ public final class Level11Buildings {
 				for (Building b : cell.buildings()) {
 					// one wider: what stands out from the walls (Level11Floors.outside)
 					if (!sink.touches(b.x0() - 1, b.z0() - 1, b.x1() + 1, b.z1() + 1)) continue;
+					// a scene building across several cells is listed in each: draw it from one
+					if (i != Math.clamp(i0, Level11Layout.cellOf(b.x0()), Level11Layout.cellOf(b.x1()))
+							|| j != Math.clamp(j0, Level11Layout.cellOf(b.z0()), Level11Layout.cellOf(b.z1()))) continue;
 					draw(seed, b, sink);
 					// scene cells draw their own tops (W16, W17)
-					if (cell.site() == null) Level11Floors.crown(b, sink);
+					if (cell.site() == null || b.arch() == Level11Layout.Arch.RESI_SLIM) Level11Floors.crown(b, sink);
 				}
 			}
 		}

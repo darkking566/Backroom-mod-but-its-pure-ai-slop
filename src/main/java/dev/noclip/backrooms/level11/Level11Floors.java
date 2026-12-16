@@ -231,7 +231,7 @@ public final class Level11Floors {
 
 	/** Which facade family an arch and style draw. */
 	enum Skin {
-		CURTAIN, PUNCHED, PANEL, BRICK, STONE, RAW
+		CURTAIN, PUNCHED, PANEL, BRICK, STONE, RAW, BAY
 	}
 
 	static Skin skin(Building b) {
@@ -240,6 +240,7 @@ public final class Level11Floors {
 			case HOTEL -> b.style() < 3 ? Skin.CURTAIN : Skin.STONE;
 			case DECO, CHURCH_OLD -> Skin.STONE;
 			case RESI_EAST, PANEL -> Skin.PANEL;
+			case RESI_SLIM -> Skin.BAY;
 			case UNFINISHED -> Skin.RAW;
 			case APARTMENT, SHOPS, WAREHOUSE, FACTORY, SCHOOL -> b.style() < 5 ? Skin.BRICK : Skin.PUNCHED;
 			default -> b.style() < 4 ? Skin.PUNCHED : Skin.BRICK;
@@ -253,6 +254,7 @@ public final class Level11Floors {
 			case PANEL -> b.dead() ? Mat.CONCRETE_RAW : Mat.PANEL_GREY;
 			case BRICK -> b.style() % 3 == 0 ? Mat.BRICK_BROWN : b.dead() ? Mat.BRICK_RAW : Mat.BRICK_RED;
 			case RAW -> Mat.CONCRETE_RAW;
+			case BAY -> Mat.FACADE_TILE;
 			default -> b.dead() ? Mat.PLASTER_OLD : b.style() % 2 == 0 ? Mat.STUCCO : Mat.CONCRETE;
 		};
 	}
@@ -297,6 +299,8 @@ public final class Level11Floors {
 		Skin skin = skin(b);
 		// a glass tower stands on a stone podium: its two lowest storeys are stone with big windows
 		if (skin == Skin.CURTAIN && b.arch().tower && b.floors() >= 10 && floor <= 1) skin = Skin.STONE;
+		// an estate tower stands on two storeys of cream stone
+		if (skin == Skin.BAY && floor <= 1) skin = Skin.STONE;
 		Mat wall = wallMat(b, skin), glass = skin == Skin.CURTAIN ? glass(b) : b.dead() ? Mat.WINDOW_OLD : Mat.WINDOW;
 		boolean ground = floor == 0;
 		Use use = p.use();
@@ -312,6 +316,10 @@ public final class Level11Floors {
 				boolean corner = (x == 0 || x == w - 1) && (z == 0 || z == d - 1);
 				int along = face == L11.NORTH || face == L11.SOUTH ? x : z;
 				int span = face == L11.NORTH || face == L11.SOUTH ? w : d;
+				if (skin == Skin.BAY) {
+					bay(b, floor, p, x, z, face, along, span, corner, glass);
+					continue;
+				}
 				if (rawAbove) {
 					// bare structure: columns every six, an edge kerb, nothing else
 					if (corner || along % 6 == 0) for (int l = 1; l <= 3; l++) p.put(l, x, z, of(Mat.COLUMN));
@@ -383,6 +391,37 @@ public final class Level11Floors {
 						&& unit(seed, (int) b.id() + along * 13, face, 442) < 0.18 && p.at(1, x, z) == of(wall)) {
 					p.put(1, x, z, of(Mat.PLASTER_OLD));
 				}
+			}
+		}
+	}
+
+	/**
+	 * An estate tower's storey (F01, F02): tiled wall in the building's tint, bays of two windows round a recessed
+	 * balcony, a cream band every sixth floor.
+	 */
+	private static void bay(Building b, int floor, Plan p, int x, int z, int face, int along, int span, boolean corner, Mat glass) {
+		int tile = L11.tinted(Mat.FACADE_TILE, b.tint()), cream = of(Mat.STONE_BEIGE);
+		// from afar the photos show brown walls with dark slots, not a cream grid: cream only every sixth floor's edge
+		p.put(0, x, z, floor % 6 == 0 ? cream : tile);
+		if (corner) {
+			for (int l = 1; l <= 3; l++) p.put(l, x, z, tile);
+			return;
+		}
+		int k = Math.floorMod(along - span / 2, 8);
+		switch (k) {
+			case 1, 7 -> {
+				p.put(1, x, z, tile);
+				p.put(2, x, z, of(glass));
+				p.put(3, x, z, of(glass));
+			}
+			case 3, 4, 5 -> {
+				// the balcony: a rail, open above it into the dark room behind
+				p.put(1, x, z, of(Mat.RAILING, face));
+				p.put(2, x, z, L11.AIR);
+				p.put(3, x, z, k == 4 ? tile : L11.AIR);
+			}
+			default -> {
+				for (int l = 1; l <= 3; l++) p.put(l, x, z, tile);
 			}
 		}
 	}
@@ -464,6 +503,23 @@ public final class Level11Floors {
 			}
 			case HOTEL -> {
 				if (room >= 6 && b.w() > 10 && b.d() > 10) block(b, sink, 3, base, 4, stone, Mat.WINDOW);
+			}
+			case RESI_SLIM -> {
+				// the estate tower's crown: an open cream frame round the roof, two rings, a capped box on top
+				int y0 = b.roofY() + 1, y1 = b.roofY() + 8;
+				if (y1 + 4 > Level11Layout.MAX_Y) return;
+				int x0 = b.x0() + 1, x1 = b.x1() - 1, z0 = b.z0() + 1, z1 = b.z1() - 1;
+				for (int z = z0; z <= z1; z++) {
+					for (int x = x0; x <= x1; x++) {
+						if (x != x0 && x != x1 && z != z0 && z != z1) continue;
+						boolean pier = (x == x0 || x == x1) && (z == z0 || z == z1) || Math.floorMod(x - x0, 4) == 0 && (z == z0 || z == z1)
+								|| Math.floorMod(z - z0, 4) == 0 && (x == x0 || x == x1);
+						for (int y = y0; y <= y1; y++) {
+							if (pier || y == y1 || y == y0 + 3) sink.set(x, y, z, of(Mat.STONE_BEIGE));
+						}
+					}
+				}
+				if (b.w() > 12 && b.d() > 12) block(b, sink, 5, y1 + 1, 3, Mat.STONE_BEIGE, Mat.STONE_BEIGE);
 			}
 			default -> {
 			}

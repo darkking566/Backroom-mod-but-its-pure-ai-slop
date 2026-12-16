@@ -5,6 +5,7 @@ import static dev.noclip.backrooms.level11.Level11Layout.FLOOR_H;
 import static dev.noclip.backrooms.level11.Level11Layout.GROUND;
 import static dev.noclip.backrooms.level11.Level11Layout.P;
 
+import dev.noclip.backrooms.core.PlanNoise;
 import dev.noclip.backrooms.core.ServerState;
 import dev.noclip.backrooms.level11.L11.Mat;
 import dev.noclip.backrooms.level11.Level11Layout.Arch;
@@ -30,8 +31,12 @@ import org.jspecify.annotations.Nullable;
  * position, angle, time of day, and FOV for QC comparison sheets ({@code tools/make_level11_qc_sheet.py}).
  */
 public final class Level11Scenes {
+	/**
+	 * {@code spanI}, {@code spanJ}: how many more cells east and south the scene takes (the streets between them go);
+	 * {@code view}: the client's view distance in chunks for its QC shot (far skylines need more than the default).
+	 */
 	public record Scene(String id, int i, int j, double dx, double dy, double dz, float yaw, float pitch, int time, float fov,
-			boolean ownCell, int group) {
+			boolean ownCell, int group, int spanI, int spanJ, int view) {
 		/** World camera coordinates {x, y, z}. */
 		public double[] camera(long seed) {
 			if (id.equals("W13")) {
@@ -67,12 +72,31 @@ public final class Level11Scenes {
 			if (id.equals("F04")) {
 				Cell c = Level11Layout.cell(seed, i, j);
 				Building b = c.buildings().getFirst();
-				return new double[] {b.x0() + 3.5, GROUND + 2 * FLOOR_H + 1.8, (b.z0() + b.z1()) / 2 + 0.5};
+				// just south of the stair core, so its wall and doorways run down the left as in the photo
+				int[] core = Level11Floors.coreBox(b);
+				return new double[] {b.x0() + 3.5, GROUND + 2 * FLOOR_H + 1.8, b.z0() + core[3] + 4.5};
 			}
 			if (id.equals("F07")) {
-				// over the roofs, from above the tallest block
-				Building b = Level11Layout.cell(seed, i, j).buildings().getFirst();
-				return new double[] {b.x1() - 1.5, b.roofY() + 6.0, b.z1() - 1.5};
+				// from a low roof at the south edge, across the packed towers
+				int[] b = box(this);
+				return new double[] {(b[0] + b[2]) / 2 + 0.5, GROUND + dy, b[3] - 3.5};
+			}
+			if (id.equals("F01") || id.equals("F05")) {
+				int[] b = box(this);
+				return new double[] {(b[0] + b[2]) / 2 + 0.5, GROUND + dy, b[3] - 10.5};
+			}
+			if (id.equals("F06")) {
+				int[] c = f06Camera(box(this));
+				return new double[] {c[0] + 0.5, GROUND + dy, c[1] + 0.5};
+			}
+			if (id.equals("F03")) {
+				// turned 25 deg right, so stand near the left edge
+				int[] b = box(this);
+				return new double[] {b[0] + 60.5, GROUND + dy, b[3] - 4.5};
+			}
+			if (id.equals("F02")) {
+				int[] c = f02Camera(box(this));
+				return new double[] {c[0] + 0.5, GROUND + dy, c[1] + 0.5};
 			}
 			if (id.equals("W19")) {
 				Cell c = Level11Layout.cell(seed, i, j);
@@ -94,12 +118,43 @@ public final class Level11Scenes {
 
 	private static void add(String id, int i, int j, double dx, double dy, double dz, float yaw, float pitch, int time, float fov,
 			boolean ownCell, int group) {
-		Scene s = new Scene(id, i, j, dx, dy, dz, yaw, pitch, time, fov, ownCell, group);
+		add(id, i, j, dx, dy, dz, yaw, pitch, time, fov, ownCell, group, 0, 0, 12);
+	}
+
+	private static void add(String id, int i, int j, double dx, double dy, double dz, float yaw, float pitch, int time, float fov,
+			boolean ownCell, int group, int spanI, int spanJ, int view) {
+		Scene s = new Scene(id, i, j, dx, dy, dz, yaw, pitch, time, fov, ownCell, group, spanI, spanJ, view);
 		SCENES.put(id, s);
-		if (ownCell) {
-			long key = cellKey(i, j);
-			if (CELL_TO_SCENE.put(key, id) != null) throw new IllegalStateException("Duplicate scene cell " + i + "," + j);
+		if (!ownCell) return;
+		for (int a = i; a <= i + spanI; a++) {
+			for (int b = j; b <= j + spanJ; b++) {
+				if (CELL_TO_SCENE.put(cellKey(a, b), id) != null) throw new IllegalStateException("Duplicate scene cell " + a + "," + b);
+			}
 		}
+		if (spanI > 0 || spanJ > 0) SPANS.add(new int[] {i, j, i + spanI, j + spanJ});
+	}
+
+	/** Scenes over more than one cell: {i0, j0, i1, j1}. */
+	private static final List<int[]> SPANS = new ArrayList<>();
+
+	/**
+	 * Whether the street on {@code line} (an x line if {@code xLine}) at cell row/column {@code alongCell} runs inside a
+	 * scene that spans the cells both sides of it (then it is not a street: {@link Level11Layout#halfWidth} is 0).
+	 */
+	static boolean inSpan(int line, boolean xLine, int alongCell) {
+		for (int[] sp : SPANS) {
+			if (xLine ? line > sp[0] && line <= sp[2] && alongCell >= sp[1] && alongCell <= sp[3]
+					: line > sp[1] && line <= sp[3] && alongCell >= sp[0] && alongCell <= sp[2]) return true;
+		}
+		return false;
+	}
+
+	/** The ground a scene builds on, {x0, z0, x1, z1}: its cells' interiors and the streets between them. */
+	public static int[] box(Scene s) {
+		int i1 = s.i() + s.spanI(), j1 = s.j() + s.spanJ();
+		int cz = s.j() * P + P / 2, cx = s.i() * P + P / 2;
+		return new int[] {s.i() * P + Level11Layout.halfWidth(s.i(), true, cz), s.j() * P + Level11Layout.halfWidth(s.j(), false, cx),
+				(i1 + 1) * P - Level11Layout.halfWidth(i1 + 1, true, cz) - 1, (j1 + 1) * P - Level11Layout.halfWidth(j1 + 1, false, cx) - 1};
 	}
 
 	static {
@@ -112,13 +167,17 @@ public final class Level11Scenes {
 		add("W06", -5, 2, 32.0, 2.5, 52.0, 180, -8, 6000, 70, true, 1);
 		add("W08", 4, 1, 0.5, 2.5, 10.0, 0, 10, 6000, 70, false, 1);
 		add("W09", 4, 1, -1.5, 2.0, 14.0, -15, 14, 6000, 68, false, 1);
-		add("F01", 48, 2, 6.0, 1.2, 32.0, -90, -24, 4500, 75, true, 1);
-		add("F02", 50, 5, 0.5, 2.5, 6.0, -145, -18, 5000, 72, true, 1);
-		add("F03", 54, -4, 12.0, 12 * FLOOR_H + 4.0, 12.0, -45, 28, 5000, 75, true, 1);
-		add("F04", 50, 8, 16.0, 2 * FLOOR_H + 1.8, 16.0, -90, 2, 5000, 75, true, 1);
-		add("F05", 48, 10, 58.0, 1.2, 32.0, 90, -30, 7000, 75, true, 1);
-		add("F06", 0, 52, 0.5, 2.4, 12.0, 0, 2, 6000, 72, true, 1);
-		add("F07", 56, 2, 4.0, 3.0, 52.0, -45, 32, 5500, 72, true, 1);
+		// telephoto strips: a wall of towers ~260 out, the camera hovering at their middle, cut to 8:1 on the QC sheet
+		add("F01", 58, 18, 0, 50.0, 0, 180, -2, 4500, 78, true, 1, 11, 5, 30);
+		// an estate of slim towers seen across a wide crossing: ten cells by seven, the streets between them gone
+		add("F02", 58, 10, 0, 1.0, 0, 180, -13, 3000, 50, true, 1, 9, 6, 28);
+		// from a 25-storey roof over a panel-block estate: rows of long slabs, bare trees between, towers behind
+		add("F03", 58, 39, 0, 100.0, 0, 205, 30, 5000, 45, true, 1, 6, 5, 24);
+		add("F04", 50, 8, 16.0, 2 * FLOOR_H + 1.8, 16.0, -90, 2, 5000, 60, true, 1, 0, 0, 13);
+		add("F05", 58, 25, 0, 58.0, 0, 180, 0, 7000, 78, true, 1, 11, 5, 30);
+		// a new road below a raw sand bank, white towers along its top running off to the left
+		add("F06", 58, 32, 0, 1.0, 0, 180, -9, 6000, 45, true, 1, 6, 5, 28);
+		add("F07", 58, 46, 0, 30.0, 0, 180, 14, 5500, 62, true, 1, 2, 2, 16);
 
 		// Group 2 (B24): W07, W11..W15
 		add("W07", -4, -6, 14.0, 2.2, 14.0, -45, -12, 6000, 70, true, 2);
@@ -169,11 +228,22 @@ public final class Level11Scenes {
 
 			@Override
 			public List<Building> buildings(long seed, int ci, int cj, int x0, int z0, int x1, int z1) {
-				return Level11Scenes.buildingsFor(scene, seed, x0, z0, x1, z1);
+				if (scene.spanI() == 0 && scene.spanJ() == 0) return Level11Scenes.buildingsFor(scene, seed, x0, z0, x1, z1);
+				// a span: every cell lists the scene's buildings that reach into it (Level11Buildings draws each once)
+				int[] b = box(scene);
+				List<Building> mine = new ArrayList<>();
+				for (Building o : Level11Scenes.buildingsFor(scene, seed, b[0], b[1], b[2], b[3])) {
+					if (o.x1() >= ci * P && o.x0() < (ci + 1) * P && o.z1() >= cj * P && o.z0() < (cj + 1) * P) mine.add(o);
+				}
+				return List.copyOf(mine);
 			}
 
 			@Override
 			public void paint(long seed, Cell cell, L11.Sink sink) {
+				// a span paints once per sink, from the first of its cells the sink reaches
+				int pi = Math.clamp(Level11Layout.cellOf(sink.minX()), scene.i(), scene.i() + scene.spanI());
+				int pj = Math.clamp(Level11Layout.cellOf(sink.minZ()), scene.j(), scene.j() + scene.spanJ());
+				if (cell.i() != pi || cell.j() != pj) return;
 				Level11Scenes.paintFor(scene, seed, cell, sink);
 			}
 		};
@@ -242,29 +312,77 @@ public final class Level11Scenes {
 					bld(seed, i, j, 2, Arch.HOUSE, ring, x0 + 3, z0 + 6, x0 + 18, z0 + 24, 2, L11.EAST, 6, 0),
 					bld(seed, i, j, 3, Arch.CHURCH_OLD, ring, x0 + 3, z0 + 27, x0 + 18, z1 - 3, 2, L11.EAST, 4, 0));
 			// the skyline: one row of identical towers along the far side, open ground in front to see them from
-			case "F01" -> row(seed, i, j, x1 - 11, x1 - 2, z0, z1, L11.WEST, 0);
-			case "F05" -> row(seed, i, j, x0 + 2, x0 + 11, z0, z1, L11.EAST, 12);
-			case "F02" -> List.of(
-					bld(seed, i, j, 0, Arch.RESI_EAST, Ring.DEAD, x0 + 2, z0 + 2, x0 + w / 2 - 2, z1 - 2, 30, L11.WEST, 2, 12),
-					bld(seed, i, j, 1, Arch.RESI_EAST, Ring.DEAD, x0 + w / 2 + 2, z0 + 2, x1 - 2, z1 - 2, 30, L11.EAST, 2, 12));
-			case "F03" -> List.of(
-					bld(seed, i, j, 0, Arch.PANEL, Ring.DEAD, x0 + 2, z0 + 4, x1 - 2, z0 + 18, 12, L11.SOUTH, 0, 1),
-					bld(seed, i, j, 1, Arch.PANEL, Ring.DEAD, x0 + 2, z1 - 18, x1 - 2, z1 - 4, 11, L11.NORTH, 0, 1));
+			case "F01" -> wall(seed, i, j, x0, z0, x1, z1, 12 | 4 << 8, false);
+			case "F05" -> wall(seed, i, j, x0, z0, x1, z1, 11 | 3 << 8, true);
+			case "F02" -> {
+				// {forward, right, width, floors} from the camera, read off the photo (附件〈場景對照〉第六節)
+				int[][] towers = {{415, -260, 35, 12}, {400, -207, 37, 17}, {330, -134, 24, 25}, {270, -99, 33, 25}, {190, -19, 47, 30},
+						{250, 48, 46, 25}, {330, 120, 40, 22}, {405, 209, 50, 14}, {415, 268, 35, 10}, {380, -60, 30, 22}, {400, 60, 34, 20},
+						{360, -170, 28, 18}, {300, -185, 30, 20}, {350, -240, 30, 18}, {255, -150, 26, 23}, {420, -120, 32, 21},
+						{290, 175, 30, 16}};
+				int[] cam = f02Camera(new int[] {x0, z0, x1, z1});
+				List<Building> list = new ArrayList<>();
+				for (int k = 0; k < towers.length; k++) {
+					int[] t = towers[k];
+					// the whole layout at 4/5: Minecraft's view is round, 28 chunks must reach the farthest corner
+					int f = t[0] * 4 / 5, l = t[1] * 4 / 5, tw = t[2] * 4 / 5, fl = t[3];
+					int bx = cam[0] + l - tw / 2, bz = cam[1] - f - 8;
+					list.add(bld(seed, i, j, k, Arch.RESI_SLIM, Ring.DEAD, bx, bz, bx + tw - 1, bz + 15, fl, L11.SOUTH, 0, 11));
+				}
+				yield list;
+			}
+			case "F03" -> {
+				// rows of 9-storey slabs 64 long and 12 deep, 34 between rows, staggered; a few taller blocks; f forward, l right
+				int cx = x0 + 60, cz = z1 - 5;
+				List<Building> list = new ArrayList<>();
+				int k = 0;
+				for (int r = 0; r < 8; r++) {
+					int f = 40 + r * 34, off = r % 2 == 0 ? 0 : 38;
+					for (int l = -50 + off; l + 64 <= x1 - cx - 2; l += 78, k++) {
+						boolean tall = PlanNoise.unit(seed, r, l, 1225) < 0.12;
+						int len = tall ? 20 : 64, dep = tall ? 20 : 12, fl = tall ? 14 + PlanNoise.below(seed, r, l, 1226, 4) : 9;
+						int bx = cx + l, bz = cz - f - dep;
+						if (bz < z0 + 1) continue;
+						list.add(bld(seed, i, j, k, Arch.PANEL, Ring.EDGE, bx, bz, bx + len - 1, bz + dep - 1, fl, L11.SOUTH, 0, 1));
+					}
+				}
+				yield list;
+			}
 			// shallow, so daylight reaches the middle from both long sides
 			case "F04" -> List.of(
-					bld(seed, i, j, 0, Arch.UNFINISHED, Ring.DEAD, x0 + 3, z0 + 22, x1 - 3, z0 + 36, 8, L11.SOUTH, 0, 0));
-			case "F06" -> List.of(
-					bld(seed, i, j, 0, Arch.RESI_EAST, Ring.DEAD, x0 + 10, z0 + 3, x1 - 2, z0 + d / 2 - 2, 26, L11.WEST, 0, 15),
-					bld(seed, i, j, 1, Arch.RESI_EAST, Ring.DEAD, x0 + 10, z0 + d / 2 + 2, x1 - 2, z1 - 3, 28, L11.WEST, 0, 15));
+					bld(seed, i, j, 0, Arch.UNFINISHED, Ring.DEAD, x0 + 3, z0 + 6, x1 - 3, z1 - 6, 8, L11.SOUTH, 0, 0));
+			case "F06" -> {
+				// white towers on the bank along a road running off 30 deg to the left: u along it, v right of the camera
+				int[] cam = f06Camera(new int[] {x0, z0, x1, z1});
+				List<Building> list = new ArrayList<>();
+				for (int k = 0; k < 11; k++) {
+					int u = 60 + k * 36, v = f06Towers(u);
+					int l = (int) (u * -0.5 + v * 0.866), f = (int) (u * 0.866 + v * 0.5), fl = Math.max(8, 14 - k / 2);
+					int bx = cam[0] + l - 9, bz = cam[1] - f - 8;
+					if (bx < x0 + 1 || bx + 17 > x1 - 1 || bz < z0 + 1) continue;
+					list.add(bld(seed, i, j, k, Arch.RESI_SLIM, Ring.DEAD, bx, bz, bx + 17, bz + 15, fl, L11.NORTH, 0, 15));
+				}
+				yield list;
+			}
 			// a 3x3 block of unfinished brick, one gap between, all heights; the first (tallest) is where F07 is shot from
 			case "F07" -> {
-				int[] floors = {10, 6, 7, 5, 8, 4, 7, 9, 6};
-				int[] tints = {4, 1, 3, 1, 4, 3, 3, 4, 1};
-				int cw = (w - 2) / 3, cd = (d - 2) / 3;
+				// plots 11 wide, a 1-block gap: low blocks (4-6 floors) for the first 30, then towers of 11-17 floors
+				int cx = (x0 + x1) / 2, cz = z1 - 3;
+				int[] tints = {4, 1, 8, 4, 1, 4};
 				List<Building> list = new ArrayList<>();
-				for (int k = 0; k < 9; k++) {
-					int bx = x0 + (k % 3) * (cw + 1), bz = z0 + (k / 3) * (cd + 1);
-					list.add(bld(seed, i, j, k, Arch.UNFINISHED, Ring.DEAD, bx, bz, bx + cw - 1, bz + cd - 1, floors[k], k / 3 == 2 ? L11.SOUTH : L11.NORTH, 3, tints[k]));
+				int k = 0;
+				for (int f = 14; f + 12 <= cz - z0 - 1; f += 14) {
+					for (int l = -84 + (f / 14 % 2) * 6; l + 11 <= x1 - cx - 1; l += 12, k++) {
+						if (cx + l < x0 + 1) continue;
+						boolean low = f < 40;
+						// ragged: heights 9-19, each set back 0-3 and a block narrower now and then, so gaps show between
+						int fl = low ? 4 + PlanNoise.below(seed, f, l, 1231, 3) : 9 + PlanNoise.below(seed, f, l, 1232, 11);
+						int back = PlanNoise.below(seed, f, l, 1234, 4), narrow = PlanNoise.below(seed, f, l, 1235, 2);
+						int bx = cx + l + narrow, bz = cz - f - 12;
+						if (bz < z0 + 1) continue;
+						list.add(bld(seed, i, j, k, Arch.UNFINISHED, Ring.DEAD, bx, bz, bx + 10 - narrow, bz + 11 - back, fl, L11.SOUTH, 3,
+								tints[PlanNoise.below(seed, f, l, 1233, tints.length)]));
+					}
 				}
 				yield list;
 			}
@@ -272,19 +390,77 @@ public final class Level11Scenes {
 		};
 	}
 
-	/** Six identical towers side by side along z, one gap between (F01, F05). */
-	private static List<Building> row(long seed, int i, int j, int bx0, int bx1, int z0, int z1, int front, int tint) {
+	/** Where F02 is shot from, {x, z}: on the crossing near the span's south edge, looking north into the estate. */
+	static int[] f02Camera(int[] box) {
+		return new int[] {(box[0] + box[2]) / 2, box[3] - 12};
+	}
+
+	/** Where F06 is shot from, {x, z}: on the road, near the span's south edge, right of its middle. */
+	static int[] f06Camera(int[] box) {
+		return new int[] {box[0] + 220, box[3] - 10};
+	}
+
+	/** How far right of the road F06's tower line stands, {@code u} along it: nearer the road far off. */
+	static int f06Towers(int u) {
+		return 110 - u / 6;
+	}
+
+	/** F06's sand bank, {@code v} right of the camera at {@code u} along the road: rising from the kerb, gone behind the towers. */
+	static int f06Bank(int u, int v) {
+		return v < 22 || v > f06Towers(u) + 2 ? 0 : (int) Math.min(20, (v - 22) * 0.4);
+	}
+
+	/** A round crowned street tree, {@code h} to the crown's middle, radius {@code r}. */
+	private static void bigTree(L11.Sink sink, int x, int z, int h, int r) {
+		bigTree(sink, x, z, h, r, Mat.LEAVES);
+	}
+
+	private static void bigTree(L11.Sink sink, int x, int z, int h, int r, Mat leaves) {
+		for (int y = 1; y <= h; y++) sink.set(x, GROUND + y, z, of(Mat.TREE_LOG));
+		for (int dy = -r; dy <= r; dy++) {
+			for (int ax = -r; ax <= r; ax++) {
+				for (int az = -r; az <= r; az++) {
+					if (ax * ax + az * az + dy * dy * 2 > r * r + 1) continue;
+					if (ax == 0 && az == 0 && dy <= 0) continue;
+					sink.set(x + ax, GROUND + h + dy, z + az, of(leaves));
+				}
+			}
+		}
+	}
+
+	/**
+	 * F01, F05: the wall of estate towers, a front row 257 out from the camera and a taller row behind showing over it,
+	 * the towers 30 wide with 6 between (F05's a little more ragged: a building site), houses in front of them.
+	 * {@code tint}: two palette indices, low byte and next byte, the towers take one or the other.
+	 */
+	private static List<Building> wall(long seed, int i, int j, int x0, int z0, int x1, int z1, int tint, boolean site) {
+		int cx = (x0 + x1) / 2, cz = z1 - 11;
 		List<Building> list = new ArrayList<>();
-		int n = 6, bw = (z1 - z0 + 1 - (n - 1) * 2) / n;
-		for (int k = 0; k < n; k++) {
-			int bz = z0 + k * (bw + 2);
-			list.add(bld(seed, i, j, k, Arch.RESI_EAST, Ring.DEAD, bx0, bz, bx1, bz + bw - 1, 22, front, 0, tint));
+		int k = 0;
+		for (int row = 0; row < 2; row++) {
+			int f = row == 0 ? 257 : 300, step = 36, off = row == 0 ? 0 : step / 2;
+			for (int l = -380 + off; l + 30 <= 380; l += step, k++) {
+				// tops with their crowns ~110 up: the whole band fits the strip
+				int fl = row == 0 ? 17 + PlanNoise.below(seed, i * 31 + k, j, 1211, 9) : 22 + PlanNoise.below(seed, i * 31 + k, j, 1212, 5);
+				if (site && PlanNoise.unit(seed, i * 31 + k, j, 1213) < 0.25) fl -= 6;
+				int bx = cx + l, bz = cz - f - 8;
+				if (bx < x0 + 1 || bx + 29 > x1 - 1) continue;
+				int t = PlanNoise.unit(seed, i * 31 + k, j, 1218) < 0.5 ? tint : tint >> 8;
+				list.add(bld(seed, i, j, k, Arch.RESI_SLIM, Ring.DEAD, bx, bz, bx + 29, bz + 15, fl, L11.SOUTH, 0, t & 0xFF));
+			}
+		}
+		// low houses in front, among trees
+		for (int l = -380; l + 12 <= 380; l += 20, k++) {
+			int bx = cx + l, bz = cz - 230;
+			if (bx < x0 + 1 || bx + 11 > x1 - 1) continue;
+			list.add(bld(seed, i, j, k, Arch.HOUSE, Ring.DEAD, bx, bz, bx + 11, bz + 9, 3, L11.SOUTH, 6, 12));
 		}
 		return list;
 	}
 
 	private static void paintFor(Scene s, long seed, Cell cell, L11.Sink sink) {
-		int x0 = cell.x0(), z0 = cell.z0(), x1 = cell.x1(), z1 = cell.z1();
+		int[] box = box(s);
+		int x0 = box[0], z0 = box[1], x1 = box[2], z1 = box[3];
 		switch (s.id()) {
 			case "W02" -> {
 				// Elevated rail track platform along west edge of cell + surface parking behind
@@ -504,10 +680,125 @@ public final class Level11Scenes {
 					for (int y = GROUND + 3; y <= GROUND + 7; y++) sink.set(x, y, b.z0(), of(Mat.BILLBOARD_ALT, L11.NORTH));
 				}
 			}
+			case "F02" -> {
+				// a wide crossing in front, a paved forecourt, a low wall and a thick belt of trees, the estate's lawns behind
+				int[] cam = f02Camera(box);
+				int cx = cam[0], cz = cam[1];
+				int ax0 = Math.max(x0, sink.minX() - 6), ax1 = Math.min(x1, sink.maxX() + 6);
+				int az0 = Math.max(z0, sink.minZ() - 6), az1 = Math.min(z1, sink.maxZ() + 6);
+				for (int z = az0; z <= az1; z++) {
+					int f = cz - z;
+					for (int x = ax0; x <= ax1; x++) {
+						int l = x - cx;
+						boolean road = f <= 32 || (l >= -48 && l <= -11 && f <= 69);
+						// a new estate's pale concrete road, not old black asphalt
+						Mat m = road ? Mat.CONCRETE : f <= 68 ? Mat.SIDEWALK : Mat.GRASS;
+						int code = of(m);
+						if (road && f == 15 && Math.floorMod(x, 8) < 4) code = of(Mat.LANE_WHITE, L11.EAST);
+						if (f >= 3 && f <= 9 && l >= 2 && l <= 30 && Math.floorMod(l, 3) < 2) code = of(Mat.CROSSWALK, L11.NORTH);
+						sink.set(x, GROUND, z, code);
+						if (f >= 69 && f <= 70 && !(l >= -48 && l <= -11)) sink.set(x, GROUND + 1, z, of(Mat.STONE_GREY));
+					}
+				}
+				// the tree belt (dense, tall) and the estate's trees (rows)
+				for (int z = az0; z <= az1; z++) {
+					for (int x = ax0; x <= ax1; x++) {
+						int f = cz - z, l = x - cx;
+						if (f < 72 || (l >= -48 && l <= -11 && f <= 69)) continue;
+						double r = PlanNoise.unit(seed, x, z, 1201);
+						boolean belt = f <= 84 && Math.floorMod(x, 4) == 0 && Math.floorMod(z, 4) == 0;
+						boolean rows = f > 104 && Math.floorMod(x, 9) == 0 && Math.floorMod(z, 11) == 0;
+						if ((belt || rows) && r < 0.85 && Level11Layout.cellAt(seed, x, z).buildingAt(x, z) == null) {
+							if (belt) bigTree(sink, x, z, 3 + (int) (r * 2), 2);
+							else bigTree(sink, x, z, 5 + (int) (r * 4), 3);
+						}
+					}
+				}
+			}
+			case "F01", "F05" -> {
+				// lawns and trees round the houses; F05: green glass stair strips, red hoist cages and cranes on the towers
+				int cz = z1 - 11;
+				int ax0 = Math.max(x0, sink.minX() - 6), ax1 = Math.min(x1, sink.maxX() + 6);
+				int az0 = Math.max(z0, sink.minZ() - 6), az1 = Math.min(z1, sink.maxZ() + 6);
+				for (int z = az0; z <= az1; z++) {
+					for (int x = ax0; x <= ax1; x++) {
+						sink.set(x, GROUND, z, of(Mat.GRASS));
+						int f = cz - z;
+						if (f >= 205 && f <= 245 && Math.floorMod(x, 6) == 0 && Math.floorMod(z, 7) == 0
+								&& Level11Layout.cellAt(seed, x, z).buildingAt(x, z) == null && PlanNoise.unit(seed, x, z, 1214) < 0.8) {
+							bigTree(sink, x, z, 5 + PlanNoise.below(seed, x, z, 1215, 4), 3);
+						}
+					}
+				}
+				if (s.id().equals("F05")) {
+					for (Building b : buildingsFor(s, seed, x0, z0, x1, z1)) {
+						if (b.arch() != Arch.RESI_SLIM || !sink.touches(b.x0() - 8, b.z0() - 8, b.x1() + 26, b.z1() + 3)) continue;
+						int glassX = b.x0() + 6, hoistX = b.x0() + 20;
+						boolean hoist = PlanNoise.unit(seed, (int) b.id(), 1, 1216) < 0.4;
+						for (int y = GROUND + 8; y < b.roofY(); y++) {
+							if (Math.floorMod((int) b.id(), 2) == 0) sink.set(glassX, y, b.z1(), of(Mat.CURTAIN_GREEN));
+							if (hoist) {
+								sink.set(hoistX, y, b.z1() + 1, of(Mat.SCAFFOLD));
+								sink.set(hoistX + 1, y, b.z1() + 1, of(Mat.SCAFFOLD));
+								if (Math.floorMod(y, 9) < 3) sink.set(hoistX, y, b.z1() + 2, L11.tinted(Mat.PANEL_COLOUR, 4));
+							}
+						}
+						if (PlanNoise.unit(seed, (int) b.id(), 2, 1217) < 0.3) {
+							// a tower crane: a mast from the roof and a jib along the row
+							int mx = b.x0() + 4, mz = b.z0() + 4, top = b.roofY() + 18;
+							for (int y = b.roofY() + 1; y <= top && y <= Level11Layout.MAX_Y; y++) sink.set(mx, y, mz, of(Mat.SCAFFOLD));
+							if (top <= Level11Layout.MAX_Y) for (int d = -6; d <= 24; d++) sink.set(mx + d, top, mz, of(Mat.SCAFFOLD));
+						}
+					}
+				}
+			}
+			case "F03" -> {
+				// worn lawns, a drive along each block's front, bare and turning trees in between
+				int cz = z1 - 5;
+				int ax0 = Math.max(x0, sink.minX() - 4), ax1 = Math.min(x1, sink.maxX() + 4);
+				int az0 = Math.max(z0, sink.minZ() - 4), az1 = Math.min(z1, sink.maxZ() + 4);
+				List<Building> blocks = buildingsFor(s, seed, x0, z0, x1, z1);
+				for (int z = az0; z <= az1; z++) {
+					for (int x = ax0; x <= ax1; x++) {
+						boolean drive = false;
+						for (Building b : blocks) drive |= x >= b.x0() - 2 && x <= b.x1() + 2 && z > b.z1() && z <= b.z1() + 3;
+						sink.set(x, GROUND, z, of(drive ? Mat.ASPHALT_CRACKED : PlanNoise.unit(seed, x, z, 1221) < 0.5 ? Mat.DEAD_GRASS : Mat.GRASS));
+						if (!drive && Math.floorMod(x, 7) == 3 && Math.floorMod(z, 6) == 2 && cz - z > 12 && PlanNoise.unit(seed, x, z, 1222) < 0.7
+								&& Level11Layout.cellAt(seed, x, z).buildingAt(x, z) == null) {
+							boolean clear = true;
+							for (Building b : blocks) clear &= x < b.x0() - 3 || x > b.x1() + 3 || z < b.z0() - 3 || z > b.z1() + 4;
+							if (clear) bigTree(sink, x, z, 5 + PlanNoise.below(seed, x, z, 1223, 3), 2,
+									PlanNoise.unit(seed, x, z, 1224) < 0.6 ? Mat.DEAD_LEAVES : Mat.LEAVES);
+						}
+					}
+				}
+			}
 			case "F04" -> {
 				// Raw concrete grid floor with paper debris at floor 2 (F04)
 				int y = GROUND + 2 * FLOOR_H + 1;
 				Building b = cell.buildings().getFirst();
+				// the far end and the south side open to the sky between piers: the daylight the photo looks towards
+				for (int dy = 0; dy < 3; dy++) {
+					for (int z = b.z0() + 1; z < b.z1(); z++) if (Math.floorMod(z - b.z0(), 6) != 0) sink.clear(b.x1(), y + dy, z);
+					for (int x = b.x0() + 1; x < b.x1(); x++) if (Math.floorMod(x - b.x0(), 6) != 0) sink.clear(x, y + dy, b.z1());
+				}
+				// south of the stair core the floor is one open plate: only the 6-grid columns, nothing hung or stacked
+				int[] core = Level11Floors.coreBox(b);
+				for (int z = b.z0() + core[3] + 1; z < b.z1(); z++) {
+					for (int x = b.x0() + 1; x < b.x1(); x++) {
+						boolean column = Math.floorMod(x - b.x0(), 6) == 0 && Math.floorMod(z - b.z0(), 6) == 0;
+						for (int dy = 0; dy < 3; dy++) {
+							if (column) sink.set(x, y + dy, z, of(Mat.COLUMN));
+							else sink.clear(x, y + dy, z);
+						}
+						// the bare slab overhead, not the next floor's boards
+						sink.set(x, y + 3, z, of(Mat.CONCRETE_RAW));
+						// the far half lit: bare tubes, as at the end of the photo's floor
+						if (!column && x > (b.x0() + b.x1()) / 2 && Math.floorMod(x - b.x0(), 6) == 3 && Math.floorMod(z - b.z0(), 6) == 3) {
+							sink.set(x, y + 2, z, of(Mat.LIGHT_PANEL));
+						}
+					}
+				}
 				for (int z = b.z0() + 3; z <= b.z1() - 3; z += 4) {
 					for (int x = b.x0() + 5; x <= b.x1() - 5; x += 5) {
 						if ((x + z) % 2 == 0) Level11Props.place(sink, x, y, z, "debris_paper", L11.NORTH);
@@ -518,8 +809,13 @@ public final class Level11Scenes {
 				// bare brick infill bands above and below each row of openings: red brick, raw brick, render, by block
 				Mat[] skins = {Mat.BRICK_RED, Mat.BRICK_RAW, Mat.STUCCO};
 				int kb = 0;
-				for (Building b : cell.buildings()) {
-					int skin = of(skins[kb++ % skins.length]);
+				List<Building> towers = buildingsFor(s, seed, x0, z0, x1, z1);
+				for (Building b : towers) {
+					if (!sink.touches(b.x0(), b.z0(), b.x1(), b.z1())) {
+						kb++;
+						continue;
+					}
+					int skin = of(skins[PlanNoise.below(seed, (int) b.id(), kb++, 1236, skins.length)]);
 					for (int fl = 1; fl < b.floors(); fl++) {
 						for (int dy : new int[] {1, 3}) {
 							int y = b.floorY(fl) + dy;
@@ -537,7 +833,8 @@ public final class Level11Scenes {
 				// what sits on the roofs: a water tank, an AC box or two, sacks and planks left from building
 				String[] junk = {"cement_bags", "plank_stack", "barrel", "rebar_bundle", "pallet", "crate"};
 				int k = 0;
-				for (Building b : cell.buildings()) {
+				for (Building b : towers) {
+					if (!sink.touches(b.x0(), b.z0(), b.x1(), b.z1())) continue;
 					int y = b.roofY() + 1;
 					for (int dx = 0; dx <= 1; dx++) {
 						for (int dz = 0; dz <= 1; dz++) for (int dy = 0; dy <= 1; dy++) sink.set(b.x0() + 3 + dx, y + dy, b.z0() + 3 + dz, of(Mat.WATER_TANK));
@@ -549,12 +846,27 @@ public final class Level11Scenes {
 				}
 			}
 			case "F06" -> {
-				// Sloped yellow-tan dirt embankment on the west side of F06 leading up to the white residential towers
-				for (int z = z0; z <= z1; z++) {
-					for (int dx = 0; dx < 8; dx++) {
-						int h = dx / 2;
-						for (int dy = 1; dy <= h; dy++) {
-							sink.set(x0 + dx, GROUND + dy, z, of(dy == h ? Mat.SOIL : Mat.GRAVEL));
+				// the road, a kerb, a concrete retaining wall near by, raw sand up to the towers
+				int[] cam = f06Camera(box);
+				int ax0 = Math.max(x0, sink.minX() - 1), ax1 = Math.min(x1, sink.maxX() + 1);
+				int az0 = Math.max(z0, sink.minZ() - 1), az1 = Math.min(z1, sink.maxZ() + 1);
+				for (int z = az0; z <= az1; z++) {
+					for (int x = ax0; x <= ax1; x++) {
+						int f = cam[1] - z, l = x - cam[0];
+						int u = (int) (l * -0.5 + f * 0.866), v = (int) (l * 0.866 + f * 0.5);
+						if (v < 7) {
+							sink.set(x, GROUND, z, of(v > -14 ? Mat.ASPHALT : Mat.SOIL));
+							continue;
+						}
+						if (v < 9) {
+							sink.set(x, GROUND, z, of(Mat.CURB));
+							continue;
+						}
+						if (Level11Layout.cellAt(seed, x, z).buildingAt(x, z) != null) continue;
+						int h = f06Bank(u, v);
+						boolean wall = v >= 22 && v < 24 && u > 10 && u < 70;
+						for (int y = 0; y <= Math.max(h, wall ? 3 : 0); y++) {
+							sink.set(x, GROUND + y, z, of(wall ? Mat.CONCRETE : h == 0 ? Mat.SOIL : y > h - 3 ? Mat.SAND : Mat.SOIL));
 						}
 					}
 				}

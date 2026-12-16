@@ -315,6 +315,8 @@ def fields_for(name, seed):
         case "panel_grey":
             f = plain(seed, (170, 170, 166), (140, 140, 136), "Concrete019", 0.3, 0.2)
             return dirty(joints(f, 128, 2.0, 0.55, 0, rows=64), seed + 9, amount=0.45)
+        case "facade_tile":
+            return grey(tiles(seed, (200, 200, 200), (150, 150, 150), 16, "Tiles107", 0.35, 0.1))
         case "panel_colour":
             return grey(joints(plain(seed, (200, 200, 200), (180, 180, 180), "Concrete019", 0.2, 0.25), 128, 2.0, 0.6, 0, rows=64))
         case "tile_tan":

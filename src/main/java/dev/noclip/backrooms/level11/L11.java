@@ -58,7 +58,9 @@ public final class L11 {
 		EXIT_VALVE(Shape.EXIT), EXIT_BUS(Shape.EXIT),
 		/** B21 & B25: changing billboards, pushable multi-block cars (tint = part 0..11), and W10's painting. */
 		BILLBOARD_ALT(Shape.FACING), BILLBOARD_GLITCH(Shape.FACING), CAR_SEDAN(Shape.CAR), CAR_TAXI(Shape.CAR), CAR_VAN(Shape.CAR),
-		PAINTING_1790(Shape.FACING);
+		PAINTING_1790(Shape.FACING),
+		/** 2026-12-16 scene rebuild: the small-tile cladding of the dead city's slim residential towers (tint = colour). */
+		FACADE_TILE(Shape.TINTED);
 
 		public final Shape shape;
 

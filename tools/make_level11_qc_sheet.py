@@ -1,5 +1,6 @@
-"""Level 11 QC comparison sheets (附件〈場景對照〉第一節): the wiki photo | in game without shaders | in game with shaders,
-side by side, so a person can tick the five likeness checks.
+"""Level 11 QC comparison sheets (附件〈場景對照〉第一節、第六節): the wiki photo | in game without shaders | in game with
+shaders | the photo at half strength over the plain shot, side by side, the shots cut to the photo's shape, so a person can
+tick the five likeness checks.
 
 Rerunnable; writes only its own sheets. Wikidot scenes (W01..W20) go to docs/6-畫面規範/圖片/實機畫面/level11/qc_<id>.jpg;
 Fandom ones (F01..F07) have no licence, so their sheets stay in tools/.cache/level11_ref/ (not in git).
@@ -43,12 +44,46 @@ def panel(path, label):
     return im
 
 
+def crop_to(im, aspect):
+    """The middle of a shot cut to the reference's shape (the scene's FOV is set for this cut)."""
+    if im.width / im.height > aspect:
+        w = round(im.height * aspect)
+        return im.crop(((im.width - w) // 2, 0, (im.width + w) // 2, im.height))
+    h = round(im.width / aspect)
+    return im.crop((0, (im.height - h) // 2, im.width, (im.height + h) // 2))
+
+
+def shot_panel(path, label, aspect):
+    if path is None or not Path(path).exists():
+        return panel(None, label)
+    im = crop_to(Image.open(path).convert("RGB"), aspect)
+    im = im.resize((round(im.width * H / im.height), H))
+    ImageDraw.Draw(im).text((8, 6), label, fill=(255, 255, 0))
+    return im
+
+
+def overlay(ref, path, aspect):
+    """The reference at half strength over the plain shot: lines up the horizon and the buildings' edges."""
+    if path is None or not Path(path).exists():
+        return panel(None, "overlay")
+    im = crop_to(Image.open(path).convert("RGB"), aspect)
+    im = im.resize((round(im.width * H / im.height), H))
+    r = Image.open(ref).convert("RGB").resize(im.size)
+    out = Image.blend(im, r, 0.5)
+    ImageDraw.Draw(out).text((8, 6), "overlay", fill=(255, 255, 0))
+    return out
+
+
 def sheet(scene, plain=None, shaders=None):
     fandom = scene.upper().startswith("F")
     ref = (REF_F if fandom else REF_W) / f"{scene.upper()}.jpg"
+    with Image.open(ref) as r:
+        aspect = r.width / r.height
+    plain = plain or find_shot(SHOTS, scene)
     parts = [panel(ref, f"{scene.upper()} reference"),
-             panel(plain or find_shot(SHOTS, scene), "in game"),
-             panel(shaders or find_shot(SHADER_SHOTS, scene), "in game, shaders")]
+             shot_panel(plain, "in game", aspect),
+             shot_panel(shaders or find_shot(SHADER_SHOTS, scene), "in game, shaders", aspect),
+             overlay(ref, plain, aspect)]
     out = Image.new("RGB", (sum(p.width for p in parts) + 8 * (len(parts) - 1), H), (0, 0, 0))
     x = 0
     for p in parts:

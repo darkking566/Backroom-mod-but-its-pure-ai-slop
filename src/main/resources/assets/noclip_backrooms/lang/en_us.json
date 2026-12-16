@@ -5761,5 +5761,6 @@
   "message.noclip_backrooms.l11.micro.disappear": "Someone down the street stepped into a doorway—and never came back out.",
   "message.noclip_backrooms.l11.micro.airdrop": "A crate sits neatly on the sidewalk with a note taped to the lid.",
   "org.noclip_backrooms.l11_capital.about": "A corkboard near the capital market pinned with delivery slips and camera bounties.",
-  "org.noclip_backrooms.l11_capital.specialty": "Odd jobs only—no membership, no favor, paid straight in common currency."
+  "org.noclip_backrooms.l11_capital.specialty": "Odd jobs only—no membership, no favor, paid straight in common currency.",
+  "block.noclip_backrooms.l11_facade_tile": "Facade Tile"
 }

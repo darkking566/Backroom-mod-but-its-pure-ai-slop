@@ -48,7 +48,9 @@ public final class Level11Layout {
 		OFFICE(true, 14, 48), RESI_WEST(true, 12, 36), HOTEL(true, 12, 30), MIXED(true, 10, 26), DECO(true, 18, 52), SPIRE(true, 30, 60),
 		RESI_EAST(true, 22, 34), PANEL(true, 9, 14), UNFINISHED(true, 6, 16), HOSPITAL(true, 6, 14),
 		APARTMENT(false, 3, 8), OFFICE_LOW(false, 3, 8), SHOPS(false, 1, 3), STRIP_MALL(false, 1, 1), HOUSE(false, 1, 2),
-		WAREHOUSE(false, 1, 2), FACTORY(false, 1, 3), SCHOOL(false, 2, 3), CHURCH_OLD(false, 2, 3);
+		WAREHOUSE(false, 1, 2), FACTORY(false, 1, 3), SCHOOL(false, 2, 3), CHURCH_OLD(false, 2, 3),
+		/** Fandom's estate towers (F01, F02, F05, F06): slim, tiled, bays of windows and balconies, a crown on top. */
+		RESI_SLIM(true, 22, 34);
 
 		public final boolean tower;
 		public final int minFloors, maxFloors;
@@ -156,6 +158,7 @@ public final class Level11Layout {
 	 */
 	public static int halfWidth(int line, boolean xLine, int along) {
 		// the ring at the middle of this segment (crossing to crossing), so a street keeps one width along a block
+		if (Level11Scenes.inSpan(line, xLine, cellOf(along))) return 0;
 		int at = line * P, mid = cellOf(along) * P + P / 2;
 		Ring ring = xLine ? ring(at, mid) : ring(mid, at);
 		if (xLine && ring != Ring.DEAD && canalLine(line)) return 11;

@@ -23,9 +23,14 @@ class Level11ScenesTest {
 		for (Scene s : all) {
 			assertTrue(ids.add(s.id()), "duplicate scene id " + s.id());
 			if (s.ownCell()) {
-				assertTrue(ownCells.add(s.i() + "," + s.j()), "overlapping ownCell for " + s.id());
-				assertNull(Level11Bases.at(s.i(), s.j()), s.id() + " collides with base");
-				assertFalse(Level11Exits.onExitStreet(s.i(), s.j()), s.id() + " collides with exit street");
+				for (int i = s.i(); i <= s.i() + s.spanI(); i++) {
+					for (int j = s.j(); j <= s.j() + s.spanJ(); j++) {
+						assertTrue(ownCells.add(i + "," + j), "overlapping ownCell for " + s.id());
+						assertNull(Level11Bases.at(i, j), s.id() + " collides with base");
+						assertFalse(Level11Exits.onExitStreet(i, j), s.id() + " collides with exit street");
+						assertFalse(Level11Layout.canalLine(i) && i > s.i() && Level11Layout.ring(i * Level11Layout.P, j * Level11Layout.P) != Level11Layout.Ring.DEAD, s.id() + " swallows a canal");
+					}
+				}
 			}
 		}
 	}
@@ -35,16 +40,18 @@ class Level11ScenesTest {
 		for (long seed : Level11LayoutTest.SEEDS) {
 			for (Scene s : Level11Scenes.all()) {
 				Cell c = Level11Layout.cell(seed, s.i(), s.j());
-				// Four borders of the cell lie on streets
-				int midX = (c.x0() + c.x1()) / 2, midZ = (c.z0() + c.z1()) / 2;
-				assertTrue(Level11Streets.spot(c.x0() - 1, midZ).street(), s.id() + " west border not street");
-				assertTrue(Level11Streets.spot(c.x1() + 1, midZ).street(), s.id() + " east border not street");
-				assertTrue(Level11Streets.spot(midX, c.z0() - 1).street(), s.id() + " north border not street");
-				assertTrue(Level11Streets.spot(midX, c.z1() + 1).street(), s.id() + " south border not street");
+				int[] box = s.ownCell() ? Level11Scenes.box(s) : new int[] {c.x0(), c.z0(), c.x1(), c.z1()};
+				// Four borders of the scene's ground lie on streets (a scene over several cells: its outer borders)
+				int midX = (box[0] + box[2]) / 2, midZ = (box[1] + box[3]) / 2;
+				assertTrue(Level11Streets.spot(box[0] - 1, midZ).street(), s.id() + " west border not street");
+				assertTrue(Level11Streets.spot(box[2] + 1, midZ).street(), s.id() + " east border not street");
+				assertTrue(Level11Streets.spot(midX, box[1] - 1).street(), s.id() + " north border not street");
+				assertTrue(Level11Streets.spot(midX, box[3] + 1).street(), s.id() + " south border not street");
+				assertFalse(Level11Streets.spot(midX, midZ).street() && (s.spanI() > 0 || s.spanJ() > 0), s.id() + " street left inside a span");
 
 				for (int k = 0; k < c.buildings().size(); k++) {
 					Building b = c.buildings().get(k);
-					assertTrue(b.x0() >= c.x0() && b.x1() <= c.x1() && b.z0() >= c.z0() && b.z1() <= c.z1(),
+					assertTrue(b.x0() >= box[0] && b.x1() <= box[2] && b.z0() >= box[1] && b.z1() <= box[3],
 							s.id() + " building out of cell: " + b);
 					assertTrue(b.roofY() + 5 <= Level11Layout.MAX_Y, s.id() + " building too tall: " + b);
 					assertFalse(b.shell(), s.id() + " scene building must have interiors: " + b);
@@ -57,8 +64,8 @@ class Level11ScenesTest {
 				// Verify plan fill succeeds on a small box around the camera
 				double[] cam = s.camera(seed);
 				int cx = (int) Math.floor(cam[0]), cz = (int) Math.floor(cam[2]);
-				Level11LayoutTest.BoxSink box = new Level11LayoutTest.BoxSink(cx - 4, cz - 4, cx + 4, cz + 4);
-				Level11Plan.fill(seed, box);
+				Level11LayoutTest.BoxSink around = new Level11LayoutTest.BoxSink(cx - 4, cz - 4, cx + 4, cz + 4);
+				Level11Plan.fill(seed, around);
 			}
 		}
 	}

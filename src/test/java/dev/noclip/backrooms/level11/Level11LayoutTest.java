@@ -92,7 +92,10 @@ class Level11LayoutTest {
 					for (int j = at[1] - 6; j < at[1] + 6; j++) {
 						Cell c = Level11Layout.cell(seed, i, j);
 						for (Building b : c.buildings()) {
-							assertTrue(b.x0() >= c.x0() && b.x1() <= c.x1() && b.z0() >= c.z0() && b.z1() <= c.z1(), "outside its cell: " + b);
+							// a scene over several cells: inside the scene's ground instead
+							Level11Scenes.Scene sc = c.site() != null && c.site().id().startsWith("scene_") ? Level11Scenes.standard(c.site().id().substring(6)) : null;
+							int[] box = sc != null ? Level11Scenes.box(sc) : new int[] {c.x0(), c.z0(), c.x1(), c.z1()};
+							assertTrue(b.x0() >= box[0] && b.x1() <= box[2] && b.z0() >= box[1] && b.z1() <= box[3], "outside its cell: " + b);
 							for (int x = b.x0(); x <= b.x1(); x += 3) {
 								for (int z = b.z0(); z <= b.z1(); z += 3) {
 									assertFalse(Level11Streets.spot(x, z).street(), "on a street at " + x + "," + z + ": " + b);

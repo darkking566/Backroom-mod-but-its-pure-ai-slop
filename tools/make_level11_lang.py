@@ -32,7 +32,7 @@ ZH = {
     "traffic_pole": "號誌桿", "traffic_light": "紅綠燈", "bollard": "車阻", "fence_metal": "鐵絲網", "scaffold": "鷹架", "rail_track": "軌道",
     "roof_gravel": "屋頂碎石", "roof_tar": "屋頂瀝青", "water_tank": "水塔", "ac_unit": "冷氣室外機", "vent": "通風口", "manhole": "人孔蓋",
     "neon": "霓虹燈", "billboard": "廣告看板", "billboard_alt": "褪色廣告看板", "billboard_glitch": "亂碼看板",
-    "car_sedan": "廢棄轎車", "car_taxi": "廢棄計程車", "car_van": "廢棄廂型車", "painting_1790": "古沙漠畫作",
+    "car_sedan": "廢棄轎車", "car_taxi": "廢棄計程車", "car_van": "廢棄廂型車", "painting_1790": "古沙漠畫作", "facade_tile": "外牆小磁磚",
     "plaster_old": "斑駁灰泥", "cobble": "鵝卵石", "dead_log": "枯樹幹", "unrendered": "未渲染區塊",
     "ladder": "梯子", "sand": "沙",
     # props
