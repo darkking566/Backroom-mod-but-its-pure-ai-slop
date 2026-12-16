@@ -267,8 +267,12 @@ public final class Level11Bases {
 					else if ((u + v) % 2 == 0) p.set(u, GROUND + 1, v, of(Mat.BOLLARD, face(f, u, v)));
 					continue;
 				}
+				// U.E.C.'s front right of the gate, behind the barricade (W15): a low wall with see-through bars to full height,
+				// so the yard's trees and sheds show over the heap as in the photo, not a blank dark wall
+				boolean barred = base == Base.UEC && v == 0 && u > gateU(f) + GATE_HALF + 1;
 				for (int y = 1; y <= h; y++) {
-					p.set(u, GROUND + y, v, base.wall.shape == L11.Shape.RAIL ? of(base.wall, face(f, u, v)) : of(base.wall));
+					if (barred && y > 1) p.set(u, GROUND + y, v, of(Mat.RAILING, face(f, u, v)));
+					else p.set(u, GROUND + y, v, base.wall.shape == L11.Shape.RAIL ? of(base.wall, face(f, u, v)) : of(base.wall));
 				}
 			}
 		}

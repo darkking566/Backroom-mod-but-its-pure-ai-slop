@@ -125,7 +125,7 @@ public final class Level11Scenes {
 			}
 			if (id.equals("W07")) {
 				// the far corner of the crossroads at the kerb, diagonally across from the block, the street in front as in the photos
-				return new double[] {(i + 1) * P + 9.5, GROUND + dy, (j + 1) * P + 9.5};
+				return new double[] {(i + 2) * P + 9.5, GROUND + dy, (j + 2) * P + 9.5};
 			}
 			if (id.equals("W05")) {
 				Building b = Level11Layout.cell(seed, i, j).buildings().getFirst();
@@ -263,7 +263,8 @@ public final class Level11Scenes {
 
 		// Group 2 (B24): W07, W11..W15
 		// from across a crossroads, the 4-storey corner block square on; its era changes between shots
-		add("W07", -4, -6, 0, 2.2, 0, 135, -4, 6000, 50, true, 2, 1, 1, 12);
+		// three cells by three round the crossing (its centre line i+2, j+2), so no tower stands behind the block
+		add("W07", -5, -7, 0, 2.2, 0, 135, -4, 6000, 50, true, 2, 2, 2, 8);
 		add("W11", -1, 0, 0, 2.2, 0, -90, -13, 6000, 50, true, 2);
 		// a court two cells deep and wide: the blocks round it stand 55..95 off, as far as the photo's roof angles put them
 		add("W12", -7, -3, 0, 2.2, 0, 172, -2, 6000, 50, true, 2, 1, 1, 12);
@@ -393,7 +394,7 @@ public final class Level11Scenes {
 			// a 4-storey corner block seen from across the crossing, like the three photos
 			case "W07" -> {
 				// the crossroads where the span's inner streets were: (cx, cz); the block on its north-west corner
-				int cx = (i + 1) * P, cz = (j + 1) * P;
+				int cx = (i + 2) * P, cz = (j + 2) * P;
 				yield List.of(bld(seed, i, j, 0, Arch.DECO, ring, cx - 40, cz - 34, cx - 10, cz - 10, 4, L11.SOUTH, 2, 0),
 						bld(seed, i, j, 1, Arch.APARTMENT, ring, cx + 10, cz - 40, cx + 30, cz - 12, 3, L11.SOUTH, 1, 12),
 						bld(seed, i, j, 2, Arch.APARTMENT, ring, cx - 36, cz + 10, cx - 12, cz + 30, 2, L11.EAST, 1, 4));
@@ -721,7 +722,7 @@ public final class Level11Scenes {
 
 			case "W07" -> {
 				// two streets crossing where the span's inner lines were, kerbs, and a wooden pole on each corner
-				int cx = (s.i() + 1) * P, cz = (s.j() + 1) * P;
+				int cx = (s.i() + 2) * P, cz = (s.j() + 2) * P;
 				for (int z = Math.max(z0, sink.minZ()); z <= Math.min(z1, sink.maxZ()); z++) {
 					for (int x = Math.max(x0, sink.minX()); x <= Math.min(x1, sink.maxX()); x++) {
 						int ax = Math.abs(x - cx), az = Math.abs(z - cz);
@@ -1306,9 +1307,8 @@ public final class Level11Scenes {
 	public static void applyEra(ServerLevel level, long seed, int era) {
 		Scene s = standard("W07");
 		if (s == null) return;
-		Cell cell = Level11Layout.cell(seed, s.i(), s.j());
-		if (cell.buildings().isEmpty()) return;
-		Building b = cell.buildings().getFirst();
+		int[] box = box(s);
+		Building b = buildingsFor(s, seed, box[0], box[1], box[2], box[3]).getFirst();
 		int e = Math.floorMod(era, 3);
 		W07_ERA.put(level.dimension().identifier().toString(), e);
 		BlockState wall = switch (e) {
