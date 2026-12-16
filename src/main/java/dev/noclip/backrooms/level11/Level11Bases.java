@@ -470,7 +470,7 @@ public final class Level11Bases {
 				Level11Props.place(own, x - 1, deck + 1, z, "planter", L11.EAST);
 			}
 			if ((z - za) % 8 == 0) for (int y = GROUND + 1; y < deck; y++) own.set(x, y, z, of(Mat.COLUMN));
-			// a planted bed outside the west rail (W13): grass and plants on a ledge of the deck, a metal fence on its edge
+			// a planted bed outside the west rail: grass and plants on a ledge of the deck, a metal fence on its edge
 			if (z > za + 2 && z < zb - 2) {
 				for (int dx = -4; dx <= -3; dx++) {
 					own.set(x + dx, deck, z, of(Mat.SLAB_CONCRETE));

@@ -40,8 +40,9 @@ public final class Level11Scenes {
 		/** World camera coordinates {x, y, z}. */
 		public double[] camera(long seed) {
 			if (id.equals("W13")) {
-				int[] w = Level11Bases.walkway(seed);
-				return new double[] {w[0] + 0.5, w[3] + 1.6, w[2] - 3.5};
+				// on the path, just left of the planted bed, the deck running ahead and bending right
+				int[] g = w13(box(this));
+				return new double[] {g[0] + 1.5, g[4] + 1 + 1.6, g[1] + 0.5};
 			}
 			if (id.equals("W08")) {
 				int[] b = Level11Exits.streetBox();
@@ -236,7 +237,8 @@ public final class Level11Scenes {
 		add("W07", -4, -6, 0, 2.2, 0, 135, -4, 6000, 50, true, 2, 1, 1, 12);
 		add("W11", -1, 0, 0, 2.2, 0, -90, -6, 6000, 50, true, 2);
 		add("W12", -6, -2, 36.0, 2.2, 57.0, 172, -2, 6000, 50, true, 2);
-		add("W13", -9, 3, 8.0, 6.6, 4.0, 180, 6, 6000, 70, false, 2);
+		// on a raised park walkway bending right, a crowd ahead, four tall blocks rising behind it (their feet hidden by the deck)
+		add("W13", -14, 4, 0, 0, 0, 180, -7, 6000, 50, true, 2, 2, 3, 14);
 		add("W14", 6, -3, 32.0, 2.2, 8.0, 0, -7, 6000, 62, false, 2);
 		add("W15", 12, 9, 58.0, 2.2, 32.0, 140, 2, 6000, 60, false, 2);
 
@@ -384,6 +386,18 @@ public final class Level11Scenes {
 						bld(seed, i, j, 2, Arch.APARTMENT, ring, mx - 7, z0 + 60, mx + 14, z0 + 84, 3, L11.SOUTH, 1, 6),
 						bld(seed, i, j, 3, Arch.APARTMENT, ring, mx + 16, z0 + 66, x1 - 1, z0 + 84, 2, L11.SOUTH, 1, 11));
 			}
+			case "W13" -> {
+				int[] g = w13(new int[] {x0, z0, x1, z1});
+				int cx = g[0] + 1, cz = g[1];
+				Arch[] arch = {Arch.OFFICE, Arch.OFFICE, Arch.OFFICE, Arch.APARTMENT, Arch.SHOPS};
+				int[][] look = {{2, 0}, {4, 0}, {3, 0}, {1, 4}, {6, 0}};
+				List<Building> list = new ArrayList<>();
+				for (int k = 0; k < W13_BLD.length; k++) {
+					int[] t = W13_BLD[k];
+					list.add(bld(seed, i, j, k, arch[k], ring, cx + t[0], cz - t[2], cx + t[1], cz - t[3], t[4], L11.SOUTH, look[k][0], look[k][1]));
+				}
+				yield list;
+			}
 			case "W17" -> List.of(
 					// eight glass floors under the pyramid, set back from the corner the camera stands at
 					bld(seed, i, j, 0, Arch.OFFICE, ring, x0 + 12, z0 + 12, x1 - 2, z1 - 2, 8, L11.NORTH, 0, 2));
@@ -497,6 +511,90 @@ public final class Level11Scenes {
 	}
 
 	/** A round crowned street tree, {@code h} to the crown's middle, radius {@code r}. */
+	/**
+	 * W13's blocks from the camera, set by the photo's angles (FOV 50, horizon at 0.625 of the frame): {left, right, back,
+	 * front (both forward of the camera), floors}. The white glass block at left, the dark tower far behind straight ahead,
+	 * the white grid block right of it, the brick block nearer at right, and low blocks hiding the big ones' feet.
+	 */
+	private static final int[][] W13_BLD = {{-46, -7, 134, 110, 15}, {-14, 14, 196, 172, 25}, {6, 46, 140, 116, 12}, {20, 48, 100, 78, 7},
+			{-38, -10, 76, 62, 3}};
+
+	/** W13's walkway: {path centre x, camera z, z where the bend starts, bend radius, deck y}. */
+	static int[] w13(int[] box) {
+		return new int[] {box[0] + 84, box[3] - 14, box[3] - 30, 26, GROUND + 9};
+	}
+
+	/** Signed offset from W13's walkway centre line (+ is right, the bend's inside), or NaN off its run. */
+	private static double w13Offset(int[] g, double x, double z) {
+		int xc = g[0], zt = g[2], r = g[3];
+		if (z >= zt) return x - xc;
+		if (x < xc + r) return r - Math.hypot(x - (xc + r), z - zt);
+		return z - (zt - r);
+	}
+
+	/**
+	 * W13: the raised park walkway, its deck 9 up over a street: grey plank strips, a planted bed of tall grass and flowers
+	 * down the right under a dark rail, a tall wire fence and young trees down the left; it bends right and steps down at
+	 * the east end.
+	 */
+	private static void paintW13(int[] box, L11.Sink sink) {
+		int[] g = w13(box);
+		int deck = g[4];
+		// the white glass block: white floor bands, every other 8-wide bay standing a block proud (its waves); the grid block:
+		// white frames round its windows
+		int cx = g[0] + 1, cz = g[1];
+		for (int k : new int[] {0, 2}) {
+			int[] t = W13_BLD[k];
+			int fz = cz - t[3], top = GROUND + t[4] * FLOOR_H;
+			for (int x = Math.max(cx + t[0], sink.minX()); x <= Math.min(cx + t[1], sink.maxX()); x++) {
+				for (int y = GROUND + FLOOR_H; y < top; y++) {
+					boolean band = Math.floorMod(y - GROUND, FLOOR_H) == 0;
+					if (k == 0) {
+						boolean proud = Math.floorMod(x - cx - t[0], 16) >= 8;
+						int z = proud ? fz + 1 : fz;
+						if (z >= sink.minZ() && z <= sink.maxZ()) sink.set(x, y, z, of(band || Math.floorMod(x, 8) == 0 ? Mat.TILE_WHITE : Mat.CURTAIN_GREY));
+					} else if (fz >= sink.minZ() && fz <= sink.maxZ() && (band || Math.floorMod(x - cx - t[0], 3) == 0)) {
+						sink.set(x, y, fz, of(Mat.TILE_WHITE));
+					}
+				}
+			}
+		}
+		for (int z = Math.max(box[1], sink.minZ()); z <= Math.min(box[3], sink.maxZ()); z++) {
+			for (int x = Math.max(box[0], sink.minX()); x <= Math.min(box[2], sink.maxX()); x++) {
+				double o = w13Offset(g, x + 0.5, z + 0.5);
+				sink.set(x, GROUND, z, of(Math.abs(o - 0.5) < 10 ? Mat.ASPHALT : Mat.SIDEWALK));
+				if (o < -4.5 || o >= 5.5) continue;
+				// the east end steps down to the street
+				int top = deck - Math.max(0, x - (box[2] - 10));
+				if (top <= GROUND) continue;
+				boolean stair = top < deck;
+				boolean bed = !stair && o >= 2.5 && o < 4.5, rail = o >= 4.5, fence = o < -3.5;
+				// plank strips across the run (along x on the straight, along z past the bend)
+				int across = z >= g[2] ? z : x;
+				int floor = of(Math.floorMod(across, 3) == 0 ? Mat.CONCRETE : Mat.SLAB_CONCRETE);
+				sink.set(x, top - 1, z, of(Mat.CONCRETE_DARK));
+				if (rail || fence) sink.set(x, top - 2, z, of(Mat.METAL_PANEL));
+				sink.set(x, top, z, stair ? of(Mat.STAIRS_CONCRETE, L11.WEST) : bed ? of(Math.floorMod(x * 7 + z, 5) == 0 ? Mat.DEAD_GRASS : Mat.GRASS) : floor);
+				if (Math.abs(o) < 1 && Math.floorMod(x + z, 9) == 0) for (int y = GROUND + 1; y < top - 1; y++) sink.set(x, y, z, of(Mat.COLUMN));
+				if (rail) sink.set(x, top + 1, z, of(Mat.RAILING, z >= g[2] ? L11.WEST : L11.NORTH));
+				if (fence && !stair) {
+					for (int y = top + 1; y <= top + 2; y++) sink.set(x, y, z, of(Mat.FENCE_METAL, z >= g[2] ? L11.EAST : L11.SOUTH));
+				}
+				if (bed && Math.floorMod(x * 3 + z * 5, 4) != 0) {
+					Level11Props.place(sink, x, top + 1, z, Math.floorMod(x + z * 3, 5) < 2 ? "plant_small" : "plant_tall", L11.WEST);
+				}
+				// young trees inside the fence
+				if (!stair && z < g[1] - 10 && o >= -3.5 && o < -2.5 && Math.floorMod(z * 3 + x, 11) == 0) {
+					for (int y = top + 1; y <= top + 4; y++) sink.set(x, y, z, of(Mat.TREE_LOG));
+					for (int ax = -1; ax <= 1; ax++) for (int az = -1; az <= 1; az++) for (int dy = 4; dy <= 6; dy++) {
+						if (ax == 0 && az == 0 && dy == 4) continue;
+						if (Math.abs(ax) + Math.abs(az) + Math.abs(dy - 5) <= 2) sink.set(x + ax, top + dy, z + az, of(Mat.LEAVES));
+					}
+				}
+			}
+		}
+	}
+
 	private static void bigTree(L11.Sink sink, int x, int z, int h, int r) {
 		bigTree(sink, x, z, h, r, Mat.LEAVES);
 	}
@@ -526,8 +624,8 @@ public final class Level11Scenes {
 		for (int row = 0; row < 2; row++) {
 			int f = row == 0 ? 257 : 300, step = 36, off = row == 0 ? 0 : step / 2;
 			for (int l = -380 + off; l + 30 <= 380; l += step, k++) {
-				// tops with their crowns ~110 up: the whole band fits the strip
-				int fl = row == 0 ? 17 + PlanNoise.below(seed, i * 31 + k, j, 1211, 9) : 22 + PlanNoise.below(seed, i * 31 + k, j, 1212, 5);
+				// tall enough to run out of the top of the frame as in both photos (their feet hidden by the low houses)
+				int fl = row == 0 ? 23 + PlanNoise.below(seed, i * 31 + k, j, 1211, 9) : 28 + PlanNoise.below(seed, i * 31 + k, j, 1212, 5);
 				if (site && PlanNoise.unit(seed, i * 31 + k, j, 1213) < 0.25) fl -= 6;
 				int bx = cx + l, bz = cz - f - 8;
 				if (bx < x0 + 1 || bx + 29 > x1 - 1) continue;
@@ -826,6 +924,7 @@ public final class Level11Scenes {
 				Level11Streets.placeCar(sink, b.x0() - 6, GROUND + 1, b.z0() + 20, Mat.CAR_SEDAN, L11.NORTH);
 				Level11Streets.placeCar(sink, b.x0() - 6, GROUND + 1, b.z0() + 28, Mat.CAR_VAN, L11.NORTH);
 			}
+			case "W13" -> paintW13(box, sink);
 			case "W19" -> {
 				// Eternal Repository: an underground room 12 wide, 40 long, 10 high (y = GROUND - 14 .. -4)
 				int hy0 = GROUND - 14, hy1 = GROUND - 4;
