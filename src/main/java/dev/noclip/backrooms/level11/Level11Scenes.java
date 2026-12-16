@@ -131,7 +131,7 @@ public final class Level11Scenes {
 			}
 			if (id.equals("W19")) {
 				Cell c = Level11Layout.cell(seed, i, j);
-				return new double[] {c.x0() + 28.5, GROUND + dy, c.z0() + 46.5};
+				return new double[] {c.x0() + 25.5, GROUND + dy, c.z0() + 46.5};
 			}
 			if (id.equals("W16")) {
 				int[] b = box(this);
@@ -249,7 +249,7 @@ public final class Level11Scenes {
 		// from a car park, the corner of a narrow 4-storey brick block: long blank side wall left, front right
 		add("W18", 8, -6, 0, 2.2, 0, -115, -8, 6000, 50, true, 3);
 		// standing at the end of a narrow tall archive room, looking down it: desks left, piers right, a gallery at the far end
-		add("W19", -7, -7, 0, -13.0, 0, 180, 18, 6000, 60, true, 3);
+		add("W19", -7, -7, 0, -13.0, 0, 172, 18, 6000, 65, true, 3);
 		// at the end of a cobbled lane of pitched-roof houses, tram wires overhead, low sun
 		add("W20", -11, -8, 0, 2.2, 0, 30, -8, 10500, 60, true, 3);
 	}
@@ -834,7 +834,7 @@ public final class Level11Scenes {
 					for (int z = rz0; z <= rz1; z++) {
 						for (int x = rx0; x <= rx1; x++) {
 							boolean wall = x == rx0 || x == rx1 || z == rz0 || z == rz1;
-							if (y == hy0) sink.set(x, y, z, L11.tinted(Mat.CARPET, 6));
+							if (y == hy0) sink.set(x, y, z, L11.tinted(Mat.CARPET, 10));
 							else if (y == hy1) sink.set(x, y, z, of(Math.floorMod(x - rx0, 3) == 2 && Math.floorMod(z - rz0, 3) == 0 ? Mat.LIGHT_PANEL : Mat.CEILING_TILE));
 							else if (wall) sink.set(x, y, z, of(x == rx1 && Math.floorMod(z - rz0, 4) == 0 ? Mat.COLUMN : Mat.DRYWALL));
 							else sink.clear(x, y, z);
@@ -859,11 +859,11 @@ public final class Level11Scenes {
 					Level11Props.place(sink, rx0 + 2, hy0 + 1, z, z % 2 == 0 ? "desk_dark_pc" : "desk_dark", L11.EAST);
 					if (z % 2 == 0) Level11Props.place(sink, rx0 + 3, hy0 + 1, z, "office_chair", L11.WEST);
 				}
-				// the room is 9 high: ceiling panels alone leave the floor near dark, so lamps hang to 5 above the desks, two lines
+				// the room is 9 high: lamps hung 5 up left the floor at block light 7-8 (near black), so they hang 4 up, two lines
 				for (int z = rz0 + 9; z <= rz1 - 3; z += 3) {
 					for (int lx : new int[] {rx0 + 4, rx0 + 9}) {
-						for (int y = hy1 - 3; y < hy1; y++) sink.set(lx, y, z, of(Mat.RAILING, L11.NORTH));
-						sink.set(lx, hy1 - 4, z, of(Mat.LIGHT_PANEL));
+						for (int y = hy0 + 6; y < hy1; y++) sink.set(lx, y, z, of(Mat.RAILING, L11.NORTH));
+						sink.set(lx, hy0 + 5, z, of(Mat.LIGHT_PANEL));
 					}
 				}
 			}
