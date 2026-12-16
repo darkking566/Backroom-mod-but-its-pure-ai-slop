@@ -45,7 +45,7 @@ public final class Level11Scenes {
 			}
 			if (id.equals("W08")) {
 				int[] b = Level11Exits.streetBox();
-				return new double[] {Level11Exits.STREET_LINE * P + 0.5, GROUND + 2.5, b[1] - 10.5};
+				return new double[] {Level11Exits.STREET_LINE * P + 0.5, GROUND + 8.0, b[1] - 16.5};
 			}
 			if (id.equals("W09")) {
 				int[] b = Level11Exits.streetBox();
@@ -57,7 +57,13 @@ public final class Level11Scenes {
 				Building b = c.buildings().getFirst();
 				int midX = (b.x0() + b.x1()) / 2;
 				int gz1 = b.z1() - 2;
-				return new double[] {midX + 0.5, GROUND + 1.0, gz1 - 1.6};
+				return new double[] {midX + 0.5, GROUND + 0.9, gz1 - 0.4};
+			}
+			if (id.equals("W14")) {
+				// in the crowd right under the sign wall, so the signs fill the top of the frame like the photo
+				Level11Bases.Frame f = Level11Bases.frame(seed, Level11Bases.Base.BNTG);
+				Building b = Level11Bases.building(seed, Level11Bases.Base.BNTG, f);
+				return new double[] {(b.x0() + b.x1()) / 2 + 0.5, GROUND + 1.6, b.z0() - 9.5};
 			}
 			if (id.equals("W15")) {
 				// across the street from Thebes's wall, facing the barricade
@@ -93,6 +99,46 @@ public final class Level11Scenes {
 				// turned 25 deg right, so stand near the left edge
 				int[] b = box(this);
 				return new double[] {b[0] + 60.5, GROUND + dy, b[3] - 4.5};
+			}
+			if (id.equals("W02")) {
+				int[] b = box(this);
+				return new double[] {b[0] + 3.5, GROUND + dy, (b[1] + b[3]) / 2 + 0.5};
+			}
+			if (id.equals("W04")) {
+				int[] b = box(this);
+				return new double[] {i * P + 11.5, GROUND + dy, b[3] - 3.5};
+			}
+			if (id.equals("W06")) {
+				int[] b = box(this);
+				return new double[] {(b[0] + b[2]) / 2 + 0.5, GROUND + dy, b[3] - 3.5};
+			}
+			if (id.equals("W07")) {
+				// the far corner of the crossroads, diagonally across from the block
+				return new double[] {(i + 1) * P + 22.5, GROUND + dy, (j + 1) * P + 22.5};
+			}
+			if (id.equals("W05")) {
+				Building b = Level11Layout.cell(seed, i, j).buildings().getFirst();
+				return new double[] {b.x1() - 5.5, GROUND + dy, b.z0() + 4.5};
+			}
+			if (id.equals("W18")) {
+				Cell c = Level11Layout.cell(seed, i, j);
+				return new double[] {c.x0() + 3.5, GROUND + dy, c.z1() - 1.5};
+			}
+			if (id.equals("W20")) {
+				Cell c = Level11Layout.cell(seed, i, j);
+				return new double[] {c.x0() + 28.5, GROUND + dy, c.z0() - 5.5};
+			}
+			if (id.equals("W19")) {
+				Cell c = Level11Layout.cell(seed, i, j);
+				return new double[] {c.x0() + 28.5, GROUND + dy, c.z0() + 46.5};
+			}
+			if (id.equals("W16")) {
+				int[] b = box(this);
+				return new double[] {(b[0] + b[2]) / 2 + 0.5, GROUND + dy, b[3] - 2.5};
+			}
+			if (id.equals("W17")) {
+				int[] b = box(this);
+				return new double[] {b[0] + 2.5, GROUND + dy, b[1] + 2.5};
 			}
 			if (id.equals("F02")) {
 				int[] c = f02Camera(box(this));
@@ -159,14 +205,19 @@ public final class Level11Scenes {
 
 	static {
 		// Group 1 (B23): W01..W06, W08, W09, F01..F07
-		add("W01", 0, 1, 0.5, 2.2, 40.0, 180, -10, 6000, 70, true, 1);
-		add("W02", 2, -5, 11.5, 6.8, 32.0, -70, -8, 6000, 70, true, 1);
-		add("W03", 10, 4, 32.0, 2.2, 50.0, 180, -2, 6000, 70, true, 1);
-		add("W04", 7, -2, 0.5, 3.0, 8.0, 0, 2, 6000, 70, true, 1);
-		add("W05", -3, -4, 15.5, 4 * FLOOR_H + 1.8, 15.5, 135, 4, 6000, 75, true, 1);
-		add("W06", -5, 2, 32.0, 2.5, 52.0, 180, -8, 6000, 70, true, 1);
-		add("W08", 4, 1, 0.5, 2.5, 10.0, 0, 10, 6000, 70, false, 1);
-		add("W09", 4, 1, -1.5, 2.0, 14.0, -15, 14, 6000, 68, false, 1);
+		add("W01", 0, 1, 3.5, 2.2, 40.0, 180, -2, 6000, 50, true, 1);
+		// from a rail platform far across a car park: one free-standing classical block, low brick, an avenue off right
+		add("W02", 2, -5, 0, 6.0, 0, -90, -2, 6000, 50, true, 1, 2, 1, 12);
+		// 12 in front of a strip of one-storey shops, a stone-clad block at left, a mast behind
+		add("W03", 10, 4, 22.0, 2.2, 40.0, 205, -3, 6000, 55, true, 1);
+		// on a bridge over the canal, widened east to ~30 of water, glass towers along it
+		add("W04", 7, -4, 0, 6.0, 0, 175, 4, 6000, 60, true, 1, 1, 2, 16);
+		// along the north windows of a raw floor, looking west: window wall right, a column left, the ladder ahead
+		add("W05", -3, -4, 0, 4 * FLOOR_H + 1.8, 0, 95, 6, 6000, 60, true, 1);
+		// 86 back across a street from one long 6-storey dark brick block, empty ground behind it
+		add("W06", -6, 1, 0, 2.5, 0, 180, -4, 6000, 40, true, 1, 1, 2, 12);
+		add("W08", 4, 1, 0.5, 2.5, 10.0, 0, 12, 6000, 45, false, 1);
+		add("W09", 4, 1, -1.5, 2.0, 14.0, -15, 30, 6000, 50, false, 1);
 		// telephoto strips: a wall of towers ~260 out, the camera hovering at their middle, cut to 8:1 on the QC sheet
 		add("F01", 58, 18, 0, 50.0, 0, 180, -2, 4500, 78, true, 1, 11, 5, 30);
 		// an estate of slim towers seen across a wide crossing: ten cells by seven, the streets between them gone
@@ -180,20 +231,26 @@ public final class Level11Scenes {
 		add("F07", 58, 46, 0, 30.0, 0, 180, 14, 5500, 62, true, 1, 2, 2, 16);
 
 		// Group 2 (B24): W07, W11..W15
-		add("W07", -4, -6, 14.0, 2.2, 14.0, -45, -12, 6000, 70, true, 2);
-		add("W11", -1, 0, 0, 2.2, 0, -90, -4, 6000, 72, true, 2);
-		add("W12", -6, -2, 36.0, 4.2, 57.0, 170, 14, 6000, 70, true, 2);
+		// from across a crossroads, the 4-storey corner block square on; its era changes between shots
+		add("W07", -4, -6, 0, 2.2, 0, 135, -4, 6000, 50, true, 2, 1, 1, 12);
+		add("W11", -1, 0, 0, 2.2, 0, -90, -6, 6000, 50, true, 2);
+		add("W12", -6, -2, 36.0, 2.2, 57.0, 172, -2, 6000, 50, true, 2);
 		add("W13", -9, 3, 8.0, 6.6, 4.0, 180, 6, 6000, 70, false, 2);
-		add("W14", 6, -3, 32.0, 2.2, 8.0, 0, -12, 6000, 75, false, 2);
-		add("W15", 12, 9, 58.0, 2.2, 32.0, 90, -4, 6000, 70, false, 2);
+		add("W14", 6, -3, 32.0, 2.2, 8.0, 0, -7, 6000, 62, false, 2);
+		add("W15", 12, 9, 58.0, 2.2, 32.0, 90, 2, 6000, 60, false, 2);
 
 		// Group 3 (B25): W10, W16..W20
-		add("W10", 1, 0, 32.0, 2.0, 40.0, 0, 4, 6000, 40, true, 3);
-		add("W16", 3, -7, 6.0, 2.0, 6.0, -45, -42, 6000, 75, true, 3);
-		add("W17", -2, -8, 6.0, 2.0, 6.0, -45, -45, 6000, 75, true, 3);
-		add("W18", 8, -6, 6.0, 2.2, 48.0, -135, -10, 6000, 70, true, 3);
-		add("W19", -7, -7, 22.0, -9.8, 18.0, -12, 4, 6000, 72, true, 3);
-		add("W20", -11, -8, 2.5, 2.2, 10.0, 6, -4, 10500, 70, true, 3);
+		add("W10", 1, 0, 32.0, 2.0, 40.0, 0, 3, 6000, 30, true, 3);
+		// across the street from a stepped Art Deco tower, dark low blocks between
+		add("W16", 3, -7, 0, 2.0, 0, 180, -32, 6000, 64, true, 3, 0, 1, 12);
+		// at the corner of a glass pyramid, looking up its edge
+		add("W17", -2, -8, 0, 2.0, 0, -45, -45, 6000, 60, true, 3, 0, 0, 12);
+		// from a car park, the corner of a narrow 4-storey brick block: long blank side wall left, front right
+		add("W18", 8, -6, 0, 2.2, 0, -115, -8, 6000, 50, true, 3);
+		// standing at the end of a narrow tall archive room, looking down it: desks left, piers right, a gallery at the far end
+		add("W19", -7, -7, 0, -13.0, 0, 180, 18, 6000, 60, true, 3);
+		// at the end of a cobbled lane of pitched-roof houses, tram wires overhead, low sun
+		add("W20", -11, -8, 0, 2.2, 0, 30, -8, 10500, 60, true, 3);
 	}
 
 	private Level11Scenes() {
@@ -264,21 +321,40 @@ public final class Level11Scenes {
 			case "W01" -> List.of(
 					bld(seed, i, j, 0, Arch.OFFICE, ring, x0 + 2, z0 + 2, x0 + w / 2 - 2, z1 - 2, 22, L11.WEST, 0, 2),
 					bld(seed, i, j, 1, Arch.OFFICE, ring, x0 + w / 2 + 2, z0 + 2, x1 - 2, z1 - 2, 26, L11.EAST, 6, 1));
-			case "W02" -> List.of(
-					bld(seed, i, j, 0, Arch.DECO, ring, x0 + 16, z0 + 4, x1 - 3, z0 + 28, 24, L11.WEST, 2, 0),
-					bld(seed, i, j, 1, Arch.SHOPS, ring, x0 + 16, z0 + 31, x1 - 3, z1 - 3, 2, L11.WEST, 1, 4));
+			case "W02" -> {
+				// camera frame: forward +x from the platform, right +z; the avenue runs off at right 12..26
+				int cx = x0 + 3, cz = (z0 + z1) / 2;
+				yield List.of(bld(seed, i, j, 0, Arch.DECO, ring, cx + 62, cz - 44, cx + 94, cz - 12, 16, L11.WEST, 6, 0),
+						bld(seed, i, j, 1, Arch.APARTMENT, ring, cx + 24, cz - 4, cx + 36, cz + 10, 1, L11.WEST, 1, 4),
+						bld(seed, i, j, 2, Arch.APARTMENT, ring, cx + 120, cz - 12, cx + 140, cz + 8, 6, L11.WEST, 1, 12),
+						bld(seed, i, j, 3, Arch.APARTMENT, ring, cx + 90, cz + 30, cx + 110, cz + 46, 4, L11.WEST, 1, 4),
+						bld(seed, i, j, 4, Arch.APARTMENT, ring, cx + 125, cz + 30, cx + 150, cz + 50, 3, L11.WEST, 1, 8),
+						bld(seed, i, j, 5, Arch.APARTMENT, ring, cx + 150, cz - 40, cx + 170, cz - 16, 7, L11.WEST, 1, 0));
+			}
 			case "W03" -> List.of(
-					bld(seed, i, j, 0, Arch.STRIP_MALL, ring, x0 + 2, z0 + 3, x1 - 2, z0 + 16, 1, L11.SOUTH, 4, 2));
-			case "W04" -> List.of(
-					bld(seed, i, j, 0, Arch.OFFICE, ring, x0 + 2, z0 + 2, x1 - 4, z0 + d / 2 - 2, 24, L11.WEST, 0, 2),
-					bld(seed, i, j, 1, Arch.OFFICE, ring, x0 + 2, z0 + d / 2 + 2, x1 - 4, z1 - 2, 28, L11.WEST, 1, 3));
+					bld(seed, i, j, 0, Arch.STRIP_MALL, ring, x0 + 14, z0 + 3, x1 - 2, z0 + 16, 1, L11.SOUTH, 4, 2),
+					bld(seed, i, j, 1, Arch.APARTMENT, ring, x0 + 1, z0 + 6, x0 + 12, z0 + 24, 2, L11.EAST, 4, 0));
+			case "W04" -> {
+				// along the widened canal's east promenade: a white block with blue bays near, glass towers beyond
+				int bx = i * P + 34;
+				yield List.of(bld(seed, i, j, 0, Arch.OFFICE, ring, bx, z1 - 70, bx + 22, z1 - 12, 18, L11.WEST, 6, 15),
+						bld(seed, i, j, 1, Arch.OFFICE, ring, bx + 2, z1 - 120, bx + 26, z1 - 76, 26, L11.WEST, 0, 2),
+						bld(seed, i, j, 2, Arch.OFFICE, ring, bx, z0 + 2, bx + 24, z1 - 126, 22, L11.WEST, 1, 10));
+			}
 			case "W05" -> List.of(
 					bld(seed, i, j, 0, Arch.UNFINISHED, ring, x0 + 3, z0 + 3, x1 - 3, z1 - 3, 12, L11.SOUTH, 2, 1));
-			case "W06" -> List.of(
-					bld(seed, i, j, 0, Arch.APARTMENT, ring, x0 + 4, z0 + 8, x1 - 4, z0 + 24, 6, L11.SOUTH, 6, 4));
+			case "W06" -> {
+				int mx = (x0 + x1) / 2, front = z1 - 3 - 64;
+				yield List.of(bld(seed, i, j, 0, Arch.APARTMENT, ring, mx - 42, front - 16, mx + 41, front, 6, L11.SOUTH, 3, 6));
+			}
 			// a 4-storey corner block seen from across the crossing, like the three photos
-			case "W07" -> List.of(
-					bld(seed, i, j, 0, Arch.DECO, ring, x0 + 20, z0 + 20, x1 - 4, z1 - 4, 4, L11.WEST, 2, 0));
+			case "W07" -> {
+				// the crossroads where the span's inner streets were: (cx, cz); the block on its north-west corner
+				int cx = (i + 1) * P, cz = (j + 1) * P;
+				yield List.of(bld(seed, i, j, 0, Arch.DECO, ring, cx - 40, cz - 34, cx - 10, cz - 10, 4, L11.SOUTH, 2, 0),
+						bld(seed, i, j, 1, Arch.APARTMENT, ring, cx + 10, cz - 40, cx + 30, cz - 12, 3, L11.SOUTH, 1, 12),
+						bld(seed, i, j, 2, Arch.APARTMENT, ring, cx - 36, cz + 10, cx - 12, cz + 30, 2, L11.EAST, 1, 4));
+			}
 			// W11: a long narrow street between two rows of old blocks, the market down its middle
 			case "W11" -> {
 				int[] floors = {12, 10, 14, 11, 13, 10};
@@ -287,22 +363,31 @@ public final class Level11Scenes {
 				for (int k = 0; k < 6; k++) {
 					int bx = x0 + 2 + (k % 3) * (bw + 1);
 					boolean north = k < 3;
-					list.add(bld(seed, i, j, k, Arch.MIXED, ring, bx, north ? z0 + 2 : z0 + 35, bx + bw - 1, north ? z0 + 21 : z1 - 2, floors[k],
-							north ? L11.SOUTH : L11.NORTH, k * 2 % 7, (k * 3) % 5));
+					list.add(bld(seed, i, j, k, Arch.DECO, ring, bx, north ? z0 + 2 : z0 + 35, bx + bw - 1, north ? z0 + 21 : z1 - 2, floors[k] - 3,
+							north ? L11.SOUTH : L11.NORTH, 2 + k % 2, 0));
 				}
 				yield list;
 			}
 			case "W10" -> List.of(
 					bld(seed, i, j, 0, Arch.OFFICE_LOW, ring, x0 + 4, z0 + 6, x1 - 4, z1 - 6, 3, L11.SOUTH, 6, 0));
 			case "W12" -> List.of(
-					bld(seed, i, j, 0, Arch.APARTMENT, ring, x0 + 2, z0 + 2, x1 - 2, z0 + 14, 5, L11.SOUTH, 1, 4),
-					bld(seed, i, j, 1, Arch.APARTMENT, ring, x0 + 2, z0 + 16, x0 + 14, z1 - 4, 5, L11.EAST, 1, 4));
-			case "W16" -> List.of(
-					bld(seed, i, j, 0, Arch.DECO, ring, x0 + 4, z0 + 4, x1 - 4, z1 - 4, 34, L11.NORTH, 2, 0));
+					bld(seed, i, j, 0, Arch.APARTMENT, ring, x0 + 2, z0 + 2, x0 + 24, z0 + 14, 7, L11.SOUTH, 1, 4),
+					bld(seed, i, j, 2, Arch.APARTMENT, ring, x0 + 26, z0 + 2, x1 - 2, z0 + 14, 6, L11.SOUTH, 3, 4),
+					bld(seed, i, j, 1, Arch.APARTMENT, ring, x0 + 2, z0 + 16, x0 + 14, z1 - 4, 7, L11.EAST, 1, 4),
+					bld(seed, i, j, 3, Arch.APARTMENT, ring, x1 - 10, z0 + 16, x1 - 2, z1 - 20, 8, L11.WEST, 1, 4));
+			case "W16" -> {
+				// the tower's 20-floor shaft at the back, a row of 4-floor dark blocks 30 in front of it
+				int mx = (x0 + x1) / 2;
+				yield List.of(bld(seed, i, j, 0, Arch.DECO, ring, mx - 22, z0 + 10, mx + 21, z0 + 43, 20, L11.SOUTH, 2, 0),
+						bld(seed, i, j, 1, Arch.APARTMENT, ring, x0 + 1, z0 + 64, mx - 9, z0 + 84, 3, L11.SOUTH, 1, 6),
+						bld(seed, i, j, 2, Arch.APARTMENT, ring, mx - 7, z0 + 60, mx + 14, z0 + 84, 3, L11.SOUTH, 1, 6),
+						bld(seed, i, j, 3, Arch.APARTMENT, ring, mx + 16, z0 + 66, x1 - 1, z0 + 84, 2, L11.SOUTH, 1, 11));
+			}
 			case "W17" -> List.of(
-					bld(seed, i, j, 0, Arch.SPIRE, ring, x0 + 5, z0 + 5, x1 - 5, z1 - 5, 44, L11.NORTH, 0, 2));
+					// eight glass floors under the pyramid, set back from the corner the camera stands at
+					bld(seed, i, j, 0, Arch.OFFICE, ring, x0 + 12, z0 + 12, x1 - 2, z1 - 2, 8, L11.NORTH, 0, 2));
 			case "W18" -> List.of(
-					bld(seed, i, j, 0, Arch.OFFICE_LOW, ring, x0 + 6, z0 + 6, x1 - 6, z1 - 12, 4, L11.SOUTH, 1, 4));
+					bld(seed, i, j, 0, Arch.APARTMENT, ring, x0 + 30, z0 + 2, x0 + 42, z0 + 36, 4, L11.SOUTH, 1, 4));
 			case "W19" -> List.of(
 					bld(seed, i, j, 0, Arch.SHOPS, ring, x0 + 4, z0 + 4, x0 + 16, z0 + 14, 1, L11.SOUTH, 6, 0));
 			// a lane down the middle: the signboard gable on the left as you look down it, old houses both sides
@@ -463,37 +548,90 @@ public final class Level11Scenes {
 		int x0 = box[0], z0 = box[1], x1 = box[2], z1 = box[3];
 		switch (s.id()) {
 			case "W02" -> {
-				// Elevated rail track platform along west edge of cell + surface parking behind
-				for (int x = x0; x <= x0 + 14; x++) {
-					for (int z = z0; z <= z1; z++) {
-						sink.set(x, GROUND, z, of(Mat.ASPHALT));
-						if (x >= x0 + 1 && x <= x0 + 5) {
-							sink.set(x, GROUND + 5, z, of(x == x0 + 3 ? Mat.RAIL_TRACK : Mat.SLAB_CONCRETE, L11.NORTH));
-							if (x == x0 + 5) sink.set(x, GROUND + 6, z, of(Mat.RAILING, L11.EAST));
-							if (z % 10 == 0 && x == x0 + 3) {
-								for (int y = GROUND + 1; y <= GROUND + 4; y++) sink.set(x, y, z, of(Mat.COLUMN));
-							}
+				// a car park to the far side, the avenue off at right, and the platform the camera stands on
+				int cx = x0 + 3, cz = (z0 + z1) / 2;
+				int ax0 = Math.max(x0, sink.minX() - 1), ax1 = Math.min(x1, sink.maxX() + 1);
+				int az0 = Math.max(z0, sink.minZ() - 1), az1 = Math.min(z1, sink.maxZ() + 1);
+				for (int z = az0; z <= az1; z++) {
+					for (int x = ax0; x <= ax1; x++) {
+						int f = x - cx, r = z - cz;
+						boolean avenue = r >= 12 && r <= 26 && f >= 30;
+						Mat m = avenue ? Mat.ASPHALT : r > 26 || f > 100 && r > -50 ? Mat.SIDEWALK : Mat.ASPHALT;
+						int code = of(m);
+						if (avenue && r == 19 && Math.floorMod(f, 8) < 4) code = of(Mat.LANE_WHITE);
+						if (!avenue && m == Mat.ASPHALT) code = of(Mat.GRAVEL);
+						sink.set(x, GROUND, z, code);
+						if (f >= -3 && f <= 3 && Math.abs(r) <= 12) {
+							// the platform: deck at 5, a dark rail along its front edge, legs every 6
+							sink.set(x, GROUND + 5, z, of(Mat.SLAB_CONCRETE, L11.NORTH));
+														if (f == -1 && Math.floorMod(r, 6) == 0) for (int y = GROUND + 1; y <= GROUND + 4; y++) sink.set(x, y, z, of(Mat.COLUMN));
 						}
 					}
 				}
 			}
-			case "W03" -> {
-				for (int x = x0; x <= x1; x++) {
-					for (int z = z0 + 17; z <= z1; z++) {
-						boolean line = Math.floorMod(x - x0, 4) == 0 && z > z0 + 22 && z < z0 + 30;
-						sink.set(x, GROUND, z, of(line ? Mat.LANE_WHITE : Mat.ASPHALT));
+
+			case "W07" -> {
+				// two streets crossing where the span's inner lines were, kerbs, and a wooden pole on each corner
+				int cx = (s.i() + 1) * P, cz = (s.j() + 1) * P;
+				for (int z = Math.max(z0, sink.minZ()); z <= Math.min(z1, sink.maxZ()); z++) {
+					for (int x = Math.max(x0, sink.minX()); x <= Math.min(x1, sink.maxX()); x++) {
+						int ax = Math.abs(x - cx), az = Math.abs(z - cz);
+						boolean road = ax <= 6 || az <= 6;
+						if (road) sink.set(x, GROUND, z, of((ax == 0 || az == 0) && ax + az > 8 && Math.floorMod(ax + az, 4) < 2 ? Mat.LANE_WHITE : Mat.ASPHALT));
+						else if (ax <= 9 || az <= 9) sink.set(x, GROUND, z, of(ax == 7 || az == 7 ? Mat.CURB : Mat.SIDEWALK));
 					}
 				}
-				for (int z = z0 + 18; z <= z1 - 2; z += 14) {
-					for (int y = 1; y <= 5; y++) sink.set(x0 + 4, GROUND + y, z, of(Mat.TRAFFIC_POLE));
+				for (int[] c : new int[][] {{8, -8}, {-8, 8}}) {
+					int px = cx + c[0], pz = cz + c[1];
+					for (int y = 1; y <= 9; y++) sink.set(px, GROUND + y, pz, of(Mat.TREE_LOG));
+					for (int d = -2; d <= 2; d++) sink.set(px + d, GROUND + 8, pz, of(Mat.TREE_LOG));
 				}
+			}
+			case "W04" -> {
+				// the canal widened east: water from its old west edge to 22, a low stone bank, a tree-lined promenade
+				int c = s.i() * P;
+				for (int z = Math.max(z0, sink.minZ()); z <= Math.min(z1, sink.maxZ()); z++) {
+					for (int x = Math.max(c - 7, sink.minX()); x <= Math.min(c + 32, sink.maxX()); x++) {
+						int a = x - c;
+						if (a <= 22) {
+							sink.clear(x, GROUND, z);
+							sink.clear(x, GROUND - 1, z);
+							sink.set(x, Level11Streets.CANAL_BED, z, of(Mat.CANAL_STONE));
+							for (int y = Level11Streets.CANAL_BED + 1; y <= Level11Streets.CANAL_WATER; y++) sink.set(x, y, z, of(Mat.WATER));
+						} else if (a <= 24) {
+							for (int y = Level11Streets.CANAL_BED + 1; y <= GROUND; y++) sink.set(x, y, z, of(Mat.CANAL_STONE));
+							if (a == 24) sink.set(x, GROUND + 1, z, of(Mat.RAILING, L11.WEST));
+						} else {
+							sink.set(x, GROUND, z, of(Mat.PAVERS));
+							if (a == 28 && Math.floorMod(z, 8) == 0) bigTree(sink, x, z, 4, 2);
+						}
+					}
+				}
+				// the bridge the camera stands on, and a low one far up the canal
+				for (int x = Math.max(c - 12, sink.minX()); x <= Math.min(c + 26, sink.maxX()); x++) {
+					for (int z = Math.max(z1 - 8, sink.minZ()); z <= Math.min(z1 - 1, sink.maxZ()); z++) {
+						sink.set(x, GROUND + 4, z, of(Mat.SLAB_CONCRETE, L11.NORTH));
+						if (z == z1 - 8) sink.set(x, GROUND + 5, z, of(Mat.RAILING, L11.NORTH));
+					}
+					for (int z = Math.max(z0 + 10, sink.minZ()); z <= Math.min(z0 + 14, sink.maxZ()); z++) sink.set(x, GROUND, z, of(Mat.CONCRETE));
+				}
+			}
+			case "W03" -> {
+				// a cobbled forecourt, a railed ramp along the left, the radio mast standing up behind the shops
+				for (int x = x0; x <= x1; x++) {
+					for (int z = z0 + 17; z <= z1; z++) sink.set(x, GROUND, z, of(z < z0 + 20 ? Mat.PAVERS : Mat.COBBLE));
+				}
+				for (int x = x0 + 14; x <= x0 + 22; x++) sink.set(x, GROUND + 1, z0 + 21, of(Mat.RAILING, L11.SOUTH));
+				int mx = x0 + 42, mz = z0 + 6;
+				for (int y = GROUND + 6; y <= GROUND + 60; y++) sink.set(mx, y, mz, of(y % 3 == 0 ? Mat.COLUMN : Mat.SCAFFOLD));
 			}
 			case "W05" -> {
 				// Bare columns and A-frame ladder on floor 4 (W05 unfinished office)
 				int y = GROUND + 4 * FLOOR_H + 1;
-				Level11Props.place(sink, x0 + 11, y, z0 + 11, "ladder_step", L11.NORTH);
-				Level11Props.place(sink, x0 + 10, y, z0 + 14, "cement_bags", L11.EAST);
-				Level11Props.place(sink, x0 + 13, y, z0 + 10, "paint_buckets", L11.NORTH);
+				Building b = cell.buildings().getFirst();
+				Level11Props.place(sink, b.x1() - 11, y, b.z0() + 3, "ladder_step", L11.EAST);
+				Level11Props.place(sink, b.x1() - 16, y, b.z0() + 6, "cement_bags", L11.EAST);
+				Level11Props.place(sink, b.x1() - 9, y, b.z0() + 6, "paint_buckets", L11.NORTH);
 				for (int gx = x0 + 6; gx <= x1 - 6; gx += 6) {
 					for (int gz = z0 + 6; gz <= z1 - 6; gz += 6) {
 						sink.set(gx, y + 2, gz, of(Mat.LIGHT_PANEL));
@@ -502,17 +640,26 @@ public final class Level11Scenes {
 			}
 			case "W06" -> {
 				// Colored window accents on 6-storey grey apartment + parked cars + roadworks
-				Building b = cell.buildings().getFirst();
+				Building b = buildingsFor(s, seed, x0, z0, x1, z1).getFirst();
+				// the street right in front of it, a pavement each side
+				for (int z = Math.max(b.z1() + 1, sink.minZ()); z <= Math.min(z1, sink.maxZ()); z++) {
+					for (int x = Math.max(x0, sink.minX()); x <= Math.min(x1, sink.maxX()); x++) {
+						int r = z1 - 3 - z;  // distance in front of the camera
+						sink.set(x, GROUND, z, of(r < 6 ? Mat.SIDEWALK : r == 6 || r == 22 ? Mat.CURB : r < 22 ? Mat.ASPHALT : Mat.SIDEWALK));
+					}
+				}
 				for (int fl = 1; fl < b.floors(); fl++) {
 					int fy = b.floorY(fl);
 					for (int x = b.x0() + 2; x <= b.x1() - 2; x += 6) {
 						sink.set(x, fy + 2, b.z1(), L11.tinted(Mat.PANEL_COLOUR, (fl + x) % 5 + 2));
 					}
 				}
-				Level11Streets.placeCar(sink, x0 + 12, GROUND + 1, z0 + 28, Mat.CAR_SEDAN, L11.EAST);
-				Level11Streets.placeCar(sink, x0 + 24, GROUND + 1, z0 + 28, Mat.CAR_TAXI, L11.EAST);
-				for (int x = x0 + 30; x <= x0 + 38; x += 2) {
-					Level11Props.place(sink, x, GROUND + 1, z0 + 30, "construction_barrier", L11.SOUTH);
+				int kz = z1 - 3 - 20;
+				Level11Streets.placeCar(sink, b.x0() + 10, GROUND + 1, kz, Mat.CAR_SEDAN, L11.EAST);
+				Level11Streets.placeCar(sink, b.x0() + 22, GROUND + 1, kz, Mat.CAR_TAXI, L11.EAST);
+				Level11Streets.placeCar(sink, b.x0() + 30, GROUND + 1, kz, Mat.CAR_SEDAN, L11.EAST);
+				for (int x = b.x1() - 14; x <= b.x1() - 4; x += 2) {
+					Level11Props.place(sink, x, GROUND + 1, b.z1() + 2, "construction_barrier", L11.SOUTH);
 				}
 			}
 			case "W10" -> {
@@ -538,18 +685,23 @@ public final class Level11Scenes {
 				Level11Props.place(sink, midX, GROUND + 1, gz1 - 5, "coffee_table_glass", L11.NORTH);
 			}
 			case "W12" -> {
-				// a flea market (W12): rows of stalls, each on two posts under a striped awning, tables in front and goods behind
+				// a flea market (W12) on a green court: tables of goods, white tents behind
+				for (int x = x0 + 15; x <= x1 - 11; x++) {
+					for (int z = z0 + 15; z <= z1; z++) {
+						boolean line = Math.floorMod(x - x0, 14) == 0 || Math.floorMod(z - z0, 16) == 0;
+						sink.set(x, GROUND, z, line ? of(Mat.LANE_WHITE) : L11.tinted(Mat.PANEL_COLOUR, 7));
+					}
+				}
 				String[] wares = {"clothes_rack", "mannequin", "magazine_rack", "basket_stack", "toy_box", "picture_frame", "floor_lamp",
 						"moving_boxes", "crate", "crate_small", "bedside_lamp", "upright_piano", "shoe_rack", "fan_standing", "radiator"};
 				int n = 0;
 				for (int x = x0 + 19; x <= x1 - 5; x += 7) {
 					for (int z = z0 + 19; z <= z1 - 8; z += 7, n++) {
-						int tint = Math.floorMod(x * 7 + z * 3, 16);
-						for (int dx = -2; dx <= 2; dx++) {
-							for (int dz = -2; dz <= 1; dz++) sink.set(x + dx, GROUND + 3, z + dz, L11.tinted(Mat.AWNING, tint));
-						}
-						for (int dx : new int[] {-2, 2}) {
-							for (int y = GROUND + 1; y <= GROUND + 2; y++) sink.set(x + dx, y, z + 1, of(Mat.SCAFFOLD));
+						// the far rows under white tents, the near ones open tables
+						if (z < z0 + 30) {
+							for (int dx = -2; dx <= 2; dx++) {
+								for (int dz = -2; dz <= 1; dz++) sink.set(x + dx, GROUND + 3, z + dz, L11.tinted(Mat.AWNING, 15));
+							}
 						}
 						for (int dx = -1; dx <= 1; dx++) {
 							Level11Props.place(sink, x + dx, GROUND + 1, z, "dining_table", L11.SOUTH);
@@ -571,12 +723,10 @@ public final class Level11Scenes {
 				for (int x = x0 + 6; x <= x1 - 4; x += 5, n++) {
 					for (int side = 0; side < 2; side++) {
 						int zc = side == 0 ? z0 + 24 : z0 + 32, out = side == 0 ? L11.SOUTH : L11.NORTH, back = side == 0 ? -1 : 1;
-						int tint = Math.floorMod(n * 5 + side * 7, 16);
+						// white market tents, now and then a coloured one
+						int tint = n % 4 == 3 ? Math.floorMod(n * 5 + side * 7, 16) : 15;
 						for (int dx = -1; dx <= 2; dx++) {
-							for (int dz = -1; dz <= 1; dz++) sink.set(x + dx, GROUND + 4, zc + dz, L11.tinted(Mat.AWNING, tint));
-						}
-						for (int dx : new int[] {-1, 2}) {
-							for (int y = GROUND + 1; y <= GROUND + 3; y++) sink.set(x + dx, y, zc - back, of(Mat.SCAFFOLD));
+							for (int dz = -1; dz <= 1; dz++) sink.set(x + dx, GROUND + 3, zc + dz, L11.tinted(Mat.AWNING, tint));
 						}
 						for (int dx = 0; dx <= 1; dx++) {
 							Level11Props.place(sink, x + dx, GROUND + 1, zc, counters[Math.floorMod(n + dx + side, counters.length)], out);
@@ -590,77 +740,118 @@ public final class Level11Scenes {
 				}
 			}
 			case "W16" -> {
-				// Stepped setback crown on Art Deco tower
-				Building b = cell.buildings().getFirst();
-				int top = b.roofY();
-				int sx0 = b.x0() + 6, sx1 = b.x1() - 6, sz0 = b.z0() + 6, sz1 = b.z1() - 6;
-				for (int fl = 0; fl < 8; fl++) {
-					for (int z = sz0; z <= sz1; z++) {
-						for (int x = sx0; x <= sx1; x++) {
-							boolean edge = x == sx0 || x == sx1 || z == sz0 || z == sz1;
-							if (edge) for (int dy = 0; dy < FLOOR_H; dy++) sink.set(x, top + fl * FLOOR_H + dy, z, of(dy == 2 ? Mat.WINDOW : Mat.STONE_BEIGE));
+				// setbacks: 5-floor tiers stepping in 4 each, the top two split in twin towers; stone piers between window strips
+				Building b = buildingsFor(s, seed, x0, z0, x1, z1).getFirst();
+				int y = b.roofY() + 1;
+				for (int tier = 1; tier <= 4; tier++) {
+					int in = tier * 4, h = 5 * FLOOR_H;
+					int tx0 = b.x0() + in, tx1 = b.x1() - in, tz0 = b.z0() + in, tz1 = b.z1() - in;
+					int gap0 = (tx0 + tx1) / 2 - 1, gap1 = gap0 + 2;
+					for (int dy = 0; dy < h; dy++) {
+						for (int z = tz0; z <= tz1; z++) {
+							for (int x = tx0; x <= tx1; x++) {
+								boolean split = tier >= 3 && x >= gap0 && x <= gap1;
+								boolean edge = x == tx0 || x == tx1 || z == tz0 || z == tz1 || tier >= 3 && (x == gap0 - 1 || x == gap1 + 1);
+								if (split || !edge) {
+									if (!split && dy == h - 1) sink.set(x, y + dy, z, of(Mat.ROOF_TAR));
+									continue;
+								}
+								boolean corner = (x == tx0 || x == tx1) && (z == tz0 || z == tz1);
+								int run = z == tz0 || z == tz1 ? x : z;
+								boolean pier = corner || Math.floorMod(run, 2) == 0 || dy % FLOOR_H == 0 || dy == h - 1;
+								sink.set(x, y + dy, z, of(pier ? Mat.STONE_BEIGE : Mat.WINDOW));
+							}
 						}
 					}
+					y += h;
+				}
+				// a mast on each twin top
+				int mz = (b.z0() + b.z1()) / 2, q = (b.x1() - b.x0()) / 4;
+				for (int k = 0; k < 14; k++) {
+					sink.set(b.x0() + q, y + k, mz, of(Mat.COLUMN));
+					sink.set(b.x1() - q, y + k, mz, of(Mat.COLUMN));
 				}
 			}
 			case "W17" -> {
-				// Tapering glass spire crown
-				Building b = cell.buildings().getFirst();
-				int top = b.roofY();
-				for (int step = 0; step < 14; step++) {
-					int inset = step / 2 + 2;
-					int rx0 = b.x0() + inset, rx1 = b.x1() - inset, rz0 = b.z0() + inset, rz1 = b.z1() - inset;
-					if (rx0 >= rx1 || rz0 >= rz1) break;
-					for (int z = rz0; z <= rz1; z++) {
-						for (int x = rx0; x <= rx1; x++) {
-							if (x == rx0 || x == rx1 || z == rz0 || z == rz1) {
-								sink.set(x, top + step * 2, z, of(Mat.CURTAIN_BLUE));
-								sink.set(x, top + step * 2 + 1, z, of(Mat.CURTAIN_GREY));
-							}
+				// a true pyramid of glass from the roof to a point: each side steps in one block every 8 up
+				Building b = buildingsFor(s, seed, x0, z0, x1, z1).getFirst();
+				for (int y = b.roofY() + 1, in = 0; y <= Level11Layout.MAX_Y - 1; y++) {
+					if ((y - b.roofY()) % 8 == 0) in++;
+					int px0 = b.x0() + in, px1 = b.x1() - in, pz0 = b.z0() + in, pz1 = b.z1() - in;
+					if (px0 > px1 || pz0 > pz1) break;
+					for (int z = pz0; z <= pz1; z++) {
+						for (int x = px0; x <= px1; x++) {
+							if (x != px0 && x != px1 && z != pz0 && z != pz1) continue;
+							int run = z == pz0 || z == pz1 ? x : z;
+							boolean mullion = Math.floorMod(run, 4) == 0 || (y - b.roofY()) % 4 == 0;
+							sink.set(x, y, z, of(mullion ? Mat.CURTAIN_GREY : Mat.CURTAIN_BLUE));
 						}
 					}
 				}
 			}
 			case "W18" -> {
-				// I.M.B.H. red brick facade + faded side ad + parked car in front
+				// the long west side a blank brick wall, a faded whitewashed sign band low on it; a toothed parapet; a car park
 				Building b = cell.buildings().getFirst();
-				for (int z = b.z0() + 2; z <= b.z1() - 2; z++) {
-					sink.set(b.x0(), GROUND + 6, z, of(Mat.BILLBOARD_ALT, L11.WEST));
+				int top = b.roofY();
+				for (int z = b.z0(); z <= b.z1(); z++) {
+					for (int y = GROUND + 1; y <= top; y++) {
+						boolean faded = y >= GROUND + 3 && y <= GROUND + 9 && z > b.z0() + 3 && z < b.z1() - 3
+								&& PlanNoise.unit(seed, z, y, 1241) < 0.75 - (y - GROUND - 3) * 0.08;
+						sink.set(b.x0(), y, z, of(faded ? Mat.BRICK_RAW : Mat.BRICK_RED));
+					}
 				}
-				Level11Streets.placeCar(sink, x0 + 12, GROUND + 1, z1 - 7, Mat.CAR_SEDAN, L11.EAST);
+				for (int x = b.x0(); x <= b.x1(); x++) {
+					for (int z = b.z0(); z <= b.z1(); z++) {
+						boolean edge = x == b.x0() || x == b.x1() || z == b.z0() || z == b.z1();
+						if (!edge) continue;
+						sink.set(x, top + 1, z, of(Mat.BRICK_RED));
+						if (Math.floorMod(x + z, 2) == 0) sink.set(x, top + 2, z, of(Mat.STONE_BEIGE));
+					}
+				}
+				for (int z = z0 + 2; z <= z1; z++) {
+					for (int x = x0; x < b.x0() - 1; x++) sink.set(x, GROUND, z, of(Math.floorMod(z, 6) == 0 && x > x0 + 16 ? Mat.LANE_WHITE : Mat.ASPHALT));
+				}
+				Level11Streets.placeCar(sink, b.x0() - 6, GROUND + 1, b.z0() + 8, Mat.CAR_VAN, L11.NORTH);
+				Level11Streets.placeCar(sink, b.x0() - 6, GROUND + 1, b.z0() + 14, Mat.CAR_VAN, L11.NORTH);
+				Level11Streets.placeCar(sink, b.x0() - 6, GROUND + 1, b.z0() + 20, Mat.CAR_SEDAN, L11.NORTH);
+				Level11Streets.placeCar(sink, b.x0() - 6, GROUND + 1, b.z0() + 28, Mat.CAR_VAN, L11.NORTH);
 			}
 			case "W19" -> {
-				// Eternal Repository underground long archive room (y = GROUND - 12 .. -6)
-				int hy0 = GROUND - 12, hy1 = GROUND - 6;
-				int rx0 = x0 + 8, rx1 = x1 - 8, rz0 = z0 + 10, rz1 = z1 - 8;
+				// Eternal Repository: an underground room 12 wide, 40 long, 10 high (y = GROUND - 14 .. -4)
+				int hy0 = GROUND - 14, hy1 = GROUND - 4;
+				int rx0 = x0 + 20, rx1 = rx0 + 12, rz0 = z0 + 8, rz1 = z0 + 48;
 				for (int y = hy0; y <= hy1; y++) {
 					for (int z = rz0; z <= rz1; z++) {
 						for (int x = rx0; x <= rx1; x++) {
 							boolean wall = x == rx0 || x == rx1 || z == rz0 || z == rz1;
-							if (y == hy0) sink.set(x, y, z, of(Mat.FLOOR_DARK_WOOD));
-							else if (y == hy1) sink.set(x, y, z, of((x - rx0) % 3 == 0 && (z - rz0) % 3 == 0 ? Mat.LIGHT_PANEL : Mat.CEILING_TILE));
-							else if (wall) sink.set(x, y, z, of(Mat.WALL_WOOD));
+							if (y == hy0) sink.set(x, y, z, L11.tinted(Mat.CARPET, 6));
+							else if (y == hy1) sink.set(x, y, z, of(Math.floorMod(x - rx0, 3) == 2 && Math.floorMod(z - rz0, 3) == 0 ? Mat.LIGHT_PANEL : Mat.CEILING_TILE));
+							else if (wall) sink.set(x, y, z, of(x == rx1 && Math.floorMod(z - rz0, 4) == 0 ? Mat.COLUMN : Mat.DRYWALL));
 							else sink.clear(x, y, z);
 						}
 					}
 				}
-				// Mezzanine catwalk around upper edges + railing
-				for (int z = rz0 + 1; z <= rz1 - 1; z++) {
-					for (int x = rx0 + 1; x <= rx1 - 1; x++) {
-						boolean cat = x <= rx0 + 3 || x >= rx1 - 3;
-						if (cat) {
-							sink.set(x, hy0 + 4, z, of(Mat.SLAB_CONCRETE));
-							if (x == rx0 + 3 || x == rx1 - 3) sink.set(x, hy0 + 5, z, of(Mat.RAILING, x == rx0 + 3 ? L11.EAST : L11.WEST));
-						}
+				// piers standing proud of the right wall
+				for (int z = rz0 + 2; z < rz1; z += 4) for (int y = hy0 + 1; y < hy1; y++) sink.set(rx1 - 1, y, z, of(Mat.COLUMN));
+				// the gallery across the far end, and its stair down the right side
+				for (int z = rz0 + 1; z <= rz0 + 6; z++) {
+					for (int x = rx0 + 1; x < rx1; x++) {
+						sink.set(x, hy0 + 5, z, of(Mat.SLAB_CONCRETE));
+						if (z == rz0 + 6) sink.set(x, hy0 + 6, z, of(Mat.RAILING, L11.SOUTH));
 					}
 				}
-				// Two long rows of desks with monitors & chairs
-				int midX = (rx0 + rx1) / 2;
-				for (int z = rz0 + 3; z <= rz1 - 3; z += 2) {
-					Level11Props.place(sink, midX - 4, hy0 + 1, z, "desk_dark_pc", L11.EAST);
-					Level11Props.place(sink, midX - 5, hy0 + 1, z, "office_chair", L11.EAST);
-					Level11Props.place(sink, midX + 4, hy0 + 1, z, "desk_dark_pc", L11.WEST);
-					Level11Props.place(sink, midX + 5, hy0 + 1, z, "office_chair", L11.WEST);
+				for (int k = 0; k < 5; k++) {
+					sink.set(rx1 - 2, hy0 + 5 - k, rz0 + 7 + k, of(Mat.SLAB_CONCRETE));
+					sink.set(rx1 - 3, hy0 + 5 - k, rz0 + 7 + k, of(Mat.SLAB_CONCRETE));
+				}
+				// one long run of desks down the left wall, monitors on them, chairs facing them; lamps hung down the middle
+				for (int z = rz0 + 8; z <= rz1 - 3; z++) {
+					Level11Props.place(sink, rx0 + 2, hy0 + 1, z, z % 2 == 0 ? "desk_dark_pc" : "desk_dark", L11.EAST);
+					if (z % 2 == 0) Level11Props.place(sink, rx0 + 3, hy0 + 1, z, "office_chair", L11.WEST);
+				}
+				for (int z = rz0 + 10; z <= rz1 - 4; z += 5) {
+					for (int y = hy1 - 3; y < hy1; y++) sink.set(rx0 + 6, y, z, of(Mat.RAILING, L11.NORTH));
+					sink.set(rx0 + 6, hy1 - 4, z, of(Mat.LIGHT_PANEL));
 				}
 			}
 			case "W20" -> {
@@ -675,9 +866,32 @@ public final class Level11Scenes {
 						sink.set(x0 + 20, GROUND + 9, z, of(Mat.STREET_LAMP_HEAD));
 					}
 				}
-				Building b = cell.buildings().getFirst();
-				for (int x = b.x0() + 3; x <= b.x0() + 9; x++) {
-					for (int y = GROUND + 3; y <= GROUND + 7; y++) sink.set(x, y, b.z0(), of(Mat.BILLBOARD_ALT, L11.NORTH));
+				// pitched roofs, ridges along the lane, gable ends north and south, a chimney stack on each
+				for (Building h : cell.buildings()) {
+					int wall = of(Level11Floors.wallMat(h, Level11Floors.skin(h)));
+					for (int k = 0; h.x0() + k <= h.x1() - k; k++) {
+						int y = h.roofY() + 1 + k;
+						for (int z = h.z0(); z <= h.z1(); z++) {
+							sink.set(h.x0() + k, y, z, of(Mat.ROOF_TAR));
+							sink.set(h.x1() - k, y, z, of(Mat.ROOF_TAR));
+						}
+						for (int x = h.x0() + k + 1; x < h.x1() - k; x++) {
+							sink.set(x, y, h.z0(), wall);
+							sink.set(x, y, h.z1(), wall);
+						}
+					}
+					int ridge = h.roofY() + (h.x1() - h.x0()) / 2 + 3;
+					for (int cz : new int[] {h.z0() + 2, h.z1() - 3}) {
+						for (int y = h.roofY() + 1; y <= ridge; y++) {
+							sink.set(h.x0() + 3, y, cz, of(Mat.BRICK_RED));
+							sink.set(h.x0() + 3, y, cz + 1, of(Mat.BRICK_RED));
+						}
+					}
+				}
+				// the big painted sign on the near left gable
+				Building g = cell.buildings().get(2);
+				for (int x = g.x0() + 3; x <= g.x1() - 3; x++) {
+					for (int y = GROUND + 3; y <= g.roofY() + 3; y++) sink.set(x, y, g.z0() - 1, of(Mat.BILLBOARD_ALT, L11.NORTH));
 				}
 			}
 			case "F02" -> {
@@ -793,8 +1007,8 @@ public final class Level11Scenes {
 						}
 						// the bare slab overhead, not the next floor's boards
 						sink.set(x, y + 3, z, of(Mat.CONCRETE_RAW));
-						// the far half lit: bare tubes, as at the end of the photo's floor
-						if (!column && x > (b.x0() + b.x1()) / 2 && Math.floorMod(x - b.x0(), 6) == 3 && Math.floorMod(z - b.z0(), 6) == 3) {
+						// bare tubes over the whole plate: the photo reads as daylit throughout
+						if (!column && Math.floorMod(x - b.x0(), 6) == 3 && Math.floorMod(z - b.z0(), 6) == 3) {
 							sink.set(x, y + 2, z, of(Mat.LIGHT_PANEL));
 						}
 					}

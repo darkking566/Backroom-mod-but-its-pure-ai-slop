@@ -570,16 +570,41 @@ def fields_for(name, seed):
             rgb = rgb * (0.75 + pfbm(S, seed + 2, 3)[..., None] * 0.4)
             return rgb, 0.5, 0.4, 0.04, 0.2
         case "painting_1790":
-            # Original 18th-century sepia desert dunes, domes and minarets study inside a gilt frame
+            # An original wash study of a desert tomb city (after the W10 reference's layout, redrawn): a pale sky over
+            # most of the canvas, a slender minaret left of centre, a big ribbed dome beside it, low ruined walls along
+            # the horizon, small domes far off right, light sand with a few dark figures, a thin dark frame
             n = pfbm(S, seed, 4, grids=(4, 8, 16, 32))
-            sky = l7.tint((214, 188, 146), (176, 148, 110), Y / S)
-            dune = (Y > 82 + np.sin(X * 0.05) * 6)
-            dome = ((np.hypot(X - 54, Y - 70) < 16) & (Y < 76)) | ((np.hypot(X - 82, Y - 74) < 12) & (Y < 78))
-            tower = (np.abs(X - 32) < 4) & (Y > 40) & (Y < 86)
-            rgb = np.where(dune[..., None], l7.tint((152, 118, 80), (112, 82, 54), n), sky)
-            rgb = np.where((dome | tower)[..., None], l7.tint((178, 146, 106), (124, 96, 68), n), rgb)
-            frame = (X < 8) | (X >= S - 8) | (Y < 8) | (Y >= S - 8)
-            rgb = np.where(frame[..., None], np.array((136, 102, 46), np.float32) * (0.85 + n[..., None] * 0.3), rgb)
+            sky = l7.tint((222, 222, 214), (196, 198, 192), Y / S * 1.2) * (0.97 + n[..., None] * 0.06)
+            sand = l7.tint((226, 210, 176), (196, 176, 138), n * 0.8 + (Y - 92) / 64)
+            stone = l7.tint((196, 166, 124), (150, 120, 86), n)
+            shade = l7.tint((150, 124, 94), (112, 90, 66), n)
+            horizon = 92 + np.sin(X * 0.11) * 1.5
+            rgb = np.where((Y > horizon)[..., None], sand, sky)
+            # ruined walls left and right along the horizon, broken tops
+            wall_top = 84 + ((X * 7 // 9) % 5) - np.where((X % 23) < 4, 6, 0)
+            walls = ((X < 34) | (X > 74)) & (Y > wall_top) & (Y <= horizon + 1)
+            rgb = np.where(walls[..., None], stone, rgb)
+            # the mosque: a block, the big dome over it, the minaret beside
+            body = (X > 34) & (X < 70) & (Y > 70) & (Y <= horizon + 1)
+            dome = (np.hypot((X - 52) / 13.0, (Y - 70) / 15.0) < 1) & (Y <= 70)
+            drum = (X > 40) & (X < 64) & (Y > 66) & (Y <= 72)
+            ribs = dome & ((X % 3) == 0)
+            tower = (np.abs(X - 28) <= 2 + (Y > 60)) & (Y > 18) & (Y <= horizon)
+            balcony = (np.abs(X - 28) <= 4) & ((np.abs(Y - 40) <= 1) | (np.abs(Y - 58) <= 1))
+            cap = (np.hypot(X - 28, Y - 18) < 3) | ((np.abs(X - 28) < 1) & (Y > 11) & (Y < 18))
+            for m in (body, drum, dome, tower, balcony, cap):
+                rgb = np.where(m[..., None], stone, rgb)
+            rgb = np.where((ribs | ((X > 34) & (X < 70) & (Y > 70) & ((X % 9) < 2) & (Y < 86)))[..., None], shade, rgb)
+            # far tombs: small domes right, washed out
+            for cx, r in ((90, 5), (101, 4), (112, 6)):
+                far = (np.hypot(X - cx, (Y - 86) * 1.2) < r) & (Y <= 88)
+                rgb = np.where(far[..., None], l7.tint((206, 192, 168), (186, 172, 150), n), rgb)
+            # a few figures on the sand
+            for fx, fy in ((70, 104), (74, 105), (96, 110)):
+                fig = (np.abs(X - fx) <= 1) & (Y >= fy - 3) & (Y <= fy)
+                rgb = np.where(fig[..., None], np.array((70, 56, 46), np.float32), rgb)
+            frame = (X < 4) | (X >= S - 4) | (Y < 4) | (Y >= S - 4)
+            rgb = np.where(frame[..., None], np.array((60, 46, 32), np.float32) * (0.85 + n[..., None] * 0.3), rgb)
             return rgb, np.where(frame, 0.8, 0.45), 0.25, 0.04, 0.4
         case "car_sedan":
             return painted(seed, (66, 86, 114), (48, 62, 84))

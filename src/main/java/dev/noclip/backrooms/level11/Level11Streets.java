@@ -251,7 +251,8 @@ public final class Level11Streets {
 
 	private static void canal(long seed, int x, int z, Spot s, Ring ring, L11.Sink sink) {
 		int a = s.dx(); // -11 .. 10
-		boolean bridge = s.inZ();
+		// no half bridge where a scene east of the canal has taken the crossing street out (W04)
+		boolean bridge = s.inZ() && !Level11Scenes.inSpan(Math.floorDiv(z + P / 2, P), false, Level11Layout.cellOf(x - a + 12));
 		if (a < -8 || a > 7) {
 			// the promenades
 			for (int y = CANAL_BED + 1; y < GROUND; y++) sink.set(x, y, z, of(Mat.FOUNDATION));

@@ -97,6 +97,13 @@ public final class Level11Exits {
 				Level11Props.place(sink, x, GROUND + 1, z, BARRICADE[Math.floorMod(x * 7 + z, BARRICADE.length)], z == b[1] ? L11.NORTH : L11.SOUTH);
 			}
 		}
+		// behind the north barricade, two more rows heaped with pallets and boards (W09)
+		String[] heap = {"pallet", "plank_stack", "pallet", "crate", "pallet", "debris_glass", "plank_stack", "pallet"};
+		for (int z = b[1] + 1; z <= b[1] + 2; z++) {
+			for (int x = b[0]; x <= b[2]; x++) {
+				Level11Props.place(sink, x, GROUND + 1, z, heap[Math.floorMod(x * 5 + z * 3, heap.length)], L11.NORTH);
+			}
+		}
 		// the memorial, on the west pavement just outside the north barricade
 		for (int k = 0; k < MEMORIAL.length; k++) {
 			int x = b[0] + k % 3, z = b[1] - 1 - k / 3;

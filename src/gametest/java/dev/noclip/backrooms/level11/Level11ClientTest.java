@@ -915,7 +915,8 @@ public final class Level11ClientTest implements FabricClientGameTest {
 						level.dimensionType().defaultClock().ifPresent(c -> s.clockManager().setTotalTicks(c, scene.time()));
 					});
 					far(context);
-					shootScene(context, game, "l11_scene_" + names[era]);
+					context.waitTicks(60);
+					shootScene(context, game, "l11_scene_" + names[era], false);
 				}
 				continue;
 			}
@@ -949,7 +950,7 @@ public final class Level11ClientTest implements FabricClientGameTest {
 						< scene.view() - 1).allMatch(p -> c.level.getChunkSource().getChunk((int) p[0], (int) p[1],
 						net.minecraft.world.level.chunk.status.ChunkStatus.FULL, false) instanceof net.minecraft.world.level.chunk.LevelChunk lc
 						&& !(lc instanceof net.minecraft.world.level.chunk.EmptyLevelChunk)), 6000);
-				context.waitTicks(scene.view() > 12 ? 200 : 60);
+				context.waitTicks(scene.view() > 24 ? 400 : scene.view() > 12 ? 200 : 60);  // far scenes keep meshing after their chunks load
 			}
 			shootScene(context, game, "l11_scene_" + scene.id().toLowerCase(java.util.Locale.ROOT), false);
 		}
