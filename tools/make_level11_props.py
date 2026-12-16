@@ -445,14 +445,19 @@ def catalogue():
     prop("crate_small", "mech", [(3, 0, 3, 13, 9, 13, "wood_light")], keep=True)
     prop("barrel", "mech", [(3, 0, 3, 13, 15, 13, "blue_paint"), (2.5, 4, 2.5, 13.5, 5, 13.5, "metal_dark"), (2.5, 10, 2.5, 13.5, 11, 13.5, "metal_dark")],
          keep=True)
-    prop("pallet", "mech", [(0, 0, 1, 16, 2, 15, "wood_light")], keep=True, solid=False)
+    # slatted: three runners under five deck boards with gaps (a solid slab read as a block in W09)
+    prop("pallet", "mech", [(1, 0, 1, 3, 2, 15, "wood_mid"), (7, 0, 1, 9, 2, 15, "wood_mid"), (13, 0, 1, 15, 2, 15, "wood_mid")]
+         + [(0, 2, z, 16, 3, z + 2, "wood_light") for z in (1, 4, 7, 10, 13)], keep=True, solid=False)
     prop("cable_reel", "mech", [(1, 0, 4, 15, 14, 5, "wood_mid"), (1, 0, 11, 15, 14, 12, "wood_mid"), (3, 2, 5, 13, 12, 11, "rubber")], keep=True)
     prop("paint_buckets", "mech", [(2, 0, 2, 8, 7, 8, "plastic_white"), (8, 0, 7, 14, 7, 13, "plastic_white")], keep=True, solid=False)
     prop("construction_barrier", "mech", [(0, 6, 7, 16, 9, 9, "orange"), (0, 11, 7, 16, 14, 9, "orange"), (1, 0, 6, 2, 15, 10, "metal"),
                                           (14, 0, 6, 15, 15, 10, "metal")])
     prop("cement_bags", "mech", [(1, 0, 2, 15, 4, 14, "paper"), (2, 4, 3, 14, 8, 13, "paper")], keep=True)
     prop("rubble_pile", "mech", [(0, 0, 0, 16, 3, 16, "concrete"), (3, 3, 2, 12, 6, 11, "concrete"), (6, 6, 5, 10, 8, 9, "concrete")], solid=False)
-    prop("plank_stack", "mech", [(0, 0, 3, 16, 5, 13, "wood_light")], keep=True)
+    # loose boards crossing each other, not one block of wood
+    prop("plank_stack", "mech", [(0, 0, 3, 16, 1.5, 6, "wood_light"), (0, 0, 7.5, 16, 1.5, 10.5, "wood_mid"), (1, 0, 11.5, 15, 1.5, 13.5, "wood_light"),
+                                 (5, 1.5, 1, 8, 3, 15, "wood_mid"), (10, 1.5, 2, 13, 3, 14, "wood_light"), (0, 3, 6, 15, 4.5, 9, "wood_light")],
+         keep=True)
     prop("rebar_bundle", "mech", [(0, 0, 6, 16, 3, 10, "rust")], keep=True, solid=False)
     prop("wheelbarrow", "mech", [(2, 4, 3, 14, 10, 12, "green_paint"), (7, 0, 0, 9, 4, 2, "rubber"), (3, 4, 12, 4, 6, 16, "metal"),
                                  (12, 4, 12, 13, 6, 16, "metal")], keep=True, solid=False)

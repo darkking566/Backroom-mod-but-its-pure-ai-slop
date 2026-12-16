@@ -70,8 +70,9 @@ public final class Level11Scenes {
 				// in the street by Thebes's gate, looking up along the barricade so it runs across and away, trees standing in it
 				// (U.E.C.'s gate faces east: +u is north, in is west, hence the scene's yaw 135)
 				Level11Bases.Frame f = Level11Bases.frame(seed, Level11Bases.Base.UEC);
-				int u = f.w() / 2 + 1;
-				return new double[] {f.x(u, -9) + 0.5, GROUND + 1.8, f.z(u, -9) + 0.5};
+				// across the street from the heap's middle, so it runs the width of the frame as in the photo
+				int u = (f.w() / 2 + Level11Bases.GATE_HALF + 3 + f.w() - 2) / 2;
+				return new double[] {f.x(u, -10) + 0.5, GROUND + 1.8, f.z(u, -10) + 0.5};
 			}
 			if (id.equals("W11")) {
 				Cell c = Level11Layout.cell(seed, i, j);
@@ -123,8 +124,8 @@ public final class Level11Scenes {
 				return new double[] {(b[0] + b[2]) / 2 + 0.5, GROUND + dy, b[3] - 3.5};
 			}
 			if (id.equals("W07")) {
-				// the far corner of the crossroads, diagonally across from the block
-				return new double[] {(i + 1) * P + 22.5, GROUND + dy, (j + 1) * P + 22.5};
+				// the far corner of the crossroads at the kerb, diagonally across from the block, the street in front as in the photos
+				return new double[] {(i + 1) * P + 9.5, GROUND + dy, (j + 1) * P + 9.5};
 			}
 			if (id.equals("W05")) {
 				Building b = Level11Layout.cell(seed, i, j).buildings().getFirst();
@@ -139,7 +140,7 @@ public final class Level11Scenes {
 				Cell c = Level11Layout.cell(seed, i, j);
 				// in the lane, back on the street north of it, looking down it: the signed gable on the left, the lane and the
 				// west row going away on the right
-				return new double[] {c.x0() + 24.5, GROUND + dy, c.z0() - 3.5};
+				return new double[] {c.x0() + 24.5, GROUND + dy, c.z0() + 1.5};
 			}
 			if (id.equals("W19")) {
 				Cell c = Level11Layout.cell(seed, i, j);
@@ -210,6 +211,15 @@ public final class Level11Scenes {
 		return false;
 	}
 
+	/** F07's dirt: about one block in seven of a band stained dark, patched raw or left bare grey. */
+	private static int grime(long seed, int x, int y, int z, int skin) {
+		return switch (PlanNoise.below(seed, x * 31 + z, y, 1242, 14)) {
+			case 0 -> of(Mat.CONCRETE_DARK);
+			case 1 -> of(Mat.PLASTER_OLD);
+			default -> skin;
+		};
+	}
+
 	/** The ground a scene builds on, {x0, z0, x1, z1}: its cells' interiors and the streets between them. */
 	public static int[] box(Scene s) {
 		int i1 = s.i() + s.spanI(), j1 = s.j() + s.spanJ();
@@ -260,7 +270,7 @@ public final class Level11Scenes {
 		// on a raised park walkway bending right, a crowd ahead, four tall blocks rising behind it (their feet hidden by the deck)
 		add("W13", -14, 4, 0, 0, 0, 180, -7, 6000, 50, true, 2, 2, 3, 14);
 		add("W14", 6, -3, 32.0, 2.2, 8.0, 0, -7, 6000, 62, false, 2);
-		add("W15", 12, 9, 58.0, 2.2, 32.0, 140, 2, 6000, 60, false, 2);
+		add("W15", 12, 9, 58.0, 2.2, 32.0, 100, 2, 6000, 60, false, 2);
 
 		// Group 3 (B25): W10, W16..W20
 		add("W10", 1, 0, 32.0, 2.0, 40.0, 0, 3, 6000, 30, true, 3);
@@ -269,7 +279,7 @@ public final class Level11Scenes {
 		// at the corner of a glass pyramid, looking up its edge
 		add("W17", -2, -8, 0, 2.0, 0, -45, -45, 6000, 60, true, 3, 0, 0, 12);
 		// from a car park, the corner of a narrow 4-storey brick block: long blank side wall left, front right
-		add("W18", 8, -6, 0, 2.2, 0, -115, -8, 6000, 50, true, 3);
+		add("W18", 8, -6, 0, 2.2, 0, -115, -8, 6000, 50, true, 3, 1, 0, 12);
 		// standing at the end of a narrow tall archive room, looking down it: desks left, piers right, a gallery at the far end
 		add("W19", -7, -7, 0, -13.0, 0, 172, 18, 6000, 65, true, 3);
 		// at the end of a cobbled lane of pitched-roof houses, tram wires overhead, low sun
@@ -733,6 +743,8 @@ public final class Level11Scenes {
 					for (int x = Math.max(c - 7, sink.minX()); x <= Math.min(c + 32, sink.maxX()); x++) {
 						int a = x - c;
 						if (a <= 22) {
+							// the old canal's east promenade lamps and railing would stand in the water
+							for (int y = GROUND + 1; y <= GROUND + Level11Streets.LAMP_H + 1; y++) sink.clear(x, y, z);
 							sink.clear(x, GROUND, z);
 							sink.clear(x, GROUND - 1, z);
 							sink.set(x, Level11Streets.CANAL_BED, z, of(Mat.CANAL_STONE));
@@ -749,8 +761,8 @@ public final class Level11Scenes {
 				// the bridge the camera stands on, and a low one far up the canal
 				for (int x = Math.max(c - 12, sink.minX()); x <= Math.min(c + 26, sink.maxX()); x++) {
 					for (int z = Math.max(z1 - 8, sink.minZ()); z <= Math.min(z1 - 1, sink.maxZ()); z++) {
+						// no railing on its north edge: the photo is taken over it, nothing of it in the frame
 						sink.set(x, GROUND + 4, z, of(Mat.SLAB_CONCRETE, L11.NORTH));
-						if (z == z1 - 8) sink.set(x, GROUND + 5, z, of(Mat.RAILING, L11.NORTH));
 					}
 					for (int z = Math.max(z0 + 10, sink.minZ()); z <= Math.min(z0 + 14, sink.maxZ()); z++) sink.set(x, GROUND, z, of(Mat.CONCRETE));
 				}
@@ -797,8 +809,9 @@ public final class Level11Scenes {
 				// the street right in front of it, a pavement each side
 				for (int z = Math.max(b.z1() + 1, sink.minZ()); z <= Math.min(z1, sink.maxZ()); z++) {
 					for (int x = Math.max(x0, sink.minX()); x <= Math.min(x1, sink.maxX()); x++) {
-						int r = z1 - 3 - z;  // distance in front of the camera
-						sink.set(x, GROUND, z, of(r < 6 ? Mat.SIDEWALK : r == 6 || r == 22 ? Mat.CURB : r < 22 ? Mat.ASPHALT : Mat.SIDEWALK));
+						// distance in front of the camera: a wide road from the near kerb right up to the block's pavement, as in the photo
+						int r = z1 - 3 - z, far = z1 - 3 - b.z1() - 6;
+						sink.set(x, GROUND, z, of(r < 6 ? Mat.SIDEWALK : r == 6 || r == far ? Mat.CURB : r < far ? Mat.ASPHALT : Mat.SIDEWALK));
 					}
 				}
 				// the photo's wall is dark grey brick round the windows: the slab edge, the sill row and the piers between bays
@@ -820,7 +833,7 @@ public final class Level11Scenes {
 						sink.set(x, fy + 2, b.z1(), L11.tinted(Mat.PANEL_COLOUR, (fl + x) % 5 + 2));
 					}
 				}
-				int kz = z1 - 3 - 20;
+				int kz = b.z1() + 8;
 				Level11Streets.placeCar(sink, b.x0() + 10, GROUND + 1, kz, Mat.CAR_SEDAN, L11.EAST);
 				Level11Streets.placeCar(sink, b.x0() + 22, GROUND + 1, kz, Mat.CAR_TAXI, L11.EAST);
 				Level11Streets.placeCar(sink, b.x0() + 30, GROUND + 1, kz, Mat.CAR_SEDAN, L11.EAST);
@@ -974,7 +987,11 @@ public final class Level11Scenes {
 			}
 			case "W18" -> {
 				// the long west side a blank brick wall, a faded whitewashed sign band low on it; a toothed parapet; a car park
-				Building b = cell.buildings().getFirst();
+				// (a span: the cell east is left open, a lot beyond the block, so no tower stands right of it)
+				Building b = buildingsFor(s, seed, x0, z0, x1, z1).getFirst();
+				for (int z = z0; z <= z1; z++) {
+					for (int x = b.x1() + 2; x <= x1; x++) sink.set(x, GROUND, z, of(Math.floorMod(x, 7) == 0 && z > b.z0() ? Mat.LANE_WHITE : Mat.ASPHALT));
+				}
 				int top = b.roofY();
 				for (int z = b.z0(); z <= b.z1(); z++) {
 					for (int y = GROUND + 1; y <= top; y++) {
@@ -1044,7 +1061,8 @@ public final class Level11Scenes {
 			case "W20" -> {
 				// New New Amsterdam: a cobbled lane between the two rows, tram wires on poles over it, a big sign on the near gable
 				for (int z = z0; z <= z1; z++) {
-					for (int x = x0 + 19; x <= x0 + 31; x++) sink.set(x, GROUND, z, of(Mat.COBBLE));
+					// the open square in front of the gables is cobbled wall to wall, then the lane
+					for (int x = z < z0 + 12 ? x0 : x0 + 19; x <= (z < z0 + 12 ? x1 : x0 + 31); x++) sink.set(x, GROUND, z, of(Mat.COBBLE));
 					// the tram poles (block wires came out as thick fences, so there are none)
 					if (Math.floorMod(z - z0, 12) == 6) {
 						for (int y = GROUND + 1; y <= GROUND + 8; y++) sink.set(x0 + 20, y, z, of(Mat.STREET_LAMP_POLE));
@@ -1216,17 +1234,22 @@ public final class Level11Scenes {
 						kb++;
 						continue;
 					}
-					int skin = skins[PlanNoise.below(seed, (int) b.id(), kb++, 1236, skins.length)];
+					int base = PlanNoise.below(seed, (int) b.id(), kb++, 1236, skins.length);
 					for (int fl = 1; fl < b.floors(); fl++) {
+						// ragged like the photo: the infill changes every few floors (built in stages), now and then a band is
+						// left out, and dirt and patches break each band up
+						int skin = PlanNoise.below(seed, (int) b.id(), fl / 3, 1237, 3) == 0 ? skins[PlanNoise.below(seed, (int) b.id(), fl / 3, 1238, skins.length)]
+								: skins[base];
 						for (int dy : new int[] {1, 3}) {
+							if (PlanNoise.below(seed, (int) b.id() + fl, dy, 1239, 6) == 0) continue;
 							int y = b.floorY(fl) + dy;
 							for (int x = b.x0(); x <= b.x1(); x++) {
-								sink.set(x, y, b.z0(), skin);
-								sink.set(x, y, b.z1(), skin);
+								sink.set(x, y, b.z0(), grime(seed, x, y, b.z0(), skin));
+								sink.set(x, y, b.z1(), grime(seed, x, y, b.z1(), skin));
 							}
 							for (int z = b.z0(); z <= b.z1(); z++) {
-								sink.set(b.x0(), y, z, skin);
-								sink.set(b.x1(), y, z, skin);
+								sink.set(b.x0(), y, z, grime(seed, b.x0(), y, z, skin));
+								sink.set(b.x1(), y, z, grime(seed, b.x1(), y, z, skin));
 							}
 						}
 					}

@@ -53,10 +53,29 @@ def crop_to(im, aspect):
     return im.crop((0, (im.height - h) // 2, im.width, (im.height + h) // 2))
 
 
+def load_shot(path, aspect):
+    """A shot cut to the reference's shape; W07's reference is three photos stacked (one per era), so its three era
+    shots are stacked the same way instead of one shot cut to a tall strip."""
+    path = Path(path)
+    if "_w07_" not in path.name:
+        return crop_to(Image.open(path).convert("RGB"), aspect)
+    eras = []
+    for era in ("1921", "1966", "2011"):
+        hits = sorted(glob.glob(str(path.parent / f"*l11_scene_w07_{era}_play.png")))
+        if hits:
+            eras.append(crop_to(Image.open(hits[-1]).convert("RGB"), aspect * 3))
+    out = Image.new("RGB", (eras[0].width, sum(e.height for e in eras)))
+    y = 0
+    for e in eras:
+        out.paste(e.resize((out.width, e.height)), (0, y))
+        y += e.height
+    return out
+
+
 def shot_panel(path, label, aspect):
     if path is None or not Path(path).exists():
         return panel(None, label)
-    im = crop_to(Image.open(path).convert("RGB"), aspect)
+    im = load_shot(path, aspect)
     im = im.resize((round(im.width * H / im.height), H))
     ImageDraw.Draw(im).text((8, 6), label, fill=(255, 255, 0))
     return im
@@ -66,7 +85,7 @@ def overlay(ref, path, aspect):
     """The reference at half strength over the plain shot: lines up the horizon and the buildings' edges."""
     if path is None or not Path(path).exists():
         return panel(None, "overlay")
-    im = crop_to(Image.open(path).convert("RGB"), aspect)
+    im = load_shot(path, aspect)
     im = im.resize((round(im.width * H / im.height), H))
     r = Image.open(ref).convert("RGB").resize(im.size)
     out = Image.blend(im, r, 0.5)

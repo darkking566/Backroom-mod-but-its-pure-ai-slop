@@ -401,13 +401,17 @@ public final class Level11Bases {
 				Level11Streets.tree(seed, f.x(u, -2), f.z(u, -2), Level11Layout.Ring.HUB, p.sink());
 				continue;
 			}
-			int h = 1 + Math.floorMod(u * 7 + k, 3);
-			for (int v = -1; v >= -2; v--) {
-				int top = v == -1 ? h : h - 1;
-				for (int y = 1; y <= top; y++) p.set(u, GROUND + y, v, of(heap[Math.floorMod(u * 3 + y + v, heap.length)]));
-				if (k % 2 == 0 || v == -2) p.prop(u, GROUND + 1 + top, v, junk[Math.floorMod(k * 3 + v, junk.length)], f.out());
+			// the photo's heap is low: see-through crowd fences tipped every which way, some rubble under them
+			int h = 1 + Math.floorMod(u * 7 + k, 2);
+			for (int v = -1; v >= -3; v--) {
+				int top = Math.max(1, h + v + 2);
+				for (int y = 1; y <= top; y++) {
+					int r = Math.floorMod(u * 5 + y * 3 + v * 7, 6);
+					if (y == 1 && r == 0) p.set(u, GROUND + y, v, of(heap[Math.floorMod(u * 3 + v, heap.length)]));
+					else p.set(u, GROUND + y, v, of(Mat.RAILING, r % 2 == 0 ? f.along() : f.out()));
+				}
+				if (k % 2 == 0 || v == -3) p.prop(u, GROUND + 1 + top, v, junk[Math.floorMod(k * 3 + v, junk.length)], f.out());
 			}
-			if (k % 5 == 1) p.set(u, GROUND + h + 1, -1, of(Mat.FENCE_METAL, f.along()));
 		}
 	}
 

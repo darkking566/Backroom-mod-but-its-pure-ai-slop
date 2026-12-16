@@ -2,6 +2,7 @@
   "parent": "minecraft:block/block",
   "textures": {
     "wood_light": "noclip_backrooms:block/level11/props/wood_light",
+    "wood_mid": "noclip_backrooms:block/level11/props/wood_mid",
     "particle": "noclip_backrooms:block/level11/props/wood_light"
   },
   "elements": [
@@ -13,8 +14,168 @@
       ],
       "to": [
         16,
+        1.5,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood_light"
+        },
+        "south": {
+          "texture": "#wood_light"
+        },
+        "east": {
+          "texture": "#wood_light"
+        },
+        "west": {
+          "texture": "#wood_light"
+        },
+        "up": {
+          "texture": "#wood_light"
+        },
+        "down": {
+          "texture": "#wood_light"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        7.5
+      ],
+      "to": [
+        16,
+        1.5,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood_mid"
+        },
+        "south": {
+          "texture": "#wood_mid"
+        },
+        "east": {
+          "texture": "#wood_mid"
+        },
+        "west": {
+          "texture": "#wood_mid"
+        },
+        "up": {
+          "texture": "#wood_mid"
+        },
+        "down": {
+          "texture": "#wood_mid"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        11.5
+      ],
+      "to": [
+        15,
+        1.5,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood_light"
+        },
+        "south": {
+          "texture": "#wood_light"
+        },
+        "east": {
+          "texture": "#wood_light"
+        },
+        "west": {
+          "texture": "#wood_light"
+        },
+        "up": {
+          "texture": "#wood_light"
+        },
+        "down": {
+          "texture": "#wood_light"
+        }
+      }
+    },
+    {
+      "from": [
         5,
-        13
+        1.5,
+        1
+      ],
+      "to": [
+        8,
+        3,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood_mid"
+        },
+        "south": {
+          "texture": "#wood_mid"
+        },
+        "east": {
+          "texture": "#wood_mid"
+        },
+        "west": {
+          "texture": "#wood_mid"
+        },
+        "up": {
+          "texture": "#wood_mid"
+        },
+        "down": {
+          "texture": "#wood_mid"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        1.5,
+        2
+      ],
+      "to": [
+        13,
+        3,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood_light"
+        },
+        "south": {
+          "texture": "#wood_light"
+        },
+        "east": {
+          "texture": "#wood_light"
+        },
+        "west": {
+          "texture": "#wood_light"
+        },
+        "up": {
+          "texture": "#wood_light"
+        },
+        "down": {
+          "texture": "#wood_light"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        3,
+        6
+      ],
+      "to": [
+        15,
+        4.5,
+        9
       ],
       "faces": {
         "north": {
