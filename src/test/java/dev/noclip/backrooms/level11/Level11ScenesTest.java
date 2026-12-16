@@ -28,7 +28,10 @@ class Level11ScenesTest {
 						assertTrue(ownCells.add(i + "," + j), "overlapping ownCell for " + s.id());
 						assertNull(Level11Bases.at(i, j), s.id() + " collides with base");
 						assertFalse(Level11Exits.onExitStreet(i, j), s.id() + " collides with exit street");
-						assertFalse(Level11Layout.canalLine(i) && i > s.i() && Level11Layout.ring(i * Level11Layout.P, j * Level11Layout.P) != Level11Layout.Ring.DEAD, s.id() + " swallows a canal");
+						// a span may straddle a canal (W04) but the canal stays, full width
+						if (Level11Layout.canalLine(i) && i > s.i() && Level11Layout.ring(i * Level11Layout.P, j * Level11Layout.P + Level11Layout.P / 2) != Level11Layout.Ring.DEAD) {
+							assertEquals(11, Level11Layout.halfWidth(i, true, j * Level11Layout.P + Level11Layout.P / 2), s.id() + " swallows a canal");
+						}
 					}
 				}
 			}

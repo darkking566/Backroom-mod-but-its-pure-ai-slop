@@ -116,7 +116,7 @@ public final class Level11Scenes {
 			}
 			if (id.equals("W04")) {
 				int[] b = box(this);
-				return new double[] {i * P + 11.5, GROUND + dy, b[3] - 3.5};
+				return new double[] {(i + 1) * P + 11.5, GROUND + dy, b[3] - 3.5};
 			}
 			if (id.equals("W06")) {
 				int[] b = box(this);
@@ -201,6 +201,8 @@ public final class Level11Scenes {
 	 * scene that spans the cells both sides of it (then it is not a street: {@link Level11Layout#halfWidth} is 0).
 	 */
 	static boolean inSpan(int line, boolean xLine, int alongCell) {
+		// a canal stays a canal through a span (W04's runs down its middle)
+		if (xLine && Level11Layout.canalLine(line) && Level11Layout.ring(line * P, alongCell * P + P / 2) != Ring.DEAD) return false;
 		for (int[] sp : SPANS) {
 			if (xLine ? line > sp[0] && line <= sp[2] && alongCell >= sp[1] && alongCell <= sp[3]
 					: line > sp[1] && line <= sp[3] && alongCell >= sp[0] && alongCell <= sp[2]) return true;
@@ -228,7 +230,9 @@ public final class Level11Scenes {
 		// spans the cells north and east too, left open, so only sky and the mast stand behind the shops as in the photo
 		add("W03", 10, 2, 0, 2.2, 0, 205, -3, 6000, 55, true, 1, 1, 2, 12);
 		// on a bridge over the canal, widened east to ~30 of water, glass towers along it
-		add("W04", 7, -4, 0, 6.0, 0, 175, 4, 6000, 60, true, 1, 1, 2, 16);
+		// the canal runs down the span's first inner line (x line 7, kept: see inSpan); the west bank's towers stand in
+		// cell 6 (further north than the first spot: cell (6, -3) is B.N.T.G.)
+		add("W04", 6, -11, 0, 6.0, 0, 175, 4, 6000, 60, true, 1, 2, 2, 16);
 		// along the north windows of a raw floor, looking west: window wall right, a column left, the ladder ahead
 		add("W05", -3, -4, 0, 4 * FLOOR_H + 1.8, 0, 95, 6, 6000, 60, true, 1);
 		// 86 back across a street from one long 6-storey dark brick block, empty ground behind it
@@ -360,10 +364,15 @@ public final class Level11Scenes {
 			}
 			case "W04" -> {
 				// along the widened canal's east promenade: a white block with blue bays near, glass towers beyond
-				int bx = i * P + 34;
+				int c = (i + 1) * P, bx = c + 34;
+				// the west bank, placed by the photo's angles from the camera (c + 11.5, z1 - 3.5; FOV 60): a green glass tower
+				// running out of the top of the frame at the left edge, a blue one beside it a little lower and further back
+				int cx = c + 11, cz = z1 - 4;
 				yield List.of(bld(seed, i, j, 0, Arch.OFFICE, ring, bx, z1 - 70, bx + 22, z1 - 12, 18, L11.WEST, 6, 15),
 						bld(seed, i, j, 1, Arch.OFFICE, ring, bx + 2, z1 - 120, bx + 26, z1 - 76, 26, L11.WEST, 0, 2),
-						bld(seed, i, j, 2, Arch.OFFICE, ring, bx, z0 + 2, bx + 24, z1 - 126, 22, L11.WEST, 1, 10));
+						bld(seed, i, j, 2, Arch.OFFICE, ring, bx, z0 + 2, bx + 24, z1 - 126, 22, L11.WEST, 1, 10),
+						bld(seed, i, j, 3, Arch.OFFICE, ring, cx - 54, cz - 80, cx - 32, cz - 60, 18, L11.EAST, 1, 0),
+						bld(seed, i, j, 4, Arch.OFFICE, ring, cx - 48, cz - 110, cx - 33, cz - 90, 11, L11.EAST, 0, 0));
 			}
 			case "W05" -> List.of(
 					bld(seed, i, j, 0, Arch.UNFINISHED, ring, x0 + 3, z0 + 3, x1 - 3, z1 - 3, 12, L11.SOUTH, 2, 1));
@@ -719,7 +728,7 @@ public final class Level11Scenes {
 			}
 			case "W04" -> {
 				// the canal widened east: water from its old west edge to 22, a low stone bank, a tree-lined promenade
-				int c = s.i() * P;
+				int c = (s.i() + 1) * P;
 				for (int z = Math.max(z0, sink.minZ()); z <= Math.min(z1, sink.maxZ()); z++) {
 					for (int x = Math.max(c - 7, sink.minX()); x <= Math.min(c + 32, sink.maxX()); x++) {
 						int a = x - c;
