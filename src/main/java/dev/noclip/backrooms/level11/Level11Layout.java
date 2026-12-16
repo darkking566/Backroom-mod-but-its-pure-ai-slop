@@ -160,12 +160,13 @@ public final class Level11Layout {
 		Ring ring = xLine ? ring(at, mid) : ring(mid, at);
 		if (xLine && ring != Ring.DEAD && canalLine(line)) return 11;
 		if (ring == Ring.DEAD) return arterial(line) ? 4 : 2;
-		return arterial(line) ? 9 : 6;
+		// narrow enough that the walls close in over the street (B05 review, 2026-12-16)
+		return arterial(line) ? 8 : 5;
 	}
 
 	/** Sidewalk width for a street of this half width. */
 	public static int sidewalk(int half) {
-		return half >= 9 ? 3 : half >= 6 ? 2 : half >= 4 ? 1 : 0;
+		return half >= 8 ? 3 : half >= 5 ? 2 : half >= 4 ? 1 : 0;
 	}
 
 	// --- cells -----------------------------------------------------------------------------------------------------
@@ -284,7 +285,8 @@ public final class Level11Layout {
 	private static void towers(long seed, int i, int j, Ring ring, int x0, int z0, int x1, int z1, List<Building> out) {
 		int w = x1 - x0 + 1, d = z1 - z0 + 1;
 		boolean capital = inCapital(x0, z0);
-		int split = below(seed, i, j, 61, 3);
+		// never one fat tower filling the block: two or four slimmer ones
+		int split = 1 + below(seed, i, j, 61, 2);
 		int min = 24;
 		if (split == 2 && (w < min * 2 + 2 || d < min * 2 + 2)) split = 1;
 		if (split == 1 && Math.max(w, d) < min * 2 + 2) split = 0;
