@@ -373,6 +373,16 @@ public final class Level11Floors {
 					}
 				}
 				if (ground && skin != Skin.CURTAIN && skin != Skin.RAW && p.at(1, x, z) == of(wall)) p.put(1, x, z, of(plinth));
+				// weathering: patched brick in a darker batch; rain streaks of old plaster under some windows, all the way down
+				if (!ground && (wall == Mat.BRICK_RED || wall == Mat.BRICK_BROWN)) {
+					if (unit(seed, (int) b.id() + along / 4 * 7 + face * 101, floor / 2, 441) < 0.22) {
+						Mat other = wall == Mat.BRICK_RED ? Mat.BRICK_BROWN : Mat.BRICK_RED;
+						for (int l = 1; l <= 3; l++) if (p.at(l, x, z) == of(wall)) p.put(l, x, z, of(other));
+					}
+				} else if (!ground && (wall == Mat.STUCCO || wall == Mat.CONCRETE) && along % 3 != 0
+						&& unit(seed, (int) b.id() + along * 13, face, 442) < 0.18 && p.at(1, x, z) == of(wall)) {
+					p.put(1, x, z, of(Mat.PLASTER_OLD));
+				}
 			}
 		}
 	}
