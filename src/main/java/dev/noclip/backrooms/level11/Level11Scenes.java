@@ -851,6 +851,25 @@ public final class Level11Scenes {
 				Level11Props.place(sink, midX, GROUND + 1, gz1 - 5, "coffee_table_glass", L11.NORTH);
 			}
 			case "W12" -> {
+				// the photo's blocks are brick right through, no pale floor bands: the slab edges take the wall's brick (the
+				// grey one stays; the long one right of centre is the darker brown)
+				Mat[] brick = {Mat.BRICK_RED, null, Mat.BRICK_BROWN, Mat.BRICK_RED};
+				List<Building> blocks = buildingsFor(s, seed, x0, z0, x1, z1);
+				for (int k = 0; k < blocks.size(); k++) {
+					Building b = blocks.get(k);
+					if (brick[k] == null) continue;
+					for (int fl = 1; fl <= b.floors(); fl++) {
+						int y = b.floorY(fl);
+						for (int x = b.x0(); x <= b.x1(); x++) {
+							sink.set(x, y, b.z0(), of(brick[k]));
+							sink.set(x, y, b.z1(), of(brick[k]));
+						}
+						for (int z = b.z0(); z <= b.z1(); z++) {
+							sink.set(b.x0(), y, z, of(brick[k]));
+							sink.set(b.x1(), y, z, of(brick[k]));
+						}
+					}
+				}
 				// a flea market (W12) on a grey asphalt lot: tables of goods, white tents behind
 				int cx = x0 + 60, cz = z1 - 7;
 				for (int x = cx - 40; x <= cx + 40; x++) {
