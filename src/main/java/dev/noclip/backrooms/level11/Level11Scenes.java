@@ -132,11 +132,14 @@ public final class Level11Scenes {
 			}
 			if (id.equals("W18")) {
 				Cell c = Level11Layout.cell(seed, i, j);
-				return new double[] {c.x0() + 3.5, GROUND + dy, c.z1() - 1.5};
+				// near enough that the block fills the frame edge to edge as in the photo
+				return new double[] {c.x0() + 11.5, GROUND + dy, c.z1() - 1.5};
 			}
 			if (id.equals("W20")) {
 				Cell c = Level11Layout.cell(seed, i, j);
-				return new double[] {c.x0() + 28.5, GROUND + dy, c.z0() - 5.5};
+				// in the lane, back on the street north of it, looking down it: the signed gable on the left, the lane and the
+				// west row going away on the right
+				return new double[] {c.x0() + 24.5, GROUND + dy, c.z0() - 3.5};
 			}
 			if (id.equals("W19")) {
 				Cell c = Level11Layout.cell(seed, i, j);
@@ -215,7 +218,8 @@ public final class Level11Scenes {
 
 	static {
 		// Group 1 (B23): W01..W06, W08, W09, F01..F07
-		add("W01", 0, 1, 3.5, 2.2, 40.0, 180, -2, 6000, 50, true, 1);
+		// looking up the street: its far end sits low in the frame (0.77 down) as in the photo
+		add("W01", 0, 1, 3.5, 2.2, 40.0, 180, -14, 6000, 50, true, 1);
 		// from a rail platform far across a car park: one free-standing classical block, low brick, an avenue off right
 		// the row of cells south too (the camera's right), left low, so no towers stand along the avenue (the centre line
 		// stays on the first two rows: hence the - P)
@@ -246,7 +250,7 @@ public final class Level11Scenes {
 		// Group 2 (B24): W07, W11..W15
 		// from across a crossroads, the 4-storey corner block square on; its era changes between shots
 		add("W07", -4, -6, 0, 2.2, 0, 135, -4, 6000, 50, true, 2, 1, 1, 12);
-		add("W11", -1, 0, 0, 2.2, 0, -90, -6, 6000, 50, true, 2);
+		add("W11", -1, 0, 0, 2.2, 0, -90, -13, 6000, 50, true, 2);
 		// a court two cells deep and wide: the blocks round it stand 55..95 off, as far as the photo's roof angles put them
 		add("W12", -7, -3, 0, 2.2, 0, 172, -2, 6000, 50, true, 2, 1, 1, 12);
 		// on a raised park walkway bending right, a crowd ahead, four tall blocks rising behind it (their feet hidden by the deck)
@@ -265,7 +269,7 @@ public final class Level11Scenes {
 		// standing at the end of a narrow tall archive room, looking down it: desks left, piers right, a gallery at the far end
 		add("W19", -7, -7, 0, -13.0, 0, 172, 18, 6000, 65, true, 3);
 		// at the end of a cobbled lane of pitched-roof houses, tram wires overhead, low sun
-		add("W20", -11, -8, 0, 2.2, 0, 30, -8, 10500, 60, true, 3);
+		add("W20", -11, -8, 0, 2.2, 0, -20, -8, 10500, 60, true, 3);
 	}
 
 	private Level11Scenes() {
@@ -757,9 +761,13 @@ public final class Level11Scenes {
 				int y = GROUND + 4 * FLOOR_H + 1;
 				Building b = cell.buildings().getFirst();
 				// a tall A-frame ladder in the right foreground (two ladder faces back to back), the north edge glazed
+				// rungs facing the camera (it looks west; a ladder seen edge-on draws nothing), 1.5 right of it and 2-4 ahead so
+				// it stands nearly floor to ceiling in the frame, midway between the columns (a 6 grid from the building's corner)
+				int lx = b.x1() - b.x0() - 9;
+				lx = b.x0() + lx + Math.floorMod(3 - lx, 6);
 				for (int dy = 0; dy < 4; dy++) {
-					sink.set(b.x1() - 9, y + dy, b.z0() + 2, of(Mat.LADDER, L11.NORTH));
-					sink.set(b.x1() - 9, y + dy, b.z0() + 3, of(Mat.LADDER, L11.SOUTH));
+					sink.set(lx, y + dy, b.z0() + 3, of(Mat.LADDER, L11.EAST));
+					sink.set(lx - 1, y + dy, b.z0() + 3, of(Mat.LADDER, L11.WEST));
 				}
 				for (int x = b.x0() + 1; x < b.x1(); x++) {
 					if (Math.floorMod(x - b.x0(), 6) == 0) continue;
@@ -934,7 +942,7 @@ public final class Level11Scenes {
 					for (int y = GROUND + 1; y <= top; y++) {
 						boolean faded = y >= GROUND + 3 && y <= GROUND + 9 && z > b.z0() + 3 && z < b.z1() - 3
 								&& PlanNoise.unit(seed, z, y, 1241) < 0.75 - (y - GROUND - 3) * 0.08;
-						sink.set(b.x0(), y, z, of(faded ? Mat.BRICK_RAW : Mat.BRICK_RED));
+						sink.set(b.x0(), y, z, of(faded ? Mat.STUCCO : Mat.BRICK_RED));
 					}
 				}
 				for (int x = b.x0(); x <= b.x1(); x++) {
@@ -999,11 +1007,9 @@ public final class Level11Scenes {
 				// New New Amsterdam: a cobbled lane between the two rows, tram wires on poles over it, a big sign on the near gable
 				for (int z = z0; z <= z1; z++) {
 					for (int x = x0 + 19; x <= x0 + 31; x++) sink.set(x, GROUND, z, of(Mat.COBBLE));
-					sink.set(x0 + 23, GROUND + 7, z, of(Mat.RAILING, L11.EAST));
-					sink.set(x0 + 27, GROUND + 7, z, of(Mat.RAILING, L11.EAST));
+					// the tram poles (block wires came out as thick fences, so there are none)
 					if (Math.floorMod(z - z0, 12) == 6) {
 						for (int y = GROUND + 1; y <= GROUND + 8; y++) sink.set(x0 + 20, y, z, of(Mat.STREET_LAMP_POLE));
-						for (int x = x0 + 21; x <= x0 + 28; x++) sink.set(x, GROUND + 8, z, of(Mat.RAILING, L11.NORTH));
 						sink.set(x0 + 20, GROUND + 9, z, of(Mat.STREET_LAMP_HEAD));
 					}
 				}
@@ -1029,8 +1035,8 @@ public final class Level11Scenes {
 						}
 					}
 				}
-				// the big painted sign on the near left gable
-				Building g = cell.buildings().get(2);
+				// the big painted sign on the near left gable (the east row's north end)
+				Building g = cell.buildings().get(0);
 				for (int x = g.x0() + 3; x <= g.x1() - 3; x++) {
 					for (int y = GROUND + 3; y <= g.roofY() + 3; y++) sink.set(x, y, g.z0() - 1, of(Mat.BILLBOARD_ALT, L11.NORTH));
 				}

@@ -33,12 +33,16 @@ final class Level11Crowd {
 		Level11Layout.Cell c = Level11Layout.cell(seed, w11.i(), w11.j());
 		Frame f = Level11Bases.frame(seed, Base.BNTG);
 		int yd = Level11Bases.yard(f);
+		Level11Layout.Building sb = Level11Bases.building(seed, Base.BNTG, f);
+		int sx = (sb.x0() + sb.x1()) / 2;
 		int ax = f.x(3, 2), az = f.z(3, 2), bx = f.x(f.w() - 4, yd - 2), bz = f.z(f.w() - 4, yd - 2);
 		// W13: on the walkway ahead of the camera, up to the bend
 		int[] g = Level11Scenes.w13(Level11Scenes.box(Level11Scenes.standard("W13")));
 		return List.of(new Place("w11", new int[] {c.x0() + 4, c.z0() + 26, c.x1() - 4, c.z0() + 30}, 24, Level11Layout.GROUND),
 				new Place("w13", new int[] {g[0] - 4, g[2] - 8, g[0] + 2, g[1] - 9}, 22, g[4]),
-				new Place("w14", new int[] {Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz)}, 18, Level11Layout.GROUND));
+				new Place("w14", new int[] {Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz)}, 18, Level11Layout.GROUND),
+				// and packed in front of the sign wall, between it and where W14 is shot from (9.5 out)
+				new Place("w14_front", new int[] {sx - 12, sb.z0() - 7, sx + 12, sb.z0() - 2}, 22, Level11Layout.GROUND));
 	}
 
 	static void tick(ServerLevel level, long seed) {
