@@ -161,9 +161,10 @@ DROPS = {
 PROPS = []  # dicts: name, cat, boxes [[x0,y0,z0,x1,y1,z1,mat]], light, surface, keep, solid
 
 
-def prop(name, cat, boxes, light=0, surface=False, keep=False, solid=True):
+def prop(name, cat, boxes, light=0, surface=False, keep=False, solid=True, tilt=None):
+    """tilt: (angle, origin) turns the whole model about the x axis (a block model allows -45..45 in 22.5 steps)."""
     PROPS.append({"name": name, "cat": cat, "boxes": [list(b) for b in boxes], "light": light, "surface": surface, "keep": keep,
-                  "solid": solid})
+                  "solid": solid, "tilt": tilt})
 
 
 def legs(x0, z0, x1, z1, h, mat, t=1.5):
@@ -609,6 +610,8 @@ def write_prop(p):
     for e, b in zip(els, p["boxes"]):
         if b[6] in ("lamp", "screen_on"):
             e["light_emission"] = 15
+        if p.get("tilt"):
+            e["rotation"] = {"angle": p["tilt"][0], "axis": "x", "origin": list(p["tilt"][1])}
     m = {"parent": "minecraft:block/block", "textures": textures, "elements": els}
     if any(b[6] == "glass" for b in p["boxes"]):
         m["render_type"] = "minecraft:translucent"
@@ -679,9 +682,17 @@ def write_beds():
         a.self_drop(name)
 
 
+def late():
+    """Props added after the composites (the catalogue's index is its order: append only)."""
+    # a pallet leant up on its end at 45 degrees (W09's heap): the flat pallet's boxes, turned about its near edge
+    prop("pallet_leaning", "mech", [(1, 0, 1, 3, 2, 15, "wood_mid"), (7, 0, 1, 9, 2, 15, "wood_mid"), (13, 0, 1, 15, 2, 15, "wood_mid")]
+         + [(0, 2, z, 16, 3, z + 2, "wood_light") for z in (1, 4, 7, 10, 13)], keep=True, solid=False, tilt=(-45, (8, 0, 1)))
+
+
 def main():
     catalogue()
     composites()
+    late()
     props = split_tall()
     names = [p["name"] for p in props]
     assert len(names) == len(set(names)), "duplicate prop names"

@@ -81,8 +81,8 @@ public final class Level11Exits {
 	}
 
 	// mostly pallets and boards, as W09's photo: few solid boxes, which read as big cubes
-	private static final String[] BARRICADE = {"construction_barrier", "pallet", "broken_chair", "plank_stack", "pallet",
-			"construction_barrier", "dining_table", "pallet", "plank_stack", "construction_barrier"};
+	private static final String[] BARRICADE = {"construction_barrier", "pallet_leaning", "broken_chair", "plank_stack", "pallet",
+			"construction_barrier", "dining_table", "pallet_leaning", "plank_stack", "construction_barrier"};
 	private static final String[] MEMORIAL = {"planter", "bedside_lamp", "toy_box", "plant_small", "picture_frame", "bedside_lamp", "withered_plant"};
 
 	/**
@@ -106,7 +106,9 @@ public final class Level11Exits {
 				int n = 1 + Math.floorMod(x * 7 + z * 11, 3);
 				for (int k = 0; k < n; k++) {
 					int r = x * 5 + z * 3 + k * 7;
-					Level11Props.place(sink, x, GROUND + 1 + k, z, heap[Math.floorMod(r, heap.length)], Math.floorMod(r * 3 + k, 4));
+					// about one pile in three ends in a pallet leant up at 45 degrees, as most in the photo are
+					String what = k == n - 1 && Math.floorMod(x * 3 + z * 7, 3) == 0 ? "pallet_leaning" : heap[Math.floorMod(r, heap.length)];
+					Level11Props.place(sink, x, GROUND + 1 + k, z, what, Math.floorMod(r * 3 + k, 4));
 				}
 			}
 		}

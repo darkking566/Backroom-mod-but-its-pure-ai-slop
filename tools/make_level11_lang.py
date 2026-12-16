@@ -64,7 +64,7 @@ ZH = {
     "medicine_cabinet": "藥品櫃", "patient_monitor": "生理監視器", "waiting_chairs": "候診椅", "school_desk": "課桌", "school_chair": "學生椅",
     "teacher_desk": "講桌", "blackboard": "黑板", "locker": "置物櫃", "globe": "地球儀", "lab_bench": "實驗桌", "boiler": "鍋爐", "pipe_bundle": "管線",
     "electrical_panel": "配電箱", "generator_mech": "發電機", "pump": "幫浦", "duct": "風管", "tool_cabinet": "工具櫃", "workbench": "工作台",
-    "crate": "木箱", "crate_small": "小木箱", "barrel": "鐵桶", "pallet": "棧板", "cable_reel": "電纜捲盤", "paint_buckets": "油漆桶",
+    "crate": "木箱", "crate_small": "小木箱", "barrel": "鐵桶", "pallet": "棧板", "pallet_leaning": "斜靠棧板", "cable_reel": "電纜捲盤", "paint_buckets": "油漆桶",
     "construction_barrier": "施工圍欄", "cement_bags": "水泥袋", "rubble_pile": "瓦礫堆", "plank_stack": "木板堆", "rebar_bundle": "鋼筋",
     "wheelbarrow": "手推車", "traffic_cone": "三角錐", "ladder_step": "A 字梯", "park_bench": "公園長椅", "street_bin": "街頭垃圾桶",
     "newspaper_box": "報紙販賣箱", "fire_hydrant": "消防栓", "bus_stop_sign": "公車站牌", "mailbox": "郵筒", "phone_booth": "電話亭", "planter": "花台",
