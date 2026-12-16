@@ -801,6 +801,19 @@ public final class Level11Scenes {
 						sink.set(x, GROUND, z, of(r < 6 ? Mat.SIDEWALK : r == 6 || r == 22 ? Mat.CURB : r < 22 ? Mat.ASPHALT : Mat.SIDEWALK));
 					}
 				}
+				// the photo's wall is dark grey brick round the windows: the slab edge, the sill row and the piers between bays
+				for (int fl = 1; fl <= b.floors(); fl++) {
+					int fy = b.floorY(fl);
+					for (int x = b.x0() + 1; x < b.x1(); x++) {
+						sink.set(x, fy, b.z1(), of(Mat.CONCRETE_DARK));
+						if (fl == b.floors()) continue;
+						sink.set(x, fy + 1, b.z1(), of(Mat.CONCRETE_DARK));
+						if ((x - b.x0()) % 3 == 0) {
+							sink.set(x, fy + 2, b.z1(), of(Mat.CONCRETE_DARK));
+							sink.set(x, fy + 3, b.z1(), of(Mat.CONCRETE_DARK));
+						}
+					}
+				}
 				for (int fl = 1; fl < b.floors(); fl++) {
 					int fy = b.floorY(fl);
 					for (int x = b.x0() + 2; x <= b.x1() - 2; x += 6) {
@@ -838,13 +851,10 @@ public final class Level11Scenes {
 				Level11Props.place(sink, midX, GROUND + 1, gz1 - 5, "coffee_table_glass", L11.NORTH);
 			}
 			case "W12" -> {
-				// a flea market (W12) on a green court: tables of goods, white tents behind
+				// a flea market (W12) on a grey asphalt lot: tables of goods, white tents behind
 				int cx = x0 + 60, cz = z1 - 7;
 				for (int x = cx - 40; x <= cx + 40; x++) {
-					for (int z = cz - 50; z <= z1; z++) {
-						boolean line = Math.floorMod(x - x0, 14) == 0 || Math.floorMod(z - z0, 16) == 0;
-						sink.set(x, GROUND, z, line ? of(Mat.LANE_WHITE) : L11.tinted(Mat.PANEL_COLOUR, 7));
-					}
+					for (int z = cz - 50; z <= z1; z++) sink.set(x, GROUND, z, of(PlanNoise.below(seed, x, z, 1240, 5) == 0 ? Mat.ASPHALT_CRACKED : Mat.ASPHALT));
 				}
 				String[] wares = {"clothes_rack", "mannequin", "magazine_rack", "basket_stack", "toy_box", "picture_frame", "floor_lamp",
 						"moving_boxes", "crate", "crate_small", "bedside_lamp", "upright_piano", "shoe_rack", "fan_standing", "radiator"};
@@ -1177,7 +1187,9 @@ public final class Level11Scenes {
 			}
 			case "F07" -> {
 				// bare brick infill bands above and below each row of openings: red brick, raw brick, render, by block
-				Mat[] skins = {Mat.BRICK_RED, Mat.BRICK_RAW, Mat.STUCCO};
+				// the photo: grey block most of all, then red brick, a few painted ochre or cream
+				int[] skins = {of(Mat.CONCRETE_RAW), of(Mat.CONCRETE_RAW), of(Mat.CONCRETE_RAW), of(Mat.BRICK_RED), of(Mat.BRICK_RAW),
+						L11.tinted(Mat.PANEL_COLOUR, 8), of(Mat.STUCCO)};
 				int kb = 0;
 				List<Building> towers = buildingsFor(s, seed, x0, z0, x1, z1);
 				for (Building b : towers) {
@@ -1185,7 +1197,7 @@ public final class Level11Scenes {
 						kb++;
 						continue;
 					}
-					int skin = of(skins[PlanNoise.below(seed, (int) b.id(), kb++, 1236, skins.length)]);
+					int skin = skins[PlanNoise.below(seed, (int) b.id(), kb++, 1236, skins.length)];
 					for (int fl = 1; fl < b.floors(); fl++) {
 						for (int dy : new int[] {1, 3}) {
 							int y = b.floorY(fl) + dy;
