@@ -39,7 +39,12 @@ l9.tex = tex
 
 # ------------------------------------------------------------------ the room and the white (二.3)
 
-def paint(seed, base, grain_set="PaintedPlaster017", amp=0.06, scuffs=0):
+# labPBR emission of the room's white and the white beyond (二.2: bright, with no lamp to see). Shaders light nothing
+# here (no sky, no lamps): without it the room is black and the white goes the shader's sand colour (B06, -Pshaders).
+GLOW = 0.4
+
+
+def paint(seed, base, grain_set="PaintedPlaster017", amp=0.06, scuffs=0, glow=GLOW):
     """Flat white paint: faint brush marks along y, the plaster's grain barely there, a few grey scuffs."""
     g = l7.photo(grain_set, seed)
     brush = pfbm(S, seed + 1, 3, grids=(2, 4, 8)) * 0.6 + pfbm(S, seed + 2, 2, grids=(32, 64)) * 0.4
@@ -50,16 +55,16 @@ def paint(seed, base, grain_set="PaintedPlaster017", amp=0.06, scuffs=0):
         cx, cy, r = rng.uniform(0, S), rng.uniform(0, S), rng.uniform(3, 9)
         d = np.hypot((X - cx + S / 2) % S - S / 2, ((Y - cy + S / 2) % S - S / 2) * 2.2)
         rgb = rgb * (1.0 - np.clip(1.0 - d / r, 0, 1)[..., None] * 0.04)
-    return rgb, 0.5 + g * 0.08, 0.32, 0.04, 0.05
+    return rgb, 0.5 + g * 0.08, 0.32, 0.04, 0.05, glow
 
 
 def worn_floor(seed):
     """Painted floor, worn duller where feet go: soft grey patches and fine scratches."""
-    rgb, hh, sm, f0, por = paint(seed, (236, 235, 230), "Concrete034", 0.07)
+    rgb, hh, sm, f0, por, glow = paint(seed, (236, 235, 230), "Concrete034", 0.07)
     wear = np.clip((pfbm(S, seed + 5, 4, grids=(4, 8, 16, 32)) - 0.52) * 3, 0, 1)
     scratch = np.clip(1.0 - np.abs(pfbm(S, seed + 6, 3, grids=(16, 32, 64)) - 0.5) * 90, 0, 1)
     rgb = rgb * (1.0 - wear[..., None] * 0.06 - scratch[..., None] * 0.05)
-    return rgb, hh - wear * 0.05, 0.28 - wear * 0.08, f0, por
+    return rgb, hh - wear * 0.05, 0.28 - wear * 0.08, f0, por, glow
 
 
 def hole(seed):
@@ -74,7 +79,7 @@ def door_half(seed, top):
     lum = rgb.mean(axis=2, keepdims=True) / 100.0
     brass = (rgb[..., 0] > rgb[..., 2] * 1.6)[..., None]
     rgb = np.where(brass, rgb, np.array((238, 237, 232), np.float32) * np.clip(0.55 + lum * 0.45, 0, 1.05))
-    return rgb, hh, 0.35, f0, por
+    return rgb, hh, 0.35, f0, por, GLOW
 
 
 def door(name, seed):

@@ -211,7 +211,7 @@
 
 | 資料夾 / 套件 | 樓層名稱 | 出口鍵 | 來源 | 狀態 |
 |---|---|---|---|---|
-| [`level12`](019-Level12-矩陣.md) | Level 12：矩陣（Matrix） | `12` | Wikidot（Fandom 的 12 是另一層 `level12_fd`） | 企劃定案（2026-12-17） |
+| [`level12`](019-Level12-矩陣.md) | Level 12：矩陣（Matrix） | `12` | Wikidot（Fandom 的 12 是另一層 `level12_fd`） | 已實裝（2026-12-17，B01～B06） |
 | [`level14`](020-Level14-天堂.md) | Level 14：天堂（Paradise；狐霖的後室設定為「冷漠病院／孤冷醫院」） | `14` | Wikidot / Fandom / 狐霖後室 | 未開放 |
 | [`level18`](021-Level18-回憶.md) | Level 18：回憶（Memories） | `18` | Wikidot / Fandom 共通 | 未開放 |
 | [`level20`](022-Level20-倉庫.md) | Level 20：倉庫（The Warehouse） | `20` | Fandom / 經典 Wikidot | 未開放 |

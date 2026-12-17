@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -42,6 +43,7 @@ public final class Level12ClientTest implements FabricClientGameTest {
 					Set.of(), 45, 5, true));
 			shoot(context, game, "l12_b02_white_back");
 			if (dev.noclip.backrooms.TestFilter.section("white")) white(context, game);
+			if (dev.noclip.backrooms.TestFilter.section("clues")) clues(context, game);
 			if (dev.noclip.backrooms.TestFilter.section("mind")) mind(context, game);
 			if (dev.noclip.backrooms.TestFilter.section("escape")) escape(context, game);
 
@@ -91,6 +93,71 @@ public final class Level12ClientTest implements FabricClientGameTest {
 					Set.of(), f.getOpposite().toYRot(), 5, true);
 		});
 		shoot(context, game, "l12_b03_door");
+	}
+
+	/** B06 (四.5): the writing where the plan puts it, the papers and the backpack, and the typescript off the desk. */
+	private static void clues(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		long seed = server.computeOnServer(s -> Level12ChunkGenerator.planSeed(((ServerLevel) player(s).level()).getChunkSource().randomState()));
+		var hints = Level12Clues.hints(seed);
+		BlockPos pack = Level12Clues.backpack(seed);
+		Level12Plan.Door door = Level12Plan.door(seed);
+		// the room: pencil by the door, the arrow at the corner, papers on the desk; the typescript in hand
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			p.getInventory().clearContent();
+			// from the north-west corner toward the door: the papers on the desk, the pencil beside the door
+			p.teleportTo((ServerLevel) p.level(), -2.5, Level12ChunkGenerator.FLOOR + 1, -2.5, Set.of(), -30, 22, true);
+		});
+		context.waitTicks(40);
+		shoot(context, game, "l12_b06_room");
+		server.runOnServer(s -> written(s, hints, java.util.List.of("l12.pencil", "l12.chalk_arrow"), new net.minecraft.world.phys.Vec3(Level12ChunkGenerator.DESK_X + 0.5,
+				Level12ChunkGenerator.FLOOR + 1 + Level12Clues.DESK_TOP, Level12ChunkGenerator.DESK_Z + 0.5)));
+		server.runOnServer(s -> player(s).teleportTo((ServerLevel) player(s).level(), 1.5, Level12ChunkGenerator.FLOOR + 1, 0.3, Set.of(), 180, 55, true));
+		shoot(context, game, "l12_b06_arrow");
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			use(p, new BlockPos(Level12ChunkGenerator.DESK_X, Level12ChunkGenerator.FLOOR + 1, Level12ChunkGenerator.DESK_Z));
+			var book = p.getInventory().getItem(p.getInventory().findSlotMatchingItem(Level12Clues.typescript()));
+			if (!book.is(net.minecraft.world.item.Items.WRITTEN_BOOK)) throw new IllegalStateException("No typescript off the desk");
+			use(p, new BlockPos(Level12ChunkGenerator.DESK_X, Level12ChunkGenerator.FLOOR + 1, Level12ChunkGenerator.DESK_Z));
+			int books = 0;
+			for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(net.minecraft.world.item.Items.WRITTEN_BOOK)) books++;
+			if (books != 1) throw new IllegalStateException(books + " typescripts after two clicks");
+			p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, Level12Clues.typescript());
+		});
+		context.waitTicks(5);
+		context.runOnClient(client -> client.gui.setScreen(new net.minecraft.client.gui.screens.inventory.BookViewScreen(
+				net.minecraft.client.gui.screens.inventory.BookViewScreen.BookAccess.fromItem(client.player.getMainHandItem()))));
+		context.waitTicks(10);
+		context.takeScreenshot("l12_b06_typescript");
+		context.runOnClient(client -> { if (client.gui.screen() != null) client.gui.screen().onClose(); });
+		// the backpack and its note
+		Direction home = Level12Plan.toward(pack.getX(), pack.getZ(), 0, 0);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SPECTATOR);
+			BlockPos eye = pack.relative(home, 4);
+			p.teleportTo((ServerLevel) p.level(), eye.getX() + 0.5, Level12ChunkGenerator.FLOOR + 2.5, eye.getZ() + 0.5, Set.of(),
+					home.getOpposite().toYRot(), 40, true);
+		});
+		context.waitTicks(40);
+		shoot(context, game, "l12_b06_backpack");
+		server.runOnServer(s -> written(s, hints, java.util.List.of("l12.backpack_note"), net.minecraft.world.phys.Vec3.atBottomCenterOf(pack)));
+		// the door in the white: carving over it, chalk beside it
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			BlockPos eye = new BlockPos(door.x(), 0, door.z()).relative(door.facing(), 5);
+			p.teleportTo((ServerLevel) p.level(), eye.getX() + 0.5, Level12ChunkGenerator.FLOOR + 2.2, eye.getZ() + 0.5, Set.of(),
+					door.facing().getOpposite().toYRot(), 15, true);
+		});
+		context.waitTicks(40);
+		shoot(context, game, "l12_b06_door");
+		server.runOnServer(s -> {
+			written(s, hints, java.util.List.of("l12.door_carving", "l12.door_chalk"), null);
+			player(s).getInventory().clearContent();
+		});
 	}
 
 	/**
@@ -211,6 +278,22 @@ public final class Level12ClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> player(s).getInventory().clearContent());
 	}
 
+	/** The writing with these keys is there, and something lies at {@code lying} (if given); checked while it is near and loaded. */
+	private static void written(MinecraftServer s, java.util.List<dev.noclip.backrooms.core.ExitSigns.Hint> hints, java.util.List<String> keys,
+			net.minecraft.world.phys.@org.jspecify.annotations.Nullable Vec3 lying) {
+		ServerLevel level = (ServerLevel) player(s).level();
+		for (var h : hints) {
+			if (!keys.contains(h.key())) continue;
+			var around = new net.minecraft.world.phys.AABB(h.at(), h.at()).inflate(0.5);
+			if (level.getEntitiesOfClass(net.minecraft.world.entity.Display.TextDisplay.class, around,
+					e -> e.entityTags().contains(dev.noclip.backrooms.core.ExitSigns.TAG)).isEmpty()) {
+				throw new IllegalStateException("Not written: " + h.key() + " at " + h.at());
+			}
+		}
+		if (lying != null && level.getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class, new net.minecraft.world.phys.AABB(lying, lying).inflate(1),
+				e -> e.entityTags().contains(Level12Clues.TAG)).isEmpty()) throw new IllegalStateException("Nothing lying at " + lying);
+	}
+
 	/** Up with the camera, the shutter, down; the new photo's id. */
 	private static java.util.UUID photograph(ClientGameTestContext context, TestSingleplayerContext game) {
 		var server = game.getServer();
@@ -285,7 +368,7 @@ public final class Level12ClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> {
 			Level12Escape.Progress pr = Level12Escape.progress(player(s));
 			if (pr.seat != null || pr.sat != 0 || pr.phase != Level12Escape.Phase.START) throw new IllegalStateException("Rising did not reset the sitting");
-			if (!((ServerLevel) player(s).level()).getEntities(net.minecraft.world.entity.EntityTypes.ITEM_DISPLAY, e -> true).isEmpty()) {
+			if (!((ServerLevel) player(s).level()).getEntities(net.minecraft.world.entity.EntityTypes.ITEM_DISPLAY, e -> !e.entityTags().contains(Level12Clues.TAG)).isEmpty()) {
 				throw new IllegalStateException("The seat was left behind");
 			}
 			use(player(s), chair);

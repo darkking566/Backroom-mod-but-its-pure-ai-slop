@@ -89,6 +89,7 @@ final class Level12Events {
 		boolean playing = !player.isSpectator() && !player.isCreative();
 		if (playing) PlayerRpg.drainSanity(player, Level12Plan.drain(r));
 		sounds(player, level, r);
+		Level12Clues.keep(player, level);
 		if (!playing) return;
 		Integer next = NEXT_EVENT.get(player.getUUID());
 		if (next != null && now < next) return;

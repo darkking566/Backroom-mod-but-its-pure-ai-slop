@@ -72,6 +72,11 @@ public class Level12FurnitureBlock extends HorizontalDirectionalBlock {
 	@Override
 	protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, net.minecraft.world.level.Level level, BlockPos pos,
 			net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+		if (this == Level12Blocks.FURNITURE.get(Level12Kind.DESK)) {
+			// 四.5: the typescript lying on it
+			if (player instanceof net.minecraft.server.level.ServerPlayer sp && Level12.is(level)) Level12Clues.takeTypescript(sp);
+			return net.minecraft.world.InteractionResult.SUCCESS;
+		}
 		if (!seat || state.getValue(POSE) != Pose.UPRIGHT) return super.useWithoutItem(state, level, pos, player, hit);
 		if (player instanceof net.minecraft.server.level.ServerPlayer sp && Level12.is(level)) Level12Escape.sit(sp, pos);
 		return net.minecraft.world.InteractionResult.SUCCESS;

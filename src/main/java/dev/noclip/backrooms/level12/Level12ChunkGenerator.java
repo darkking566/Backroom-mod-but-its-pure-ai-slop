@@ -62,6 +62,8 @@ final class Level12ChunkGenerator extends ChunkGenerator {
 		return CODEC;
 	}
 
+	static final BlockState LIGHT = Blocks.LIGHT.defaultBlockState();
+
 	static boolean inRoom(int x, int z) {
 		return Math.abs(x) <= WALL && Math.abs(z) <= WALL;
 	}
@@ -97,7 +99,8 @@ final class Level12ChunkGenerator extends ChunkGenerator {
 			}
 			return WHITE;
 		}
-		return AIR;
+		// unseen lamps under the ceiling: shaders light the room by block light only (B06)
+		return y == CEILING - 1 && Math.abs(x) == 2 && Math.abs(z) == 2 ? LIGHT : AIR;
 	}
 
 	/** The structure in its own blocks. */

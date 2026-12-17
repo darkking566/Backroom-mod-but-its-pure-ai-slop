@@ -5775,5 +5775,20 @@
   "whisper.noclip_backrooms.level12.2": "我是來找什麼的……想不起來了。",
   "whisper.noclip_backrooms.level12.3": "再走遠一點就好，就一點。",
   "message.noclip_backrooms.level12.haze_over": "剛才你說的話好像沒人聽懂。",
-  "scene.noclip_backrooms.level12_room": "無法被拍下的房間"
+  "scene.noclip_backrooms.level12_room": "無法被拍下的房間",
+  "book.noclip_backrooms.l12_typescript.title": "探險記錄（打字稿）",
+  "book.noclip_backrooms.l12_typescript.page1": "口述：▒▒ 中校\n他是唯一一個自己走回來的。以下照他說的打下來。\n\n一、坐在房間那張椅子上，坐著別起來。坐滿 ",
+  "book.noclip_backrooms.l12_typescript.sit_old": "十五分鐘",
+  "book.noclip_backrooms.l12_typescript.sit_new": "一分半",
+  "book.noclip_backrooms.l12_typescript.page1b": "。\n\n二、起來去開門。門是鎖的。他說鎖著才是對的。",
+  "book.noclip_backrooms.l12_typescript.page2": "三、走出去，一直走。外面那片白裡有另一扇門，跟房門一模一樣。走進去。\n\n四、你會站回這個房間裡。▒▒▒▒▒▒ ▒▒▒▒\n\n五、等。等 ",
+  "book.noclip_backrooms.l12_typescript.wait_old": "一小時",
+  "book.noclip_backrooms.l12_typescript.wait_new": "五分鐘",
+  "book.noclip_backrooms.l12_typescript.page2b": "，再去開一次房門。",
+  "book.noclip_backrooms.l12_typescript.page3": "六、門有時候還是不開。那就全部從頭來一次。\n\n中校說不出自己在外面走了多久。打完這份記錄之前，他問了三次我們是誰。\n\n（時間是後來有人用原子筆改的。其實沒那麼久。）",
+  "graffiti.noclip_backrooms.exit.l12.pencil": "鎖著是正常的，\n先坐。",
+  "graffiti.noclip_backrooms.exit.l12.chalk_arrow": "---------->",
+  "graffiti.noclip_backrooms.exit.l12.backpack_note": "我是許文彥，第三小隊\n門在外面，一直走就會看到\n回頭房間就不見了\n不要回頭 不要回頭\n我剛才寫到哪\n白 白 白 白 白 白",
+  "graffiti.noclip_backrooms.exit.l12.door_carving": "是同一扇。走進去。",
+  "graffiti.noclip_backrooms.exit.l12.door_chalk": "我出去了——Level 1\n等夠久再開"
 }

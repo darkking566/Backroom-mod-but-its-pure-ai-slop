@@ -5775,5 +5775,20 @@
   "whisper.noclip_backrooms.level12.2": "I came here for something. I can't remember what.",
   "whisper.noclip_backrooms.level12.3": "Just a little further. Only a little.",
   "message.noclip_backrooms.level12.haze_over": "Nobody seemed to understand what you were saying just now.",
-  "scene.noclip_backrooms.level12_room": "The room that can't be photographed"
+  "scene.noclip_backrooms.level12_room": "The room that can't be photographed",
+  "book.noclip_backrooms.l12_typescript.title": "Expedition record (typescript)",
+  "book.noclip_backrooms.l12_typescript.page1": "As told by Lt. Col. ▒▒\nHe is the only one who walked back on his own. Typed as he said it.\n\n1. Sit in the chair in the room and do not get up. Sit for ",
+  "book.noclip_backrooms.l12_typescript.sit_old": "fifteen minutes",
+  "book.noclip_backrooms.l12_typescript.sit_new": "a minute and a half",
+  "book.noclip_backrooms.l12_typescript.page1b": ".\n\n2. Get up and try the door. It is locked. He says that is how it should be.",
+  "book.noclip_backrooms.l12_typescript.page2": "3. Go out, and keep going. Somewhere in the white is another door, the same as this one. Walk into it.\n\n4. You will be standing in this room again. ▒▒▒▒▒▒ ▒▒▒▒\n\n5. Wait. Wait ",
+  "book.noclip_backrooms.l12_typescript.wait_old": "an hour",
+  "book.noclip_backrooms.l12_typescript.wait_new": "five minutes",
+  "book.noclip_backrooms.l12_typescript.page2b": ", then try the room's door again.",
+  "book.noclip_backrooms.l12_typescript.page3": "6. Sometimes the door still will not open. Then do all of it again, from the start.\n\nThe colonel could not say how long he walked out there. Before this was typed up he asked us three times who we were.\n\n(Someone changed the times later, in ballpoint. It is not as long as that.)",
+  "graffiti.noclip_backrooms.exit.l12.pencil": "Locked is normal.\nSit first.",
+  "graffiti.noclip_backrooms.exit.l12.chalk_arrow": "---------->",
+  "graffiti.noclip_backrooms.exit.l12.backpack_note": "Hsu Wen-yen, third team\nthe door is out there, keep walking and you see it\nlook back and the room is gone\ndon't look back don't look back\nwhere was I\nwhite white white white white",
+  "graffiti.noclip_backrooms.exit.l12.door_carving": "Same door. Walk in.",
+  "graffiti.noclip_backrooms.exit.l12.door_chalk": "I got out - Level 1\nwait long enough before you open it"
 }

@@ -51,5 +51,6 @@ public final class Level12 {
 		Level12Escape.register();
 		Level12Events.register();
 		Level12Haze.register();
+		Level12Clues.register();
 	}
 }
