@@ -10,7 +10,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
@@ -30,14 +29,14 @@ public final class Level12Blocks {
 
 	/** Neither the room's door nor the one out in the white opens by hand: the way out does that (B04). */
 	private static final BlockSetType SHUT = BlockSetTypeBuilder.copyOf(BlockSetType.OAK).openableByHand(false).register(BackroomsMod.id("l12_shut"));
-	public static final Block DOOR = register("l12_door", fixed(MapColor.SNOW, SoundType.WOOD).noOcclusion(), p -> new DoorBlock(SHUT, p));
+	public static final Block DOOR = register("l12_door", fixed(MapColor.SNOW, SoundType.WOOD).noOcclusion(), p -> new Level12DoorBlock(SHUT, p));
 
 	public static final Map<Level12Kind, Block> FURNITURE = new EnumMap<>(Level12Kind.class);
 
 	static {
 		for (Level12Kind kind : Level12Kind.values()) {
 			FURNITURE.put(kind, register(kind.id(), fixed(kind == Level12Kind.OLD_TV || kind == Level12Kind.MIRROR ? MapColor.COLOR_GRAY : MapColor.WOOD, SoundType.WOOD)
-					.noOcclusion(), p -> new Level12FurnitureBlock(p, kind.north)));
+					.noOcclusion(), p -> new Level12FurnitureBlock(p, kind.north, kind == Level12Kind.ROOM_CHAIR)));
 		}
 	}
 

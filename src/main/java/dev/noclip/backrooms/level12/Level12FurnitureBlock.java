@@ -36,9 +36,16 @@ public class Level12FurnitureBlock extends HorizontalDirectionalBlock {
 	public static final MapCodec<Level12FurnitureBlock> CODEC = simpleCodec(p -> new Level12FurnitureBlock(p, Block.box(0, 0, 0, 16, 16, 16)));
 	private static final VoxelShape FALLEN = Block.box(0, 0, 0, 16, 9, 16);
 	private final Map<Direction, VoxelShape> upright, sunk;
+	/** The room's chair, the one you sit in to get out (四.2). */
+	private final boolean seat;
 
 	public Level12FurnitureBlock(Properties properties, VoxelShape north) {
+		this(properties, north, false);
+	}
+
+	public Level12FurnitureBlock(Properties properties, VoxelShape north, boolean seat) {
 		super(properties);
+		this.seat = seat;
 		upright = Shapes.rotateHorizontal(north);
 		// the model goes 7 px down into the floor; what stays above it is what you bump into
 		double top = Math.max(1, north.max(Direction.Axis.Y) * 16 - 7);
@@ -60,6 +67,14 @@ public class Level12FurnitureBlock extends HorizontalDirectionalBlock {
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
 		return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+	}
+
+	@Override
+	protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, net.minecraft.world.level.Level level, BlockPos pos,
+			net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+		if (!seat || state.getValue(POSE) != Pose.UPRIGHT) return super.useWithoutItem(state, level, pos, player, hit);
+		if (player instanceof net.minecraft.server.level.ServerPlayer sp && Level12.is(level)) Level12Escape.sit(sp, pos);
+		return net.minecraft.world.InteractionResult.SUCCESS;
 	}
 
 	@Override
