@@ -102,12 +102,12 @@ public final class PhotoClient {
 		PhotoImage.Ghost ghost = ghost(client, frame, depth, new Random(id.getMostSignificantBits()));
 		Viewfinder.captured();
 		DEVELOPING.put(id, Util.getMillis());
-		boolean mono = PhotoImage.monochrome(client.level);
+		boolean mono = PhotoImage.monochrome(client.level), blank = PhotoImage.blank(client.level);
 		Screenshot.takeScreenshot(client.gameRenderer.mainRenderTarget(), screen -> {
 			try (screen) {
 				long seed = id.getLeastSignificantBits();
-				byte[] pixels = PhotoImage.develop(screen::getPixel, screen.getWidth(), screen.getHeight(), seed, exposure, depth, ghost);
-				if (ghost != null) CLEAN.put(id, PhotoImage.develop(screen::getPixel, screen.getWidth(), screen.getHeight(), seed, exposure, depth));
+				byte[] pixels = blank ? PhotoImage.snow(seed) : PhotoImage.develop(screen::getPixel, screen.getWidth(), screen.getHeight(), seed, exposure, depth, ghost);
+				if (ghost != null && !blank) CLEAN.put(id, PhotoImage.develop(screen::getPixel, screen.getWidth(), screen.getHeight(), seed, exposure, depth));
 				if (mono) {
 					PhotoImage.grey(pixels);
 					if (CLEAN.containsKey(id)) PhotoImage.grey(CLEAN.get(id));
@@ -253,6 +253,14 @@ public final class PhotoClient {
 	/** The texture of a photo's picture, or null until it has come (ask once with {@link #request}). */
 	public static Identifier texture(UUID photo) {
 		return TEXTURES.get(photo);
+	}
+
+	private static @org.jspecify.annotations.Nullable Identifier testCard;
+
+	/** The grey test card a photo from a blank level shows anywhere else (PhotoImage.testCard). */
+	public static Identifier testCard() {
+		if (testCard == null) testCard = upload("photo/test_card", PhotoImage.bars());
+		return testCard;
 	}
 
 	public static void request(UUID photo) {

@@ -276,8 +276,9 @@ public final class Evidence {
 			tag.putInt("value", value);
 			ItemStack photo = new ItemStack(FieldKit.PHOTO);
 			Photos.shot(serverPlayer, photo, tag);
-			photo.set(DataComponents.CUSTOM_NAME, Component.translatable("item.noclip_backrooms.evidence_photo.of", name,
-					where == null ? "?" : where, value).withStyle(style -> style.withItalic(false)));
+			photo.set(DataComponents.CUSTOM_NAME, (PhotoImage.blank(level) ? Component.literal("[NULL]")
+					: Component.translatable("item.noclip_backrooms.evidence_photo.of", name, where == null ? "?" : where, value))
+					.withStyle(style -> style.withItalic(false)));
 			if (!player.getInventory().add(photo)) player.drop(photo, false);
 			dev.noclip.backrooms.core.guild.Contracts.onPhoto(serverPlayer, id, where == null ? "" : where);
 			if (subject(player, zoom) instanceof dev.noclip.backrooms.monsters.photoshop.Photoshop ps) {

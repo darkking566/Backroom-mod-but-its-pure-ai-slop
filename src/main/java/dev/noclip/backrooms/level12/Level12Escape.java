@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
  * order, it is as if nothing was done. Each player's own progress; no words, only sounds.
  */
 final class Level12Escape {
-	static final int SIT = 90 * 20, WAIT = 5 * 60 * 20, OPEN = 6 * 20;
+	static final int SIT = 90 * 20, WAIT = 5 * 60 * 20, OPEN = 6 * 20, KNOCK_AT = 150 * 20;
 	/** 決策 4: a quarter of the time the door stays locked anyway. */
 	static final double OPENS = 0.75;
 	/** 原文's eight; only those already open are drawn (決策 4). */
@@ -90,6 +90,8 @@ final class Level12Escape {
 		Phase phase = Phase.START;
 		int sat;
 		int returnedAt;
+		/** 四.7 #4: the knock, at most once a wait. */
+		boolean knocked;
 		@Nullable UUID seat;
 	}
 
@@ -110,6 +112,10 @@ final class Level12Escape {
 		});
 		ServerPlayerEvents.AFTER_RESPAWN.register((old, player, alive) -> forget(old));
 		ServerPlayerEvents.LEAVE.register(Level12Escape::forget);
+	}
+
+	static @Nullable Progress peek(ServerPlayer player) {
+		return PROGRESS.get(player.getUUID());
 	}
 
 	static Progress progress(ServerPlayer player) {
@@ -150,7 +156,10 @@ final class Level12Escape {
 		if (!room) {
 			// it does not open: you are simply on the other side of the room's door, back inside
 			p.phase = next(p.phase, Step.OUTER_DOOR);
-			if (p.phase == Phase.RETURNED) p.returnedAt = level.getServer().getTickCount();
+			if (p.phase == Phase.RETURNED) {
+				p.returnedAt = level.getServer().getTickCount();
+				p.knocked = false;
+			}
 			player.stopRiding();
 			player.teleportTo(level, Level12ChunkGenerator.DOOR_X + 0.5, Level12ChunkGenerator.FLOOR + 1, Level12ChunkGenerator.DOOR_Z - 1 + 0.5,
 					Set.of(), 180, 0, true);
@@ -199,6 +208,12 @@ final class Level12Escape {
 				// 四.2: the edge of sight whitens for a moment and the hum stops a beat; no words
 				level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.AMBIENT, 0.4F, 0.5F);
 			}
+		}
+		// 四.7 #4: partway through the wait, two knocks on the room's door from outside, where there is nothing
+		if (p != null && p.phase == Phase.RETURNED && !p.knocked && level.getServer().getTickCount() - p.returnedAt >= KNOCK_AT) {
+			p.knocked = true;
+			level.playSound(null, new BlockPos(Level12ChunkGenerator.DOOR_X, Level12ChunkGenerator.FLOOR + 1, Level12ChunkGenerator.DOOR_Z + 1),
+					Level12Events.KNOCK, SoundSource.BLOCKS, 0.9F, 1.0F);
 		}
 		Opening open = OPENINGS.get(level.dimension());
 		if (open == null) return;

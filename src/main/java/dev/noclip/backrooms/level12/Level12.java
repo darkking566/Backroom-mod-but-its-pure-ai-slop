@@ -49,5 +49,7 @@ public final class Level12 {
 		BackroomsDimensions.registerSpec(KEY, Level12ChunkGenerator::new);
 		LevelExits.open(KEY, Level12Travel::enter);
 		Level12Escape.register();
+		Level12Events.register();
+		Level12Haze.register();
 	}
 }

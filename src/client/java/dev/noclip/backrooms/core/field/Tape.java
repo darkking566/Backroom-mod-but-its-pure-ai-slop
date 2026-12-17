@@ -150,25 +150,70 @@ public final class Tape {
 			byte[] bytes = download.add(chunk.index(), chunk.total(), chunk.data());
 			if (bytes == null) return;
 			download = null;
-			client.gui.setScreen(new TapeScreen(TapeData.decode(bytes), label(client, chunk.tape())));
+			TapeData tape = TapeData.decode(bytes);
+			var tag = tag(client, chunk.tape());
+			String level = tag == null ? "" : tag.getStringOr("level", "");
+			if (PhotoImage.testCard(level, dev.noclip.backrooms.core.BackroomsDimensions.key(client.level))) tape = testCard(tape);
+			client.gui.setScreen(new TapeScreen(tape, label(tag)));
 		} catch (IOException e) {
 			download = null;
 			LoggerFactory.getLogger(Tape.class).warn("a tape sent down could not be read", e);
 		}
 	}
 
-	/** What is written on the cassette: where and when, off the tape in hand. */
-	private static String label(Minecraft client, UUID id) {
-		if (client.player == null) return "";
+	/** The data of the cassette in hand with this tape on it, or null. */
+	private static net.minecraft.nbt.@org.jspecify.annotations.Nullable CompoundTag tag(Minecraft client, UUID id) {
+		if (client.player == null) return null;
 		for (ItemStack stack : new ItemStack[] {client.player.getMainHandItem(), client.player.getOffhandItem()}) {
 			CustomData data = stack.get(DataComponents.CUSTOM_DATA);
 			if (data == null) continue;
 			var tag = data.copyTag();
-			if (!tag.getStringOr("tape", "").equals(id.toString())) continue;
-			String level = tag.getStringOr("level", "");
-			return "M.E.G.  LEVEL " + (level.isEmpty() ? "?" : level) + "  DAY " + tag.getIntOr("day", 0);
+			if (tag.getStringOr("tape", "").equals(id.toString())) return tag;
 		}
-		return "M.E.G.";
+		return null;
+	}
+
+	/** What is written on the cassette: where and when. */
+	private static String label(net.minecraft.nbt.@org.jspecify.annotations.Nullable CompoundTag tag) {
+		if (tag == null) return "M.E.G.";
+		String level = tag.getStringOr("level", "");
+		if (PhotoImage.testCard(level, null)) return "[NULL]";
+		return "M.E.G.  LEVEL " + (level.isEmpty() ? "?" : level) + "  DAY " + tag.getIntOr("day", 0);
+	}
+
+	/** A tape from a blank level, played anywhere else: the test card the whole way, and its tone. */
+	private static TapeData testCard(TapeData tape) throws IOException {
+		byte[] pixels = PhotoImage.bars();
+		int[] rgb = new int[TapeData.WIDTH * TapeData.HEIGHT];
+		for (int y = 0; y < TapeData.HEIGHT; y++) {
+			for (int x = 0; x < TapeData.WIDTH; x++) {
+				int i = ((y * PhotoImage.HEIGHT / TapeData.HEIGHT) * PhotoImage.WIDTH + x * PhotoImage.WIDTH / TapeData.WIDTH) * 3;
+				int l = pixels[i] & 255;
+				rgb[y * TapeData.WIDTH + x] = l << 16 | l << 8 | l;
+			}
+		}
+		byte[] card = jpeg(rgb);
+		List<byte[]> frames = new ArrayList<>();
+		for (int i = 0; i < tape.frames().size(); i++) frames.add(card);
+		List<TapeData.Cue> cues = new ArrayList<>();
+		for (float at = 0; at < tape.seconds(); at += TONE_SECONDS) {
+			cues.add(new TapeData.Cue(at, BackroomsMod.id("field.test_tone"), SoundSource.AMBIENT, 0.6F, 1.0F, 0, 0, 0, false));
+		}
+		return new TapeData(tape.seconds(), frames, cues);
+	}
+
+	/** How long the test tone sound runs (tools/make_level12_audio.py). */
+	private static final float TONE_SECONDS = 8;
+
+	/** White and grain, a fresh speckle each frame: what a blank level gives the camcorder. */
+	private static int[] snow(long seed) {
+		java.util.Random random = new java.util.Random(seed);
+		int[] out = new int[TapeData.WIDTH * TapeData.HEIGHT];
+		for (int i = 0; i < out.length; i++) {
+			int l = 225 + random.nextInt(31) - (random.nextInt(25) == 0 ? 60 : 0);
+			out[i] = l << 16 | l << 8 | l;
+		}
+		return out;
 	}
 
 	/** Called every drawn frame, after the world and before the HUD (mixin GameRendererTape). */
@@ -180,6 +225,18 @@ public final class Tape {
 		long now = System.nanoTime();
 		if (now < next || tape.frames.size() >= TapeData.MAX_SECONDS * TapeData.FPS) return;
 		next = Math.max(next + FRAME_NANOS, now);
+		if (PhotoImage.blank(client.level)) {
+			int[] pixels = snow(now);
+			ENCODER.execute(() -> {
+				try {
+					byte[] frame = jpeg(pixels);
+					if (frame.length <= TapeData.MAX_FRAME) tape.frames.add(frame);
+				} catch (IOException e) {
+					LoggerFactory.getLogger(Tape.class).warn("a tape frame could not be encoded", e);
+				}
+			});
+			return;
+		}
 		// shortcut: reads the whole frame back and samples it on the CPU; scale on the GPU first if the fps cost is too high.
 		Screenshot.takeScreenshot(client.gameRenderer.mainRenderTarget(), screen -> {
 			int[] pixels;

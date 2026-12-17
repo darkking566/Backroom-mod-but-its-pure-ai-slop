@@ -5763,5 +5763,17 @@
   "org.noclip_backrooms.l11_capital.about": "掛在首都市場旁的布告欄，貼滿跑腿簽收與拍照懸賞的字條。",
   "org.noclip_backrooms.l11_capital.specialty": "只發跑腿與拍照散工——不屬任何派系、不算好感度，直接付通用貨幣。",
   "block.noclip_backrooms.l11_facade_tile": "外牆小磁磚",
-  "block.noclip_backrooms.l11_pallet_leaning": "斜靠棧板"
+  "block.noclip_backrooms.l11_pallet_leaning": "斜靠棧板",
+  "subtitles.noclip_backrooms.level12.hum": "低沉的嗡聲",
+  "subtitles.noclip_backrooms.level12.ring": "耳鳴",
+  "subtitles.noclip_backrooms.level12.creak": "木頭被壓得吱嘎作響",
+  "subtitles.noclip_backrooms.level12.breath": "桌子底下有呼吸聲",
+  "subtitles.noclip_backrooms.level12.knock": "有人敲門",
+  "subtitles.noclip_backrooms.field.test_tone": "測試音",
+  "whisper.noclip_backrooms.level12.0": "我剛才是要往哪邊走？",
+  "whisper.noclip_backrooms.level12.1": "那張椅子剛才就在那裡嗎？",
+  "whisper.noclip_backrooms.level12.2": "我是來找什麼的……想不起來了。",
+  "whisper.noclip_backrooms.level12.3": "再走遠一點就好，就一點。",
+  "message.noclip_backrooms.level12.haze_over": "剛才你說的話好像沒人聽懂。",
+  "scene.noclip_backrooms.level12_room": "無法被拍下的房間"
 }

@@ -74,4 +74,25 @@ final class Level12Plan {
 				: Direction.from2DDataValue(below(seed, cx, cz, 1216, 4));
 		return new Piece(kind, facing, pose, worn);
 	}
+
+	/** Sanity lost a second this far from the room (二.1's table). */
+	static float drain(double distance) {
+		return distance < NEAR ? 0 : distance < FAR ? 0.1F : distance < 300 ? 0.3F : 0.5F;
+	}
+
+	/** The room's hum (1 at the room, gone by 60 blocks) and the ringing that takes its place (from 40, to 0.35). */
+	static float hum(double distance) {
+		return (float) Math.max(0, 1 - distance / 60);
+	}
+
+	static float ring(double distance) {
+		return (float) Math.min(0.35, Math.max(0, (distance - 40) / 300));
+	}
+
+	/** Whether anyone looking from {@code eye} along {@code look} would see {@code at}. */
+	static boolean seen(net.minecraft.world.phys.Vec3 eye, net.minecraft.world.phys.Vec3 look, net.minecraft.world.phys.Vec3 at) {
+		net.minecraft.world.phys.Vec3 to = at.subtract(eye);
+		double d = to.length();
+		return d < 80 && to.dot(look) / Math.max(d, 1e-6) > 0.35;
+	}
 }

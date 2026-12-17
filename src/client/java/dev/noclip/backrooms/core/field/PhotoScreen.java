@@ -190,8 +190,19 @@ public final class PhotoScreen extends Screen {
 		g.fill(r - 1, b - n, r, b, colour);
 	}
 
+	/** Whether this photo was taken where nothing can be, and is looked at somewhere else. */
+	private boolean testCard(ItemStack photo) {
+		CustomData data = photo.get(DataComponents.CUSTOM_DATA);
+		return data != null && minecraft != null && minecraft.level != null
+				&& PhotoImage.testCard(data.copyTag().getStringOr("level", ""), dev.noclip.backrooms.core.BackroomsDimensions.key(minecraft.level));
+	}
+
 	private boolean picture(GuiGraphicsExtractor g, ItemStack photo, int x, int y, int w, int h) {
 		g.fill(x, y, x + w, y + h, 0xFF14120E);
+		if (testCard(photo)) {
+			g.blit(RenderPipelines.GUI_TEXTURED, PhotoClient.testCard(), x, y, 0, 0, w, h, w, h);
+			return true;
+		}
 		UUID id = Photos.id(photo);
 		Identifier texture = id == null ? null : PhotoClient.texture(id);
 		if (texture == null) return false;
@@ -227,7 +238,7 @@ public final class PhotoScreen extends Screen {
 		int day = tag.getIntOr("day", 0);
 		if (!developed) {
 			g.centeredText(font, Component.translatable("photo.noclip_backrooms.no_image"), width / 2, y + h / 2 - 4, 0xFF8A8270);
-		} else if (day > 0) {
+		} else if (day > 0 && !testCard(photo)) {
 			String stamp = "DAY " + day + "  L-" + tag.getStringOr("level", "?");
 			g.text(font, stamp, x + w - font.width(stamp) - 4, y + h - 12, 0xFFFF9A2E, true);
 		}

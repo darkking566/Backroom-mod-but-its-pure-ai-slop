@@ -4853,5 +4853,80 @@
         "attenuation_distance": 18
       }
     ]
+  },
+  "l12_hum": {
+    "subtitle": "subtitles.noclip_backrooms.level12.hum",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level12/hum",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      }
+    ]
+  },
+  "l12_ring": {
+    "subtitle": "subtitles.noclip_backrooms.level12.ring",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level12/ring",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      }
+    ]
+  },
+  "l12_creak": {
+    "subtitle": "subtitles.noclip_backrooms.level12.creak",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level12/creak_1",
+        "attenuation_distance": 24,
+        "volume": 1.0
+      },
+      {
+        "name": "noclip_backrooms:level12/creak_2",
+        "attenuation_distance": 24,
+        "volume": 1.0
+      },
+      {
+        "name": "noclip_backrooms:level12/creak_3",
+        "attenuation_distance": 24,
+        "volume": 1.0
+      }
+    ]
+  },
+  "l12_breath": {
+    "subtitle": "subtitles.noclip_backrooms.level12.breath",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level12/breath_1",
+        "attenuation_distance": 8,
+        "volume": 1.0
+      },
+      {
+        "name": "noclip_backrooms:level12/breath_2",
+        "attenuation_distance": 8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "l12_knock": {
+    "subtitle": "subtitles.noclip_backrooms.level12.knock",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:level12/knock",
+        "attenuation_distance": 24,
+        "volume": 1.0
+      }
+    ]
+  },
+  "field.test_tone": {
+    "subtitle": "subtitles.noclip_backrooms.field.test_tone",
+    "sounds": [
+      {
+        "name": "noclip_backrooms:field/test_tone",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      }
+    ]
   }
 }

@@ -5763,5 +5763,17 @@
   "org.noclip_backrooms.l11_capital.about": "A corkboard near the capital market pinned with delivery slips and camera bounties.",
   "org.noclip_backrooms.l11_capital.specialty": "Odd jobs only—no membership, no favor, paid straight in common currency.",
   "block.noclip_backrooms.l11_facade_tile": "Facade Tile",
-  "block.noclip_backrooms.l11_pallet_leaning": "Pallet Leaning"
+  "block.noclip_backrooms.l11_pallet_leaning": "Pallet Leaning",
+  "subtitles.noclip_backrooms.level12.hum": "A low hum",
+  "subtitles.noclip_backrooms.level12.ring": "Ears ring",
+  "subtitles.noclip_backrooms.level12.creak": "Wood creaks under a load",
+  "subtitles.noclip_backrooms.level12.breath": "Breathing under the desk",
+  "subtitles.noclip_backrooms.level12.knock": "Someone knocks",
+  "subtitles.noclip_backrooms.field.test_tone": "A test tone",
+  "whisper.noclip_backrooms.level12.0": "Which way was I going just now?",
+  "whisper.noclip_backrooms.level12.1": "Was that chair there a moment ago?",
+  "whisper.noclip_backrooms.level12.2": "I came here for something. I can't remember what.",
+  "whisper.noclip_backrooms.level12.3": "Just a little further. Only a little.",
+  "message.noclip_backrooms.level12.haze_over": "Nobody seemed to understand what you were saying just now.",
+  "scene.noclip_backrooms.level12_room": "The room that can't be photographed"
 }

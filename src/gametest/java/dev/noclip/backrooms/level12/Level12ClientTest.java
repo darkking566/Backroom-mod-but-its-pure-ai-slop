@@ -42,6 +42,7 @@ public final class Level12ClientTest implements FabricClientGameTest {
 					Set.of(), 45, 5, true));
 			shoot(context, game, "l12_b02_white_back");
 			if (dev.noclip.backrooms.TestFilter.section("white")) white(context, game);
+			if (dev.noclip.backrooms.TestFilter.section("mind")) mind(context, game);
 			if (dev.noclip.backrooms.TestFilter.section("escape")) escape(context, game);
 
 			server.runOnServer(s -> player(s).setGameMode(GameType.SPECTATOR));
@@ -90,6 +91,162 @@ public final class Level12ClientTest implements FabricClientGameTest {
 					Set.of(), f.getOpposite().toYRot(), 5, true);
 		});
 		shoot(context, game, "l12_b03_door");
+	}
+
+	/**
+	 * B05 (四.4, 四.6, 四.7): a photo here comes out white, named [NULL], and pays for the landmark once; the white at the
+	 * edge when the sitting is done; the knock; a chair more and a piece going down; sanity going; and after leaving, the
+	 * haze for three minutes and the photo a test card.
+	 */
+	private static void mind(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.setGameMode(GameType.SURVIVAL);
+			p.teleportTo((ServerLevel) p.level(), 1.5, Level12ChunkGenerator.FLOOR + 1, 1.5, Set.of(), 135, 10, true);
+			p.getInventory().clearContent();
+			p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(dev.noclip.backrooms.core.field.FieldKit.CAMERA));
+		});
+		context.waitTicks(45);
+		java.util.UUID first = photograph(context, game);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			var photo = photos(p).getFirst();
+			var tag = photo.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag();
+			if (!"level12_room".equals(tag.getStringOr("subject", "")) || tag.getIntOr("value", -1) != Level12Events.LANDMARK_VALUE) {
+				throw new IllegalStateException("First photo here: " + tag);
+			}
+			if (!"[NULL]".equals(photo.getHoverName().getString())) throw new IllegalStateException("Named " + photo.getHoverName().getString());
+			if (!p.getAttachedOrElse(Level12Events.PHOTOGRAPHED, false)) throw new IllegalStateException("The landmark was not marked");
+		});
+		server.waitFor(s -> dev.noclip.backrooms.core.field.Photos.load(s, first) != null, 200);
+		server.runOnServer(s -> {
+			byte[] pixels = dev.noclip.backrooms.core.field.Photos.load(s, first);
+			long sum = 0;
+			for (byte b : pixels) sum += b & 255;
+			if (sum / pixels.length < 220) throw new IllegalStateException("The photo is not white: mean " + sum / pixels.length);
+		});
+		context.waitTicks(45);
+		photograph(context, game);
+		server.runOnServer(s -> {
+			var photos = photos(player(s));
+			int value = photos.getLast().get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag().getIntOr("value", -1);
+			if (photos.size() != 2 || value != 0) throw new IllegalStateException("Second photo: " + photos.size() + " photos, worth " + value);
+		});
+		look(context, game, first, "l12_b05_photo_inside");
+
+		// the sitting done: the edge goes white for a moment
+		BlockPos chair = new BlockPos(Level12ChunkGenerator.CHAIR_X, Level12ChunkGenerator.FLOOR + 1, Level12ChunkGenerator.CHAIR_Z);
+		server.runOnServer(s -> use(player(s), chair));
+		context.waitTicks(3);
+		context.runOnClient(client -> Level12Client.satFor(Level12Escape.SIT - 3));
+		context.waitTicks(8);
+		if (!context.computeOnClient(client -> Level12Client.flash() > 0.5F)) throw new IllegalStateException("No white at the edge");
+		context.takeScreenshot("l12_b05_sat");
+		// the knock, partway through the wait, once
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.stopRiding();
+			Level12Escape.Progress pr = Level12Escape.progress(p);
+			pr.phase = Level12Escape.Phase.RETURNED;
+			pr.knocked = false;
+			pr.returnedAt = s.getTickCount() - Level12Escape.KNOCK_AT;
+		});
+		context.waitTicks(5);
+		server.runOnServer(s -> {
+			Level12Escape.Progress pr = Level12Escape.progress(player(s));
+			if (!pr.knocked) throw new IllegalStateException("No knock");
+			pr.phase = Level12Escape.Phase.START;
+		});
+
+		// out in the white: sanity goes; a chair more behind, a piece going down nearby
+		float before = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.teleportTo((ServerLevel) p.level(), 200.5, Level12ChunkGenerator.FLOOR + 1, 0.5, Set.of(), -90, 0, true);
+			return dev.noclip.backrooms.core.rpg.PlayerRpg.get(p).sanityRatio();
+		});
+		context.waitTicks(100);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			float after = dev.noclip.backrooms.core.rpg.PlayerRpg.get(p).sanityRatio();
+			if (after >= before) throw new IllegalStateException("Sanity did not go 200 out: " + before + " -> " + after);
+			ServerLevel level = (ServerLevel) p.level();
+			// facing east: behind is west
+			for (int x = 180; x < 200; x++) level.setBlockAndUpdate(new BlockPos(x, Level12ChunkGenerator.FLOOR + 1, 0), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+			if (!Level12Events.oneMore(p, level)) throw new IllegalStateException("No chair more");
+			BlockPos side = new BlockPos(197, Level12ChunkGenerator.FLOOR + 1, 0);
+			BlockPos centre = new BlockPos(200, Level12ChunkGenerator.FLOOR + 1, 0);
+			for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-9, 0, -9), centre.offset(9, 0, 9))) {
+				if (level.getBlockState(pos).getBlock() instanceof Level12FurnitureBlock) level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+			}
+			level.setBlockAndUpdate(side, Level12ChunkGenerator.furniture(new Level12Plan.Piece(Level12Kind.WOOD_CHAIR, net.minecraft.core.Direction.NORTH,
+					Level12FurnitureBlock.Pose.UPRIGHT, false)));
+			if (!Level12Events.sink(p, level)) throw new IllegalStateException("Nothing went down");
+			if (level.getBlockState(side).getValue(Level12FurnitureBlock.POSE) != Level12FurnitureBlock.Pose.SUNK) throw new IllegalStateException("Not the chair");
+			Level12Plan.Door door = Level12Plan.door(Level12ChunkGenerator.planSeed(level.getChunkSource().randomState()));
+			if (level.getBlockState(side).getValue(Level12FurnitureBlock.FACING) != Level12Plan.toward(side.getX(), side.getZ(), door.x(), door.z())) {
+				throw new IllegalStateException("The sunk chair does not face the door");
+			}
+			p.teleportTo(level, 200.5, Level12ChunkGenerator.FLOOR + 1, 0.5, Set.of(), 90, 15, true);
+		});
+		shoot(context, game, "l12_b05_behind");
+
+		// out: the haze, and the photo is a test card anywhere else
+		server.runOnServer(s -> LevelExits.fallInto(player(s), "1"));
+		server.waitFor(s -> dev.noclip.backrooms.core.BackroomsDimensions.is(player(s).level(), "1"), 200);
+		server.runOnServer(s -> {
+			if (!Level12Haze.hazed(player(s))) throw new IllegalStateException("No haze after leaving");
+		});
+		look(context, game, first, "l12_b05_photo_outside");
+		if (!context.computeOnClient(client -> dev.noclip.backrooms.core.field.PhotoImage.testCard("12",
+				dev.noclip.backrooms.core.BackroomsDimensions.key(client.level)))) throw new IllegalStateException("Not a test card outside");
+		server.runOnServer(s -> Level12Haze.leftAgo(player(s), Level12Haze.HAZE - 10));
+		context.waitTicks(40);
+		server.runOnServer(s -> {
+			if (Level12Haze.hazed(player(s))) throw new IllegalStateException("The haze did not lift");
+		});
+		go(context, game, "12", s -> Level12.is(player(s).level()));
+		server.runOnServer(s -> player(s).getInventory().clearContent());
+	}
+
+	/** Up with the camera, the shutter, down; the new photo's id. */
+	private static java.util.UUID photograph(ClientGameTestContext context, TestSingleplayerContext game) {
+		var server = game.getServer();
+		int had = server.computeOnServer(s -> photos(player(s)).size());
+		context.getInput().holdMouse(1);
+		context.waitFor(client -> dev.noclip.backrooms.core.field.Viewfinder.showing(client), 100);
+		context.waitTicks(5);
+		context.getInput().pressMouse(0);
+		server.waitFor(s -> photos(player(s)).size() > had, 100);
+		context.getInput().releaseMouse(1);
+		context.waitFor(client -> !dev.noclip.backrooms.core.field.Viewfinder.showing(client), 100);
+		return server.computeOnServer(s -> dev.noclip.backrooms.core.field.Photos.id(photos(player(s)).getLast()));
+	}
+
+	private static java.util.List<net.minecraft.world.item.ItemStack> photos(ServerPlayer p) {
+		java.util.List<net.minecraft.world.item.ItemStack> out = new java.util.ArrayList<>();
+		for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+			var stack = p.getInventory().getItem(i);
+			if (stack.is(dev.noclip.backrooms.core.field.FieldKit.PHOTO)) out.add(stack);
+		}
+		return out;
+	}
+
+	/** Holds the photo up and looks at it, developed. */
+	private static void look(ClientGameTestContext context, TestSingleplayerContext game, java.util.UUID id, String name) {
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			var photo = photos(p).stream().filter(st -> id.equals(dev.noclip.backrooms.core.field.Photos.id(st))).findFirst().orElseThrow();
+			p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, photo.copy());
+			p.gameMode.useItem(p, p.level(), p.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND);
+		});
+		context.waitFor(client -> client.gui.screen() instanceof dev.noclip.backrooms.core.field.PhotoScreen screen && screen.showingPicture(), 200);
+		context.waitFor(client -> dev.noclip.backrooms.core.field.PhotoClient.developed(id) >= 1, 600);
+		context.waitTicks(2);
+		context.takeScreenshot(name);
+		context.runOnClient(client -> client.gui.screen().onClose());
+		game.getServer().runOnServer(s -> player(s).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+				new net.minecraft.world.item.ItemStack(dev.noclip.backrooms.core.field.FieldKit.CAMERA)));
 	}
 
 	/** B04 (四.2, 四.3): sit, try the door, round through the door in the white, wait, the door opens; and out of order. */

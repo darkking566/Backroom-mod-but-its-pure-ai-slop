@@ -30,6 +30,53 @@ public final class PhotoImage {
 		return key != null && MONOCHROME.contains(key);
 	}
 
+	/**
+	 * Levels that cannot be photographed (Level 12, docs/5-樓層/019-Level12-矩陣.md 四.6): there, a photo or a tape comes
+	 * out white and grainy; looked at anywhere else, it is a grey test card.
+	 */
+	private static final java.util.Set<String> BLANK = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+	public static void blank(String levelKey) {
+		BLANK.add(levelKey);
+	}
+
+	public static boolean blank(net.minecraft.world.level.Level level) {
+		String key = dev.noclip.backrooms.core.BackroomsDimensions.key(level);
+		return key != null && BLANK.contains(key);
+	}
+
+	/** Whether a picture taken in level {@code taken} shows as the test card to someone in {@code here}. */
+	public static boolean testCard(String taken, @org.jspecify.annotations.Nullable String here) {
+		return BLANK.contains(taken) && !taken.equals(here);
+	}
+
+	/** White with a fine grain: what a blank level gives the camera. */
+	public static byte[] snow(long seed) {
+		java.util.Random random = new java.util.Random(seed);
+		byte[] out = new byte[BYTES];
+		for (int i = 0; i < out.length; i += 3) {
+			int l = 236 + random.nextInt(20) - (random.nextInt(40) == 0 ? 30 : 0);
+			out[i] = out[i + 1] = out[i + 2] = (byte) l;
+		}
+		return out;
+	}
+
+	/** Seven bars, without their colour (their greys stepping down), over a strip of black, white and grey. */
+	public static byte[] bars() {
+		int[] greys = {191, 172, 134, 115, 77, 58, 19};
+		byte[] out = new byte[BYTES];
+		for (int y = 0; y < HEIGHT; y++) {
+			for (int x = 0; x < WIDTH; x++) {
+				int l = y < HEIGHT * 2 / 3 ? greys[x * greys.length / WIDTH]
+						: y < HEIGHT * 3 / 4 ? greys[greys.length - 1 - x * greys.length / WIDTH]
+						: x < WIDTH / 4 ? 16 : x < WIDTH / 2 ? 235 : x < WIDTH * 3 / 4 ? 16 : 60;
+				int i = (y * WIDTH + x) * 3;
+				out[i] = out[i + 1] = out[i + 2] = (byte) l;
+			}
+		}
+		return out;
+	}
+
 	/** The same picture in greys (luma), in place. */
 	public static byte[] grey(byte[] image) {
 		for (int i = 0; i + 2 < image.length; i += 3) {
