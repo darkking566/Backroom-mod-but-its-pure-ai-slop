@@ -464,7 +464,7 @@ public final class Quota {
 				dev.noclip.backrooms.core.field.Evidence.targetName(player.level().getServer()))
 				.withStyle(ChatFormatting.GOLD));
 		// From B1's clearance on, M.E.G.'s instruments say what the next trip will be like.
-		if (d.paid >= DEEP_CLEARANCE) {
+		if (d.paid >= DEEP_CLEARANCE && !dev.noclip.backrooms.core.trip.Anomalies.PAUSED) {
 			var forecast = dev.noclip.backrooms.core.trip.Anomalies.next(player.level().getServer());
 			player.sendSystemMessage(Component.translatable("message.noclip_backrooms.anomaly.forecast", forecast.title(),
 					Component.translatable("anomaly.noclip_backrooms." + forecast.id() + ".desc")).withStyle(ChatFormatting.LIGHT_PURPLE));

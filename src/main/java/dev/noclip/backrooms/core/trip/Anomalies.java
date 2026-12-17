@@ -90,6 +90,8 @@ public final class Anomalies {
 		}
 	}
 
+	/** 2026-12-17 使用者暫停每趟異常：新的一趟不抽、舊存檔的這趟異常在開服時清掉；GM 指令 set 仍可用（測試靠它）。改回 false 即恢復。 */
+	public static final boolean PAUSED = true;
 	/** Electronics a static-overloaded stretch gives twice of. */
 	static final Set<String> ELECTRONICS = Set.of("noclip_backrooms:old_circuit_board", "noclip_backrooms:battery_cell",
 			"noclip_backrooms:capacitor", "noclip_backrooms:flashlight_battery_pack", "noclip_backrooms:green_circuit");
@@ -119,6 +121,7 @@ public final class Anomalies {
 			RED_MIST_ROOMS.clear();
 			RED_MIST_ZONES.clear();
 			IN_RED_MIST_ZONE.clear();
+			if (PAUSED) Expedition.clearAffix(server);
 		});
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> send(handler.player));
 		ServerTickEvents.END_SERVER_TICK.register(Anomalies::tick);

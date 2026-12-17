@@ -24,8 +24,9 @@ public final class WalletClient {
 	private static void balance(Screen screen, GuiGraphicsExtractor graphics) {
 		Minecraft client = Minecraft.getInstance();
 		if (client.player == null) return;
-		int imageHeight = screen instanceof CreativeModeInventoryScreen ? 136 : 166;
+		// Creative hangs a row of tabs (about 32 px) under its panel: go below those.
+		int below = screen instanceof CreativeModeInventoryScreen ? 136 / 2 + 32 : 166 / 2;
 		Component text = Component.translatable("shop.noclip_backrooms.wallet_coins", Economy.coins(client.player.getInventory()));
-		graphics.centeredText(client.font, text, screen.width / 2, (screen.height + imageHeight) / 2 + 4, 0xFFFFE27A);
+		graphics.centeredText(client.font, text, screen.width / 2, screen.height / 2 + below + 4, 0xFFFFE27A);
 	}
 }

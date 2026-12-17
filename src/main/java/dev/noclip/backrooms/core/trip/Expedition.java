@@ -63,7 +63,7 @@ public final class Expedition {
 			if (data.zones.isEmpty()) {
 				// A new trip: draw its anomaly (core.trip.Anomalies), the one the commander may have foretold.
 				Anomalies.Affix[] all = Anomalies.Affix.values();
-				data.affix = data.next.isEmpty() ? all[server.overworld().getRandom().nextInt(all.length)].id() : data.next;
+				data.affix = Anomalies.PAUSED ? "" : data.next.isEmpty() ? all[server.overworld().getRandom().nextInt(all.length)].id() : data.next;
 				data.next = all[server.overworld().getRandom().nextInt(all.length)].id();
 				server.execute(() -> Anomalies.opened(server));
 			}
@@ -100,6 +100,14 @@ public final class Expedition {
 	static void setAffix(MinecraftServer server, Anomalies.Affix affix) {
 		Data data = Data.get(server.overworld());
 		data.affix = affix.id();
+		data.setDirty();
+	}
+
+	/** Anomalies paused: forget the one a save in progress had drawn. */
+	static void clearAffix(MinecraftServer server) {
+		Data data = Data.get(server.overworld());
+		if (data.affix.isEmpty()) return;
+		data.affix = "";
 		data.setDirty();
 	}
 

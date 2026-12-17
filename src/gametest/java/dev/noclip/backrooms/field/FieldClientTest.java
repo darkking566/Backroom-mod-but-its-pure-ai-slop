@@ -84,11 +84,11 @@ public final class FieldClientTest implements FabricClientGameTest {
 			server.runCommand("effect give @a resistance infinite 4 true");
 			server.runCommand("effect give @a night_vision infinite 0 true");
 
-			// Falling in the way the team does opens a new stretch, and draws its anomaly.
+			// Falling in the way the team does opens a new stretch, and draws its anomaly (none while paused).
 			server.runOnServer(s -> LevelExits.fallInto(player(s), "0"));
 			server.waitFor(s -> Level0.is(player(s).level()), 400);
-			check(server.computeOnServer(s -> Anomalies.current(s)) != null, "falling in drew no anomaly");
-			context.waitFor(client -> !AnomalyClient.affix().isEmpty(), 100);
+			check((server.computeOnServer(s -> Anomalies.current(s)) == null) == Anomalies.PAUSED, "anomaly draw does not match PAUSED");
+			if (!Anomalies.PAUSED) context.waitFor(client -> !AnomalyClient.affix().isEmpty(), 100);
 			game.getConnection().waitForChunksRender();
 			server.runCommand("kill @e[type=!player]");
 
