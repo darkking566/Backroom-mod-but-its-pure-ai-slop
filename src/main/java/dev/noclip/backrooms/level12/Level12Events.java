@@ -50,14 +50,22 @@ final class Level12Events {
 	static void register() {
 		PhotoImage.blank(Level12.KEY);
 		Whispers.ownLines(Level12.KEY, WHISPERS);
+		// only a photo pays it: a tape weighs its frames too, and would pay it again every tape
 		Evidence.registerSceneSpot((level, player, eye, look) -> Level12.is(level)
-				? new Evidence.Spot(LANDMARK, player.getAttachedOrElse(PHOTOGRAPHED, false) ? 0 : LANDMARK_VALUE, CLOSE_ENOUGH) : null);
+				? new Evidence.Spot(LANDMARK, player.getAttachedOrElse(PHOTOGRAPHED, false) || !camera(player) ? 0 : LANDMARK_VALUE, CLOSE_ENOUGH) : null);
 		// marked on the shutter, not when the frame is weighed: a tape weighs frames too
 		Evidence.registerFlashListener((level, player) -> {
 			if (Level12.is(level)) player.setAttached(PHOTOGRAPHED, true);
 		});
 		PlayerTicks.register(Level12Events::tick);
 	}
+
+	private static boolean camera(ServerPlayer player) {
+		return player.getMainHandItem().is(dev.noclip.backrooms.core.field.FieldKit.CAMERA) || player.getOffhandItem().is(dev.noclip.backrooms.core.field.FieldKit.CAMERA);
+	}
+
+	/** How many times the hum has been sent (for tests). */
+	static int hums;
 
 	/** Far enough that the close-up bonus does not apply: there is nothing to be close to. */
 	private static final double CLOSE_ENOUGH = 16;
@@ -80,7 +88,7 @@ final class Level12Events {
 		int now = level.getServer().getTickCount();
 		boolean playing = !player.isSpectator() && !player.isCreative();
 		if (playing) PlayerRpg.drainSanity(player, Level12Plan.drain(r));
-		sounds(player, level, r, now);
+		sounds(player, level, r);
 		if (!playing) return;
 		Integer next = NEXT_EVENT.get(player.getUUID());
 		if (next != null && now < next) return;
@@ -90,14 +98,18 @@ final class Level12Events {
 		if (done) NEXT_EVENT.put(player.getUUID(), now + EVENT_GAP);
 	}
 
-	private static void sounds(ServerPlayer player, ServerLevel level, double r, int now) {
+	private static void sounds(ServerPlayer player, ServerLevel level, double r) {
 		Level12Escape.Progress p = Level12Escape.peek(player);
 		// 四.2: the hum stops a beat when the sitting is done
 		boolean beat = p != null && p.sat >= Level12Escape.SIT && p.sat < Level12Escape.SIT + 60;
 		float hum = Level12Plan.hum(r);
-		if (hum > 0.02F && !beat && now % 80 == 0) hear(player, HUM, 0.35F * hum, 1.0F);
+		// timed off the player's own count, the same clock as the once-a-second gate above
+		if (hum > 0.02F && !beat && player.tickCount % 80 == 0) {
+			hear(player, HUM, 0.35F * hum, 1.0F);
+			hums++;
+		}
 		float ring = Level12Plan.ring(r);
-		if (ring > 0.01F && now % 120 == 0) hear(player, RING, ring, 1.0F);
+		if (ring > 0.01F && player.tickCount % 120 == 0) hear(player, RING, ring, 1.0F);
 		// 四.7 #3: under the desk, now and then, something breathes
 		if (Level12ChunkGenerator.inRoom(player.getBlockX(), player.getBlockZ()) && player.getRandom().nextInt(45) == 0) {
 			level.playSound(null, new BlockPos(Level12ChunkGenerator.DESK_X, Level12ChunkGenerator.FLOOR, Level12ChunkGenerator.DESK_Z), BREATH,

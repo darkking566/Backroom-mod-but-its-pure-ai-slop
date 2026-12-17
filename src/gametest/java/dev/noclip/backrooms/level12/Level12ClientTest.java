@@ -107,7 +107,9 @@ public final class Level12ClientTest implements FabricClientGameTest {
 			p.getInventory().clearContent();
 			p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(dev.noclip.backrooms.core.field.FieldKit.CAMERA));
 		});
-		context.waitTicks(45);
+		int hums = server.computeOnServer(s -> Level12Events.hums);
+		context.waitTicks(170);
+		if (server.computeOnServer(s -> Level12Events.hums) - hums < 2) throw new IllegalStateException("The room's hum is not playing");
 		java.util.UUID first = photograph(context, game);
 		server.runOnServer(s -> {
 			ServerPlayer p = player(s);
