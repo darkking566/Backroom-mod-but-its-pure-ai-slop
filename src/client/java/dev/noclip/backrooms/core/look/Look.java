@@ -85,6 +85,8 @@ public final class Look {
 				LEVEL_10 = new Mood(36, 176, 0.05F),
 				/** Level 11: an ordinary sky over an endless city; vanilla's day and night fog colour, only a city haze. */
 				LEVEL_11 = new Mood(288, 640, 0.02F),
+				/** Level 12: everything lit, no visible lamp; a white haze eats the distance (docs/5-樓層/019-Level12-矩陣.md 二.2). */
+				LEVEL_12 = new Mood(40, 150, 0.0F),
 				SKYBREAK = new Mood(52, 235, 0.03F),
 				DEFAULT = new Mood(9, 44, 0.11F);
 		static final Mood ZENITH = new Mood(24, 320, 0.11F);
@@ -102,6 +104,7 @@ public final class Look {
 				case "level_9" -> LEVEL_9;
 				case "level_10" -> LEVEL_10;
 				case "level_11" -> LEVEL_11;
+				case "level_12" -> LEVEL_12;
 				case "level_skybreak" -> SKYBREAK;
 				default -> DEFAULT;
 			};
@@ -338,6 +341,11 @@ public final class Look {
 			r = 0.50F;
 			g = 0.52F;
 			b = 0.51F;
+		} else if (mood == Mood.LEVEL_12) {
+			// the white goes on until it is the haze (fog #F2F2F0)
+			r = 0.95F;
+			g = 0.95F;
+			b = 0.94F;
 		} else if (mood == Mood.LEVEL_6_MID || mood == Mood.LEVEL_6_LOWER) {
 			r = 0.008F;
 			g = 0.010F;
@@ -354,9 +362,10 @@ public final class Look {
 			float clearStart = Math.max(Math.max(darkStart, 48.0F), clearEnd * 0.5F);
 			fog.environmentalStart = Mth.lerp(nv, darkStart, clearStart);
 			fog.environmentalEnd = Mth.lerp(nv, darkEnd, clearEnd);
-			float lr = mood == Mood.LEVEL_4 || mood == Mood.LEVEL_10 ? r : Math.max(r, 0.14F);
-			float lg = mood == Mood.LEVEL_4 || mood == Mood.LEVEL_10 ? g : Math.max(g, 0.14F);
-			float lb = mood == Mood.LEVEL_4 || mood == Mood.LEVEL_10 ? b : Math.max(b, 0.13F);
+			boolean keep = mood == Mood.LEVEL_4 || mood == Mood.LEVEL_10 || mood == Mood.LEVEL_12;
+			float lr = keep ? r : Math.max(r, 0.14F);
+			float lg = keep ? g : Math.max(g, 0.14F);
+			float lb = keep ? b : Math.max(b, 0.13F);
 			fog.color.set(Mth.lerp(nv, r, lr), Mth.lerp(nv, g, lg), Mth.lerp(nv, b, lb), 1.0F);
 		} else {
 			fog.environmentalStart = darkStart;

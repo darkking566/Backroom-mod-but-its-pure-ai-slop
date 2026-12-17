@@ -106,6 +106,7 @@ public final class BackroomsMod implements ModInitializer {
 		Level9.register();
 		dev.noclip.backrooms.level10.Level10.register();
 		dev.noclip.backrooms.level11.Level11.register();
+		dev.noclip.backrooms.level12.Level12.register();
 		dev.noclip.backrooms.skybreak.Skybreak.register();
 		// Discover and register any separately downloaded level packs (core.pack.LevelPacks).
 		dev.noclip.backrooms.core.pack.LevelPacks.register();
