@@ -1,0 +1,145 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "wood": "noclip_backrooms:block/level12/l12_wood_worn",
+    "particle": "noclip_backrooms:block/level12/l12_wood_worn"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        -7,
+        7
+      ],
+      "to": [
+        9,
+        21,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            11,
+            9,
+            7
+          ],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [
+            7,
+            11,
+            9,
+            7
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            7,
+            11,
+            9,
+            7
+          ],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [
+            7,
+            11,
+            9,
+            7
+          ],
+          "texture": "#wood"
+        },
+        "up": {
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        18,
+        7.5
+      ],
+      "to": [
+        11,
+        19,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            13,
+            11,
+            14
+          ],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [
+            5,
+            13,
+            11,
+            14
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            13,
+            8.5,
+            14
+          ],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            13,
+            8.5,
+            14
+          ],
+          "texture": "#wood"
+        },
+        "up": {
+          "uv": [
+            5,
+            7.5,
+            11,
+            8.5
+          ],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [
+            5,
+            7.5,
+            11,
+            8.5
+          ],
+          "texture": "#wood"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "brass": "noclip_backrooms:block/level12/l12_brass_worn",
+    "shade": "noclip_backrooms:block/level12/l12_shade_worn",
+    "particle": "noclip_backrooms:block/level12/l12_brass_worn"
+  },
+  "elements": []
+}

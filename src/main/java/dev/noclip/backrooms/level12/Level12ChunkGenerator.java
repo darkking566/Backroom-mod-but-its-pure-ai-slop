@@ -13,11 +13,8 @@ import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.level.block.state.properties.Half;
-import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -27,8 +24,9 @@ import net.minecraft.world.level.levelgen.blending.Blender;
 /**
  * Level 12's room and the white around it (docs/5-樓層/019-Level12-矩陣.md 二.1): the same white floor everywhere at
  * {@link #FLOOR}; around the origin a 7×7, 4-high white room, desk and chair in the middle, the door in the south wall,
- * and the north-east corner missing, so its two walls run out into the white. Pure, no seed: the room is always the same.
- * B02 speaks vanilla stand-ins; B03 swaps them for l12_ blocks.
+ * and the north-east corner missing, so its two walls run out into the white; out there the door and the furniture of
+ * {@link Level12Plan}. The structure speaks vanilla stand-ins (unit tests cannot register blocks), swapped for l12_
+ * blocks on the way into the world by {@link #placed}.
  */
 final class Level12ChunkGenerator extends ChunkGenerator {
 	static final MapCodec<Level12ChunkGenerator> CODEC = BiomeSource.CODEC.fieldOf("biome_source")
@@ -41,17 +39,19 @@ final class Level12ChunkGenerator extends ChunkGenerator {
 	static final int GAP = 3;
 
 	static final BlockState AIR = Blocks.AIR.defaultBlockState();
+	/** The room's walls and ceiling. */
 	static final BlockState WHITE = Blocks.CONCRETE.white().defaultBlockState();
+	/** The room's floor. */
+	static final BlockState FLOOR_PAINT = Blocks.QUARTZ_BLOCK.defaultBlockState();
+	/** The white beyond the corner, and under everything. */
+	static final BlockState GROUND = Blocks.SNOW_BLOCK.defaultBlockState();
 	static final BlockState BEDROCK = Blocks.BEDROCK.defaultBlockState();
 	/** The hole under the desk (原文: under the table, out of reach). */
 	static final BlockState HOLE = Blocks.CONCRETE.black().defaultBlockState();
-	static final BlockState DESK = Blocks.BIRCH_SLAB.defaultBlockState().setValue(net.minecraft.world.level.block.SlabBlock.TYPE, SlabType.TOP);
-	/** The chair sits at the desk's north side, facing the door across it (south). */
-	static final BlockState CHAIR = Blocks.OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH).setValue(StairBlock.HALF, Half.BOTTOM);
 	static final BlockState DOOR = Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.NORTH);
 
-	/** Desk: two blocks at z = 1 (x = -1, 0); chair at (0, 0); door in the south wall at x = 0. */
-	static final int DESK_Z = 1, CHAIR_X = 0, CHAIR_Z = 0, DOOR_X = 0, DOOR_Z = WALL;
+	/** Desk at (0, 1) over the hole; chair at (0, 0) facing the door across it; door in the south wall at x = 0. */
+	static final int DESK_X = 0, DESK_Z = 1, CHAIR_X = 0, CHAIR_Z = 0, DOOR_X = 0, DOOR_Z = WALL;
 
 	Level12ChunkGenerator(BiomeSource biomeSource) {
 		super(biomeSource);
@@ -71,11 +71,23 @@ final class Level12ChunkGenerator extends ChunkGenerator {
 		return x >= WALL - GAP + 1 && z <= -(WALL - GAP + 1);
 	}
 
-	static BlockState blockAt(int x, int y, int z) {
+	static long planSeed(RandomState randomState) {
+		return randomState.getOrCreateRandomFactory(dev.noclip.backrooms.BackroomsMod.id("level_12_plan")).at(0, 0, 0).nextLong();
+	}
+
+	/** The structure (stand-ins); furniture is {@link Level12Plan#piece}. */
+	static BlockState blockAt(long seed, int x, int y, int z) {
 		if (y <= MIN_Y) return BEDROCK;
-		if (y < FLOOR) return WHITE;
-		if (y == FLOOR) return x == -1 && z == DESK_Z ? HOLE : WHITE;
-		if (!inRoom(x, z) || y > CEILING) return AIR;
+		if (y < FLOOR) return GROUND;
+		if (y == FLOOR) return x == DESK_X && z == DESK_Z ? HOLE : inRoom(x, z) && !openCorner(x, z) ? FLOOR_PAINT : GROUND;
+		if (!inRoom(x, z)) {
+			Level12Plan.Door door = Level12Plan.door(seed);
+			if (x == door.x() && z == door.z() && y <= FLOOR + 2) {
+				return DOOR.setValue(DoorBlock.FACING, door.facing()).setValue(DoorBlock.HALF, y == FLOOR + 1 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
+			}
+			return AIR;
+		}
+		if (y > CEILING) return AIR;
 		boolean wall = Math.abs(x) == WALL || Math.abs(z) == WALL;
 		if (y == CEILING) return openCorner(x, z) && wall ? AIR : WHITE;
 		if (wall) {
@@ -85,11 +97,31 @@ final class Level12ChunkGenerator extends ChunkGenerator {
 			}
 			return WHITE;
 		}
-		if (y == FLOOR + 1) {
-			if (z == DESK_Z && (x == -1 || x == 0)) return DESK;
-			if (x == CHAIR_X && z == CHAIR_Z) return CHAIR;
-		}
 		return AIR;
+	}
+
+	/** The structure in its own blocks. */
+	static BlockState placed(BlockState plan) {
+		if (plan == WHITE) return Level12Blocks.WALL.defaultBlockState();
+		if (plan == FLOOR_PAINT) return Level12Blocks.FLOOR.defaultBlockState();
+		if (plan == GROUND) return Level12Blocks.GROUND.defaultBlockState();
+		if (plan == HOLE) return Level12Blocks.HOLE.defaultBlockState();
+		if (plan.is(Blocks.IRON_DOOR)) return Level12Blocks.DOOR.withPropertiesOf(plan);
+		return plan;
+	}
+
+	static BlockState furniture(Level12Plan.Piece piece) {
+		return Level12Blocks.FURNITURE.get(piece.kind()).defaultBlockState().setValue(Level12FurnitureBlock.FACING, piece.facing())
+				.setValue(Level12FurnitureBlock.POSE, piece.pose()).setValue(Level12FurnitureBlock.WORN, piece.worn());
+	}
+
+	/** What the world holds at a block, in Level 12's own blocks. */
+	static BlockState stateAt(long seed, int x, int y, int z) {
+		if (y == FLOOR + 1) {
+			Level12Plan.Piece piece = Level12Plan.piece(seed, x, z);
+			if (piece != null) return furniture(piece);
+		}
+		return placed(blockAt(seed, x, y, z));
 	}
 
 	@Override
@@ -98,12 +130,13 @@ final class Level12ChunkGenerator extends ChunkGenerator {
 		Heightmap oceanFloor = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
 		Heightmap surface = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		long seed = planSeed(randomState);
 		int minX = chunk.getPos().getMinBlockX(), minZ = chunk.getPos().getMinBlockZ();
 		for (int x = 0; x < 16; x++) {
 			for (int z = 0; z < 16; z++) {
-				int top = inRoom(minX + x, minZ + z) ? CEILING : FLOOR;
+				int top = inRoom(minX + x, minZ + z) ? CEILING : FLOOR + 2;
 				for (int y = MIN_Y; y <= top; y++) {
-					BlockState state = blockAt(minX + x, y, minZ + z);
+					BlockState state = stateAt(seed, minX + x, y, minZ + z);
 					if (state.isAir()) continue;
 					chunk.setBlockState(pos.set(x, y, z), state);
 					oceanFloor.update(x, y, z, state);
@@ -116,15 +149,17 @@ final class Level12ChunkGenerator extends ChunkGenerator {
 
 	@Override
 	public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor heightAccessor, RandomState randomState) {
+		long seed = planSeed(randomState);
 		BlockState[] states = new BlockState[HEIGHT];
-		for (int i = 0; i < HEIGHT; i++) states[i] = blockAt(x, MIN_Y + i, z);
+		for (int i = 0; i < HEIGHT; i++) states[i] = stateAt(seed, x, MIN_Y + i, z);
 		return new NoiseColumn(MIN_Y, states);
 	}
 
 	@Override
 	public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor heightAccessor, RandomState randomState) {
+		long seed = planSeed(randomState);
 		for (int y = CEILING; y > MIN_Y; y--) {
-			if (!blockAt(x, y, z).isAir()) return y + 1;
+			if (!blockAt(seed, x, y, z).isAir()) return y + 1;
 		}
 		return MIN_Y + 1;
 	}

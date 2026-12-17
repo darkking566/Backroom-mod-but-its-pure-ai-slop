@@ -1,0 +1,102 @@
+{
+  "variants": {
+    "facing=north,pose=upright,worn=false": {
+      "model": "noclip_backrooms:block/level12/l12_old_tv"
+    },
+    "facing=north,pose=fallen,worn=false": {
+      "model": "noclip_backrooms:block/level12/l12_old_tv",
+      "x": 90
+    },
+    "facing=north,pose=sunk,worn=false": {
+      "model": "noclip_backrooms:block/level12/l12_old_tv_sunk"
+    },
+    "facing=north,pose=upright,worn=true": {
+      "model": "noclip_backrooms:block/level12/l12_old_tv_worn"
+    },
+    "facing=north,pose=fallen,worn=true": {
+      "model": "noclip_backrooms:block/level12/l12_old_tv_worn",
+      "x": 90
+    },
+    "facing=north,pose=sunk,worn=true": {
+      "model": "noclip_backrooms:block/level12/l12_old_tv_worn_sunk"
+    },
+    "facing=east,pose=upright,worn=false": {
+      "model": "noclip_backrooms:block/level12/l12_old_tv",
+      "y": 90
+    },
+    "facing=east,pose=fallen,worn=false": {
+      "model": "noclip_backrooms:block/level12/l12_old_tv",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,pose=sunk,worn=false": {
+      "model": "noclip_backrooms:block/level12/l12_old_tv_sunk",
+      "y": 90
+    },
+    "facing=east,pose=upright,worn=true": {
+      "model": "noclip_backrooms:block/level12/l12_old_tv_worn",
+      "y": 90
+    },
+    "facing=east,pose=fallen,worn=true": {
+      "model": "noclip_backrooms:block/level12/l12_old_tv_worn",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,pose=sunk,worn=true": {
+      "model": "noclip_backrooms:block/level12/l12_old_tv_worn_sunk",
+      "y": 90
+    },
+    "facing=south,pose=upright,worn=false": {
+      "model": "noclip_backrooms:block/level12/l12_old_tv",
+      "y": 180
+    },
+    "facing=south,pose=fallen,worn=false": {
+      "model": "noclip_backrooms:block/level12/l12_old_tv",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,pose=sunk,worn=false": {
+      "model": "noclip_backrooms:block/level12/l12_old_tv_sunk",
+      "y": 180
+    },
+    "facing=south,pose=upright,worn=true": {
+      "model": "noclip_backrooms:block/level12/l12_old_tv_worn",
+      "y": 180
+    },
+    "facing=south,pose=fallen,worn=true": {
+      "model": "noclip_backrooms:block/level12/l12_old_tv_worn",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,pose=sunk,worn=true": {
+      "model": "noclip_backrooms:block/level12/l12_old_tv_worn_sunk",
+      "y": 180
+    },
+    "facing=west,pose=upright,worn=false": {
+      "model": "noclip_backrooms:block/level12/l12_old_tv",
+      "y": 270
+    },
+    "facing=west,pose=fallen,worn=false": {
+      "model": "noclip_backrooms:block/level12/l12_old_tv",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,pose=sunk,worn=false": {
+      "model": "noclip_backrooms:block/level12/l12_old_tv_sunk",
+      "y": 270
+    },
+    "facing=west,pose=upright,worn=true": {
+      "model": "noclip_backrooms:block/level12/l12_old_tv_worn",
+      "y": 270
+    },
+    "facing=west,pose=fallen,worn=true": {
+      "model": "noclip_backrooms:block/level12/l12_old_tv_worn",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,pose=sunk,worn=true": {
+      "model": "noclip_backrooms:block/level12/l12_old_tv_worn_sunk",
+      "y": 270
+    }
+  }
+}

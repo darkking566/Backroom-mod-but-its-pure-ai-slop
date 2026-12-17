@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level12/l12_floor",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level12/l12_floor_2",
+        "weight": 2
+      }
+    ]
+  }
+}

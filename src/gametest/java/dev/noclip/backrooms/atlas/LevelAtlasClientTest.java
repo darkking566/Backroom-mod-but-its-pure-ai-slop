@@ -79,6 +79,7 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 			// Level 10: open fields from above (ground ~60-70); the buildings' blocks are named by its code.
 			new Level("level_10", "level10", 96, SPOTS),
 			new Level("level_11", "level11", 100, SPOTS),
+			new Level("level_12", "level12", 34, SPOTS),
 			new Level("headquarters", "org", 80, new int[][]{{0, 0}, {0, 160}, {-70, 80}}));
 
 	private static int[] spot8(net.minecraft.world.phys.Vec3 at) {

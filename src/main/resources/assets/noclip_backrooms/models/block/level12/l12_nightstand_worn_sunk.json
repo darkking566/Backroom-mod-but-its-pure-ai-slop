@@ -1,0 +1,146 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "brass": "noclip_backrooms:block/level12/l12_brass_worn",
+    "paint": "noclip_backrooms:block/level12/l12_paint_worn",
+    "particle": "noclip_backrooms:block/level12/l12_brass_worn"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        -5,
+        4
+      ],
+      "to": [
+        13,
+        3,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            13,
+            13,
+            5
+          ],
+          "texture": "#paint"
+        },
+        "south": {
+          "uv": [
+            3,
+            13,
+            13,
+            5
+          ],
+          "texture": "#paint"
+        },
+        "east": {
+          "uv": [
+            4,
+            13,
+            14,
+            5
+          ],
+          "texture": "#paint"
+        },
+        "west": {
+          "uv": [
+            4,
+            13,
+            14,
+            5
+          ],
+          "texture": "#paint"
+        },
+        "up": {
+          "uv": [
+            3,
+            4,
+            13,
+            14
+          ],
+          "texture": "#paint"
+        },
+        "down": {
+          "uv": [
+            3,
+            4,
+            13,
+            14
+          ],
+          "texture": "#paint"
+        }
+      }
+    },
+    {
+      "from": [
+        3.5,
+        -1,
+        -2
+      ],
+      "to": [
+        12.5,
+        2.5,
+        3.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.5,
+            13.5,
+            12.5,
+            1
+          ],
+          "texture": "#paint"
+        },
+        "south": {
+          "uv": [
+            3.5,
+            13.5,
+            12.5,
+            1
+          ],
+          "texture": "#paint"
+        },
+        "east": {
+          "uv": [
+            14,
+            13.5,
+            3.5,
+            1
+          ],
+          "texture": "#paint"
+        },
+        "west": {
+          "uv": [
+            14,
+            13.5,
+            3.5,
+            1
+          ],
+          "texture": "#paint"
+        },
+        "up": {
+          "uv": [
+            3.5,
+            14,
+            12.5,
+            3.5
+          ],
+          "texture": "#paint"
+        },
+        "down": {
+          "uv": [
+            3.5,
+            14,
+            12.5,
+            3.5
+          ],
+          "texture": "#paint"
+        }
+      }
+    }
+  ]
+}
