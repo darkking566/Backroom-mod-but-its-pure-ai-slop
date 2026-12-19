@@ -1,0 +1,41 @@
+{
+  "textures": {
+    "face": "noclip_backrooms:block/level13_fd/l13f_blank_sign",
+    "frame": "noclip_backrooms:block/level13_fd/l13f_outpost_crate",
+    "particle": "noclip_backrooms:block/level13_fd/l13f_outpost_crate"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        2,
+        14.5
+      ],
+      "to": [
+        15,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#face"
+        },
+        "south": {
+          "texture": "#frame"
+        },
+        "east": {
+          "texture": "#frame"
+        },
+        "west": {
+          "texture": "#frame"
+        },
+        "up": {
+          "texture": "#frame"
+        },
+        "down": {
+          "texture": "#frame"
+        }
+      }
+    }
+  ]
+}

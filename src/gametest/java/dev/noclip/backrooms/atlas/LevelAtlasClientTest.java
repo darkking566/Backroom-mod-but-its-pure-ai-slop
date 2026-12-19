@@ -80,6 +80,8 @@ public final class LevelAtlasClientTest implements FabricClientGameTest {
 			new Level("level_10", "level10", 96, SPOTS),
 			new Level("level_11", "level11", 100, SPOTS),
 			new Level("level_12", "level12", 34, SPOTS),
+			new Level("level_13", "level13", 27, new int[][]{{0, 0}, {15984, 0}, {-15984, 0}}),
+			new Level("level_13_fd", "level13_fd", 130, new int[][]{{16, 16}, {80, 16}, {-80, 48}}),
 			new Level("headquarters", "org", 80, new int[][]{{0, 0}, {0, 160}, {-70, 80}}));
 
 	private static int[] spot8(net.minecraft.world.phys.Vec3 at) {

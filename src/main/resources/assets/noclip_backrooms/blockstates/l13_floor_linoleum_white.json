@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level13/l13_floor_linoleum_white",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level13/l13_floor_linoleum_white_1",
+        "weight": 2
+      }
+    ]
+  }
+}

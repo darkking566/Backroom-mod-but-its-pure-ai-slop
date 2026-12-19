@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level13/l13_wall_cmu",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level13/l13_wall_cmu_4",
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/level13/l13_wall_cmu_9",
+        "weight": 2
+      }
+    ]
+  }
+}

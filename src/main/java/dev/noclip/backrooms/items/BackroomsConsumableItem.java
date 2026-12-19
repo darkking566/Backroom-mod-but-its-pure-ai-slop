@@ -35,6 +35,16 @@ public final class BackroomsConsumableItem extends Item {
 	/** Told where a phosphor flare burns (Level 7: the Thing turns to bite the light). Added to once at startup. */
 	public static final java.util.List<java.util.function.BiConsumer<net.minecraft.server.level.ServerLevel, Vec3>> FLARE_LISTENERS =
 			new java.util.concurrent.CopyOnWriteArrayList<>();
+	/** Returns true to suppress almond water sanity relief (e.g. Level 13_fd mirage). */
+	public static final java.util.List<java.util.function.Predicate<ServerPlayer>> ALMOND_WATER_SUPPRESSORS =
+			new java.util.concurrent.CopyOnWriteArrayList<>();
+
+	private static boolean almondSuppressed(ServerPlayer sp) {
+		for (var p : ALMOND_WATER_SUPPRESSORS) {
+			if (p.test(sp)) return true;
+		}
+		return false;
+	}
 
 	public enum Kind {
 		COMPENDIUM,
@@ -110,8 +120,10 @@ public final class BackroomsConsumableItem extends Item {
 				player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 240, 1));
 				player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 900, 0));
 				if (player instanceof ServerPlayer sp) {
-					PlayerRpg.restoreSanity(sp, 85.0F);
-					Pull.applyMinorRelief(sp, 25.0F, 12_000L);
+					if (!almondSuppressed(sp)) {
+						PlayerRpg.restoreSanity(sp, 85.0F);
+						Pull.applyMinorRelief(sp, 25.0F, 12_000L);
+					}
 					dev.noclip.backrooms.monsters.troglosidae.TroglosidaeVenom.cure(sp);
 				}
 				server.sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.0, player.getZ(), 18, 0.5, 0.7, 0.5, 0.05);
@@ -249,8 +261,10 @@ public final class BackroomsConsumableItem extends Item {
 				player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 220, 1));
 				player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 400, 0));
 				if (player instanceof ServerPlayer sp) {
-					PlayerRpg.restoreSanity(sp, 100.0F);
-					Pull.applyMinorRelief(sp, 45.0F, 24_000L);
+					if (!almondSuppressed(sp)) {
+						PlayerRpg.restoreSanity(sp, 100.0F);
+						Pull.applyMinorRelief(sp, 45.0F, 24_000L);
+					}
 					dev.noclip.backrooms.monsters.troglosidae.TroglosidaeVenom.cure(sp);
 				}
 				server.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.1, player.getZ(), 24, 0.5, 0.7, 0.5, 0.06);

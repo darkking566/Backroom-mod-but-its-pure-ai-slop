@@ -87,6 +87,10 @@ public final class Look {
 				LEVEL_11 = new Mood(288, 640, 0.02F),
 				/** Level 12: everything lit, no visible lamp; a white haze eats the distance (docs/5-樓層/019-Level12-矩陣.md 二.2). */
 				LEVEL_12 = new Mood(40, 150, 0.0F),
+				/** Level 13: dim apartment corridors with distant end-of-hall shadow (docs/5-樓層/019b-Level13-溫水煮青蛙.md 二.3). */
+				LEVEL_13 = new Mood(10, 44, 0.11F),
+				/** Level 13_fd: floating glasshouse wrapped in soft pale-green fog (docs/5-樓層/019c-Level13_fd-幻境溫室.md 三). */
+				LEVEL_13_FD = new Mood(12, 46, 0.09F),
 				SKYBREAK = new Mood(52, 235, 0.03F),
 				DEFAULT = new Mood(9, 44, 0.11F);
 		static final Mood ZENITH = new Mood(24, 320, 0.11F);
@@ -105,6 +109,8 @@ public final class Look {
 				case "level_10" -> LEVEL_10;
 				case "level_11" -> LEVEL_11;
 				case "level_12" -> LEVEL_12;
+				case "level_13" -> LEVEL_13;
+				case "level_13_fd" -> LEVEL_13_FD;
 				case "level_skybreak" -> SKYBREAK;
 				default -> DEFAULT;
 			};

@@ -43,11 +43,11 @@ final class Level12EscapeTest {
 
 	@Test
 	void onlyOpenLevelsAreDrawnAndEachCanBe() {
-		Set<String> open = Set.of("0", "1", "4", "10", "11");
+		Set<String> open = Set.of("0", "1", "4", "10", "11", "13");
 		Set<String> seen = new HashSet<>();
 		for (int i = 0; i < 100; i++) seen.add(destination(open, i / 100.0));
-		assertEquals(Set.of("1", "4", "10"), seen);
-		assertNull(destination(Set.of("0", "11"), 0.5), "none of 原文's eight open: the door stays shut");
+		assertEquals(Set.of("1", "4", "10", "13"), seen);
+		assertNull(destination(Set.of("0", "11"), 0.5), "none of 原文's destinations open: the door stays shut");
 		assertEquals(90 * 20, SIT);
 		assertEquals(5 * 60 * 20, WAIT);
 	}

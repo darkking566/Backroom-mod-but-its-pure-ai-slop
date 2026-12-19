@@ -1,0 +1,42 @@
+{
+  "variants": {
+    "facing=north": [
+      {
+        "model": "noclip_backrooms:block/l13f_flower_arch_0"
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_flower_arch_1"
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "noclip_backrooms:block/l13f_flower_arch_0",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_flower_arch_1",
+        "y": 90
+      }
+    ],
+    "facing=south": [
+      {
+        "model": "noclip_backrooms:block/l13f_flower_arch_0",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_flower_arch_1",
+        "y": 180
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "noclip_backrooms:block/l13f_flower_arch_0",
+        "y": 270
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_flower_arch_1",
+        "y": 270
+      }
+    ]
+  }
+}

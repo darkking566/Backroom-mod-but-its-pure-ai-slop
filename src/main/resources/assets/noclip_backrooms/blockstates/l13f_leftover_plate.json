@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noclip_backrooms:block/l13f_leftover_plate"
+    },
+    "facing=east": {
+      "model": "noclip_backrooms:block/l13f_leftover_plate",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "noclip_backrooms:block/l13f_leftover_plate",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noclip_backrooms:block/l13f_leftover_plate",
+      "y": 270
+    }
+  }
+}

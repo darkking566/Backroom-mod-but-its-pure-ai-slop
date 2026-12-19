@@ -1,0 +1,41 @@
+{
+  "textures": {
+    "face": "noclip_backrooms:block/level13_fd/l13f_blank_painting",
+    "back": "noclip_backrooms:block/level13_fd/l13f_shop_pillar",
+    "particle": "noclip_backrooms:block/level13_fd/l13f_blank_painting"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        1,
+        14.5
+      ],
+      "to": [
+        15,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#face"
+        },
+        "south": {
+          "texture": "#back"
+        },
+        "east": {
+          "texture": "#back"
+        },
+        "west": {
+          "texture": "#back"
+        },
+        "up": {
+          "texture": "#back"
+        },
+        "down": {
+          "texture": "#back"
+        }
+      }
+    }
+  ]
+}

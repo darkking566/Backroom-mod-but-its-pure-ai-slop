@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/l13f_planter_soil",
+        "y": 0
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_planter_soil",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_planter_soil",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_planter_soil",
+        "y": 270
+      }
+    ]
+  }
+}

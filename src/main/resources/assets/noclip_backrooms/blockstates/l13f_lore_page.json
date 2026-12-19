@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "variant=0": {
+      "model": "noclip_backrooms:block/l13f_lore_page"
+    },
+    "variant=1": {
+      "model": "noclip_backrooms:block/l13f_lore_page",
+      "y": 90
+    },
+    "variant=2": {
+      "model": "noclip_backrooms:block/l13f_lore_page",
+      "y": 180
+    }
+  }
+}

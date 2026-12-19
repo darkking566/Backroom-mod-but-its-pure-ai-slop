@@ -1,0 +1,352 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "ceil": "noclip_backrooms:block/level13/l13_ceiling_popcorn",
+    "housing": "noclip_backrooms:block/level13/l13_lamp_housing",
+    "tube": "noclip_backrooms:block/level13/l13_batten_tube_flicker_on",
+    "particle": "noclip_backrooms:block/level13/l13_ceiling_popcorn"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        3,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ],
+          "texture": "#ceil"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ],
+          "texture": "#ceil"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ],
+          "texture": "#ceil"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ],
+          "texture": "#ceil"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ceil"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ceil"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        1.8,
+        0
+      ],
+      "to": [
+        9.5,
+        3,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.5,
+            13,
+            9.5,
+            14.2
+          ],
+          "texture": "#housing"
+        },
+        "south": {
+          "uv": [
+            6.5,
+            13,
+            9.5,
+            14.2
+          ],
+          "texture": "#housing"
+        },
+        "east": {
+          "uv": [
+            0,
+            13,
+            16,
+            14.2
+          ],
+          "texture": "#housing"
+        },
+        "west": {
+          "uv": [
+            0,
+            13,
+            16,
+            14.2
+          ],
+          "texture": "#housing"
+        },
+        "up": {
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            16
+          ],
+          "texture": "#housing"
+        },
+        "down": {
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            16
+          ],
+          "texture": "#housing"
+        }
+      }
+    },
+    {
+      "from": [
+        6.2,
+        1.0,
+        0
+      ],
+      "to": [
+        9.8,
+        2.8,
+        1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.2,
+            13.2,
+            9.8,
+            15.0
+          ],
+          "texture": "#housing"
+        },
+        "south": {
+          "uv": [
+            6.2,
+            13.2,
+            9.8,
+            15.0
+          ],
+          "texture": "#housing"
+        },
+        "east": {
+          "uv": [
+            0,
+            13.2,
+            1,
+            15.0
+          ],
+          "texture": "#housing"
+        },
+        "west": {
+          "uv": [
+            0,
+            13.2,
+            1,
+            15.0
+          ],
+          "texture": "#housing"
+        },
+        "up": {
+          "uv": [
+            6.2,
+            0,
+            9.8,
+            1
+          ],
+          "texture": "#housing"
+        },
+        "down": {
+          "uv": [
+            6.2,
+            0,
+            9.8,
+            1
+          ],
+          "texture": "#housing"
+        }
+      }
+    },
+    {
+      "from": [
+        6.2,
+        1.0,
+        15
+      ],
+      "to": [
+        9.8,
+        2.8,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.2,
+            13.2,
+            9.8,
+            15.0
+          ],
+          "texture": "#housing"
+        },
+        "south": {
+          "uv": [
+            6.2,
+            13.2,
+            9.8,
+            15.0
+          ],
+          "texture": "#housing"
+        },
+        "east": {
+          "uv": [
+            15,
+            13.2,
+            16,
+            15.0
+          ],
+          "texture": "#housing"
+        },
+        "west": {
+          "uv": [
+            15,
+            13.2,
+            16,
+            15.0
+          ],
+          "texture": "#housing"
+        },
+        "up": {
+          "uv": [
+            6.2,
+            15,
+            9.8,
+            16
+          ],
+          "texture": "#housing"
+        },
+        "down": {
+          "uv": [
+            6.2,
+            15,
+            9.8,
+            16
+          ],
+          "texture": "#housing"
+        }
+      }
+    },
+    {
+      "from": [
+        7.1,
+        0.5,
+        1
+      ],
+      "to": [
+        8.9,
+        1.8,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.1,
+            14.2,
+            8.9,
+            15.5
+          ],
+          "texture": "#tube"
+        },
+        "south": {
+          "uv": [
+            7.1,
+            14.2,
+            8.9,
+            15.5
+          ],
+          "texture": "#tube"
+        },
+        "east": {
+          "uv": [
+            1,
+            14.2,
+            15,
+            15.5
+          ],
+          "texture": "#tube"
+        },
+        "west": {
+          "uv": [
+            1,
+            14.2,
+            15,
+            15.5
+          ],
+          "texture": "#tube"
+        },
+        "up": {
+          "uv": [
+            7.1,
+            1,
+            8.9,
+            15
+          ],
+          "texture": "#tube"
+        },
+        "down": {
+          "uv": [
+            7.1,
+            1,
+            8.9,
+            15
+          ],
+          "texture": "#tube"
+        }
+      },
+      "light_emission": 12
+    }
+  ]
+}

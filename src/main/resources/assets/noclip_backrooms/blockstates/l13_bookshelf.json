@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noclip_backrooms:block/level13/l13_bookshelf"
+    },
+    "facing=east": {
+      "model": "noclip_backrooms:block/level13/l13_bookshelf",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "noclip_backrooms:block/level13/l13_bookshelf",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noclip_backrooms:block/level13/l13_bookshelf",
+      "y": 270
+    }
+  }
+}

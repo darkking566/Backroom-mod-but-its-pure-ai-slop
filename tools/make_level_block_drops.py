@@ -22,7 +22,7 @@ BLOCKSTATES = ROOT / "src/main/resources/assets/noclip_backrooms/blockstates"
 HOLDERS = ["level0/ModBlocks.java", "level0/Level0EventBlocks.java", "level0p1/ZenithBlocks.java", "level1/Level1Blocks.java",
            "level2/Level2Blocks.java", "level3/Level3Blocks.java", "level3/Level3HazardBlocks.java", "level4/Level4Blocks.java",
            "level5/Level5Blocks.java", "level6/Level6Blocks.java", "level7/Level7Blocks.java",
-           "level8/Level8Blocks.java", "level9/Level9Blocks.java", "level10/Level10Blocks.java", "skybreak/SkybreakBlocks.java"]
+           "level8/Level8Blocks.java", "level9/Level9Blocks.java", "level10/Level10Blocks.java", "level13/Level13Blocks.java", "level13_fd/Level13FdBlocks.java", "skybreak/SkybreakBlocks.java"]
 
 # Beds, chests, workbenches and furniture a player may carry home: they keep dropping themselves, and their textures
 # stay in every level's block atlas (LevelAtlasClientTest counts them as shared).
@@ -62,6 +62,20 @@ KEEP = {
     "l10_cart", "l10_milk_can", "l10_table", "l10_stove", "l10_oil_lamp", "l10_work_lamp", "l10_bedroll", "l10_scarecrow",
     # Level 11 carryable items
     "l11_painting_1790",
+    # Level 13 carryable furniture & apartment props
+    "l13_resident_bed", "l13_bntg_bed", "l13_fridge", "l13_tv", "l13_swing_lamp", "l13_wicker_lamp",
+    "l13_plastic_bin", "l13_laundry_basket", "l13_moving_box_open", "l13_moving_box_closed",
+    "l13_black_satchel", "l13_floor_shoes", "l13_draped_sofa", "l13_motel_table", "l13_teal_chair",
+    "l13_chess_board", "l13_realliance_poster", "l13_tab_curtain", "l13_exit_sign_red",
+    "l13_smoke_detector", "l13_outlet", "l13_bookshelf", "l13_microwave", "l13_dinette_table", "l13_towel_rack",
+    "l13_meal_clutter", "l13_tipped_cup", "l13_old_books_stack", "l13_wall_calendar",
+    "l13_washer_dryer", "l13_ice_machine", "l13_vending_machine", "l13_mop_bucket", "l13_registry_ledger", "l13_mailbox_bank",
+    # Level 13_fd carryable greenhouse furniture & florist props
+    "l13f_event_chair", "l13f_banquet_table", "l13f_flower_pot_lush", "l13f_flower_shelf",
+    "l13f_blank_sign", "l13f_pixel_price_tag", "l13f_blank_painting", "l13f_outpost_crate",
+    "l13f_hanging_basket", "l13f_tall_fern", "l13f_shop_counter", "l13f_empty_vase", "l13f_watering_can",
+    "l13f_table_centerpiece", "l13f_champagne_stand", "l13f_dried_bouquet", "l13f_empty_shelf",
+    "l13f_dead_radio", "l13f_folded_chair", "l13f_blank_sheet_stack",
     # electrical appliances (user, 2026-11-28): carried home like furniture
     "fridge", "stove", "old_computer", "office_photocopier", "office_vending", "vending_machine",
     "office_water_cooler", "water_dispenser", "office_desk_phone", "executive_red_phone", "treadmill", "generator",
@@ -86,6 +100,21 @@ RULES = [
      r"|elevator_door|ac_unit|vent|ladder|rail_track|door_fire|billboard|billboard_alt|billboard_glitch|manhole)$", [d("scrap_metal", 1, 2)]),
     (r"^l11_car_\w+$", [d("scrap_metal", 2, 4), d("thin_wire", 1, 2)]),
     (r"^l11_", [d("concrete_rubble", 1, 1)]),
+    # Level 13: The Boiling Frogs
+    (r"^l13_(ceiling_popcorn|wall_drywall|wall_warm|wall_motel_sage|wall_olive_dim|wall_yellow_deep)$", [d("plaster_dust", 1, 1), d("damp_paper_scrap", 1, 1, 0.25)]),
+    (r"^l13_(wall_cmu|wall_ruined|floor_terrazzo_center|floor_terrazzo_border|floor_tile_entry|floor_linoleum_white|stair_slab|stair_steps|rubble|bathtub|toilet|rebar_rubble)$", [d("concrete_rubble", 1, 2)]),
+    (r"^l13_(floor_hardwood|door_white|crown_molding|wall_cabinet_white|bath_vanity|wardrobe_lower|wardrobe_upper)$", [d("rotten_wood_strip", 1, 2)]),
+    (r"^l13_(carpet_brown|carpet_motel|rescue_mark|caution_tape)$", [d("rags", 1, 1)]),
+    (r"^l13_(batten_light|dome_light|room_light|elevator_indicator)$", GLASS_LIGHT),
+    (r"^l13_(elevator_frame|door_elevator|kitchenette|radiator|apt_plate|fire_hose_box|trash_chute|breaker_panel)$", [d("scrap_metal", 1, 2), d("thin_wire", 1, 1, 0.35)]),
+    # Level 13_fd: The Illusion Greenhouse
+    (r"^l13f_(greenhouse_glass|bridge_glass|roof_breach|floor_puddle)$", [d("office_glass", 1, 1)]),
+    (r"^l13f_(steel_frame|machine_casing|machine_vent|machine_pipe|outpost_board|steel_grate|boiler_core|gauge_panel)$", [d("scrap_metal", 1, 2), d("thin_wire", 1, 1, 0.25)]),
+    (r"^l13f_(underdeck_stone|stone_path|stone_path_anomaly|banquet_tile|planter_curb|outpost_wall|outpost_floor|white_threshold|grand_stair)$", [d("concrete_rubble", 1, 2)]),
+    (r"^l13f_(planter_soil|planter_deep)$", [d("plaster_dust", 1, 1)]),
+    (r"^l13f_(machine_board|shop_wood_wall|shop_pillar|ancient_bark)$", [d("rotten_wood_strip", 1, 2)]),
+    (r"^l13f_(led_string|greenhouse_lamp|crystal_chandelier)$", GLASS_LIGHT),
+    (r"^l13f_(sandbag|lore_page|leftover_plate|toxic_flora|hanging_vine|flower_arch|rose_cluster|hydrangea_bush|drape_canopy)$", [d("rags", 1, 1)]),
     # Skybreak scenic meadow & horizon pylons
     (r"sb_shadow_turf|sb_edge_turf|sb_sunlit_turf|sb_shadow_grass|sb_shadow_tall_grass|sb_edge_grass|sb_sunlit_grass", [d("plaster_dust", 1, 1)]),
     (r"sb_pylon_lattice|sb_pylon_crossarm", [d("scrap_metal", 1, 2)]),

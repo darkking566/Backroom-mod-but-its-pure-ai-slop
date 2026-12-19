@@ -1,0 +1,216 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stand": "noclip_backrooms:block/level13/l13_wood_dark",
+    "wicker": "noclip_backrooms:block/level13/l13_wicker",
+    "shade": "noclip_backrooms:block/level13/l13_warm_shade",
+    "particle": "noclip_backrooms:block/level13/l13_wicker"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        8,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            8,
+            14,
+            16
+          ],
+          "texture": "#stand"
+        },
+        "south": {
+          "uv": [
+            2,
+            8,
+            14,
+            16
+          ],
+          "texture": "#stand"
+        },
+        "east": {
+          "uv": [
+            2,
+            8,
+            14,
+            16
+          ],
+          "texture": "#stand"
+        },
+        "west": {
+          "uv": [
+            2,
+            8,
+            14,
+            16
+          ],
+          "texture": "#stand"
+        },
+        "up": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "#stand"
+        },
+        "down": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "#stand"
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        8,
+        5.5
+      ],
+      "to": [
+        10.5,
+        12.5,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.5,
+            3.5,
+            10.5,
+            8
+          ],
+          "texture": "#wicker"
+        },
+        "south": {
+          "uv": [
+            5.5,
+            3.5,
+            10.5,
+            8
+          ],
+          "texture": "#wicker"
+        },
+        "east": {
+          "uv": [
+            5.5,
+            3.5,
+            10.5,
+            8
+          ],
+          "texture": "#wicker"
+        },
+        "west": {
+          "uv": [
+            5.5,
+            3.5,
+            10.5,
+            8
+          ],
+          "texture": "#wicker"
+        },
+        "up": {
+          "uv": [
+            5.5,
+            5.5,
+            10.5,
+            10.5
+          ],
+          "texture": "#wicker"
+        },
+        "down": {
+          "uv": [
+            5.5,
+            5.5,
+            10.5,
+            10.5
+          ],
+          "texture": "#wicker"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        12.5,
+        4.5
+      ],
+      "to": [
+        11.5,
+        16,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.5,
+            0,
+            11.5,
+            3.5
+          ],
+          "texture": "#shade"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            0,
+            11.5,
+            3.5
+          ],
+          "texture": "#shade"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            0,
+            11.5,
+            3.5
+          ],
+          "texture": "#shade"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            0,
+            11.5,
+            3.5
+          ],
+          "texture": "#shade"
+        },
+        "up": {
+          "uv": [
+            4.5,
+            4.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#shade"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            4.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#shade"
+        }
+      },
+      "light_emission": 12
+    }
+  ]
+}

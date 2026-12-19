@@ -1,0 +1,40 @@
+{
+  "textures": {
+    "page": "noclip_backrooms:block/level13_fd/l13f_lore_page",
+    "particle": "noclip_backrooms:block/level13_fd/l13f_lore_page"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        2
+      ],
+      "to": [
+        13,
+        0.8,
+        14
+      ],
+      "faces": {
+        "up": {
+          "texture": "#page"
+        },
+        "down": {
+          "texture": "#page"
+        },
+        "north": {
+          "texture": "#page"
+        },
+        "south": {
+          "texture": "#page"
+        },
+        "east": {
+          "texture": "#page"
+        },
+        "west": {
+          "texture": "#page"
+        }
+      }
+    }
+  ]
+}

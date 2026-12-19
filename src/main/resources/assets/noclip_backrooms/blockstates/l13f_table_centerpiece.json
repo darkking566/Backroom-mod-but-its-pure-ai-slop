@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noclip_backrooms:block/l13f_table_centerpiece"
+    },
+    "facing=east": {
+      "model": "noclip_backrooms:block/l13f_table_centerpiece",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "noclip_backrooms:block/l13f_table_centerpiece",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noclip_backrooms:block/l13f_table_centerpiece",
+      "y": 270
+    }
+  }
+}

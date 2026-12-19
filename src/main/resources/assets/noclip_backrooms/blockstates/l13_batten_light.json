@@ -1,0 +1,60 @@
+{
+  "variants": {
+    "axis=z,mode=lit,on=true": {
+      "model": "noclip_backrooms:block/level13/l13_batten_light_lit"
+    },
+    "axis=x,mode=lit,on=true": {
+      "model": "noclip_backrooms:block/level13/l13_batten_light_lit",
+      "y": 90
+    },
+    "axis=z,mode=lit,on=false": {
+      "model": "noclip_backrooms:block/level13/l13_batten_light_lit"
+    },
+    "axis=x,mode=lit,on=false": {
+      "model": "noclip_backrooms:block/level13/l13_batten_light_lit",
+      "y": 90
+    },
+    "axis=z,mode=broken,on=true": {
+      "model": "noclip_backrooms:block/level13/l13_batten_light_off"
+    },
+    "axis=x,mode=broken,on=true": {
+      "model": "noclip_backrooms:block/level13/l13_batten_light_off",
+      "y": 90
+    },
+    "axis=z,mode=broken,on=false": {
+      "model": "noclip_backrooms:block/level13/l13_batten_light_off"
+    },
+    "axis=x,mode=broken,on=false": {
+      "model": "noclip_backrooms:block/level13/l13_batten_light_off",
+      "y": 90
+    },
+    "axis=z,mode=flicker,on=true": {
+      "model": "noclip_backrooms:block/level13/l13_batten_light_flicker_on"
+    },
+    "axis=x,mode=flicker,on=true": {
+      "model": "noclip_backrooms:block/level13/l13_batten_light_flicker_on",
+      "y": 90
+    },
+    "axis=z,mode=flicker,on=false": {
+      "model": "noclip_backrooms:block/level13/l13_batten_light_off"
+    },
+    "axis=x,mode=flicker,on=false": {
+      "model": "noclip_backrooms:block/level13/l13_batten_light_off",
+      "y": 90
+    },
+    "axis=z,mode=dying,on=true": {
+      "model": "noclip_backrooms:block/level13/l13_batten_light_dying"
+    },
+    "axis=x,mode=dying,on=true": {
+      "model": "noclip_backrooms:block/level13/l13_batten_light_dying",
+      "y": 90
+    },
+    "axis=z,mode=dying,on=false": {
+      "model": "noclip_backrooms:block/level13/l13_batten_light_dying"
+    },
+    "axis=x,mode=dying,on=false": {
+      "model": "noclip_backrooms:block/level13/l13_batten_light_dying",
+      "y": 90
+    }
+  }
+}

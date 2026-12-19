@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level13/l13_carpet_motel",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level13/l13_carpet_motel_9",
+        "weight": 2
+      }
+    ]
+  }
+}

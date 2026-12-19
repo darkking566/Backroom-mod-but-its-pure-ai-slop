@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "render_type": "cutout",
+  "textures": {
+    "all": "noclip_backrooms:block/level13_fd/l13f_steel_grate"
+  }
+}

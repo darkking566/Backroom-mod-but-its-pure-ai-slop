@@ -20,6 +20,7 @@ BEDS = {
     "l7_metal_bunk_bed": ("level7", 2),
     "l9_bed": ("level9", 2),
     "l11_bed_double": ("level11", 2), "l11_bed_single": ("level11", 2), "l11_bed_hotel": ("level11", 2), "l11_bed_hospital": ("level11", 2),
+    "l13_resident_bed": ("level13", 2), "l13_bntg_bed": ("level13", 2),
 }
 # Textures with a pillow or a mark drawn on them: (the half that keeps it, the plain patch the other half shows)
 ONCE = {

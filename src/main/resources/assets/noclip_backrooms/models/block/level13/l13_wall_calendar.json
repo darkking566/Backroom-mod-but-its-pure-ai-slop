@@ -1,0 +1,146 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "cal": "noclip_backrooms:block/level13/l13_calendar_face",
+    "chr": "noclip_backrooms:block/level13/l13_metal_chrome",
+    "particle": "noclip_backrooms:block/level13/l13_calendar_face"
+  },
+  "elements": [
+    {
+      "from": [
+        3.2,
+        3.0,
+        15.4
+      ],
+      "to": [
+        12.8,
+        13.8,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#cal"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#cal"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#cal"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#cal"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#cal"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#cal"
+        }
+      }
+    },
+    {
+      "from": [
+        7.4,
+        13.8,
+        15.2
+      ],
+      "to": [
+        8.6,
+        14.5,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.4,
+            1.5,
+            8.6,
+            2.1999999999999993
+          ],
+          "texture": "#chr"
+        },
+        "south": {
+          "uv": [
+            7.4,
+            1.5,
+            8.6,
+            2.1999999999999993
+          ],
+          "texture": "#chr"
+        },
+        "east": {
+          "uv": [
+            15.2,
+            1.5,
+            16,
+            2.1999999999999993
+          ],
+          "texture": "#chr"
+        },
+        "west": {
+          "uv": [
+            15.2,
+            1.5,
+            16,
+            2.1999999999999993
+          ],
+          "texture": "#chr"
+        },
+        "up": {
+          "uv": [
+            7.4,
+            15.2,
+            8.6,
+            16
+          ],
+          "texture": "#chr"
+        },
+        "down": {
+          "uv": [
+            7.4,
+            15.2,
+            8.6,
+            16
+          ],
+          "texture": "#chr"
+        }
+      }
+    }
+  ]
+}

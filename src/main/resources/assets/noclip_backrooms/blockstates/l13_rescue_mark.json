@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noclip_backrooms:block/level13/l13_rescue_mark"
+    },
+    "facing=east": {
+      "model": "noclip_backrooms:block/level13/l13_rescue_mark",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "noclip_backrooms:block/level13/l13_rescue_mark",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noclip_backrooms:block/level13/l13_rescue_mark",
+      "y": 270
+    }
+  }
+}

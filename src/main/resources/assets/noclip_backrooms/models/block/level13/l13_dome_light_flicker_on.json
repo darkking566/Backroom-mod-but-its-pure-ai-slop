@@ -1,0 +1,285 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "ceil": "noclip_backrooms:block/level13/l13_wall_olive_dim",
+    "housing": "noclip_backrooms:block/level13/l13_lamp_housing",
+    "tube": "noclip_backrooms:block/level13/l13_dome_tube_flicker_on",
+    "particle": "noclip_backrooms:block/level13/l13_wall_olive_dim"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        3,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ],
+          "texture": "#ceil"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ],
+          "texture": "#ceil"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ],
+          "texture": "#ceil"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ],
+          "texture": "#ceil"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ceil"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ceil"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        2,
+        3
+      ],
+      "to": [
+        13,
+        3,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            13,
+            13,
+            14
+          ],
+          "texture": "#housing"
+        },
+        "south": {
+          "uv": [
+            3,
+            13,
+            13,
+            14
+          ],
+          "texture": "#housing"
+        },
+        "east": {
+          "uv": [
+            3,
+            13,
+            13,
+            14
+          ],
+          "texture": "#housing"
+        },
+        "west": {
+          "uv": [
+            3,
+            13,
+            13,
+            14
+          ],
+          "texture": "#housing"
+        },
+        "up": {
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ],
+          "texture": "#housing"
+        },
+        "down": {
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ],
+          "texture": "#housing"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0.8,
+        4
+      ],
+      "to": [
+        12,
+        2,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            14,
+            12,
+            15.2
+          ],
+          "texture": "#tube"
+        },
+        "south": {
+          "uv": [
+            4,
+            14,
+            12,
+            15.2
+          ],
+          "texture": "#tube"
+        },
+        "east": {
+          "uv": [
+            4,
+            14,
+            12,
+            15.2
+          ],
+          "texture": "#tube"
+        },
+        "west": {
+          "uv": [
+            4,
+            14,
+            12,
+            15.2
+          ],
+          "texture": "#tube"
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#tube"
+        },
+        "down": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#tube"
+        }
+      },
+      "light_emission": 12
+    },
+    {
+      "from": [
+        5.5,
+        0.0,
+        5.5
+      ],
+      "to": [
+        10.5,
+        0.8,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.5,
+            15.2,
+            10.5,
+            16
+          ],
+          "texture": "#tube"
+        },
+        "south": {
+          "uv": [
+            5.5,
+            15.2,
+            10.5,
+            16
+          ],
+          "texture": "#tube"
+        },
+        "east": {
+          "uv": [
+            5.5,
+            15.2,
+            10.5,
+            16
+          ],
+          "texture": "#tube"
+        },
+        "west": {
+          "uv": [
+            5.5,
+            15.2,
+            10.5,
+            16
+          ],
+          "texture": "#tube"
+        },
+        "up": {
+          "uv": [
+            5.5,
+            5.5,
+            10.5,
+            10.5
+          ],
+          "texture": "#tube"
+        },
+        "down": {
+          "uv": [
+            5.5,
+            5.5,
+            10.5,
+            10.5
+          ],
+          "texture": "#tube"
+        }
+      },
+      "light_emission": 12
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "frame": "noclip_backrooms:block/level13/l13_lamp_housing",
+    "face": "noclip_backrooms:block/level13/l13_exit_sign_face",
+    "particle": "noclip_backrooms:block/level13/l13_exit_sign_face"
+  },
+  "elements": [
+    {
+      "from": [
+        7.5,
+        13,
+        7.5
+      ],
+      "to": [
+        8.5,
+        16,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.5,
+            0,
+            8.5,
+            3
+          ],
+          "texture": "#frame"
+        },
+        "south": {
+          "uv": [
+            7.5,
+            0,
+            8.5,
+            3
+          ],
+          "texture": "#frame"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            0,
+            8.5,
+            3
+          ],
+          "texture": "#frame"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            0,
+            8.5,
+            3
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            7.5,
+            7.5,
+            8.5,
+            8.5
+          ],
+          "texture": "#frame"
+        },
+        "down": {
+          "uv": [
+            7.5,
+            7.5,
+            8.5,
+            8.5
+          ],
+          "texture": "#frame"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        8,
+        7
+      ],
+      "to": [
+        13,
+        13,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            3,
+            13,
+            8
+          ],
+          "texture": "#face"
+        },
+        "south": {
+          "uv": [
+            3,
+            3,
+            13,
+            8
+          ],
+          "texture": "#face"
+        },
+        "east": {
+          "uv": [
+            7,
+            3,
+            9,
+            8
+          ],
+          "texture": "#face"
+        },
+        "west": {
+          "uv": [
+            7,
+            3,
+            9,
+            8
+          ],
+          "texture": "#face"
+        },
+        "up": {
+          "uv": [
+            3,
+            7,
+            13,
+            9
+          ],
+          "texture": "#face"
+        },
+        "down": {
+          "uv": [
+            3,
+            7,
+            13,
+            9
+          ],
+          "texture": "#face"
+        }
+      },
+      "light_emission": 8
+    }
+  ]
+}

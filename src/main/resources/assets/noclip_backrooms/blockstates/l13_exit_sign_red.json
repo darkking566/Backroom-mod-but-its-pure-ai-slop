@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noclip_backrooms:block/level13/l13_exit_sign_red"
+    },
+    "facing=east": {
+      "model": "noclip_backrooms:block/level13/l13_exit_sign_red",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "noclip_backrooms:block/level13/l13_exit_sign_red",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noclip_backrooms:block/level13/l13_exit_sign_red",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "frame": "noclip_backrooms:block/level13/l13_wood_mahogany",
+    "quilt": "noclip_backrooms:block/level13/l13_bed_olive_quilt",
+    "pillow": "noclip_backrooms:block/level13/l13_pillow_white",
+    "coat": "noclip_backrooms:block/level13/l13_black_fabric",
+    "particle": "noclip_backrooms:block/level13/l13_bed_olive_quilt"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        4,
+        16.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#frame"
+        },
+        "east": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#frame"
+        },
+        "west": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#frame"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#frame"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        4,
+        0
+      ],
+      "to": [
+        15.5,
+        10,
+        16.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0.5,
+            6,
+            15.5,
+            12
+          ],
+          "texture": "#quilt"
+        },
+        "east": {
+          "uv": [
+            0,
+            6,
+            16,
+            12
+          ],
+          "texture": "#quilt"
+        },
+        "west": {
+          "uv": [
+            0,
+            6,
+            16,
+            12
+          ],
+          "texture": "#quilt"
+        },
+        "up": {
+          "uv": [
+            0.5,
+            0,
+            15.5,
+            16
+          ],
+          "texture": "#quilt"
+        },
+        "down": {
+          "uv": [
+            0.5,
+            0,
+            15.5,
+            16
+          ],
+          "texture": "#quilt"
+        }
+      }
+    }
+  ]
+}

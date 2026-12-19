@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noclip_backrooms:block/l13f_pixel_price_tag"
+    },
+    "facing=east": {
+      "model": "noclip_backrooms:block/l13f_pixel_price_tag",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "noclip_backrooms:block/l13f_pixel_price_tag",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noclip_backrooms:block/l13f_pixel_price_tag",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "mode=lit,on=true": {
+      "model": "noclip_backrooms:block/level13/l13_room_light_lit"
+    },
+    "mode=lit,on=false": {
+      "model": "noclip_backrooms:block/level13/l13_room_light_lit"
+    },
+    "mode=broken,on=true": {
+      "model": "noclip_backrooms:block/level13/l13_room_light_off"
+    },
+    "mode=broken,on=false": {
+      "model": "noclip_backrooms:block/level13/l13_room_light_off"
+    },
+    "mode=flicker,on=true": {
+      "model": "noclip_backrooms:block/level13/l13_room_light_flicker_on"
+    },
+    "mode=flicker,on=false": {
+      "model": "noclip_backrooms:block/level13/l13_room_light_off"
+    },
+    "mode=dying,on=true": {
+      "model": "noclip_backrooms:block/level13/l13_room_light_dying"
+    },
+    "mode=dying,on=false": {
+      "model": "noclip_backrooms:block/level13/l13_room_light_dying"
+    }
+  }
+}

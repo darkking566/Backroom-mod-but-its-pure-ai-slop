@@ -1,0 +1,215 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "ceil": "noclip_backrooms:block/level13/l13_ceiling_popcorn",
+    "housing": "noclip_backrooms:block/level13/l13_lamp_housing",
+    "tube": "noclip_backrooms:block/level13/l13_room_tube_off",
+    "particle": "noclip_backrooms:block/level13/l13_ceiling_popcorn"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        3,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ],
+          "texture": "#ceil"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ],
+          "texture": "#ceil"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ],
+          "texture": "#ceil"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ],
+          "texture": "#ceil"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ceil"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ceil"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        1.8,
+        4.5
+      ],
+      "to": [
+        11.5,
+        3,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.5,
+            13,
+            11.5,
+            14.2
+          ],
+          "texture": "#housing"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            13,
+            11.5,
+            14.2
+          ],
+          "texture": "#housing"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            13,
+            11.5,
+            14.2
+          ],
+          "texture": "#housing"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            13,
+            11.5,
+            14.2
+          ],
+          "texture": "#housing"
+        },
+        "up": {
+          "uv": [
+            4.5,
+            4.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#housing"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            4.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#housing"
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        1.0,
+        5.5
+      ],
+      "to": [
+        10.5,
+        1.8,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.5,
+            14.2,
+            10.5,
+            15.0
+          ],
+          "texture": "#tube"
+        },
+        "south": {
+          "uv": [
+            5.5,
+            14.2,
+            10.5,
+            15.0
+          ],
+          "texture": "#tube"
+        },
+        "east": {
+          "uv": [
+            5.5,
+            14.2,
+            10.5,
+            15.0
+          ],
+          "texture": "#tube"
+        },
+        "west": {
+          "uv": [
+            5.5,
+            14.2,
+            10.5,
+            15.0
+          ],
+          "texture": "#tube"
+        },
+        "up": {
+          "uv": [
+            5.5,
+            5.5,
+            10.5,
+            10.5
+          ],
+          "texture": "#tube"
+        },
+        "down": {
+          "uv": [
+            5.5,
+            5.5,
+            10.5,
+            10.5
+          ],
+          "texture": "#tube"
+        }
+      }
+    }
+  ]
+}

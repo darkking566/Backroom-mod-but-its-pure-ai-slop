@@ -1,0 +1,32 @@
+{
+  "render_type": "translucent",
+  "textures": {
+    "puddle": "noclip_backrooms:block/level13_fd/l13f_floor_puddle",
+    "particle": "noclip_backrooms:block/level13_fd/l13f_floor_puddle"
+  },
+  "elements": [
+    {
+      "from": [
+        0.5,
+        0.15,
+        0.5
+      ],
+      "to": [
+        15.5,
+        0.35,
+        15.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#puddle"
+        }
+      }
+    }
+  ]
+}

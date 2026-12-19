@@ -1,0 +1,283 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "shoe": "noclip_backrooms:block/level13/l13_black_fabric",
+    "towel": "noclip_backrooms:block/level13/l13_blue_towel",
+    "metal": "noclip_backrooms:block/level13/l13_plastic_grey",
+    "particle": "noclip_backrooms:block/level13/l13_black_fabric"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        3
+      ],
+      "to": [
+        5,
+        5,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            11,
+            5,
+            16
+          ],
+          "texture": "#shoe"
+        },
+        "south": {
+          "uv": [
+            2,
+            11,
+            5,
+            16
+          ],
+          "texture": "#shoe"
+        },
+        "east": {
+          "uv": [
+            3,
+            11,
+            8,
+            16
+          ],
+          "texture": "#shoe"
+        },
+        "west": {
+          "uv": [
+            3,
+            11,
+            8,
+            16
+          ],
+          "texture": "#shoe"
+        },
+        "up": {
+          "uv": [
+            2,
+            3,
+            5,
+            8
+          ],
+          "texture": "#shoe"
+        },
+        "down": {
+          "uv": [
+            2,
+            3,
+            5,
+            8
+          ],
+          "texture": "#shoe"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        0,
+        4
+      ],
+      "to": [
+        9,
+        4.5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            11.5,
+            9,
+            16
+          ],
+          "texture": "#shoe"
+        },
+        "south": {
+          "uv": [
+            6,
+            11.5,
+            9,
+            16
+          ],
+          "texture": "#shoe"
+        },
+        "east": {
+          "uv": [
+            4,
+            11.5,
+            9,
+            16
+          ],
+          "texture": "#shoe"
+        },
+        "west": {
+          "uv": [
+            4,
+            11.5,
+            9,
+            16
+          ],
+          "texture": "#shoe"
+        },
+        "up": {
+          "uv": [
+            6,
+            4,
+            9,
+            9
+          ],
+          "texture": "#shoe"
+        },
+        "down": {
+          "uv": [
+            6,
+            4,
+            9,
+            9
+          ],
+          "texture": "#shoe"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        0,
+        9
+      ],
+      "to": [
+        14.5,
+        1.2,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9,
+            14.8,
+            14.5,
+            16
+          ],
+          "texture": "#towel"
+        },
+        "south": {
+          "uv": [
+            9,
+            14.8,
+            14.5,
+            16
+          ],
+          "texture": "#towel"
+        },
+        "east": {
+          "uv": [
+            9,
+            14.8,
+            14,
+            16
+          ],
+          "texture": "#towel"
+        },
+        "west": {
+          "uv": [
+            9,
+            14.8,
+            14,
+            16
+          ],
+          "texture": "#towel"
+        },
+        "up": {
+          "uv": [
+            9,
+            9,
+            14.5,
+            14
+          ],
+          "texture": "#towel"
+        },
+        "down": {
+          "uv": [
+            9,
+            9,
+            14.5,
+            14
+          ],
+          "texture": "#towel"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        10
+      ],
+      "to": [
+        8,
+        2.2,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            13.8,
+            8,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "south": {
+          "uv": [
+            2,
+            13.8,
+            8,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "east": {
+          "uv": [
+            10,
+            13.8,
+            12.5,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "west": {
+          "uv": [
+            10,
+            13.8,
+            12.5,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "up": {
+          "uv": [
+            2,
+            10,
+            8,
+            12.5
+          ],
+          "texture": "#metal"
+        },
+        "down": {
+          "uv": [
+            2,
+            10,
+            8,
+            12.5
+          ],
+          "texture": "#metal"
+        }
+      }
+    }
+  ]
+}

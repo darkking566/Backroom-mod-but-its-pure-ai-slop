@@ -116,7 +116,7 @@ final class Level9Exits {
 					if (Level9Back.inTube(site, feet.getY() - site.floor())) tryExit(player, "283", now);
 				}
 				case GREENHOUSE -> {
-					if (Level9Back.inGreenhouse(site)) tryExit(player, "13", now);
+					if (Level9Back.inGreenhouse(site)) tryExit(player, "13_fd", now);
 				}
 				case CRACK -> {
 					if (player.isCrouching() && level.getBlockState(feet.below()).is(Level9Blocks.CRACKED_ASPHALT)) {

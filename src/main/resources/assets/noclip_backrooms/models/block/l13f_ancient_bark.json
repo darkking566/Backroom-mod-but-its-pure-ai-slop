@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "noclip_backrooms:block/level13_fd/l13f_ancient_bark_top",
+    "side": "noclip_backrooms:block/level13_fd/l13f_ancient_bark_side"
+  }
+}

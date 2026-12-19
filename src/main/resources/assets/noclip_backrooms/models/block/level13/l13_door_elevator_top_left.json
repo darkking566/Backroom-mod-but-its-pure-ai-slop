@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_top_left",
+  "textures": {
+    "bottom": "noclip_backrooms:block/level13/l13_door_elevator_bottom",
+    "top": "noclip_backrooms:block/level13/l13_door_elevator_top"
+  }
+}

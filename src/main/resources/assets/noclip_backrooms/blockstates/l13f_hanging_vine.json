@@ -1,0 +1,222 @@
+{
+  "variants": {
+    "part=0": [
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_0",
+        "y": 0,
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_0",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_0",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_0",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_1",
+        "y": 0,
+        "weight": 3
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_1",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_1",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_1",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_2",
+        "y": 0,
+        "weight": 3
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_2",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_2",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_2",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_3",
+        "y": 0,
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_3",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_3",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_3",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_4",
+        "y": 0,
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_4",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_4",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_4",
+        "y": 270,
+        "weight": 2
+      }
+    ],
+    "part=1": [
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_upper_0",
+        "y": 0
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_upper_0",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_upper_0",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_upper_0",
+        "y": 270
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_upper_1",
+        "y": 0
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_upper_1",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_upper_1",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_upper_1",
+        "y": 270
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_upper_2",
+        "y": 0
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_upper_2",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_upper_2",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_upper_2",
+        "y": 270
+      }
+    ],
+    "part=2": [
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_tip_0",
+        "y": 0
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_tip_0",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_tip_0",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_tip_0",
+        "y": 270
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_tip_1",
+        "y": 0
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_tip_1",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_tip_1",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_tip_1",
+        "y": 270
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_tip_2",
+        "y": 0
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_tip_2",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_tip_2",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_tip_2",
+        "y": 270
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_tip_3",
+        "y": 0
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_tip_3",
+        "y": 90
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_tip_3",
+        "y": 180
+      },
+      {
+        "model": "noclip_backrooms:block/l13f_hanging_vine_tip_3",
+        "y": 270
+      }
+    ]
+  }
+}

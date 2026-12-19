@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noclip_backrooms:block/level13/l13_wardrobe_upper"
+    },
+    "facing=east": {
+      "model": "noclip_backrooms:block/level13/l13_wardrobe_upper",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "noclip_backrooms:block/level13/l13_wardrobe_upper",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noclip_backrooms:block/level13/l13_wardrobe_upper",
+      "y": 270
+    }
+  }
+}

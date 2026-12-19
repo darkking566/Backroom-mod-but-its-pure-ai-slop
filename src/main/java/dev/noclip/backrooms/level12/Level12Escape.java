@@ -37,7 +37,7 @@ final class Level12Escape {
 	/** 決策 4: a quarter of the time the door stays locked anyway. */
 	static final double OPENS = 0.75;
 	/** 原文's eight; only those already open are drawn (決策 4). */
-	static final List<String> DESTINATIONS = List.of("1", "4", "10", "19", "23", "25", "34", "287");
+	static final List<String> DESTINATIONS = List.of("1", "4", "10", "13", "19", "23", "25", "34", "287");
 
 	enum Phase {
 		/** Nothing done yet (or undone). */

@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level13/l13_ceiling_popcorn",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level13/l13_ceiling_popcorn_1",
+        "weight": 2
+      },
+      {
+        "model": "noclip_backrooms:block/level13/l13_ceiling_popcorn_8",
+        "weight": 2
+      }
+    ]
+  }
+}

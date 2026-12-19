@@ -212,6 +212,7 @@
 | 資料夾 / 套件 | 樓層名稱 | 出口鍵 | 來源 | 狀態 |
 |---|---|---|---|---|
 | [`level12`](019-Level12-矩陣.md) | Level 12：矩陣（Matrix） | `12` | Wikidot（Fandom 的 12 是另一層 `level12_fd`） | 已實裝（2026-12-17，B01～B06） |
+| [`level13`](019b-Level13-溫水煮青蛙.md) | Level 13：溫水煮青蛙（The Boiling Frogs） | `13` | Wikidot（Fandom 的 13 是另一層 `level13_fd`） | 施工中（2026-12-17，B01～B03） |
 | [`level14`](020-Level14-天堂.md) | Level 14：天堂（Paradise；狐霖的後室設定為「冷漠病院／孤冷醫院」） | `14` | Wikidot / Fandom / 狐霖後室 | 未開放 |
 | [`level18`](021-Level18-回憶.md) | Level 18：回憶（Memories） | `18` | Wikidot / Fandom 共通 | 未開放 |
 | [`level20`](022-Level20-倉庫.md) | Level 20：倉庫（The Warehouse） | `20` | Fandom / 經典 Wikidot | 未開放 |
@@ -326,7 +327,7 @@ Wikidot 和 Fandom 是兩套不同的設定，同一個編號的名稱和內容�
 
 | 資料夾 / 套件 | 樓層名稱 | 出口鍵 | 來源 | 狀態 |
 |---|---|---|---|---|
-| `level13` | Level 13：溫水煮青蛙（The Boiling Frogs） | `13` | [Wikidot](http://backrooms-wiki.wikidot.com/level-13) | 未開放 |
+| [`level13`](019b-Level13-溫水煮青蛙.md) | Level 13：溫水煮青蛙（The Boiling Frogs） | `13` | [Wikidot](http://backrooms-wiki.wikidot.com/level-13) | 施工中（B01～B03） |
 | `level15` | Level 15：未來廳堂（Futuristic Halls） | `15` | [Wikidot](http://backrooms-wiki.wikidot.com/level-15) | 未開放 |
 | `level16` | Level 16：變異地形（Altered Topography） | `16` | [Wikidot](http://backrooms-wiki.wikidot.com/level-16) | 未開放 |
 | `level17` | Level 17：載體（The Carrier） | `17` | [Wikidot](http://backrooms-wiki.wikidot.com/level-17) | 未開放 |
@@ -584,7 +585,7 @@ Fandom 從 Level 12 左右開始，同一個編號的內容就跟 Wikidot 完全
 | `level1p5_fd` | Level 1.5：潛伏的危險（Lurking Danger） | `1.5` | [Fandom 總表](https://backrooms.fandom.com/wiki/Level_List) | 未開放 |  |
 | `level2p1_fd` | Level 2.1：地下綜合設施（The Subterranean Complex） | `2.1` | [Fandom](https://backrooms.fandom.com/wiki/Level_2.1) | 未開放 | 地下混凝土隧道和洞穴，高溫、實體多 |
 | `level12_fd` | Level 12：建築 // 血肉之中（Aedificium // In the Flesh） | `12` | [Fandom 9～99](https://backrooms.fandom.com/wiki/Backrooms_Wiki:Levels_9-99) | 未開放 |  |
-| `level13_fd` | Level 13：玻璃瘋狂（Vitrum Madness） | `13` | [Fandom 9～99](https://backrooms.fandom.com/wiki/Backrooms_Wiki:Levels_9-99) | 未開放 |  |
+| [`level13_fd`](019c-Level13_fd-幻境溫室.md) | Level 13：幻境溫室（Vitrum Madness） | `13_fd` | [Fandom 9～99](https://backrooms.fandom.com/wiki/Backrooms_Wiki:Levels_9-99)／[中文 Fandom](https://backrooms.fandom.com/zh/wiki/Level_13) | 待實機驗收（B01～B14 全數完成） | 方案 C（三種隨機巨景）、葉須蟲、ω-苦杏仁苷延遲劇毒、21 支 CC0 音效與雙模式 1080p／Atlas 過關 |
 | `level13p3` | Level 13.3：潟湖營地（Camp Lagoon） | `13.3` | [Fandom 9～99](https://backrooms.fandom.com/wiki/Backrooms_Wiki:Levels_9-99) | 未開放 |  |
 | `level16_fd` | Level 16：J. 貝瑞精神病院（J. Barry Mental Asylum） | `16` | [Fandom 9～99](https://backrooms.fandom.com/wiki/Backrooms_Wiki:Levels_9-99) | 未開放 |  |
 | `level19_fd` | Level 19：深淵旅店（Abyss Inn） | `19` | [Fandom 9～99](https://backrooms.fandom.com/wiki/Backrooms_Wiki:Levels_9-99) | 未開放 |  |

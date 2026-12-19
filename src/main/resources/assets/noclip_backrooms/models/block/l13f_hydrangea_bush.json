@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "render_type": "cutout",
+  "textures": {
+    "cross": "noclip_backrooms:block/level13_fd/l13f_hydrangea_bush"
+  }
+}

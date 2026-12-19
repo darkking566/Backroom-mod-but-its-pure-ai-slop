@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level13/l13_wall_motel_sage",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level13/l13_wall_motel_sage_4",
+        "weight": 2
+      }
+    ]
+  }
+}

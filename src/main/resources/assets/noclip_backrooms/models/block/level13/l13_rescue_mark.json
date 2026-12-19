@@ -1,0 +1,41 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stencil": "noclip_backrooms:block/level13/l13_rescue_mark_stencil",
+    "particle": "noclip_backrooms:block/level13/l13_rescue_mark_stencil"
+  },
+  "elements": [
+    {
+      "from": [
+        1.0,
+        1.0,
+        15.75
+      ],
+      "to": [
+        15.0,
+        15.0,
+        15.95
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stencil"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stencil"
+        }
+      }
+    }
+  ]
+}

@@ -44,7 +44,7 @@ final class AnomalyPortalDoorBlock extends HorizontalDirectionalBlock {
 		BOWLING("bowling", "499", false),
 		REMODEL("remodel", "0.2", false),
 		FLOATING("floating", "193", false),
-		GLASS("glass", "13", false),
+		GLASS("glass", "13_fd", false),
 		DINER("diner", "68", false),
 		FAKE_EXIT("fake_exit", "!", true);
 

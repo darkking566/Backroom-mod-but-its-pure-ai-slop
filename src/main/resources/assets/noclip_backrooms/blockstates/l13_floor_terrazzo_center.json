@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noclip_backrooms:block/level13/l13_floor_terrazzo_center",
+        "weight": 6
+      },
+      {
+        "model": "noclip_backrooms:block/level13/l13_floor_terrazzo_center_9",
+        "weight": 2
+      }
+    ]
+  }
+}

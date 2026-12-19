@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=north,half=lower,open=false,stocked=false": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_lower_closed"
+    },
+    "facing=north,half=lower,open=false,stocked=true": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_lower_closed"
+    },
+    "facing=north,half=lower,open=true,stocked=false": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_lower_open_empty"
+    },
+    "facing=north,half=lower,open=true,stocked=true": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_lower_open_full"
+    },
+    "facing=east,half=lower,open=false,stocked=false": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_lower_closed",
+      "y": 90
+    },
+    "facing=east,half=lower,open=false,stocked=true": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_lower_closed",
+      "y": 90
+    },
+    "facing=east,half=lower,open=true,stocked=false": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_lower_open_empty",
+      "y": 90
+    },
+    "facing=east,half=lower,open=true,stocked=true": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_lower_open_full",
+      "y": 90
+    },
+    "facing=south,half=lower,open=false,stocked=false": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_lower_closed",
+      "y": 180
+    },
+    "facing=south,half=lower,open=false,stocked=true": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_lower_closed",
+      "y": 180
+    },
+    "facing=south,half=lower,open=true,stocked=false": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_lower_open_empty",
+      "y": 180
+    },
+    "facing=south,half=lower,open=true,stocked=true": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_lower_open_full",
+      "y": 180
+    },
+    "facing=west,half=lower,open=false,stocked=false": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_lower_closed",
+      "y": 270
+    },
+    "facing=west,half=lower,open=false,stocked=true": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_lower_closed",
+      "y": 270
+    },
+    "facing=west,half=lower,open=true,stocked=false": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_lower_open_empty",
+      "y": 270
+    },
+    "facing=west,half=lower,open=true,stocked=true": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_lower_open_full",
+      "y": 270
+    },
+    "facing=north,half=upper,open=false,stocked=false": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_upper_closed"
+    },
+    "facing=north,half=upper,open=false,stocked=true": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_upper_closed"
+    },
+    "facing=north,half=upper,open=true,stocked=false": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_upper_open_empty"
+    },
+    "facing=north,half=upper,open=true,stocked=true": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_upper_open_full"
+    },
+    "facing=east,half=upper,open=false,stocked=false": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_upper_closed",
+      "y": 90
+    },
+    "facing=east,half=upper,open=false,stocked=true": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_upper_closed",
+      "y": 90
+    },
+    "facing=east,half=upper,open=true,stocked=false": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_upper_open_empty",
+      "y": 90
+    },
+    "facing=east,half=upper,open=true,stocked=true": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_upper_open_full",
+      "y": 90
+    },
+    "facing=south,half=upper,open=false,stocked=false": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_upper_closed",
+      "y": 180
+    },
+    "facing=south,half=upper,open=false,stocked=true": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_upper_closed",
+      "y": 180
+    },
+    "facing=south,half=upper,open=true,stocked=false": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_upper_open_empty",
+      "y": 180
+    },
+    "facing=south,half=upper,open=true,stocked=true": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_upper_open_full",
+      "y": 180
+    },
+    "facing=west,half=upper,open=false,stocked=false": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_upper_closed",
+      "y": 270
+    },
+    "facing=west,half=upper,open=false,stocked=true": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_upper_closed",
+      "y": 270
+    },
+    "facing=west,half=upper,open=true,stocked=false": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_upper_open_empty",
+      "y": 270
+    },
+    "facing=west,half=upper,open=true,stocked=true": {
+      "model": "noclip_backrooms:block/level13/l13_fridge_upper_open_full",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noclip_backrooms:block/level13/l13_toilet"
+    },
+    "facing=east": {
+      "model": "noclip_backrooms:block/level13/l13_toilet",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "noclip_backrooms:block/level13/l13_toilet",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noclip_backrooms:block/level13/l13_toilet",
+      "y": 270
+    }
+  }
+}
